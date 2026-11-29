@@ -15,7 +15,7 @@ mod fight_kit;
 
 use fight_kit::*;
 use osfr_tools::{
-    encounter::{EncounterPhase, FightFact, KillFact, Rank, director, director::fight::Side},
+    encounter::{EncounterPhase, FightFact, KillFact, Rank, director, director::Life, director::fight::Side},
     quest_engine::{
         CharacterEligibility, QuestEngine, QuestEvent, QuestProgress, QuestStatus,
     },
@@ -93,9 +93,14 @@ fn play(file: &Value) -> BTreeSet<u32> {
         "fight {id}: the exit door never opened ({kills} kills, {} standing)",
         engine.standing_enemies().len()
     );
-    // Allies (a dungeon's captives and the NPC it is fought for) are not fought.
-    let enemies = (fight.roster.iter())
-        .filter(|slot| slot.side == Side::Enemy)
+    // Allies (a dungeon's captives and the NPC it is fought for) are not fought, nor a
+    // spawner's brood (tag `brood`) still inside it when it was destroyed (the Bixie Tunnels).
+    let enemies = (0..fight.roster.len())
+        .filter(|&i| fight.roster[i].side == Side::Enemy)
+        .filter(|&i| {
+            let brood = fight.roster[i].tags.iter().any(|t| t == "brood");
+            !(brood && run.life(fight.guid(Some(i))) == Some(Life::Waiting))
+        })
         .count();
     assert_eq!(
         run.kills as usize, enemies,

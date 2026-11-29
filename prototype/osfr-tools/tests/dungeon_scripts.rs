@@ -207,21 +207,31 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     let fight = engine.fight_run().expect("the hive runs its fight").definition().clone();
     let (queen, queen_at) = actor(&fight, "speaker");
     let (fauzz, fauzz_at) = actor(&fight, "boss");
-    // 18 guards along the tunnels, the Queen and four workers; not Drone Fauzz.
+    // Everything the file stands from the start (the guards, both Bixie Tunnels, the Queen and
+    // four workers); not Drone Fauzz, a wave or a tunnel's brood.
     let standing = spawned(&ready.replies);
-    assert_eq!(standing.len(), 23, "{standing:?}");
+    let starts = fight.roster.iter().filter(|slot| slot.start).count();
+    assert_eq!(standing.len(), starts, "{standing:?}");
     assert!(standing.contains(&queen) && !standing.contains(&fauzz));
+    let tunnels = (0..fight.roster.len()).filter(|&i| fight.roster[i].kind == "bixie_tunnel");
+    assert!(tunnels.map(|i| fight.guid(Some(i))).all(|t| standing.contains(&t)), "the tunnels stand");
     // Goals (2): the main one with no counter (a total of 1), the bonus 0/4.
     let rows = objective(&ready.replies, 1);
     assert!(rows.contains(&(MAIN_TEXT, 1)) && rows.contains(&(BONUS_TEXT, 4)), "{rows:?}");
     engine.toggle_god();
 
+    // A74: the workers lie stunned under the stun stars (35/41, effect 2) until helped up.
+    let stars = |replies: &[Vec<u8>], worker: u64, op: u8| {
+        replies.iter().any(|r| r.starts_with(&[35, 0, op, 0]) && r[4..12] == worker.to_le_bytes())
+    };
     // The bonus: each worker goes free with a talk, thanks the player and runs.
     let mut now = 3_000;
     for n in 1..=4_u32 {
         let (worker, spot) = actor(&fight, &format!("captive_{n}"));
+        assert!(stars(&ready.replies, worker, 41), "worker {n} wears the stun stars");
         now += 1_000;
         let out = engine.handle(&click(worker), 77, spot, BRAWLER, now).unwrap();
+        assert!(stars(&out.replies, worker, 42), "worker {n} is helped up: the stars go");
         assert!(said(&out.replies, worker, WORKER_THANKS), "worker {n} thanks");
         assert!(objective(&out.replies, 2).contains(&(BONUS_TEXT, n as i32)), "{n}/4");
         let complete = objective(&out.replies, 3).iter().any(|(key, _)| *key == BONUS_TEXT);
@@ -243,6 +253,8 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     let mut all = met.replies.clone();
     let (mut waves, mut kills, mut facts) = (vec![spawned(&met.replies).len()], Vec::new(), Vec::new());
     let guards = guards(&fight);
+    // A swing at a wave enemy can also fell the bixies standing at the Queen (A74).
+    let mut wave_kills = 0;
     for _ in 0..400 {
         if engine.standing_enemies().iter().any(|e| e.0 == fauzz) {
             break;
@@ -261,6 +273,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         };
         let hit = engine.attack(guid, spot, BRAWLER, 0, now).unwrap();
         kills.extend(hit.kills.iter().map(|k| k.kind));
+        wave_kills += hit.kills.iter().filter(|k| !guards.contains(&k.guid)).count();
         facts.extend(hit.facts);
         let out = engine.tick(queen_at, BRAWLER, now + 100).unwrap();
         if !spawned(&hit.replies).is_empty() || !spawned(&out.replies).is_empty() {
@@ -270,8 +283,8 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         all.extend(out.replies);
         facts.extend(out.facts);
     }
-    assert_eq!(waves[..3], [3, 3, 3], "three waves of two Soldiers and a Battlemage: {waves:?}");
-    assert_eq!(kills.len(), 9, "the three waves, not a guard");
+    assert_eq!(waves[..3], [3, 3, 3], "three waves of two Unruly Warriors and an Unruly Mage: {waves:?}");
+    assert_eq!(wave_kills, 9, "the three waves' nine");
     assert!(!kills.contains(&FAUZZ), "Drone Fauzz is not in a wave");
     for line in &QUEEN_LINES[..4] {
         assert!(said(&all, queen, *line), "the Queen says {line}");
@@ -359,4 +372,74 @@ fn every_start_card_reads_to_its_last_byte() {
         let card = encounter_card::read_card(&out.replies[0]);
         assert!(!card.launch && !card.goals.is_empty(), "{name}");
     }
+}
+
+/// A74: a Bixie Tunnel (`sg_spawner_bixie_01`) sends its Bixie Drones two at a time while a
+/// player is at it and at most one of them lives, and destroying it stops them (the line
+/// "Attack the hive to stop the bixies from coming out!", wlFOW5TbYSI and YiiSNx4cjZw).
+#[test]
+fn a_bixie_tunnel_sends_drones_until_it_is_destroyed() {
+    let table = Table::load(&content_dir()).unwrap().unwrap();
+    let hive = table.entrances.iter().find(|e| e.id == "bixie_hive").unwrap();
+    let mut engine = shipped_engine();
+    engine.handle(&click(hive.guid), 77, hive.at, BRAWLER, 1_000).unwrap();
+    assert_eq!(engine.take_pending_battle(hive.at), Some(HIVE_FIGHT));
+    engine.begin(HIVE_FIGHT, at(hive.at), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 2_000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let came_out = |engine: &EncounterEngine, brood: &[u64]| {
+        let run = engine.fight_run().unwrap();
+        brood.iter().filter(|g| run.life(**g).is_some_and(|l| l != director::Life::Waiting)).count()
+    };
+    let brood_of = |tag: &str| -> Vec<u64> {
+        (0..fight.roster.len())
+            .filter(|&i| fight.roster[i].tags.iter().any(|t| t == tag))
+            .map(|i| fight.guid(Some(i)))
+            .collect()
+    };
+    let wait = |engine: &mut EncounterEngine, near: [f32; 3], now: &mut u64, steps: u32| {
+        for _ in 0..steps {
+            *now += 500;
+            engine.tick(near, BRAWLER, *now).unwrap();
+        }
+    };
+    // Tunnel 1: standing at it wakes it; two drones come out, no more while two live.
+    let (_, near) = actor(&fight, "tunnel_1");
+    let brood = brood_of("brood_1");
+    assert_eq!(brood.len(), 4, "tunnel 1 holds four drones");
+    assert_eq!(came_out(&engine, &brood), 0, "the drones wait inside");
+    let mut now = 3_000;
+    wait(&mut engine, near, &mut now, 30);
+    assert_eq!(came_out(&engine, &brood), 2, "two drones come out");
+    wait(&mut engine, near, &mut now, 30);
+    assert_eq!(came_out(&engine, &brood), 2, "no more while both live");
+    // Fell them: the next pair comes.
+    for _ in 0..400 {
+        let Some((guid, spot, _)) =
+            (engine.standing_enemies().into_iter()).find(|s| brood.contains(&s.0))
+        else {
+            break;
+        };
+        now += 700;
+        engine.attack(guid, spot, BRAWLER, 0, now).unwrap();
+    }
+    wait(&mut engine, near, &mut now, 30);
+    assert_eq!(came_out(&engine, &brood), 4, "the next pair comes out");
+    // Tunnel 2, destroyed as soon as it wakes: whatever came out is all that ever does.
+    let (tunnel, near) = actor(&fight, "tunnel_2");
+    let brood = brood_of("brood_2");
+    wait(&mut engine, near, &mut now, 1);
+    for _ in 0..400 {
+        if !engine.standing_enemies().iter().any(|s| s.0 == tunnel) {
+            break;
+        }
+        now += 700;
+        engine.attack(tunnel, near, BRAWLER, 0, now).unwrap();
+    }
+    assert!(!engine.standing_enemies().iter().any(|s| s.0 == tunnel), "the tunnel falls");
+    let before = came_out(&engine, &brood);
+    wait(&mut engine, near, &mut now, 60);
+    assert_eq!(came_out(&engine, &brood), before, "a destroyed tunnel sends no more");
+    assert!(before < brood.len(), "its last drones never came out");
 }

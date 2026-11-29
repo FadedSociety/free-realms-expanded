@@ -18,6 +18,8 @@ const FOLLOW_M: f32 = 8.0;
 /// (R) A freed captive's run for the way out: how far, and how long until it is gone.
 const FLEE_M: f32 = 6.0;
 const FLEE_MS: u64 = 3_000;
+/// The effect tag (35/41) an ally's pose effect hangs on; live put its one tag on 2.
+const POSE_TAG: i32 = 2;
 /// Results rows (39/47): the client's names (code-string table: 117298, 9005, 117309, 16375,
 /// 117302, 117296) and score types as `scorescreen.gfx` `ScoreItem.update` draws them: 0 a
 /// count, 1 and 3 count / max, 2 the count as a clock (seconds), 4 the total. The client's own
@@ -80,6 +82,11 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
             .or_else(|| crate::encounter::pickups::rank_table(slot.rank)),
     }))
     .ok()
+}
+
+/// Roster slot `i`'s held pose, from its actor row.
+fn pose_of(fight: &Fight, i: usize) -> Option<Pose> {
+    fight.actors.get(&fight.roster.get(i)?.key)?.pose
 }
 
 /// The enemies of a fight as the engine's roster, in roster order.
@@ -815,6 +822,14 @@ impl EncounterEngine {
                 if let Some(interact) = def.interact(i) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
+                if let Some(pose) = pose_of(def, i) {
+                    if pose.animation > 0 {
+                        out.replies.push(wire::animation(guid, pose.animation, true));
+                    }
+                    if pose.effect > 0 {
+                        out.replies.push(wire::attach(guid, POSE_TAG, pose.effect, 0));
+                    }
+                }
             }
         }
     }
@@ -882,6 +897,15 @@ impl EncounterEngine {
                 let since = *run.bind.clocks.entry(format!("fled:{i}")).or_insert(now_ms);
                 let gone = run.lives[i] == Life::Gone;
                 if gone && since == now_ms {
+                    // Helped up: it stands and its pose effect goes before it runs.
+                    if let Some(pose) = pose_of(&def, i) {
+                        if pose.effect > 0 {
+                            out.replies.push(wire::detach(guid, POSE_TAG));
+                        }
+                        if pose.animation > 0 {
+                            out.replies.push(wire::animation(guid, 1, true));
+                        }
+                    }
                     let (from, to) = (def.roster[i].spot, def.place.arrive);
                     let gap = horizontal_distance(from, to).max(0.01);
                     let way = [(to[0] - from[0]) / gap, 0.0, (to[2] - from[2]) / gap];

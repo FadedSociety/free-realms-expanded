@@ -267,6 +267,20 @@ pub struct ActorRow {
     pub guarded_by: Option<String>,
     pub side: Option<Side>,
     pub interact: Option<ActorInteract>,
+    /// An ally's held pose until it goes free (the Bixie Hive's stunned workers).
+    pub pose: Option<Pose>,
+}
+
+/// A looping base animation (35/8) and a composite effect tag (35/41) an ally holds from
+/// when it is drawn until it goes free; freeing it stands it up (base animation 1) and drops
+/// the effect (35/42). 0 leaves that half out.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct Pose {
+    /// `Resources/AnimationTypes.xml` slot id (e.g. 1402 com_knock_down).
+    pub animation: i32,
+    /// `ActorCompositeEffectDefinitions.xml` id (e.g. 2, the stun stars).
+    pub effect: i32,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -1195,6 +1209,11 @@ impl Fight {
             if let Some(room) = &row.room {
                 if !self.place.rooms.iter().any(|r| r.id == *room) {
                     return Err(format!("{at}/room: unknown room '{room}'"));
+                }
+            }
+            if let Some(pose) = row.pose {
+                if side != Side::Ally || pose.animation < 0 || pose.effect < 0 {
+                    return Err(format!("{at}/pose: only an ally holds a pose; its ids are 0 or more"));
                 }
             }
             let mut tags = vec![format!("actor:{key}"), format!("kind:{}", row.definition)];

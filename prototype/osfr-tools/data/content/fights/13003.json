@@ -39,8 +39,8 @@
   "kinds": {
     "bixie_soldier": {
       "definition_id": 930053,
-      "name": "Bixie Soldier",
-      "name_id": 440711,
+      "name": "Unruly Warrior",
+      "name_id": 16348,
       "model_id": 220,
       "rank": "minion",
       "behaviour": {
@@ -98,8 +98,8 @@
     },
     "bixie_battlemage": {
       "definition_id": 930052,
-      "name": "Bixie Battlemage",
-      "name_id": 440712,
+      "name": "Unruly Mage",
+      "name_id": 16347,
       "model_id": 211,
       "rank": "minion"
     },
@@ -126,29 +126,105 @@
       "model_id": 219,
       "rank": "normal",
       "side": "ally"
+    },
+    "unruly_elite": {
+      "definition_id": 1300352,
+      "name": "Unruly Elite",
+      "name_id": 16346,
+      "model_id": 218,
+      "rank": "elite",
+      "scale": 1.3,
+      "behaviour": {
+        "rules": [
+          {
+            "id": "l1189_bark",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_ids": [
+                    38287,
+                    38288,
+                    38289,
+                    38290
+                  ],
+                  "how": "bubble"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "l1189_taunt",
+            "when": {
+              "every": {
+                "ms": 9000,
+                "first_ms": 7000
+              }
+            },
+            "if": [
+              {
+                "chance": 0.35
+              }
+            ],
+            "do": [
+              {
+                "say": {
+                  "text_ids": [
+                    38287,
+                    38288,
+                    38289,
+                    38290
+                  ],
+                  "how": "bubble"
+                }
+              }
+            ],
+            "cooldown_ms": 15000
+          }
+        ]
+      }
+    },
+    "bixie_tunnel": {
+      "definition_id": 1300353,
+      "name": "Bixie Tunnel",
+      "name_id": 421143,
+      "model_id": 1906,
+      "rank": "object",
+      "max_health": 2000
+    },
+    "bixie_drone": {
+      "definition_id": 1300354,
+      "name": "Bixie Drone",
+      "name_id": 421147,
+      "model_id": 220,
+      "rank": "minion",
+      "scale": 0.85
     }
   },
   "actors": {
     "g1": {
       "definition": "bixie_soldier",
       "at": [
-        331.9,
-        80.09,
-        253.75
+        278.63,
+        80.18,
+        263.89
       ],
-      "heading": 1.902,
+      "heading": 2.002,
       "tags": [
         "guards"
       ]
     },
     "g2": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        334.86,
-        80.1,
-        254.76
+        275.97,
+        80.18,
+        262.91
       ],
-      "heading": 2.057,
+      "heading": 2.002,
       "tags": [
         "guards"
       ]
@@ -156,11 +232,11 @@
     "g3": {
       "definition": "bixie_soldier",
       "at": [
-        329.58,
-        80.03,
-        251.56
+        274.99,
+        80.18,
+        265.57
       ],
-      "heading": 1.729,
+      "heading": 2.002,
       "tags": [
         "guards"
       ]
@@ -168,11 +244,11 @@
     "g4": {
       "definition": "bixie_battlemage",
       "at": [
-        293.89,
-        83.88,
-        261.18
+        277.65,
+        80.18,
+        266.55
       ],
-      "heading": 1.396,
+      "heading": 2.002,
       "tags": [
         "guards"
       ]
@@ -180,47 +256,47 @@
     "g5": {
       "definition": "bixie_soldier",
       "at": [
-        291.32,
-        83.57,
-        259.07
+        255.54,
+        79.95,
+        289.88
       ],
-      "heading": 1.295,
+      "heading": 2.44,
       "tags": [
         "guards"
       ]
     },
     "g6": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        296.57,
-        83.86,
-        262.33
+        252.28,
+        79.95,
+        291.06
       ],
-      "heading": 1.46,
+      "heading": 2.44,
       "tags": [
         "guards"
       ]
     },
     "g7": {
-      "definition": "bixie_soldier",
+      "definition": "bixie_battlemage",
       "at": [
-        257.42,
-        79.97,
-        293.36
+        254.93,
+        79.95,
+        293.29
       ],
-      "heading": 3.014,
+      "heading": 2.44,
       "tags": [
         "guards"
       ]
     },
     "g8": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        258.15,
-        79.98,
-        290.47
+        289.53,
+        80.69,
+        305.68
       ],
-      "heading": 3.06,
+      "heading": -1.955,
       "tags": [
         "guards"
       ]
@@ -228,35 +304,35 @@
     "g9": {
       "definition": "bixie_soldier",
       "at": [
-        254.12,
-        79.92,
-        292.28
+        290.09,
+        80.69,
+        307.96
       ],
-      "heading": 2.685,
+      "heading": -1.955,
       "tags": [
         "guards"
       ]
     },
     "g10": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        242.65,
-        81.37,
-        322.29
+        292.44,
+        80.69,
+        308.13
       ],
-      "heading": -2.972,
+      "heading": -1.955,
       "tags": [
         "guards"
       ]
     },
     "g11": {
-      "definition": "bixie_soldier",
+      "definition": "bixie_battlemage",
       "at": [
-        245.08,
-        81.51,
-        321.26
+        293.32,
+        80.69,
+        305.95
       ],
-      "heading": -2.751,
+      "heading": -1.955,
       "tags": [
         "guards"
       ]
@@ -264,35 +340,36 @@
     "g12": {
       "definition": "bixie_battlemage",
       "at": [
-        244.59,
-        81.46,
-        324.68
+        291.52,
+        80.69,
+        304.43
       ],
-      "heading": -2.869,
+      "heading": -1.955,
       "tags": [
         "guards"
       ]
     },
     "g13": {
-      "definition": "bixie_soldier",
+      "definition": "unruly_elite",
       "at": [
-        214.07,
-        80.0,
-        347.31
+        237.59,
+        81.18,
+        308.84
       ],
-      "heading": 1.126,
+      "heading": 1.523,
       "tags": [
-        "guards"
+        "guards",
+        "elite"
       ]
     },
     "g14": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        210.43,
-        80.02,
-        346.95
+        239.59,
+        81.18,
+        308.94
       ],
-      "heading": 1.245,
+      "heading": 1.523,
       "tags": [
         "guards"
       ]
@@ -300,23 +377,23 @@
     "g15": {
       "definition": "bixie_soldier",
       "at": [
-        217.11,
-        80.03,
-        348.19
+        235.59,
+        81.18,
+        308.74
       ],
-      "heading": 0.994,
+      "heading": 1.523,
       "tags": [
         "guards"
       ]
     },
     "g16": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        179.75,
-        79.67,
-        374.71
+        204.86,
+        80.91,
+        338.84
       ],
-      "heading": 0.069,
+      "heading": 0.918,
       "tags": [
         "guards"
       ]
@@ -324,35 +401,516 @@
     "g17": {
       "definition": "bixie_soldier",
       "at": [
-        182.04,
-        79.79,
-        376.03
+        204.48,
+        80.91,
+        336.04
       ],
-      "heading": -1.931,
+      "heading": 0.918,
       "tags": [
         "guards"
       ]
     },
     "g18": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
-        175.89,
-        79.54,
-        375.81
+        201.68,
+        80.91,
+        336.42
       ],
-      "heading": 1.731,
+      "heading": 0.918,
       "tags": [
         "guards"
+      ]
+    },
+    "g19": {
+      "definition": "bixie_battlemage",
+      "at": [
+        202.06,
+        80.91,
+        339.22
+      ],
+      "heading": 0.918,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g20": {
+      "definition": "unruly_elite",
+      "at": [
+        187.62,
+        80.93,
+        360.73
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards",
+        "elite"
+      ]
+    },
+    "g21": {
+      "definition": "bixie_soldier",
+      "at": [
+        188.17,
+        80.93,
+        358.81
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g22": {
+      "definition": "bixie_soldier",
+      "at": [
+        185.68,
+        80.93,
+        361.22
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g23": {
+      "definition": "bixie_battlemage",
+      "at": [
+        189.01,
+        80.93,
+        362.17
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g24": {
+      "definition": "bixie_soldier",
+      "at": [
+        175.98,
+        80.14,
+        418.58
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g25": {
+      "definition": "bixie_soldier",
+      "at": [
+        173.63,
+        80.14,
+        420.15
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g26": {
+      "definition": "bixie_soldier",
+      "at": [
+        175.2,
+        80.14,
+        422.5
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g27": {
+      "definition": "bixie_battlemage",
+      "at": [
+        177.55,
+        80.14,
+        420.93
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g28": {
+      "definition": "bixie_soldier",
+      "at": [
+        147.14,
+        80.59,
+        425.67
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g29": {
+      "definition": "bixie_soldier",
+      "at": [
+        144.82,
+        80.59,
+        424.05
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g30": {
+      "definition": "bixie_soldier",
+      "at": [
+        143.2,
+        80.59,
+        426.37
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g31": {
+      "definition": "bixie_battlemage",
+      "at": [
+        145.52,
+        80.59,
+        427.99
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g32": {
+      "definition": "bixie_soldier",
+      "at": [
+        113.77,
+        79.51,
+        398.33
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g33": {
+      "definition": "bixie_soldier",
+      "at": [
+        113.59,
+        79.51,
+        395.51
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g34": {
+      "definition": "bixie_soldier",
+      "at": [
+        110.77,
+        79.51,
+        395.69
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g35": {
+      "definition": "bixie_battlemage",
+      "at": [
+        110.95,
+        79.51,
+        398.51
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g36": {
+      "definition": "bixie_soldier",
+      "at": [
+        116.4,
+        81.13,
+        358.61
+      ],
+      "heading": -0.107,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g37": {
+      "definition": "bixie_soldier",
+      "at": [
+        118.44,
+        81.13,
+        355.81
+      ],
+      "heading": -0.107,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g38": {
+      "definition": "bixie_battlemage",
+      "at": [
+        114.99,
+        81.13,
+        355.44
+      ],
+      "heading": -0.107,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1": {
+      "definition": "bixie_tunnel",
+      "at": [
+        256.62,
+        81.28,
+        340.83
+      ],
+      "heading": -2.605,
+      "tags": [
+        "guards",
+        "tunnel"
+      ],
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "warn",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_id": 421148,
+                  "how": "system"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 8000,
+                "first_ms": 1000
+              }
+            },
+            "if": [
+              {
+                "tag_alive": {
+                  "tag": "brood_1",
+                  "max": 1
+                }
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "brood_1",
+                  "count": 2,
+                  "at": "self",
+                  "radius": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "drone_1_1": {
+      "definition": "bixie_drone",
+      "at": [
+        256.62,
+        81.28,
+        342.33
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_1"
+      ]
+    },
+    "drone_1_2": {
+      "definition": "bixie_drone",
+      "at": [
+        258.12,
+        81.28,
+        340.83
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_1"
+      ]
+    },
+    "drone_1_3": {
+      "definition": "bixie_drone",
+      "at": [
+        256.62,
+        81.28,
+        339.33
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_1"
+      ]
+    },
+    "drone_1_4": {
+      "definition": "bixie_drone",
+      "at": [
+        255.12,
+        81.28,
+        340.83
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_1"
+      ]
+    },
+    "tunnel_2": {
+      "definition": "bixie_tunnel",
+      "at": [
+        204.37,
+        81.74,
+        302.02
+      ],
+      "heading": -0.031,
+      "tags": [
+        "guards",
+        "tunnel"
+      ],
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "warn",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_id": 421148,
+                  "how": "system"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 8000,
+                "first_ms": 1000
+              }
+            },
+            "if": [
+              {
+                "tag_alive": {
+                  "tag": "brood_2",
+                  "max": 1
+                }
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "brood_2",
+                  "count": 2,
+                  "at": "self",
+                  "radius": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "drone_2_1": {
+      "definition": "bixie_drone",
+      "at": [
+        204.37,
+        81.74,
+        303.52
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_2"
+      ]
+    },
+    "drone_2_2": {
+      "definition": "bixie_drone",
+      "at": [
+        205.87,
+        81.74,
+        302.02
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_2"
+      ]
+    },
+    "drone_2_3": {
+      "definition": "bixie_drone",
+      "at": [
+        204.37,
+        81.74,
+        300.52
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_2"
+      ]
+    },
+    "drone_2_4": {
+      "definition": "bixie_drone",
+      "at": [
+        202.87,
+        81.74,
+        302.02
+      ],
+      "dormant": true,
+      "tags": [
+        "guards",
+        "brood",
+        "brood_2"
       ]
     },
     "boss": {
       "definition": "drone_fauzz",
       "at": [
-        143.9,
-        79.76,
-        423.08
+        148.17,
+        80.59,
+        426.02
       ],
-      "heading": 0.626,
+      "heading": 1.749,
       "boss": true,
       "dormant": true,
       "scale": 1.3
@@ -360,10 +918,11 @@
     "speaker": {
       "definition": "bixie_queen",
       "at": [
-        143.69,
-        79.88,
-        424.64
+        113.1,
+        81.48,
+        357.1
       ],
+      "heading": 0.0,
       "tags": [
         "speaker"
       ]
@@ -371,75 +930,95 @@
     "captive_1": {
       "definition": "frightened_bixie_worker",
       "at": [
-        329.37,
-        80.1,
-        251.95
+        313.31,
+        86.12,
+        312.47
       ],
+      "heading": -1.84,
       "tags": [
         "captive",
         "captive_1"
-      ]
+      ],
+      "pose": {
+        "animation": 1401,
+        "effect": 2
+      }
     },
     "captive_2": {
       "definition": "frightened_bixie_worker",
       "at": [
-        259.01,
-        79.92,
-        291.79
+        237.59,
+        86.12,
+        379.62
       ],
+      "heading": 2.686,
       "tags": [
         "captive",
         "captive_2"
-      ]
+      ],
+      "pose": {
+        "animation": 1401,
+        "effect": 2
+      }
     },
     "captive_3": {
       "definition": "frightened_bixie_worker",
       "at": [
-        245.56,
-        81.37,
-        323.2
+        262.89,
+        80.66,
+        383.22
       ],
+      "heading": -1.712,
       "tags": [
         "captive",
         "captive_3"
-      ]
+      ],
+      "pose": {
+        "animation": 1401,
+        "effect": 2
+      }
     },
     "captive_4": {
       "definition": "frightened_bixie_worker",
       "at": [
-        176.41,
-        79.79,
-        375.0
+        142.22,
+        80.26,
+        350.42
       ],
+      "heading": -1.345,
       "tags": [
         "captive",
         "captive_4"
-      ]
+      ],
+      "pose": {
+        "animation": 1401,
+        "effect": 2
+      }
     }
   },
   "points": {
     "speaker": [
       [
-        143.69,
-        79.88,
-        424.64
+        113.1,
+        81.48,
+        357.1
       ]
     ],
     "finale": [
       [
-        146.33,
-        79.86,
-        425.19
+        116.61,
+        81.13,
+        356.62
       ],
       [
-        140.83,
-        80.03,
-        425.66
+        118.61,
+        81.13,
+        360.62
       ],
       [
-        143.9,
-        79.76,
-        423.08
+        117.61,
+        81.13,
+        352.62
       ]
     ]
   },
@@ -783,7 +1362,21 @@
       "kind": "reconstructed",
       "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/bixie_hive.json, its notes page and the fork battle; the entrance counts as battle 12370 for quests."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Bixie Hive' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/fr_place_Bixie_Hive.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Blue Defense Warrior Gauntlets' as 'Base Defense Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."},
-    {"kind": "capture", "evidence": "L1199 (KNOWN-BUGS A28): Bixie Soldier and Bixie Battlemage are rank minion, as their enemies.json catalogue rows say: capture p12 (2014-03-25) measured a Bixie Soldier at 260 health = 279 x 0.932, the minion rank at tier 1; the Battlemages stood among them (R). The generator had ranked every kind but the boss normal, about 3x the captured health. Of all 221 fight kinds and 42 field battle rows, the only rank conflict the evidence settles (lab audit fight-kind-ranks-20261113.md)"}
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Bixie Hive' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/fr_place_Bixie_Hive.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Blue Defense Warrior Gauntlets' as 'Base Defense Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "capture",
+      "evidence": "L1199 (KNOWN-BUGS A28): Bixie Soldier and Bixie Battlemage are rank minion, as their enemies.json catalogue rows say: capture p12 (2014-03-25) measured a Bixie Soldier at 260 health = 279 x 0.932, the minion rank at tier 1; the Battlemages stood among them (R). The generator had ranked every kind but the boss normal, about 3x the captured health. Of all 221 fight kinds and 42 field battle rows, the only rank conflict the evidence settles (lab audit fight-kind-ranks-20261113.md)"
+    },
+    {
+      "kind": "video",
+      "evidence": "A74 (2026-11-29), the layout: five live videos (PkDgb0sfUD8 2012, 5_U-uAzDuR4 2013, YiiSNx4cjZw 2012, wlFOW5TbYSI 2010, G_ae2dL1V2c 2009) tracked frame by frame on the sg_bixie_hive minimap mosaic (lab/tools/minimap_reader.py + minimap_match.py, scores 0.88-0.97); a standing enemy group is a minimap dot seen in 4-5 videos at one spot, a tunnel the dot that goes when the player destroys it, the workers where the 2013 player pressed X as the bonus counted (1/4 at 40 s, 2/4 at 76, 3/4 at 82, 4/4 at 164), the Queen where the 2013 player stood beside her (158 s). Names: Unruly Warrior 16348, Unruly Mage 16347 (G_ae2dL1V2c plates), Unruly Elite 16346 (plates in four videos), Bixie Tunnel 421143 with its line 421148 'Attack the hive to stop the bixies from coming out!' (wlFOW5TbYSI and YiiSNx4cjZw chat)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A74: heights are the client's own floor at each spot (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; Drone Fauzz waits beside the last group at the east end (fought there in 5_U-uAzDuR4 and PkDgb0sfUD8); the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
+    }
   ]
 }

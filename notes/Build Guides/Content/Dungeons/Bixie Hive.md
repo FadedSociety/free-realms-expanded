@@ -61,6 +61,44 @@ How the bonus works: a worker is a "Frightened Bixie Worker" NPC with a "Press X
 
 Sources: [video 5_U-uAzDuR4/00160 to 00192, PkDgb0sfUD8/00086 to 00102] [wiki: Bixie Queen]
 
+## Layout from the videos
+
+How it was mapped: every frame of the five live videos (PkDgb0sfUD8 2012, 5_U-uAzDuR4 2013, YiiSNx4cjZw 2012, wlFOW5TbYSI 2010, G_ae2dL1V2c 2009; one frame per 2 s) had its minimap matched on the sg_bixie_hive minimap mosaic (`lab/tools/minimap_reader.py`, `minimap_match.py`; match scores 0.88-0.97), which gives the player's spot and every red dot's spot. A standing group is a dot seen at one spot in 4-5 videos; a tunnel is the dot that goes when the player destroys it. Heights are the client's own floor at each spot, read natively (`realm goto` from 4 m and 16 m above, then `realm mark`; run client-baseline-20261129T220328Z). Coordinates are the arena's x, y, z.
+
+| Spot | x, y, z | What stands there | Count seen | Sources |
+|---|---|---|---|---|
+| Arrival | 353.5, 86.7, 229.4 | Start of the run | - | [video all four full runs, t=0] |
+| Group 1 | 276.8, 80.2, 264.7 | Bixies on the first ledge | 4-6 | [video 5_U-uAzDuR4/00008-00016, YiiSNx4cjZw/00006-00012, wlFOW5TbYSI/00008-00016] |
+| Group 2 | 254.3, 80.0, 291.4 | Next room | 3-4 | [video 5_U-uAzDuR4/00018-00024, wlFOW5TbYSI/00028-00036] |
+| Group 3 | 291.4, 80.7, 306.4 | Side room | 4-10 | [video 5_U-uAzDuR4/00026-00034, wlFOW5TbYSI/00038-00048] |
+| Worker 1 | 313.3, 86.1, 312.5 | Frightened Bixie Worker by the big roped hive | 1 | [video 5_U-uAzDuR4/00040, bonus 1/4] |
+| Elite 1 | 237.6, 81.2, 308.8 | **Unruly Elite** (big plate and bar, larger body) | 1 (+ small bixies) | [video 5_U-uAzDuR4/00054-00058, YiiSNx4cjZw/00028-00036, wlFOW5TbYSI/00054-00064] |
+| Tunnel 1 | 256.6, 81.3, 340.8 | **Bixie Tunnel**, bixies around it | 3-4 near it | [video 5_U-uAzDuR4/00062-00066, YiiSNx4cjZw/00058-00062, wlFOW5TbYSI/00078-00090] |
+| Worker 2 | 237.6, 86.1, 379.6 | In the dark raised east room | 1 | [video 5_U-uAzDuR4/00076, bonus 2/4] |
+| Worker 3 | 262.9, 80.7, 383.2 | East room | 1 | [video 5_U-uAzDuR4/00082, bonus 3/4] |
+| Group 5 | 203.3, 80.9, 337.6 | Pod room | 3-5 | [video 5_U-uAzDuR4/00092-00102, wlFOW5TbYSI/00092-00098] |
+| Tunnel 2 | 204.4, 81.7, 302.0 | **Bixie Tunnel**, bixies at the pods beside it | 5-6 near it | [video 5_U-uAzDuR4/00104-00106, YiiSNx4cjZw/00084-00090, wlFOW5TbYSI/00100-00110] |
+| Elite 2 | 187.6, 80.9, 360.7 | **Unruly Elite** with bixies | 1 + 4-5 | [video 5_U-uAzDuR4/00116-00122, YiiSNx4cjZw/00104-00110, wlFOW5TbYSI/00126-00136] |
+| Group 7 | 175.6, 80.1, 420.5 | Before the last room | 5-6 | [video 5_U-uAzDuR4/00126-00132, wlFOW5TbYSI/00144-00150] |
+| Group 8 | 145.2, 80.6, 426.0 | East end of the last room; Drone Fauzz is fought here in two runs | 3-5 | [video 5_U-uAzDuR4/00134-00142 and 00184-00190, PkDgb0sfUD8/00092-00100] |
+| Group 9 | 112.3, 79.5, 397.0 | North side of the last room | 5-6 | [video 5_U-uAzDuR4/00146-00150, wlFOW5TbYSI/00168-00178] |
+| Queen | 113.1, 81.5, 357.1 | **Bixie Queen**, bixies on her ("Get your hands off of us you brutes!") | 3 at her | [video 5_U-uAzDuR4/00156-00160, YiiSNx4cjZw/00164-00176, wlFOW5TbYSI/00180-00186] |
+| Worker 4 | 142.2, 80.3, 350.4 | Queen's room | 1 | [video 5_U-uAzDuR4/00164, bonus done at 00166] |
+
+The route in every run: arrival, group 1, group 2, the side room (group 3, worker 1), elite 1, tunnel 1, the east room (workers 2 and 3), group 5, tunnel 2, elite 2, group 7, group 8, group 9, the Queen (worker 4). Fauzz is fought either beside the Queen (YiiSNx4cjZw 202-216 s, wlFOW5TbYSI 220-226 s) or at group 8's end of the room (5_U-uAzDuR4, PkDgb0sfUD8).
+
+### What each thing looks like
+
+| Thing | Look and behaviour | Sources |
+|---|---|---|
+| Unruly bixies | Small bixies with **no nameplate and no health bar**. Plates read "Unruly Warrior" and "Unruly Mage" in the 2009 boss room (client 16348, 16347). A defeated one lies on the ground renamed "Injured Mage" or "Injured Elite" (client 629246088/2623431566, 2723290881/3226411201), the bodies the Medic quest revives. | [video G_ae2dL1V2c/00004, PkDgb0sfUD8/00026, 00062] [client] |
+| Unruly Elite | The only bixies with a plate: "Unruly Elite" (client 16346) in large letters with a long health bar; a visibly bigger red/orange body. Two per run. | [video 5_U-uAzDuR4/00058, YiiSNx4cjZw/00030, 00110, wlFOW5TbYSI/00060, PkDgb0sfUD8/00058-00060] |
+| Bixie Tunnel | Cream honeycomb horn-shaped hive with a dark hexagonal mouth, about three times the player's height (client model `sg_spawner_bixie_01.adr`, 1906). Red plate "Bixie Tunnel" (client 421143), a health bar and a pink down-arrow over it. The player attacks it like an enemy; a big hit destroys it. The line "Attack the hive to stop the bixies from coming out!" (client 421148) shows while one is near. Two per run; more of the same shape sit on far walls with no plate. "Bixie Drone" (client 421147) sits in the same text block. | [video 5_U-uAzDuR4/00064-00066, 00106, YiiSNx4cjZw/00058-00062, 00084-00096, wlFOW5TbYSI/00084-00090, 00116-00122] [client] |
+| Frightened Bixie Worker | Small worker bixie; prompt "Frightened Bixie Worker, Press X or (mouse)". Talking counts it on the bonus and it says "Oh, thank goodness! I thought help would never come!" (130474). The owner remembers them lying on the ground with stars around them until helped up; the frames are too small to show the pose. | [video 5_U-uAzDuR4/00040, 00076, 00082, 00164] [owner 2026-11-29] |
+| Goals panel | "Goals (2)": "Save the Queen from unruly Bixies." and "Bonus: Save the Frightened Bixie Workers! - N/4". Each save flashes the row green; at 4/4 the bonus row shows a check with no count and "You receive 1 ... Gloves" (the job's bonus clothing). The main goal checks with a "Goal Complete!" banner when Fauzz falls. The 2010 run had only the main goal (no bonus yet). | [video 5_U-uAzDuR4/00002-00190, PkDgb0sfUD8/00000-00110, wlFOW5TbYSI/00226] |
+| Queen's power-ups | Pink heart pickups on the floor during the last fight ("I'll create some power ups for you to use!"). | [video 5_U-uAzDuR4/00182-00190] |
+| End | "Exit, Press X", then "YOU WIN! Bixie Hive", the prize wheel, the results panel with a Members Only Bonus tile. The 2009 score screen counted 32 enemies defeated. | [video YiiSNx4cjZw/00216-00236, G_ae2dL1V2c/00112] |
+
 ## Rewards
 
 | Reward | Detail | Sources |
@@ -117,7 +155,8 @@ NPCs: [[Bixie Queen]], [[Drone Fauzz]], [[Sergeant Larkspur]]. Zone: [[NPCs - Sa
 
 - Group size and the party size behind "full group".
 - Star payout in video (only the wiki's "228 Stars or less").
-- Wave structure and what the Bixie Tunnel does when destroyed.
+- How many bixies a Bixie Tunnel sends and how often (no frame shows one coming out); destroying it stops them (the chat line).
+- The workers' lying pose with stars (the owner's memory; too small in every frame).
 - Whether the Queen's power-ups are timed or fixed pickups, and what they do.
 - Which quest owns each description above (titles).
 - Fauzz's real ability list and health.
