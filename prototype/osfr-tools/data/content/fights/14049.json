@@ -19,17 +19,17 @@
     }
   },
   "place": {
-    "zone": 1242,
-    "arena": "sg_random_encounter_02",
+    "zone": 1248,
+    "arena": "ss_random_encounter_01",
     "arrive": [
-      139.68,
-      1.12,
-      147.24
+      139.16,
+      0.29,
+      143.9
     ],
     "exit_door": [
-      143.59,
-      0.31,
-      157.32
+      142.45,
+      1.42,
+      151.7
     ]
   },
   "rules": {
@@ -73,9 +73,9 @@
     "boss": {
       "definition": "ghost_ninja_striker",
       "at": [
-        151.99,
-        -1.57,
-        182.89
+        150.37,
+        -0.42,
+        186.47
       ],
       "heading": -2.809,
       "boss": true,
@@ -85,60 +85,60 @@
   "points": {
     "w1_ghost_ninja": [
       [
-        112.88,
-        0.74,
-        144.99
+        117.86,
+        -0.21,
+        140.96
       ],
       [
-        115.44,
-        1.35,
-        133.2
+        108.83,
+        2.78,
+        135.16
       ],
       [
-        115.55,
-        0.26,
-        148.23
+        130.91,
+        2.27,
+        127.17
       ]
     ],
     "w2_w58_stealthy_despoiler_l9_enemy": [
       [
-        114.48,
-        -0.3,
-        181.6
+        141.96,
+        -0.6,
+        169.56
       ],
       [
-        139.47,
-        -0.76,
-        175.29
+        140.04,
+        -0.87,
+        178.3
       ]
     ],
     "w2_ghost_ninja": [
       [
-        123.8,
-        0.13,
-        153.98
+        111.99,
+        -1.48,
+        153.16
       ],
       [
-        124.25,
-        -0.56,
-        177.91
+        127.71,
+        -0.72,
+        171.84
       ]
     ],
     "w3_w58_stealthy_despoiler_l9_enemy": [
       [
-        121.07,
-        0.0,
-        190.4
+        157.4,
+        1.33,
+        137.96
       ],
       [
-        149.34,
-        0.6,
-        160.6
+        166.78,
+        -0.53,
+        165.17
       ],
       [
-        154.88,
-        0.02,
-        173.93
+        146.98,
+        -0.95,
+        173.2
       ]
     ]
   },
@@ -303,6 +303,13 @@
       "kind": "reconstructed",
       "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/stealthy_despoilers.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/stealthy_despoilers.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 (2026-11-29): the wiki's Stealthy Despoilers page says 'Click on Stealthy Despoiler in Seaside to begin this battle'; the fork had laid it out in the forest clearing sg_random_encounter_02. It runs in Seaside's ss_random_encounter_01 on the spots Mudshell's fight (14074) uses there: the same waves and kinds, each spawn on a Mudshell spot of its wave, the boss on Mudshell's."
+    }
   ]
 }

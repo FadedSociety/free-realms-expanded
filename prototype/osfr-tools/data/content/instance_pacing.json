@@ -345,6 +345,42 @@
         "cooldown_ms": 3000
       },
       "source": "(R) A72 (2026-11-29) pacing for fight 14074: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 4 own waves cycle to 5, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
+    },
+    "14010": {
+      "waves": 6,
+      "wave_gap_ms": 15000,
+      "max_attackers": 1,
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) A72 (2026-11-29) pacing for fight 14010: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
+    },
+    "14030": {
+      "waves": 5,
+      "wave_gap_ms": 15000,
+      "max_attackers": 1,
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) A72 (2026-11-29) pacing for fight 14030: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 2 own waves cycle to 5, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
+    },
+    "14052": {
+      "waves": 6,
+      "wave_gap_ms": 15000,
+      "max_attackers": 1,
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) A72 (2026-11-29) pacing for fight 14052: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     }
   }
 }

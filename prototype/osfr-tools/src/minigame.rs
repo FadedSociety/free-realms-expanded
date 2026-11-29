@@ -1377,6 +1377,15 @@ pub fn goal_done_packets(goal: u32) -> [Vec<u8>; 2] {
     [panel, record]
 }
 
+/// 47/5 (dispatch `00a91bf0` case 5, no body): `ObjectiveWindowHide` (`00a89b60`) clears the
+/// Goals panel's rows (`00cb7e20`) and hides it. A73: a battle left through 41/109 kept its rows,
+/// so each later battle listed every earlier one's goals too.
+pub fn goal_panel_clear_packet() -> Vec<u8> {
+    let mut bytes = FAMILY_UI.to_le_bytes().to_vec();
+    bytes.push(5);
+    bytes
+}
+
 /// 47/4 and 45/4 (`00a8d0e0`, `009b4600`): the goal is broken.
 pub fn goal_failed_packets(goal: u32) -> [Vec<u8>; 2] {
     [FAMILY_UI, FAMILY_OBJECTIVE].map(|family| {

@@ -766,6 +766,28 @@ fn leaving_a_run_removes_the_coin_piles_left_on_the_ground() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// A73 (native, 2026-11-29): each battle left through 41/109 kept its goal in the Goals panel,
+/// so the fifth battle listed five goals. Leaving clears the panel (47/5, `ObjectiveWindowHide`).
+#[test]
+fn leaving_a_run_clears_the_goals_panel() {
+    let (dir, mut engine) = engine_with(&[fight(
+        630,
+        json!({
+            "kind": "dungeon",
+            "actors": {"guard": {"definition": "grunt", "at": [0, 0, 30]}},
+            "objectives": [{"id": "guard", "kind": "defeat", "text_id": 14,
+                            "target": {"actor": "guard"}, "primary": true}]
+        }),
+    )]);
+    enter(&mut engine, 630, 1_000);
+    let left = engine.exit().unwrap();
+    assert!(
+        left.replies.iter().any(|r| r.as_slice() == [47, 0, 5]),
+        "leaving sends 47/5"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// A26 (native, 2026-11-13): the Bixie Hive's first guards stood 32-34 m from the arrival,
 /// inside the 40 m chase limit, and charged the player before they could act. In a dungeon (an
 /// unpaced fight) an enemy standing there from the start waits until the player comes within

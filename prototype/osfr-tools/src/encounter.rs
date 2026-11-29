@@ -2085,6 +2085,8 @@ impl EncounterEngine {
             replies.push(self.knockout_state(false));
         }
         replies.extend(self.remove_pickups());
+        // A73: the Goals panel keeps a left battle's rows unless told to clear.
+        replies.push(crate::minigame::goal_panel_clear_packet());
         self.state.player_health = self.max_health;
         self.reset_session();
         self.run_closed();
@@ -2113,6 +2115,8 @@ impl EncounterEngine {
         let stood_up = (self.state.player_health == 0).then(|| self.knockout_state(false));
         let mut replies: Vec<Vec<u8>> = stood_up.into_iter().collect();
         replies.extend(self.remove_pickups());
+        // A73: the retry's 47/1 rows would be skipped as known ids, keeping the old counts.
+        replies.push(crate::minigame::goal_panel_clear_packet());
         self.state.player_health = self.max_health;
         self.reset_session();
         self.run_closed();
