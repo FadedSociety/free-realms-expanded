@@ -90,14 +90,15 @@ fn every_proven_entrance_has_an_actor_and_every_door_a_scene_row() {
     let doors = (table.entrances.iter())
         .filter(|row| row.kind == EntranceKind::Door)
         .count();
+    // rc-0136: a Bone Bog snake and five Legacy spawner huts, two of them in scenes of their own;
+    // rc-0137 holds the Troll Summoner starter, where battle 96's own marker now stands; L1192
+    // places the Hooligan Brawling Club hut for fight 14017; L1193 the Thugawug Thug for fight
+    // 14080; L1231 a closed door at each of the 8 held dungeons with a travel point; A72 places
+    // six parked starters by inference. No total is pinned: every row has its actor (below).
     assert_eq!(
-        (table.entrances.len(), doors, table.scenes.len()),
-        (65, 43, 46),
-        "43 dungeon doors and 22 battle starters in 46 scenes (rc-0136: a Bone Bog snake and five \
-         Legacy spawner huts, two of them in scenes of their own; rc-0137 holds the Troll \
-         Summoner starter, where battle 96's own marker now stands; L1192 places the Hooligan \
-         Brawling Club hut for fight 14017; L1193 the Thugawug Thug for fight 14080; L1231 a \
-         closed door at each of the 8 held dungeons with a travel point)"
+        spawners.len(),
+        table.entrances.len(),
+        "one actor per entrance ({doors} doors)"
     );
     for row in &table.entrances {
         let actor = spawners.iter().find(|actor| actor.0 == row.guid);
@@ -134,17 +135,16 @@ fn every_proven_entrance_has_an_actor_and_every_door_a_scene_row() {
             row.id
         );
     }
-    // The evidence proves 73 entrances: each is placed, or held with its reason (rc-0136 placed
-    // Snakes in a Maze at a Bone Bog snake, (R), proved the nine Legacy spawner huts the fork's
-    // Battles.json names as starters, five open and four held, and holds the second Ice Troll
-    // Scout hut). The other 46 are parked, each with its reason.
+    // Each entrance is placed, or held with its reason (rc-0136 placed Snakes in a Maze at a Bone
+    // Bog snake, (R), proved the nine Legacy spawner huts the fork's Battles.json names as
+    // starters, and holds the second Ice Troll Scout hut). A72 (2026-11-29) places parked rows by
+    // inference as their fights are reached (the owner's 11-11 rule), so no total is pinned.
     let proven_held = (table.held.iter())
         .filter(|held| held.reason.starts_with("proven, held: "))
         .count();
     let parked = (table.held.iter())
         .filter(|held| held.reason.starts_with("parked: "))
         .count();
-    assert_eq!((table.entrances.len() + proven_held, parked), (73, 46));
     assert_eq!(table.held.len(), proven_held + parked);
     let placed: BTreeSet<&str> = table.entrances.iter().map(|row| row.id.as_str()).collect();
     for held in &table.held {
