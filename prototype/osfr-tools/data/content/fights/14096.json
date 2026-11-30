@@ -46,26 +46,26 @@
     }
   },
   "kinds": {
-    "yeti": {
-      "definition_id": 930073,
-      "name": "Yeti",
-      "name_id": 2245,
-      "model_id": 51,
-      "rank": "normal"
+    "b5_a_toppled_snowman": {
+      "definition_id": 1409602,
+      "name": "A Toppled Snowman",
+      "name_id": 90181,
+      "model_id": 140,
+      "rank": "object"
     },
-    "cave_yeti": {
-      "definition_id": 950032,
-      "name": "Cave Yeti",
-      "name_id": 6475,
-      "model_id": 51,
-      "rank": "normal"
-    },
-    "yeti_bouncer": {
-      "definition_id": 950031,
-      "name": "Yeti Bouncer",
-      "name_id": 6501,
-      "model_id": 51,
-      "rank": "elite"
+    "snowman": {
+      "definition_id": 1409611,
+      "name": "Snowman",
+      "name_id": 3956,
+      "model_id": 140,
+      "rank": "normal",
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        }
+      }
     },
     "b5_yeti_trapper": {
       "definition_id": 1409601,
@@ -73,14 +73,35 @@
       "name_id": 6494,
       "model_id": 51,
       "rank": "boss",
-      "boss": true
-    },
-    "b5_a_toppled_snowman": {
-      "definition_id": 1409602,
-      "name": "A Toppled Snowman",
-      "name_id": 90181,
-      "model_id": 140,
-      "rank": "object"
+      "boss": true,
+      "behaviour": {
+        "rules": [
+          {
+            "id": "a75_curse",
+            "when": {
+              "health_below": {
+                "pct": 20
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_ids": [
+                    77862
+                  ],
+                  "how": "bubble"
+                }
+              },
+              {
+                "leave": {
+                  "ms": 2500
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "actors": {
@@ -93,11 +114,20 @@
       ],
       "heading": 2.962,
       "boss": true,
-      "dormant": true
+      "tags": [
+        "yeti"
+      ]
     }
   },
   "points": {
-    "w1_yeti": [
+    "yeti_spot": [
+      [
+        132.58,
+        -1.22,
+        180.28
+      ]
+    ],
+    "w1_snowman": [
       [
         129.46,
         1.05,
@@ -117,9 +147,7 @@
         127.64,
         1.4,
         114.88
-      ]
-    ],
-    "w2_cave_yeti": [
+      ],
       [
         116.21,
         0.07,
@@ -129,14 +157,14 @@
         142.39,
         -0.3,
         173.95
-      ],
+      ]
+    ],
+    "w2_snowman": [
       [
         120.46,
         -0.73,
         179.87
-      ]
-    ],
-    "w2_yeti": [
+      ],
       [
         98.52,
         1.46,
@@ -146,14 +174,14 @@
         126.2,
         -0.95,
         164.79
-      ]
-    ],
-    "w3_yeti_bouncer": [
+      ],
       [
         170.31,
         0.7,
         141.59
-      ],
+      ]
+    ],
+    "w3_snowman": [
       [
         149.51,
         -0.89,
@@ -163,9 +191,7 @@
         152.77,
         -0.25,
         175.41
-      ]
-    ],
-    "w3_yeti": [
+      ],
       [
         147.49,
         -0.14,
@@ -176,30 +202,6 @@
         0.38,
         164.19
       ]
-    ],
-    "w4_yeti_bouncer": [
-      [
-        135.48,
-        -1.23,
-        184.7
-      ],
-      [
-        119.1,
-        -0.05,
-        163.49
-      ]
-    ],
-    "w4_yeti": [
-      [
-        107.85,
-        1.32,
-        163.82
-      ],
-      [
-        146.24,
-        0.41,
-        159.61
-      ]
     ]
   },
   "waves": [
@@ -207,14 +209,17 @@
       "id": "w1",
       "when": {
         "fight_started": {
-          "after_ms": 1500
+          "after_ms": 1000
         }
       },
       "spawn": [
         {
-          "definition": "yeti",
-          "count": 4,
-          "at": "w1_yeti"
+          "definition": "snowman",
+          "count": 6,
+          "at": "w1_snowman",
+          "tags": [
+            "snowmen"
+          ]
         }
       ]
     },
@@ -228,14 +233,12 @@
       },
       "spawn": [
         {
-          "definition": "cave_yeti",
-          "count": 3,
-          "at": "w2_cave_yeti"
-        },
-        {
-          "definition": "yeti",
-          "count": 2,
-          "at": "w2_yeti"
+          "definition": "snowman",
+          "count": 4,
+          "at": "w2_snowman",
+          "tags": [
+            "snowmen"
+          ]
         }
       ]
     },
@@ -249,51 +252,23 @@
       },
       "spawn": [
         {
-          "definition": "yeti_bouncer",
-          "count": 3,
-          "at": "w3_yeti_bouncer"
-        },
-        {
-          "definition": "yeti",
-          "count": 2,
-          "at": "w3_yeti"
-        }
-      ]
-    },
-    {
-      "id": "w4",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "yeti_bouncer",
-          "count": 2,
-          "at": "w4_yeti_bouncer"
-        },
-        {
-          "definition": "yeti",
-          "count": 2,
-          "at": "w4_yeti"
+          "definition": "snowman",
+          "count": 4,
+          "at": "w3_snowman",
+          "tags": [
+            "snowmen"
+          ]
         }
       ]
     }
   ],
   "objectives": [
     {
-      "id": "waves",
+      "id": "snowmen",
       "kind": "defeat",
       "text_id": 76355,
       "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3",
-          "w4"
-        ]
+        "tag": "snowmen"
       },
       "primary": true
     },
@@ -309,21 +284,47 @@
   ],
   "script": [
     {
-      "id": "wake_boss",
+      "id": "trap",
       "when": {
-        "wave_left": {
-          "wave": "w4",
-          "left": 0
+        "player_within": {
+          "point": "yeti_spot",
+          "m": 18
         }
       },
+      "once": true,
       "do": [
         {
-          "wake": {
-            "tag": "actor:boss"
-          }
+          "say": {
+            "text_id": 77861
+          },
+          "on": "yeti"
+        },
+        {
+          "stance": {
+            "move": "chase",
+            "attack": "melee"
+          },
+          "on": "snowmen"
         }
-      ],
-      "once": true
+      ]
+    },
+    {
+      "id": "close_in",
+      "when": {
+        "clock": {
+          "ms": 30000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "stance": {
+            "move": "chase",
+            "attack": "melee"
+          },
+          "on": "snowmen"
+        }
+      ]
     }
   ],
   "rewards": {
@@ -577,10 +578,6 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 63 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1240 is the entrances table's row for sh_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
-    },
-    {
-      "kind": "reconstructed",
       "evidence": "(R) b5_yeti_trapper: (R) its name is 'Yeti' (6494): the fork's 'Yeti Trapper' carries name id 6494, 'Yeti'; the wiki's tip: 'A yeti yells for them to attack you'."
     },
     {
@@ -594,6 +591,22 @@
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Ambushed (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Ambushed_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Ambushed! (FR Battle), fanbyte: 'Defeat All enemies!', 'Don't get knocked out 5 times.'; 'The experience for this encounter varies based on the number of snowmen you defeat before defeating the yeti.'; tips: 'When you first enter you soon discover there are snowmen circling the entire area. A yeti yells for them to attack you. ... after a while the snowmen will start to move toward you'."
+    },
+    {
+      "kind": "video",
+      "evidence": "m94-gJYJYnA (lab/video-archive/out): top-hatted snowmen ('Snowman') all over the clearing, fought in numbers; the Shifty Snowmen quest counts 'It's a trap! Defeat the snowmen - 9/14' in the same run."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 77861 'You walked right into my trap! Snowmen, attack!' and 77862 'Curse you! I'll be back!' (the yeti), 3956 'Snowman', 76355 'Defeat all opponents!', 389431 'Shifty Snowmen' / 389464 'It's a trap! Defeat the snowmen'."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A75, 2026-11-30: fourteen snowmen (snowman.adr, the starter's own body; the quest's count) stand round the clearing at the fork's spawn spots, in three bands (six, then four and four as each is beaten), and hold until the trap springs: a player within 18 m of the yeti makes him shout 77861 and every snowman gives chase, and they close in on their own after 30 s. They stand rather than circle (the arena walks no route yet). The yeti says 77862 and leaves below a fifth of his health. The fork's yeti waves are gone: no source has them. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
     }
   ]
 }

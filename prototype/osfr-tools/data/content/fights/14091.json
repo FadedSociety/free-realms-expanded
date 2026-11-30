@@ -32,7 +32,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -64,21 +64,67 @@
       "name": "Troll Bone Shaman",
       "name_id": 72269,
       "model_id": 168,
-      "rank": "boss",
-      "boss": true
+      "rank": "elite"
+    },
+    "bone_shaman_treasure": {
+      "definition_id": 1409111,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 1786,
+      "rank": "object",
+      "side": "ally"
     }
   },
   "actors": {
-    "boss": {
-      "definition": "w58_troll_bone_shaman_l1_enemy",
+    "treasure": {
+      "definition": "bone_shaman_treasure",
       "at": [
         128.49,
         -1.01,
         181.2
       ],
       "heading": 2.911,
-      "boss": true,
-      "dormant": true
+      "tags": [
+        "treasure"
+      ],
+      "guarded_by": "shamans",
+      "pose": {
+        "animation": 1,
+        "effect": 5265
+      }
+    },
+    "shaman_1": {
+      "definition": "w58_troll_bone_shaman_l1_enemy",
+      "at": [
+        124.49,
+        -1.01,
+        178.2
+      ],
+      "tags": [
+        "shamans"
+      ]
+    },
+    "shaman_2": {
+      "definition": "w58_troll_bone_shaman_l1_enemy",
+      "at": [
+        132.49,
+        -1.01,
+        178.2
+      ],
+      "tags": [
+        "shamans"
+      ]
+    },
+    "shaman_3": {
+      "definition": "w58_troll_bone_shaman_l1_enemy",
+      "at": [
+        128.49,
+        -1.01,
+        186.2
+      ],
+      "tags": [
+        "shamans"
+      ]
     }
   },
   "points": {
@@ -187,9 +233,28 @@
   ],
   "objectives": [
     {
-      "id": "waves",
+      "id": "shamans",
       "kind": "defeat",
       "text_id": 388301,
+      "target": {
+        "tag": "shamans"
+      },
+      "primary": true
+    },
+    {
+      "id": "treasure",
+      "kind": "free",
+      "text_id": 72950,
+      "target": {
+        "tag": "treasure"
+      },
+      "count": 1,
+      "primary": true
+    },
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 0,
       "target": {
         "waves": [
           "w1",
@@ -198,34 +263,25 @@
         ]
       },
       "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
     }
   ],
   "script": [
     {
-      "id": "wake_boss",
+      "id": "shield_down",
       "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
+        "tag_dead": {
+          "tag": "shamans"
         }
       },
+      "once": true,
       "do": [
         {
-          "wake": {
-            "tag": "actor:boss"
+          "say": {
+            "text_id": 423069,
+            "how": "system"
           }
         }
-      ],
-      "once": true
+      ]
     }
   ],
   "rewards": {
@@ -428,6 +484,14 @@
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Treasure of the Bone Shaman (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Treasure_of_the_Bone_Shaman_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    },
+    {
+      "kind": "client",
+      "evidence": "(A75, 2026-11-30) Global.Text 72950 'Claim the Bone Shaman Treasure!' (the wiki's primary goal), 72951 'Bone shaman are protecting treasure with dark magic. Defeat all of them to lower the defe[nses]', 423069 'The shield is down, claim the treasure!', 388301 'Defeat Troll Bone Shaman', 5091 'Treasure Chest'; ActorCompositeEffectDefinitions.xml 5265 PFX_sparkles_purple_cog_dark-energy-sphere_loop."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A75, 2026-11-30: three Troll Bone Shamans (the fork had one, its boss) stand round a Treasure Chest (ss_pir_treasure_chest.adr) at the fork's boss spot, wrapped in a purple dark-energy sphere; the trolls' waves are the fork's. When the last shaman falls the fight says 423069, and a click on the chest claims it (the goal), which lifts its sphere. 'Don't get knocked out 5 times!' (wiki). Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
     }
   ]
 }

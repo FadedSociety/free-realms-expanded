@@ -208,7 +208,7 @@
     {
       "id": "boss",
       "kind": "defeat",
-      "text_id": 0,
+      "text_id": 74052,
       "target": {
         "actor": "boss"
       },
@@ -447,6 +447,10 @@
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/the_mushroom_gigas.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    },
+    {
+      "kind": "client",
+      "evidence": "(A75, 2026-11-30) Global.Text 74052 'Foil Azure's scheme!' (the wiki's primary goal, 'Primary: Foil Azure's scheme!') beside 74053 'Defeat all of the Mushroom Gigas!' and the card 74054 'Azure is causing nothing but trouble! Go in and stop him!': the Azure goal reads it."
     }
   ]
 }

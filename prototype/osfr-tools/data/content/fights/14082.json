@@ -33,7 +33,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 3,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -59,9 +59,374 @@
       "name_id": 442606,
       "model_id": 134,
       "rank": "normal"
+    },
+    "natures_essence": {
+      "definition_id": 1408211,
+      "name": "Nature's Essence",
+      "name_id": 141110,
+      "model_id": 271,
+      "rank": "object",
+      "side": "ally"
+    },
+    "natures_flower": {
+      "definition_id": 1408212,
+      "name": "Flower",
+      "name_id": 10468,
+      "model_id": 245,
+      "rank": "object",
+      "side": "ally"
     }
   },
-  "actors": {},
+  "actors": {
+    "essence_1": {
+      "definition": "natures_essence",
+      "at": [
+        139.17,
+        2.0,
+        118.9
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_1"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_1": {
+      "definition": "natures_flower",
+      "at": [
+        140.17,
+        2.0,
+        118.9
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_1"
+      ]
+    },
+    "essence_2": {
+      "definition": "natures_essence",
+      "at": [
+        118.34,
+        2.29,
+        123.92
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_2"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_2": {
+      "definition": "natures_flower",
+      "at": [
+        119.34,
+        2.29,
+        123.92
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_2"
+      ]
+    },
+    "essence_3": {
+      "definition": "natures_essence",
+      "at": [
+        124.33,
+        2.84,
+        128.26
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_3"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_3": {
+      "definition": "natures_flower",
+      "at": [
+        125.33,
+        2.84,
+        128.26
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_3"
+      ]
+    },
+    "essence_4": {
+      "definition": "natures_essence",
+      "at": [
+        149.7,
+        -0.86,
+        176.8
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_4"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_4": {
+      "definition": "natures_flower",
+      "at": [
+        150.7,
+        -0.86,
+        176.8
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_4"
+      ]
+    },
+    "essence_5": {
+      "definition": "natures_essence",
+      "at": [
+        121.71,
+        1.2,
+        141.03
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_5"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_5": {
+      "definition": "natures_flower",
+      "at": [
+        122.71,
+        1.2,
+        141.03
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_5"
+      ]
+    },
+    "essence_6": {
+      "definition": "natures_essence",
+      "at": [
+        151.88,
+        -1.65,
+        183.28
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_6"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_6": {
+      "definition": "natures_flower",
+      "at": [
+        152.88,
+        -1.65,
+        183.28
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_6"
+      ]
+    },
+    "essence_7": {
+      "definition": "natures_essence",
+      "at": [
+        145.95,
+        -0.19,
+        168.66
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_7"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_7": {
+      "definition": "natures_flower",
+      "at": [
+        146.95,
+        -0.19,
+        168.66
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_7"
+      ]
+    },
+    "essence_8": {
+      "definition": "natures_essence",
+      "at": [
+        158.35,
+        0.4,
+        146.09
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_8"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_8": {
+      "definition": "natures_flower",
+      "at": [
+        159.35,
+        0.4,
+        146.09
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_8"
+      ]
+    },
+    "essence_9": {
+      "definition": "natures_essence",
+      "at": [
+        181.96,
+        1.49,
+        156.01
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_9"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_9": {
+      "definition": "natures_flower",
+      "at": [
+        182.96,
+        1.49,
+        156.01
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_9"
+      ]
+    },
+    "essence_10": {
+      "definition": "natures_essence",
+      "at": [
+        162.14,
+        1.18,
+        157.96
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_10"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_10": {
+      "definition": "natures_flower",
+      "at": [
+        163.14,
+        1.18,
+        157.96
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_10"
+      ]
+    },
+    "essence_11": {
+      "definition": "natures_essence",
+      "at": [
+        159.45,
+        0.45,
+        149.48
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_11"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_11": {
+      "definition": "natures_flower",
+      "at": [
+        160.45,
+        0.45,
+        149.48
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_11"
+      ]
+    },
+    "essence_12": {
+      "definition": "natures_essence",
+      "at": [
+        146.48,
+        1.35,
+        148.04
+      ],
+      "dormant": true,
+      "tags": [
+        "essence",
+        "essence_12"
+      ],
+      "pose": {
+        "animation": 1,
+        "effect": 5671
+      }
+    },
+    "flower_12": {
+      "definition": "natures_flower",
+      "at": [
+        147.48,
+        1.35,
+        148.04
+      ],
+      "dormant": true,
+      "tags": [
+        "flower_12"
+      ]
+    }
+  },
   "points": {
     "w1_b5_corrupted_floren": [
       [
@@ -194,9 +559,404 @@
         ]
       },
       "primary": true
+    },
+    {
+      "id": "nature",
+      "kind": "free",
+      "text_id": 141120,
+      "target": {
+        "tag": "essence"
+      },
+      "count": 10,
+      "bonus": true
     }
   ],
-  "script": [],
+  "script": [
+    {
+      "id": "essence_1",
+      "when": {
+        "clock": {
+          "ms": 6000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_1",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_1"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_2",
+      "when": {
+        "clock": {
+          "ms": 15000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_2",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_2"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_3",
+      "when": {
+        "clock": {
+          "ms": 24000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_3",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_3"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_4",
+      "when": {
+        "clock": {
+          "ms": 33000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_4",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_4"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_5",
+      "when": {
+        "clock": {
+          "ms": 42000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_5",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_5"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_6",
+      "when": {
+        "clock": {
+          "ms": 51000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_6",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_6"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_7",
+      "when": {
+        "clock": {
+          "ms": 60000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_7",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_7"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_8",
+      "when": {
+        "clock": {
+          "ms": 69000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_8",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_8"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_9",
+      "when": {
+        "clock": {
+          "ms": 78000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_9",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_9"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_10",
+      "when": {
+        "clock": {
+          "ms": 87000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_10",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_10"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_11",
+      "when": {
+        "clock": {
+          "ms": 96000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_11",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_11"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "essence_12",
+      "when": {
+        "clock": {
+          "ms": 105000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "essence_12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bloom_12",
+      "when": {
+        "tag_dead": {
+          "tag": "essence_12"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "flower_12"
+          }
+        }
+      ]
+    }
+  ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -414,6 +1174,22 @@
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/feisty_floren.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Feisty Floren! (FR Battle), fanbyte: goals 'Defeat the Floren!', 'Bonus: Restore Nature!', 'Don't get knocked out 3 times!'; tip: 'For the bonus of restoring nature, you must click the various green floating globes you find throughout the battle instance. They spawn periodically throughout the fight in random locations, and will continue to spawn after all mobs have been defeated. Clicking on the green globes will result in the bonus counter being advanced, and a beautiful flower appears nearby.'"
+    },
+    {
+      "kind": "video",
+      "evidence": "Yoxys3l0-vg (lab/video-archive/out): the Goals panel reads 'Defeat the Floren!' and 'Bonus: Restore Nature! - 3/10', then 8/10, then both done; small glowing green globes float over the clearing, a green burst where one is clicked, and blue-petalled flowers."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 141110 'Nature's Essence' (the globe), 141120 'Restore Nature!' (the bonus), 141118 'Destroy the Nature's Essence bubbles to restore the land.', 10468 'Flower'. ActorCompositeEffectDefinitions.xml 5671 PFX_globe_green_fairy-cast_loop."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A75, 2026-11-30: twelve Nature's Essence globes (an invisible cube wearing the green fairy-cast globe, 5671) appear one every 9 s from 6 s on, at the fork's own spawn spots 2 m aside (walkable), whatever the fight is doing; a click frees one (the bonus, 10 of them) and wakes a flower (sg_fairy_flora_01_flower01.adr) a metre away. The spots, the rhythm and the flower's body are ours."
     }
   ]
 }

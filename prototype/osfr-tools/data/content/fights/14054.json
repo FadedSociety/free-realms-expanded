@@ -32,7 +32,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -45,48 +45,90 @@
     }
   },
   "kinds": {
-    "b5_robgoblin_thief": {
-      "definition_id": 1408701,
-      "name": "Robgoblin Thief",
-      "name_id": 434061,
-      "model_id": 4,
-      "rank": "normal"
-    },
-    "robgoblin_knuckle_head": {
-      "definition_id": 950065,
-      "name": "Robgoblin Knuckle Head",
-      "name_id": 6471,
-      "model_id": 4,
-      "rank": "normal"
-    },
     "b5_robgoblin_camp_hut": {
       "definition_id": 1405401,
       "name": "Robgoblin Camp!",
       "name_id": 70112,
       "model_id": 1914,
       "rank": "object"
+    },
+    "robgoblin_camper": {
+      "definition_id": 1405411,
+      "name": "Robgoblin Camper",
+      "name_id": 70776,
+      "model_id": 4,
+      "rank": "normal",
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        }
+      }
+    },
+    "robgoblin_forager": {
+      "definition_id": 1405412,
+      "name": "Robgoblin Forager",
+      "name_id": 70767,
+      "model_id": 4,
+      "rank": "normal",
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        }
+      }
     }
   },
-  "actors": {},
-  "points": {
-    "w1_b5_robgoblin_thief": [
-      [
+  "actors": {
+    "camper_1": {
+      "definition": "robgoblin_camper",
+      "at": [
         132.98,
         13.77,
         92.58
       ],
-      [
+      "tags": [
+        "campers"
+      ]
+    },
+    "camper_2": {
+      "definition": "robgoblin_camper",
+      "at": [
         123.04,
         15.09,
         83.22
       ],
-      [
+      "tags": [
+        "campers"
+      ]
+    },
+    "camper_3": {
+      "definition": "robgoblin_camper",
+      "at": [
         131.36,
         15.16,
         68.82
+      ],
+      "tags": [
+        "campers"
       ]
-    ],
-    "w2_b5_robgoblin_thief": [
+    },
+    "camper_4": {
+      "definition": "robgoblin_camper",
+      "at": [
+        129.98,
+        13.77,
+        87.58
+      ],
+      "tags": [
+        "campers"
+      ]
+    }
+  },
+  "points": {
+    "w1_forager": [
       [
         136.59,
         0.81,
@@ -98,7 +140,7 @@
         140.14
       ]
     ],
-    "w2_robgoblin_knuckle_head": [
+    "w2_forager": [
       [
         147.98,
         0.21,
@@ -110,7 +152,7 @@
         161.62
       ]
     ],
-    "w3_b5_robgoblin_thief": [
+    "w3_forager": [
       [
         173.06,
         0.54,
@@ -125,11 +167,6 @@
         152.24,
         1.1,
         135.1
-      ],
-      [
-        171.05,
-        1.09,
-        149.71
       ]
     ]
   },
@@ -143,9 +180,12 @@
       },
       "spawn": [
         {
-          "definition": "b5_robgoblin_thief",
-          "count": 3,
-          "at": "w1_b5_robgoblin_thief"
+          "definition": "robgoblin_forager",
+          "count": 2,
+          "at": "w1_forager",
+          "tags": [
+            "foragers"
+          ]
         }
       ]
     },
@@ -159,14 +199,12 @@
       },
       "spawn": [
         {
-          "definition": "b5_robgoblin_thief",
+          "definition": "robgoblin_forager",
           "count": 2,
-          "at": "w2_b5_robgoblin_thief"
-        },
-        {
-          "definition": "robgoblin_knuckle_head",
-          "count": 2,
-          "at": "w2_robgoblin_knuckle_head"
+          "at": "w2_forager",
+          "tags": [
+            "foragers"
+          ]
         }
       ]
     },
@@ -180,29 +218,57 @@
       },
       "spawn": [
         {
-          "definition": "b5_robgoblin_thief",
-          "count": 4,
-          "at": "w3_b5_robgoblin_thief"
+          "definition": "robgoblin_forager",
+          "count": 3,
+          "at": "w3_forager",
+          "tags": [
+            "foragers"
+          ]
         }
       ]
     }
   ],
   "objectives": [
     {
-      "id": "waves",
+      "id": "camp",
+      "kind": "defeat",
+      "text_id": 70152,
+      "target": {
+        "tag": "campers"
+      },
+      "primary": true
+    },
+    {
+      "id": "foragers",
       "kind": "defeat",
       "text_id": 70153,
       "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
+        "tag": "foragers"
       },
       "primary": true
     }
   ],
-  "script": [],
+  "script": [
+    {
+      "id": "call_for_help",
+      "when": {
+        "health_below": {
+          "tag": "campers",
+          "pct": 100
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "stance": {
+            "move": "chase",
+            "attack": "melee"
+          },
+          "on": "foragers"
+        }
+      ]
+    }
+  ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -387,12 +453,20 @@
       "evidence": "BJX fork Resources/Battles.json Id 46 ('Robgoblin Camp! (the live random encounter: thieving robgoblins' camp)'): scene sg_random_encounter_skullcamp, entry, exit, 3 waves, 11 spawns ({'Robgoblin Thief': 9, 'Robgoblin Knuckle Head': 2})."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 46 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1241 is the entrances table's row for sg_random_encounter_skullcamp. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Robgoblin Camp (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Robgoblin_Camp_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
     },
     {
       "kind": "wiki",
-      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Robgoblin Camp (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Robgoblin_Camp_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+      "evidence": "Robgoblin Camp! (FR Battle), fanbyte: 'Click on Robgoblin Camper to begin this battle.' 'Primary: Break up the robgoblin camp!', 'Don't get knocked out 5 times!'; 'It's best to take out the Robgoblin foragers around the camp before taking on the campers. If you take on the campers first they will call all of the foragers to run and help.'"
+    },
+    {
+      "kind": "client",
+      "evidence": "(A75, 2026-11-30) Global.Text 70152 'Break up the robgoblin camp!', 70153 'Kick the troublemaking robgoblins out of here!', 70776 'Robgoblin Camper', 70767 'Robgoblin Forager' (robgoblin_m_basic.adr, the fork's robgoblins' body)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A75, 2026-11-30: four Robgoblin Campers hold the camp (the fork's first-wave spots, up on the rise) and seven Robgoblin Foragers come back to camp in three bands (the fork's later spots), each band once the one before is beaten; each stands its ground and fights whoever comes. The first camper struck calls every forager to run and help (they give chase). Both are goals: the camp broken (campers), then the foragers. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
     }
   ]
 }

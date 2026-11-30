@@ -511,3 +511,56 @@ fn pixie_hunters_is_won_by_freeing_the_four_dancing_fairies() {
     assert!(!standing(&engine, macannis), "beaten, Macannis leaves");
     assert_eq!(engine.fight_run().unwrap().life(macannis), Some(director::Life::Gone));
 }
+
+/// A75: Robgoblin Camp! The foragers hold their spots until a camper is struck; then they all
+/// run to help (the wiki's tip), which the fight script does by turning their stance to chase.
+#[test]
+fn a_struck_camper_calls_the_foragers() {
+    const CAMP_FIGHT: u32 = 14054;
+    let table = Table::load(&content_dir()).unwrap().unwrap();
+    let starter = table.entrances.iter().find(|e| e.id == "robgoblin_camp").unwrap();
+    let mut engine = shipped_engine();
+    engine.set_player_job(BRAWLER, 1);
+    engine.handle(&click(starter.guid), 77, starter.at, BRAWLER, 1_000).unwrap();
+    assert_eq!(engine.take_pending_battle(starter.at), Some(CAMP_FIGHT));
+    engine.begin(CAMP_FIGHT, at(starter.at), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 2_000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let foragers: Vec<u64> = (0..fight.roster.len())
+        .filter(|&i| fight.roster[i].tags.iter().any(|t| t == "foragers"))
+        .map(|i| fight.guid(Some(i)))
+        .collect();
+    let (camper, by_camper) = actor(&fight, "camper_1");
+    let spots = |engine: &EncounterEngine| -> Vec<(u64, [f32; 3])> {
+        (engine.standing_enemies().into_iter())
+            .filter(|s| foragers.contains(&s.0))
+            .map(|s| (s.0, s.1))
+            .collect()
+    };
+    // The first band arrives and holds, though the player stands at the camp.
+    let mut now = 3_000;
+    for _ in 0..10 {
+        now += 500;
+        engine.tick(by_camper, BRAWLER, now).unwrap();
+    }
+    let before = spots(&engine);
+    assert!(!before.is_empty(), "foragers are out");
+    for _ in 0..10 {
+        now += 500;
+        engine.tick(by_camper, BRAWLER, now).unwrap();
+    }
+    assert_eq!(spots(&engine), before, "they hold while no camper is struck");
+    // A camper is struck: the foragers come running.
+    now += 500;
+    engine.attack(camper, by_camper, BRAWLER, 0, now).unwrap();
+    for _ in 0..10 {
+        now += 500;
+        engine.tick(by_camper, BRAWLER, now).unwrap();
+    }
+    let dist = |p: [f32; 3]| ((p[0] - by_camper[0]).powi(2) + (p[2] - by_camper[2]).powi(2)).sqrt();
+    for (guid, was) in &before {
+        let now_at = spots(&engine).into_iter().find(|s| s.0 == *guid).map(|s| s.1).unwrap();
+        assert!(dist(now_at) < dist(*was) - 1.0, "forager {guid:#x} runs to help");
+    }
+}
