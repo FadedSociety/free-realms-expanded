@@ -6,8 +6,9 @@
 //!   (`00ad0000`), which runs WelcomeHandler:Show (ScriptsBase.lua 14615-14623, 14227-14278).
 //! * 38/1 (index 33) carries the encounter's health after the first world init, not the captured
 //!   400/400; a house load (`housing_loaded`) sends no later correction.
-//! * The AnnouncementData row (opcode 193, reader `00a40aa0`/`00a3f350`) says 'closeWindow' (R),
-//!   which WelcomeHandler:OnUserEvent handles (ScriptsBase.lua 14479); its captured 'Exit' is not.
+//! * AnnouncementData (opcode 193, reader `00a40aa0`/`00a3f350`) carries no What's New row: the
+//!   captured one was the March 2014 shutdown notice (L1271), and with none the client shows its
+//!   own default ad (`PopulateDefaultAd`, ScriptsBase.lua 14326-14360).
 //!
 //! The private references under `lab/references` are the same ones `housing_session.rs` loads.
 use osfr_tools::{gameplay::Gameplay, gateway::Gateway};
@@ -287,18 +288,25 @@ fn the_thanks_row_closes_the_splash_and_keeps_every_captured_field() {
         .iter()
         .find(|r| r.get(7..9) == Some(&193u16.to_le_bytes()[..]))
         .expect("the login stream carries AnnouncementData");
-    let piece_096::InitMessage::AnnouncementData(mut data) = piece_096::decode(6, frame).unwrap()
+    let piece_096::InitMessage::AnnouncementData(data) = piece_096::decode(6, frame).unwrap()
     else {
         panic!("slot 6 decodes as AnnouncementData");
     };
-    assert_eq!(data.rows.len(), 1);
-    // ScriptsBase.lua 14479: the OnUserEvent case that hides the splash.
-    assert_eq!(data.rows[0].action, "closeWindow");
-    data.rows[0].action = "Exit".into();
-    let captured = [&193u16.to_le_bytes()[..], &CAPTURED_ANNOUNCEMENT].concat();
+    // L1271 (the name is kept: a passing test is never renamed). The captured row's title is
+    // 5103267 "Final Day to Play is March 31st!", the 2014 shutdown notice, so the realm sends
+    // the captured revision with one row: the client's own default ad (PopulateDefaultAd).
     assert_eq!(
-        piece_096::InitMessage::AnnouncementData(data).encode_payload(),
-        captured,
-        "only the action differs from the capture"
+        u32::from_le_bytes(CAPTURED_ANNOUNCEMENT[17..21].try_into().unwrap()),
+        5_103_267
+    );
+    assert_eq!(data.revision, CAPTURED_ANNOUNCEMENT[0]);
+    assert_eq!(data.rows.len(), 1, "one row keeps the panel's counter at 1 / 1");
+    let row = &data.rows[0];
+    assert!(!row.numbers.contains(&5_103_267), "the shutdown notice is gone");
+    assert_eq!(row.numbers[2..], [38_443, 414, 415, 436_323]);
+    // ScriptsBase.lua 14547 and 18459: Shop! opens the store's own default category, no bundle.
+    assert_eq!(
+        (row.action.as_str(), row.parameter.as_str(), row.tail[0]),
+        ("Marketplace", "-1", 31_415)
     );
 }

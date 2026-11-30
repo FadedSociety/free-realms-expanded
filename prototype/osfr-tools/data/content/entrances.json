@@ -173,18 +173,18 @@
   "held": [
     {"id": "bigfoot_defender", "title": "Bigfoot Defender", "kind": "battle", "reason": "parked: the only places are video (green marker, not a battle starter's red one)"},
     {"id": "bigfoot_s_lair", "title": "Bigfoot's Lair", "kind": "battle", "reason": "parked: the only places are video (green marker, not a battle starter's red one)"},
-    {"id": "king_of_the_ring", "title": "King of the Ring", "kind": "dungeon", "reason": "parked: the wiki calls it a dungeon entrance, but no point-of-interest row, capture, prop or video gives a place"},
+    {"id": "king_of_the_ring", "title": "King of the Ring", "kind": "dungeon", "reason": "proven, held: field battle 12400 (field_battles.json) is this battle; its Brawling Ring stands in Cobblestone Village and opens it (tests/brawler_mongo_chain.rs), so an entrance would stand a second ring"},
     {"id": "necronomicus_unleashed", "title": "Necronomicus Unleashed", "kind": "battle", "reason": "parked: no source names the creature that starts it; no capture, video solve or placement gives a place"},
     {"id": "opening_cave", "title": "Opening cave", "kind": "other", "reason": "parked: the tutorial cave: entered from the opening quest, already built"},
-    {"id": "stone_heart_s_hideaway", "title": "Stone Heart's Hideaway", "kind": "battle", "reason": "parked: the only places are ours today, video (weak)"},
+    {"id": "stone_heart_s_hideaway", "title": "Stone Heart's Hideaway", "kind": "battle", "reason": "proven, held: field battle 12303 (field_battles.json) is this battle; its own starter, the recovered Legacy entrance actor at [-950.58, -34.43, -651.93], opens it (T016, tests/dungeon_stone_heart.rs), so an entrance would stand a second starter"},
     {"id": "troll_summoner_madness", "title": "Troll Summoner Madness!", "kind": "starter", "reason": "proven, held: battle 96's own marker stands at this starter's captured spot (p12 AddNpc 0x4e9000000012 at [-793.26, -1.97, 1016.19]); placed as well, it stood a second Troll Summoner (owner, rc-0137)"},
     {"id": "vampire_dance_practice", "title": "Vampire Dance Practice", "kind": "other", "reason": "parked: a Halloween dance event, not a battle"},
     {"id": "werewolf_dance_practice", "title": "Werewolf Dance Practice", "kind": "other", "reason": "parked: a Halloween dance event, not a battle"},
-    {"id": "chapter_1_thugamug_s_thievery", "title": "Chapter 1: Thugamug's Thievery", "kind": "battle", "reason": "parked: the only places are ours today, video (other marker, not a battle starter's red one)"},
+    {"id": "chapter_1_thugamug_s_thievery", "title": "Chapter 1: Thugamug's Thievery", "kind": "battle", "reason": "proven, held: the quest's battle is field battle 12340, The Bandit Thugamug (see that row); the quest is not a second battle"},
     {"id": "cake_eating_cakelings", "title": "Cake-Eating Cakelings", "kind": "battle", "reason": "parked: no capture, video solve or placement gives a place"},
     {"id": "cakenstein_attacks", "title": "Cakenstein Attacks!", "kind": "battle", "reason": "parked: the only places are video (weak)"},
-    {"id": "the_bandit_thugamug", "title": "The Bandit Thugamug", "kind": "battle", "reason": "parked: the only places are video (other marker, not a battle starter's red one)"},
-    {"id": "briarwood_caverns", "title": "Briarwood Caverns", "kind": "dungeon", "reason": "parked: the wiki calls it a dungeon entrance, but no point-of-interest row, capture, prop or video gives a place"},
+    {"id": "the_bandit_thugamug", "title": "The Bandit Thugamug", "kind": "battle", "reason": "proven, held: field battle 12340 (field_battles.json) is this battle: Thugamug and his two Hands with encounter 144's lines (389685, 389686, 389690), played for Chapter 1: Thugamug's Thievery (T282, T330, tests/thugamug_battle.rs); an entrance would stand a second Thugamug"},
+    {"id": "briarwood_caverns", "title": "Briarwood Caverns", "kind": "dungeon", "reason": "proven, held: the opening's dungeon 411 (encounters.json, title 4419563 'The Last Best Hope', scene sg_npx_cavern_01) is this place; the wiki page lists The Last Best Hope as its quest, and the opening enters it, as it does the opening_cave row"},
     {"id": "cobblestone_showdown", "title": "Cobblestone Showdown", "kind": "dungeon", "reason": "parked: the wiki calls it a dungeon entrance, but no point-of-interest row, capture, prop or video gives a place"}
   ]
 }

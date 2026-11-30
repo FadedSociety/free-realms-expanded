@@ -241,20 +241,31 @@ pub fn build_client_game_settings() -> Vec<u8> {
 }
 
 /// Opcode 193 AnnouncementData, revision 2 (`009471a0` case 0xc1; `00a40aa0` -> `00a40070`; row
-/// reader `00a3f350`: six u32, two strings, three u32, one string). One What's New row with the
-/// captured values, except its action (the welcome splash's `LuaCall`).
+/// reader `00a3f350`: six u32, two strings, three u32, one string): one What's New row.
+///
+/// (R) The capture's one row (139, 1, image 47736, title 5103267, 0, button 1911) is the March
+/// 2014 shutdown notice, "Final Day to Play is March 31st!", which a revived realm must not show
+/// (native 20261130T154142Z). The row sent is the client's own default ad
+/// (`WelcomeHandler:PopulateDefaultAd`, ScriptsBase.lua 14360: image 38443, "Hot New Items!"
+/// 414/415 and a Shop! button 436323). It goes as a row, not as an empty list, because the
+/// client's empty-list fallback leaves the panel's counter reading "NaN / undefined" (native
+/// 20261130T191305Z). Shop! runs the ad's own `Marketplace` action (OnUserEvent, ScriptsBase.lua
+/// 14547: Param1 is the bundle, Param2 the category, Param3 the group), with category 31415, the
+/// one `MarketplaceHandler:Show` itself opens on (18459), and bundle "-1", its "none" (18464): the
+/// ad's own empty bundle left the store's details pane blank (native 20261130T194036Z). The
+/// panel routes only its own actions, so the welcome window's `gotoMarket` did nothing (native
+/// 20261130T200057Z).
 pub fn build_announcement_data() -> Vec<u8> {
     use piece_096::{AnnouncementData, AnnouncementRow, InitMessage};
     InitMessage::AnnouncementData(AnnouncementData {
         revision: 2,
         rows: vec![AnnouncementRow {
-            numbers: [139, 1, 47_736, 5_103_267, 0, 1911],
-            // (R) The capture's 'Exit' has no case in WelcomeHandler:OnUserEvent (ScriptsBase.lua
-            // 14477-14602), so Thanks! did nothing; 'closeWindow' hides the splash (14479). The
-            // SWF handing the row's action to OnUserEvent is inferred, not traced.
-            action: "closeWindow".into(),
-            parameter: "Param".into(),
-            tail: [0; 3],
+            // Id, priority, image, title, body, button (`WhatsNewPanel_DS` columns 0-5).
+            numbers: [1, 1, 38_443, 414, 415, 436_323],
+            // LuaCall and Param1 (the bundle), then Param2 (the category), Param3 and one more.
+            action: "Marketplace".into(),
+            parameter: "-1".into(),
+            tail: [31_415, 0, 0],
             extra: String::new(),
         }],
     })

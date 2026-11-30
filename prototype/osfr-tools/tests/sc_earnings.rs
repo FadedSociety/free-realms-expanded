@@ -490,6 +490,10 @@ fn station_cash_grant_pays_once_through_the_one_applier() {
         !replies.iter().any(|packet| packet.starts_with(&[50, 0, 1])),
         "a Station Cash-only grant has no coin/XP reward bundle"
     );
+    assert!(
+        said(&replies).contains("You received 4 Station Cash."),
+        "the player is told in chat, not only in the Marketplace's balance"
+    );
 
     // The same completion key is paid once by the applier's own replay guard.
     let (again, replies) = apply_grant(&next, &sc_grant(4), "sc-test-once").unwrap();

@@ -326,6 +326,12 @@ pub fn apply_grant(
             .ok_or(GrantFailure::WireRange)?;
         // 66/11: client reader 00b3a6e0 -> 00b2b450; the record's first u32 is the balance.
         sc_replies.push(station_cash::wallet_packet(wallet.balance));
+        // (R) The 66/11 balance shows only in the Marketplace and welcome windows (native
+        // 20261130T154142Z: a won battle's 15 SC said nothing on screen), so every payout says
+        // so in chat. Live Free Realms earned no Station Cash in play, so no original line exists.
+        if paid > 0 {
+            sc_replies.push(crate::chat::system(&format!("You received {paid} Station Cash.")));
+        }
         if paid < grant.sc {
             sc_replies.push(crate::chat::system(
                 "Station Cash is at its maximum, so the rest of this reward was not paid.",

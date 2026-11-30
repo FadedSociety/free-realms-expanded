@@ -189,14 +189,17 @@ fn mapped_catalogue_and_status_messages_reproduce_the_private_capture() {
         startup_catalogues::build_client_game_settings(),
         captured(reference, 4, "login")
     );
-    // T437 (R): the row's action is 'closeWindow' where the capture says 'Exit'; nothing else moves.
+    // L1271 (R): the captured row is the March 2014 shutdown notice (title 5103267 "Final Day to
+    // Play is March 31st!"); the realm sends the client's own default ad as its one row instead
+    // (world_reload_startup checks the row). The frame, opcode, revision and row count stay.
     let announcement = captured(reference, 6, "login");
-    assert_eq!(&announcement[38..46], b"\x04\x00\x00\x00Exit");
-    let action = &b"\x0b\x00\x00\x00closeWindow"[..];
-    let mut expected = [&announcement[..38], action, &announcement[46..]].concat();
-    let length = expected.len() as u32 - 7;
-    expected[3..7].copy_from_slice(&length.to_le_bytes());
-    assert_eq!(startup_catalogues::build_announcement_data(), expected);
+    let shutdown = 5_103_267u32.to_le_bytes();
+    assert!(announcement.windows(4).any(|w| w == shutdown));
+    let built = startup_catalogues::build_announcement_data();
+    assert_eq!(built[..3], announcement[..3]);
+    assert_eq!(built[7..14], announcement[7..14]);
+    assert!(!built.windows(4).any(|w| w == shutdown));
+    assert!(built.windows(11).any(|w| w == b"Marketplace"));
     assert_eq!(
         startup_catalogues::build_opcode_14_marker(),
         captured(reference, 42, "ready")
