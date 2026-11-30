@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "id": 14097,
+  "kind": "battle",
+  "title_id": 76748,
+  "description_id": 76749,
+  "icon_id": 310,
+  "difficulty": 1,
+  "entry": {
+    "starter": {
+      "definition": "b5_unruly_bixie_warrior",
+      "at": [
+        -1486.33,
+        -36.65,
+        323.64
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1239,
+    "arena": "sg_random_encounter_01",
+    "arrive": [
+      239.42,
+      3.31,
+      186.49
+    ],
+    "exit_door": [
+      243.73,
+      0.74,
+      195.56
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "bixie_soldier": {
+      "definition_id": 930053,
+      "name": "Bixie Soldier",
+      "name_id": 440711,
+      "model_id": 220,
+      "rank": "minion"
+    },
+    "bixie_battlemage": {
+      "definition_id": 930052,
+      "name": "Bixie Battlemage",
+      "name_id": 440712,
+      "model_id": 211,
+      "rank": "minion"
+    },
+    "b5_unruly_bixie_warrior": {
+      "definition_id": 1409501,
+      "name": "Unruly Bixie Warrior",
+      "name_id": 433397,
+      "model_id": 220,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_bixie_soldier": [
+      [
+        207.54,
+        2.92,
+        160.0
+      ],
+      [
+        226.54,
+        4.28,
+        153.76
+      ]
+    ],
+    "w2_bixie_soldier": [
+      [
+        224.89,
+        1.11,
+        221.9
+      ],
+      [
+        205.99,
+        1.96,
+        200.68
+      ]
+    ],
+    "w2_bixie_battlemage": [
+      [
+        229.46,
+        1.63,
+        217.72
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bixie_soldier",
+          "count": 2,
+          "at": "w1_bixie_soldier"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bixie_soldier",
+          "count": 2,
+          "at": "w2_bixie_soldier"
+        },
+        {
+          "definition": "bixie_battlemage",
+          "count": 1,
+          "at": "w2_bixie_battlemage"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76749,
+      "target": {
+        "waves": [
+          "w1",
+          "w2"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 76748 'Medic: Surgical Precision' (title), 76749 (card), objective 76749; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-1486.33, -36.64, 323.64]: BJX fork Battles.lua:63 (BJX fork Npcs.json Id 46238, bixie_m_warrior.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 65 ('Medic: Surgical Precision (the live random encounter: the medic's wandering bixie warriors west of Queensfield'): scene sg_random_encounter_01, entry, exit, 2 waves, 5 spawns ({'Bixie Soldier': 4, 'Bixie Battlemage': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 65 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1239 is the entrances table's row for sg_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

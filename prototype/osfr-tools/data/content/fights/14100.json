@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "id": 14100,
+  "kind": "battle",
+  "title_id": 93265,
+  "description_id": 103441,
+  "icon_id": 311,
+  "difficulty": 4,
+  "entry": {
+    "min_combat_level": 9,
+    "starter": {
+      "definition": "b5_ravaging_vineweed",
+      "at": [
+        -899.52,
+        -49.96,
+        1851.82
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1245,
+    "arena": "bw_random_encounter_01",
+    "arrive": [
+      139.48,
+      1.64,
+      136.93
+    ],
+    "exit_door": [
+      137.32,
+      0.68,
+      145.42
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_ravaging_vineweed": {
+      "definition_id": 1410001,
+      "name": "Ravaging Vineweed",
+      "name_id": 103398,
+      "model_id": 142,
+      "rank": "normal"
+    },
+    "hedge_guardian": {
+      "definition_id": 2644,
+      "name": "Hedge Guardian",
+      "name_id": 4084,
+      "model_id": 74,
+      "rank": "normal"
+    },
+    "hedge_knight": {
+      "definition_id": 950112,
+      "name": "Hedge Knight",
+      "name_id": 4215,
+      "model_id": 74,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "hedge_knight",
+      "at": [
+        147.04,
+        -0.43,
+        170.04
+      ],
+      "heading": -2.917,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_b5_ravaging_vineweed": [
+      [
+        107.05,
+        0.87,
+        124.05
+      ],
+      [
+        138.87,
+        2.95,
+        116.99
+      ],
+      [
+        110.17,
+        0.96,
+        124.44
+      ]
+    ],
+    "w2_b5_ravaging_vineweed": [
+      [
+        139.91,
+        0.67,
+        158.57
+      ],
+      [
+        130.52,
+        -0.93,
+        167.51
+      ],
+      [
+        120.18,
+        -0.49,
+        179.05
+      ]
+    ],
+    "w2_hedge_guardian": [
+      [
+        105.64,
+        1.23,
+        141.9
+      ]
+    ],
+    "w3_b5_ravaging_vineweed": [
+      [
+        175.25,
+        0.66,
+        145.46
+      ],
+      [
+        162.66,
+        0.39,
+        169.77
+      ],
+      [
+        179.75,
+        1.41,
+        151.14
+      ],
+      [
+        172.77,
+        0.23,
+        142.38
+      ]
+    ],
+    "w4_b5_ravaging_vineweed": [
+      [
+        117.53,
+        0.83,
+        160.92
+      ],
+      [
+        143.19,
+        -0.94,
+        177.11
+      ],
+      [
+        125.44,
+        0.56,
+        153.2
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_ravaging_vineweed",
+          "count": 3,
+          "at": "w1_b5_ravaging_vineweed"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_ravaging_vineweed",
+          "count": 3,
+          "at": "w2_b5_ravaging_vineweed"
+        },
+        {
+          "definition": "hedge_guardian",
+          "count": 1,
+          "at": "w2_hedge_guardian"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_ravaging_vineweed",
+          "count": 4,
+          "at": "w3_b5_ravaging_vineweed"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_ravaging_vineweed",
+          "count": 3,
+          "at": "w4_b5_ravaging_vineweed"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 103443,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w4",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75422,
+        "name_id": 131166,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75378,
+        "name_id": 131122,
+        "icon_id": 550,
+        "job": 2
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75357,
+        "name_id": 131101,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75313,
+        "name_id": 131057,
+        "icon_id": 550,
+        "job": 11
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75552,
+        "name_id": 131296,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75508,
+        "name_id": 131252,
+        "icon_id": 550,
+        "job": 12
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75134,
+        "name_id": 132018,
+        "icon_id": 3127,
+        "job": 32
+      },
+      {
+        "item_id": 75487,
+        "name_id": 131231,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75443,
+        "name_id": 131187,
+        "icon_id": 550,
+        "job": 32
+      },
+      {
+        "item_id": 76356,
+        "name_id": 133364,
+        "icon_id": 5441,
+        "job": 32
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75227,
+        "name_id": 130971,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75183,
+        "name_id": 130927,
+        "icon_id": 550,
+        "job": 35
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75292,
+        "name_id": 131036,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75248,
+        "name_id": 130992,
+        "icon_id": 550,
+        "job": 43
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 1
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 93265 'When Plants Attack!' (title), 103441 (card), objective 103443; icon 311."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-899.52, -50.0, 1851.82]: BJX fork Battles.lua:75 (BJX fork Npcs.json Id 46248, wolf_vinegolum.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 77 ('When Plants Attack! (the live random encounter: the hedge maze's weeds)'): scene bw_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Ravaging Vineweed': 13, 'Hedge Guardian': 1, 'Hedge Knight': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 77 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1245 is the entrances table's row for bw_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_ravaging_vineweed: kill-credit id 1410001; body and name from the BJX fork's Npcs.json Id 46159 (wolf_vinegolum.adr, name id 103398), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'When Plants Attack (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/When_Plants_Attack_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

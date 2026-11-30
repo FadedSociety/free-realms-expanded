@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "id": 14091,
+  "kind": "battle",
+  "title_id": 71698,
+  "description_id": 72949,
+  "icon_id": 4543,
+  "difficulty": 1,
+  "entry": {
+    "starter": {
+      "definition": "w58_troll_bone_shaman_l1_enemy",
+      "at": [
+        -343.08,
+        1.5,
+        1180.35
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1244,
+    "arena": "sg_random_encounter_treefort",
+    "arrive": [
+      139.11,
+      1.17,
+      136.02
+    ],
+    "exit_door": [
+      144.72,
+      0.36,
+      146.37
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "forest_troll": {
+      "definition_id": 1400801,
+      "name": "Forest Troll",
+      "name_id": 4171,
+      "model_id": 77,
+      "rank": "normal"
+    },
+    "b5_troll_guard": {
+      "definition_id": 1409101,
+      "name": "Troll Guard",
+      "name_id": 38243,
+      "model_id": 77,
+      "rank": "normal"
+    },
+    "w58_troll_bone_shaman_l1_enemy": {
+      "definition_id": 930025,
+      "name": "Troll Bone Shaman",
+      "name_id": 72269,
+      "model_id": 168,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "w58_troll_bone_shaman_l1_enemy",
+      "at": [
+        128.49,
+        -1.01,
+        181.2
+      ],
+      "heading": 2.911,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_forest_troll": [
+      [
+        129.05,
+        0.0,
+        101.56
+      ],
+      [
+        135.92,
+        0.0,
+        102.36
+      ],
+      [
+        128.44,
+        0.0,
+        109.83
+      ]
+    ],
+    "w2_b5_troll_guard": [
+      [
+        118.04,
+        0.35,
+        160.06
+      ],
+      [
+        103.65,
+        0.28,
+        147.11
+      ]
+    ],
+    "w2_forest_troll": [
+      [
+        144.41,
+        -0.48,
+        173.58
+      ]
+    ],
+    "w3_forest_troll": [
+      [
+        114.39,
+        -0.36,
+        173.1
+      ],
+      [
+        144.47,
+        -1.04,
+        178.57
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "forest_troll",
+          "count": 3,
+          "at": "w1_forest_troll"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_troll_guard",
+          "count": 2,
+          "at": "w2_b5_troll_guard"
+        },
+        {
+          "definition": "forest_troll",
+          "count": 1,
+          "at": "w2_forest_troll"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "forest_troll",
+          "count": 2,
+          "at": "w3_forest_troll"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 388301,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75091,
+        "name_id": 131975,
+        "icon_id": 3229,
+        "job": 2
+      },
+      {
+        "item_id": 75385,
+        "name_id": 131129,
+        "icon_id": 1198,
+        "job": 2
+      },
+      {
+        "item_id": 75408,
+        "name_id": 131152,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75061,
+        "name_id": 131945,
+        "icon_id": 3133,
+        "job": 11
+      },
+      {
+        "item_id": 75320,
+        "name_id": 131064,
+        "icon_id": 1198,
+        "job": 11
+      },
+      {
+        "item_id": 75343,
+        "name_id": 131087,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 76079,
+        "name_id": 133087,
+        "icon_id": 5330,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75151,
+        "name_id": 132035,
+        "icon_id": 3158,
+        "job": 12
+      },
+      {
+        "item_id": 75515,
+        "name_id": 131259,
+        "icon_id": 1198,
+        "job": 12
+      },
+      {
+        "item_id": 75538,
+        "name_id": 131282,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 76387,
+        "name_id": 133395,
+        "icon_id": 5080,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75121,
+        "name_id": 132005,
+        "icon_id": 3120,
+        "job": 32
+      },
+      {
+        "item_id": 75450,
+        "name_id": 131194,
+        "icon_id": 1198,
+        "job": 32
+      },
+      {
+        "item_id": 75473,
+        "name_id": 131217,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75001,
+        "name_id": 131885,
+        "icon_id": 3104,
+        "job": 35
+      },
+      {
+        "item_id": 75190,
+        "name_id": 130934,
+        "icon_id": 1198,
+        "job": 35
+      },
+      {
+        "item_id": 75213,
+        "name_id": 130957,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75031,
+        "name_id": 131915,
+        "icon_id": 3131,
+        "job": 43
+      },
+      {
+        "item_id": 75255,
+        "name_id": 130999,
+        "icon_id": 1198,
+        "job": 43
+      },
+      {
+        "item_id": 75278,
+        "name_id": 131022,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 1
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 71698 'Treasure of the Bone Shaman!' (title), 72949 (card), objective 388301; icon 4543."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-343.08, 1.44, 1180.35]: Legacy FabledRealms.lua:1892 (Legacy Npcs.json Id 3149, troll_shaman.adr). (R) the Legacy reference's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 50 ('Treasure of the Bone Shaman! (the live random encounter: the trolls' bone shaman at their fort)'): scene sg_random_encounter_treefort, entry, exit, 3 waves, 9 spawns ({'Forest Troll': 6, 'Troll Guard': 2, 'Troll Bone Shaman': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 50 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1244 is the entrances table's row for sg_random_encounter_treefort. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_troll_guard: kill-credit id 1409101; body and name from the BJX fork's Npcs.json Id 3153 (troll_forest.adr, name id 38243), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Treasure of the Bone Shaman (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Treasure_of_the_Bone_Shaman_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

@@ -514,7 +514,7 @@ impl EncounterEngine {
         let ground = self.ground();
         for b in &self.battles {
             let doors = &self.fight_state.doors;
-            if doors.fixed(b.spawner.guid) || doors.replaces(b.id) {
+            if doors.fixed(b.spawner.guid) || doors.replaces(b) {
                 continue;
             }
             let home = b.spawner.position;

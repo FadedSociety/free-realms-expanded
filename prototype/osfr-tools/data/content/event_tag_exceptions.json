@@ -125,6 +125,11 @@
       "reason": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)"
     },
     {
+      "id": "entrance:ambushed",
+      "looks_like": "snow_days",
+      "reason": "A Toppled Snowman, the starter of Ambushed!, a year-round Snowhill battle (fight 14096; its wiki page files it under Tier 5 Battles and Snowhill Places, no event category); Snowhill's toppled snowmen stand all year (npc_spawns_extra 100000033599)"
+    },
+    {
       "id": "npc:9500000028",
       "looks_like": "halloween",
       "reason": "the ghosts of the old dwarven miners, a year-round Blackspore enemy kind"

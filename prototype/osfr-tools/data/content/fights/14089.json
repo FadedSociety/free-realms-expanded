@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "id": 14089,
+  "kind": "battle",
+  "title_id": 78145,
+  "description_id": 92031,
+  "icon_id": 10035,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "w58_cray_snapper_l5_enemy",
+      "at": [
+        -826.62,
+        13.78,
+        -990.18
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1248,
+    "arena": "ss_random_encounter_01",
+    "arrive": [
+      139.16,
+      0.29,
+      143.9
+    ],
+    "exit_door": [
+      141.35,
+      1.6,
+      152.88
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "w58_cray_snapper_l5_enemy": {
+      "definition_id": 930008,
+      "name": "Cray Snapper",
+      "name_id": 91930,
+      "model_id": 470,
+      "rank": "normal"
+    },
+    "ocean_cray": {
+      "definition_id": 930074,
+      "name": "Cray",
+      "name_id": 90007,
+      "model_id": 470,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_w58_cray_snapper_l5_enemy": [
+      [
+        117.86,
+        -0.21,
+        140.96
+      ],
+      [
+        108.83,
+        2.78,
+        135.16
+      ],
+      [
+        142.55,
+        2.03,
+        119.79
+      ]
+    ],
+    "w2_w58_cray_snapper_l5_enemy": [
+      [
+        141.96,
+        -0.6,
+        169.56
+      ],
+      [
+        140.04,
+        -0.87,
+        178.3
+      ],
+      [
+        96.61,
+        1.38,
+        153.12
+      ],
+      [
+        111.99,
+        -1.48,
+        153.16
+      ]
+    ],
+    "w3_ocean_cray": [
+      [
+        157.4,
+        1.33,
+        137.96
+      ],
+      [
+        166.78,
+        -0.53,
+        165.17
+      ]
+    ],
+    "w3_w58_cray_snapper_l5_enemy": [
+      [
+        146.98,
+        -0.95,
+        173.2
+      ],
+      [
+        155.21,
+        1.13,
+        155.42
+      ],
+      [
+        145.38,
+        -0.08,
+        161.28
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "w58_cray_snapper_l5_enemy",
+          "count": 3,
+          "at": "w1_w58_cray_snapper_l5_enemy"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "w58_cray_snapper_l5_enemy",
+          "count": 4,
+          "at": "w2_w58_cray_snapper_l5_enemy"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ocean_cray",
+          "count": 2,
+          "at": "w3_ocean_cray"
+        },
+        {
+          "definition": "w58_cray_snapper_l5_enemy",
+          "count": 3,
+          "at": "w3_w58_cray_snapper_l5_enemy"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 92032,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75421,
+        "name_id": 131165,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75377,
+        "name_id": 131121,
+        "icon_id": 549,
+        "job": 2
+      },
+      {
+        "item_id": 75100,
+        "name_id": 131984,
+        "icon_id": 3217,
+        "job": 2
+      },
+      {
+        "item_id": 76227,
+        "name_id": 133235,
+        "icon_id": 2485,
+        "job": 2
+      },
+      {
+        "item_id": 76097,
+        "name_id": 133105,
+        "icon_id": 2350,
+        "job": 11
+      },
+      {
+        "item_id": 75070,
+        "name_id": 131954,
+        "icon_id": 3145,
+        "job": 11
+      },
+      {
+        "item_id": 75356,
+        "name_id": 131100,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75312,
+        "name_id": 131056,
+        "icon_id": 549,
+        "job": 11
+      },
+      {
+        "item_id": 76411,
+        "name_id": 133419,
+        "icon_id": 2450,
+        "job": 12
+      },
+      {
+        "item_id": 75160,
+        "name_id": 132044,
+        "icon_id": 3253,
+        "job": 12
+      },
+      {
+        "item_id": 75551,
+        "name_id": 131295,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75507,
+        "name_id": 131251,
+        "icon_id": 549,
+        "job": 12
+      },
+      {
+        "item_id": 76337,
+        "name_id": 133345,
+        "icon_id": 2514,
+        "job": 32
+      },
+      {
+        "item_id": 75130,
+        "name_id": 132014,
+        "icon_id": 3129,
+        "job": 32
+      },
+      {
+        "item_id": 75486,
+        "name_id": 131230,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75442,
+        "name_id": 131186,
+        "icon_id": 549,
+        "job": 32
+      },
+      {
+        "item_id": 75010,
+        "name_id": 131894,
+        "icon_id": 3111,
+        "job": 35
+      },
+      {
+        "item_id": 75226,
+        "name_id": 130970,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75182,
+        "name_id": 130926,
+        "icon_id": 549,
+        "job": 35
+      },
+      {
+        "item_id": 75751,
+        "name_id": 132759,
+        "icon_id": 2386,
+        "job": 35
+      },
+      {
+        "item_id": 75040,
+        "name_id": 131924,
+        "icon_id": 3123,
+        "job": 43
+      },
+      {
+        "item_id": 75291,
+        "name_id": 131035,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75247,
+        "name_id": 130991,
+        "icon_id": 549,
+        "job": 43
+      },
+      {
+        "item_id": 75872,
+        "name_id": 132880,
+        "icon_id": 4979,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 2
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 78145 'Snatching Snappers!' (title), 92031 (card), objective 92032; icon 10035."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-826.62, 13.82, -990.18]: BJX fork Battles.lua:67 (BJX fork Npcs.json Id 46242, cray_ocean.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 70 ('Snatching Snappers! (the live random encounter: cray snappers stealing from beachgoers)'): scene ss_random_encounter_01, entry, exit, 3 waves, 12 spawns ({'Cray Snapper': 10, 'Cray': 2})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 70 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1248 is the entrances table's row for ss_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/snatching_snappers.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    }
+  ]
+}

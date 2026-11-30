@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "id": 14090,
+  "kind": "battle",
+  "title_id": 73713,
+  "description_id": 74054,
+  "icon_id": 898,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 5,
+    "starter": {
+      "definition": "mushroom_gigas",
+      "at": [
+        -64.34,
+        -28.51,
+        2298.14
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1247,
+    "arena": "bw_random_encounter_03",
+    "arrive": [
+      140.78,
+      0.74,
+      140.22
+    ],
+    "exit_door": [
+      139.73,
+      1.09,
+      148.3
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "mushroom_gigas": {
+      "definition_id": 930063,
+      "name": "Mushroom Gigas",
+      "name_id": 74008,
+      "model_id": 121,
+      "rank": "normal"
+    },
+    "mushroom_shambler": {
+      "definition_id": 1402403,
+      "name": "Mushroom Shambler",
+      "name_id": 4081,
+      "model_id": 478,
+      "rank": "normal"
+    },
+    "azure": {
+      "definition_id": 1407525,
+      "name": "Azure",
+      "name_id": 6455,
+      "model_id": 383,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "azure",
+      "at": [
+        125.49,
+        -1.09,
+        180.52
+      ],
+      "heading": 2.779,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_mushroom_gigas": [
+      [
+        107.56,
+        0.92,
+        124.42
+      ],
+      [
+        141.16,
+        2.43,
+        122.49
+      ]
+    ],
+    "w2_mushroom_gigas": [
+      [
+        129.78,
+        0.79,
+        154.93
+      ],
+      [
+        108.84,
+        0.84,
+        145.34
+      ]
+    ],
+    "w2_mushroom_shambler": [
+      [
+        114.92,
+        0.07,
+        172.05
+      ],
+      [
+        118.46,
+        0.73,
+        153.0
+      ]
+    ],
+    "w3_mushroom_gigas": [
+      [
+        115.61,
+        0.19,
+        168.1
+      ],
+      [
+        165.44,
+        0.71,
+        168.94
+      ],
+      [
+        139.65,
+        -1.68,
+        181.34
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "mushroom_gigas",
+          "count": 2,
+          "at": "w1_mushroom_gigas"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "mushroom_gigas",
+          "count": 2,
+          "at": "w2_mushroom_gigas"
+        },
+        {
+          "definition": "mushroom_shambler",
+          "count": 2,
+          "at": "w2_mushroom_shambler"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "mushroom_gigas",
+          "count": 3,
+          "at": "w3_mushroom_gigas"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 74053,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 75420,
+        "name_id": 131164,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75377,
+        "name_id": 131121,
+        "icon_id": 549,
+        "job": 2
+      },
+      {
+        "item_id": 75100,
+        "name_id": 131984,
+        "icon_id": 3217,
+        "job": 2
+      },
+      {
+        "item_id": 76227,
+        "name_id": 133235,
+        "icon_id": 2485,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76097,
+        "name_id": 133105,
+        "icon_id": 2350,
+        "job": 11
+      },
+      {
+        "item_id": 75070,
+        "name_id": 131954,
+        "icon_id": 3145,
+        "job": 11
+      },
+      {
+        "item_id": 75355,
+        "name_id": 131099,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75312,
+        "name_id": 131056,
+        "icon_id": 549,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76411,
+        "name_id": 133419,
+        "icon_id": 2450,
+        "job": 12
+      },
+      {
+        "item_id": 75160,
+        "name_id": 132044,
+        "icon_id": 3253,
+        "job": 12
+      },
+      {
+        "item_id": 75550,
+        "name_id": 131294,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75507,
+        "name_id": 131251,
+        "icon_id": 549,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 76337,
+        "name_id": 133345,
+        "icon_id": 2514,
+        "job": 32
+      },
+      {
+        "item_id": 75130,
+        "name_id": 132014,
+        "icon_id": 3129,
+        "job": 32
+      },
+      {
+        "item_id": 75485,
+        "name_id": 131229,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75442,
+        "name_id": 131186,
+        "icon_id": 549,
+        "job": 32
+      },
+      {
+        "item_id": 75010,
+        "name_id": 131894,
+        "icon_id": 3111,
+        "job": 35
+      },
+      {
+        "item_id": 75225,
+        "name_id": 130969,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75182,
+        "name_id": 130926,
+        "icon_id": 549,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75751,
+        "name_id": 132759,
+        "icon_id": 2386,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 75040,
+        "name_id": 131924,
+        "icon_id": 3123,
+        "job": 43
+      },
+      {
+        "item_id": 75290,
+        "name_id": 131034,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75247,
+        "name_id": 130991,
+        "icon_id": 549,
+        "job": 43
+      },
+      {
+        "item_id": 75872,
+        "name_id": 132880,
+        "icon_id": 4979,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 0
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 73713 'The Mushroom Gigas!' (title), 74054 (card), objective 74053; icon 898."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-64.34, -28.51, 2298.14]: BJX fork Battles.lua:51 (BJX fork Npcs.json Id 46228, shroomgiant.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 53 ('The Mushroom Gigas! (the live random encounter: Azure's mushroom gigas near Mushroom Cavern)'): scene bw_random_encounter_03, entry, exit, 3 waves, 10 spawns ({'Mushroom Gigas': 7, 'Mushroom Shambler': 2, 'Azure': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 53 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1247 is the entrances table's row for bw_random_encounter_03. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/the_mushroom_gigas.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    }
+  ]
+}

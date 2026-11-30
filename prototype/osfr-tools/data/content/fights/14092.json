@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "id": 14092,
+  "kind": "battle",
+  "title_id": 42169,
+  "description_id": 45280,
+  "icon_id": 310,
+  "difficulty": 1,
+  "entry": {
+    "starter": {
+      "definition": "b5_party_crasher",
+      "at": [
+        31.8,
+        24.25,
+        366.51
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1239,
+    "arena": "sg_random_encounter_01",
+    "arrive": [
+      239.42,
+      3.31,
+      186.49
+    ],
+    "exit_door": [
+      242.19,
+      0.46,
+      197.62
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_party_crasher": {
+      "definition_id": 1409201,
+      "name": "Party Crasher",
+      "name_id": 45406,
+      "model_id": 1952,
+      "rank": "normal"
+    },
+    "robgoblin_troublemakers": {
+      "definition_id": 950047,
+      "name": "Robgoblin Troublemakers!",
+      "name_id": 93268,
+      "model_id": 4,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_b5_party_crasher": [
+      [
+        207.54,
+        2.92,
+        160.0
+      ],
+      [
+        226.54,
+        4.28,
+        153.76
+      ],
+      [
+        201.23,
+        1.49,
+        177.44
+      ]
+    ],
+    "w2_b5_party_crasher": [
+      [
+        224.89,
+        1.11,
+        221.9
+      ],
+      [
+        205.99,
+        1.96,
+        200.68
+      ]
+    ],
+    "w2_robgoblin_troublemakers": [
+      [
+        229.46,
+        1.63,
+        217.72
+      ],
+      [
+        209.78,
+        0.22,
+        191.97
+      ]
+    ],
+    "w3_b5_party_crasher": [
+      [
+        280.09,
+        5.45,
+        173.39
+      ],
+      [
+        263.95,
+        1.13,
+        213.93
+      ],
+      [
+        274.52,
+        4.66,
+        178.9
+      ],
+      [
+        286.9,
+        8.44,
+        180.93
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_party_crasher",
+          "count": 3,
+          "at": "w1_b5_party_crasher"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_party_crasher",
+          "count": 2,
+          "at": "w2_b5_party_crasher"
+        },
+        {
+          "definition": "robgoblin_troublemakers",
+          "count": 2,
+          "at": "w2_robgoblin_troublemakers"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_party_crasher",
+          "count": 4,
+          "at": "w3_b5_party_crasher"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 45290,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 42169 'Picnic Pandemonium' (title), 45280 (card), objective 45290; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [36.34, 29.51, 368.58]: BJX fork Battles.lua:46 (BJX fork Npcs.json Id 46222, robgoblin_m_drummer.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 40 ('Picnic Pandemonium (the live random encounter: robgoblin party crashers at Ashley's picnic)'): scene sg_random_encounter_01, entry, exit, 3 waves, 11 spawns ({'Party Crasher': 9, 'Robgoblin Troublemaker': 2})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 40 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1239 is the entrances table's row for sg_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_party_crasher: kill-credit id 1409201; body and name from the BJX fork's Npcs.json Id 46124 (robgoblin_m_drummer.adr, name id 45406), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Robgoblin Troublemaker: our enemies.json row robgoblin_troublemakers wears sg_spawner_robgoblin_01.adr, a prop's file (a battle marker), so the kind takes a fight's own row of that name."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Robgoblin Troublemaker: our enemies.json row robgoblin_troublemakers wears sg_spawner_robgoblin_01.adr, a prop's file (a battle marker), so the kind takes a fight's own row of that name."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

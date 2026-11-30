@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "id": 14111,
+  "kind": "battle",
+  "title_id": 93277,
+  "description_id": 116829,
+  "icon_id": 12615,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "ice_troll_scout",
+      "at": [
+        516.67,
+        47.27,
+        417.67
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1240,
+    "arena": "sh_random_encounter_01",
+    "arrive": [
+      139.56,
+      0.65,
+      141.72
+    ],
+    "exit_door": [
+      131.53,
+      1.63,
+      151.78
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "ice_troll": {
+      "definition_id": 930061,
+      "name": "Ice Troll",
+      "name_id": 4212,
+      "model_id": 100,
+      "rank": "normal"
+    },
+    "ice_troll_scout": {
+      "definition_id": 3593,
+      "name": "Ice Troll Scout",
+      "name_id": 116741,
+      "model_id": 100,
+      "rank": "tough",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "ice_troll",
+      "at": [
+        149.74,
+        -1.63,
+        182.34
+      ],
+      "heading": -2.896,
+      "boss": true,
+      "scale": 1,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_yeti": [
+      [
+        129.46,
+        1.05,
+        112.22
+      ],
+      [
+        113.9,
+        1.88,
+        137.14
+      ],
+      [
+        124.17,
+        2.4,
+        117.88
+      ]
+    ],
+    "w2_ice_troll": [
+      [
+        116.21,
+        0.07,
+        174.44
+      ],
+      [
+        142.39,
+        -0.3,
+        173.95
+      ]
+    ],
+    "w2_yeti": [
+      [
+        120.46,
+        -0.73,
+        179.87
+      ]
+    ],
+    "w3_yeti": [
+      [
+        145.4,
+        -1.22,
+        180.07
+      ],
+      [
+        162.51,
+        0.01,
+        169.12
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ice_troll_scout",
+          "count": 3,
+          "at": "w1_yeti"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ice_troll",
+          "count": 2,
+          "at": "w2_ice_troll"
+        },
+        {
+          "definition": "ice_troll_scout",
+          "count": 1,
+          "at": "w2_yeti"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "ice_troll_scout",
+          "count": 2,
+          "at": "w3_yeti"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 116830,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75093,
+        "name_id": 131977,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75420,
+        "name_id": 131164,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75391,
+        "name_id": 131135,
+        "icon_id": 553,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75063,
+        "name_id": 131947,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75355,
+        "name_id": 131099,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75326,
+        "name_id": 131070,
+        "icon_id": 553,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75153,
+        "name_id": 132037,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75550,
+        "name_id": 131294,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75521,
+        "name_id": 131265,
+        "icon_id": 553,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75123,
+        "name_id": 132007,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75485,
+        "name_id": 131229,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75456,
+        "name_id": 131200,
+        "icon_id": 553,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75003,
+        "name_id": 131887,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75225,
+        "name_id": 130969,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75196,
+        "name_id": 130940,
+        "icon_id": 553,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75863,
+        "name_id": 132871,
+        "icon_id": 5009,
+        "job": 43
+      },
+      {
+        "item_id": 75033,
+        "name_id": 131917,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75290,
+        "name_id": 131034,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75261,
+        "name_id": 131005,
+        "icon_id": 553,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 2
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 93277 'Ice Troll Scout!' (title), 116829 (card), objective 116830; icon 12615."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "data/content/dungeons/ice_troll_scout.json: difficulty 2, zone 'Snowhill', enemies ['Ice Troll Scout', 'Ice Troll Scout']."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [68.58, 73.93, 541.98]: BJX fork FabledRealms.lua:3993 (Npcs.json Id 33822, sg_troll_hut_02_snow.adr). (R) the fork's own placement, not a captured one. Region Snowhill, place Snowhill."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 83 ('Ice Troll Scout! (the live random encounter: an ice troll scout's hut in Snowhill)'): scene sh_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Yeti': 6, 'Ice Troll': 3})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1240 is the fork's; ours must be assigned and the scene sh_random_encounter_01 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 30 coins / 140 stars."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "The quest step and the wiki put 'Ice Troll Scout' in this fight; the fork's layout had 'yeti' there. (R) 'Ice Troll Scout' takes those spots (wiki over the fork's roster)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/ice_troll_scout.json."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) rc-0136 (2026-11-11): the Ice Troll Scout that fights wears model 100 troll_ice.adr, the body of the fork battle's Ice Trolls (BJX Battles.json Id 83; its Npcs.json 46053 'Ice Troll'); 4546 sg_troll_hut_02_snow.adr is the scout's hut with no skeleton, the starter's look (entrance ice_troll_scout)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) rc-0136 pacing: the waves' Ice Trolls are normal enemies (the fork battle's Npcs.json 46053 'Ice Troll' is a wave enemy, not a boss) and the Ice Troll Scout who leads them is tough; every wave at boss rank made the fight a group fight, out of reach of the solo player its level gate asks for."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Ice Troll Scout! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Ice_Troll_Scout_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5, 2026-11-30: a second starter spot of fight 14033 (the Legacy hut npc_spawns_extra.json 100000003593 (Npcs.json Id 3593, sg_troll_hut_02_snow.adr, FabledRealms.lua:2336), a second starter of Ice Troll Scout!); a fight file has one starter, so this copy runs the same battle under its own id and its entrance counts as 14033."
+    }
+  ]
+}

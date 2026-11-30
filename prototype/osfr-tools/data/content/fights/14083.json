@@ -1,0 +1,473 @@
+{
+  "schema_version": 1,
+  "id": 14083,
+  "kind": "battle",
+  "title_id": 75451,
+  "description_id": 76336,
+  "icon_id": 310,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_fleetfoot_ninja",
+      "at": [
+        -1473.01,
+        -19.73,
+        -858.96
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1242,
+    "arena": "sg_random_encounter_02",
+    "arrive": [
+      139.68,
+      1.12,
+      147.24
+    ],
+    "exit_door": [
+      143.59,
+      0.31,
+      157.32
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_fleetfoot_ninja": {
+      "definition_id": 1408301,
+      "name": "Fleetfoot Ninja",
+      "name_id": 76024,
+      "model_id": 390,
+      "rank": "normal"
+    },
+    "b5_ninja_ambusher": {
+      "definition_id": 1408302,
+      "name": "Ninja Ambusher",
+      "name_id": 440722,
+      "model_id": 393,
+      "rank": "normal"
+    },
+    "b5_niobe": {
+      "definition_id": 1408303,
+      "name": "Niobe",
+      "name_id": 76013,
+      "model_id": 354,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_niobe",
+      "at": [
+        151.99,
+        -1.57,
+        182.89
+      ],
+      "heading": -2.809,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_b5_fleetfoot_ninja": [
+      [
+        112.88,
+        0.74,
+        144.99
+      ],
+      [
+        115.44,
+        1.35,
+        133.2
+      ],
+      [
+        115.55,
+        0.26,
+        148.23
+      ]
+    ],
+    "w2_b5_fleetfoot_ninja": [
+      [
+        114.48,
+        -0.3,
+        181.6
+      ],
+      [
+        139.47,
+        -0.76,
+        175.29
+      ]
+    ],
+    "w2_b5_ninja_ambusher": [
+      [
+        123.8,
+        0.13,
+        153.98
+      ],
+      [
+        124.25,
+        -0.56,
+        177.91
+      ]
+    ],
+    "w3_b5_fleetfoot_ninja": [
+      [
+        121.07,
+        0.0,
+        190.4
+      ],
+      [
+        149.34,
+        0.6,
+        160.6
+      ],
+      [
+        154.88,
+        0.02,
+        173.93
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_fleetfoot_ninja",
+          "count": 3,
+          "at": "w1_b5_fleetfoot_ninja"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_fleetfoot_ninja",
+          "count": 2,
+          "at": "w2_b5_fleetfoot_ninja"
+        },
+        {
+          "definition": "b5_ninja_ambusher",
+          "count": 2,
+          "at": "w2_b5_ninja_ambusher"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_fleetfoot_ninja",
+          "count": 3,
+          "at": "w3_b5_fleetfoot_ninja"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76347,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75095,
+        "name_id": 131979,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75376,
+        "name_id": 131120,
+        "icon_id": 548,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 76217,
+        "name_id": 133225,
+        "icon_id": 5368,
+        "job": 2
+      },
+      {
+        "item_id": 75065,
+        "name_id": 131949,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75311,
+        "name_id": 131055,
+        "icon_id": 548,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76087,
+        "name_id": 133095,
+        "icon_id": 2360,
+        "job": 11
+      },
+      {
+        "item_id": 75155,
+        "name_id": 132039,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75506,
+        "name_id": 131250,
+        "icon_id": 548,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76398,
+        "name_id": 133406,
+        "icon_id": 2446,
+        "job": 12
+      },
+      {
+        "item_id": 75125,
+        "name_id": 132009,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75441,
+        "name_id": 131185,
+        "icon_id": 548,
+        "job": 32
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 76327,
+        "name_id": 133335,
+        "icon_id": 2525,
+        "job": 32
+      },
+      {
+        "item_id": 75005,
+        "name_id": 131889,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75181,
+        "name_id": 130925,
+        "icon_id": 548,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75741,
+        "name_id": 132749,
+        "icon_id": 5625,
+        "job": 35
+      },
+      {
+        "item_id": 75035,
+        "name_id": 131919,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75246,
+        "name_id": 130990,
+        "icon_id": 548,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 75862,
+        "name_id": 132870,
+        "icon_id": 4994,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 8
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 75451 'Fleetfoot Ninja!' (title), 76336 (card), objective 76347; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-1473.01, -19.45, -858.96]: BJX fork Battles.lua:58 (BJX fork Npcs.json Id 46234, human_m_ninja_flyingdragon_01.agr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 61 ('Fleetfoot Ninja! (the live random encounter: Niobe and her Fleetfoot Ninjas)'): scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Fleetfoot Ninja': 8, 'Ninja Ambusher': 2, 'Niobe': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 61 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1242 is the entrances table's row for sg_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_fleetfoot_ninja: (R) its name is 'Fleetfoot Ninja' (76024): no client string reads 'Fleetfoot Ninja'; 76024 'Fleetfoot Ninja!' sits beside 76013 'Niobe' (the boss), the battle's own name block."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_fleetfoot_ninja: kill-credit id 1408301; body and name from the BJX fork's Npcs.json Id 46145 (human_m_ninja_flyingdragon_01.agr, name id 76024), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_ninja_ambusher: kill-credit id 1408302; body and name from the BJX fork's Npcs.json Id 3509 (human_m_ninja_shadowtalon_05.agr, name id 440722), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_niobe: kill-credit id 1408303; body and name from the BJX fork's Npcs.json Id 46146 (human_f_ninja_01.agr, name id 76013), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/fleetfoot_ninja.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    }
+  ]
+}

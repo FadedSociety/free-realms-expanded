@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "id": 14096,
+  "kind": "battle",
+  "title_id": 76624,
+  "description_id": 76628,
+  "icon_id": 316,
+  "difficulty": 5,
+  "entry": {
+    "min_combat_level": 13,
+    "starter": {
+      "definition": "b5_a_toppled_snowman",
+      "at": [
+        26.78,
+        92.33,
+        488.28
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 1240,
+    "arena": "sh_random_encounter_01",
+    "arrive": [
+      139.56,
+      0.65,
+      141.72
+    ],
+    "exit_door": [
+      131.53,
+      1.63,
+      151.78
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "yeti": {
+      "definition_id": 930073,
+      "name": "Yeti",
+      "name_id": 2245,
+      "model_id": 51,
+      "rank": "normal"
+    },
+    "cave_yeti": {
+      "definition_id": 950032,
+      "name": "Cave Yeti",
+      "name_id": 6475,
+      "model_id": 51,
+      "rank": "normal"
+    },
+    "yeti_bouncer": {
+      "definition_id": 950031,
+      "name": "Yeti Bouncer",
+      "name_id": 6501,
+      "model_id": 51,
+      "rank": "elite"
+    },
+    "b5_yeti_trapper": {
+      "definition_id": 1409601,
+      "name": "Yeti",
+      "name_id": 6494,
+      "model_id": 51,
+      "rank": "boss",
+      "boss": true
+    },
+    "b5_a_toppled_snowman": {
+      "definition_id": 1409602,
+      "name": "A Toppled Snowman",
+      "name_id": 90181,
+      "model_id": 140,
+      "rank": "object"
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_yeti_trapper",
+      "at": [
+        132.58,
+        -1.22,
+        180.28
+      ],
+      "heading": 2.962,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_yeti": [
+      [
+        129.46,
+        1.05,
+        112.22
+      ],
+      [
+        113.9,
+        1.88,
+        137.14
+      ],
+      [
+        124.17,
+        2.4,
+        117.88
+      ],
+      [
+        127.64,
+        1.4,
+        114.88
+      ]
+    ],
+    "w2_cave_yeti": [
+      [
+        116.21,
+        0.07,
+        174.44
+      ],
+      [
+        142.39,
+        -0.3,
+        173.95
+      ],
+      [
+        120.46,
+        -0.73,
+        179.87
+      ]
+    ],
+    "w2_yeti": [
+      [
+        98.52,
+        1.46,
+        152.97
+      ],
+      [
+        126.2,
+        -0.95,
+        164.79
+      ]
+    ],
+    "w3_yeti_bouncer": [
+      [
+        170.31,
+        0.7,
+        141.59
+      ],
+      [
+        149.51,
+        -0.89,
+        178.75
+      ],
+      [
+        152.77,
+        -0.25,
+        175.41
+      ]
+    ],
+    "w3_yeti": [
+      [
+        147.49,
+        -0.14,
+        164.54
+      ],
+      [
+        151.0,
+        0.38,
+        164.19
+      ]
+    ],
+    "w4_yeti_bouncer": [
+      [
+        135.48,
+        -1.23,
+        184.7
+      ],
+      [
+        119.1,
+        -0.05,
+        163.49
+      ]
+    ],
+    "w4_yeti": [
+      [
+        107.85,
+        1.32,
+        163.82
+      ],
+      [
+        146.24,
+        0.41,
+        159.61
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "yeti",
+          "count": 4,
+          "at": "w1_yeti"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "cave_yeti",
+          "count": 3,
+          "at": "w2_cave_yeti"
+        },
+        {
+          "definition": "yeti",
+          "count": 2,
+          "at": "w2_yeti"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "yeti_bouncer",
+          "count": 3,
+          "at": "w3_yeti_bouncer"
+        },
+        {
+          "definition": "yeti",
+          "count": 2,
+          "at": "w3_yeti"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "yeti_bouncer",
+          "count": 2,
+          "at": "w4_yeti_bouncer"
+        },
+        {
+          "definition": "yeti",
+          "count": 2,
+          "at": "w4_yeti"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w4",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75400,
+        "name_id": 131144,
+        "icon_id": 1205,
+        "job": 2
+      },
+      {
+        "item_id": 75110,
+        "name_id": 131994,
+        "icon_id": 3152,
+        "job": 2
+      },
+      {
+        "item_id": 76252,
+        "name_id": 133260,
+        "icon_id": 2491,
+        "job": 2
+      },
+      {
+        "item_id": 75423,
+        "name_id": 131167,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75389,
+        "name_id": 131133,
+        "icon_id": 1202,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75335,
+        "name_id": 131079,
+        "icon_id": 1205,
+        "job": 11
+      },
+      {
+        "item_id": 75080,
+        "name_id": 131964,
+        "icon_id": 3122,
+        "job": 11
+      },
+      {
+        "item_id": 76122,
+        "name_id": 133130,
+        "icon_id": 2354,
+        "job": 11
+      },
+      {
+        "item_id": 75358,
+        "name_id": 131102,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75324,
+        "name_id": 131068,
+        "icon_id": 1202,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75530,
+        "name_id": 131274,
+        "icon_id": 1205,
+        "job": 12
+      },
+      {
+        "item_id": 75170,
+        "name_id": 132054,
+        "icon_id": 3160,
+        "job": 12
+      },
+      {
+        "item_id": 76445,
+        "name_id": 133453,
+        "icon_id": 5042,
+        "job": 12
+      },
+      {
+        "item_id": 75553,
+        "name_id": 131297,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75519,
+        "name_id": 131263,
+        "icon_id": 1202,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75465,
+        "name_id": 131209,
+        "icon_id": 1205,
+        "job": 32
+      },
+      {
+        "item_id": 75140,
+        "name_id": 132024,
+        "icon_id": 3219,
+        "job": 32
+      },
+      {
+        "item_id": 76362,
+        "name_id": 133370,
+        "icon_id": 2516,
+        "job": 32
+      },
+      {
+        "item_id": 75488,
+        "name_id": 131232,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75454,
+        "name_id": 131198,
+        "icon_id": 1202,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75205,
+        "name_id": 130949,
+        "icon_id": 1205,
+        "job": 35
+      },
+      {
+        "item_id": 75020,
+        "name_id": 131904,
+        "icon_id": 3106,
+        "job": 35
+      },
+      {
+        "item_id": 75776,
+        "name_id": 132784,
+        "icon_id": 2387,
+        "job": 35
+      },
+      {
+        "item_id": 75228,
+        "name_id": 130972,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75194,
+        "name_id": 130938,
+        "icon_id": 1202,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75270,
+        "name_id": 131014,
+        "icon_id": 1205,
+        "job": 43
+      },
+      {
+        "item_id": 75050,
+        "name_id": 131934,
+        "icon_id": 3126,
+        "job": 43
+      },
+      {
+        "item_id": 75897,
+        "name_id": 132905,
+        "icon_id": 4983,
+        "job": 43
+      },
+      {
+        "item_id": 75293,
+        "name_id": 131037,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75259,
+        "name_id": 131003,
+        "icon_id": 1202,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 235
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 76624 'Ambushed!' (title), 76628 (card), objective 76355; icon 316."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [26.78, 91.64, 488.28]: BJX fork Battles.lua:61 (BJX fork Npcs.json Id 46236, snowman.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 63 ('Ambushed! (the live random encounter: a yeti's trap)'): scene sh_random_encounter_01, entry, exit, 4 waves, 19 spawns ({'Yeti': 10, 'Cave Yeti': 3, 'Yeti Bouncer': 5, 'Yeti Trapper': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 63 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1240 is the entrances table's row for sh_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_yeti_trapper: (R) its name is 'Yeti' (6494): the fork's 'Yeti Trapper' carries name id 6494, 'Yeti'; the wiki's tip: 'A yeti yells for them to attack you'."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_yeti_trapper: kill-credit id 1409601; body and name from the BJX fork's Npcs.json Id 46131 (sasquatch_01.adr, name id 6494), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_a_toppled_snowman: the starter is the wiki's, not the fork's (Yeti Trapper): the wiki: 'Click on A Toppled Snowman in Snowhill to begin this battle' (Ambushed! (FR Battle)); 90181 is that name, and model 140 (snowman.adr) is the body of the world's other Toppled Snowman (npc_spawns_extra 100000033599, Sanctuary-main's choice)."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Ambushed (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Ambushed_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

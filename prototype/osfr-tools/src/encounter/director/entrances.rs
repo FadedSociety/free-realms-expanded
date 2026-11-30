@@ -283,9 +283,11 @@ impl Doors {
 
     /// A `field_battles.json` row an entrance runs under its own id or counts as: the entrance
     /// stands for it in the world (rc-0136: the Troll Summoner stood twice, the row's own
-    /// marker beside the captured entrance).
-    pub(in crate::encounter) fn replaces(&self, row: u32) -> bool {
-        self.counts_as.values().any(|&old| old == row)
+    /// marker beside the captured entrance). A battle whose own spawner is an entrance stands
+    /// for itself: a second starter spot that counts as it does not hide it (A72 B5).
+    pub(in crate::encounter) fn replaces(&self, battle: &FieldBattle) -> bool {
+        !self.rows.contains_key(&battle.spawner.guid)
+            && self.counts_as.values().any(|&old| old == battle.id)
     }
 
     /// The battles whose own spawner the world draws: all but a row an entrance stands for. A
@@ -294,7 +296,7 @@ impl Doors {
         &'a self,
         battles: &'a [FieldBattle],
     ) -> impl Iterator<Item = &'a FieldBattle> + 'a {
-        battles.iter().filter(|b| !self.replaces(b.id))
+        battles.iter().filter(|b| !self.replaces(b))
     }
 
     /// An actor that never walks (a door).

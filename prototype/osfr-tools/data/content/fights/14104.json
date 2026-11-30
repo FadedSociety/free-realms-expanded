@@ -1,0 +1,323 @@
+{
+  "schema_version": 1,
+  "id": 14104,
+  "kind": "battle",
+  "title_id": 116058,
+  "description_id": 116070,
+  "icon_id": 315,
+  "difficulty": 4,
+  "entry": {
+    "min_combat_level": 9,
+    "starter": {
+      "definition": "b5_spawn_of_necrosis",
+      "at": [
+        -2598.18,
+        -6.06,
+        1036.49
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1249,
+    "arena": "bs_random_encounter_01",
+    "arrive": [
+      143.66,
+      2.9,
+      135.52
+    ],
+    "exit_door": [
+      146.62,
+      3.66,
+      145.86
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "spiderling": {
+      "definition_id": 950144,
+      "name": "Spiderling",
+      "name_id": 3594,
+      "model_id": 743,
+      "rank": "normal"
+    },
+    "b5_spawn_of_necrosis": {
+      "definition_id": 1410401,
+      "name": "Spawn of Necrosis",
+      "name_id": 139728,
+      "model_id": 743,
+      "rank": "normal"
+    },
+    "w58b_black_widow": {
+      "definition_id": 930028,
+      "name": "Black Widow",
+      "name_id": 118963,
+      "model_id": 52,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "w58b_black_widow",
+      "at": [
+        130.47,
+        3.52,
+        180.03
+      ],
+      "heading": 2.854,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_spiderling": [
+      [
+        120.6,
+        3.26,
+        130.26
+      ],
+      [
+        117.31,
+        2.87,
+        133.89
+      ],
+      [
+        118.64,
+        3.04,
+        127.44
+      ],
+      [
+        121.98,
+        3.72,
+        123.34
+      ]
+    ],
+    "w2_b5_spawn_of_necrosis": [
+      [
+        118.66,
+        3.31,
+        160.17
+      ],
+      [
+        116.16,
+        1.92,
+        142.21
+      ],
+      [
+        124.13,
+        3.36,
+        150.81
+      ]
+    ],
+    "w3_b5_spawn_of_necrosis": [
+      [
+        148.18,
+        4.03,
+        160.29
+      ],
+      [
+        155.19,
+        4.1,
+        150.67
+      ],
+      [
+        166.77,
+        4.89,
+        134.0
+      ]
+    ],
+    "w3_spiderling": [
+      [
+        152.18,
+        2.14,
+        168.11
+      ],
+      [
+        170.94,
+        4.45,
+        135.17
+      ],
+      [
+        181.83,
+        3.33,
+        161.93
+      ]
+    ],
+    "w4_b5_spawn_of_necrosis": [
+      [
+        134.41,
+        3.08,
+        182.3
+      ],
+      [
+        130.55,
+        3.39,
+        171.18
+      ],
+      [
+        109.05,
+        3.93,
+        162.98
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "spiderling",
+          "count": 4,
+          "at": "w1_spiderling"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_spawn_of_necrosis",
+          "count": 3,
+          "at": "w2_b5_spawn_of_necrosis"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_spawn_of_necrosis",
+          "count": 3,
+          "at": "w3_b5_spawn_of_necrosis"
+        },
+        {
+          "definition": "spiderling",
+          "count": 3,
+          "at": "w3_spiderling"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_spawn_of_necrosis",
+          "count": 3,
+          "at": "w4_b5_spawn_of_necrosis"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 418946,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w4",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 116058 'Spawn of Necrosis!' (title), 116070 (card), objective 418946; icon 315."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-2598.18, -16.32, 1036.49]: BJX fork Battles.lua:82 (BJX fork Npcs.json Id 46255, blackwidow_baby_01.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 90 ('Spawn of Necrosis! (the live random encounter: toxic spiders out of the Haunted Mines)'): scene bs_random_encounter_01, entry, exit, 4 waves, 17 spawns ({'Spiderling': 7, 'Spawn of Necrosis': 9, 'Black Widow': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 90 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1249 is the entrances table's row for bs_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_spawn_of_necrosis: kill-credit id 1410401; body and name from the BJX fork's Npcs.json Id 46178 (blackwidow_baby_01.adr, name id 139728), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

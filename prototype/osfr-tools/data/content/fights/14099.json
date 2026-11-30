@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "id": 14099,
+  "kind": "battle",
+  "title_id": 93261,
+  "description_id": 101738,
+  "icon_id": 315,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_roaming_briarwood_arachnid",
+      "at": [
+        -770.31,
+        -68.8,
+        2106.28
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1250,
+    "arena": "bw_random_encounter_bristlewood_01",
+    "arrive": [
+      136.49,
+      2.02,
+      136.46
+    ],
+    "exit_door": [
+      137.4,
+      0.92,
+      146.94
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "bristlewood_arachnid": {
+      "definition_id": 2723,
+      "name": "Bristlewood Arachnid",
+      "name_id": 73655,
+      "model_id": 52,
+      "rank": "normal"
+    },
+    "b5_roaming_briarwood_arachnid": {
+      "definition_id": 1409901,
+      "name": "Roaming Briarwood Arachnid",
+      "name_id": 101891,
+      "model_id": 52,
+      "rank": "normal"
+    },
+    "spiderling": {
+      "definition_id": 950144,
+      "name": "Spiderling",
+      "name_id": 3594,
+      "model_id": 743,
+      "rank": "normal"
+    },
+    "w58b_black_widow": {
+      "definition_id": 930028,
+      "name": "Black Widow",
+      "name_id": 118963,
+      "model_id": 52,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "w58b_black_widow",
+      "at": [
+        129.03,
+        -0.46,
+        176.08
+      ],
+      "heading": 2.955,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_bristlewood_arachnid": [
+      [
+        122.13,
+        1.82,
+        109.04
+      ],
+      [
+        109.75,
+        1.2,
+        125.9
+      ],
+      [
+        120.49,
+        1.89,
+        126.79
+      ]
+    ],
+    "w2_b5_roaming_briarwood_arachnid": [
+      [
+        152.25,
+        -0.17,
+        175.42
+      ],
+      [
+        122.99,
+        1.99,
+        162.65
+      ]
+    ],
+    "w2_spiderling": [
+      [
+        139.53,
+        -0.75,
+        182.07
+      ],
+      [
+        136.05,
+        -0.91,
+        178.7
+      ],
+      [
+        148.82,
+        0.29,
+        178.75
+      ]
+    ],
+    "w3_bristlewood_arachnid": [
+      [
+        143.05,
+        0.69,
+        164.77
+      ],
+      [
+        122.65,
+        -0.12,
+        175.33
+      ],
+      [
+        149.84,
+        0.61,
+        166.05
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bristlewood_arachnid",
+          "count": 3,
+          "at": "w1_bristlewood_arachnid"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_roaming_briarwood_arachnid",
+          "count": 2,
+          "at": "w2_b5_roaming_briarwood_arachnid"
+        },
+        {
+          "definition": "spiderling",
+          "count": 3,
+          "at": "w2_spiderling"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bristlewood_arachnid",
+          "count": 3,
+          "at": "w3_bristlewood_arachnid"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 101740,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75092,
+        "name_id": 131976,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75391,
+        "name_id": 131135,
+        "icon_id": 553,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 2
+      },
+      {
+        "item_id": 75062,
+        "name_id": 131946,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75326,
+        "name_id": 131070,
+        "icon_id": 553,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 11
+      },
+      {
+        "item_id": 75152,
+        "name_id": 132036,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75521,
+        "name_id": 131265,
+        "icon_id": 553,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 12
+      },
+      {
+        "item_id": 75122,
+        "name_id": 132006,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75456,
+        "name_id": 131200,
+        "icon_id": 553,
+        "job": 32
+      },
+      {
+        "item_id": 76332,
+        "name_id": 133340,
+        "icon_id": 5797,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 32
+      },
+      {
+        "item_id": 75002,
+        "name_id": 131886,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75196,
+        "name_id": 130940,
+        "icon_id": 553,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 35
+      },
+      {
+        "item_id": 75032,
+        "name_id": 131916,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75261,
+        "name_id": 131005,
+        "icon_id": 553,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 1
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 93261 'Eight-Legged Monstrosities!' (title), 101738 (card), objective 101740; icon 315."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-770.31, -68.92, 2106.28]: BJX fork Battles.lua:72 (BJX fork Npcs.json Id 46245, blackwidow_01.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 74 ('Eight-Legged Monstrosities! (the live random encounter: Bristlewood spiders)'): scene bw_random_encounter_bristlewood_01, entry, exit, 3 waves, 12 spawns ({'Bristlewood Arachnid': 6, 'Roaming Briarwood Arachnid': 2, 'Spiderling': 3, 'Black Widow': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 74 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1250 is the entrances table's row for bw_random_encounter_bristlewood_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_roaming_briarwood_arachnid: kill-credit id 1409901; body and name from the BJX fork's Npcs.json Id 46183 (blackwidow_01.adr, name id 101891), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Eight Legged Monstrosities (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Eight_Legged_Monstrosities_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

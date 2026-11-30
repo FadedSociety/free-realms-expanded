@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "id": 14101,
+  "kind": "battle",
+  "title_id": 93269,
+  "description_id": 101360,
+  "icon_id": 310,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "thugawug_ambusher",
+      "at": [
+        -2167.93,
+        -38.74,
+        -90.9
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1242,
+    "arena": "sg_random_encounter_02",
+    "arrive": [
+      139.68,
+      1.12,
+      147.24
+    ],
+    "exit_door": [
+      147.11,
+      0.3,
+      158.98
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "bandit_patrolman": {
+      "definition_id": 3460,
+      "name": "Bandit Patrolman",
+      "name_id": 440716,
+      "model_id": 199,
+      "rank": "normal"
+    },
+    "thugawug_stomper": {
+      "definition_id": 950013,
+      "name": "Thugawug Stomper",
+      "name_id": 440717,
+      "model_id": 200,
+      "rank": "normal"
+    },
+    "thugawug_ambusher": {
+      "definition_id": 1408001,
+      "name": "Thugawug Ambusher",
+      "name_id": 100883,
+      "model_id": 199,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_bandit_patrolman": [
+      [
+        112.88,
+        0.74,
+        144.99
+      ],
+      [
+        115.44,
+        1.35,
+        133.2
+      ],
+      [
+        115.55,
+        0.26,
+        148.23
+      ]
+    ],
+    "w2_thugawug_stomper": [
+      [
+        114.48,
+        -0.3,
+        181.6
+      ],
+      [
+        139.47,
+        -0.76,
+        175.29
+      ]
+    ],
+    "w2_thugawug_ambusher": [
+      [
+        123.8,
+        0.13,
+        153.98
+      ],
+      [
+        124.25,
+        -0.56,
+        177.91
+      ]
+    ],
+    "w3_bandit_patrolman": [
+      [
+        180.27,
+        0.91,
+        167.74
+      ],
+      [
+        162.06,
+        0.16,
+        167.19
+      ]
+    ],
+    "w3_thugawug_stomper": [
+      [
+        173.8,
+        1.16,
+        163.53
+      ],
+      [
+        159.99,
+        1.49,
+        140.93
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bandit_patrolman",
+          "count": 3,
+          "at": "w1_bandit_patrolman"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "thugawug_stomper",
+          "count": 2,
+          "at": "w2_thugawug_stomper"
+        },
+        {
+          "definition": "thugawug_ambusher",
+          "count": 2,
+          "at": "w2_thugawug_ambusher"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "bandit_patrolman",
+          "count": 2,
+          "at": "w3_bandit_patrolman"
+        },
+        {
+          "definition": "thugawug_stomper",
+          "count": 2,
+          "at": "w3_thugawug_stomper"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 101373,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 2
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 93269 'Thugawug Bandits!' (title), 101360 (card), objective 101373; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-2167.93, -39.23, -90.9]: BJX fork Battles.lua:76 (BJX fork Npcs.json Id 46249, chugawug_m_bandit_01.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 79 ('Thugawug Bandits! (the live random encounter: thugawug bandits)'): scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 4, 'Thugawug Ambusher': 2})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 79 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1242 is the entrances table's row for sg_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Thugawug Bandits (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Thugawug_Bandits_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

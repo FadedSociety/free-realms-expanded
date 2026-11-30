@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "id": 14105,
+  "kind": "battle",
+  "title_id": 141038,
+  "description_id": 141355,
+  "icon_id": 313,
+  "difficulty": 5,
+  "entry": {
+    "min_combat_level": 13,
+    "starter": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        -2401.75,
+        -23.98,
+        1231.56
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1249,
+    "arena": "bs_random_encounter_01",
+    "arrive": [
+      143.66,
+      2.9,
+      135.52
+    ],
+    "exit_door": [
+      138.36,
+      2.85,
+      146.43
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_vengeful_wraith": {
+      "definition_id": 1410501,
+      "name": "Vengeful Wraith",
+      "name_id": 141352,
+      "model_id": 751,
+      "rank": "normal"
+    },
+    "w58b_tormented_spirit": {
+      "definition_id": 930044,
+      "name": "Tormented Spirit",
+      "name_id": 76190,
+      "model_id": 10,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_b5_vengeful_wraith": [
+      [
+        120.6,
+        3.26,
+        130.26
+      ],
+      [
+        117.31,
+        2.87,
+        133.89
+      ],
+      [
+        118.64,
+        3.04,
+        127.44
+      ]
+    ],
+    "w2_b5_vengeful_wraith": [
+      [
+        118.66,
+        3.31,
+        160.17
+      ],
+      [
+        116.16,
+        1.92,
+        142.21
+      ],
+      [
+        124.13,
+        3.36,
+        150.81
+      ],
+      [
+        141.15,
+        2.78,
+        177.67
+      ]
+    ],
+    "w3_b5_vengeful_wraith": [
+      [
+        148.18,
+        4.03,
+        160.29
+      ],
+      [
+        155.19,
+        4.1,
+        150.67
+      ],
+      [
+        166.77,
+        4.89,
+        134.0
+      ]
+    ],
+    "w3_w58b_tormented_spirit": [
+      [
+        152.18,
+        2.14,
+        168.11
+      ],
+      [
+        170.94,
+        4.45,
+        135.17
+      ],
+      [
+        181.83,
+        3.33,
+        161.93
+      ]
+    ],
+    "w4_b5_vengeful_wraith": [
+      [
+        111.0,
+        2.93,
+        131.94
+      ],
+      [
+        104.97,
+        4.14,
+        139.85
+      ],
+      [
+        119.3,
+        3.32,
+        151.85
+      ],
+      [
+        108.21,
+        3.57,
+        141.34
+      ],
+      [
+        119.05,
+        1.84,
+        141.14
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_vengeful_wraith",
+          "count": 3,
+          "at": "w1_b5_vengeful_wraith"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_vengeful_wraith",
+          "count": 4,
+          "at": "w2_b5_vengeful_wraith"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_vengeful_wraith",
+          "count": 3,
+          "at": "w3_b5_vengeful_wraith"
+        },
+        {
+          "definition": "w58b_tormented_spirit",
+          "count": 3,
+          "at": "w3_w58b_tormented_spirit"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_vengeful_wraith",
+          "count": 5,
+          "at": "w4_b5_vengeful_wraith"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 141356,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75418,
+        "name_id": 131162,
+        "icon_id": 3720,
+        "job": 2
+      },
+      {
+        "item_id": 75111,
+        "name_id": 131995,
+        "icon_id": 3152,
+        "job": 2
+      },
+      {
+        "item_id": 76251,
+        "name_id": 133259,
+        "icon_id": 2486,
+        "job": 2
+      },
+      {
+        "item_id": 75412,
+        "name_id": 131156,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75394,
+        "name_id": 131138,
+        "icon_id": 556,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 2
+      },
+      {
+        "item_id": 75353,
+        "name_id": 131097,
+        "icon_id": 3720,
+        "job": 11
+      },
+      {
+        "item_id": 75081,
+        "name_id": 131965,
+        "icon_id": 3122,
+        "job": 11
+      },
+      {
+        "item_id": 76121,
+        "name_id": 133129,
+        "icon_id": 2352,
+        "job": 11
+      },
+      {
+        "item_id": 75347,
+        "name_id": 131091,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75329,
+        "name_id": 131073,
+        "icon_id": 556,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 11
+      },
+      {
+        "item_id": 75548,
+        "name_id": 131292,
+        "icon_id": 3720,
+        "job": 12
+      },
+      {
+        "item_id": 75171,
+        "name_id": 132055,
+        "icon_id": 3160,
+        "job": 12
+      },
+      {
+        "item_id": 76443,
+        "name_id": 133451,
+        "icon_id": 2449,
+        "job": 12
+      },
+      {
+        "item_id": 75542,
+        "name_id": 131286,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75524,
+        "name_id": 131268,
+        "icon_id": 556,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 12
+      },
+      {
+        "item_id": 75483,
+        "name_id": 131227,
+        "icon_id": 3720,
+        "job": 32
+      },
+      {
+        "item_id": 75141,
+        "name_id": 132025,
+        "icon_id": 3219,
+        "job": 32
+      },
+      {
+        "item_id": 76361,
+        "name_id": 133369,
+        "icon_id": 2515,
+        "job": 32
+      },
+      {
+        "item_id": 75477,
+        "name_id": 131221,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75459,
+        "name_id": 131203,
+        "icon_id": 556,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 32
+      },
+      {
+        "item_id": 75223,
+        "name_id": 130967,
+        "icon_id": 3720,
+        "job": 35
+      },
+      {
+        "item_id": 75021,
+        "name_id": 131905,
+        "icon_id": 3106,
+        "job": 35
+      },
+      {
+        "item_id": 75775,
+        "name_id": 132783,
+        "icon_id": 2382,
+        "job": 35
+      },
+      {
+        "item_id": 75217,
+        "name_id": 130961,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75199,
+        "name_id": 130943,
+        "icon_id": 556,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 35
+      },
+      {
+        "item_id": 75288,
+        "name_id": 131032,
+        "icon_id": 3720,
+        "job": 43
+      },
+      {
+        "item_id": 75051,
+        "name_id": 131935,
+        "icon_id": 3126,
+        "job": 43
+      },
+      {
+        "item_id": 75896,
+        "name_id": 132904,
+        "icon_id": 4972,
+        "job": 43
+      },
+      {
+        "item_id": 75282,
+        "name_id": 131026,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75264,
+        "name_id": 131008,
+        "icon_id": 556,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 26
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 141038 'Wraiths of Wrath!' (title), 141355 (card), objective 141356; icon 313."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-2401.75, -23.98, 1231.56]: BJX fork Battles.lua:85 (BJX fork Npcs.json Id 46258, wraith_m_cloakedskelly.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 93 ('Wraiths of Wrath! (the live random encounter: vengeful wraiths on a rampage)'): scene bs_random_encounter_01, entry, exit, 4 waves, 18 spawns ({'Vengeful Wraith': 15, 'Tormented Spirit': 3})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 93 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1249 is the entrances table's row for bs_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_vengeful_wraith: kill-credit id 1410501; body and name from the BJX fork's Npcs.json Id 46180 (wraith_m_cloakedskelly.adr, name id 141352), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Wraiths of Wrath (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Wraiths_of_Wrath_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

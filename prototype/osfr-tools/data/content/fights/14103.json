@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "id": 14103,
+  "kind": "battle",
+  "title_id": 116055,
+  "description_id": 116062,
+  "icon_id": 670,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_cursed_wolf",
+      "at": [
+        85.56,
+        64.91,
+        540.61
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "arrive": [
+      137.47,
+      -0.18,
+      142.33
+    ],
+    "exit_door": [
+      133.41,
+      -0.23,
+      154.49
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "frostfang_wolf": {
+      "definition_id": 950061,
+      "name": "Frostfang Wolf",
+      "name_id": 6468,
+      "model_id": 177,
+      "rank": "normal"
+    },
+    "b5_cursed_wolf": {
+      "definition_id": 1410301,
+      "name": "Wild Fang",
+      "name_id": 140019,
+      "model_id": 177,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_cursed_wolf",
+      "at": [
+        122.86,
+        -0.39,
+        185.69
+      ],
+      "heading": 2.817,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_frostfang_wolf": [
+      [
+        115.99,
+        0.74,
+        142.46
+      ],
+      [
+        132.26,
+        0.74,
+        126.43
+      ],
+      [
+        121.89,
+        0.73,
+        117.92
+      ]
+    ],
+    "w2_frostfang_wolf": [
+      [
+        144.21,
+        -0.8,
+        163.45
+      ],
+      [
+        116.95,
+        -0.24,
+        168.69
+      ],
+      [
+        98.48,
+        1.24,
+        152.81
+      ],
+      [
+        133.87,
+        -0.89,
+        171.25
+      ]
+    ],
+    "w3_frostfang_wolf": [
+      [
+        164.25,
+        -0.07,
+        165.18
+      ],
+      [
+        169.42,
+        0.64,
+        171.7
+      ],
+      [
+        165.73,
+        0.01,
+        174.67
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "frostfang_wolf",
+          "count": 3,
+          "at": "w1_frostfang_wolf"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "frostfang_wolf",
+          "count": 4,
+          "at": "w2_frostfang_wolf"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "frostfang_wolf",
+          "count": 3,
+          "at": "w3_frostfang_wolf"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75092,
+        "name_id": 131976,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75386,
+        "name_id": 131130,
+        "icon_id": 1199,
+        "job": 2
+      },
+      {
+        "item_id": 76216,
+        "name_id": 133224,
+        "icon_id": 5385,
+        "job": 2
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75062,
+        "name_id": 131946,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75321,
+        "name_id": 131065,
+        "icon_id": 1199,
+        "job": 11
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75152,
+        "name_id": 132036,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75516,
+        "name_id": 131260,
+        "icon_id": 1199,
+        "job": 12
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75122,
+        "name_id": 132006,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75451,
+        "name_id": 131195,
+        "icon_id": 1199,
+        "job": 32
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75002,
+        "name_id": 131886,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75191,
+        "name_id": 130935,
+        "icon_id": 1199,
+        "job": 35
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75032,
+        "name_id": 131916,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75256,
+        "name_id": 131000,
+        "icon_id": 1199,
+        "job": 43
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 3082,
+        "name_id": 422912,
+        "icon_id": 731,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 1
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 116055 'Call of the Wildest!' (title), 116062 (card), objective 76355; icon 670."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [85.56, 64.71, 540.61]: BJX fork Battles.lua:81 (BJX fork Npcs.json Id 46254, wolf_evil.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 89 ('Call of the Wildest! (the live random encounter: a savage wolf out of Frostfang Caverns)'): scene sg_random_encounter_clearing, entry, exit, 3 waves, 11 spawns ({'Frostfang Wolf': 10, 'Cursed Wolf': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 89 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 9600 is the entrances table's row for sg_random_encounter_clearing. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_cursed_wolf: (R) its name is 'Wild Fang' (140019): the fork made a 'Cursed Wolf' this battle's boss; the wiki's goal is 'Defeat Wild Fang!' and its starter 'Wild Fang in Snowhill' (Call of the Wildest! (FR Battle)), and 140019 is that name."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_cursed_wolf: kill-credit id 1410301; body and name from the BJX fork's Npcs.json Id 46181 (wolf_evil.adr, name id 140019), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Call of the Wildest (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Call_of_the_Wildest_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

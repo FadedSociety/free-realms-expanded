@@ -1,0 +1,459 @@
+{
+  "schema_version": 1,
+  "id": 14085,
+  "kind": "battle",
+  "title_id": 141039,
+  "description_id": 382801,
+  "icon_id": 310,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "w58_fairy_cultist_l3_enemy",
+      "at": [
+        -772.0,
+        -73.52,
+        -712.01
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1239,
+    "arena": "sg_random_encounter_01",
+    "arrive": [
+      239.42,
+      3.31,
+      186.49
+    ],
+    "exit_door": [
+      242.37,
+      1.09,
+      195.02
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "cultist_initiate": {
+      "definition_id": 1301601,
+      "name": "Cultist Initiate",
+      "name_id": 440726,
+      "model_id": 500,
+      "rank": "normal"
+    },
+    "w58_fairy_cultist_l3_enemy": {
+      "definition_id": 930010,
+      "name": "Fairy Cultist",
+      "name_id": 441992,
+      "model_id": 500,
+      "rank": "normal"
+    },
+    "b5_cultist_leader": {
+      "definition_id": 1408501,
+      "name": "Macannis, the Cruelest Fairy",
+      "name_id": 141358,
+      "model_id": 3938,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_cultist_leader",
+      "at": [
+        230.79,
+        1.21,
+        230.72
+      ],
+      "heading": 2.949,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_cultist_initiate": [
+      [
+        207.54,
+        2.92,
+        160.0
+      ],
+      [
+        226.54,
+        4.28,
+        153.76
+      ],
+      [
+        201.23,
+        1.49,
+        177.44
+      ]
+    ],
+    "w2_w58_fairy_cultist_l3_enemy": [
+      [
+        224.89,
+        1.11,
+        221.9
+      ],
+      [
+        205.99,
+        1.96,
+        200.68
+      ],
+      [
+        229.46,
+        1.63,
+        217.72
+      ]
+    ],
+    "w3_w58_fairy_cultist_l3_enemy": [
+      [
+        206.23,
+        1.93,
+        215.5
+      ],
+      [
+        222.69,
+        0.73,
+        224.27
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "cultist_initiate",
+          "count": 3,
+          "at": "w1_cultist_initiate"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "w58_fairy_cultist_l3_enemy",
+          "count": 3,
+          "at": "w2_w58_fairy_cultist_l3_enemy"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "w58_fairy_cultist_l3_enemy",
+          "count": 2,
+          "at": "w3_w58_fairy_cultist_l3_enemy"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75420,
+        "name_id": 131164,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75381,
+        "name_id": 131125,
+        "icon_id": 1194,
+        "job": 2
+      },
+      {
+        "item_id": 75093,
+        "name_id": 131977,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 76221,
+        "name_id": 133229,
+        "icon_id": 5370,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75355,
+        "name_id": 131099,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75316,
+        "name_id": 131060,
+        "icon_id": 1194,
+        "job": 11
+      },
+      {
+        "item_id": 75063,
+        "name_id": 131947,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 76091,
+        "name_id": 133099,
+        "icon_id": 5328,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75550,
+        "name_id": 131294,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75511,
+        "name_id": 131255,
+        "icon_id": 1194,
+        "job": 12
+      },
+      {
+        "item_id": 75153,
+        "name_id": 132037,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 76403,
+        "name_id": 133411,
+        "icon_id": 5082,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75485,
+        "name_id": 131229,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75446,
+        "name_id": 131190,
+        "icon_id": 1194,
+        "job": 32
+      },
+      {
+        "item_id": 75123,
+        "name_id": 132007,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 76331,
+        "name_id": 133339,
+        "icon_id": 5428,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75225,
+        "name_id": 130969,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75186,
+        "name_id": 130930,
+        "icon_id": 1194,
+        "job": 35
+      },
+      {
+        "item_id": 75003,
+        "name_id": 131887,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75745,
+        "name_id": 132753,
+        "icon_id": 2384,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75290,
+        "name_id": 131034,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75251,
+        "name_id": 130995,
+        "icon_id": 1194,
+        "job": 43
+      },
+      {
+        "item_id": 75033,
+        "name_id": 131917,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75866,
+        "name_id": 132874,
+        "icon_id": 4971,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 8
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 141039 'Pixie Hunters!' (title), 382801 (card), objective 76355; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-766.35, -68.76, -728.87]: BJX fork Battles.lua:86 (BJX fork Npcs.json Id 46259, sprite_cultist_m.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 94 ('Pixie Hunters! (the live random encounter: fairy cultists out of the Den of Secrets)'): scene sg_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Cultist Initiate': 3, 'Fairy Cultist': 5, 'Cultist Leader': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 94 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1239 is the entrances table's row for sg_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_cultist_leader: (R) its name is 'Macannis, the Cruelest Fairy' (141358): the fork's 'Cultist Leader' has no client string; the wiki's goal is 'Find a way to defeat Macannis, the Cruelist Fairy!' (client 141394), and 141358 is her name."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_cultist_leader: kill-credit id 1408501; body and name from the BJX fork's Npcs.json Id 46128 (fairy_f_druid_viper.agr, name id 141358), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) the starter is the battle's 'Fairy Cultist' kind: the wiki: 'Click on Fairy Cultist in Merry Vale to begin this battle' (Pixie Hunters! (FR Battle))."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Pixie Hunters (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Pixie_Hunters_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

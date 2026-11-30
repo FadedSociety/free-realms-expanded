@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "id": 14094,
+  "kind": "battle",
+  "title_id": 41569,
+  "description_id": 41570,
+  "icon_id": 4540,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_band_of_robgoblins_hut",
+      "at": [
+        -1559.0,
+        -35.73,
+        543.73
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 1241,
+    "arena": "sg_random_encounter_skullcamp",
+    "arrive": [
+      139.44,
+      7.54,
+      114.63
+    ],
+    "exit_door": [
+      140.95,
+      4.03,
+      126.15
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "robgoblin_bruiser": {
+      "definition_id": 950108,
+      "name": "Robgoblin Bruiser",
+      "name_id": 6944,
+      "model_id": 189,
+      "rank": "normal"
+    },
+    "robgoblin_wiz_ord": {
+      "definition_id": 950109,
+      "name": "Robgoblin Wiz-ord",
+      "name_id": 6945,
+      "model_id": 191,
+      "rank": "normal"
+    },
+    "robgoblin_knuckle_head": {
+      "definition_id": 950065,
+      "name": "Robgoblin Knuckle Head",
+      "name_id": 6471,
+      "model_id": 4,
+      "rank": "normal"
+    },
+    "robgoblin_kaboomer": {
+      "definition_id": 3936,
+      "name": "Robgoblin Kaboomer",
+      "name_id": 6720,
+      "model_id": 1682,
+      "rank": "boss",
+      "boss": true
+    },
+    "b5_band_of_robgoblins_hut": {
+      "definition_id": 1409401,
+      "name": "Band of Robgoblins!",
+      "name_id": 41569,
+      "model_id": 1914,
+      "rank": "object"
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "robgoblin_kaboomer",
+      "at": [
+        127.53,
+        0.43,
+        157.56
+      ],
+      "heading": 2.871,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_robgoblin_bruiser": [
+      [
+        132.98,
+        13.77,
+        92.58
+      ],
+      [
+        123.04,
+        15.09,
+        83.22
+      ],
+      [
+        131.36,
+        15.16,
+        68.82
+      ]
+    ],
+    "w2_robgoblin_wiz_ord": [
+      [
+        136.59,
+        0.81,
+        156.06
+      ],
+      [
+        131.51,
+        0.8,
+        140.14
+      ]
+    ],
+    "w2_robgoblin_bruiser": [
+      [
+        147.98,
+        0.21,
+        146.3
+      ],
+      [
+        138.47,
+        0.29,
+        161.62
+      ]
+    ],
+    "w3_robgoblin_knuckle_head": [
+      [
+        173.06,
+        0.54,
+        144.64
+      ],
+      [
+        158.44,
+        0.45,
+        149.59
+      ],
+      [
+        152.24,
+        1.1,
+        135.1
+      ],
+      [
+        171.05,
+        1.09,
+        149.71
+      ]
+    ],
+    "w4_robgoblin_bruiser": [
+      [
+        147.84,
+        0.2,
+        161.01
+      ],
+      [
+        128.12,
+        0.64,
+        139.86
+      ],
+      [
+        164.69,
+        0.51,
+        153.0
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_bruiser",
+          "count": 3,
+          "at": "w1_robgoblin_bruiser"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_wiz_ord",
+          "count": 2,
+          "at": "w2_robgoblin_wiz_ord"
+        },
+        {
+          "definition": "robgoblin_bruiser",
+          "count": 2,
+          "at": "w2_robgoblin_bruiser"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_knuckle_head",
+          "count": 4,
+          "at": "w3_robgoblin_knuckle_head"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_bruiser",
+          "count": 3,
+          "at": "w4_robgoblin_bruiser"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 41575,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w4",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75095,
+        "name_id": 131979,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75376,
+        "name_id": 131120,
+        "icon_id": 548,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75065,
+        "name_id": 131949,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75311,
+        "name_id": 131055,
+        "icon_id": 548,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75155,
+        "name_id": 132039,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75506,
+        "name_id": 131250,
+        "icon_id": 548,
+        "job": 12
+      },
+      {
+        "item_id": 76398,
+        "name_id": 133406,
+        "icon_id": 2446,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75125,
+        "name_id": 132009,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75441,
+        "name_id": 131185,
+        "icon_id": 548,
+        "job": 32
+      },
+      {
+        "item_id": 76327,
+        "name_id": 133335,
+        "icon_id": 2525,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75005,
+        "name_id": 131889,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75181,
+        "name_id": 130925,
+        "icon_id": 548,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75035,
+        "name_id": 131919,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75246,
+        "name_id": 130990,
+        "icon_id": 548,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 1
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 41569 'Band of Robgoblins!' (title), 41570 (card), objective 41575; icon 4540."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-1559.0, -35.73, 543.73]: Legacy FabledRealms.lua:2307 (Legacy Npcs.json Id 3564, sg_spawner_robgoblin_01.adr). (R) the Legacy reference's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 42 ('Band of Robgoblins! (the live random encounter: a robgoblin band's base)'): scene sg_random_encounter_skullcamp, entry, exit, 4 waves, 15 spawns ({'Robgoblin Bruiser': 8, 'Robgoblin Wiz-ord': 2, 'Robgoblin Knuckle Head': 4, 'Robgoblin Kaboomer': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 42 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1241 is the entrances table's row for sg_random_encounter_skullcamp. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Band of Robgoblins (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Band_of_Robgoblins_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}

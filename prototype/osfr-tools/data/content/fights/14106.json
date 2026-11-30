@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "id": 14106,
+  "kind": "battle",
+  "title_id": 383185,
+  "description_id": 384346,
+  "icon_id": 311,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 5,
+    "starter": {
+      "definition": "black_swamp_frog",
+      "at": [
+        -565.09,
+        -68.39,
+        2034.54
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1247,
+    "arena": "bw_random_encounter_03",
+    "arrive": [
+      140.78,
+      0.74,
+      140.22
+    ],
+    "exit_door": [
+      139.73,
+      1.09,
+      148.3
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "black_swamp_frog": {
+      "definition_id": 1401203,
+      "name": "Black Swamp Frog",
+      "name_id": 75936,
+      "model_id": 1648,
+      "rank": "normal"
+    },
+    "b5_black_squirm_toad": {
+      "definition_id": 1410601,
+      "name": "Black Squirm Toad",
+      "name_id": 20009,
+      "model_id": 1669,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_black_squirm_toad",
+      "at": [
+        125.49,
+        -1.09,
+        180.52
+      ],
+      "heading": 2.779,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_black_swamp_frog": [
+      [
+        107.56,
+        0.92,
+        124.42
+      ],
+      [
+        141.16,
+        2.43,
+        122.49
+      ],
+      [
+        107.91,
+        1.93,
+        131.46
+      ]
+    ],
+    "w2_black_swamp_frog": [
+      [
+        129.78,
+        0.79,
+        154.93
+      ],
+      [
+        108.84,
+        0.84,
+        145.34
+      ],
+      [
+        114.92,
+        0.07,
+        172.05
+      ],
+      [
+        118.46,
+        0.73,
+        153.0
+      ]
+    ],
+    "w3_black_swamp_frog": [
+      [
+        115.61,
+        0.19,
+        168.1
+      ],
+      [
+        165.44,
+        0.71,
+        168.94
+      ],
+      [
+        139.65,
+        -1.68,
+        181.34
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "black_swamp_frog",
+          "count": 3,
+          "at": "w1_black_swamp_frog"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "black_swamp_frog",
+          "count": 4,
+          "at": "w2_black_swamp_frog"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "black_swamp_frog",
+          "count": 3,
+          "at": "w3_black_swamp_frog"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 383185 'Venomous Frogs!' (title), 384346 (card), objective 76355; icon 311."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-565.09, -68.52, 2034.54]: BJX fork Battles.lua:89 (BJX fork Npcs.json Id 46262, toad_black.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 97 ('Venomous Frogs! (the live random encounter: poisonous swamp frogs)'): scene bw_random_encounter_03, entry, exit, 3 waves, 11 spawns ({'Black Swamp Frog': 10, 'Black Squirm Toad': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 97 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1247 is the entrances table's row for bw_random_encounter_03. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_black_squirm_toad: kill-credit id 1410601; body and name from the BJX fork's Npcs.json Id 46164 (toad_purple.adr, name id 20009), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

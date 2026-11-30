@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "id": 14082,
+  "kind": "battle",
+  "title_id": 141040,
+  "description_id": 141113,
+  "icon_id": 311,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_corrupted_floren",
+      "at": [
+        -611.09,
+        -2.65,
+        -689.03
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1246,
+    "arena": "bw_random_encounter_02",
+    "arrive": [
+      138.48,
+      1.35,
+      138.04
+    ],
+    "exit_door": [
+      151.89,
+      0.26,
+      144.61
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_corrupted_floren": {
+      "definition_id": 1408201,
+      "name": "Corrupted Floren",
+      "name_id": 141109,
+      "model_id": 134,
+      "rank": "normal"
+    },
+    "floren_leafling": {
+      "definition_id": 1300701,
+      "name": "Floren Leafling",
+      "name_id": 442606,
+      "model_id": 134,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_b5_corrupted_floren": [
+      [
+        137.17,
+        2.0,
+        118.9
+      ],
+      [
+        116.34,
+        2.29,
+        123.92
+      ],
+      [
+        122.33,
+        2.84,
+        128.26
+      ]
+    ],
+    "w2_b5_corrupted_floren": [
+      [
+        147.7,
+        -0.86,
+        176.8
+      ],
+      [
+        119.71,
+        1.2,
+        141.03
+      ]
+    ],
+    "w2_floren_leafling": [
+      [
+        149.88,
+        -1.65,
+        183.28
+      ],
+      [
+        143.95,
+        -0.19,
+        168.66
+      ]
+    ],
+    "w3_b5_corrupted_floren": [
+      [
+        156.35,
+        0.4,
+        146.09
+      ],
+      [
+        179.96,
+        1.49,
+        156.01
+      ],
+      [
+        160.14,
+        1.18,
+        157.96
+      ],
+      [
+        157.45,
+        0.45,
+        149.48
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_corrupted_floren",
+          "count": 3,
+          "at": "w1_b5_corrupted_floren"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_corrupted_floren",
+          "count": 2,
+          "at": "w2_b5_corrupted_floren"
+        },
+        {
+          "definition": "floren_leafling",
+          "count": 2,
+          "at": "w2_floren_leafling"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_corrupted_floren",
+          "count": 4,
+          "at": "w3_b5_corrupted_floren"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 141115,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75094,
+        "name_id": 131978,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75381,
+        "name_id": 131125,
+        "icon_id": 1194,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 76219,
+        "name_id": 133227,
+        "icon_id": 5411,
+        "job": 2
+      },
+      {
+        "item_id": 75064,
+        "name_id": 131948,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75316,
+        "name_id": 131060,
+        "icon_id": 1194,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76089,
+        "name_id": 133097,
+        "icon_id": 5351,
+        "job": 11
+      },
+      {
+        "item_id": 75154,
+        "name_id": 132038,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75511,
+        "name_id": 131255,
+        "icon_id": 1194,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76401,
+        "name_id": 133409,
+        "icon_id": 5070,
+        "job": 12
+      },
+      {
+        "item_id": 75124,
+        "name_id": 132008,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75446,
+        "name_id": 131190,
+        "icon_id": 1194,
+        "job": 32
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 76329,
+        "name_id": 133337,
+        "icon_id": 2534,
+        "job": 32
+      },
+      {
+        "item_id": 75004,
+        "name_id": 131888,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75186,
+        "name_id": 130930,
+        "icon_id": 1194,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75743,
+        "name_id": 132751,
+        "icon_id": 2401,
+        "job": 35
+      },
+      {
+        "item_id": 75034,
+        "name_id": 131918,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75251,
+        "name_id": 130995,
+        "icon_id": 1194,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 75864,
+        "name_id": 132872,
+        "icon_id": 5660,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 8
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 141040 'Feisty Floren!' (title), 141113 (card), objective 141115; icon 311."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-611.09, -2.75, -689.03]: BJX fork Battles.lua:87 (BJX fork Npcs.json Id 46260, floren.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 95 ('Feisty Floren! (the live random encounter: corrupted floren draining the land)'): scene bw_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Corrupted Floren': 9, 'Floren Leafling': 2})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 95 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1246 is the entrances table's row for bw_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_corrupted_floren: kill-credit id 1408201; body and name from the BJX fork's Npcs.json Id 46162 (floren.adr, name id 141109), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/feisty_floren.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "id": 14107,
+  "kind": "battle",
+  "title_id": 415192,
+  "description_id": 415509,
+  "icon_id": 310,
+  "difficulty": 1,
+  "entry": {
+    "starter": {
+      "definition": "b5_shadowtalon_guard",
+      "at": [
+        -1233.28,
+        -30.6,
+        -719.07
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1242,
+    "arena": "sg_random_encounter_02",
+    "arrive": [
+      139.68,
+      1.12,
+      147.24
+    ],
+    "exit_door": [
+      143.59,
+      0.31,
+      157.32
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "b5_shadowtalon_guard": {
+      "definition_id": 1410701,
+      "name": "Shadowtalon Guard",
+      "name_id": 139702,
+      "model_id": 395,
+      "rank": "normal"
+    },
+    "b5_ninja_apprentice": {
+      "definition_id": 1410702,
+      "name": "Ninja Apprentice",
+      "name_id": 440721,
+      "model_id": 395,
+      "rank": "normal"
+    },
+    "b5_shadowtalon_enforcer": {
+      "definition_id": 1410703,
+      "name": "Shadowtalon Enforcer",
+      "name_id": 139741,
+      "model_id": 397,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "b5_shadowtalon_enforcer",
+      "at": [
+        122.97,
+        -0.84,
+        179.5
+      ],
+      "heading": 2.664,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_b5_shadowtalon_guard": [
+      [
+        112.88,
+        0.74,
+        144.99
+      ],
+      [
+        115.44,
+        1.35,
+        133.2
+      ]
+    ],
+    "w2_b5_shadowtalon_guard": [
+      [
+        114.48,
+        -0.3,
+        181.6
+      ],
+      [
+        139.47,
+        -0.76,
+        175.29
+      ]
+    ],
+    "w2_b5_ninja_apprentice": [
+      [
+        123.8,
+        0.13,
+        153.98
+      ]
+    ],
+    "w3_b5_shadowtalon_guard": [
+      [
+        121.07,
+        0.0,
+        190.4
+      ],
+      [
+        149.34,
+        0.6,
+        160.6
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_shadowtalon_guard",
+          "count": 2,
+          "at": "w1_b5_shadowtalon_guard"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_shadowtalon_guard",
+          "count": 2,
+          "at": "w2_b5_shadowtalon_guard"
+        },
+        {
+          "definition": "b5_ninja_apprentice",
+          "count": 1,
+          "at": "w2_b5_ninja_apprentice"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "b5_shadowtalon_guard",
+          "count": 2,
+          "at": "w3_b5_shadowtalon_guard"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 415192 'Village in distress!' (title), 415509 (card), objective 76355; icon 310."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-1233.28, -30.6, -719.07]: BJX fork Battles.lua:90 (BJX fork Npcs.json Id 46263, human_m_ninja_shadowtalon_03.agr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 98 ('Village in distress! (the live random encounter: the Shadowtalon attacking the village)'): scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Shadowtalon Guard': 6, 'Ninja Apprentice': 1, 'Shadowtalon Enforcer': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 98 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1242 is the entrances table's row for sg_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_shadowtalon_guard: kill-credit id 1410701; body and name from the BJX fork's Npcs.json Id 46147 (human_m_ninja_shadowtalon_03.agr, name id 139702), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_ninja_apprentice: kill-credit id 1410702; body and name from the BJX fork's Npcs.json Id 3499 (human_m_ninja_shadowtalon_03.agr, name id 440721), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_shadowtalon_enforcer: kill-credit id 1410703; body and name from the BJX fork's Npcs.json Id 46148 (human_m_ninja_shadowtalon_04.agr, name id 139741), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

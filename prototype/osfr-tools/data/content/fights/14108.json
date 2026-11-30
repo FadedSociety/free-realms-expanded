@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "id": 14108,
+  "kind": "battle",
+  "title_id": 71697,
+  "description_id": 73107,
+  "icon_id": 669,
+  "difficulty": 4,
+  "entry": {
+    "min_combat_level": 9,
+    "starter": {
+      "definition": "forest_troll",
+      "at": [
+        -182.64,
+        3.43,
+        1131.56
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1244,
+    "arena": "sg_random_encounter_treefort",
+    "arrive": [
+      139.11,
+      1.17,
+      136.02
+    ],
+    "exit_door": [
+      133.87,
+      1.05,
+      147.05
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "forest_troll": {
+      "definition_id": 1400801,
+      "name": "Forest Troll",
+      "name_id": 4171,
+      "model_id": 77,
+      "rank": "normal"
+    },
+    "troll_pathfinder": {
+      "definition_id": 1305002,
+      "name": "Troll Pathfinder",
+      "name_id": 5356,
+      "model_id": 182,
+      "rank": "normal"
+    },
+    "forest_troll_ritualist": {
+      "definition_id": 1400803,
+      "name": "Forest Troll Ritualist",
+      "name_id": 40425,
+      "model_id": 168,
+      "rank": "boss",
+      "boss": true
+    }
+  },
+  "actors": {
+    "boss": {
+      "definition": "forest_troll_ritualist",
+      "at": [
+        149.02,
+        -1.05,
+        178.1
+      ],
+      "heading": -2.91,
+      "boss": true,
+      "dormant": true
+    }
+  },
+  "points": {
+    "w1_forest_troll": [
+      [
+        129.05,
+        0.0,
+        101.56
+      ],
+      [
+        135.92,
+        0.0,
+        102.36
+      ],
+      [
+        128.44,
+        0.0,
+        109.83
+      ]
+    ],
+    "w2_troll_pathfinder": [
+      [
+        118.04,
+        0.35,
+        160.06
+      ],
+      [
+        103.65,
+        0.28,
+        147.11
+      ]
+    ],
+    "w2_forest_troll": [
+      [
+        144.41,
+        -0.48,
+        173.58
+      ],
+      [
+        97.72,
+        0.0,
+        144.05
+      ]
+    ],
+    "w3_forest_troll": [
+      [
+        153.95,
+        -1.25,
+        179.7
+      ],
+      [
+        162.13,
+        -0.37,
+        172.09
+      ],
+      [
+        164.41,
+        0.22,
+        176.68
+      ],
+      [
+        152.51,
+        -0.33,
+        173.67
+      ]
+    ],
+    "w4_forest_troll": [
+      [
+        119.22,
+        0.04,
+        167.48
+      ],
+      [
+        136.79,
+        -1.66,
+        181.8
+      ],
+      [
+        136.26,
+        -0.77,
+        169.22
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "forest_troll",
+          "count": 3,
+          "at": "w1_forest_troll"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "troll_pathfinder",
+          "count": 2,
+          "at": "w2_troll_pathfinder"
+        },
+        {
+          "definition": "forest_troll",
+          "count": 2,
+          "at": "w2_forest_troll"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "forest_troll",
+          "count": 4,
+          "at": "w3_forest_troll"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "forest_troll",
+          "count": 3,
+          "at": "w4_forest_troll"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3",
+          "w4"
+        ]
+      },
+      "primary": true
+    },
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 0,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "wake_boss",
+      "when": {
+        "wave_left": {
+          "wave": "w4",
+          "left": 0
+        }
+      },
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ],
+      "once": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 71697 'Hidden Troll Fort' (title), 73107 (card), objective 76355; icon 669."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-182.64, 3.35, 1131.56]: BJX fork Battles.lua:91 (BJX fork Npcs.json Id 46264, troll_forest.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 100 ('Hidden Troll Fort (the live random encounter: the trolls' hidden fort, found by following its wandering guard)'): scene sg_random_encounter_treefort, entry, exit, 4 waves, 15 spawns ({'Forest Troll': 12, 'Troll Pathfinder': 2, 'Forest Troll Ritualist': 1})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 100 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1244 is the entrances table's row for sg_random_encounter_treefort. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "id": 14087,
+  "kind": "battle",
+  "title_id": 71695,
+  "description_id": 73036,
+  "icon_id": 11209,
+  "difficulty": 2,
+  "entry": {
+    "min_combat_level": 3,
+    "starter": {
+      "definition": "b5_robgoblin_thief",
+      "at": [
+        -1564.93,
+        -33.29,
+        -662.08
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1243,
+    "arena": "sg_random_encounter_creek",
+    "arrive": [
+      136.35,
+      0.04,
+      145.72
+    ],
+    "exit_door": [
+      127.36,
+      -0.07,
+      153.69
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "robgoblin_knuckle_head": {
+      "definition_id": 950065,
+      "name": "Robgoblin Knuckle Head",
+      "name_id": 6471,
+      "model_id": 4,
+      "rank": "normal"
+    },
+    "robgoblin_pondblaster": {
+      "definition_id": 1294,
+      "name": "Robgoblin Pondblasters",
+      "name_id": 95047,
+      "model_id": 4,
+      "rank": "normal"
+    },
+    "robgoblin_bruiser": {
+      "definition_id": 950108,
+      "name": "Robgoblin Bruiser",
+      "name_id": 6944,
+      "model_id": 189,
+      "rank": "normal"
+    },
+    "b5_robgoblin_thief": {
+      "definition_id": 1408701,
+      "name": "Robgoblin Thief",
+      "name_id": 434061,
+      "model_id": 4,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "w1_robgoblin_knuckle_head": [
+      [
+        126.32,
+        2.41,
+        117.25
+      ],
+      [
+        130.78,
+        2.16,
+        127.35
+      ],
+      [
+        130.37,
+        1.84,
+        116.61
+      ]
+    ],
+    "w2_robgoblin_pondblaster": [
+      [
+        121.8,
+        0.74,
+        160.67
+      ],
+      [
+        116.54,
+        -0.31,
+        171.66
+      ],
+      [
+        144.73,
+        -1.79,
+        191.41
+      ]
+    ],
+    "w3_robgoblin_bruiser": [
+      [
+        166.15,
+        0.55,
+        150.32
+      ],
+      [
+        161.81,
+        0.71,
+        157.0
+      ]
+    ],
+    "w3_robgoblin_pondblaster": [
+      [
+        157.52,
+        0.7,
+        153.29
+      ],
+      [
+        176.71,
+        1.5,
+        168.27
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_knuckle_head",
+          "count": 3,
+          "at": "w1_robgoblin_knuckle_head"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_pondblaster",
+          "count": 3,
+          "at": "w2_robgoblin_pondblaster"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "robgoblin_bruiser",
+          "count": 2,
+          "at": "w3_robgoblin_bruiser"
+        },
+        {
+          "definition": "robgoblin_pondblaster",
+          "count": 2,
+          "at": "w3_robgoblin_pondblaster"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "waves": [
+          "w1",
+          "w2",
+          "w3"
+        ]
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75420,
+        "name_id": 131164,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 75386,
+        "name_id": 131130,
+        "icon_id": 1199,
+        "job": 2
+      },
+      {
+        "item_id": 75094,
+        "name_id": 131978,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 76214,
+        "name_id": 133222,
+        "icon_id": 5366,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75355,
+        "name_id": 131099,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 75321,
+        "name_id": 131065,
+        "icon_id": 1199,
+        "job": 11
+      },
+      {
+        "item_id": 75064,
+        "name_id": 131948,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 76084,
+        "name_id": 133092,
+        "icon_id": 2348,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75550,
+        "name_id": 131294,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 75516,
+        "name_id": 131260,
+        "icon_id": 1199,
+        "job": 12
+      },
+      {
+        "item_id": 75154,
+        "name_id": 132038,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 76394,
+        "name_id": 133402,
+        "icon_id": 2433,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75485,
+        "name_id": 131229,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75451,
+        "name_id": 131195,
+        "icon_id": 1199,
+        "job": 32
+      },
+      {
+        "item_id": 75124,
+        "name_id": 132008,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 76324,
+        "name_id": 133332,
+        "icon_id": 2510,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75225,
+        "name_id": 130969,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75191,
+        "name_id": 130935,
+        "icon_id": 1199,
+        "job": 35
+      },
+      {
+        "item_id": 75004,
+        "name_id": 131888,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75738,
+        "name_id": 132746,
+        "icon_id": 2380,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75290,
+        "name_id": 131034,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75256,
+        "name_id": 131000,
+        "icon_id": 1199,
+        "job": 43
+      },
+      {
+        "item_id": 75034,
+        "name_id": 131918,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75859,
+        "name_id": 132867,
+        "icon_id": 4969,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 8
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 71695 'Robgoblin Creek!' (title), 73036 (card), objective 76355; icon 11209."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Starter at [-1564.93, -33.05, -662.08]: BJX fork Battles.lua:48 (BJX fork Npcs.json Id 46225, robgoblin_m_basic.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+    },
+    {
+      "kind": "reference",
+      "evidence": "BJX fork Resources/Battles.json Id 48 ('Robgoblin Creek! (the live random encounter: robgoblins running amok at the fishing creek)'): scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Knuckle Head': 3, 'Robgoblin Pondblaster': 5, 'Robgoblin Bruiser': 2})."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 48 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1243 is the entrances table's row for sg_random_encounter_creek. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) b5_robgoblin_thief: kill-credit id 1408701; body and name from the BJX fork's Npcs.json Id 46225 (robgoblin_m_basic.adr, name id 434061), the fork's choice, not a captured one."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Robgoblin Creek (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Robgoblin_Creek_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
+  ]
+}
