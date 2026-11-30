@@ -120,6 +120,11 @@
       "reason": "picked up for the year-round Getting the Girl (3953175)"
     },
     {
+      "id": "entrance:bergram_stumpfinger_s_ghost",
+      "looks_like": "halloween",
+      "reason": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)"
+    },
+    {
       "id": "npc:9500000028",
       "looks_like": "halloween",
       "reason": "the ghosts of the old dwarven miners, a year-round Blackspore enemy kind"
