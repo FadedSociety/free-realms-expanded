@@ -20,6 +20,8 @@
 
 Welcome back to the Realms! Free Realms closed its doors in 2014, and we've been bringing it back ever since: a brand-new server that the original game client talks to, plus tools to build new adventures right inside the running game.
 
+Discord Link: https://discord.gg/nDvu45Mxa
+
 ### Here's where we're at (13 November 2026)
 
 - **You can play today.** Install through the [launcher](https://github.com/FadedSociety/free-realms-launcher), host your own realm and invite your friends. The latest server is [v0.1.37](https://github.com/FadedSociety/free-realms-expanded/releases) and the latest launcher is [v0.3.13](https://github.com/FadedSociety/free-realms-launcher/releases).
