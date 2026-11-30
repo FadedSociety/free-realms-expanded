@@ -1377,13 +1377,18 @@ pub fn goal_done_packets(goal: u32) -> [Vec<u8>; 2] {
     [panel, record]
 }
 
-/// 47/5 (dispatch `00a91bf0` case 5, no body): `ObjectiveWindowHide` (`00a89b60`) clears the
-/// Goals panel's rows (`00cb7e20`) and hides it. A73: a battle left through 41/109 kept its rows,
-/// so each later battle listed every earlier one's goals too.
-pub fn goal_panel_clear_packet() -> Vec<u8> {
-    let mut bytes = FAMILY_UI.to_le_bytes().to_vec();
-    bytes.push(5);
-    bytes
+/// The Goals panel emptied for the next run (A73: each later battle listed every earlier one's
+/// goals). 47/5 (dispatch `00a91bf0` case 5, no body) is `ObjectiveWindowHide` (`00a89b60`): it
+/// empties the rows' data source (`00cb7e20`, Frida 11-30: one row, then none) and hides the panel,
+/// but the panel's Flash list keeps what it drew. Only Lua `ObjectiveWindow:Clear` resets that,
+/// and a battle's card (`MinigameStartScreen:Show`) never calls it, unlike the older
+/// `MiniGameHandler:OpenStartScreen`; so 47/7 ExecuteScript calls it.
+pub fn goal_panel_clear_packets() -> Vec<Vec<u8>> {
+    let mut hide = FAMILY_UI.to_le_bytes().to_vec();
+    hide.push(5);
+    std::iter::once(hide)
+        .chain(crate::base_ui::execute_script("ObjectiveWindow.Clear", &[]).ok())
+        .collect()
 }
 
 /// 47/4 and 45/4 (`00a8d0e0`, `009b4600`): the goal is broken.

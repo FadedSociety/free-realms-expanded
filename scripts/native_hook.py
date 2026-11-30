@@ -101,6 +101,20 @@ HOOK_SETS = {
     ],
     # A .cdt collision tree bound in place: BindBvhToContiguousBuffer 01132fb0 (buffer, size, swap) returns
     # null when nodes * (0x10 if the bool at +0x48 else 0x40) + (subtrees + 6) * 0x20 exceeds size (A66).
+    # A73: the Goals panel's rows. 47/1 adds through sub_CB81E0 (this = the objective helper, row
+    # count at +0x260); 47/5 and LeaveMiniGame/CancelMiniGame clear through ObjectiveWindowHide
+    # 00a89b60 (helper at this+0x30) and ClearRecordsThenSlot4 00cb7e20; 47/3 is sub_CB7F20. esp+0 is
+    # the caller's return address.
+    "goal_panel": [
+        {"addr": 0x00CB81E0, "kind": "enter", "label": "goal.add",
+         "read": ["reg:ecx", "arg:0", "mem32:ecx+0x260", "mem32:esp+0x0"]},
+        {"addr": 0x00CB7E20, "kind": "enter", "label": "goal.clear",
+         "read": ["reg:ecx", "mem32:ecx+0x260", "mem32:esp+0x0"]},
+        {"addr": 0x00A89B60, "kind": "enter", "label": "goal.hide",
+         "read": ["reg:ecx", "mem32:ecx+0x30", "mem32:esp+0x0"]},
+        {"addr": 0x00CB7F20, "kind": "enter", "label": "goal.complete",
+         "read": ["arg:0", "mem32:esp+0x0"]},
+    ],
     "cdt_bvh": [
         {"addr": 0x01132FB0, "kind": "enter", "label": "bvh.bind",
          "read": ["arg:0", "arg:1", "arg:2", "bytes:arg0:80"]},

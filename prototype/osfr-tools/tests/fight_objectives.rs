@@ -785,6 +785,10 @@ fn leaving_a_run_clears_the_goals_panel() {
         left.replies.iter().any(|r| r.as_slice() == [47, 0, 5]),
         "leaving sends 47/5"
     );
+    // 47/5 empties the rows' data but the panel's Flash list keeps them (Frida, 11-30); only the
+    // client's Lua ObjectiveWindow:Clear resets it, through 47/7 ExecuteScript.
+    let clear = osfr_tools::base_ui::execute_script("ObjectiveWindow.Clear", &[]).unwrap();
+    assert!(left.replies.contains(&clear), "leaving runs ObjectiveWindow:Clear");
     let _ = std::fs::remove_dir_all(dir);
 }
 
