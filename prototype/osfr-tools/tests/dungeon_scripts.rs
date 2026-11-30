@@ -443,3 +443,71 @@ fn a_bixie_tunnel_sends_drones_until_it_is_destroyed() {
     assert_eq!(came_out(&engine, &brood), before, "a destroyed tunnel sends no more");
     assert!(before < brood.len(), "its last drones never came out");
 }
+
+/// A75: Pixie Hunters! as the live battle. Macannis takes no harm; a dancing fairy goes free
+/// only once her ring (cultists, a shambler, its Awful Pop Music box) is down; the fourth freed
+/// fairy completes the goal.
+#[test]
+fn pixie_hunters_is_won_by_freeing_the_four_dancing_fairies() {
+    const PIXIE_FIGHT: u32 = 14085;
+    let table = Table::load(&content_dir()).unwrap().unwrap();
+    let starter = table.entrances.iter().find(|e| e.id == "pixie_hunters").unwrap();
+    let mut engine = shipped_engine();
+    engine.set_player_job(BRAWLER, 3);
+    engine.handle(&click(starter.guid), 77, starter.at, BRAWLER, 1_000).unwrap();
+    assert_eq!(engine.take_pending_battle(starter.at), Some(PIXIE_FIGHT));
+    engine.begin(PIXIE_FIGHT, at(starter.at), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 2_000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (macannis, by_her) = actor(&fight, "boss");
+    let mut now = 3_000;
+    for _ in 0..20 {
+        now += 700;
+        engine.attack(macannis, by_her, BRAWLER, 0, now).unwrap();
+    }
+    let standing = |engine: &EncounterEngine, guid: u64| engine.standing_enemies().iter().any(|s| s.0 == guid);
+    assert!(standing(&engine, macannis), "a straight up fight will not work");
+    let shielded = engine.standing_enemies().iter().any(|s| s.0 == macannis && s.2);
+    assert!(shielded, "Macannis takes no harm");
+    let tagged = |tag: &str| -> Vec<u64> {
+        (0..fight.roster.len())
+            .filter(|&i| fight.roster[i].tags.iter().any(|t| t == tag))
+            .map(|i| fight.guid(Some(i)))
+            .collect()
+    };
+    for k in 1..=4 {
+        let (fairy, spot) = actor(&fight, &format!("fairy_{k}"));
+        let life = |engine: &EncounterEngine| engine.fight_run().unwrap().life(fairy);
+        engine.handle(&click(fairy), 77, spot, BRAWLER, now).unwrap();
+        assert_eq!(life(&engine), Some(director::Life::Alive), "fairy {k} dances while her ring stands");
+        // Her ring's cultists come as wave k, after the ring before it is broken.
+        let ring = tagged(&format!("wave:w{k}"));
+        for _ in 0..80 {
+            now += 500;
+            engine.tick(spot, BRAWLER, now).unwrap();
+        }
+        for _ in 0..600 {
+            let Some((guid, at, _)) =
+                (engine.standing_enemies().into_iter()).find(|s| ring.contains(&s.0))
+            else {
+                break;
+            };
+            now += 700;
+            engine.attack(guid, at, BRAWLER, 0, now).unwrap();
+        }
+        assert!(ring.iter().all(|&g| !standing(&engine, g)), "ring {k} falls");
+        now += 500;
+        engine.handle(&click(fairy), 77, spot, BRAWLER, now).unwrap();
+        assert_eq!(life(&engine), Some(director::Life::Gone), "fairy {k} goes free");
+    }
+    let goal = engine.fight_run().unwrap().goal("fairies").map(|g| (g.1, g.2));
+    assert_eq!(goal, Some((4, 4)), "all four fairies free");
+    // Beaten, she says so and leaves, and the run does not bring her back.
+    for _ in 0..40 {
+        now += 500;
+        engine.tick(by_her, BRAWLER, now).unwrap();
+    }
+    assert!(!standing(&engine, macannis), "beaten, Macannis leaves");
+    assert_eq!(engine.fight_run().unwrap().life(macannis), Some(director::Life::Gone));
+}

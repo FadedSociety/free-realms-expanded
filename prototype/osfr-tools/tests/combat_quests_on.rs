@@ -76,6 +76,12 @@ fn play(file: &Value) -> BTreeSet<u32> {
                 kinds.insert(kill.kind);
             }
             kills += hit.kills.len();
+        } else if let Some((guid, at)) =
+            (engine.fight_run()).and_then(|run| run.freeable().into_iter().next())
+        {
+            // A captive whose guards are down goes free, as a player frees it (A75).
+            engine.handle(&click(guid), 1, at, BRAWLER, now).unwrap();
+            at_tick = at;
         } else if !points.is_empty() {
             at_tick = points[step % points.len()];
         }

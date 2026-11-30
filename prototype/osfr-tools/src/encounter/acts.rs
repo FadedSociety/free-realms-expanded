@@ -320,6 +320,12 @@ impl EncounterEngine {
                 continue;
             }
             s.dormant = true;
+            // A fight file's actor leaves its run too, or the run would wake it again (A75).
+            if let Some(run) = self.run.run.as_mut()
+                && let Some(i) = run.slot_of(guid)
+            {
+                run.lives[i] = director::Life::Gone;
+            }
             self.arena.moving.remove(&guid);
             self.arena.forget(guid);
             out.replies.push(remove(guid));

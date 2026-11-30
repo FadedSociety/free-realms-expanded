@@ -366,6 +366,27 @@ impl Run {
             .count() as u32
     }
 
+    /// Captives a player could free now: alive, the target of a free goal, their guards down
+    /// (the pacing simulator frees them as a player does).
+    pub fn freeable(&self) -> Vec<(u64, [f32; 3])> {
+        let def = &self.def;
+        (0..def.roster.len())
+            .filter(|&i| self.lives[i] == Life::Alive)
+            .filter(|&i| {
+                (def.objectives.iter())
+                    .any(|o| o.kind == GoalKind::Free && def.targets(&o.target).contains(&i))
+            })
+            .filter(|&i| !(def.roster[i].guarded_by.as_ref()).is_some_and(|tag| self.guarded(tag)))
+            .map(|i| (def.guid(Some(i)), def.roster[i].spot))
+            .collect()
+    }
+
+    /// A guard with `tag` stands or is still to come (a wave not yet sent): its captive stays.
+    fn guarded(&self, tag: &str) -> bool {
+        self.tagged(tag)
+            .any(|i| matches!(self.lives[i], Life::Alive | Life::Waiting))
+    }
+
     /// Living actors per tag, as an enemy's rules read them (`brain::View::tags_alive`).
     pub fn tags_alive(&self) -> BTreeMap<String, u32> {
         let mut counts = BTreeMap::new();
@@ -928,10 +949,7 @@ impl Run {
                         .objectives
                         .iter()
                         .any(|o| o.kind == GoalKind::Free && def.targets(&o.target).contains(&i));
-                    let guarded = slot
-                        .guarded_by
-                        .as_ref()
-                        .is_some_and(|tag| self.alive(tag) > 0);
+                    let guarded = slot.guarded_by.as_ref().is_some_and(|tag| self.guarded(tag));
                     if captive && self.lives[i] == Life::Alive && !guarded {
                         self.lives[i] = Life::Gone;
                         out.push(DirectorAct::Fact(FightFact::Freed {

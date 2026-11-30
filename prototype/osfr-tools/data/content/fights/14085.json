@@ -11,9 +11,9 @@
     "starter": {
       "definition": "w58_fairy_cultist_l3_enemy",
       "at": [
-        -772.0,
-        -73.52,
-        -712.01
+        -786.0,
+        -51.27,
+        -688.0
       ],
       "roam": 5
     }
@@ -33,7 +33,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -46,12 +46,124 @@
     }
   },
   "kinds": {
-    "cultist_initiate": {
-      "definition_id": 1301601,
-      "name": "Cultist Initiate",
-      "name_id": 440726,
+    "macannis": {
+      "definition_id": 1408501,
+      "name": "Macannis, the Cruelest Fairy",
+      "name_id": 141358,
+      "model_id": 3938,
+      "rank": "boss",
+      "boss": true,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "a75_shield",
+            "when": {
+              "spawned": {
+                "after_ms": 0
+              }
+            },
+            "do": [
+              {
+                "set": {
+                  "invulnerable": true
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "a75_taunt",
+            "when": {
+              "hit": {
+                "count": 1
+              }
+            },
+            "do": [
+              {
+                "say": {
+                  "text_ids": [
+                    141419
+                  ],
+                  "how": "bubble"
+                }
+              }
+            ],
+            "cooldown_ms": 15000
+          },
+          {
+            "id": "a75_repel",
+            "when": {
+              "every": {
+                "ms": 18000,
+                "first_ms": 12000
+              }
+            },
+            "if": [
+              {
+                "chance": 0.6
+              }
+            ],
+            "do": [
+              {
+                "status": {
+                  "id": "stun",
+                  "to": "target",
+                  "ms": 2500
+                }
+              }
+            ],
+            "cooldown_ms": 15000
+          }
+        ]
+      }
+    },
+    "cruel_fairy_cultist": {
+      "definition_id": 930056,
+      "name": "Cruel Fairy Cultist",
+      "name_id": 141196,
       "model_id": 500,
+      "rank": "normal",
+      "behaviour": {
+        "rules": [
+          {
+            "id": "a75_bark",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_ids": [
+                    141464
+                  ],
+                  "how": "bubble"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "shambler_enforcer": {
+      "definition_id": 1408508,
+      "name": "Shambler Enforcer",
+      "name_id": 141344,
+      "model_id": 72,
       "rank": "normal"
+    },
+    "awful_pop_music": {
+      "definition_id": 1408507,
+      "name": "Awful Pop Music",
+      "name_id": 141218,
+      "model_id": 1062,
+      "rank": "object",
+      "max_health": 600
     },
     "w58_fairy_cultist_l3_enemy": {
       "definition_id": 930010,
@@ -60,18 +172,42 @@
       "model_id": 500,
       "rank": "normal"
     },
-    "b5_cultist_leader": {
-      "definition_id": 1408501,
-      "name": "Macannis, the Cruelest Fairy",
-      "name_id": 141358,
-      "model_id": 3938,
-      "rank": "boss",
-      "boss": true
+    "nordy": {
+      "definition_id": 1408511,
+      "name": "Nordy",
+      "name_id": 141206,
+      "model_id": 41,
+      "rank": "normal",
+      "side": "ally"
+    },
+    "molli": {
+      "definition_id": 1408512,
+      "name": "Molli",
+      "name_id": 141353,
+      "model_id": 42,
+      "rank": "normal",
+      "side": "ally"
+    },
+    "seelia": {
+      "definition_id": 1408513,
+      "name": "Seelia",
+      "name_id": 141219,
+      "model_id": 43,
+      "rank": "normal",
+      "side": "ally"
+    },
+    "teli": {
+      "definition_id": 1408514,
+      "name": "Teli",
+      "name_id": 141225,
+      "model_id": 41,
+      "rank": "normal",
+      "side": "ally"
     }
   },
   "actors": {
     "boss": {
-      "definition": "b5_cultist_leader",
+      "definition": "macannis",
       "at": [
         230.79,
         1.21,
@@ -79,54 +215,212 @@
       ],
       "heading": 2.949,
       "boss": true,
-      "dormant": true
+      "tags": [
+        "macannis"
+      ]
+    },
+    "fairy_1": {
+      "definition": "nordy",
+      "at": [
+        230.79,
+        1.21,
+        246.72
+      ],
+      "heading": 0.0,
+      "tags": [
+        "fairy",
+        "fairy_1"
+      ],
+      "guarded_by": "wave:w1",
+      "pose": {
+        "animation": 3201,
+        "effect": 0
+      }
+    },
+    "music_1": {
+      "definition": "awful_pop_music",
+      "at": [
+        232.59,
+        1.21,
+        246.72
+      ],
+      "tags": [
+        "wave:w1",
+        "music"
+      ]
+    },
+    "fairy_2": {
+      "definition": "molli",
+      "at": [
+        246.79,
+        1.21,
+        230.72
+      ],
+      "heading": 0.0,
+      "tags": [
+        "fairy",
+        "fairy_2"
+      ],
+      "guarded_by": "wave:w2",
+      "pose": {
+        "animation": 3201,
+        "effect": 0
+      }
+    },
+    "music_2": {
+      "definition": "awful_pop_music",
+      "at": [
+        248.59,
+        1.21,
+        230.72
+      ],
+      "tags": [
+        "wave:w2",
+        "music"
+      ]
+    },
+    "fairy_3": {
+      "definition": "seelia",
+      "at": [
+        242.1,
+        1.21,
+        219.41
+      ],
+      "heading": 0.0,
+      "tags": [
+        "fairy",
+        "fairy_3"
+      ],
+      "guarded_by": "wave:w3",
+      "pose": {
+        "animation": 3201,
+        "effect": 0
+      }
+    },
+    "music_3": {
+      "definition": "awful_pop_music",
+      "at": [
+        243.9,
+        1.21,
+        219.41
+      ],
+      "tags": [
+        "wave:w3",
+        "music"
+      ]
+    },
+    "fairy_4": {
+      "definition": "teli",
+      "at": [
+        219.48,
+        1.21,
+        219.41
+      ],
+      "heading": 0.0,
+      "tags": [
+        "fairy",
+        "fairy_4"
+      ],
+      "guarded_by": "wave:w4",
+      "pose": {
+        "animation": 3201,
+        "effect": 0
+      }
+    },
+    "music_4": {
+      "definition": "awful_pop_music",
+      "at": [
+        221.28,
+        1.21,
+        219.41
+      ],
+      "tags": [
+        "wave:w4",
+        "music"
+      ]
     }
   },
   "points": {
-    "w1_cultist_initiate": [
+    "w1_cruel_fairy_cultist": [
       [
-        207.54,
-        2.92,
-        160.0
+        227.79,
+        1.21,
+        248.72
       ],
       [
-        226.54,
-        4.28,
-        153.76
+        233.79,
+        1.21,
+        244.72
       ],
       [
-        201.23,
-        1.49,
-        177.44
+        228.79,
+        1.21,
+        243.72
       ]
     ],
-    "w2_w58_fairy_cultist_l3_enemy": [
+    "w1_shambler_enforcer": [
       [
-        224.89,
-        1.11,
-        221.9
-      ],
-      [
-        205.99,
-        1.96,
-        200.68
-      ],
-      [
-        229.46,
-        1.63,
-        217.72
+        230.79,
+        1.21,
+        243.22
       ]
     ],
-    "w3_w58_fairy_cultist_l3_enemy": [
+    "w2_cruel_fairy_cultist": [
       [
-        206.23,
-        1.93,
-        215.5
+        243.79,
+        1.21,
+        232.72
       ],
       [
-        222.69,
-        0.73,
-        224.27
+        249.79,
+        1.21,
+        228.72
+      ],
+      [
+        244.79,
+        1.21,
+        227.72
+      ]
+    ],
+    "w3_cruel_fairy_cultist": [
+      [
+        239.1,
+        1.21,
+        221.41
+      ],
+      [
+        245.1,
+        1.21,
+        217.41
+      ],
+      [
+        240.1,
+        1.21,
+        216.41
+      ]
+    ],
+    "w3_shambler_enforcer": [
+      [
+        242.1,
+        1.21,
+        215.91
+      ]
+    ],
+    "w4_cruel_fairy_cultist": [
+      [
+        216.48,
+        1.21,
+        221.41
+      ],
+      [
+        222.48,
+        1.21,
+        217.41
+      ],
+      [
+        217.48,
+        1.21,
+        216.41
       ]
     ]
   },
@@ -140,9 +434,14 @@
       },
       "spawn": [
         {
-          "definition": "cultist_initiate",
+          "definition": "cruel_fairy_cultist",
           "count": 3,
-          "at": "w1_cultist_initiate"
+          "at": "w1_cruel_fairy_cultist"
+        },
+        {
+          "definition": "shambler_enforcer",
+          "count": 1,
+          "at": "w1_shambler_enforcer"
         }
       ]
     },
@@ -156,9 +455,9 @@
       },
       "spawn": [
         {
-          "definition": "w58_fairy_cultist_l3_enemy",
+          "definition": "cruel_fairy_cultist",
           "count": 3,
-          "at": "w2_w58_fairy_cultist_l3_enemy"
+          "at": "w2_cruel_fairy_cultist"
         }
       ]
     },
@@ -172,54 +471,235 @@
       },
       "spawn": [
         {
-          "definition": "w58_fairy_cultist_l3_enemy",
-          "count": 2,
-          "at": "w3_w58_fairy_cultist_l3_enemy"
+          "definition": "cruel_fairy_cultist",
+          "count": 3,
+          "at": "w3_cruel_fairy_cultist"
+        },
+        {
+          "definition": "shambler_enforcer",
+          "count": 1,
+          "at": "w3_shambler_enforcer"
         }
       ]
-    }
-  ],
-  "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 76355,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
     },
     {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
-  ],
-  "script": [
-    {
-      "id": "wake_boss",
+      "id": "w4",
       "when": {
         "wave_left": {
           "wave": "w3",
           "left": 0
         }
       },
+      "spawn": [
+        {
+          "definition": "cruel_fairy_cultist",
+          "count": 3,
+          "at": "w4_cruel_fairy_cultist"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "fairies",
+      "kind": "free",
+      "text_id": 141394,
+      "target": {
+        "tag": "fairy"
+      },
+      "count": 4,
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "dance_1",
+      "when": {
+        "fight_started": {
+          "after_ms": 3000
+        }
+      },
+      "once": true,
       "do": [
         {
-          "wake": {
-            "tag": "actor:boss"
-          }
+          "say": {
+            "text_id": 141603
+          },
+          "on": "fairy_1"
         }
-      ],
-      "once": true
+      ]
+    },
+    {
+      "id": "freed_1",
+      "when": {
+        "tag_dead": {
+          "tag": "fairy_1"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141612
+          },
+          "on": "fairy_1"
+        },
+        {
+          "say": {
+            "text_id": 382794
+          },
+          "on": "macannis",
+          "wait_ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "dance_2",
+      "when": {
+        "fight_started": {
+          "after_ms": 4500
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141605
+          },
+          "on": "fairy_2"
+        }
+      ]
+    },
+    {
+      "id": "freed_2",
+      "when": {
+        "tag_dead": {
+          "tag": "fairy_2"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141609
+          },
+          "on": "fairy_2"
+        },
+        {
+          "say": {
+            "text_id": 382798
+          },
+          "on": "macannis",
+          "wait_ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "dance_3",
+      "when": {
+        "fight_started": {
+          "after_ms": 6000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141613
+          },
+          "on": "fairy_3"
+        }
+      ]
+    },
+    {
+      "id": "freed_3",
+      "when": {
+        "tag_dead": {
+          "tag": "fairy_3"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141413
+          },
+          "on": "fairy_3"
+        },
+        {
+          "say": {
+            "text_id": 382800
+          },
+          "on": "macannis",
+          "wait_ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "dance_4",
+      "when": {
+        "fight_started": {
+          "after_ms": 7500
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141616
+          },
+          "on": "fairy_4"
+        }
+      ]
+    },
+    {
+      "id": "freed_4",
+      "when": {
+        "tag_dead": {
+          "tag": "fairy_4"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 141414
+          },
+          "on": "fairy_4"
+        },
+        {
+          "say": {
+            "text_id": 382799
+          },
+          "on": "macannis",
+          "wait_ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "finale",
+      "when": {
+        "objective_done": {
+          "id": "fairies"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 382787
+          },
+          "on": "macannis",
+          "wait_ms": 3000
+        },
+        {
+          "leave": {
+            "ms": 2500
+          },
+          "on": "macannis",
+          "wait_ms": 3500
+        }
+      ]
     }
   ],
   "rewards": {
@@ -437,10 +917,6 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 94 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1239 is the entrances table's row for sg_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
-    },
-    {
-      "kind": "reconstructed",
       "evidence": "(R) b5_cultist_leader: (R) its name is 'Macannis, the Cruelest Fairy' (141358): the fork's 'Cultist Leader' has no client string; the wiki's goal is 'Find a way to defeat Macannis, the Cruelist Fairy!' (client 141394), and 141358 is her name."
     },
     {
@@ -454,6 +930,22 @@
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Pixie Hunters (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Pixie_Hunters_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Pixie Hunters! (FR Battle), fanbyte: 'Find a way to defeat Macannis, the Cruelist Fairy!', 'Don't get knocked out 5 times!'; tips: 'Do not attempt to attack Macannis yourself, you will only die and can do her no real harm. There are four captured Fairies surrounded by Cruel Fairy Cultists and Shamblers. North is Nordy. East is Molli. Southeast is Seelia. Southwest is Teli. As you free each of these four fairies, they attack Macannis and ultimately defeat her.' Coins come from the two Shamblers (two Shambler Enforcers here)."
+    },
+    {
+      "kind": "video",
+      "evidence": "C3zv19KAoBs frames 58-116 and x4Zl6ewtmPI frames 62-202 (lab/video-archive/out): Macannis' boss bar from the start; Cruel Fairy Cultists bark 'Mind your own beeswax! We're busy here!' beside a dancing captive; a boombox stands by a captive (x4Zl6ewtmPI 140); a freed fairy says 'WHEW! How dare they keep me dancing like some puppet!'; Macannis is struck ('...AIIEEEE!') and falls ('Noooo! How could this happen?'); the player is stunned ('You can't use abilities when you are stunned!')."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text: Macannis 141358, goal 141394, 'A straight up fight will not work...' 141395, Cruel Fairy Cultist 141196, Shambler Enforcer 141344, Awful Pop Music 141218, Nordy 141206, Molli 141353, Seelia 141219, Teli 141225; the captives' lines 141603-141616 (dancing, freed), the cultists' 141464, Macannis' 141419 (a player strikes her) and 382794/382798/382799/382800 (each fairy strikes her), 382787 (beaten); 'Macannis Repel' 382779. emo_dance_basic is AnimationTypes.xml slot 3201, which fairy_f_01-03.adr map."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) A75, 2026-11-30: the layout is ours: the rings stand 16 m from Macannis (the fork's boss spot) at the wiki's compass, read with +z as north; each holds its fairy (dancing), an Awful Pop Music box (bw_boombox_01.adr, 600 health) and three Cruel Fairy Cultists, and the north and southeast rings a Shambler Enforcer (necrowartzombie_02.adr, our other shamblers' body). A ring's cultists come as its wave, the next ring's once it is broken (with the pacing gap); a fairy can be freed once her box and her ring's wave are down (guarded_by); freeing her is the stroke on Macannis (her line), and the fourth beats her: she says 382787 and leaves, and the goal (free all four) wins. Her 'Macannis Repel' is a stun on her target now and then. Fairy bodies: fairy_f_01-03 (dance clips); which fairy wore which is not in any source. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
     }
   ]
 }

@@ -78,8 +78,12 @@ impl EncounterEngine {
                 break;
             }
             let (hp, max) = e.player_health();
-            let target =
-                (e.standing_enemies().into_iter()).min_by_key(|(_, _, shielded)| *shielded);
+            // A shielded enemy takes no hit, so the player strikes none: it frees a captive whose
+            // guards are down, takes an open exit, or waits for what comes next (A75, Pixie
+            // Hunters' Macannis, whom no player can hurt).
+            let captive = e.fight_run().and_then(|run| run.freeable().into_iter().next());
+            let exit = e.open_exit();
+            let target = (e.standing_enemies().into_iter()).find(|(_, _, shielded)| !shielded);
             let pickups = e.health_pickups();
             let heart = (hp * 20 < max * 17)
                 .then(|| {
@@ -89,7 +93,7 @@ impl EncounterEngine {
                         .min_by(|a, b| distance(me, *a).total_cmp(&distance(me, *b)))
                 })
                 .flatten();
-            me = match (heart, target, e.open_exit()) {
+            me = match (heart, target, exit) {
                 (Some(at), ..) => at,
                 (None, Some((_, at, _)), _) => [at[0] + 1.5, at[1], at[2]],
                 (None, None, Some(door)) if clear_of_door => door,
@@ -97,9 +101,14 @@ impl EncounterEngine {
                     clear_of_door = true;
                     me
                 }
-                (None, None, None) => me,
+                (None, None, None) => captive.map_or(me, |(_, at)| [at[0] + 1.5, at[1], at[2]]),
             };
             e.tick(me, profile, t)?;
+            if let (None, Some((guid, at))) = (target, captive)
+                && distance(me, at) <= 3.0
+            {
+                e.interact(guid, me, t);
+            }
             hearts += pickups.len().saturating_sub(e.health_pickups().len()) as u32;
             let (hp, max) = e.player_health();
             lowest = lowest.min(hp);
