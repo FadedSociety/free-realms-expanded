@@ -440,14 +440,39 @@
     "coins": 25,
     "job_xp": 50,
     "wheel": [
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 75106, "name_id": 131990, "icon_id": 3100, "job": 2},
+      {"item_id": 75383, "name_id": 131127, "icon_id": 1196, "job": 2},
+      {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2},
+      {"item_id": 76246, "name_id": 133254, "icon_id": 5381, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 75076, "name_id": 131960, "icon_id": 3149, "job": 11},
+      {"item_id": 75318, "name_id": 131062, "icon_id": 1196, "job": 11},
+      {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11},
+      {"item_id": 76116, "name_id": 133124, "icon_id": 5335, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
       {"item_id": 76437, "name_id": 133445, "icon_id": 5665, "job": 12},
       {"item_id": 75166, "name_id": 132050, "icon_id": 3162, "job": 12},
       {"item_id": 75513, "name_id": 131257, "icon_id": 1196, "job": 12},
       {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "job": 12},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731}
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 76356, "name_id": 133364, "icon_id": 5441, "job": 32},
+      {"item_id": 75136, "name_id": 132020, "icon_id": 3127, "job": 32},
+      {"item_id": 75448, "name_id": 131192, "icon_id": 1196, "job": 32},
+      {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32},
+      {"item_id": 75188, "name_id": 130932, "icon_id": 1196, "job": 35},
+      {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35},
+      {"item_id": 75016, "name_id": 131900, "icon_id": 3105, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75770, "name_id": 132778, "icon_id": 4943, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75046, "name_id": 131930, "icon_id": 3128, "job": 43},
+      {"item_id": 75253, "name_id": 130997, "icon_id": 1196, "job": 43},
+      {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43},
+      {"item_id": 75891, "name_id": 132899, "icon_id": 4990, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
-    "wheel_coins": 847,
+    "wheel_coins": 176,
     "drops": []
   },
   "source": [
@@ -487,6 +512,6 @@
       "kind": "wiki",
       "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_briar_patch_1cd5f5.html); the generator's default was 15"
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Briar Patch' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Briar_Patch.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/briar_patch.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Briar_Patch.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

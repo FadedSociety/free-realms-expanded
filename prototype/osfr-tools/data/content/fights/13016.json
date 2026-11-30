@@ -361,14 +361,39 @@
     "coins": 25,
     "job_xp": 50,
     "wheel": [
-      {"item_id": 75748, "name_id": 132756, "icon_id": 2395, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 75095, "name_id": 131979, "icon_id": 3153, "job": 2},
+      {"item_id": 75420, "name_id": 131164, "icon_id": 3721, "job": 2},
+      {"item_id": 75391, "name_id": 131135, "icon_id": 553, "job": 2},
+      {"item_id": 76224, "name_id": 133232, "icon_id": 5397, "job": 2},
+      {"item_id": 76094, "name_id": 133102, "icon_id": 5789, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 75355, "name_id": 131099, "icon_id": 3721, "job": 11},
+      {"item_id": 75326, "name_id": 131070, "icon_id": 553, "job": 11},
+      {"item_id": 75065, "name_id": 131949, "icon_id": 3221, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
+      {"item_id": 76407, "name_id": 133415, "icon_id": 5091, "job": 12},
+      {"item_id": 75550, "name_id": 131294, "icon_id": 3721, "job": 12},
+      {"item_id": 75521, "name_id": 131265, "icon_id": 553, "job": 12},
+      {"item_id": 75155, "name_id": 132039, "icon_id": 3157, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 76334, "name_id": 133342, "icon_id": 5454, "job": 32},
+      {"item_id": 75125, "name_id": 132009, "icon_id": 3099, "job": 32},
+      {"item_id": 75485, "name_id": 131229, "icon_id": 3721, "job": 32},
+      {"item_id": 75456, "name_id": 131200, "icon_id": 553, "job": 32},
       {"item_id": 75005, "name_id": 131889, "icon_id": 3110, "job": 35},
-      {"item_id": 75196, "name_id": 130940, "icon_id": 553, "job": 35},
       {"item_id": 75225, "name_id": 130969, "icon_id": 3721, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730}
+      {"item_id": 75196, "name_id": 130940, "icon_id": 553, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75748, "name_id": 132756, "icon_id": 2395, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75035, "name_id": 131919, "icon_id": 3130, "job": 43},
+      {"item_id": 75290, "name_id": 131034, "icon_id": 3721, "job": 43},
+      {"item_id": 75261, "name_id": 131005, "icon_id": 553, "job": 43},
+      {"item_id": 75869, "name_id": 132877, "icon_id": 5007, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
-    "wheel_coins": 1,
+    "wheel_coins": 26,
     "drops": []
   },
   "source": [
@@ -400,6 +425,6 @@
       "kind": "wiki",
       "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_den_of_secrets_0cdc04.html); the generator's default was 15"
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Den of Secrets' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Den_of_Secrets.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/den_of_secrets.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Den_of_Secrets.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

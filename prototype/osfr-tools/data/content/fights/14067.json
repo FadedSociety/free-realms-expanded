@@ -415,19 +415,39 @@
     "coins": 25,
     "job_xp": 50,
     "wheel": [
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 76238, "name_id": 133246, "icon_id": 2479, "job": 2},
+      {"item_id": 75108, "name_id": 131992, "icon_id": 3100, "job": 2},
+      {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2},
+      {"item_id": 75393, "name_id": 131137, "icon_id": 555, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
       {"item_id": 76108, "name_id": 133116, "icon_id": 2344, "job": 11},
       {"item_id": 75078, "name_id": 131962, "icon_id": 3149, "job": 11},
-      {"item_id": 75328, "name_id": 131072, "icon_id": 555, "job": 11},
       {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "job": 11},
+      {"item_id": 75328, "name_id": 131072, "icon_id": 555, "job": 11},
       {"item_id": 76426, "name_id": 133434, "icon_id": 2425, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
       {"item_id": 75168, "name_id": 132052, "icon_id": 3162, "job": 12},
-      {"item_id": 75523, "name_id": 131267, "icon_id": 555, "job": 12},
       {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "job": 12},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726}
+      {"item_id": 75523, "name_id": 131267, "icon_id": 555, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 76348, "name_id": 133356, "icon_id": 2506, "job": 32},
+      {"item_id": 75138, "name_id": 132022, "icon_id": 3127, "job": 32},
+      {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32},
+      {"item_id": 75458, "name_id": 131202, "icon_id": 555, "job": 32},
+      {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35},
+      {"item_id": 75018, "name_id": 131902, "icon_id": 3105, "job": 35},
+      {"item_id": 75198, "name_id": 130942, "icon_id": 555, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75762, "name_id": 132770, "icon_id": 2374, "job": 35},
+      {"item_id": 75883, "name_id": 132891, "icon_id": 4966, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75048, "name_id": 131932, "icon_id": 3128, "job": 43},
+      {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43},
+      {"item_id": 75263, "name_id": 131007, "icon_id": 555, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
-    "wheel_coins": 1,
+    "wheel_coins": 202,
     "drops": []
   },
   "source": [
@@ -463,6 +483,6 @@
       "kind": "wiki",
       "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_treeleaf_s_retreat_5e14cc.html); the generator's default was 15"
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'fr place:Treeleaf's Retreat' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Treeleaf_s_Retreat.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/treeleaf_s_retreat.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Treeleaf_s_Retreat.html) lists only 2 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }
