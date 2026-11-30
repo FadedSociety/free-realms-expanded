@@ -1461,7 +1461,7 @@ fn the_shipped_rows_are_unchanged_and_the_new_row_is_appended() {
     let file = battles();
     let expected: [(u32, u32, u32, u32, u32); 9] = [
         (96, 42056, 1, 0, 25),
-        (12340, 90703, 3, 5, 25),
+        (12340, 389672, 3, 5, 25), // L1272: The Bandit Thugamug, its own title
         (12301, 75452, 1, 0, 25),
         (12302, 42054, 2, 0, 25),
         (12303, 426971, 5, 13, 0),

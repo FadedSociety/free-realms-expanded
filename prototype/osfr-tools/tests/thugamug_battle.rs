@@ -59,9 +59,13 @@ use npc_quest_chain::{gateway_active_job as active_job, gateway_profile_xp as pr
 /// The new battle. 12340 was free on this base; the row is found by this id
 /// and test 1 also pins its published values.
 const THUGAMUG: u32 = 12340;
-const TITLE: u32 = 90703;
-const DESCRIPTION: u32 = 90704;
-const OBJECTIVE: u32 = 90715;
+/// L1272: the battle's own encounter 144 text ('The Bandit Thugamug', 'Defeat Thugamug and his
+/// allies.', 'Defeat Thugamug!'); the quest keeps its own title and description.
+const TITLE: u32 = 389672;
+const DESCRIPTION: u32 = 390607;
+const OBJECTIVE: u32 = 389734;
+const QUEST_TITLE: u32 = 90703;
+const QUEST_DESCRIPTION: u32 = 90704;
 const DIFFICULTY: u32 = 3;
 const REQUIRED_LEVEL: u32 = 5;
 const REWARD_COINS: u32 = 25;
@@ -70,7 +74,8 @@ const ENEMY_GUIDS: [u64; 3] = [100001234001, 100001234002, 100001234003];
 const MARKER: [f32; 3] = [-1581.39915, -45.29, -552.22302];
 const ORIGINAL_ANCHOR: [f32; 3] = [-1580.39915, -45.37643, -555.223024];
 const NAME_THUGAMUG: i32 = 103031;
-const NAME_HENCHMAN: i32 = 103726;
+/// L1272: "Thugamug's Right Hand" and "Thugamug's Left Hand" (encounter 144's block).
+const NAME_HANDS: [i32; 2] = [389678, 389699];
 const MODEL: i32 = 199;
 const BRAWLER: i32 = 43;
 const REFUSAL_PRIZE: &str = "one of its rewards cannot be granted";
@@ -142,12 +147,9 @@ fn the_battle_loads_and_is_published_with_the_expected_values() {
     assert_eq!(enemies[0]["boss"], true);
     assert_eq!(u32_field(&enemies[0], "max_health"), 220);
     assert_eq!(u32_field(&enemies[0], "damage"), 12);
-    for hand in &enemies[1..] {
+    for (hand, name) in enemies[1..].iter().zip(NAME_HANDS) {
         assert_eq!(hand["boss"], false);
-        assert_eq!(
-            u32_field(hand, "name_id"),
-            u32::try_from(NAME_HENCHMAN).unwrap()
-        );
+        assert_eq!(u32_field(hand, "name_id"), u32::try_from(name).unwrap());
         assert_eq!(u32_field(hand, "model_id"), u32::try_from(MODEL).unwrap());
         assert_eq!(u32_field(hand, "max_health"), 140);
         assert_eq!(u32_field(hand, "damage"), 9);
@@ -189,8 +191,8 @@ fn the_battle_loads_and_is_published_with_the_expected_values() {
         Some("Thugamug")
     );
     assert_eq!(
-        names.get(&NAME_HENCHMAN).map(String::as_str),
-        Some("Thugamug Henchman")
+        NAME_HANDS.map(|id| names.get(&id).map(String::as_str)),
+        [Some("Thugamug's Right Hand"), Some("Thugamug's Left Hand")]
     );
     let models =
         fs::read_to_string(lab("working/OSFR.Client/OSFR Client/Resources/Models.txt")).unwrap();
@@ -1427,9 +1429,9 @@ fn geoffrey_offers_thugamugs_thievery_after_the_missing_sisters() {
         .find(|packet| packet_family(packet, 49, 1) && u32_at(packet, 6) == THIEVERY)
         .expect("the 49/1 offer");
     assert_eq!(u32_at(packet, 10), INTRO_TEXT, "49/1 intro id");
-    assert_eq!(u32_at(packet, 14), TITLE, "49/1 title id");
-    assert_eq!(u32_at(packet, 18), TITLE, "49/1 title id (card)");
-    assert_eq!(u32_at(packet, 22), DESCRIPTION, "49/1 description id");
+    assert_eq!(u32_at(packet, 14), QUEST_TITLE, "49/1 title id");
+    assert_eq!(u32_at(packet, 18), QUEST_TITLE, "49/1 title id (card)");
+    assert_eq!(u32_at(packet, 22), QUEST_DESCRIPTION, "49/1 description id");
 
     // A second adventurer without 3000029 gets T279's offer, never this chapter.
     let mut fresh = fixture.quest_session(geoffrey_position(), 3_002, &[]);
@@ -1806,8 +1808,8 @@ fn the_chapter_text_giver_battle_and_reward_resolve() {
         .find(|record| record["id"].as_u64() == Some(u64::from(THIEVERY)))
         .expect("the 3000032 record");
     assert_eq!(record["enabled"], true);
-    assert_eq!(record["title_string_id"], json!(TITLE));
-    assert_eq!(record["description_string_id"], json!(DESCRIPTION));
+    assert_eq!(record["title_string_id"], json!(QUEST_TITLE));
+    assert_eq!(record["description_string_id"], json!(QUEST_DESCRIPTION));
     assert_eq!(record["intro_text_string_id"], json!(INTRO_TEXT));
     assert_eq!(record["end_text_string_id"], json!(END_TEXT));
     assert_eq!(record["giver_npc_id"], json!(GEOFFREY));
@@ -1869,8 +1871,8 @@ fn the_chapter_text_giver_battle_and_reward_resolve() {
             .expect("the split catalogue loads");
     assert!(engine.is_enabled(THIEVERY));
     assert_eq!(engine.giver_npc_id(THIEVERY), Some(GEOFFREY));
-    assert_eq!(engine.title_string_id(THIEVERY), Some(TITLE));
-    assert_eq!(engine.description_string_id(THIEVERY), Some(DESCRIPTION));
+    assert_eq!(engine.title_string_id(THIEVERY), Some(QUEST_TITLE));
+    assert_eq!(engine.description_string_id(THIEVERY), Some(QUEST_DESCRIPTION));
     assert_eq!(engine.intro_text_string_id(THIEVERY), Some(INTRO_TEXT));
     assert_eq!(engine.end_text_string_id(THIEVERY), Some(END_TEXT));
     let end = engine.quest_end_packet(THIEVERY, GEOFFREY).unwrap();
@@ -1932,8 +1934,8 @@ fn the_chapter_text_giver_battle_and_reward_resolve() {
     assert_eq!(drawn.model_id, GEOFFREY_MODEL);
     assert_eq!(drawn.name_string_id, GEOFFREY_NAME_ID as i32);
 
-    // The battle row the chapter credits: same title, description and goal,
-    // level 5, three enemies and the arena the runtime Go enters.
+    // The battle row the chapter credits: encounter 144's own title, description and goal
+    // (L1272), level 5, three enemies and the arena the runtime Go enters.
     let file = battles();
     let row = battle(&file, THUGAMUG);
     assert_eq!(u32_field(row, "title_id"), TITLE);

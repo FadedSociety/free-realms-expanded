@@ -765,9 +765,9 @@
     },
     {
       "id": 12340,
-      "title_id": 90703,
-      "description_id": 90704,
-      "objective_id": 90715,
+      "title_id": 389672,
+      "description_id": 390607,
+      "objective_id": 389734,
       "difficulty": 3,
       "required_combat_level": 5,
       "spawner": {
@@ -853,6 +853,25 @@
                   }
                 ],
                 "cooldown_ms": 15000
+              },
+              {
+                "id": "l1272_big_guns",
+                "when": {
+                  "health_below": {
+                    "pct": 50
+                  }
+                },
+                "do": [
+                  {
+                    "say": {
+                      "text_ids": [
+                        389701
+                      ],
+                      "how": "bubble"
+                    }
+                  }
+                ],
+                "once": true
               }
             ]
           }
@@ -861,8 +880,8 @@
           "guid": 100001234002,
           "definition_id": 1234002,
           "model_id": 199,
-          "name_id": 103726,
-          "name": "Thugamug Henchman",
+          "name_id": 389678,
+          "name": "Thugamug's Right Hand",
           "texture_alias": "",
           "position": [
             133.0,
@@ -871,14 +890,35 @@
           ],
           "max_health": 140,
           "damage": 9,
-          "boss": false
+          "boss": false,
+          "behaviour": {
+            "rules": [
+              {
+                "id": "l1272_hand_bark",
+                "when": {
+                  "engaged": {}
+                },
+                "do": [
+                  {
+                    "say": {
+                      "text_ids": [
+                        390626
+                      ],
+                      "how": "bubble"
+                    }
+                  }
+                ],
+                "once": true
+              }
+            ]
+          }
         },
         {
           "guid": 100001234003,
           "definition_id": 1234003,
           "model_id": 199,
-          "name_id": 103726,
-          "name": "Thugamug Henchman",
+          "name_id": 389699,
+          "name": "Thugamug's Left Hand",
           "texture_alias": "",
           "position": [
             139.0,
@@ -887,7 +927,28 @@
           ],
           "max_health": 140,
           "damage": 9,
-          "boss": false
+          "boss": false,
+          "behaviour": {
+            "rules": [
+              {
+                "id": "l1272_hand_bark",
+                "when": {
+                  "engaged": {}
+                },
+                "do": [
+                  {
+                    "say": {
+                      "text_ids": [
+                        390627
+                      ],
+                      "how": "bubble"
+                    }
+                  }
+                ],
+                "once": true
+              }
+            ]
+          }
         }
       ],
       "reward_coins": 25,
@@ -919,6 +980,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) rc-0137 prize wheel (2026-11-12): 'Chapter 1: Thugamug's Thievery' has no wheel on the wiki, no shipped dungeon record and no item page that names its prize wheel, so it spins the wheel of 'Nettleseed Nibblers!' (fandom revision 10367), the battle of difficulty 3 nearest its own 3, and 54 coins."
+        },
+        {
+          "kind": "client",
+          "evidence": "L1272: encounter 144's own block in Global.Text: 389672 'The Bandit Thugamug' (the battle's wiki title), 390607 'Defeat Thugamug and his allies.' (the wiki card text), 389734 'Defeat Thugamug!' (the wiki goal), 389678 \"Thugamug's Right Hand\", 389699 \"Thugamug's Left Hand\", 390626 'This dirt shield will protect you, Thugamug!', 390627 'Show them your fists of rage Thugamug!', 389701 'You are tougher than I thought! Time to pull out the big guns!'. The quest keeps its own title 90703 and objective 90715."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1272: which Hand says which line, and Thugamug's 389701 below half his health, are inferred: no video records the battle (db53WZqLX58 shows only the toll bubble). The dirt shield goes to the Right Hand and the fists of rage to the Left by id order."
         }
       ],
       "nameplate_image_id": 11970,
