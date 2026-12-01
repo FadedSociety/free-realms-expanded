@@ -312,25 +312,35 @@ impl ArenaSim {
             let rooted = t.skills.rooted(guid, now_ms);
             let mut stands = true;
             match &stance.movement {
-                Move::Chase if delta > reach && !rooted => {
-                    let s = &mut states[i];
-                    let heading = [
-                        (position[0] - s.position[0]) / delta,
-                        0.0,
-                        (position[2] - s.position[2]) / delta,
-                    ];
-                    // Stop inside reach so f32 rounding at world coordinates cannot
-                    // strand a pursuer just outside the attack threshold.
-                    let step = pace.min(delta - (reach - 0.1));
-                    for (coord, to) in s.position.iter_mut().zip(position) {
-                        *coord += (to - *coord) / delta * step;
+                Move::Chase if !rooted => {
+                    // A77: a chaser whose straight line ends on another enemy takes its own
+                    // place of a ring around the player instead, so a crowd surrounds the
+                    // player rather than stacking into one body. The ring is inside reach, so
+                    // stepping aside never delays a swing.
+                    let ring = (reach - 0.1).max(0.1);
+                    if let Some(goal) = ring_place(states, i, position, ring, b.spacing) {
+                        let step = pace.min(distance(states[i].position, goal));
+                        self.walk_to(guid, &mut states[i], goal, step, t, out);
+                    } else if delta > reach {
+                        let s = &mut states[i];
+                        let heading = [
+                            (position[0] - s.position[0]) / delta,
+                            0.0,
+                            (position[2] - s.position[2]) / delta,
+                        ];
+                        // Stop inside reach so f32 rounding at world coordinates cannot
+                        // strand a pursuer just outside the attack threshold.
+                        let step = pace.min(delta - (reach - 0.1));
+                        for (coord, to) in s.position.iter_mut().zip(position) {
+                            *coord += (to - *coord) / delta * step;
+                        }
+                        t.ground.snap(&mut s.position);
+                        out.replies.push(movement(guid, s.position, heading));
+                        if self.moving.insert(guid) {
+                            out.replies.push(animation(guid, 3, true));
+                        }
+                        out.changed = true;
                     }
-                    t.ground.snap(&mut s.position);
-                    out.replies.push(movement(guid, s.position, heading));
-                    if self.moving.insert(guid) {
-                        out.replies.push(animation(guid, 3, true));
-                    }
-                    out.changed = true;
                 }
                 Move::KeepAway { min, max } if !rooted => {
                     stands = false;
@@ -619,6 +629,49 @@ impl ArenaSim {
             }
         }
     }
+}
+
+/// A77: where chaser `me` stands instead of on its straight line, on a ring of `radius` around
+/// `target`: its own bearing turned the least that keeps `spacing` (m) from every other standing
+/// enemy by the target with a lower guid (the lower guid keeps its place, so two never trade
+/// places). `None` when the straight line is clear (alone, or `spacing` 0), so the chase keeps
+/// its exact old step, and when the ring has no room left.
+fn ring_place(
+    states: &[EnemyState],
+    me: usize,
+    target: [f32; 3],
+    radius: f32,
+    spacing: f32,
+) -> Option<[f32; 3]> {
+    let s = &states[me];
+    if spacing <= 0.0 || radius <= 0.0 {
+        return None;
+    }
+    let bearing = |p: [f32; 3]| (p[2] - target[2]).atan2(p[0] - target[0]);
+    let own = bearing(s.position);
+    let near = radius + spacing;
+    let taken: Vec<f32> = (states.iter())
+        .filter(|o| o.guid < s.guid && o.health > 0 && !o.dormant)
+        .filter(|o| (o.position[0] - target[0]).hypot(o.position[2] - target[2]) <= near)
+        .map(|o| bearing(o.position))
+        .collect();
+    let gap = 2.0 * (spacing / (2.0 * radius)).min(1.0).asin();
+    let clear = |a: f32| taken.iter().all(|&o| turn(a, o).abs() >= gap - 1e-4);
+    if clear(own) {
+        return None;
+    }
+    let best = (taken.iter())
+        .flat_map(|&o| [o + gap, o - gap])
+        .filter(|&a| clear(a))
+        .min_by(|a, b| turn(*a, own).abs().total_cmp(&turn(*b, own).abs()))?;
+    Some([target[0] + radius * best.cos(), s.position[1], target[2] + radius * best.sin()])
+}
+
+/// The signed turn from bearing `from` to bearing `to`, in (-pi, pi].
+fn turn(to: f32, from: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    let d = (to - from).rem_euclid(TAU);
+    if d > PI { d - TAU } else { d }
 }
 
 /// An enemy's target (R): its last attacker while that member is standing in the fight, else

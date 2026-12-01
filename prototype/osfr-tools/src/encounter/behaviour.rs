@@ -46,6 +46,11 @@ pub struct Behaviour {
     /// the 2014 Bixie Hive video (wlFOW5TbYSI, 0:02-0:10) shows the player running about 8 s
     /// in before the first group fights; the field notices at 8-10 m.
     pub notice: f32,
+    /// In arenas, a chaser keeps at least this far (m) from the other enemies standing at the
+    /// same player, each on its own side of a ring around them; 0 lets them stack. (R) 1.6 m, two
+    /// bodies side by side (A77, owner 11-30: graveyard and hooligan enemies "clip into each
+    /// other in perfect sequence so they attack effectively as one body").
+    pub spacing: f32,
     /// Skittish cycle when alone: run for `run_ms` at `run_speed` (slower
     /// than a running player), then rest `rest_ms` playing `rest_animation`
     /// (com_stunned, AnimationTypes.xml 1401) without attacking - the window
@@ -171,6 +176,7 @@ impl Default for Behaviour {
             attack_ms: 1000,
             chase_limit: 40.0,
             notice: 15.0,
+            spacing: 1.6,
             run_ms: 4000,
             rest_ms: 3000,
             run_speed: 3.5,
@@ -360,6 +366,7 @@ impl Behaviour {
             ("reach", self.reach),
             ("chase_limit", self.chase_limit),
             ("notice", self.notice),
+            ("spacing", self.spacing),
             ("run_speed", self.run_speed),
             ("leash", self.leash),
             ("run_from", self.run_from),

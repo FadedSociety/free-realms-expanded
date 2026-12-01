@@ -143,8 +143,12 @@ fn loss_hides_only_surviving_boss_displays_and_retry_registers_them_again() {
     let mut content: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     let mut boss = content["dungeons"][0]["enemies"][0].clone();
     boss["guid"] = json!(202);
+    // A77: each on its own side of the player, 2 m off like the first, so no chaser steps aside
+    // and the loss tick moves nobody.
+    boss["position"] = json!([0.0, 0.0, 2.0]);
     let mut ordinary = boss.clone();
     ordinary["guid"] = json!(203);
+    ordinary["position"] = json!([0.0, 0.0, -2.0]);
     ordinary["definition_id"] = json!(400);
     ordinary["boss"] = json!(false);
     content["dungeons"][0]["enemies"]

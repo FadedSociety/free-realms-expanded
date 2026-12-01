@@ -389,6 +389,13 @@ fn opening_wolf_messages_match_encounter_engine_byte_for_byte() {
     // `combat_scale.json` wins over the bundled one).
     let scratch = std::env::temp_dir().join(format!("osfr-enemies-scale-{}", std::process::id()));
     content_copy::copy_tree(&lab_content, &scratch);
+    // A77: the reference engine keeps the old straight chase; with `spacing` 0 the wolves chase
+    // as it does, so this still compares the message layout byte for byte.
+    fs::write(
+        scratch.join("behaviours.json"),
+        br#"{"schema_version": 2, "presets": {"melee": {"spacing": 0.0}}}"#,
+    )
+    .unwrap();
     let mut scale: Value =
         serde_json::from_slice(&fs::read(project_content.join("combat_scale.json")).unwrap())
             .unwrap();
@@ -420,6 +427,9 @@ fn opening_wolf_messages_match_encounter_engine_byte_for_byte() {
     let enemy_messages = enemies.tick(key, &mut players, 100).unwrap().messages;
 
     let mut encounter = EncounterEngine::load(&scratch, None).unwrap();
+    encounter
+        .load_behaviours(&scratch.join("behaviours.json"))
+        .unwrap();
     encounter.set_world_stage(STAGE);
     let encounter_messages = encounter
         .tick(players[0].position, 43, 100)

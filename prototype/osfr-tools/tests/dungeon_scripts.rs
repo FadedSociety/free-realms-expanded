@@ -564,3 +564,45 @@ fn a_struck_camper_calls_the_foragers() {
         assert!(dist(now_at) < dist(*was) - 1.0, "forager {guid:#x} runs to help");
     }
 }
+
+/// A77 (owner 11-30): graveyard and hooligan enemies "clip into each other in perfect sequence
+/// so they attack effectively as one body". In Cursed Graveyard's waves every chaser takes its own
+/// place around a player who stands still, at least `spacing` (1.6 m) from the others.
+#[test]
+fn chasers_surround_the_player_instead_of_stacking() {
+    const GRAVEYARD: u32 = 14018;
+    let table = Table::load(&content_dir()).unwrap().unwrap();
+    let door = table.entrances.iter().find(|e| e.id == "cursed_graveyard").unwrap();
+    let mut engine = shipped_engine();
+    engine.set_player_job(BRAWLER, 1);
+    engine.handle(&click(door.guid), 77, door.at, BRAWLER, 1_000).unwrap();
+    assert_eq!(engine.take_pending_battle(door.at), Some(GRAVEYARD));
+    engine.begin(GRAVEYARD, at(door.at), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 2_000).unwrap();
+    engine.toggle_god();
+    let me = engine.fight_run().unwrap().definition().place.arrive;
+    let flat = |a: [f32; 3], b: [f32; 3]| (a[0] - b[0]).hypot(a[2] - b[2]);
+    let mut now = 2_000;
+    let mut most = 0;
+    for _ in 0..120 {
+        now += 500;
+        engine.tick(me, BRAWLER, now).unwrap();
+        let near: Vec<[f32; 3]> = (engine.standing_enemies().into_iter())
+            .map(|s| s.1)
+            .filter(|p| flat(*p, me) <= 3.0)
+            .collect();
+        most = most.max(near.len());
+        if near.len() < 2 {
+            continue;
+        }
+        // Once the crowd has had a few seconds to take its places, no two share a body.
+        if now >= 40_000 {
+            for (i, a) in near.iter().enumerate() {
+                for b in &near[i + 1..] {
+                    assert!(flat(*a, *b) >= 1.4, "two enemies {} m apart at {now} ms", flat(*a, *b));
+                }
+            }
+        }
+    }
+    assert!(most >= 2, "several enemies reached the player (most {most})");
+}
