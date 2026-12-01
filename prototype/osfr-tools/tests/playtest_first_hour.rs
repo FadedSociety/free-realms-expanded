@@ -954,7 +954,7 @@ fn the_first_hour_loop_uses_no_dev_commands_and_leaves_the_character_free() {
         !killed
             .replies
             .iter()
-            .any(|packet| packet.starts_with(&[15, 0])),
+            .any(|packet| packet.starts_with(&[15, 0]) && !earned_line(packet)),
         "the kill reply contains a chat/system line"
     );
     open_end_screen(&mut game, &at, &mut now);
@@ -964,7 +964,7 @@ fn the_first_hour_loop_uses_no_dev_commands_and_leaves_the_character_free() {
         !finished
             .replies
             .iter()
-            .any(|packet| packet.starts_with(&[15, 0])),
+            .any(|packet| packet.starts_with(&[15, 0]) && !earned_line(packet)),
         "the turn-in reply contains a chat/system line"
     );
 
@@ -1130,4 +1130,9 @@ fn the_loop_uses_only_server_owned_ids_and_authoritative_hits() {
         .err()
         .expect("a negative field definition is refused");
     assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+}
+
+/// L1271: an earned payout's own line ("You received N Station Cash."), not a stray message.
+fn earned_line(packet: &[u8]) -> bool {
+    String::from_utf8_lossy(packet).contains("Station Cash.")
 }

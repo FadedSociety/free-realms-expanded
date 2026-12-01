@@ -749,3 +749,19 @@ mod line_tests {
         assert_eq!(plain.pick(7, 1_000), plain);
     }
 }
+
+/// Moved from `encounter.rs` (the hub's spine ceiling): an actor's AddNpc for the engine.
+impl EncounterEngine {
+    /// An engine actor; a hostile one (disposition 0) is an enemy, in the open world or an
+    /// instance (a running fight), and draws no press-X prompt.
+    pub(in crate::encounter) fn spawn(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
+        let (enemy, instance) = (disposition == 0, self.active());
+        spawn_actor(&self.content.template, a, position, disposition, enemy, instance)
+    }
+
+    /// A hostile-flagged actor that is not an enemy (the exit door, made friendly at once): it
+    /// keeps its press-X prompt.
+    pub(in crate::encounter) fn spawn_object(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
+        spawn_actor(&self.content.template, a, position, disposition, false, false)
+    }
+}

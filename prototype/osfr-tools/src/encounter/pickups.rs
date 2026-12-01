@@ -241,3 +241,13 @@ impl EncounterEngine {
             .collect()
     }
 }
+
+impl EncounterEngine {
+    /// The pickups still on the ground, removed from the client. Leaving a run does not always
+    /// wipe them: a tester's frame showed coin piles from earlier kills still floating after
+    /// leaving Cracked Claw Caverns mid-run (tester notes, dungeons 10). They are the client's
+    /// actors until now, so removing them is safe before the zone change.
+    pub(in crate::encounter) fn remove_pickups(&mut self) -> Vec<Vec<u8>> {
+        (std::mem::take(&mut self.pickups).into_iter()).map(|drop| remove(drop.guid)).collect()
+    }
+}

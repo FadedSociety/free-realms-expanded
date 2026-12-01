@@ -946,12 +946,14 @@ fn a_refused_completion_payout_still_credits_the_finish_and_keeps_the_session() 
     let before_xp = profile_xp(&game, DEMO_DERBY_DRIVER_PROFILE);
     let finished = play_to_results(&fixture, &mut game, MAD_JACK, &mut now);
 
-    // Exactly one bounded server line; no error and no second reward bundle.
+    // Exactly one bounded refusal line; no error and no second reward bundle. The derby's Station
+    // Cash is paid apart from its coins and says so in its own line (L1271): not a refusal.
     let lines: Vec<_> = finished
         .results
         .replies
         .iter()
         .filter(|packet| packet.starts_with(&[15, 0, 3, 0]))
+        .filter(|packet| !String::from_utf8_lossy(packet).contains("Station Cash."))
         .collect();
     assert_eq!(lines.len(), 1, "one bounded refusal line: {lines:?}");
     assert!(

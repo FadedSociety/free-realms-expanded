@@ -738,7 +738,7 @@ fn the_gate_uses_no_dev_commands() {
         !paid
             .replies
             .iter()
-            .any(|packet| packet.starts_with(&[15, 0])),
+            .any(|packet| packet.starts_with(&[15, 0]) && !earned_line(packet)),
         "the turn-in answered with a chat/system line"
     );
     assert_eq!(pending_turnin(&game), None, "the character is free again");
@@ -771,4 +771,9 @@ fn a_reward_recipe_is_taught_at_the_turn_in_and_kept() {
     assert!(game.state().learned_recipes.contains(&RECIPE), "the turn-in teaches it");
     let game = fixture.save_and_reload(A, &game);
     assert!(game.state().learned_recipes.contains(&RECIPE), "the save keeps it");
+}
+
+/// L1271: an earned payout's own line ("You received N Station Cash."), not a stray message.
+fn earned_line(packet: &[u8]) -> bool {
+    String::from_utf8_lossy(packet).contains("Station Cash.")
 }

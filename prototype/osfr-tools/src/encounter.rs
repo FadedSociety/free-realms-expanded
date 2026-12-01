@@ -2128,26 +2128,6 @@ impl EncounterEngine {
         })
     }
 
-    /// The pickups still on the ground, removed from the client. Leaving a run does not always
-    /// wipe them: a tester's frame showed coin piles from earlier kills still floating after
-    /// leaving Cracked Claw Caverns mid-run (tester notes, dungeons 10). They are the client's
-    /// actors until now, so removing them is safe before the zone change.
-    fn remove_pickups(&mut self) -> Vec<Vec<u8>> {
-        (std::mem::take(&mut self.pickups).into_iter()).map(|drop| remove(drop.guid)).collect()
-    }
-
-    /// An engine actor; a hostile one (disposition 0) is an enemy, in the open world or an
-    /// instance (a running fight), and draws no press-X prompt.
-    fn spawn(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
-        let (enemy, instance) = (disposition == 0, self.active());
-        spawn_actor(&self.content.template, a, position, disposition, enemy, instance)
-    }
-
-    /// A hostile-flagged actor that is not an enemy (the exit door, made friendly at once): it
-    /// keeps its press-X prompt.
-    fn spawn_object(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
-        spawn_actor(&self.content.template, a, position, disposition, false, false)
-    }
 }
 
 fn validate_zone(z: &ZoneTransition) -> io::Result<()> {
