@@ -22,6 +22,7 @@ use std::{
 };
 
 mod barriers;
+mod pair_contact;
 mod room;
 
 pub const DEMO_DERBY_TYPE_ID: i32 = 11;
@@ -2985,7 +2986,10 @@ impl DerbyService {
                         } else { coast_speed }
                     };
                     let reach = next * seconds;
-                    let travel = if attacking { reach.min((gap - bumper).max(0.0)) } else { reach };
+                    let stopping_room = (gap - bumper).max(0.0);
+                    let travel = if attacking && reach > stopping_room
+                        && self.driving_surface.as_ref().is_none_or(|s| !barriers::separated(&s.barriers, from, goal))
+                    { stopping_room } else { reach };
                     (position, yaw_step, steering, sim_speed) = steer_clear(
                         from, previous, prior_heading, wanted, travel,
                         seconds, &npc, gap, clearance, i, victim, &positions[..count],
@@ -3028,6 +3032,7 @@ impl DerbyService {
             driver.pose_at_ms = Some(now_ms);
             self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
             if let Some((j, goal)) = target
+                && self.drivers[&keys[j]].state.human
                 // (R) Make bumper contact, not a hit immediately at the outer reporting radius.
                 && distance_squared(position, goal) <= (0.8 * radius).powi(2)
                 && release.is_none()
@@ -3039,11 +3044,7 @@ impl DerbyService {
                 if let Some(impact) = npc_ram_impact(npc, from, goal, speed, other_speed, continuous_motion)
                     && !cooling
                 {
-                    let hit = self.apply_hit(key, keys[j], impact.min(self.rules.max_impact), now_ms)?;
-                    if !hit.is_empty() {
-                        self.npc_bumped_ms.insert(key, now_ms);
-                        actions.extend(hit);
-                    }
+                    self.npc_hit(key, keys[j], impact, now_ms, &mut actions)?;
                 } else {
                     // Already touching, blocked, or travelling together: clear the bodies
                     // without taking health or spending the attacker's next damage interval.
@@ -3051,6 +3052,7 @@ impl DerbyService {
                 }
             }
         }
+        self.rival_contacts(npc, &keys[..count], &positions[..count], now_ms, &mut actions)?;
         Ok(actions)
     }
 
@@ -3243,9 +3245,7 @@ fn steer_clear(
     let yaw = f32::from_bits(previous.vector_b_bits[1]);
     let yaw_limit = npc.turn_rate_deg_s.to_radians();
     let direction = travel.signum();
-    let room = |bearing: f32, length: f32, radius: f32| {
-        let (s, c) = bearing.sin_cos();
-        let (sx, sz) = (s * direction, c * direction);
+    let room_in = |[sx, sz]: [f32; 2], length: f32, radius: f32| {
         let mut free = length;
         let mut blocker = None;
         for (j, &other) in positions.iter().enumerate() {
@@ -3271,6 +3271,11 @@ fn steer_clear(
         }
         (free, blocker, None)
     };
+    let towards = |bearing: f32| {
+        let (s, c) = bearing.sin_cos();
+        [s * direction, c * direction]
+    };
+    let room = |bearing, length, radius| room_in(towards(bearing), length, radius);
     // Plan a little outside the swept chassis. A grazing sightline should blend back
     // into pursuit, not alternate between driving straight and a 45-degree detour.
     let margin = clearance * 0.25;
@@ -3283,15 +3288,27 @@ fn steer_clear(
     if victim.is_some() { look = look.min(gap); }
     let mut course = wanted;
     let (mut best, blocker, rail) = room(wanted, look, envelope);
-    if let Some(tangent) = rail {
-        // Pick the nearer rail tangent; at a corner try its other direction or back out.
-        let first = if (wanted - tangent).cos() >= 0.0 { tangent } else { tangent + PI };
+    if let Some([tx, tz]) = rail {
+        // Once following the wall, keep that side around the bend. The bearing
+        // to a screened target switches sides as we pass its nearest rail point.
+        let tangent = tx.atan2(tz);
+        let along = (prior - tangent).cos();
+        let prefer = if along.abs() >= std::f32::consts::FRAC_1_SQRT_2 {
+            along
+        } else { (wanted - tangent).cos() };
+        let first = if prefer >= 0.0 { tangent } else { tangent + PI };
         for candidate in [first, first + PI, wanted + PI] {
-            let free = room(candidate, look, clearance).0;
-            if free >= look || free > best + margin {
-                course = candidate;
-                best = free;
-                if free >= look { break; }
+            let (free, _, bend) = room(candidate, look, clearance);
+            if free >= look { course = candidate; break; }
+            if free > best + margin { course = candidate; best = free; }
+            // A tangent to the first chord can point into the next. Try the
+            // continuation on that face before choosing a U-turn.
+            if let Some([tx, tz]) = bend {
+                let next = tx.atan2(tz);
+                let next = if (next - candidate).cos() >= 0.0 { next } else { next + PI };
+                let free = room(next, look, clearance).0;
+                if free >= look { course = next; break; }
+                if free > best + margin { course = next; best = free; }
             }
         }
     } else if let Some((x, y, z)) = blocker {
@@ -3351,15 +3368,22 @@ fn steer_clear(
         }
     }
     let desired = travel.abs().min(seconds * corner_limit);
-    let (ahead, hazard, _) = room(heading, look.max(desired), clearance);
-    let length = if hazard.is_some() {
-        // Reserve the distance the wheel needs to turn away. Waiting to brake
-        // until the bumper reaches the swept disc leaves no room if it moves.
+    let dir = towards(heading);
+    let (ahead, hazard, wall) = room_in(dir, look.max(desired), clearance);
+    let (dir, length) = if let Some(tangent) = wall {
+        // A static wall cancels inward motion at impact, not the whole throttle.
+        // Re-sweep the actual broadcast chord: the slide must clear the next
+        // segment at a joint and must not slip through a third car.
+        if ahead < desired {
+            let (dir, length) = barriers::slide(dir, desired, ahead, tangent);
+            (dir, room_in(dir, length, clearance).0)
+        } else { (dir, desired) }
+    } else if hazard.is_some() {
+        // Reserve the distance the wheel needs to turn away from a moving bumper.
         let turn_time = (2.0 * error.abs() / (STEER_RISE * yaw_limit)).sqrt() + YAW_RESPONSE_S;
-        desired.min(ahead * (seconds / turn_time).min(1.0))
-    } else { desired };
-    let (s, c) = heading.sin_cos();
-    ([from[0] + direction * length * s, from[1], from[2] + direction * length * c],
+        (dir, desired.min(ahead * (seconds / turn_time).min(1.0)))
+    } else { (dir, desired) };
+    ([from[0] + length * dir[0], from[1], from[2] + length * dir[1]],
         turn, steering, direction * length / seconds)
 }
 

@@ -9,6 +9,8 @@ framing and the finish/results binding are reused from
 re-derived. No production source, content, save, UI, release or process change; raw bytes stay in the
 lab. No retail balance, reward or scene-parser behaviour is claimed.
 
+**Vehicle physics reference (kart racing and Demo Derby).** [RocketSim’s wheel ray and suspension](https://github.com/ZealanL/RocketSim/blob/c2baacb8f4b441dd8505e63c2aeb5a1679b60b02/src/Sim/btVehicleRL/btVehicleRL.cpp#L120-L231) distinguish supported wheels from a chassis touching a wall. [Its vehicle and world contact handlers](https://github.com/ZealanL/RocketSim/blob/c2baacb8f4b441dd8505e63c2aeb5a1679b60b02/src/Sim/Arena/Arena.cpp#L323-L415) resolve the actual contacting bodies, independent of a bot’s steering target. Use those distinctions when comparing a simulated rival with captured poses: check track support on a bank, normal versus tangential motion at a wall, and relative closing speed at a vehicle contact. The native Free Realms kart still owns local handling; Rocket League units, grip, suspension tuning, boost and demolition rules are not Free Realms evidence.
+
 Owned artifacts:
 
 | Path | Role |

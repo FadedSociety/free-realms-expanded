@@ -816,6 +816,27 @@ fn independent_rivals_follow_the_local_chassis_surface_not_the_targets_altitude(
 }
 
 #[test]
+fn wildwood_advertises_the_road_under_each_car_at_the_bank_transitions() {
+    let mut derby = service(DerbyRules { max_drivers: 3, ..DerbyRules::default() },
+        Some(NpcDriving { speed_mps: 0.0, ..driving() }));
+    let mut rows: serde_json::Value = serde_json::from_str(include_str!("../data/content/derby_rows.json")).unwrap();
+    let surface = serde_json::from_value::<osfr_tools::derby::DrivingSurface>(
+        rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap();
+    derby.set_driving_surface(surface.into()).unwrap();
+    // Two moving rival positions from native Wildwood. The placed road is at 6.585 and
+    // 2.646 m here, respectively; the old interpolation put both chassis over 2 m too high.
+    let roads = [[363.766, 6.705, 223.593], [350.643, 2.766, 263.650]];
+    derby.set_npc_vehicles(roads.iter().map(|p| grid_car(*p)).collect()).unwrap();
+    run_to_live(&mut derby);
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, [365.0, 7.0, 245.0]), 4_200).unwrap();
+    let cars = npc_poses(&derby.tick(4_300).unwrap());
+    for [x, y, z] in roads {
+        let (_, at) = cars.iter().find(|(_, p)| (p[0] - x).abs() < 0.01 && (p[2] - z).abs() < 0.01).unwrap();
+        assert!((at[1] - y).abs() < 0.25, "car at ({x}, {z}) floated off the placed road: {at:?}");
+    }
+}
+
+#[test]
 fn malformed_road_samples_cannot_be_installed() {
     use osfr_tools::derby::DrivingSurface;
     let mut derby = service(DerbyRules::default(), Some(driving()));
