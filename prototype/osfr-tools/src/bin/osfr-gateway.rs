@@ -3611,24 +3611,15 @@ impl Server {
         Ok(())
     }
 
-    pub fn step(&mut self) -> Result<(), Box<dyn std::error::Error>> {
-        let step_started = Instant::now();
-        // One event loop serializes all shared world mutations; session state stays per entry.
-        let now_ms = self.start.elapsed().as_millis() as u64;
-        self.membership.collect_empty_instances(now_ms);
-        self.poll_studio(now_ms);
-        self.poll_card(now_ms);
-        self.poll_portraits(now_ms);
-        self.poll_admin();
-        if self.security_flushed.elapsed() >= Duration::from_secs(5) {
-            self.flush_security();
-            self.security_flushed = Instant::now();
-        }
+    fn drain_input(
+        &mut self,
+        mut recv: impl FnMut(&UdpSocket, &mut [u8], bool) -> tick_stats::DatagramRead,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         let (mut buffer, bind, lan) = ([0; 65_535], self.options.bind.ip(), self.options.allow_lan);
-        // (R) Bound each receive batch; tick the world after at most 64 packets.
-        for _ in 0..64 {
-            match self.socket.recv_from(&mut buffer) {
-                Ok((length, peer)) if osfr_tools::net_policy::admits(bind, peer.ip(), lan) => {
+        let can_wait = self.start.elapsed().as_millis() < u128::from(self.next_tick_ms);
+        for index in 0..tick_stats::INPUT_BATCH {
+            match recv(&self.socket, &mut buffer, index == 0 && can_wait)? {
+                Some((length, peer)) if osfr_tools::net_policy::admits(bind, peer.ip(), lan) => {
                     let wire = &buffer[..length];
                     if wire.starts_with(&[0, 1])
                         && !peer.ip().is_loopback()
@@ -3688,7 +3679,7 @@ impl Server {
                                         &self.socket,
                                         wire,
                                         &self.options,
-                                        now_ms,
+                                        self.start.elapsed().as_millis() as u64,
                                         &mut self.world,
                                         &mut self.membership,
                                         &mut self.sessions,
@@ -3707,22 +3698,34 @@ impl Server {
                         }
                     }
                 }
-                Ok(_) => {}
-                // ConnectionReset is Windows reporting that an earlier datagram hit
-                // a closed port (a player whose game exited); it is not fatal.
-                Err(error)
-                    if matches!(
-                        error.kind(),
-                        io::ErrorKind::WouldBlock
-                            | io::ErrorKind::TimedOut
-                            | io::ErrorKind::ConnectionReset
-                    ) =>
-                {
-                    break;
-                }
-                Err(error) => return Err(error.into()),
+                Some(_) => {}
+                None => break,
             }
         }
+        Ok(())
+    }
+
+    pub fn step(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        self.step_receiving(tick_stats::recv_datagram)
+    }
+
+    fn step_receiving(
+        &mut self,
+        recv: impl FnMut(&UdpSocket, &mut [u8], bool) -> tick_stats::DatagramRead,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let step_started = Instant::now();
+        // One event loop serializes all shared world mutations; session state stays per entry.
+        let now_ms = self.start.elapsed().as_millis() as u64;
+        self.membership.collect_empty_instances(now_ms);
+        self.poll_studio(now_ms);
+        self.poll_card(now_ms);
+        self.poll_portraits(now_ms);
+        self.poll_admin();
+        if self.security_flushed.elapsed() >= Duration::from_secs(5) {
+            self.flush_security();
+            self.security_flushed = Instant::now();
+        }
+        self.drain_input(recv)?;
         let now_ms = self.start.elapsed().as_millis() as u64;
         // (R) 20 Hz simulation; ACK/retry flushing still runs every step.
         let tick_due = now_ms >= self.next_tick_ms;

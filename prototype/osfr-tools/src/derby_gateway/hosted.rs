@@ -139,6 +139,8 @@ pub struct DerbySeat {
 pub struct HostedDerby {
     room: u32,
     lobby_type: u32,
+    /// Whether the room keeps the list open across zoning and drops its row on return.
+    pub keep_lobby: bool,
     service: DerbyService,
     /// Drivers whose own run is over (closed, quit or gone).
     gone: BTreeSet<u64>,
@@ -237,6 +239,12 @@ fn addressed(actions: &[DerbyAction]) -> Vec<(u64, Vec<u8>)> {
     actions.iter().flat_map(each).collect()
 }
 
+#[derive(Clone)]
+enum LobbyExit {
+    CloseAtLaunch,
+    LeaveOnReturn { room: u32, lobby_type: u32 },
+}
+
 /// A gateway's side of a hosted match.
 #[derive(Clone, Default)]
 pub(super) struct Hosting {
@@ -250,8 +258,8 @@ pub(super) struct Hosting {
     relay: Vec<(u64, Vec<u8>)>,
     /// The World no longer has the match.
     orphaned: bool,
-    /// 101/2 for the client's lobby when this driver's run ends.
-    lobby_exit: Option<Vec<u8>>,
+    /// How to release this driver's client-side list, including a seat lost before Loaded.
+    lobby_exit: Option<LobbyExit>,
     /// The start records were handed to this driver's client (or wait on its arena's load).
     offered: bool,
 }
@@ -319,6 +327,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(invalid)?;
+        row.apply_surface(&mut service)?;
         let driving = row.npc_driving().map(|mut driving| {
             driving.speed_mps *= plan.ai_speed;
             driving
@@ -344,6 +353,7 @@ impl DerbyGateway {
         Ok(HostedDerby {
             room,
             lobby_type: lobby.lobby_type,
+            keep_lobby: lobby.keep_lobby,
             service,
             gone: BTreeSet::new(),
             start_since: None,
@@ -360,11 +370,14 @@ impl DerbyGateway {
         self.next_instance = self.next_instance.max(instance.saturating_add(1));
         self.previous_job = None;
         self.arena = None;
-        let keep = self.lobby().is_some_and(|lobby| lobby.keep_lobby);
         self.hosting = Hosting {
             room: Some(table.room),
             begin: true,
-            lobby_exit: keep.then(|| crate::lobby_wire::left(table.room, table.lobby_type)),
+            lobby_exit: Some(if table.keep_lobby {
+                LobbyExit::LeaveOnReturn { room: table.room, lobby_type: table.lobby_type }
+            } else {
+                LobbyExit::CloseAtLaunch
+            }),
             ..Hosting::default()
         };
     }
@@ -400,23 +413,26 @@ impl DerbyGateway {
             return None;
         }
         let (service, owner) = (self.service.as_ref()?, self.owner?);
-        Some(vec![
-            service.hosted_offer(),
-            service.ready_packet(),
-            service.go_packet(),
-            crate::kart_gateway::player_status(owner.raw(), ACTIVE_STATUS_MASK),
-        ])
+        let mut start = Vec::with_capacity(5);
+        start.extend([service.hosted_offer(), service.ready_packet(), service.go_packet()]);
+        // 009b9550 fires GameIsLaunching for the registered instance while the lobby exists.
+        // 101/7 (00923210) destroys that object; it is not a Flash window-hide event.
+        if matches!(self.hosting.lobby_exit, Some(LobbyExit::CloseAtLaunch)) {
+            start.push(crate::lobby_wire::close());
+        }
+        start.push(crate::kart_gateway::player_status(owner.raw(), ACTIVE_STATUS_MASK));
+        Some(start)
     }
 
-    /// 101/7 before the start when the client's lobby is not kept through the match.
-    pub fn lobby_close(&self) -> Option<Vec<u8>> {
-        let keep = self.lobby().is_some_and(|lobby| lobby.keep_lobby);
-        (!keep).then(crate::lobby_wire::close)
-    }
-
-    /// 101/2 for the client's lobby as this driver's run ends, once.
+    /// Release a retained list row, or close a list whose launch bundle never reached Loaded.
     pub fn take_lobby_exit(&mut self) -> Option<Vec<u8>> {
-        self.hosting.lobby_exit.take()
+        match self.hosting.lobby_exit.take()? {
+            LobbyExit::LeaveOnReturn { room, lobby_type } => Some(crate::lobby_wire::left(room, lobby_type)),
+            LobbyExit::CloseAtLaunch => {
+                let awaiting_load = self.arena.as_ref().is_some_and(|visit| !visit.pending.is_empty());
+                (!self.hosting.offered || awaiting_load).then(crate::lobby_wire::close)
+            }
+        }
     }
 
     /// This driver's seat is gone from under them: dropped at the start, the match closed or

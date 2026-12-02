@@ -21,5 +21,5 @@
   "start_timeout_ms": 120000,
   "max_pose_speed_mps": 60.0,
   "pose_jump_penalty_ms": 2000,
-  "keep_lobby": true
+  "keep_lobby": false
 }

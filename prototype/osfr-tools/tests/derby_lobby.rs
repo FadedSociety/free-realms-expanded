@@ -323,10 +323,23 @@ fn creates(packets: &[Vec<u8>]) -> Vec<osfr_tools::derby::VehicleCreate> {
 }
 
 /// Both drivers in, registered, through the six state gates and the countdown: the race runs.
-fn race(world: &mut World, a: &mut Gateway, b: &mut Gateway) -> u64 {
+fn race(world: &mut World, a: &mut Gateway, b: &mut Gateway, keep_lobby: bool) -> u64 {
     let (ka, kb) = (key(a), key(b));
-    enter(world, a, 6_050);
-    enter(world, b, 6_050);
+    for driver in [&mut *a, &mut *b] {
+        let started = enter(world, driver, 6_050);
+        let offer = started.iter().position(|r| r.starts_with(&[39, 0, 16])).expect("register state");
+        let go = started.iter().position(|r| r.starts_with(&[39, 0, 17])).expect("launch event");
+        let activate = started.iter().position(|r| r.starts_with(&[35, 0, 20, 0])
+            && r.get(13).is_some_and(|byte| byte & 8 != 0)).expect("Derby active bit 11");
+        assert!(offer < go && go < activate, "launch while the Derby processor is still inactive");
+        assert_eq!(&started[go][3..15], &started[offer][3..15], "launch the registered state");
+        let close = started.iter().position(|r| r.as_slice() == [101, 0, 7]);
+        if keep_lobby {
+            assert_eq!(close, None, "hiding the retained list must not destroy it");
+        } else {
+            assert!(close.is_some_and(|at| go < at), "close only after the launch event");
+        }
+    }
     world.send(a, &register_for(ka), 7_000);
     world.send(b, &register_for(kb), 7_000);
     for phase in 3..=8 {
@@ -459,6 +472,12 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     let guest = enter(&mut world, &mut b, 6_050);
     let theirs = guest.iter().find(|packet| packet.starts_with(&[39, 0, 16])).unwrap();
     assert_eq!(theirs[3..7], offer[3..7], "one match, one instance");
+    let arrival = |packets: &[Vec<u8>]| {
+        let zoning = packets.iter().find(|p| p.starts_with(&[31, 0])).expect("arena zoning");
+        let scene = osfr_tools::zone_transition::decode(&wrap(zoning)).unwrap();
+        let [x, y, z, _] = scene.position;
+        [x, y, z]
+    };
     // The client's own Go after the server's changes nothing.
     assert_eq!(count(&world.send(&mut a, &start_request(instance), 6_600), 39, 17), 0);
 
@@ -471,6 +490,10 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     let named = |name: &str| cars.iter().find(|car| car.name == name.as_bytes()).unwrap();
     assert_eq!(named("Host One").key, ka);
     assert_eq!(named("Guest Two").key, kb);
+    for (car, packets) in [(named("Host One"), &started), (named("Guest Two"), &guest)] {
+        let grid = [12, 13, 14].map(|i| f32::from_bits(car.start_transform_bits[i]));
+        assert_eq!(arrival(packets), grid, "each seat arrives at its own car");
+    }
     let mut slots: Vec<_> = cars.iter().map(|car| car.start_transform_bits).collect();
     slots.sort_unstable();
     slots.dedup();
@@ -515,12 +538,13 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert_eq!((coins(&a), coins(&b)), (before.0 + COMPLETION_COINS, before.1 + COMPLETION_COINS));
     assert_eq!((paid(&a), paid(&b)), (vec![instance], vec![instance]));
 
-    // The Close opens for both; each closes alone, hears the lobby drop the game, and goes back.
+    // The Close opens for both; each goes back alone without reopening the closed lobby.
     world.tick(&mut a, end + 10_000);
     assert_eq!(world.phase(), Some(DerbyPhase::CloseEnabled));
     world.tick(&mut b, end + 10_000);
     let closed = world.send(&mut a, &[26, 0, 42, 0], end + 11_000);
-    assert!(closed.contains(&lobby_wire::left(id, LOBBY)));
+    assert!(!closed.contains(&lobby_wire::left(id, LOBBY)));
+    assert!(closed.iter().any(|packet| packet.starts_with(&[31, 0])));
     assert!(!a.gameplay().unwrap().derby_active());
     assert!(world.table.is_some(), "the other driver is still on the board");
     assert!(b.gameplay().unwrap().derby_active());
@@ -541,11 +565,16 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
 #[test]
 fn a_driver_who_quits_leaves_the_other_racing() {
     let content = Shipped::new();
+    // Operators may still keep the list through the match. Then quitting must drop its row.
+    let path = content.0.join("derby_lobby.json");
+    let mut lobby = read_json(&path);
+    lobby["keep_lobby"] = Value::Bool(true);
+    fs::write(path, serde_json::to_vec(&lobby).unwrap()).unwrap();
     let (mut a, mut b) = (driver(&content, 7_001), driver(&content, 7_002));
     let (ka, kb) = (key(&a), key(&b));
     let before = (coins(&a), coins(&b));
     let (mut world, _rooms, id) = open_room(&mut [&mut a, &mut b], &OPTIONS);
-    let started = race(&mut world, &mut a, &mut b);
+    let started = race(&mut world, &mut a, &mut b, true);
     let HostedTable::Derby(derby) = world.table.as_ref().unwrap() else {
         panic!("a derby table");
     };
@@ -595,6 +624,7 @@ fn a_start_goes_on_without_a_driver_who_never_loads() {
     let out = world.tick(&mut b, 130_000);
     assert!(!b.gameplay().unwrap().derby_active(), "the late driver is out");
     assert_eq!(count(&out, 39, 16), 0, "and never gets the offer");
+    assert!(out.contains(&lobby_wire::close()), "the lost guest's unlaunched list is released");
     assert_eq!(world.phase(), Some(DerbyPhase::WaitingForState(3)));
 }
 
@@ -641,7 +671,8 @@ fn a_start_that_times_out_on_its_last_driver_frees_them() {
 
     let out = world.tick(&mut a, 127_000);
     assert_eq!(count(&out, 39, 19), 1, "the client's game is taken away");
-    assert!(out.contains(&lobby_wire::left(id, LOBBY)), "and its lobby drops the game");
+    assert!(!out.contains(&lobby_wire::left(id, LOBBY)), "the lobby was closed at entry");
+    assert!(out.iter().any(|packet| packet.starts_with(&[31, 0])), "back to the gate");
     assert!(!a.gameplay().unwrap().derby_active());
     assert_eq!(a.hosted_table(), None);
     assert!(world.tick(&mut a, 128_000).iter().all(|packet| !packet.starts_with(&[39, 0])), "once");
@@ -655,7 +686,7 @@ fn a_driver_who_drops_gives_their_car_up_and_the_last_ends_the_match() {
     let (mut a, mut b) = (driver(&content, 7_001), driver(&content, 7_002));
     let (ka, kb) = (key(&a), key(&b));
     let (mut world, mut rooms, id) = open_room(&mut [&mut a, &mut b], &OPTIONS);
-    race(&mut world, &mut a, &mut b);
+    race(&mut world, &mut a, &mut b, false);
     assert_eq!(rooms.room(id).unwrap().phase, Phase::Running);
 
     let table = world.table.as_mut().unwrap();

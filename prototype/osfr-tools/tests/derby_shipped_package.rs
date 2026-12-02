@@ -489,6 +489,8 @@ fn drive_to_results(
             .any(|packet| packet.starts_with(&[34, 0, 18])),
         "the KO'd drivers reset"
     );
+    let respawn_at = respawn_at + 1_000;
+    gateway.tick_at(respawn_at).unwrap();
     for (index, npc) in npcs.iter().take(4).enumerate() {
         let at = respawn_at + 100 + index as u64 * 100;
         beside(gateway, key, *npc, at - 1);

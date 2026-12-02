@@ -139,13 +139,8 @@ impl Gameplay {
         let mut start = vec![offer];
         start.extend(derby.ready_packet());
         // L931: a row with an arena zones the player in; the offer waits for the arena's Loaded.
-        match derby.scene().cloned() {
-            Some(scene) => {
-                derby.enter_arena(character.clone(), start);
-                out.scene_zoning = Some(scene);
-            }
-            None => out.replies.extend(start),
-        }
+        out.scene_zoning = derby.enter_arena(character, &mut start);
+        out.replies.extend(start);
         out.changed = true;
         Ok(out)
     }

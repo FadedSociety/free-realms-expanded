@@ -12,7 +12,34 @@
 //! subset (reservoir sampling); the counts and the max stay exact. Cost per step when on: two
 //! `Instant::now()` reads and one store into a preallocated buffer; one sort per window.
 use serde_json::json;
+use std::io;
+use std::net::{SocketAddr, UdpSocket};
 use std::time::{Duration, Instant};
+
+/// One input turn before the world tick and reliable flush. Wait only for the
+/// first datagram, and only when the tick isn't already due.
+pub(super) const INPUT_BATCH: usize = 64;
+
+pub(super) type DatagramRead = io::Result<Option<(usize, SocketAddr)>>;
+
+pub(super) fn recv_datagram(socket: &UdpSocket, buffer: &mut [u8], wait: bool) -> DatagramRead {
+    let read = if wait {
+        socket.recv_from(buffer) // the existing 10 ms idle timeout
+    } else {
+        // Dispatch can also send. Restore blocking writes before returning,
+        // even after WouldBlock; a full send buffer mustn't end a session.
+        socket.set_nonblocking(true)?;
+        let read = socket.recv_from(buffer);
+        socket.set_nonblocking(false)?;
+        read
+    };
+    match read {
+        Ok(datagram) => Ok(Some(datagram)),
+        // Windows can report a player who closed their UDP port on the next read.
+        Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::ConnectionReset) => Ok(None),
+        Err(e) => Err(e),
+    }
+}
 
 /// (R) Expected rates, used only to size the buffers: an idle step waits at most 10 ms on the
 /// socket (100 a second), doubled for traffic; the simulation ticks every 50 ms.
@@ -223,6 +250,37 @@ mod tests {
             (Duration::from_secs(5), 100)
         );
     }
+    #[test]
+    fn pending_input_does_not_postpone_a_due_world_tick() {
+        if !super::super::tests::test_support::bin_test_target("tick-stats") {
+            return;
+        }
+        let (mut server, _keys, scratch) =
+            super::super::t020_group_routing::server_rig("tick-stats-input");
+        // One more ordinary datagram than a turn can service. Keep this queue
+        // in memory: no sender thread, sleeps or socket buffer timing.
+        let peer = "127.0.0.1:0".parse().unwrap();
+        let mut ready = 0..=INPUT_BATCH;
+        let mut reads = Vec::new();
+        let mut receive = |_: &UdpSocket, buffer: &mut [u8], wait| {
+            reads.push(wait);
+            if ready.next().is_none() {
+                return Ok(None);
+            }
+            buffer[..2].copy_from_slice(&[0, 6]);
+            Ok(Some((2, peer)))
+        };
+        server.next_tick_ms = 0;
+        server.step_receiving(&mut receive).unwrap();
+        assert!(server.next_tick_ms > 0, "the world tick ran between batches");
+        server.next_tick_ms = u64::MAX;
+        server.drain_input(&mut receive).unwrap();
+        assert_eq!(reads.len(), INPUT_BATCH + 2, "one packet remained, then an empty read");
+        assert!(reads[..INPUT_BATCH].iter().all(|&wait| !wait));
+        assert_eq!(&reads[INPUT_BATCH..], &[true, false], "only the first idle read can wait");
+        let _ = std::fs::remove_dir_all(scratch);
+    }
+
 
     /// Through the real `Server::step`: a window prints exactly one event when it runs out,
     /// carrying the session count. The window's start is moved back instead of waiting, so a

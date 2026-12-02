@@ -347,6 +347,13 @@ fn open_derby(server: &mut Server, id: u32) -> io::Result<()> {
     let host = keys.first().and_then(|key| server.sessions.get(key));
     let host = host.ok_or_else(|| io::Error::other("a derby room needs a driver"))?;
     let table = host.gateway.host_derby(id, &options, &seats)?;
+    // Stop list updates, not the client's lobby. The driver's 39/17 needs that object to
+    // fire GameIsLaunching; their own start bundle closes the list after that event.
+    if !table.keep_lobby {
+        for seat in &seats {
+            server.world.rooms.forget(seat.guid);
+        }
+    }
     for key in keys {
         if let Some(session) = server.sessions.get_mut(&key) {
             session.gateway.sit_derby(&table);
@@ -358,9 +365,8 @@ fn open_derby(server: &mut Server, id: u32) -> io::Result<()> {
 
 impl SharedWorld {
     /// A player's session ended: their seat and their place on any list go. A game they were
-    /// playing is theirs to lose, and the other seat hears it. A zone change is not this: a derby
-    /// zones its drivers into the arena and back, and the client keeps its lobby across zones
-    /// (`LoadZone` `009386f0` shows it again), so only `end_session` calls it.
+    /// playing is theirs to lose, and the other seat hears it. Zoning into the arena is not
+    /// leaving the world: the server keeps the seat even if it closed the client's list.
     pub(super) fn leave_rooms(&mut self, guid: u64) -> Vec<Delivery> {
         let mut told = Vec::new();
         let mut finished = Vec::new();

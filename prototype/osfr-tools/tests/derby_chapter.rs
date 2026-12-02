@@ -505,6 +505,8 @@ fn finish_match(
             .any(|packet| packet.starts_with(&[34, 0, 18])),
         "the knocked-out drivers reset"
     );
+    let respawn_at = respawn_at + 1_000; // native reset animation, then positive health
+    game.tick(&character, respawn_at).unwrap();
     for (index, npc) in npcs.iter().take(KNOCKOUTS_TO_WIN).enumerate() {
         let at = respawn_at + 100 + index as u64 * 100;
         let beside = game.derby_driver_position(*npc).expect("the car has a pose");

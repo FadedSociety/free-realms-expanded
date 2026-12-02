@@ -27,7 +27,7 @@ use crate::{
     derby::{
         DEMO_DERBY_LOBBY_NAME_ID, DEMO_DERBY_TYPE_ID, DerbyAction, DerbyError, DerbyGoal,
         DerbyParticipantResult, DerbyPhase, DerbyPickup, DerbyRules, DerbyService,
-        DerbyVehicleTemplate, NpcDriving, ParticipantKey,
+        DerbyVehicleTemplate, DrivingSurface, NpcDriving, ParticipantKey,
     },
     rewards::{RewardDisplay, RewardGrant},
     zone_transition::ZoneTransition,
@@ -157,6 +157,9 @@ struct DerbyRowsFile {
     /// L931 (R): the same for the default row (`derby_entry.json`), which has no row of its own.
     #[serde(default)]
     default_npc_driving: Option<NpcDriving>,
+    /// Shared by all hosted MiniGameData rows that enter the same arena scene.
+    #[serde(default)]
+    driving_surfaces: BTreeMap<String, DrivingSurface>,
     rows: Vec<DerbyRowContent>,
 }
 
@@ -167,6 +170,7 @@ pub struct DerbyRow {
     package: Arc<DerbyGatewayContent>,
     npcs: Vec<u64>,
     npc_driving: Option<NpcDriving>,
+    surface: Option<Arc<DrivingSurface>>,
 }
 
 impl DerbyRow {
@@ -183,6 +187,13 @@ impl DerbyRow {
     /// L931 (R): the chase-and-bump NPC drivers this row runs, `None` for inert placeholder NPCs.
     pub fn npc_driving(&self) -> Option<NpcDriving> {
         self.npc_driving
+    }
+
+    fn apply_surface(&self, service: &mut DerbyService) -> io::Result<()> {
+        if let Some(surface) = &self.surface {
+            service.set_driving_surface(Arc::clone(surface)).map_err(invalid)?;
+        }
+        Ok(())
     }
 }
 
@@ -302,6 +313,7 @@ impl DerbyGateway {
 struct ArenaVisit {
     /// The world pose kept at entry; every way out zones back here.
     return_to: CharacterState,
+    scene: Arc<ZoneTransition>,
     /// The 39/16 offer and its ready record, sent once the arena has loaded.
     pending: Vec<Vec<u8>>,
 }
@@ -490,6 +502,7 @@ fn resolve_row(
         package: Arc::new(package),
         npcs: row.npcs,
         npc_driving: row.npc_driving,
+        surface: None,
     })
 }
 
@@ -513,6 +526,21 @@ impl DerbyGateway {
             rows.rows,
             minigames.as_deref(),
         )?;
+        for (name, surface) in rows.driving_surfaces {
+            if !surface.is_valid() {
+                return Err(invalid(format!("invalid derby driving surface for {name}")));
+            }
+            let surface = Arc::new(surface);
+            let mut matches = gateway.rows.iter_mut().filter(|row| {
+                row.package.scene.as_ref().is_some_and(|scene| scene.scene == name)
+            }).peekable();
+            if matches.peek().is_none() {
+                return Err(invalid(format!("derby driving surface has no hosted scene: {name}")));
+            }
+            for row in matches {
+                row.surface = Some(Arc::clone(&surface));
+            }
+        }
         gateway.restore_ledger(saved)?;
         gateway.lobby = hosted::load_lobby(directory)?;
         Ok(Some(gateway))
@@ -622,6 +650,7 @@ impl DerbyGateway {
                 package: Arc::clone(&content),
                 npcs: gate_npcs,
                 npc_driving: default_npc_driving,
+                surface: None,
             }),
         );
         Ok(Self {
@@ -775,6 +804,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(|error| invalid(error.to_string()))?;
+        row.apply_surface(&mut service)?;
         service
             .set_npc_driving(npc_driving)
             .map_err(|error| invalid(error.to_string()))?;
@@ -1026,14 +1056,23 @@ impl DerbyGateway {
         })
     }
 
-    /// L931: the entered row's arena scene; `None` plays the match where the player stands.
-    pub fn scene(&self) -> Option<&ZoneTransition> {
-        self.active_package().scene.as_ref()
-    }
-
-    /// L931: zone into the arena; `pending` waits for its Loaded (`arena_loaded`).
-    pub fn enter_arena(&mut self, return_to: CharacterState, pending: Vec<Vec<u8>>) {
-        self.arena = Some(ArenaVisit { return_to, pending });
+    /// Enter at the assigned car's grid slot rather than the retail camera staging point.
+    /// Rows without a scene play in place; only an arena visit holds the start until Loaded.
+    pub(crate) fn enter_arena(
+        &mut self,
+        character: &CharacterState,
+        start: &mut Vec<Vec<u8>>,
+    ) -> Option<ZoneTransition> {
+        let mut scene = self.active_package().scene.clone()?;
+        if let Some(grid) = self.service.as_ref().and_then(|s| s.grid_position(ParticipantKey(character.guid))) {
+            scene.position[..3].copy_from_slice(&grid);
+        }
+        self.arena = Some(ArenaVisit {
+            return_to: character.clone(),
+            scene: Arc::new(scene.clone()),
+            pending: std::mem::take(start),
+        });
+        Some(scene)
     }
 
     /// L931: the held start records once the arena has loaded; a second load resends nothing.
@@ -1043,7 +1082,7 @@ impl DerbyGateway {
 
     /// L931: the arena scene while a visit lasts.
     pub fn arena_scene(&self) -> Option<&ZoneTransition> {
-        self.arena.as_ref().and(self.scene())
+        Some(self.arena.as_ref()?.scene.as_ref())
     }
 
     /// L931: the world pose a save inside the arena stores.

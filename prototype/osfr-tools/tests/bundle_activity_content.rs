@@ -74,8 +74,8 @@ const FROZEN_SHA256: &[(&str, &str)] = &[
     ),
     (
         "derby_entry.json",
-        // L959: the seven AI drivers (`npc_drivers`, the live 35/2 names and models).
-        "aa4cca58d9f93d728ee62a33f524928d83c1ff44629ce57b8f51b4c5be4862fa",
+        // Absolute boost refill, panel damage ratio, and a ground-reachable Attack Up turn.
+        "c5c40e05378326563c4c03395b207064ade78cbf1b2f2f24376ffc628f3c8e74",
     ),
     (
         "derby_gates.json",

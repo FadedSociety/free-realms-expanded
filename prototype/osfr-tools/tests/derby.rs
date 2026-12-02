@@ -30,6 +30,7 @@ fn rules() -> DerbyRules {
         max_drivers: 8,
         start_health: 20,
         contact_damage_per_unit: 1.0,
+        panel_ratio: 2.0,
         contact_cooldown_ms: 500,
         contact_radius_m: 5.0,
         max_impact: 50.0,
@@ -163,7 +164,8 @@ fn activate(service: &mut DerbyService, humans: &[ParticipantKey]) -> Vec<DerbyA
         sent.iter()
             .any(|message| *message == DerbyMessage::PlayerCount(humans.len() as i32))
     );
-    assert!(sent.iter().any(|message| matches!(message, DerbyMessage::NpcCount(count) if *count == 8 - humans.len() as i32)));
+    // The motion fixture runs one rival; the full-grid fixtures run up to seven.
+    assert!(sent.contains(&DerbyMessage::NpcCount(service.npc_count() as i32)));
     assert!(matches!(sent.last(), Some(DerbyMessage::GameState(3))));
     setup
 }
@@ -428,7 +430,14 @@ fn solo_offer_registers_npcs_runs_client_gates_through_state_eleven_and_closes_o
 
 #[test]
 fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
-    let mut derby = service(&[OWNER, OTHER], Vec::new());
+    let mut derby = service(&[OWNER], Vec::new());
+    let grid = [33.0, 6.0, -42.0];
+    let DerbyMessage::VehiclePose(grid_pose) = decode_inner(&pose(OTHER, grid)).unwrap() else {
+        unreachable!()
+    };
+    let mut car = template();
+    car.start_transform_bits = grid_pose.transform_bits;
+    derby.add_human(OTHER, car).unwrap();
     run_to_live(&mut derby, &[OWNER, OTHER]);
     derby
         .handle_client(OWNER, &pose(OWNER, [0.0, 0.0, 0.0]), 5_000)
@@ -444,23 +453,51 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
     .unwrap();
     let actions = derby.handle_client(OWNER, &hit, 6_000).unwrap();
     let sent = messages(&actions);
-    assert!(sent.contains(&DerbyMessage::VehicleHit(VehicleHitReport {
-        reporter: OWNER,
-        other: OTHER,
-        impact_bits: 25.0_f32.to_bits(),
-    })));
-    assert!(sent.iter().any(|message| matches!(message, DerbyMessage::VehicleState(state) if state.key == OTHER && state.health == 0)));
+    // The reporter simulated the contact; peers need its impulse. Both views need the
+    // victim's authoritative health immediately, including the victim's own damage HUD.
+    assert!(actions.iter().any(|a| a.packet == hit && a.recipients == [OTHER]));
+    for viewer in [OWNER, OTHER] {
+        assert!(actions.iter().any(|a| a.recipients.contains(&viewer)
+            && matches!(decode_inner(&a.packet).unwrap(), DerbyMessage::VehicleState(state)
+                if state.key == OTHER && state.health == 0)));
+    }
     assert!(
         sent.iter()
             .any(|message| matches!(message, DerbyMessage::Announcer { kind: 2, .. }))
     );
+    let displayed_damage = |key| {
+        sent.iter()
+            .find_map(|message| match message {
+                DerbyMessage::VehicleState(state) if state.key == key => Some(
+                    i64::from(state.damage_dealt) - i64::from(state.damage_received),
+                ),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert_eq!(displayed_damage(OWNER), 25);
+    assert_eq!(displayed_damage(OTHER), 0);
     assert_eq!(derby.driver(OWNER).unwrap().score, 2);
     assert_eq!(derby.driver(OTHER).unwrap().health, 0);
     assert!(derby.handle_client(OWNER, &hit, 6_100).unwrap().is_empty());
 
-    let respawn = derby.tick(10_100).unwrap();
-    let sent = messages(&respawn);
-    assert!(sent.contains(&DerbyMessage::ResetVehicle(OTHER)));
+    // Four seconds starts the reset; the five-second local HUD is still counting.
+    assert!(derby.tick(9_999).unwrap().is_empty());
+    let reset = derby.tick(10_000).unwrap();
+    assert!(reset.iter().any(|action| action.recipients.contains(&OTHER)
+        && decode_inner(&action.packet).unwrap() == DerbyMessage::ResetVehicle(OTHER)));
+    assert_eq!(derby.driver(OTHER).unwrap().health, 0);
+    assert!(derby.tick(10_999).unwrap().is_empty());
+    let release = messages(&derby.tick(11_000).unwrap());
+    assert!(release.iter().any(|message| matches!(message, DerbyMessage::VehicleState(state)
+        if state.key == OTHER && state.health == 20)));
+    assert!(!release.contains(&DerbyMessage::ResetVehicle(OTHER)));
+    assert_eq!(derby.driver_position(OTHER), Some(grid));
+    // A delayed client pose from the wreck can't put the recovered driver back there.
+    assert!(derby.handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 11_001).unwrap().is_empty());
+    let landed = [grid[0], 2.7, grid[2]];
+    derby.handle_client(OTHER, &pose(OTHER, landed), 11_002).unwrap();
+    assert_eq!(derby.driver_position(OTHER), Some(landed));
     assert_eq!(derby.driver(OTHER).unwrap().health, 20);
 }
 
@@ -543,7 +580,7 @@ fn each_participant_gets_their_own_placement() {
 }
 
 /// Nothing lies out at the start. Spots fill on the schedule, and a taken spot returns as its
-/// next turn; boost's answer carries the car's new total.
+/// next turn; two boost tanks each refill the meter rather than adding two lifetime grants.
 #[test]
 fn a_schedule_lays_out_pickups_after_go_and_refills_them() {
     let created = |actions: &[DerbyAction]| -> Vec<(u32, u32)> {
@@ -554,7 +591,7 @@ fn a_schedule_lays_out_pickups_after_go_and_refills_them() {
             })
             .collect()
     };
-    let spots = vec![pickup(1, PickupKind::Boost, 0.0), pickup(2, PickupKind::Health, 10.0)];
+    let spots = vec![pickup(1, PickupKind::Boost, 0.0), pickup(2, PickupKind::Boost, 10.0)];
     let mut derby = service(&[OWNER, OTHER], spots);
     let turn = PickupTurn {
         definition_id: 472,
@@ -577,11 +614,23 @@ fn a_schedule_lays_out_pickups_after_go_and_refills_them() {
         position_bits: [0.0_f32.to_bits(), 0, 0, 0],
     })
     .unwrap();
+    // A claim names a place, not a pickup id. A distant car cannot take it from its owner.
+    derby.handle_client(OWNER, &pose(OWNER, [10.0, 0.0, 0.0]), go + 1_510).unwrap();
+    assert!(derby.handle_client(OWNER, &request, go + 1_550).unwrap().is_empty());
     derby.handle_client(OWNER, &pose(OWNER, [0.0, 0.0, 0.0]), go + 1_600).unwrap();
     let taken = derby.handle_client(OWNER, &request, go + 1_700).unwrap();
-    let boost = derby.driver(OWNER).unwrap().boost;
+    let boost = rules().boost_pickup;
     assert!(messages(&taken).iter().any(|message| matches!(
         message,
+        DerbyMessage::PickupHitResponse { parameters_bits, .. }
+            if parameters_bits[0] == boost.to_bits()
+    )));
+    derby.handle_client(OWNER, &pose(OWNER, [10.0, 0.0, 0.0]), go + 1_890).unwrap();
+    let next = encode_inner(&DerbyMessage::PickupHitRequest {
+        key: OWNER, position_bits: [10.0_f32.to_bits(), 0, 0, 0],
+    }).unwrap();
+    let refill = derby.handle_client(OWNER, &next, go + 1_900).unwrap();
+    assert!(messages(&refill).iter().any(|m| matches!(m,
         DerbyMessage::PickupHitResponse { parameters_bits, .. }
             if parameters_bits[0] == boost.to_bits()
     )));
@@ -598,7 +647,9 @@ fn each_powerup_type_applies_once_and_expiry_uses_client_categories() {
         pickup(4, PickupKind::AttackUp, 30.0),
         pickup(5, PickupKind::Ultimate, 40.0),
     ];
-    let mut derby = service(&[OWNER, OTHER], pickups);
+    let mut tuning = rules();
+    tuning.max_damage_per_contact = 7;
+    let mut derby = service_with_rules(&[OWNER, OTHER], pickups, tuning);
     run_to_live(&mut derby, &[OWNER, OTHER]);
     derby
         .handle_client(OTHER, &pose(OTHER, [0.0, 0.0, 0.0]), 5_000)
@@ -618,37 +669,90 @@ fn each_powerup_type_applies_once_and_expiry_uses_client_categories() {
 
     for id in 1..=5 {
         let x = (id as f32 - 1.0) * 10.0;
+        let now = 7_000 + u64::from(id) * 1_000;
+        for key in [OWNER, OTHER] {
+            derby.handle_client(key, &pose(key, [x, 0.0, 0.0]), now - 1).unwrap();
+        }
         let request = encode_inner(&DerbyMessage::PickupHitRequest {
             key: OWNER,
             position_bits: [x.to_bits(), 0, 0, 0],
         })
         .unwrap();
-        let actions = derby
-            .handle_client(OWNER, &request, 7_000 + id as u64)
-            .unwrap();
+        let actions = derby.handle_client(OWNER, &request, now).unwrap();
         let sent = messages(&actions);
         assert!(
             sent.iter()
                 .any(|message| *message == DerbyMessage::DestroyPickup(id))
         );
-        assert!(sent.iter().any(|message| matches!(message, DerbyMessage::PickupHitResponse { kind, .. } if *kind as u32 == id)));
+        assert!(actions.iter().any(|a| a.recipients == [OWNER] && matches!(
+            decode_inner(&a.packet).unwrap(), DerbyMessage::PickupHitResponse { kind, .. } if kind == id
+        )));
+        if id == 3 {
+            derby.handle_client(OTHER, &damage, now + 1).unwrap();
+            assert_eq!(derby.driver(OWNER).unwrap().health, 20, "shield blocks a hit");
+        } else if id == 4 {
+            // Shield is replaced, not stacked. A valid base hit of 5 doubles to 10,
+            // then caps at 7; the Attack Up must not make this valid hit vanish.
+            assert!(derby.driver(OWNER).unwrap().shield_until_ms.is_none());
+            let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+                reporter: OWNER, other: OTHER, impact_bits: 5.0_f32.to_bits(),
+            })).unwrap();
+            derby.handle_client(OWNER, &hit, now + 1).unwrap();
+            assert_eq!(derby.driver(OTHER).unwrap().health, 13);
+        }
         assert!(
             derby
-                .handle_client(OWNER, &request, 8_000 + id as u64)
+                .handle_client(OWNER, &request, now + 2)
                 .unwrap()
                 .is_empty()
         );
     }
     assert_eq!(derby.driver(OWNER).unwrap().health, 20);
     assert!(derby.driver(OWNER).unwrap().boost > 0.0);
-    assert!(derby.driver(OWNER).unwrap().shield_until_ms.is_some());
-    assert!(derby.driver(OWNER).unwrap().attack_until_ms.is_some());
+    assert!(derby.driver(OWNER).unwrap().shield_until_ms.is_none());
+    assert!(derby.driver(OWNER).unwrap().attack_until_ms.is_none());
     assert!(derby.driver(OWNER).unwrap().ultimate_until_ms.is_some());
-    let expired = derby.tick(13_000).unwrap();
-    let expired_messages = messages(&expired);
-    assert!(expired_messages.contains(&DerbyMessage::ItemExpired(3)));
-    assert!(expired_messages.contains(&DerbyMessage::ItemExpired(4)));
-    assert!(expired_messages.contains(&DerbyMessage::ItemExpired(5)));
+    // An absorbed contact still reaches the peer as an impact, not as fictitious HP loss.
+    let absorbed = derby.handle_client(OTHER, &damage, 12_100).unwrap();
+    assert_eq!(absorbed.len(), 1);
+    assert_eq!(absorbed[0].packet, damage);
+    assert_eq!(absorbed[0].recipients, [OWNER]);
+    assert_eq!(derby.driver(OWNER).unwrap().damage_received, 5);
+    assert_eq!(derby.driver(OWNER).unwrap().health, 20);
+    assert!(derby.handle_client(OTHER, &damage, 12_101).unwrap().is_empty());
+    let expired = derby.tick(17_000).unwrap();
+    let expiries: Vec<_> = expired.iter().filter_map(|a| match decode_inner(&a.packet).unwrap() {
+        DerbyMessage::ItemExpired(kind) => Some((kind, a.recipients.as_slice())),
+        _ => None,
+    }).collect();
+    assert_eq!(expiries, [(5, [OWNER].as_slice())], "expiry has no player key; never broadcast it");
+}
+
+#[test]
+fn a_driven_rival_collects_only_a_live_pickup_at_its_own_height() {
+    let mut high = pickup(2, PickupKind::Ultimate, 12.0);
+    high.position_bits[1] = 20.0_f32.to_bits();
+    let mut tuning = rules();
+    tuning.max_drivers = 2;
+    let mut derby = service_with_rules(&[OWNER], vec![pickup(1, PickupKind::Shield, 12.0), high], tuning);
+    derby.set_npc_driving(Some(osfr_tools::derby::NpcDriving {
+        pose_interval_ms: 100, speed_mps: 10.0, turn_rate_deg_s: 90.0, spawn_radius_m: 12.0,
+        bump_impact: 1.0, bump_interval_ms: 1_000, human_chasers: 1,
+    })).unwrap();
+    run_to_live(&mut derby, &[OWNER]);
+    derby.handle_client(OWNER, &pose(OWNER, [0.0; 3]), 4_990).unwrap();
+    let taken = messages(&derby.tick(5_000).unwrap());
+    let rival = taken.iter().find_map(|m| match m {
+        DerbyMessage::Announcer { kind: 0, sub_kind: 3, first, .. } => Some(*first),
+        _ => None,
+    }).expect("the rival drove over the shield");
+    assert_ne!(rival, OWNER);
+    assert!(taken.contains(&DerbyMessage::DestroyPickup(1)));
+    assert!(!taken.contains(&DerbyMessage::DestroyPickup(2)));
+    assert!(!taken.iter().any(|m| matches!(m, DerbyMessage::PickupHitResponse { .. })));
+    assert!(derby.driver(rival).unwrap().shield_until_ms.is_some());
+    assert!(!messages(&derby.tick(5_100).unwrap()).contains(&DerbyMessage::DestroyPickup(1)));
+    assert_eq!(derby.driver(rival).unwrap().pickups_taken[&PickupKind::Shield], 1);
 }
 
 #[test]
@@ -723,6 +827,33 @@ fn contacts_require_fresh_nearby_poses_and_a_bounded_impact() {
 }
 
 #[test]
+fn bumper_side_and_rear_use_the_victims_facing_and_cap_valid_hits() {
+    let mut bounded = rules();
+    bounded.max_damage_per_contact = 8;
+    let mut derby = service_with_rules(&[OWNER, OTHER], vec![], bounded);
+    run_to_live(&mut derby, &[OWNER, OTHER]);
+    // Victim faces +X, not the fixture's usual +Z.
+    let DerbyMessage::VehiclePose(mut target) = decode_inner(&pose(OTHER, [0.0; 3])).unwrap() else {
+        unreachable!()
+    };
+    target.transform_bits[0] = 0;
+    target.transform_bits[2] = (-1.0f32).to_bits();
+    target.transform_bits[8] = 1.0f32.to_bits();
+    target.transform_bits[10] = 0;
+    derby.handle_client(OTHER, &encode_inner(&DerbyMessage::VehiclePose(target)).unwrap(), 5_000).unwrap();
+    for (position, expected_loss) in [([2.0, 0.0, 0.0], 3), ([0.0, 0.0, 2.0], 6),
+                                      ([-2.0, 0.0, 0.0], 8), ([0.0; 3], 6)] {
+        let mut bout = derby.clone();
+        bout.handle_client(OWNER, &pose(OWNER, position), 5_000).unwrap();
+        let hit = DerbyMessage::VehicleHit(VehicleHitReport {
+            reporter: OWNER, other: OTHER, impact_bits: 6.0f32.to_bits(),
+        });
+        bout.handle_client(OWNER, &encode_inner(&hit).unwrap(), 5_001).unwrap();
+        assert_eq!(bout.driver(OTHER).unwrap().health, 20 - expected_loss);
+    }
+}
+
+#[test]
 fn refused_contact_does_not_consume_the_pair_cooldown() {
     let mut bounded = rules();
     bounded.max_damage_per_contact = 5;
@@ -757,6 +888,125 @@ fn refused_contact_does_not_consume_the_pair_cooldown() {
             |message| matches!(message, DerbyMessage::VehicleState(state) if state.key == OTHER)
         )
     );
+}
+
+/// First AI car is placed at x=12, then takes one 200 ms step towards x=0.
+fn sampled_contact_match(speed: f32, height: f32) -> (DerbyService, ParticipantKey, Vec<u8>) {
+    let mut short = rules();
+    short.max_drivers = 2;
+    short.respawn_delay_ms = 5;
+    short.contact_cooldown_ms = 2;
+    let mut derby = service_with_rules(&[OWNER], vec![], short);
+    // Supply a real grid slot for the first driver so its eventual recovery has an authored pose.
+    let mut lead_car = template();
+    lead_car.start_transform_bits = [
+        0.0f32, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+        -1.0, 0.0, 0.0, 0.0, 12.0, 0.0, 0.0, 1.0,
+    ].map(f32::to_bits);
+    derby.set_npc_vehicles(vec![lead_car]).unwrap();
+    derby.set_npc_driving(Some(osfr_tools::derby::NpcDriving {
+        pose_interval_ms: 100, speed_mps: speed, spawn_radius_m: 12.0,
+        turn_rate_deg_s: 90.0,
+        bump_impact: 1.0, bump_interval_ms: 500, human_chasers: 1,
+    })).unwrap();
+    run_to_live(&mut derby, &[OWNER]);
+    derby.handle_client(OWNER, &pose(OWNER, [0.0; 3]), 4_990).unwrap();
+    let placed = derby.tick(5_000).unwrap();
+    let target = messages(&placed).into_iter().find_map(|message| match message {
+        DerbyMessage::VehiclePose(p) if f32::from_bits(p.transform_bits[12]) > 11.9 => Some(p.key),
+        _ => None,
+    }).expect("the first ring car");
+    derby.handle_client(OWNER, &pose(OWNER, [0.0, height, 0.0]), 5_020).unwrap();
+    derby.tick(5_200).unwrap();
+    let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+        reporter: OWNER, other: target, impact_bits: 5.0_f32.to_bits(),
+    })).unwrap();
+    (derby, target, hit)
+}
+
+#[test]
+fn reports_between_ai_steps_credit_only_recent_directed_motion() {
+    let (mut derby, target, hit) = sampled_contact_match(12.5, 0.0);
+    // Let the motor build real speed while the reporter remains silent at the origin.
+    // Use the two actual relayed transforms, not a presumed top-gear step from rest.
+    let sample = |bout: &mut DerbyService, time| messages(&bout.tick(time).unwrap())
+        .into_iter().find_map(|m| match m {
+            DerbyMessage::VehiclePose(p) if p.key == target =>
+                Some([12, 14].map(|i| f32::from_bits(p.transform_bits[i]))),
+            _ => None,
+        }).unwrap();
+    let mut now = 5_300;
+    let mut before = sample(&mut derby, now);
+    let (at, dx, dz) = loop {
+        now += 200;
+        assert!(now < 8_000, "rival never approached the parked reporter");
+        let at = sample(&mut derby, now);
+        let (dx, dz) = (at[0] - before[0], at[1] - before[1]);
+        if at[0].hypot(at[1]) > 7.5 && (at[0] + dx).hypot(at[1] + dz) <= 7.5 {
+            break (at, dx, dz);
+        }
+        before = at;
+    };
+    let travel = dx.hypot(dz);
+    assert!((0.8..5.0).contains(&travel), "expected a genuine, projectable moving step");
+    let (sx, sz) = (dx / travel, dz / travel);
+    let ahead = [at[0] + dx + sx * 7.0, 0.0, at[1] + dz + sz * 7.0];
+    let beside = [at[0] - sz * 8.0, 0.0, at[1] + sx * 8.0];
+    let mut silent = derby.clone();
+    silent.handle_client(OWNER, &hit, now + 200).unwrap();
+    assert_eq!(silent.driver(target).unwrap().health, 20, "reporter stopped sending poses");
+    // Both points miss the current transform; only the one ahead intersects the next sample.
+    derby.handle_client(OWNER, &pose(OWNER, beside), now + 199).unwrap();
+    derby.handle_client(OWNER, &hit, now + 200).unwrap();
+    assert_eq!(derby.driver(target).unwrap().health, 20);
+    let mut jumped = derby.clone();
+    jumped.set_pose_guard(60.0, 2_000);
+    jumped.handle_client(OWNER, &pose(OWNER, ahead), now + 200).unwrap();
+    jumped.handle_client(OWNER, &hit, now + 200).unwrap();
+    assert_eq!(jumped.driver(target).unwrap().health, 20, "a pose jump cannot claim AI motion");
+    let mut late = derby.clone();
+    late.handle_client(OWNER, &pose(OWNER, ahead), now + 499).unwrap();
+    late.handle_client(OWNER, &hit, now + 500).unwrap();
+    assert_eq!(late.driver(target).unwrap().health, 20, "old AI velocity is not a contact");
+    derby.handle_client(OWNER, &pose(OWNER, ahead), now + 200).unwrap();
+    derby.handle_client(OWNER, &hit, now + 200).unwrap();
+    derby.handle_client(OWNER, &hit, now + 201).unwrap();
+    assert_eq!(derby.driver(target).unwrap().health, 15, "one impact, not two");
+
+    let (mut parked, target, hit) = sampled_contact_match(0.0, 0.0);
+    parked.handle_client(OWNER, &pose(OWNER, [4.0, 0.0, 0.0]), 5_399).unwrap();
+    parked.handle_client(OWNER, &hit, 5_400).unwrap();
+    assert_eq!(parked.driver(target).unwrap().health, 20, "no slack for a parked near miss");
+}
+
+#[test]
+fn previous_ai_position_does_not_bridge_a_height_snap_or_respawn() {
+    let (mut derby, target, _) = sampled_contact_match(12.5, 0.0);
+    let knockout = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+        reporter: OWNER, other: target, impact_bits: 20.0_f32.to_bits(),
+    })).unwrap();
+    // The previous pose at x=12 is close enough; the current x=9.5 is not.
+    derby.handle_client(OWNER, &pose(OWNER, [19.0, 0.0, 0.0]), 5_201).unwrap();
+    derby.handle_client(OWNER, &knockout, 5_201).unwrap();
+    assert_eq!(derby.driver(target).unwrap().health, 0);
+    let reset = messages(&derby.tick(5_206).unwrap());
+    assert!(reset.contains(&DerbyMessage::ResetVehicle(target)));
+    assert_eq!(derby.driver(target).unwrap().health, 0);
+    let released = messages(&derby.tick(6_206).unwrap());
+    assert!(released.iter().any(|message| matches!(message, DerbyMessage::VehiclePose(p)
+        if p.key == target && p.transform_bits[12] == 12.0f32.to_bits()
+            && p.transform_bits[2] == 1.0f32.to_bits() && p.vector_a_bits == [0; 4])));
+    // This point touches the pre-wreck path at 9.5, not the restored slot at 12.
+    derby.handle_client(OWNER, &pose(OWNER, [4.0, 0.0, 0.0]), 6_207).unwrap();
+    derby.handle_client(OWNER, &knockout, 6_207).unwrap();
+    assert_eq!(derby.driver(target).unwrap().health, 20, "the pre-wreck path is gone");
+
+    let (mut snapped, target, hit) = sampled_contact_match(12.5, 20.0);
+    // A human's jump no longer moves the AI. Neither its preceding nor projected
+    // position can credit a report made at the human's airborne height.
+    snapped.handle_client(OWNER, &pose(OWNER, [19.0, 20.0, 0.0]), 5_201).unwrap();
+    snapped.handle_client(OWNER, &hit, 5_201).unwrap();
+    assert_eq!(snapped.driver(target).unwrap().health, 20, "no cross-height ram");
 }
 
 #[test]

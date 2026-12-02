@@ -309,6 +309,8 @@ fn drive_to_results(
             .any(|packet| packet.starts_with(&[34, 0, 18])),
         "the knocked-out drivers reset"
     );
+    let respawn_at = respawn_at + 1_000;
+    gateway.tick_at(respawn_at).unwrap();
     for (index, npc) in npcs.iter().take(KNOCKOUTS_TO_WIN).enumerate() {
         let at = respawn_at + 100 + index as u64 * 100;
         beside(gateway, key, *npc, at - 1);
@@ -1112,6 +1114,24 @@ fn npc_driving_is_validated_at_load_and_the_default_row_has_a_switch() {
     );
 }
 
+#[test]
+fn driving_surface_rejects_incomplete_heights_and_a_mistyped_scene() {
+    let package = Package::new(&["derby_entry.json"]);
+    let mut file = rows_file(vec![]);
+    let surface = json!({"origin_xz":[0.0,0.0], "cell_m":4.0, "columns":2,
+                         "chassis_y":[2.0,3.0,4.0,5.0]});
+    file["driving_surfaces"] = json!({"sg_dm_arena":surface.clone()});
+    let path = package.path().join("derby_rows.json");
+    json::write_pretty(&path, &file);
+    assert!(DerbyGateway::load(package.path(), None).unwrap().is_some());
+    file["driving_surfaces"]["sg_dm_arena"]["chassis_y"] = json!([2.0,3.0,4.0]);
+    json::write_pretty(&path, &file);
+    assert!(DerbyGateway::load(package.path(), None).is_err());
+    file["driving_surfaces"] = json!({"misspelled_scene":surface});
+    json::write_pretty(&path, &file);
+    assert!(DerbyGateway::load(package.path(), None).is_err());
+}
+
 /// The shipped quest rows run driven, clocked matches; the earlier rows are untouched.
 #[test]
 fn shipped_quest_rows_run_driven_matches_on_the_clock() {
@@ -1368,8 +1388,14 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
     );
     let zone = |gateway: &Gateway| gateway.gameplay().unwrap().current_zone().unwrap().name;
     assert_eq!(zone(&gateway), "sg_dm_arena");
+    let arrival = gateway.state().position;
+    assert_eq!(gateway.gameplay().unwrap().current_zone().unwrap().position, arrival);
     gateway_send(&mut gateway, &READY, NOW + 2);
-    let instance = offer_instance(&gateway_send(&mut gateway, &LOADED, NOW + 3));
+    let loaded = gateway_send(&mut gateway, &LOADED, NOW + 3);
+    let offer = loaded.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+    assert_eq!(offer[offer.len() - 9], 0, "solo still shows the Go screen");
+    assert!(!loaded.iter().any(|p| p.starts_with(&[39, 0, 17])));
+    let instance = offer_instance(&loaded);
 
     let key = ParticipantKey(guid);
     gateway_send(&mut gateway, &start_request(instance), NOW + 300);
@@ -1408,6 +1434,7 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
     );
     let at = |bits: &[u32; 16]| [12, 13, 14].map(|slot| f32::from_bits(bits[slot]));
     let human = cars.iter().find(|car| car.key == key).unwrap();
+    assert_eq!(arrival, at(&human.start_transform_bits), "arrive on the playable grid");
     // The live start slots (`opus/minigames/derby.md`), to the capture's precision.
     let near = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.01);
     assert!(near(at(&human.start_transform_bits), [373.99, 6.0, 274.55]));

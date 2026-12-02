@@ -67,10 +67,9 @@ impl Gameplay {
         if derby.hosted_lost() {
             return self.leave_lost_derby(character, DERBY_SEAT_LOST).map(Some);
         }
-        let Some(start) = derby.take_hosted_begin() else {
+        let Some(mut start) = derby.take_hosted_begin() else {
             return Ok(None);
         };
-        let close = derby.lobby_close();
         // The job switch is all or nothing: a driver it refuses gives the seat up.
         let mut tried = self.clone();
         let mut out = match tried.derby_job(character) {
@@ -81,19 +80,13 @@ impl Gameplay {
             }
         };
         *self = tried;
-        out.replies.extend(close);
         let Some(derby) = self.derby.as_mut() else {
             return Ok(Some(out));
         };
         derby.mark_offered();
         // As a solo offer: an arena row zones in, and the records wait for its Loaded.
-        match derby.scene().cloned() {
-            Some(scene) => {
-                derby.enter_arena(character.clone(), start);
-                out.scene_zoning = Some(scene);
-            }
-            None => out.replies.extend(start),
-        }
+        out.scene_zoning = derby.enter_arena(character, &mut start);
+        out.replies.extend(start);
         out.changed = true;
         Ok(Some(out))
     }

@@ -182,6 +182,7 @@ fn derby_content() -> DerbyGatewayContent {
             max_drivers: 8,
             start_health: 20,
             contact_damage_per_unit: 1.0,
+            panel_ratio: 2.0,
             contact_cooldown_ms: 100,
             contact_radius_m: 5.0,
             max_impact: 50.0,

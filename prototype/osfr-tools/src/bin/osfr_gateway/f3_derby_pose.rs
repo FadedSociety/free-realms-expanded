@@ -166,10 +166,29 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
     let mut now = 7_000;
     tick_client(&mut table, now);
     assert_eq!(gameplay(&table).derby_driver_position(me), None, "no pose of the player's car yet");
-    for stamp in [10, 30, 20] {
+    let key = table.keys[0];
+    let session = table.server.sessions.get_mut(&key).unwrap();
+    session.sender.queue_message(&wrap(&pose(npcs[0], car, 1))).unwrap();
+    let wire = session.sender.poll(now).unwrap().pop().unwrap();
+    let sequence = &session.codec.decode(&wire).unwrap().payload[..2];
+    let ack = session.codec.encode(CUMULATIVE_ACK, sequence).unwrap();
+    assert!(!session.sender.is_idle());
+
+    // The cumulative ACK is behind two frames of ordinary driving at a due tick.
+    // Feed the already-ready datagrams through the gateway's bounded receive turn.
+    let frame = |stamp| {
         let at = [car[0], car[1], car[2] + stamp as f32 / 10.0];
-        handle_wire(&mut table, &direct(&wrap(&pose(me, at, stamp))), now + 5);
-    }
+        direct(&wrap(&pose(me, at, stamp)))
+    };
+    let mut ready = [frame(10), frame(30), ack, frame(20)].into_iter();
+    table.server.next_tick_ms = 0;
+    table.server.drain_input(|_, buffer, wait| {
+        assert!(!wait, "a due world tick never waits on the socket");
+        let Some(wire) = ready.next() else { return Ok(None) };
+        buffer[..wire.len()].copy_from_slice(&wire);
+        Ok(Some((wire.len(), key.peer)))
+    }).unwrap();
+    assert!(table.server.sessions[&key].sender.is_idle(), "the ACK retired the AI pose before retry");
     car[2] += 3.0;
     now += 50;
     let tick = tick_client(&mut table, now);
@@ -186,8 +205,8 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
     assert!(poses(&tick) > 0, "the tick poses the AI");
     let ai_at = |table: &Table, key| gameplay(table).derby_driver_position(key);
 
-    // The four chasers close on the player's car over the next two seconds.
-    let start_gaps: Vec<f32> = npcs[..4].iter().map(|key| gap(ai_at(&table, *key).unwrap(), car)).collect();
+    // The player is an eligible opponent, not the exclusive target of the first four slots.
+    let start_gaps: Vec<f32> = npcs.iter().map(|key| gap(ai_at(&table, *key).unwrap(), car)).collect();
     for step in 1..=40_u64 {
         car[2] += 0.4;
         handle_wire(&mut table, &direct(&wrap(&pose(me, car, 100 + step))), now + 5);
@@ -195,12 +214,12 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
         let replies = tick_client(&mut table, now);
         assert!(poses(&replies) > 0, "tick {step}: the AI keep posing (no stall)");
     }
-    let chased = npcs[..4]
+    let chased = npcs
         .iter()
         .zip(&start_gaps)
         .filter(|(key, from)| gap(ai_at(&table, **key).unwrap(), car) < **from - 5.0)
         .count();
-    assert!(chased >= 2, "the hunting AI close in on the player's car ({chased} of 4)");
+    assert!(chased > 0, "a hunting AI closes on the moving player's car");
 
     // A hit the player reports on the nearest AI car lands: the tally counts it.
     let victim = *npcs
@@ -214,7 +233,7 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
     tick_client(&mut table, now);
     let hit = table.send(0, &hit_for(me, victim, 2_000.0), now + 10);
     let tally = (messages(&hit).into_iter()).find_map(|message| match message {
-        DerbyMessage::VehicleState(state) if state.key == me => Some(state.damage_dealt),
+        DerbyMessage::VehicleState(state) if state.key == me => state.damage_dealt.checked_sub(state.damage_received),
         _ => None,
     });
     assert!(tally.is_some_and(|dealt| dealt > 0), "the hit is on the player's tally: {tally:?}");
@@ -290,7 +309,7 @@ fn a_hit_report_is_judged_on_the_newest_held_pose_not_the_last_ticked_one() {
     assert_eq!(gameplay(&table).derby_driver_position(me), Some(close), "the held pose went first");
     let replies = table.drain(0, now + 10);
     let tally = (messages(&replies).into_iter()).find_map(|message| match message {
-        DerbyMessage::VehicleState(state) if state.key == me => Some(state.damage_dealt),
+        DerbyMessage::VehicleState(state) if state.key == me => state.damage_dealt.checked_sub(state.damage_received),
         _ => None,
     });
     assert!(tally.is_some_and(|dealt| dealt > 0), "the ram is on the tally: {tally:?}");

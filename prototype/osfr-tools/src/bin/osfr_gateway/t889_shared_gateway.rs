@@ -417,24 +417,35 @@ fn two_clients_start_one_derby_from_the_lobby() {
         Some(osfr_tools::hosted_table::HostedTable::Derby(derby)) => Some(derby.service().phase()),
         _ => None,
     };
-    // The guest zones in, loads and registers before the host's own tick zones the host in. A
-    // zone change is not leaving the world: both keep their seat, their car and their list.
+    // 101/7 destroys the object the stock launch callbacks test. Keep it through zoning.
+    for index in 0..2 {
+        let closed = table.drain(index, 8_300);
+        assert!(!closed.contains(&osfr_tools::lobby_wire::close()));
+        assert!(!closed.iter().any(|packet| packet.starts_with(&[31, 0])));
+    }
+    // The guest can load and register before the host even starts loading.
     let mut instances = Vec::new();
     for index in [1, 0] {
         tick_client(&mut table, index, 8_350);
         for guid in [1, 2] {
             let seated = table.server.world.tables[&id].seated(guid);
             assert!(seated, "client {index} zoning in: driver {guid} keeps the seat");
-            assert_eq!(table.server.world.rooms.watching(guid), Some(DERBY_LOBBY), "and the list");
+            assert_eq!(table.server.world.rooms.watching(guid), None, "the list stays closed");
         }
         assert_eq!(phase(&table), Some(DerbyPhase::Starting), "no setup before both registered");
         let mut start = table.drain(index, 8_350);
+        assert!(start.iter().any(|packet| packet.starts_with(&[31, 0])), "the seat zones in");
+        assert!(!has(&start, [39, 0, 16]), "the match state waits for Loaded");
         start.extend(table.send(index, &[13, 0], 8_400));
-        start.extend(table.send(index, &[10, 0], 8_401));
-        let offer = start.iter().find(|reply| reply.starts_with(&[39, 0, 16]));
-        let offer = offer.expect("each client gets the match's offer after its arena loads");
-        assert!(has(&start, [39, 0, 17]), "client {index}: the countdown was the Go");
-        instances.push(offer[3..7].to_vec());
+        assert!(!has(&start, [101, 0, 7]), "the lobby survives the zone transition");
+        let loaded = table.send(index, &[10, 0], 8_401);
+        let offer = loaded.iter().position(|r| r.starts_with(&[39, 0, 16])).expect("register state");
+        let go = loaded.iter().position(|r| r.starts_with(&[39, 0, 17])).expect("GameIsLaunching");
+        let close = loaded.iter().position(|r| r.as_slice() == [101, 0, 7]).expect("close list");
+        assert!(offer < go && go < close,
+            "client {index}: launch the registered game before destroying its lobby");
+        assert_eq!(&loaded[go][3..15], &loaded[offer][3..15], "launch this instance, not another");
+        instances.push(loaded[offer][3..7].to_vec());
         if index == 1 {
             table.send(1, &register(2), 8_500);
         }
@@ -451,8 +462,6 @@ fn two_clients_start_one_derby_from_the_lobby() {
     assert_eq!(own.iter().filter(|r| r.starts_with(&[34, 0, 1])).count(), 1, "the sender's own setup, once: {:?}", heads(&own));
     let relayed = table.drain(1, 9_100);
     assert_eq!(relayed.iter().filter(|r| r.starts_with(&[34, 0, 1])).count(), 1, "the same for the client that waited, once: {:?}", heads(&relayed));
-    // After the match the list is still theirs: a kept lobby can create again.
-    assert_eq!(table.server.world.rooms.watching(1), Some(DERBY_LOBBY));
     // Each state gate takes both clients' acknowledgements, whichever comes last.
     let ack = |guid: u64| encode_inner(&DerbyMessage::PlayerPhase { key: ParticipantKey(guid), phase: 3 }).unwrap();
     table.send(1, &ack(2), 9_200);

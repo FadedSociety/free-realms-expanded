@@ -9,6 +9,13 @@ impl DerbyService {
         self.is_connected_human(key)
     }
 
+    /// The translation of this driver's assigned 34/10 grid slot, before registration.
+    pub(crate) fn grid_position(&self, key: ParticipantKey) -> Option<[f32; 3]> {
+        let bits = &self.drivers.get(&key)?.vehicle.start_transform_bits;
+        // A package without an affine start matrix has no authored arrival to use.
+        (bits[15] == 1.0f32.to_bits()).then(|| [12, 13, 14].map(|i| f32::from_bits(bits[i])))
+    }
+
     /// Every human still driving.
     pub fn human_keys(&self) -> Vec<ParticipantKey> {
         self.connected_humans()

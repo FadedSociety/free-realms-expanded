@@ -87,6 +87,7 @@
     "max_drivers": 8,
     "start_health": 100,
     "contact_damage_per_unit": 0.01,
+    "panel_ratio": 2.0,
     "contact_cooldown_ms": 500,
     "contact_radius_m": 5.0,
     "max_impact": 20000.0,
@@ -95,13 +96,13 @@
     "lobby_timeout_ms": 120000,
     "pickup_radius": 5.0,
     "health_pickup": 25,
-    "boost_pickup": 25.0,
+    "boost_pickup": 100.0,
     "shield_duration_ms": 5000,
     "attack_duration_ms": 5000,
     "ultimate_duration_ms": 5000,
     "attack_multiplier": 2.0,
     "ultimate_multiplier": 2.0,
-    "respawn_delay_ms": 4000,
+    "respawn_delay_ms": 5000,
     "results_duration_ms": 10000,
     "knockout_points": 2,
     "leader_knockout_points": 3,
@@ -224,6 +225,14 @@
         {
           "definition_id": 469,
           "kind": "health",
+          "unknown_floats_bits": [
+            1069547520,
+            1374
+          ]
+        },
+        {
+          "definition_id": 472,
+          "kind": "attack_up",
           "unknown_floats_bits": [
             1069547520,
             1374
