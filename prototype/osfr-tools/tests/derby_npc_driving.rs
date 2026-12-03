@@ -1061,11 +1061,11 @@ fn a_moving_rival_stops_on_the_lethal_hit_and_stays_put_until_its_grid_reset() {
     derby.tick(4_200).unwrap();
     let moving = pose_in(&derby.tick(4_300).unwrap()).unwrap();
     assert!(f32::from_bits(moving.vector_a_bits[2]) > 0.0);
-    derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 6.0, 3.0]), 4_300).unwrap();
+    let ko = derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 6.0, 3.0]), 4_300).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: HUMAN, other: moving.key, impact_bits: 100.0_f32.to_bits(),
     })).unwrap();
-    let ko = derby.handle_client(HUMAN, &hit, 4_300).unwrap();
+    assert!(derby.handle_client(HUMAN, &hit, 4_300).unwrap().is_empty(), "the later report cannot repeat the swept KO");
     assert_eq!(derby.driver(moving.key).unwrap().health, 0);
     // Finish the pass. Leaving the human at the impact position would occupy the
     // rival's reset column and correctly postpone the native reset cue.
@@ -1389,9 +1389,18 @@ fn a_rival_steers_and_boosts_into_a_short_open_lane_without_crossing_the_car() {
     assert!(gap(at(pull), goal) > 0.8 * radius);
     assert_eq!(derby.driver(HUMAN).unwrap().damage_received, 0);
 
-    let mut airborne = derby.clone();
+    // A last pose above the bumper is not by itself an overpass. If the car
+    // was rising through the contact band at the crossing, it still gets hit.
+    let mut late = derby.clone();
     let overhead = [goal[0], y + 0.8 * radius + 0.2, goal[2]];
-    airborne.handle_client(HUMAN, &pose_packet(HUMAN, overhead), 8_700).unwrap();
+    late.handle_client(HUMAN, &pose_packet(HUMAN, overhead), 8_700).unwrap();
+    late.tick(8_700).unwrap();
+    assert!(late.driver(HUMAN).unwrap().damage_received > 0);
+    let mut airborne = derby.clone();
+    // Already clear before the rival arrives; the whole crossing now misses.
+    for now in [8_530, 8_600, 8_700] {
+        airborne.handle_client(HUMAN, &pose_packet(HUMAN, overhead), now).unwrap();
+    }
     let miss = airborne.tick(8_700).unwrap();
     assert!(at(pose_in(&miss))[2] > goal[2], "the horizontal paths must actually cross");
     assert_eq!(airborne.driver(HUMAN).unwrap().damage_received, 0, "no hit across different levels");

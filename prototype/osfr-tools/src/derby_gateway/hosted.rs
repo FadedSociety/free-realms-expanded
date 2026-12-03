@@ -100,6 +100,8 @@ impl DerbyLobby {
                 Some("flankers exceeds two support cars")
             } else if t.podium_pressure_pct > 100 {
                 Some("podium_pressure_pct must be between 0 and 100")
+            } else if t.repair_seek_health_pct > 100 {
+                Some("repair_seek_health_pct must be between 0 and 100")
             } else {
                 None
             };

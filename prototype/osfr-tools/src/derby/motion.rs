@@ -526,3 +526,7 @@ mod replay_tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "ramp_tests.rs"]
+mod ramp_tests;

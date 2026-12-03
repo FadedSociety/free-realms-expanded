@@ -28,6 +28,7 @@ mod motion;
 mod pair_contact;
 mod pincer;
 mod podium;
+mod repair;
 mod tactics;
 pub(crate) use tactics::DEFAULT_AGGRESSION_PCT;
 /// Reconstructed minimum rise per 100 horizontal metres for a rival to spend boost uphill.
@@ -1012,6 +1013,7 @@ pub struct DerbyTactics {
     pub jump_mps: f32,
     pub flankers: u8,
     pub podium_pressure_pct: u8,
+    pub repair_seek_health_pct: u8,
 }
 
 /// (R) Server-driven Derby opponents: the original server AI is unknown. An authored car
@@ -1267,6 +1269,7 @@ struct Driver {
     pose_at_ms: Option<u64>,
     /// Preceding AI position and its server step time. Humans never have one.
     previous_npc_pose: Option<(u64, [f32; 3])>,
+    npc_contact_approach: Option<(ParticipantKey, [f32; 3])>,
     /// Authenticated translations over a short baseline, independent of packet velocity.
     human_contact_origin: Option<(u64, [f32; 3])>,
     /// For NPC pursuit only: translation between accepted human poses, in server time.
@@ -1510,6 +1513,7 @@ impl DerbyService {
                 pose: None,
                 pose_at_ms: None,
                 previous_npc_pose: None,
+                npc_contact_approach: None,
                 human_contact_origin: None,
                 human_ram_velocity: [0.0; 3],
                 npc_target: None,
@@ -1742,6 +1746,7 @@ impl DerbyService {
                 pose: None,
                 pose_at_ms: None,
                 previous_npc_pose: None,
+                npc_contact_approach: None,
                 human_contact_origin: None,
                 human_ram_velocity: [0.0; 3],
                 npc_target: None,
@@ -1990,6 +1995,7 @@ impl DerbyService {
                     pose: placed.then(|| vehicle.grid_pose(key, 0)),
                     pose_at_ms: placed.then_some(now_ms),
                     previous_npc_pose: None,
+                    npc_contact_approach: None,
                     human_contact_origin: None,
                     human_ram_velocity: [0.0; 3],
                     npc_target: None,
@@ -2155,13 +2161,12 @@ impl DerbyService {
             .into_iter()
             .filter(|key| *key != sender)
             .collect();
-        if recipients.is_empty() {
-            return Ok(Vec::new());
+        let mut actions = Vec::new();
+        if !recipients.is_empty() {
+            actions.push(DerbyAction { recipients, packet: encode_inner(&DerbyMessage::VehiclePose(pose))? });
         }
-        Ok(vec![DerbyAction {
-            recipients,
-            packet: encode_inner(&DerbyMessage::VehiclePose(pose))?,
-        }])
+        self.human_contacts(sender, now_ms, &mut actions)?;
+        Ok(actions)
     }
 
     fn contact(
@@ -2872,6 +2877,17 @@ impl DerbyService {
         // Every observer sees the start of the tick, not another car's future endpoint.
         let observers = (self.tactics.reaction_window_ms != 0 && self.tactics.dodge_cooldown_ms != 0)
             .then(|| evasion::observations(self, &keys[..count], &positions, now_ms, npc.speed_mps));
+        let mut repairs = [None; MAX_DERBY_DRIVERS];
+        let mut unavailable = cooling;
+        if self.tactics.repair_seek_health_pct != 0 && !self.pickups.is_empty() {
+            for (i, &key) in keys[..count].iter().enumerate() {
+                let driver = &self.drivers[&key];
+                if !driver.state.human && let Some(from) = positions[i] {
+                    repairs[i] = self.repair_goal(driver, from);
+                    unavailable[i] |= repairs[i].is_some();
+                }
+            }
+        }
         // Give each available human one challenger, not a convoy. A living car ready
         // to ram can relieve a cooling one; otherwise finish the pursuit already underway.
         let mut human_target = [None; MAX_DERBY_DRIVERS];
@@ -2888,7 +2904,7 @@ impl DerbyService {
                 for (i, &key) in keys[..count].iter().enumerate() {
                     let Some(from) = positions[i] else { continue };
                     let driver = &self.drivers[&key];
-                    if driver.state.human || driver.state.health == 0 || human_target[i].is_some() {
+                    if driver.state.human || driver.state.health == 0 || human_target[i].is_some() || repairs[i].is_some() {
                         continue;
                     }
                     // A parked human already has a challenger backing up for another run.
@@ -2913,9 +2929,9 @@ impl DerbyService {
         }
         let podium = self.podium(&keys[..count]);
         let finish = podium.as_ref().and_then(|board| self.assign_finisher(board, &keys[..count],
-            &positions[..count], &cooling[..count], now_ms, npc, &mut human_target, &mut claimed));
+            &positions[..count], &unavailable[..count], now_ms, npc, &mut human_target, &mut claimed));
         if self.tactics.flankers != 0 {
-            self.assign_flanks(&keys[..count], &positions[..count], &cooling[..count],
+            self.assign_flanks(&keys[..count], &positions[..count], &unavailable[..count],
                 now_ms, npc, &mut human_target, &mut claimed);
         }
         let mut actions = Vec::new();
@@ -2969,7 +2985,10 @@ impl DerbyService {
                 .filter(|other| other.state.health > 0 && other.state.connected)
                 .and_then(|other| other.pose.as_ref().and_then(pose_position))
                 .filter(|&at| distance_squared(from, at) <= radius * radius);
-            let target = human_target[i]
+            // A pickup is a destination, never an opponent. Opponent prediction,
+            // contact rewards and the shared physical pickup claim stay separate.
+            let repair = repairs[i];
+            let target = repair.is_none().then(|| human_target[i]
                 .filter(|&j| self.drivers[&keys[j]].state.health > 0)
                 .and_then(|j| Some((j, positions[j]?)))
                 .or_else(|| {
@@ -3032,7 +3051,7 @@ impl DerbyService {
                             walled, !committed, matches!(driver.driving_line, DrivingLine::Exit { .. }) && !exposed,
                             (cost - pressure).max(0.0).to_bits())
                     })
-                });
+                })).flatten();
             let mut motion = driver.motion;
             let prior_heading = if motion.initialized { motion.heading } else {
                 prior.map_or(0.0, |p| f32::from_bits(p.transform_bits[8]).atan2(f32::from_bits(p.transform_bits[10])))
@@ -3090,7 +3109,7 @@ impl DerbyService {
                 motion.dodge_ready_at = now_ms.saturating_add(u64::from(self.tactics.dodge_cooldown_ms));
             }
             let traction = traction && dodge.is_none() && !motion.skidding;
-            if traction && let Some(goal) = target.map(|(_, at)| at).or_else(|| release.map(|_| from)) {
+            if traction && let Some(goal) = repair.or_else(|| target.map(|(_, at)| at)).or_else(|| release.map(|_| from)) {
                 let dx = goal[0] - from[0];
                 let dz = goal[2] - from[2];
                 let gap = dx.hypot(dz);
@@ -3104,7 +3123,7 @@ impl DerbyService {
                     if via.is_none() { shoulder = None; }
                     via
                 } else { None };
-                let attacking = release.is_none() && via.is_none() && !too_high;
+                let attacking = repair.is_none() && release.is_none() && via.is_none() && !too_high;
                 if let Some((bearing, _)) = release {
                     wanted = if reverse { bearing + std::f32::consts::PI } else { bearing };
                 } else if let Some(p) = via {
@@ -3311,6 +3330,7 @@ impl DerbyService {
             driver.sim_speed = sim_speed;
             driver.motion = motion;
             driver.previous_npc_pose = prior_at.map(|at| (at, from)).filter(|_| !grid_drop[i] && !before.dropping);
+            driver.npc_contact_approach = incoming[i].map(|(j, v)| (keys[j], v));
             driver.pose = Some(pose);
             driver.pose_at_ms = Some(now_ms);
             self.observe_separation(key, position);

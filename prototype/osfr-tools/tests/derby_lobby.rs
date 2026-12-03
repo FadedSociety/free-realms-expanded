@@ -435,8 +435,12 @@ fn difficulty_selects_only_the_authored_rival_tactics() {
     let lobby = derby.lobby().unwrap();
     let tactics = |options: &[(u32, u32)]| lobby.plan(options).unwrap().tactics;
     assert_eq!(tactics(&[]), DerbyTactics::default());
-    assert_eq!(tactics(&[(2, 4)]), DerbyTactics::default());
+    let easy = tactics(&[(2, 4)]);
+    assert_eq!(easy, DerbyTactics { repair_seek_health_pct: easy.repair_seek_health_pct, ..DerbyTactics::default() });
     let [medium, hard, expert] = [26, 5, 27].map(|id| tactics(&[(2, id)]));
+    for tier in [easy, medium, hard, expert] {
+        assert!((1..100).contains(&tier.repair_seek_health_pct), "seek Repair when damaged");
+    }
     assert!(medium.reaction_window_ms > 0 && medium.reaction_window_ms < hard.reaction_window_ms);
     assert!(hard.reaction_window_ms < expert.reaction_window_ms);
     assert!(medium.dodge_cooldown_ms > hard.dodge_cooldown_ms && hard.dodge_cooldown_ms > expert.dodge_cooldown_ms);
@@ -457,6 +461,18 @@ fn legacy_lobby_and_profile_validation() {
     let medium = profiles.as_object_mut().unwrap().remove("26").unwrap();
     lobby["difficulty_tactics"] = profiles;
     assert_eq!(load(&lobby).unwrap().plan(&[(2, 26)]).unwrap().tactics, DerbyTactics::default());
+    // A pre-repair profile with active driving tactics must not opt into repair seeking.
+    let mut old = medium.clone();
+    old.as_object_mut().unwrap().remove("repair_seek_health_pct");
+    lobby["difficulty_tactics"]["26"] = old;
+    let old = load(&lobby).unwrap().plan(&[(2, 26)]).unwrap().tactics;
+    assert!(old.reaction_window_ms > 0);
+    assert_eq!(old.repair_seek_health_pct, 0);
+    for threshold in [0u8, 1, 99, 100] {
+        lobby["difficulty_tactics"]["4"] = serde_json::json!({"repair_seek_health_pct": threshold});
+        let easy = load(&lobby).unwrap().plan(&[(2, 4)]).unwrap().tactics;
+        assert_eq!(easy, DerbyTactics { repair_seek_health_pct: threshold, ..Default::default() });
+    }
     for key in ["4", "81"] {
         let mut custom = lobby.clone();
         custom["difficulty_speed"][key] = 1.1.into();
@@ -468,6 +484,9 @@ fn legacy_lobby_and_profile_validation() {
         ("3", medium.clone()),
         ("5", serde_json::json!({"flankers": 1})),
         ("5", serde_json::json!({"podium_pressure_pct": 1})),
+        ("4", serde_json::json!({"repair_seek_health_pct": 101})),
+        ("5", serde_json::json!({"repair_seek_health_pct": -1})),
+        ("26", serde_json::json!({"repair_seek_health_pct": 24.5})),
         ("5", serde_json::json!({"reaction_window_ms": 500,"dodge_cooldown_ms": 500,"podium_pressure_pct": 101})),
         ("5", serde_json::json!({"reaction_window_ms": 1201,"dodge_cooldown_ms": 500})),
         ("5", serde_json::json!({"reaction_window_ms": 500,"dodge_cooldown_ms": 499})),
