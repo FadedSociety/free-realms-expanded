@@ -115,7 +115,7 @@ fn ramp(drop: bool, wall: bool) -> DrivingSurface {
         let y = if drop && z >= 12.0 { -8.0 } else { 0.3 * z.max(0.0) };
         chassis_y.extend([y; 32]);
     }
-    DrivingSurface { origin_xz: [-60.0, -8.0], cell_m: 4.0, columns: 32, chassis_y,
+    DrivingSurface { banks: vec![], origin_xz: [-60.0, -8.0], cell_m: 4.0, columns: 32, chassis_y,
         barriers: if wall { vec![vec![[-55.0, 7.0], [55.0, 7.0]]] } else { vec![] } }
 }
 
@@ -167,7 +167,7 @@ fn a_rival_takes_the_powered_shoulder_to_reach_a_driver_above_a_steep_ridge() {
             heights.push(3.0 * ((z - 8.0) / run).clamp(0.0, 1.0));
         }
     }
-    let road = DrivingSurface { origin_xz: [-48.0, -32.0], cell_m: 2.0, columns: 48,
+    let road = DrivingSurface { banks: vec![], origin_xz: [-48.0, -32.0], cell_m: 2.0, columns: 48,
         chassis_y: heights, barriers: vec![] };
     let mut derby = running(Some(road));
     let mut shoulder = false;

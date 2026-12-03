@@ -284,7 +284,7 @@ mod tests {
         let mut s = DerbyService::new(3, 39, HOST, car(0), DerbyRules::default(), vec![]).unwrap();
         s.set_field(2, None);
         s.set_npc_vehicles(vec![car(1)]).unwrap();
-        s.set_driving_surface(Arc::new(DrivingSurface { origin_xz: [0.0; 2], cell_m: 40.0,
+        s.set_driving_surface(Arc::new(DrivingSurface { banks: vec![], origin_xz: [0.0; 2], cell_m: 40.0,
             columns: 2, chassis_y: vec![1.0, 5.0, 9.0, 13.0], barriers: vec![] })).unwrap();
         s.go();
         let cars = register(&mut s, HOST);

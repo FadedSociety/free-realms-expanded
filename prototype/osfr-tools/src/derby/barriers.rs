@@ -77,20 +77,21 @@ pub(super) fn sweep(rails: &Rails, from: [f32; 3], dir: [f32; 2], limit: f32, r:
 
 /// A slow nose-first impact needs room to steer, even if the goal ray is clear.
 /// Keep a glancing car sliding unless the next face closes that lane too.
-pub(super) fn back_out(rails: &Rails, from: [f32; 3], heading: f32, clearance: f32,
+pub(super) fn back_out(surface: &super::DrivingSurface, from: [f32; 3], heading: f32, clearance: f32,
     forward: f32, cruise: f32) -> bool {
-    if rails.is_empty() || forward > 0.35 * cruise { return false; }
+    if forward > 0.35 * cruise || (surface.barriers.is_empty() && surface.banks.is_empty()) { return false; }
     let (sx, sz) = heading.sin_cos();
     let r = 0.5 * clearance;
     // Once backing, open a chassis-length of space before returning to drive.
     let probe = if forward < 0.0 { clearance } else { 0.25 * r };
-    let Some(hit) = sweep(rails, from, [sx, sz], probe, r) else { return false; };
+    let sweep = |dir, length| surface.drive_obstruction(from, dir, length, r);
+    let Some(hit) = sweep([sx, sz], probe) else { return false; };
     let along = sx * hit.tangent[0] + sz * hit.tangent[1];
     if along.abs() >= std::f32::consts::FRAC_1_SQRT_2
-        && sweep(rails, from, hit.tangent.map(|v| v * along.signum()), r, r).is_none() {
+        && sweep(hit.tangent.map(|v| v * along.signum()), r).is_none() {
         return false;
     }
-    sweep(rails, from, [-sx, -sz], 0.25 * r, r).is_none()
+    sweep([-sx, -sz], 0.25 * r).is_none()
 }
 
 /// Sweep to impact, then keep only the remaining motion in the contact plane.
@@ -110,6 +111,10 @@ pub(super) fn slide(dir: [f32; 2], length: f32, hit: f32, tangent: [f32; 2]) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn road(rail: Vec<[f32; 2]>) -> super::super::DrivingSurface {
+        super::super::DrivingSurface { origin_xz: [0.0; 2], cell_m: 1.0, columns: 2,
+            chassis_y: vec![0.0; 4], barriers: vec![rail], banks: vec![] }
+    }
     #[test]
     fn a_wedged_car_can_leave_or_follow_a_rail_but_cannot_drive_through_it() {
         let rails = [vec![[-20.0, 8.0], [20.0, 8.0]]];
@@ -132,7 +137,7 @@ mod tests {
     #[test]
     fn a_glancing_drive_follows_the_bend_and_reaches_the_open_side() {
         use super::super::{NpcDriving, ParticipantKey, VehiclePose, steer_clear};
-        let rails = [vec![[-20.0, 8.0], [0.0, 8.0], [10.0, 5.0], [16.0, 5.0]]];
+        let road = road(vec![[-20.0, 8.0], [0.0, 8.0], [10.0, 5.0], [16.0, 5.0]]);
         let npc = NpcDriving { pose_interval_ms: 50, speed_mps: 13.0, turn_rate_deg_s: 90.0,
             spawn_radius_m: 25.0, bump_impact: 10.0, bump_interval_ms: 5000, human_chasers: 1 };
         let mut prior = VehiclePose { key: ParticipantKey(1), transform_bits: [0; 16],
@@ -146,13 +151,13 @@ mod tests {
             let (dx, dz) = (goal[0] - at[0], goal[2] - at[2]);
             let gap = dx.hypot(dz);
             let (next, turn, wheel, _) = steer_clear(at, &prior, heading, dx.atan2(dz),
-                0.65, 0.05, &npc, gap, 4.0, 0, Some(1), &[Some(at), Some(goal)], &rails);
+                0.65, 0.05, &npc, gap, 4.0, 0, Some(1), &[Some(at), Some(goal)], Some(&road));
             let (sx, sz) = (next[0] - at[0], next[2] - at[2]);
             if tick == 0 { assert!(sx > 0.0, "the first glancing impact killed all motion"); }
             assert!(sx.hypot(sz) <= 0.651, "uncommanded displacement");
             // Independent of the sweep: keep a full bumper radius from each
             // finite chord. A step is shorter than that radius.
-            for segment in rails[0].windows(2) {
+            for segment in road.barriers[0].windows(2) {
                 let ([ax, az], [bx, bz]) = (segment[0], segment[1]);
                 let (x, z) = (bx - ax, bz - az);
                 let t = (((next[0] - ax) * x + (next[2] - az) * z) / (x*x + z*z)).clamp(0.0, 1.0);
@@ -172,7 +177,7 @@ mod tests {
     #[test]
     fn a_wall_bound_nose_backs_and_turns_onto_the_clear_goal_lane() {
         use super::super::{NpcDriving, ParticipantKey, motion::Motion, npc_pose, steer_clear};
-        let rails = [vec![[-32.0, 8.0], [32.0, 8.0]]];
+        let road = road(vec![[-32.0, 8.0], [32.0, 8.0]]);
         let npc = NpcDriving { pose_interval_ms: 50, speed_mps: 13.0, turn_rate_deg_s: 90.0,
             spawn_radius_m: 25.0, bump_impact: 10.0, bump_interval_ms: 5000, human_chasers: 1 };
         for side in [-1.0_f32, 1.0] {
@@ -184,12 +189,12 @@ mod tests {
                 [0.0; 3], 0.0, 0.0, [0; 4], 0);
             let mut forward_again = false;
             for tick in 1..=300 {
-                let backing = back_out(&rails, at, heading, 4.0, speed, npc.speed_mps);
+                let backing = back_out(&road, at, heading, 4.0, speed, npc.speed_mps);
                 let (dx, dz) = (goal[0] - at[0], goal[2] - at[2]);
                 let gap = dx.hypot(dz);
                 let (next, turn, wheel, signed_speed) = steer_clear(at, &pose, heading, dx.atan2(dz),
                     if backing { -0.2 } else { 0.2 }, 0.05, &npc, gap, 4.0, 0,
-                    Some(1), &[Some(at), Some(goal)], &rails);
+                    Some(1), &[Some(at), Some(goal)], Some(&road));
                 if tick == 1 {
                     assert!(next[2] < at[2] && signed_speed < 0.0, "did not back off the wall");
                     assert!(turn * side > 0.0 && turn * wheel < 0.0, "incorrect reverse lock");

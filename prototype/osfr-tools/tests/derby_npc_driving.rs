@@ -791,6 +791,7 @@ fn independent_rivals_follow_the_local_chassis_surface_not_the_targets_altitude(
     let mut derby = service(DerbyRules { max_drivers: 3, ..DerbyRules::default() }, Some(driving()));
     // Bilinear patch with both along-track and cross-track grade.
     let grid = DrivingSurface {
+        banks: vec![],
         origin_xz: [80.0, 190.0], cell_m: 20.0, columns: 3,
         chassis_y: vec![0.0, 2.0, 4.0, 10.0, 14.0, 18.0],
         barriers: Vec::new(),
@@ -929,7 +930,7 @@ fn a_lifted_marker_creates_a_supported_car_that_can_drive_without_falling() {
     let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
         Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
     derby.set_npc_vehicles(vec![grid_car([0.0, 8.0, 0.0])]).unwrap();
-    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { origin_xz: [-10.0; 2],
+    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { banks: vec![], origin_xz: [-10.0; 2],
         cell_m: 20.0, columns: 2, chassis_y: vec![0.0; 4], barriers: vec![] }.into()).unwrap();
     let placed = messages(&register_grid(&mut derby, &[HUMAN])).into_iter().find_map(|p| match p {
         DerbyMessage::CreateVehicle(v) if v.key != HUMAN => Some(v), _ => None,
@@ -975,7 +976,7 @@ fn a_rival_carries_the_uphill_tangent_off_a_banked_ramp() {
         let rise = if (8..=11).contains(&row) { (row - 8) as f32 * 2.0 } else { 0.0 };
         [rise - 0.2, rise, rise + 0.2]
     }).collect();
-    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { origin_xz: [-4.0, 0.0],
+    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { banks: vec![], origin_xz: [-4.0, 0.0],
         cell_m: 4.0, columns: 3, chassis_y, barriers: vec![] }.into()).unwrap();
     derby.set_npc_vehicles(vec![grid_car([0.0; 3])]).unwrap();
     run_to_live(&mut derby);
@@ -1002,6 +1003,7 @@ fn malformed_road_samples_cannot_be_installed() {
     use osfr_tools::derby::DrivingSurface;
     let mut derby = service(DerbyRules::default(), Some(driving()));
     let grid = DrivingSurface {
+        banks: vec![],
         origin_xz: [0.0; 2], cell_m: 4.0, columns: 2, chassis_y: vec![0.0; 4],
         barriers: Vec::new(),
     };
@@ -1025,6 +1027,7 @@ fn a_wall_blocks_the_chassis_and_the_ram_but_not_a_later_open_approach() {
     let mut derby = service(rules, Some(driving()));
     derby.set_npc_vehicles(vec![grid_car([0.0, 6.0, 0.0])]).unwrap();
     derby.set_driving_surface(DrivingSurface {
+        banks: vec![],
         origin_xz: [-100.0; 2], cell_m: 200.0, columns: 2, chassis_y: vec![6.0; 4],
         barriers: vec![vec![[-100.0, 10.0], [100.0, 10.0]]],
     }.into()).unwrap();
@@ -1428,6 +1431,7 @@ fn a_held_boost_releases_at_a_rail_without_burning_the_remaining_charge() {
     let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() }, Some(npc));
     derby.set_npc_vehicles(vec![grid_car([0.0, 6.0, 0.0])]).unwrap();
     derby.set_driving_surface(DrivingSurface {
+        banks: vec![],
         origin_xz: [-200.0; 2], cell_m: 400.0, columns: 2, chassis_y: vec![6.0; 4],
         barriers: vec![vec![[-150.0, 57.0], [150.0, 57.0]]],
     }.into()).unwrap();

@@ -1,5 +1,5 @@
 //! Reconstructed rival dynamics. The heightfield contains chassis heights, not terrain under the arena.
-use super::{DrivingSurface, Driver, VehiclePose, angle_delta, barriers, pair_contact};
+use super::{DrivingSurface, Driver, VehiclePose, angle_delta, pair_contact};
 
 // The retail grid drop (34/5, frames 12599..12690): -8.731 to -11.621 m/s in 84 ms.
 pub(super) const GRAVITY: f32 = 34.4;
@@ -28,6 +28,27 @@ fn angles([dx, dz]: [f32; 2], heading: f32) -> (f32, f32) {
     let (s, c) = heading.sin_cos();
     let pitch = (s * dx + c * dz).atan();
     (pitch, ((c * dx - s * dz) * pitch.cos()).atan())
+}
+
+// Fit the supported axle plane over the car's existing contact width (R). Project
+// the footprint onto the bank: a metre along a near-vertical ramp is not a metre
+// horizontally. A wheel beyond a surveyed edge must not pull the body toward the
+// unsurveyed floor behind it; retain the measured local tangent there.
+fn wheel_angles(surf: &DrivingSurface, [x, _, z]: [f32; 3], heading: f32, grade: [f32; 2],
+    half: f32) -> (f32, f32) {
+    let tangent = angles(grade, heading);
+    let (s, c) = heading.sin_cos();
+    let (sp, cp) = tangent.0.sin_cos();
+    let (sr, cr) = tangent.1.sin_cos();
+    let (rx, rz) = (half * (c * cr - s * sp * sr), half * (-s * cr - c * sp * sr));
+    let (fx, fz) = (half * s * cp, half * c * cp);
+    let h = |r: f32, f: f32| surf.bank_sample([x + r * rx + f * fx, 0.0, z + r * rz + f * fz]).map(|p| p.0);
+    let (Some(fr), Some(fl), Some(br), Some(bl)) = (h(1.0, 1.0), h(-1.0, 1.0), h(1.0, -1.0), h(-1.0, -1.0))
+        else { return tangent };
+    let (right, fwd) = (0.25 * ((fr - fl) + (br - bl)), 0.25 * ((fr - br) + (fl - bl)));
+    let det = rx * fz - rz * fx;
+    if det <= f32::EPSILON { return tangent; }
+    angles([(right * fz - rz * fwd) / det, (rx * fwd - right * fx) / det], heading)
 }
 
 impl Motion {
@@ -101,8 +122,9 @@ impl Motion {
         let mut coasting = !driven;
         let mut progress = 0.0;
         for _ in 0..steps {
+            let on_wheels = !self.airborne && !self.tumbling && !self.skidding;
             let mut end = if coasting {
-                [at[0] + self.coast[0] * dt, at[1], at[2] + self.coast[1] * dt]
+                [at[0] + self.coast[0] * dt, at[1] + (self.vy - 0.5 * GRAVITY * dt) * dt, at[2] + self.coast[1] * dt]
             } else {
                 // Meter travel along the supported tangent rather than giving the car
                 // its full planar speed plus a free upward velocity on a steep ramp.
@@ -210,8 +232,18 @@ impl Motion {
             } else {
                 if !self.airborne { self.dropping = false; }
                 let (pitch, roll) = angles(grade, heading);
-                settle(&mut self.pitch, &mut self.pitch_rate, pitch, frequency, dt);
-                settle(&mut self.roll, &mut self.roll_rate, roll, frequency, dt);
+                if on_wheels && !self.airborne && !body_support
+                    && let Some(s) = surface && let Some(bank) = s.bank_sample(end) {
+                    // Supported tires follow the road, not a delayed correction toward
+                    // world up. Do not pull a released, overturned or roof-supported car
+                    // toward a wall; those use the existing suspension and flight paths.
+                    (self.pitch, self.roll) = wheel_angles(s, end, heading, bank.1, 0.5 * width);
+                    self.pitch_rate = 0.0;
+                    self.roll_rate = 0.0;
+                } else {
+                    settle(&mut self.pitch, &mut self.pitch_rate, pitch, frequency, dt);
+                    settle(&mut self.roll, &mut self.roll_rate, roll, frequency, dt);
+                }
                 if self.tumbling {
                     // Only a supported chassis can change its suspension reference, and
                     // only over time. Looking at the next sampled face lifted the car on
@@ -320,8 +352,8 @@ fn planar_clearance(at: [f32; 3], end: [f32; 3], surface: Option<&DrivingSurface
     let (x, z) = (end[0] - at[0], end[2] - at[2]);
     let length = x.hypot(z);
     if length == 0.0 { return 1.0; }
-    let mut free = surface.and_then(|s| barriers::sweep(&s.barriers, at,
-        [x / length, z / length], length, 0.5 * width)).map_or(1.0, |r| r.distance / length);
+    let mut free = surface.and_then(|s| s.swept_obstruction(at, [x / length, z / length], length,
+        0.5 * width, Some((end[1] - at[1]) / length))).map_or(1.0, |r| r.distance / length);
     // A released wreck owns its entire descending column, not just its current Y.
     for (k, &column) in reserved.iter().enumerate() {
         if k != own && let Some([x, _, z]) = column

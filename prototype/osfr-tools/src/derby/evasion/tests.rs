@@ -52,7 +52,7 @@ fn wire(svc: &mut DerbyService, key: ParticipantKey, t: u64) -> VehiclePose {
 }
 
 fn flat_with(rails: Vec<Vec<[f32; 2]>>) -> DrivingSurface {
-    DrivingSurface { origin_xz: [-20.0; 2], cell_m: 40.0, columns: 2, chassis_y: vec![0.0; 4], barriers: rails }
+    DrivingSurface { banks: vec![], origin_xz: [-20.0; 2], cell_m: 40.0, columns: 2, chassis_y: vec![0.0; 4], barriers: rails }
 }
 
 #[test]
@@ -82,7 +82,7 @@ fn front_boundary_traffic_and_ridge_occlude_only_the_actual_sight_segment() {
     assert!(!sight([8.0, 0.0, -0.01], &[]));
     assert!(!sight(goal, &[[4.0, 0.0, 0.5]]));
     assert!(sight(goal, &[[4.0, 4.0, 0.0]]));
-    let ridge = DrivingSurface { origin_xz: [0.0; 2], cell_m: 4.0, columns: 3,
+    let ridge = DrivingSurface { banks: vec![], origin_xz: [0.0; 2], cell_m: 4.0, columns: 3,
         chassis_y: vec![0.0, 4.0, 0.0, 0.0, 4.0, 0.0], barriers: vec![] };
     assert!(!visible(ORIGIN, nose, goal, Some(&ridge), std::iter::empty(), 3.0));
 }
@@ -285,37 +285,133 @@ fn a_driver_does_not_chase_unusable_repairs_or_heal_at_range() {
     assert!(s.repair_goal(&s.drivers[&car], ORIGIN).is_none(), "another car took it");
 }
 
+fn wildwood() -> std::sync::Arc<DrivingSurface> {
+    let mut rows: serde_json::Value = serde_json::from_str(include_str!("../../../data/content/derby_rows.json")).unwrap();
+    std::sync::Arc::new(serde_json::from_value(rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap())
+}
+
 #[test]
 fn a_wounded_rival_drives_up_each_shipped_wildwood_bank_for_the_repair() {
-    let mut rows: serde_json::Value = serde_json::from_str(include_str!("../../../data/content/derby_rows.json")).unwrap();
-    let road = std::sync::Arc::new(serde_json::from_value::<DrivingSurface>(rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap());
+    let road = wildwood();
     let mut entry: serde_json::Value = serde_json::from_str(include_str!("../../../data/content/derby_entry.json")).unwrap();
     let pickups: Vec<DerbyPickup> = serde_json::from_value(entry["pickups"].take()).unwrap();
     let rules: DerbyRules = serde_json::from_value(entry["rules"].take()).unwrap();
-    for pad in pickups.into_iter().filter(|p| p.kind == PickupKind::Health) {
+    let pads: Vec<_> = pickups.into_iter().filter(|p| p.kind == PickupKind::Health).collect();
+    let passage_z = pads.iter().map(|p| f32::from_bits(p.position_bits[2])).sum::<f32>() / pads.len() as f32;
+    for pad in pads {
         let goal = pad.position_bits.map(f32::from_bits);
-        let mut start = [goal[0] + 18.0, 0.0, goal[2]];
-        start[1] = road.sample(start).0;
-        let (mut s, k) = bout(start, 8.0, 100.0, DerbyTactics { repair_seek_health_pct: 25, ..Default::default() });
-        s.rules = rules.clone();
-        s.driving_surface = Some(road.clone());
-        s.pickups.insert(pad.id, pad.clone());
-        let driver = s.drivers.get_mut(&k).unwrap();
-        driver.state.health = 1;
-        driver.motion.place(start, Some(&road), None, -std::f32::consts::FRAC_PI_2);
-        driver.pose = Some(npc_pose(k, driver.motion.frame(start), [-8.0, 0.0, 0.0], [0.0; 3], 8.0, 0.0, [0; 4], 950));
-        let mut climb = false;
-        for now in (1000..9000).step_by(50) {
-            let actions = s.tick(now).unwrap();
-            let driver = &s.drivers[&k];
-            let pose = driver.pose.as_ref().unwrap();
-            let at = pose_position(pose).unwrap();
-            climb |= at[1] > start[1] + 0.5 && f32::from_bits(pose.transform_bits[9]) > 0.15;
-            if actions.iter().any(|a| matches!(decode_inner(&a.packet), Ok(DerbyMessage::DestroyPickup(id)) if id == pad.id)) {
-                assert!(climb && distance_squared(at, [goal[0], goal[1], goal[2]]) <= rules.pickup_radius.powi(2));
-                break;
+        // Start on the clear arena lane, then inside the open central passage
+        // with the building's end wall screening a straight line to the pad.
+        for (mut start, direction) in [
+            ([goal[0] + 18.0, 0.0, goal[2]], -1.0_f32),
+            ([goal[0] - 18.0, 0.0, passage_z], 1.0_f32),
+        ] {
+            start[1] = road.sample(start).0;
+            if direction > 0.0 {
+                assert!(barriers::separated(&road.barriers, start, [goal[0], goal[1], goal[2]]));
             }
+            let (mut s, k) = bout(start, 8.0, 100.0, DerbyTactics { repair_seek_health_pct: 25, ..Default::default() });
+            s.rules = rules.clone();
+            s.driving_surface = Some(road.clone());
+            s.pickups.insert(pad.id, pad.clone());
+            let driver = s.drivers.get_mut(&k).unwrap();
+            driver.state.health = 1;
+            driver.motion.place(start, Some(&road), None, direction * std::f32::consts::FRAC_PI_2);
+            driver.pose = Some(npc_pose(k, driver.motion.frame(start), [direction * 8.0, 0.0, 0.0], [0.0; 3], 8.0, 0.0, [0; 4], 950));
+            let mut climb = false;
+            let mut previous = start;
+            for now in (1000..21000).step_by(50) {
+                let actions = s.tick(now).unwrap();
+                let driver = &s.drivers[&k];
+                let pose = driver.pose.as_ref().unwrap();
+                let at = pose_position(pose).unwrap();
+                assert!(!barriers::separated(&road.barriers, previous, at), "crossed a building facade");
+                if road.bank_sample(previous).is_none() && road.bank_sample(at).is_some() {
+                    assert!(at[1] < road.grid_sample(at).0 + 0.5 * rules.contact_radius_m,
+                        "entered through the high back instead of the running surface: {at:?}");
+                }
+                previous = at;
+                climb |= at[1] > start[1] + 0.5 && f32::from_bits(pose.transform_bits[9]) > 0.15;
+                if actions.iter().any(|a| matches!(decode_inner(&a.packet), Ok(DerbyMessage::DestroyPickup(id)) if id == pad.id)) {
+                    assert!(climb && distance_squared(at, [goal[0], goal[1], goal[2]]) <= rules.pickup_radius.powi(2));
+                    break;
+                }
+            }
+            assert_eq!(s.drivers[&k].state.health, 1 + rules.health_pickup,
+                "failed to drive from {start:?} to pad {} (last pose {previous:?})", pad.id);
         }
-        assert_eq!(s.drivers[&k].state.health, 1 + rules.health_pickup, "failed to drive to pad {}", pad.id);
     }
+}
+
+#[test]
+fn actual_wildwood_facade_crossings_are_solid_but_the_central_passage_is_open() {
+    let road = wildwood();
+    // Consecutive native 34/5 poses through building faces 71, 79, 81 and 85
+    // (033717Z); unlike a curve's upper lip these are physical side panels.
+    for (from, to) in [
+        ([234.052, 9.913, 230.779], [234.068, 9.951, 230.759]),
+        ([227.204, 6.592, 194.152], [226.863, 6.600, 193.908]),
+        ([217.263, 6.515, 205.209], [214.915, 6.554, 206.770]),
+        ([207.675, 7.042, 225.420], [207.815, 7.027, 225.448]),
+    ] {
+        let (dx, dz): (f32, f32) = (to[0] - from[0], to[2] - from[2]);
+        let travel = dx.hypot(dz);
+        assert!(road.drive_obstruction(from, [dx / travel, dz / travel], travel, 2.0).is_some(),
+            "the captured chassis can still pass through its building panel: {from:?}");
+    }
+    assert!(road.drive_obstruction([201.0, 7.0, 242.0], [1.0, 0.0], 48.0, 2.0).is_none());
+}
+
+#[test]
+fn exposed_bank_edges_test_the_flying_chassis_at_crossing_and_allow_a_supported_runout() {
+    let road = wildwood();
+    let mut checked = 0;
+    for bank in &road.banks {
+        let slice = &bank.slices[bank.slices.len() / 2];
+        let [lip_x, lip_y] = slice.samples[0];
+        // Fly toward the lip at 10 m/s. The falling car crosses *below*
+        // rim height; the rising car starts lower but clears it in flight.
+        for (y, vy, clears) in [(lip_y + 0.65, 1.0, false), (lip_y - 1.0, 10.0, true)] {
+            let from = [lip_x - 2.35, y, slice.z];
+            let mut m = motion::Motion::default();
+            let heading = std::f32::consts::FRAC_PI_2;
+            m.place(from, None, None, heading);
+            m.advance([from[0] - 0.5, y, from[2]], from, heading, 0.05, None, 3.0, 0, &[], &[]);
+            m.dodge_impulse(vy, 0.0);
+            let at = m.advance(from, from, heading, 0.32, Some(&road), 3.0, 0, &[], &[]);
+            if clears { assert!(at[0] > lip_x + 0.5 && at[1] > lip_y, "{at:?}"); }
+            else { assert!(at[0] < lip_x && at[1] < lip_y, "{at:?}"); }
+        }
+        // A low oblique skid in 033717Z-style bank traffic used to advance
+        // its centre to within millimetres of the outside and fall vertically
+        // with half its chassis inside the wall. Check repeated short sweeps,
+        // not just a long ray whose centre crosses the lip in one step.
+        let mut from = [lip_x - 3.5, lip_y - 6.0, slice.z];
+        let (dx, dz) = (0.8, 0.6);
+        for _ in 0..60 {
+            let step = road.swept_obstruction(from, [dx, dz], 0.10, 1.5, Some(0.0))
+                .map_or(0.10, |hit| hit.distance);
+            from[0] += dx * step;
+            from[2] += dz * step;
+        }
+        // The body can lean against the *back*, not overlap the running face.
+        assert!(bank.sample(from[0] + dx, from[2] + dz).is_none(), "low coast clipped bank: {from:?}");
+        // Drive from the supported face over its passage-side open end. A
+        // bilateral rail, or snapping to dirt at the cut, would kill this runout.
+        let ends = [&bank.slices[0], bank.slices.last().unwrap()];
+        let span = |slice: &BankSlice| slice.samples.last().unwrap()[0] - slice.samples[0][0];
+        let cap = *ends.iter().max_by(|a, b| span(a).total_cmp(&span(b))).unwrap();
+        let outward = (cap.z - slice.z).signum();
+        let x = cap.samples.iter().min_by(|a, b| (a[1] - 9.0).abs().total_cmp(&(b[1] - 9.0).abs())).unwrap()[0];
+        let mut from = [x, 0.0, cap.z - 0.2 * outward];
+        from[1] = road.sample(from).0;
+        let heading = if outward < 0.0 { std::f32::consts::PI } else { 0.0 };
+        assert!(road.drive_obstruction(from, [0.0, outward], 1.5, 2.0).is_none());
+        let mut m = motion::Motion::default();
+        m.place(from, Some(&road), None, heading);
+        let at = m.advance(from, [x, from[1], from[2] + 1.5 * outward], heading, 0.1, Some(&road), 3.0, 0, &[], &[]);
+        assert!((at[2] - cap.z) * outward > 0.5 && at[1] > road.grid_sample(at).0 + 1.0, "{at:?}");
+        checked += 1;
+    }
+    assert_eq!(checked, 2);
 }

@@ -143,7 +143,7 @@ mod climb_tests {
 
     #[test]
     fn grade_setting_selects_a_short_supported_bank_even_with_a_level_crest() {
-        let surface = DrivingSurface { origin_xz: [0.0; 2], cell_m: 4.0, columns: 2,
+        let surface = DrivingSurface { banks: vec![], origin_xz: [0.0; 2], cell_m: 4.0, columns: 2,
             chassis_y: [0.0, 1.2, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4].into_iter()
                 .flat_map(|y| [y; 2]).collect(), barriers: vec![] };
         let lane = |pct| climbing(&surface, [2.0, 0.0, 0.0], [0.0, 1.0], 32.0, 4.0, pct, 100);

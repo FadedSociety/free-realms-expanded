@@ -21,6 +21,9 @@ use std::{
     sync::Arc,
 };
 
+mod bank_route;
+mod banks;
+pub use banks::{BankSlice, DrivingBank};
 mod barriers;
 mod evasion;
 mod grid;
@@ -971,6 +974,9 @@ pub struct DrivingSurface {
     /// Optional open XZ polylines at bumper height. Repeat the first point only for a closed rail.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub barriers: Vec<Vec<[f32; 2]>>,
+    /// Optional bounded surveys for curved roads finer than one base grid cell.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub banks: Vec<DrivingBank>,
 }
 
 impl DrivingSurface {
@@ -980,10 +986,15 @@ impl DrivingSurface {
             && (0.01..=1_000.0).contains(&self.cell_m)
             && self.origin_xz.iter().chain(&self.chassis_y).all(|v| v.abs() <= 1_000_000.0)
             && barriers::valid(&self.barriers)
+            && self.banks.len() <= 16 && self.banks.iter().all(DrivingBank::valid)
     }
 
-    /// Bilinear height and its (dY/dX, dY/dZ) grade, holding the nearest edge outside the grid.
-    fn sample(&self, [x, _, z]: [f32; 3]) -> (f32, [f32; 2]) {
+    fn sample(&self, at: [f32; 3]) -> (f32, [f32; 2]) {
+        self.bank_sample(at).unwrap_or_else(|| self.grid_sample(at))
+    }
+
+    /// Bilinear base height and grade, holding the nearest edge outside the grid.
+    fn grid_sample(&self, [x, _, z]: [f32; 3]) -> (f32, [f32; 2]) {
         let axis = |v, origin, count: usize| {
             let t: f32 = (v - origin) / self.cell_m;
             let edge = (count - 1) as f32;
@@ -3192,8 +3203,7 @@ impl DerbyService {
                                     && gap - clearance > (lane - 0.8 * target_speed).max(2.0 * radius))
                         };
                         let clear = (pull || road == Some(true)) && road.is_some()
-                            && surface.is_none_or(|s| barriers::sweep(
-                                &s.barriers, from, [sx, sz], run, clearance * 0.5).is_none())
+                            && surface.is_none_or(|s| s.drive_obstruction(from, [sx, sz], run, clearance * 0.5).is_none())
                             && positions[..count].iter().enumerate().all(|(k, at)| {
                                 let Some(at) = at else { return true };
                                 if k == i || (pull && Some(k) == victim) { return true; }
@@ -3225,7 +3235,7 @@ impl DerbyService {
                     let normal_top = 2.5 * npc.speed_mps;
                     let accel = (1.6 * (forward - 4.0)).clamp(4.25, 16.5);
                     let next = if reverse || surface.is_some_and(|s|
-                        barriers::back_out(&s.barriers, from, prior_heading, clearance, forward, npc.speed_mps)) {
+                        barriers::back_out(s, from, prior_heading, clearance, forward, npc.speed_mps)) {
                         (forward - 28.0 * seconds).max(-npc.speed_mps)
                     } else if forward < 0.0 {
                         (forward + 28.0 * seconds).min(0.0)
@@ -3251,7 +3261,7 @@ impl DerbyService {
                     (position, yaw_step, steering, sim_speed) = steer_clear(
                         from, previous, prior_heading, wanted, travel,
                         seconds, &npc, gap, clearance, i, victim, &positions[..count],
-                        self.driving_surface.as_ref().map_or(&[], |s| &s.barriers[..]),
+                        surface,
                     );
                     // Use the achieved speed after wheel, rails and traffic, but before
                     // impact. Reaching the intended bumper is not a reason to lift early.
@@ -3545,7 +3555,7 @@ fn steer_clear(
     from: [f32; 3], previous: &VehiclePose, prior: f32, wanted: f32, travel: f32,
     seconds: f32, npc: &NpcDriving, gap: f32, clearance: f32, own: usize,
     victim: Option<usize>, positions: &[Option<[f32; 3]>],
-    rails: &barriers::Rails,
+    surface: Option<&DrivingSurface>,
 ) -> ([f32; 3], f32, f32, f32) {
     use std::f32::consts::{FRAC_PI_2, PI};
     // Each of the seven retail AI cars' increasing 34/5 steering inputs ramps at a
@@ -3580,7 +3590,7 @@ fn steer_clear(
             }
         }
         // Vehicle-to-vehicle clearance includes two chassis. Only one bumper approaches a wall.
-        if let Some(hit) = barriers::sweep(rails, from, [sx, sz], free, radius * 0.5) {
+        if let Some(hit) = surface.and_then(|s| s.drive_obstruction(from, [sx, sz], free, radius * 0.5)) {
             let [x, z] = hit.offset;
             return (hit.distance, Some((x, 0.0, z)), Some(hit.tangent));
         }
@@ -3596,7 +3606,7 @@ fn steer_clear(
     let margin = clearance * 0.25;
     let envelope = clearance + margin;
     let mut look = travel.abs().max(2.0 * envelope + npc.speed_mps * YAW_RESPONSE_S);
-    if !rails.is_empty() {
+    if surface.is_some_and(|s| !s.barriers.is_empty() || !s.banks.is_empty()) {
         let [vx, _, vz, _] = previous.vector_a_bits.map(f32::from_bits);
         look = look.max(vx.hypot(vz) / yaw_limit);
     }
