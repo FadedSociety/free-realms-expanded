@@ -328,6 +328,8 @@ pub struct Gameplay {
     world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
     /// The authored content directory (data/content), for developer reloads.
     content_dir: PathBuf,
+    /// Derby loads from the session's package, not the NPC catalogue fallback.
+    derby_content_dir: PathBuf,
     mystery_chests: Option<Arc<MysteryChests>>,
     pending_chest: Option<i32>,
     /// T538: the world tick's queued dance-off join hook; transient, never saved.
@@ -1380,6 +1382,7 @@ impl Gameplay {
             group_credit: None,
             consumable_effects: Default::default(),
             content_dir: npc_content.to_path_buf(),
+            derby_content_dir: directory.to_path_buf(),
         })
     }
 
@@ -2286,6 +2289,9 @@ impl Gameplay {
             });
         }
         if self.derby_active() {
+            if let Some(out) = self.derby_reload_command(inner, character, now_ms)? {
+                return Ok(out);
+            }
             let mut staged = self.clone();
             let out = staged.handle_derby(inner, character, now_ms)?;
             *self = staged;

@@ -132,6 +132,7 @@ struct DerbyRowContent {
     /// Reconstructed willingness to trade a head-on impact for a finish, in percent.
     aggression_pct: Option<u8>,
     climb_boost_grade_pct: Option<u8>,
+    climb_max_grade_pct: Option<u8>,
     /// The arena this row zones into (Frost Ridge's `sh_dm_arena`, Tangletrack's `bw_dm_arena`);
     /// unset inherits the default package's.
     #[serde(default)]
@@ -178,6 +179,7 @@ pub struct DerbyRow {
     surface: Option<Arc<DrivingSurface>>,
     aggression_pct: u8,
     climb_boost_grade_pct: u8,
+    climb_max_grade_pct: u8,
 }
 
 impl DerbyRow {
@@ -196,14 +198,16 @@ impl DerbyRow {
         self.npc_driving
     }
 
-    fn apply_arena(&self, service: &mut DerbyService, mut grid_rng: crate::power_ups::Rng) -> io::Result<()> {
+    fn apply_arena(&self, service: &mut DerbyService, mut grid_rng: crate::power_ups::Rng,
+        previous: impl Fn(ParticipantKey) -> Option<[u32; 2]>) -> io::Result<()> {
         service.aggression_pct = self.aggression_pct;
         service.climb_boost_grade_pct = self.climb_boost_grade_pct;
+        service.climb_max_grade_pct = self.climb_max_grade_pct;
         if let Some(surface) = &self.surface {
             service.set_driving_surface(Arc::clone(surface)).map_err(invalid)?;
         }
         service.set_npc_vehicles(self.package.npc_vehicles.clone()).map_err(invalid)?;
-        service.deal_grid(self.start_grid.to_vec(), &mut grid_rng);
+        service.deal_grid(self.start_grid.to_vec(), &mut grid_rng, previous);
         Ok(())
     }
 }
@@ -278,6 +282,8 @@ pub struct DerbyGateway {
     previous_job: Option<i32>,
     /// Completion ledger, newest last; see `DerbyGatewayState::paid_matches`.
     paid_matches: Vec<i32>,
+    /// Session-local, shared by solo and room entry; never a movement report or a save field.
+    pub(crate) previous_grid_xz: Option<[u32; 2]>,
     /// L931: the arena visit of the live match.
     arena: Option<ArenaVisit>,
     /// MiniGameData name ids by row, so each offer shows its own game.
@@ -360,7 +366,8 @@ fn load_gates(directory: &Path) -> io::Result<Option<DerbyGates>> {
     let Some(bytes) = read_regular_limited(&path, MAX_GATES_BYTES, "derby gates")? else {
         return Ok(None);
     };
-    let gates: DerbyGates = serde_json::from_slice(&bytes).map_err(invalid)?;
+    let gates: DerbyGates = serde_json::from_slice(&bytes)
+        .map_err(|e| invalid(format!("derby_gates.json: {e}")))?;
     if gates.schema_version != 1
         || gates.menu_string_id == 0
         || gates.npcs.len() > MAX_DERBY_GATES
@@ -382,7 +389,8 @@ fn load_rows(directory: &Path) -> io::Result<DerbyRowsFile> {
     let Some(bytes) = read_regular_limited(&path, MAX_ROWS_BYTES, "derby rows")? else {
         return Ok(DerbyRowsFile::default());
     };
-    let rows: DerbyRowsFile = serde_json::from_slice(&bytes).map_err(invalid)?;
+    let rows: DerbyRowsFile = serde_json::from_slice(&bytes)
+        .map_err(|e| invalid(format!("derby_rows.json: {e}")))?;
     if rows.schema_version != 1 || rows.rows.len() > MAX_DERBY_ROWS {
         return Err(invalid("invalid derby rows file"));
     }
@@ -517,6 +525,10 @@ fn resolve_row(
     if climb_boost_grade_pct > 100 {
         return Err(invalid(format!("derby row {}: climb_boost_grade_pct must be 0..=100", row.game_id)));
     }
+    let climb_max_grade_pct = row.climb_max_grade_pct.unwrap_or(crate::derby::DEFAULT_CLIMB_MAX_GRADE_PCT);
+    if !(1..=100).contains(&climb_max_grade_pct) {
+        return Err(invalid(format!("derby row {}: climb_max_grade_pct must be 1..=100", row.game_id)));
+    }
     Ok(DerbyRow {
         package: Arc::new(package),
         start_grid,
@@ -525,10 +537,42 @@ fn resolve_row(
         surface: None,
         aggression_pct,
         climb_boost_grade_pct,
+        climb_max_grade_pct,
     })
 }
 
 impl DerbyGateway {
+    /// Replace authored tables only. Instance ids, paid matches, vehicle selection,
+    /// and the last grid column belong to the driver, not the content package.
+    /// Returns whether the Games window must rejoin its row ids.
+    pub(crate) fn reload(&mut self, directory: &Path) -> io::Result<bool> {
+        if self.active() || self.arena.is_some() {
+            return Err(invalid("leave the current derby and return to the world before reloading"));
+        }
+        let next = Self::load(directory, None)
+            .map_err(|error| invalid(format!("derby package: {error}")))?
+            .ok_or_else(|| invalid("restore derby_entry.json before reloading derby"))?;
+        // NPC menu registrations live outside the Derby package. Do not claim
+        // to have published an entry point the NPC still cannot offer.
+        let menu = |g: &Self| g.lobby().map(|l| (l.lobby_type, l.menu_string_id, l.solo_menu_string_id));
+        if self.gate_npcs() != next.gate_npcs() || self.menu_string_id() != next.menu_string_id()
+            || menu(self) != menu(&next)
+        {
+            return Err(invalid("restore the previous derby gate and lobby menu bindings; changing NPC entry points requires a restart"));
+        }
+        if !next.preserves_rooms(self) {
+            return Err(invalid("restore the previous derby lobby options and track capacity; changing room structure requires a restart"));
+        }
+        let rows_changed = self.rows.iter().map(DerbyRow::game_id)
+            .ne(next.rows.iter().map(DerbyRow::game_id));
+        self.content = next.content;
+        self.rows = next.rows;
+        self.row_names = next.row_names;
+        self.gates = next.gates;
+        self.lobby = next.lobby;
+        Ok(rows_changed)
+    }
+
     /// Load the content package, its optional NPC gate list and this character's completion
     /// ledger. Absent content leaves the route disabled; malformed present content or ledger
     /// rejects the world load instead of degrading silently.
@@ -538,7 +582,7 @@ impl DerbyGateway {
             return Ok(None);
         };
         let content: DerbyGatewayContent =
-            serde_json::from_slice(&bytes).map_err(|error| invalid(error.to_string()))?;
+            serde_json::from_slice(&bytes).map_err(|e| invalid(format!("derby_entry.json: {e}")))?;
         let rows = load_rows(directory)?;
         let minigames = load_minigames(directory)?;
         let mut gateway = Self::build(
@@ -560,6 +604,9 @@ impl DerbyGateway {
                 return Err(invalid(format!("derby driving surface has no hosted scene: {name}")));
             }
             for row in matches {
+                for slot in Arc::make_mut(&mut row.start_grid) {
+                    surface.support_start(slot).map_err(|e| invalid(format!("derby row {}: {e}", row.package.game_id)))?;
+                }
                 row.surface = Some(Arc::clone(&surface));
             }
         }
@@ -676,6 +723,7 @@ impl DerbyGateway {
                 surface: None,
                 aggression_pct: crate::derby::DEFAULT_AGGRESSION_PCT,
                 climb_boost_grade_pct: crate::derby::DEFAULT_CLIMB_BOOST_GRADE_PCT,
+                climb_max_grade_pct: crate::derby::DEFAULT_CLIMB_MAX_GRADE_PCT,
             }),
         );
         Ok(Self {
@@ -687,6 +735,7 @@ impl DerbyGateway {
             next_instance: FIRST_DERBY_INSTANCE,
             previous_job: None,
             paid_matches: Vec::new(),
+            previous_grid_xz: None,
             arena: None,
             row_names,
             player_vehicle: None,
@@ -829,7 +878,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(|error| invalid(error.to_string()))?;
-        row.apply_arena(&mut service, crate::power_ups::Rng::from_entropy()?)?;
+        row.apply_arena(&mut service, crate::power_ups::Rng::from_entropy()?, |_| self.previous_grid_xz)?;
         service
             .set_npc_driving(npc_driving)
             .map_err(|error| invalid(error.to_string()))?;
@@ -848,6 +897,7 @@ impl DerbyGateway {
         self.next_instance = instance
             .checked_add(1)
             .ok_or_else(|| invalid("derby instance overflow"))?;
+        self.previous_grid_xz = service.grid_column(owner);
         self.service = Some(service);
         self.owner = Some(owner);
         self.previous_job = None;
@@ -1059,6 +1109,9 @@ impl DerbyGateway {
 
     /// The entered row's effective package; the default package when no match is live.
     fn active_package(&self) -> &DerbyGatewayContent {
+        if let Some(package) = &self.hosting.package {
+            return package;
+        }
         self.service
             .as_ref()
             .and_then(|service| {

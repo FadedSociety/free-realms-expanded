@@ -85,6 +85,7 @@ pub fn can_run_realm_command(role: AccountRole, command: &str) -> bool {
                 | "here"
                 | "reload all"
                 | "reload battles"
+                | "reload derby"
                 | "reload enemies"
                 | "reload abilities"
                 | "reload behaviours"

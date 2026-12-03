@@ -288,11 +288,12 @@ fn menu_option(menu: &[Vec<u8>], label: u32) -> Option<i32> {
     })
 }
 
-/// L931: pose the player's car beside `npc`'s, where a contact counts.
-fn beside(gateway: &mut Gateway, key: ParticipantKey, npc: ParticipantKey, now: u64) {
-    let at = gateway.gameplay().unwrap().derby_driver_position(npc);
-    let at = at.expect("the car has a pose");
-    gateway.handle_at(&wrap(&pose(key, at)), now).unwrap();
+fn ram(gateway: &mut Gateway, key: ParticipantKey, npc: ParticipantKey, now: &mut u64) -> GatewayOutcome {
+    let at = gateway.gameplay().unwrap().derby_driver_position(npc).unwrap();
+    derby_play::ram_to_ko(key, npc, at, now, 7, |msg, t| match msg {
+        Some(p) => gateway.handle_at(&wrap(p), t).unwrap(),
+        None => gateway.tick_at(t).unwrap(),
+    }, |out| &out.replies)
 }
 
 fn offer_instance(replies: &[Vec<u8>]) -> i32 {
@@ -459,13 +460,9 @@ fn drive_to_results(
     gateway
         .handle_at(&wrap(&pose(key, [0.0, 0.0, 0.0])), base + 2_900)
         .unwrap();
-    for (index, npc) in npcs.iter().enumerate() {
-        let at = base + 3_000 + index as u64 * 100;
-        // L931: the arena's cars stand apart; a hit is made beside the car it hits.
-        beside(gateway, key, *npc, at - 1);
-        let out = gateway
-            .handle_at(&wrap(&hit_for(key, *npc, 10_000.0)), at)
-            .unwrap();
+    let mut clock = base + 2_900;
+    for &npc in npcs {
+        let out = ram(gateway, key, npc, &mut clock);
         // rc-0137: a contact saves nothing (the match is connection-local); its 34/11 says it
         // was resolved.
         assert!(
@@ -478,7 +475,7 @@ fn drive_to_results(
             "the first seven knockouts stay below the 22-point target"
         );
     }
-    let respawn_at = base + 8_000;
+    let respawn_at = clock + 6_000;
     gateway
         .handle_at(&wrap(&pose(key, [0.0, 0.0, 0.0])), respawn_at - 100)
         .unwrap();
@@ -491,12 +488,9 @@ fn drive_to_results(
     );
     let respawn_at = respawn_at + 1_000;
     gateway.tick_at(respawn_at).unwrap();
-    for (index, npc) in npcs.iter().take(4).enumerate() {
-        let at = respawn_at + 100 + index as u64 * 100;
-        beside(gateway, key, *npc, at - 1);
-        gateway
-            .handle_at(&wrap(&hit_for(key, *npc, 10_000.0)), at)
-            .unwrap();
+    clock = respawn_at;
+    for &npc in npcs.iter().take(4) {
+        ram(gateway, key, npc, &mut clock);
     }
     assert_eq!(
         gateway.gameplay().unwrap().derby_phase(),

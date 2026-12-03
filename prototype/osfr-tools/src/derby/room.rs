@@ -276,9 +276,10 @@ mod tests {
         service.handle_client(HOST, &pose_at(HOST, 499.0), 2_100).unwrap();
         assert_eq!(hit(&mut service, 2_200), 0, "the jump scores nothing");
         assert_eq!(hit(&mut service, 3_900), 0, "nor inside the penalty");
+        service.handle_client(HOST, &pose_at(HOST, 496.0), 4_050).unwrap();
         service.handle_client(GUEST, &pose_at(GUEST, 500.0), 4_150).unwrap();
         service.handle_client(HOST, &pose_at(HOST, 499.5), 4_150).unwrap();
-        assert!(hit(&mut service, 4_200) > 0, "a car that stayed beside them hits");
+        assert!(hit(&mut service, 4_200) > 0, "a measured new approach after the penalty hits");
     }
 
     #[test]

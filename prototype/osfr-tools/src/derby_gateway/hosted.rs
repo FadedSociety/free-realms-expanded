@@ -119,7 +119,8 @@ pub(super) fn load_lobby(directory: &Path) -> io::Result<Option<Arc<DerbyLobby>>
     let Some(bytes) = read_regular_limited(&path, MAX_LOBBY_BYTES, "derby lobby")? else {
         return Ok(None);
     };
-    let lobby: DerbyLobby = serde_json::from_slice(&bytes).map_err(invalid)?;
+    let lobby: DerbyLobby = serde_json::from_slice(&bytes)
+        .map_err(|e| invalid(format!("{LOBBY_FILE}: {e}")))?;
     lobby.check()?;
     Ok(Some(Arc::new(lobby)))
 }
@@ -132,6 +133,8 @@ pub struct DerbySeat {
     pub name: String,
     pub look: Option<Vec<u8>>,
     pub next_instance: u32,
+    /// This driver's last arena marker in this connection, as X/Z float bits.
+    pub previous_grid_xz: Option<[u32; 2]>,
 }
 
 /// The match as the World holds it between messages.
@@ -142,6 +145,7 @@ pub struct HostedDerby {
     /// Whether the room keeps the list open across zoning and drops its row on return.
     pub keep_lobby: bool,
     service: DerbyService,
+    package: Arc<DerbyGatewayContent>,
     /// Drivers whose own run is over (closed, quit or gone).
     gone: BTreeSet<u64>,
     /// When the start began to wait on its drivers; one deadline for the whole start.
@@ -250,6 +254,8 @@ enum LobbyExit {
 pub(super) struct Hosting {
     /// The room this driver sits in.
     room: Option<u32>,
+    /// The host's effective row also governs every guest's arena, goal and payout.
+    pub(super) package: Option<Arc<DerbyGatewayContent>>,
     /// The start records are still to send (the driver's first tick after the countdown).
     begin: bool,
     /// The World's match, lent for this transaction.
@@ -265,6 +271,34 @@ pub(super) struct Hosting {
 }
 
 impl DerbyGateway {
+    /// Rooms keep their option keys and seat limits outside the session. A
+    /// tuning reload may not invalidate a room that the old package admitted.
+    pub(super) fn preserves_rooms(&self, old: &Self) -> bool {
+        let Some(before) = old.lobby() else { return true };
+        let Some(after) = self.lobby() else { return false };
+        if before.lobby_type != after.lobby_type
+            || before.max_players_setting != after.max_players_setting
+            || before.default_max_players != after.default_max_players
+            || before.track_setting != after.track_setting
+            || before.default_track != after.default_track
+            || before.ai_setting != after.ai_setting || before.default_ai != after.default_ai
+            || before.auto_start_setting != after.auto_start_setting || before.yes != after.yes
+            || before.total_time_setting != after.total_time_setting
+            || !before.max_players.iter().all(|(k, v)| after.max_players.get(k) == Some(v))
+            || !before.tracks.iter().all(|(k, v)| after.tracks.get(k) == Some(v))
+            || !before.total_time_s.keys().all(|k| after.total_time_s.contains_key(k))
+        {
+            return false;
+        }
+        before.tracks.values().chain([&before.default_track]).all(|id| {
+            let slots = |g: &Self| g.rows.iter().find(|r| r.game_id() == *id)
+                .map_or(0, |r| r.start_grid.len());
+            let (was, now) = (slots(old), slots(self));
+            before.max_players.values().chain([&before.default_max_players])
+                .all(|&seats| seats > was || seats <= now)
+        })
+    }
+
     pub fn lobby(&self) -> Option<&DerbyLobby> {
         self.lobby.as_deref()
     }
@@ -357,12 +391,14 @@ impl DerbyGateway {
         if !plan.ai {
             service.set_field(0, None);
         }
-        row.apply_arena(&mut service, grid_rng)?;
+        row.apply_arena(&mut service, grid_rng, |key| seats.iter().find(|s| s.guid == key.0)
+            .and_then(|seat| seat.previous_grid_xz))?;
         service.set_pose_guard(lobby.max_pose_speed_mps, lobby.pose_jump_penalty_ms);
         service.go();
         Ok(HostedDerby {
             room,
             lobby_type: lobby.lobby_type,
+            package: Arc::clone(&row.package),
             keep_lobby: lobby.keep_lobby,
             service,
             gone: BTreeSet::new(),
@@ -375,6 +411,7 @@ impl DerbyGateway {
     /// Take this driver's seat in `table`: their start records go out on their next tick.
     pub fn sit(&mut self, table: &HostedDerby, guid: u64) {
         let instance = table.instance_id().unsigned_abs();
+        self.previous_grid_xz = table.service.grid_column(ParticipantKey(guid));
         self.service = Some(table.service.clone());
         self.owner = Some(ParticipantKey(guid));
         self.next_instance = self.next_instance.max(instance.saturating_add(1));
@@ -382,6 +419,7 @@ impl DerbyGateway {
         self.arena = None;
         self.hosting = Hosting {
             room: Some(table.room),
+            package: Some(Arc::clone(&table.package)),
             begin: true,
             lobby_exit: Some(if table.keep_lobby {
                 LobbyExit::LeaveOnReturn { room: table.room, lobby_type: table.lobby_type }
@@ -470,6 +508,7 @@ impl DerbyGateway {
     /// Give up the seat; the World's copy of the match stays as it was lent.
     pub(super) fn leave_room(&mut self) {
         self.hosting.room = None;
+        self.hosting.package = None;
         self.hosting.begin = false;
         self.hosting.orphaned = false;
     }

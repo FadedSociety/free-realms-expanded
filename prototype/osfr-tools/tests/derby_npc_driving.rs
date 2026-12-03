@@ -570,11 +570,11 @@ fn a_rival_hit_by_a_human_drives_out_of_contact() {
     derby.handle_client(HUMAN, &pose_packet(HUMAN, START), 4_200).unwrap();
     let (key, mut at) = npc_poses(&derby.tick(4_300).unwrap())[0];
     at[0] -= 0.8 * radius;
-    derby.handle_client(HUMAN, &pose_packet(HUMAN, at), 4_320).unwrap();
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, at), 4_380).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: HUMAN, other: key, impact_bits: 5.0f32.to_bits(),
     })).unwrap();
-    derby.handle_client(HUMAN, &hit, 4_330).unwrap();
+    derby.handle_client(HUMAN, &hit, 4_390).unwrap();
     let mut distance = 0.8 * radius;
     for now in (4_400..=5_000).step_by(100) {
         let (_, after) = npc_poses(&derby.tick(now).unwrap())[0];
@@ -925,38 +925,23 @@ fn an_offset_human_ram_rolls_the_rival_then_it_rights_and_drives_but_a_centered_
 }
 
 #[test]
-fn a_grid_drop_holds_above_occupied_bumpers_then_falls_before_it_can_drive() {
+fn a_lifted_marker_creates_a_supported_car_that_can_drive_without_falling() {
     let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
         Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
     derby.set_npc_vehicles(vec![grid_car([0.0, 8.0, 0.0])]).unwrap();
     derby.set_driving_surface(osfr_tools::derby::DrivingSurface { origin_xz: [-10.0; 2],
         cell_m: 20.0, columns: 2, chassis_y: vec![0.0; 4], barriers: vec![] }.into()).unwrap();
-    run_to_live(&mut derby);
-    let mut roof = 0.0;
+    let placed = messages(&register_grid(&mut derby, &[HUMAN])).into_iter().find_map(|p| match p {
+        DerbyMessage::CreateVehicle(v) if v.key != HUMAN => Some(v), _ => None,
+    }).unwrap();
+    assert_eq!(f32::from_bits(placed.start_transform_bits[13]), 0.0, "34/10 sets the native reset destination");
+    count_down(&mut derby, &[HUMAN]);
     for now in (4_200..=4_500).step_by(50) {
-        derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0; 3]), now).unwrap();
-        let p = rival_sample(&derby.tick(now).unwrap());
-        let m = p.transform_bits.map(f32::from_bits);
-        assert!(m[13] > 1.5 && m[13] < 8.0, "passed through another chassis or never descended");
-        assert_eq!((m[12], m[14], p.controls_bits), (0.0, 0.0, [0; 3]));
-        roof = m[13];
-    }
-    let mut falling = 0;
-    for now in (4_550..=6_000).step_by(50) {
         derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 0.0, 40.0]), now).unwrap();
         let p = rival_sample(&derby.tick(now).unwrap());
-        let m = p.transform_bits.map(f32::from_bits);
-        if m[13] > 0.001 {
-            assert!(m[13] < roof && m[12] == 0.0 && m[14] == 0.0);
-            assert_eq!(p.controls_bits, [0; 3]);
-            roof = m[13];
-            falling += 1;
-        } else if m[14] > 0.0 {
-            assert!(falling >= 3, "teleported down once the column cleared");
-            return;
-        }
+        assert_eq!(f32::from_bits(p.transform_bits[13]), 0.0);
+        if now == 4_500 { assert!(f32::from_bits(p.transform_bits[14]) > 0.0); }
     }
-    panic!("never landed and regained the wheels");
 }
 
 #[test]
@@ -1076,11 +1061,15 @@ fn a_moving_rival_stops_on_the_lethal_hit_and_stays_put_until_its_grid_reset() {
     derby.tick(4_200).unwrap();
     let moving = pose_in(&derby.tick(4_300).unwrap()).unwrap();
     assert!(f32::from_bits(moving.vector_a_bits[2]) > 0.0);
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 6.0, 3.0]), 4_300).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: HUMAN, other: moving.key, impact_bits: 100.0_f32.to_bits(),
     })).unwrap();
     let ko = derby.handle_client(HUMAN, &hit, 4_300).unwrap();
     assert_eq!(derby.driver(moving.key).unwrap().health, 0);
+    // Finish the pass. Leaving the human at the impact position would occupy the
+    // rival's reset column and correctly postpone the native reset cue.
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 6.0, -8.0]), 4_600).unwrap();
     let mut last = moving.sequence;
     for events in [ko, derby.tick(5_300).unwrap(), derby.tick(8_200).unwrap()] {
         let held = pose_in(&events).expect("stop on the hit, not just on a later tick");
@@ -1102,7 +1091,7 @@ fn a_moving_rival_stops_on_the_lethal_hit_and_stays_put_until_its_grid_reset() {
 
 #[test]
 fn a_human_hit_lands_on_a_driven_npc_where_it_stands() {
-    let mut service = service(DerbyRules::default(), Some(driving()));
+    let mut service = service(DerbyRules { start_health: 10, ..DerbyRules::default() }, Some(driving()));
     run_to_live(&mut service);
     service
         .handle_client(HUMAN, &pose_packet(HUMAN, START), 4_200)
@@ -1111,20 +1100,18 @@ fn a_human_hit_lands_on_a_driven_npc_where_it_stands() {
     let (npc, position) = placed[0];
 
     // The human drives to where the server says the NPC stands and reports the contact.
-    service
-        .handle_client(HUMAN, &pose_packet(HUMAN, position), 4_310)
-        .unwrap();
+    service.handle_client(HUMAN, &pose_packet(HUMAN, [position[0] - 2.0, position[1], position[2]]), 4_450).unwrap();
     let report = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: HUMAN,
         other: npc,
         impact_bits: 100.0_f32.to_bits(),
     }))
     .unwrap();
-    service.handle_client(HUMAN, &report, 4_320).unwrap();
+    service.handle_client(HUMAN, &report, 4_450).unwrap();
     assert_eq!(
         service.driver(npc).unwrap().health,
         0,
-        "a 100 impact knocks out a 100 health NPC"
+        "the measured approach wrecks the low-health rival"
     );
     assert_eq!(service.driver(HUMAN).unwrap().score, 2);
 }
@@ -1136,6 +1123,7 @@ fn a_human_hit_lands_on_a_driven_npc_where_it_stands() {
 fn a_named_knock_out_meets_the_rows_goal_and_another_name_misses_it() {
     for (required, expected) in [(19_355, true), (19_366, false)] {
         let rules = DerbyRules {
+            start_health: 10,
             time_limit_ms: Some(120_000),
             ..DerbyRules::default()
         };
@@ -1164,16 +1152,14 @@ fn a_named_knock_out_meets_the_rows_goal_and_another_name_misses_it() {
             .find(|(key, _)| *key == slot_one)
             .copied()
             .expect("slot 1 is placed");
-        service
-            .handle_client(HUMAN, &pose_packet(HUMAN, position), 4_310)
-            .unwrap();
+        service.handle_client(HUMAN, &pose_packet(HUMAN, [position[0] - 2.0, position[1], position[2]]), 4_450).unwrap();
         let report = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
             reporter: HUMAN,
             other: slot_one,
             impact_bits: 100.0_f32.to_bits(),
         }))
         .unwrap();
-        service.handle_client(HUMAN, &report, 4_320).unwrap();
+        service.handle_client(HUMAN, &report, 4_450).unwrap();
         let human = service.driver(HUMAN).unwrap();
         assert_eq!(human.knockouts_made, 1);
         assert_eq!(human.named_knockouts.get(&19_355), Some(&1));
@@ -1283,7 +1269,7 @@ fn a_ram_needs_closing_motion_not_just_a_target_inside_the_bumpers() {
         (impulse, derby.driver(HUMAN).unwrap().damage_received)
     };
     let (parked, parked_damage) = run(0.0);
-    let (oncoming, oncoming_damage) = run(-driving().speed_mps);
+    let (oncoming, oncoming_damage) = run(-3.0);
     assert!(oncoming.unwrap() > parked.unwrap() && oncoming_damage > parked_damage);
     assert_eq!(run(driving().speed_mps), (None, 0), "a matching-speed car is not rammed");
 }
@@ -1478,16 +1464,17 @@ fn independent_wreck(gateway: &osfr_tools::derby_gateway::DerbyGateway, seed: u6
     // The real hosted five-seat Wildwood row, easy speed, authored grid/surface and four-minute clock.
     let room = gateway.host_with_grid_rng(10, &[(2, 4), (6, 10), (10, 21)], &[DerbySeat {
         guid: HUMAN.0, name: String::from("Test Driver"), look: None, next_instance: INSTANCE as u32,
+        previous_grid_xz: None,
     }], Rng::seeded(seed)).unwrap();
     let mut derby = room.service().clone();
     let setup = derby.handle_client(HUMAN, &derby_play::register_for(HUMAN), 0).unwrap();
-    let mut grid = setup.iter().filter(|a| a.packet.starts_with(&[34, 0, 10, 0]))
+    let grid = setup.iter().filter(|a| a.packet.starts_with(&[34, 0, 10, 0]))
         .find_map(|a| match decode_inner(&a.packet).unwrap() {
         DerbyMessage::CreateVehicle(v) if v.key == HUMAN =>
             Some([12, 13, 14].map(|i| f32::from_bits(v.start_transform_bits[i]))),
         _ => None,
     }).unwrap();
-    grid[1] = derby.road_height_at(grid).expect("the parked human has landed on the road");
+    assert_eq!(Some(grid[1]), derby.road_height_at(grid), "park at the actual 34/10; no synthetic landing");
     count_down(&mut derby, &[HUMAN]);
     let mut hits = BTreeMap::<ParticipantKey, usize>::new();
     for now in (4_150..=244_100).step_by(50) {

@@ -12,6 +12,19 @@ fn grid(at: [f32; 3], [x, z]: [f32; 2]) -> DerbyVehicleTemplate {
             at[0], at[1], at[2], 1.0].map(f32::to_bits) }
 }
 
+fn start(derby: &mut DerbyService) {
+    derby.offer_packet().unwrap();
+    derby.handle_minigame_packet(&derby_play::start_request(1)).unwrap();
+    for key in HUMANS { derby.handle_client(key, &derby_play::register_for(key), 0).unwrap(); }
+    for phase in 3..=8 {
+        for key in HUMANS { derby.handle_client(key, &derby_play::phase_for(key, phase), phase as u64).unwrap(); }
+    }
+    for count in (0..=4).rev() {
+        for key in HUMANS { derby.handle_client(key, &derby_play::countdown_for(key, count),
+            100 + u64::from(4 - count) * 1000).unwrap(); }
+    }
+}
+
 fn crossing(height: f32, health: u32, shielded: bool, stagger: f32)
     -> (f32, Vec<(ParticipantKey, ParticipantKey)>, DerbyService, bool) {
     let rules = DerbyRules { max_drivers: 4, start_health: health, shield_duration_ms: 20_000, ..Default::default() };
@@ -33,16 +46,7 @@ fn crossing(height: f32, health: u32, shielded: bool, stagger: f32)
     // At cruise under boost a 250 ms relay step travels 10.8 m. Put the crossing in its
     // middle: the start and end bumpers are clear, but the simultaneous paths intersect.
     derby.set_npc_vehicles(vec![grid(positions[0], north), grid(positions[1], east)]).unwrap();
-    derby.offer_packet().unwrap();
-    derby.handle_minigame_packet(&derby_play::start_request(1)).unwrap();
-    for key in HUMANS { derby.handle_client(key, &derby_play::register_for(key), 0).unwrap(); }
-    for phase in 3..=8 {
-        for key in HUMANS { derby.handle_client(key, &derby_play::phase_for(key, phase), phase as u64).unwrap(); }
-    }
-    for count in (0..=4).rev() {
-        for key in HUMANS { derby.handle_client(key, &derby_play::countdown_for(key, count),
-            100 + u64::from(4 - count) * 1000).unwrap(); }
-    }
+    start(&mut derby);
     let mut hits = Vec::new();
     let mut closest = f32::INFINITY;
     let mut tipped_after_hit = false;
@@ -157,4 +161,75 @@ fn an_off_center_crossing_tips_a_moving_rival_in_the_broadcast_pose() {
     let (closest, hits, _, tipped) = crossing(0.0, 100, false, 2.0);
     assert!(closest < 4.0 && !hits.is_empty(), "the staggered rivals must actually collide");
     assert!(tipped, "on flat ground an offset ram must produce pitch/roll, not only a health change");
+}
+
+fn reported_bout() -> DerbyService {
+    let rules = DerbyRules { max_drivers: 2, contact_damage_per_unit: 0.01,
+        max_damage_per_contact: 200, ..DerbyRules::default() };
+    let [human, rival] = HUMANS;
+    let car = grid([0.0; 3], [0.0, 1.0]);
+    let mut derby = DerbyService::new(1, 39, human, car.clone(), rules, vec![]).unwrap();
+    derby.add_human(rival, car).unwrap();
+    start(&mut derby);
+    derby
+}
+
+fn reported_pose(key: ParticipantKey, x: f32, facing: [f32; 2], time: u64) -> Vec<u8> {
+    encode_inner(&DerbyMessage::VehiclePose(VehiclePose {
+        key, transform_bits: grid([x, 0.0, 0.0], facing).start_transform_bits,
+        vector_a_bits: [900.0_f32.to_bits(), 0, 0, 0], vector_b_bits: [0; 4],
+        controls_bits: [0; 3], flags: [0; 4], sequence: time,
+    })).unwrap()
+}
+
+#[test]
+fn reported_force_is_bounded_by_observed_closing_speed_not_the_native_impulse_or_velocity_field() {
+    let derby = reported_bout();
+    let [human, rival] = HUMANS;
+    let pose = |key, x, t| reported_pose(key, x, [0.0, 1.0], t);
+    let claim = derby_play::hit_for(human, rival, 7_387.0);
+    for (start_x, loss) in [(-2.0, 0), (-2.4, 1), (-4.0, 12), (-5.0, 20), (-52.0, 0)] {
+        let mut bout = derby.clone();
+        bout.handle_client(human, &pose(human, start_x, 4_900), 4_900).unwrap();
+        bout.handle_client(rival, &pose(rival, 0.0, 5_000), 5_000).unwrap();
+        bout.handle_client(human, &pose(human, -2.0, 5_000), 5_000).unwrap();
+        bout.handle_client(human, &claim, 5_001).unwrap();
+        bout.handle_client(human, &claim, 5_002).unwrap();
+        assert_eq!(bout.driver(rival).unwrap().health, 100 - loss, "approached from {start_x}");
+        assert_eq!(bout.driver(human).unwrap().damage_dealt, loss);
+        // Stay in the same bumper. Even a new moving pose after cooldown expiry
+        // cannot charge the overlap again. A separated second approach can.
+        if loss > 0 {
+            for (t, x) in [(5_600, -3.5), (5_700, -2.0)] {
+                bout.handle_client(human, &pose(human, x, t), t).unwrap();
+            }
+            bout.handle_client(rival, &pose(rival, 0.0, 5_700), 5_700).unwrap();
+            bout.handle_client(human, &claim, 5_701).unwrap();
+            assert_eq!(bout.driver(rival).unwrap().health, 100 - loss);
+            for (t, x) in [(6_200, -8.0), (6_300, -2.0)] {
+                bout.handle_client(human, &pose(human, x, t), t).unwrap();
+            }
+            bout.handle_client(rival, &pose(rival, 0.0, 6_300), 6_300).unwrap();
+            bout.handle_client(human, &claim, 6_301).unwrap();
+            assert_eq!(bout.driver(rival).unwrap().health, 80 - loss);
+        }
+    }
+}
+
+#[test]
+fn two_authenticated_head_on_reports_settle_both_front_panels_only_once() {
+    let mut derby = reported_bout();
+    let [a, b] = HUMANS;
+    for (key, facing, start, end) in [(a, [1.0, 0.0], -2.5, -1.5), (b, [-1.0, 0.0], 4.0, 1.5)] {
+        derby.handle_client(key, &reported_pose(key, start, facing, 4_900), 4_900).unwrap();
+        derby.handle_client(key, &reported_pose(key, end, facing, 5_000), 5_000).unwrap();
+    }
+    // The slower driver reports first. The second driver cannot duplicate the exchange.
+    for (a, b) in [(a, b), (b, a)] {
+        derby.handle_client(a, &derby_play::hit_for(a, b, 7_387.0), 5_001).unwrap();
+    }
+    for key in HUMANS {
+        let d = derby.driver(key).unwrap();
+        assert_eq!((d.health, d.damage_received, d.damage_dealt), (90, 10, 10));
+    }
 }

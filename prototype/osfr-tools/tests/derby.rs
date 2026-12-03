@@ -133,6 +133,12 @@ fn pose(key: ParticipantKey, position: [f32; 3]) -> Vec<u8> {
     .unwrap()
 }
 
+fn approach(derby: &mut DerbyService, key: ParticipantKey, end: [f32; 3], step: [f32; 3], now: u64) {
+    let from = std::array::from_fn(|i| end[i] - step[i]);
+    derby.handle_client(key, &pose(key, from), now - 100).unwrap();
+    derby.handle_client(key, &pose(key, end), now).unwrap();
+}
+
 fn messages(actions: &[DerbyAction]) -> Vec<DerbyMessage> {
     actions
         .iter()
@@ -439,12 +445,8 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
     car.start_transform_bits = grid_pose.transform_bits;
     derby.add_human(OTHER, car).unwrap();
     run_to_live(&mut derby, &[OWNER, OTHER]);
-    derby
-        .handle_client(OWNER, &pose(OWNER, [0.0, 0.0, 0.0]), 5_000)
-        .unwrap();
-    derby
-        .handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 5_000)
-        .unwrap();
+    approach(&mut derby, OWNER, [0.0; 3], [3.0, 0.0, 0.0], 6_000);
+    derby.handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 6_000).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: OWNER,
         other: OTHER,
@@ -520,11 +522,8 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
 fn each_participant_gets_their_own_placement() {
     let mut derby = service(&[OWNER, OTHER], Vec::new());
     run_to_live(&mut derby, &[OWNER, OTHER]);
-    for key in [OWNER, OTHER] {
-        derby
-            .handle_client(key, &pose(key, [0.0, 0.0, 0.0]), 5_000)
-            .unwrap();
-    }
+    approach(&mut derby, OWNER, [0.0; 3], [3.0, 0.0, 0.0], 6_000);
+    derby.handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 6_000).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: OWNER,
         other: OTHER,
@@ -666,11 +665,9 @@ fn each_powerup_type_applies_once_and_expiry_uses_client_categories() {
     tuning.max_damage_per_contact = 7;
     let mut derby = service_with_rules(&[OWNER, OTHER], pickups, tuning);
     run_to_live(&mut derby, &[OWNER, OTHER]);
+    approach(&mut derby, OTHER, [0.0; 3], [3.0, 0.0, 0.0], 6_000);
     derby
-        .handle_client(OTHER, &pose(OTHER, [0.0, 0.0, 0.0]), 5_000)
-        .unwrap();
-    derby
-        .handle_client(OWNER, &pose(OWNER, [1.0, 0.0, 0.0]), 5_000)
+        .handle_client(OWNER, &pose(OWNER, [1.0, 0.0, 0.0]), 6_000)
         .unwrap();
 
     let damage = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
@@ -685,6 +682,8 @@ fn each_powerup_type_applies_once_and_expiry_uses_client_categories() {
     for id in 1..=5 {
         let x = (id as f32 - 1.0) * 10.0;
         let now = 7_000 + u64::from(id) * 1_000;
+        let rammer = if id == 4 { OWNER } else { OTHER };
+        derby.handle_client(rammer, &pose(rammer, [x - 3.0, 0.0, 0.0]), now - 101).unwrap();
         for key in [OWNER, OTHER] {
             derby.handle_client(key, &pose(key, [x, 0.0, 0.0]), now - 1).unwrap();
         }
@@ -826,9 +825,7 @@ fn contacts_require_fresh_nearby_poses_and_a_bounded_impact() {
             .unwrap()
             .is_empty()
     );
-    derby
-        .handle_client(OWNER, &pose(OWNER, [0.0, 0.0, 0.0]), 12_001)
-        .unwrap();
+    approach(&mut derby, OWNER, [0.0; 3], [3.0, 0.0, 0.0], 12_001);
     derby
         .handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 12_001)
         .unwrap();
@@ -859,7 +856,9 @@ fn bumper_side_and_rear_use_the_victims_facing_and_cap_valid_hits() {
     for (position, expected_loss) in [([2.0, 0.0, 0.0], 3), ([0.0, 0.0, 2.0], 6),
                                       ([-2.0, 0.0, 0.0], 8), ([0.0; 3], 6)] {
         let mut bout = derby.clone();
-        bout.handle_client(OWNER, &pose(OWNER, position), 5_000).unwrap();
+        let step = if position[0] > 0.0 { [-3.0, 0.0, 0.0] } else if position[0] < 0.0 { [3.0, 0.0, 0.0] }
+            else { [0.0, 0.0, -3.0] };
+        approach(&mut bout, OWNER, position, step, 5_000);
         let hit = DerbyMessage::VehicleHit(VehicleHitReport {
             reporter: OWNER, other: OTHER, impact_bits: 6.0f32.to_bits(),
         });
@@ -874,9 +873,7 @@ fn refused_contact_does_not_consume_the_pair_cooldown() {
     bounded.max_damage_per_contact = 5;
     let mut derby = service_with_rules(&[OWNER, OTHER], Vec::new(), bounded);
     run_to_live(&mut derby, &[OWNER, OTHER]);
-    derby
-        .handle_client(OWNER, &pose(OWNER, [0.0, 0.0, 0.0]), 5_000)
-        .unwrap();
+    approach(&mut derby, OWNER, [0.0; 3], [3.0, 0.0, 0.0], 5_000);
     derby
         .handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), 5_000)
         .unwrap();
@@ -922,7 +919,7 @@ fn sampled_contact_match(speed: f32, height: f32) -> (DerbyService, ParticipantK
     derby.set_npc_driving(Some(osfr_tools::derby::NpcDriving {
         pose_interval_ms: 100, speed_mps: speed, spawn_radius_m: 12.0,
         turn_rate_deg_s: 90.0,
-        bump_impact: 1.0, bump_interval_ms: 500, human_chasers: 1,
+        bump_impact: 6.0, bump_interval_ms: 500, human_chasers: 1,
     })).unwrap();
     run_to_live(&mut derby, &[OWNER]);
     derby.handle_client(OWNER, &pose(OWNER, [0.0; 3]), 4_990).unwrap();
@@ -971,6 +968,7 @@ fn reports_between_ai_steps_credit_only_recent_directed_motion() {
     silent.handle_client(OWNER, &hit, now + 200).unwrap();
     assert_eq!(silent.driver(target).unwrap().health, 20, "reporter stopped sending poses");
     // Both points miss the current transform; only the one ahead intersects the next sample.
+    let mut charging = derby.clone();
     derby.handle_client(OWNER, &pose(OWNER, beside), now + 199).unwrap();
     derby.handle_client(OWNER, &hit, now + 200).unwrap();
     assert_eq!(derby.driver(target).unwrap().health, 20);
@@ -983,10 +981,10 @@ fn reports_between_ai_steps_credit_only_recent_directed_motion() {
     late.handle_client(OWNER, &pose(OWNER, ahead), now + 499).unwrap();
     late.handle_client(OWNER, &hit, now + 500).unwrap();
     assert_eq!(late.driver(target).unwrap().health, 20, "old AI velocity is not a contact");
-    derby.handle_client(OWNER, &pose(OWNER, ahead), now + 200).unwrap();
-    derby.handle_client(OWNER, &hit, now + 200).unwrap();
-    derby.handle_client(OWNER, &hit, now + 201).unwrap();
-    assert_eq!(derby.driver(target).unwrap().health, 15, "one impact, not two");
+    approach(&mut charging, OWNER, ahead, [-3.0 * sx, 0.0, -3.0 * sz], now + 200);
+    charging.handle_client(OWNER, &hit, now + 200).unwrap();
+    charging.handle_client(OWNER, &hit, now + 201).unwrap();
+    assert_eq!(charging.driver(target).unwrap().health, 15, "one incoming impact, not two");
 
     let (mut parked, target, hit) = sampled_contact_match(0.0, 0.0);
     parked.handle_client(OWNER, &pose(OWNER, [4.0, 0.0, 0.0]), 5_399).unwrap();
@@ -1001,7 +999,7 @@ fn previous_ai_position_does_not_bridge_a_height_snap_or_respawn() {
         reporter: OWNER, other: target, impact_bits: 20.0_f32.to_bits(),
     })).unwrap();
     // The previous pose at x=12 is close enough; the current x=9.5 is not.
-    derby.handle_client(OWNER, &pose(OWNER, [19.0, 0.0, 0.0]), 5_201).unwrap();
+    approach(&mut derby, OWNER, [19.0, 0.0, 0.0], [-3.0, 0.0, 0.0], 5_201);
     derby.handle_client(OWNER, &knockout, 5_201).unwrap();
     assert_eq!(derby.driver(target).unwrap().health, 0);
     let reset = messages(&derby.tick(5_206).unwrap());

@@ -453,6 +453,14 @@ fn run_to_running(
     npcs
 }
 
+fn ram(game: &mut Gameplay, character: &CharacterState, key: ParticipantKey, npc: ParticipantKey, now: &mut u64) -> Outcome {
+    let at = game.derby_driver_position(npc).unwrap();
+    derby_play::ram_to_ko(key, npc, at, now, 0, |msg, t| match msg {
+        Some(p) => send(game, character, p, t),
+        None => game.tick(character, t).unwrap(),
+    }, |out| &out.replies)
+}
+
 /// Knock out all seven NPC drivers, wait out their respawn, then knock out four more for the
 /// shipped first-to-22 target. The last contact record is the results one; its outcome returns.
 fn finish_match(
@@ -469,14 +477,9 @@ fn finish_match(
         &pose_for(key, [0.0, 0.0, 0.0]),
         *now + 200,
     );
-    for (index, npc) in npcs.iter().enumerate() {
-        let at = *now + 300 + index as u64 * 100;
-        // L931: the arena's cars stand apart; a hit is made beside the car it hits.
-        let beside = game
-            .derby_driver_position(*npc)
-            .expect("the car has a pose");
-        send(game, &character, &pose_for(key, beside), at - 1);
-        let out = send(game, &character, &hit_for(key, *npc, 10_000.0), at);
+    let mut clock = *now + 200;
+    for (index, &npc) in npcs.iter().enumerate() {
+        let out = ram(game, &character, key, npc, &mut clock);
         // rc-0137: a contact saves nothing (the match is connection-local); its 34/11 says it
         // was resolved.
         assert!(
@@ -490,7 +493,7 @@ fn finish_match(
             "the first seven knockouts stay below the 22-point target"
         );
     }
-    let respawn_at = *now + 8_000;
+    let respawn_at = clock + 6_000;
     send(
         game,
         &character,
@@ -507,11 +510,10 @@ fn finish_match(
     );
     let respawn_at = respawn_at + 1_000; // native reset animation, then positive health
     game.tick(&character, respawn_at).unwrap();
-    for (index, npc) in npcs.iter().take(KNOCKOUTS_TO_WIN).enumerate() {
-        let at = respawn_at + 100 + index as u64 * 100;
-        let beside = game.derby_driver_position(*npc).expect("the car has a pose");
-        send(game, &character, &pose_for(key, beside), at - 1);
-        let out = send(game, &character, &hit_for(key, *npc, 10_000.0), at);
+    clock = respawn_at;
+    for (index, &npc) in npcs.iter().take(KNOCKOUTS_TO_WIN).enumerate() {
+        let out = ram(game, &character, key, npc, &mut clock);
+        let at = clock;
         if index + 1 == KNOCKOUTS_TO_WIN {
             if game.derby_phase() == Some(DerbyPhase::Running) {
                 // L1196: a `derby_rows.json` row (a quest's own row, 605 or 611) has no score

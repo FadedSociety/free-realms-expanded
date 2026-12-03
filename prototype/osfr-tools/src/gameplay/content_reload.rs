@@ -4,10 +4,9 @@
 //! its all-or-nothing rule is local reconstruction.
 //!
 //! The whole request is staged on the `Gameplay` clone the gateway owns for the
-//! request. Only the four subsystems a reload owns commit -- `abilities`,
-//! `encounter`, `activities` and `npc_visibility` -- and only after every
-//! requested loader succeeds; a refusal publishes neither state nor packets.
-//! A new `Gameplay` field is not reload content until it is added to that list.
+//! request. Only reload-owned subsystems commit, and only after every requested
+//! loader succeeds; a refusal publishes neither state nor packets.
+//! Derby reads the same package root as at login, not the NPC fallback.
 //! In particular `npc_interaction` is not reloaded: `NpcInteraction::load` runs only
 //! in `Gameplay::load`, so a vendor role or `vendors.json` mapping fix needs a restart.
 //! T753: `regions.json` belongs to `NpcVisibility`; `reload regions` and `reload all`
@@ -19,6 +18,26 @@
 use super::*;
 
 impl Gameplay {
+    /// A match normally consumes all input. Route reloads so its driver sees
+    /// the same authorization check and actionable refusal as in the world.
+    pub(super) fn derby_reload_command(
+        &mut self, inner: &[u8], character: &CharacterState, now_ms: u64,
+    ) -> io::Result<Option<Outcome>> {
+        let Some(text) = chat::request(inner, character.guid)? else { return Ok(None) };
+        let lower = text.trim().to_ascii_lowercase();
+        let Some(command) = lower.strip_prefix("realm ") else { return Ok(None) };
+        let mut words = command.split_whitespace();
+        if words.next() != Some("reload") || !matches!(words.next(), None | Some("all" | "derby")) {
+            return Ok(None);
+        }
+        if let Some(out) = self.command_refusal(inner, character.guid)? {
+            return Ok(Some(out));
+        }
+        let mut out = Outcome::default();
+        self.developer_realm(&text, command, character, now_ms, &mut out)?;
+        Ok(Some(out))
+    }
+
     pub fn reload_content(&mut self, what: &str, out: &mut Outcome) -> io::Result<String> {
         let mut staged = self.clone();
         let mut staged_out = Outcome::default();
@@ -27,6 +46,9 @@ impl Gameplay {
         self.encounter = staged.encounter;
         self.activities = staged.activities;
         self.npc_visibility = staged.npc_visibility;
+        if matches!(what, "derby" | "all") {
+            self.derby = staged.derby;
+        }
         // The file was just read: stamp it so the placement watch does not
         // repeat the same removal/addition one tick later.
         if what == "placements" || what == "all" {
@@ -46,6 +68,14 @@ impl Gameplay {
         let dir = self.content_dir.clone();
         let mut done = Vec::new();
         let all = what == "all";
+        let derby_rows_changed = if what == "derby" || (all && self.derby.is_some()) {
+            let derby = self.derby.as_mut().ok_or_else(|| invalid("no derby package loaded for this session"))?;
+            let changed = derby.reload(&self.derby_content_dir)?;
+            done.push("derby");
+            changed
+        } else {
+            false
+        };
         if all || what == "abilities" {
             let path = dir.join("job_abilities.json");
             if path.is_file() {
@@ -62,38 +92,38 @@ impl Gameplay {
             if path.is_file() {
                 if let Some(encounter) = self.encounter.as_mut() {
                     encounter.reload_field_battles(&path)?;
-                    self.activities = crate::activity_portal::Catalogue::assemble(
-                        Some(encounter.portal_battles()),
-                        self.chess.as_ref(),
-                        self.soccer_content.as_ref(),
-                        self.activities.cards(),
-                    )?
-                    .with_live(
-                        self.activities.live(),
-                        self.daily_wheel.activity_id(),
-                        super::portal_games::games(
-                            self.kart_entry.as_deref(),
-                            self.derby.as_ref(),
-                            &self.recipe_catalog,
-                            [
-                                self.mining.as_ref(),
-                                self.harvesting.as_ref(),
-                                self.mail_sorting.as_ref(),
-                                self.artifact_hunt.as_ref(),
-                            ],
-                            self.fishing_spots.as_deref(),
-                            self.music.as_ref(),
-            (self.sword.as_deref(), self.spot.as_deref()),
-                            self.tower_defense.as_deref(),
-                            self.ship_combat.is_some(),
-                        ),
-                    )?
-                    .with_treasure_war(super::treasure_war_table::is_open(&self.treasure_war));
                     if let Some(visibility) = self.npc_visibility.as_mut() {
                         visibility.add_battle_spawners(encounter);
                     }
                     done.push("battles");
                 }
+            }
+        }
+        if derby_rows_changed || done.contains(&"battles") {
+            self.activities = crate::activity_portal::Catalogue::assemble(
+                self.encounter.as_ref().map(|e| e.portal_battles()),
+                self.chess.as_ref(),
+                self.soccer_content.as_ref(),
+                self.activities.cards(),
+            )?
+            .with_live(
+                self.activities.live(),
+                self.daily_wheel.activity_id(),
+                super::portal_games::games(
+                    self.kart_entry.as_deref(),
+                    self.derby.as_ref(),
+                    &self.recipe_catalog,
+                    [self.mining.as_ref(), self.harvesting.as_ref(), self.mail_sorting.as_ref(), self.artifact_hunt.as_ref()],
+                    self.fishing_spots.as_deref(),
+                    self.music.as_ref(),
+                    (self.sword.as_deref(), self.spot.as_deref()),
+                    self.tower_defense.as_deref(),
+                    self.ship_combat.is_some(),
+                ),
+            )?
+            .with_treasure_war(super::treasure_war_table::is_open(&self.treasure_war));
+            if derby_rows_changed && self.portal_listed.is_some() {
+                self.append_activity_list(out);
             }
         }
         if all || what == "behaviours" {
@@ -144,7 +174,7 @@ impl Gameplay {
         }
         if done.is_empty() {
             return Err(invalid(
-                "unknown target; use realm reload [all|battles|enemies|abilities|behaviours|power_ups|placements|regions]",
+                "unknown target; use realm reload [all|derby|battles|enemies|abilities|behaviours|power_ups|placements|regions]",
             ));
         }
         Ok(done.join(", "))

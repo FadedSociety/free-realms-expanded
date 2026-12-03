@@ -2,7 +2,7 @@
 use super::{DrivingSurface, Driver, VehiclePose, angle_delta, barriers, pair_contact};
 
 // The retail grid drop (34/5, frames 12599..12690): -8.731 to -11.621 m/s in 84 ms.
-const GRAVITY: f32 = 34.4;
+pub(super) const GRAVITY: f32 = 34.4;
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct Motion {
@@ -68,7 +68,7 @@ impl Motion {
         self.heading = heading;
         let driven = self.traction();
         if seconds == 0.0 {
-            if !self.airborne { at[1] = self.road(surface, at).0; }
+            if !self.airborne { at[1] = self.road(surface, at).0 + self.body_lift(width); }
             return at;
         }
         let delta = [planned[0] - from[0], planned[2] - from[2]];
@@ -96,23 +96,11 @@ impl Motion {
                 self.coast = delta.map(|v| v * projection / seconds);
                 [from[0] + progress * delta[0], at[1], from[2] + progress * delta[1]]
             };
-            if coasting && let Some(s) = surface {
-                let (x, z) = (end[0] - at[0], end[2] - at[2]);
-                let length = x.hypot(z);
-                if length > 0.0 && let Some(hit) = barriers::sweep(&s.barriers, at, [x / length, z / length], length, 0.5 * width) {
-                    end = pair_contact::point(at, end, hit.distance / length);
-                    self.coast = [0.0; 2];
-                }
-            }
-            // A released wreck is descending into this XZ column. The start height
-            // isn't open space beneath it, even before the next sample shows the drop.
-            for (j, &column) in reserved.iter().enumerate() {
-                if j == own { continue; }
-                if let Some([x, _, z]) = column && let Some(t) = inward_entry(at, end, [x, at[1], z], width) {
-                    end = pair_contact::point(at, end, t);
-                    self.coast = [0.0; 2];
-                    coasting = true;
-                }
+            let free = planar_clearance(at, end, surface.filter(|_| coasting), width, own, reserved);
+            if free < 1.0 {
+                end = pair_contact::point(at, end, free);
+                self.coast = [0.0; 2];
+                coasting = true;
             }
             let (mut road, mut grade) = self.road(surface, end);
             // If this substep just entered a *steeper* face, its incoming tangent
@@ -157,6 +145,32 @@ impl Motion {
                 self.coast[1] -= dz * inward;
                 self.vy += inward;
             }
+            end[1] = end[1].max(floor);
+            let mut body_support = false;
+            if (coasting || self.tumbling || end[1] > floor + 0.0001)
+                && let Some((j, other, t)) = first_body(at, end, width, own, bodies, None) {
+                let hit = pair_contact::point(at, end, t);
+                let normal: [f32; 3] = std::array::from_fn(|k| hit[k] - other[k]);
+                // A bumper stops approach along its normal, not gravity, lateral
+                // momentum or suspension time. An off-centre roof landing slides off.
+                let slide = reject_inward(std::array::from_fn(|k| end[k] - hit[k]), normal);
+                let [vx, vy, vz] = reject_inward([self.coast[0], self.vy, self.coast[1]], normal);
+                self.coast = [vx, vz];
+                if self.tumbling && vy > self.vy {
+                    self.roof_friction(0.5 * width, vy - self.vy);
+                }
+                self.vy = vy;
+                coasting = true;
+                body_support = normal[1] > 0.0;
+                end = std::array::from_fn(|k| hit[k] + slide[k]);
+                // The redirected remainder is a new swept segment, not free travel
+                // through the next car, an occupied drop column or a rail.
+                let free = first_body(hit, end, width, own, bodies, Some(j)).map_or(1.0, |b| b.2)
+                    .min(planar_clearance(hit, end, surface, width, own, reserved));
+                if free < 1.0 { end = pair_contact::point(hit, end, free); }
+                (road, grade) = self.road(surface, end);
+                floor = road + lift;
+            }
             self.airborne = end[1] > floor + 0.0001;
             if !self.airborne {
                 end[1] = floor;
@@ -173,28 +187,12 @@ impl Motion {
                     self.vy = tangent_y * scale;
                 }
             }
-            if self.airborne || coasting {
-                // Hold above a car immediately below; don't descend through its roof
-                // or use it as a driving surface. Once it clears, gravity resumes.
-                let mut fraction = 1.0_f32;
-                for (j, &body) in bodies.iter().enumerate() {
-                    if j != own && let Some(other) = body && let Some(t) = inward_entry(at, end, other, width) {
-                        fraction = fraction.min(t);
-                    }
-                }
-                if fraction < 1.0 {
-                    end = pair_contact::point(at, end, fraction);
-                    self.airborne = end[1] > self.road(surface, end).0 + 0.0001;
-                    self.coast = [0.0; 2];
-                    self.vy = 0.0;
-                }
-            }
-            if self.airborne {
+            if self.airborne && !body_support {
                 coasting = true;
                 self.pitch += self.pitch_rate * dt;
                 self.roll += self.roll_rate * dt;
             } else {
-                self.dropping = false;
+                if !self.airborne { self.dropping = false; }
                 let (pitch, roll) = angles(grade, heading);
                 settle(&mut self.pitch, &mut self.pitch_rate, pitch, frequency, dt);
                 settle(&mut self.roll, &mut self.roll_rate, roll, frequency, dt);
@@ -211,7 +209,7 @@ impl Motion {
                     && self.pitch_rate.abs() + self.roll_rate.abs() < 0.01 {
                     self.tumbling = false;
                 }
-                if coasting {
+                if coasting && !self.airborne {
                     let drag = (-frequency * dt).exp();
                     self.coast = self.coast.map(|v| v * drag);
                     self.vy *= drag;
@@ -220,6 +218,23 @@ impl Motion {
             at = end;
         }
         at
+    }
+
+    // (R) An upper car with spin cannot balance on the exact centre of a roof.
+    // Share contact-patch slip between translation and rotation (I ≈ m*r²).
+    // Coulomb bound: never spend more lateral impulse than the roof supplied upwards.
+    fn roof_friction(&mut self, lever: f32, load: f32) {
+        let (s, c) = self.heading.sin_cos();
+        let [vx, vz] = self.coast;
+        let forward = -0.5 * (s * vx + c * vz + lever * self.pitch_rate);
+        let right = -0.5 * (c * vx - s * vz + lever * self.roll_rate);
+        let slip = forward.hypot(right);
+        if slip == 0.0 { return; }
+        let share = (load / slip).min(1.0);
+        self.coast[0] += (s * forward + c * right) * share;
+        self.coast[1] += (c * forward - s * right) * share;
+        self.pitch_rate += forward * share / lever;
+        self.roll_rate += right * share / lever;
     }
 
     pub(super) fn forward_speed(&self) -> f32 {
@@ -273,6 +288,39 @@ fn inward_entry(at: [f32; 3], end: [f32; 3], other: [f32; 3], width: f32) -> Opt
     pair_contact::entry(at, other, end, other, width)
 }
 
+fn planar_clearance(at: [f32; 3], end: [f32; 3], surface: Option<&DrivingSurface>, width: f32,
+    own: usize, reserved: &[Option<[f32; 3]>]) -> f32 {
+    let (x, z) = (end[0] - at[0], end[2] - at[2]);
+    let length = x.hypot(z);
+    if length == 0.0 { return 1.0; }
+    let mut free = surface.and_then(|s| barriers::sweep(&s.barriers, at,
+        [x / length, z / length], length, 0.5 * width)).map_or(1.0, |r| r.distance / length);
+    // A released wreck owns its entire descending column, not just its current Y.
+    for (k, &column) in reserved.iter().enumerate() {
+        if k != own && let Some([x, _, z]) = column
+            && let Some(t) = inward_entry(at, [end[0], at[1], end[2]], [x, at[1], z], width) {
+            free = free.min(t);
+        }
+    }
+    free
+}
+
+fn first_body(at: [f32; 3], end: [f32; 3], width: f32, own: usize, bodies: &[Option<[f32; 3]>],
+    skip: Option<usize>) -> Option<(usize, [f32; 3], f32)> {
+    bodies.iter().enumerate().filter_map(|(j, &body)| {
+        if j == own || Some(j) == skip { return None; }
+        let other = body?;
+        Some((j, other, inward_entry(at, end, other, width)?))
+    }).min_by(|a, b| a.2.total_cmp(&b.2))
+}
+
+fn reject_inward(v: [f32; 3], normal: [f32; 3]) -> [f32; 3] {
+    let norm2: f32 = normal.iter().map(|n| n * n).sum();
+    if norm2 == 0.0 { return v; }
+    let inward = (-(v[0] * normal[0] + v[1] * normal[1] + v[2] * normal[2]) / norm2).max(0.0);
+    std::array::from_fn(|k| v[k] + inward * normal[k])
+}
+
 // An oblique ram catches a corner rather than lifting two centred bumpers. Use
 // the impact parameter of the *relative approach*, not the chosen target, score
 // float, or an arbitrary side based on participant ID. (R) The struck corner
@@ -280,7 +328,9 @@ fn inward_entry(at: [f32; 3], end: [f32; 3], other: [f32; 3], width: f32) -> Opt
 pub(super) fn impact(driver: &mut Driver, center: [f32; 3], other: [f32; 3], velocity: [f32; 3],
     other_velocity: [f32; 3], heading: f32, width: f32) {
     let m = &mut driver.motion;
-    if driver.state.human || driver.state.health == 0 || !m.initialized || m.dropping { return; }
+    // This is a lever about the opposite wheels. Another scored contact while
+    // the wheels are unloaded cannot restart the same pop on every side of a pile.
+    if driver.state.human || driver.state.health == 0 || !m.initialized || !m.traction() { return; }
     let (x, z) = (other[0] - center[0], other[2] - center[2]);
     let (vx, vz) = (velocity[0] - other_velocity[0], velocity[2] - other_velocity[2]);
     let speed = vx.hypot(vz);
@@ -337,6 +387,70 @@ mod replay_tests {
             svc.handle_client(human, &encode_inner(&DerbyMessage::VehiclePose(at)).unwrap(), t).unwrap();
         }
         svc
+    }
+
+    #[test]
+    fn touching_rivals_on_a_ridge_settle_on_the_road_without_spinning_in_place() {
+        // 011950Z, 34/5 sequence 871095, just after the 871068 oblique ram.
+        // Slot 4 retained angular speed at this exact position for another 129.604 s.
+        let mut at = [[341.03415, 6.853689, 255.57951], [338.03757, 6.721382, 255.63406]];
+        let states = [(-1.11273, 0.12645, -0.06893, 3.55360, -1.26974),
+            (1.54215, 0.19852, 0.07915, 3.72114, 0.60535)];
+        let mut svc = resume(at[0], Motion::default(), 871_095, None);
+        let surface = svc.driving_surface.take().unwrap();
+        let width = 0.6 * svc.rules.contact_radius_m;
+        let mut cars: [Motion; 2] = std::array::from_fn(|i| {
+            let (heading, pitch, roll, pitch_rate, roll_rate) = states[i];
+            let grade = surface.sample(at[i]).1;
+            let (p, r) = super::angles(grade, heading);
+            Motion { initialized: true, airborne: true, tumbling: true, heading, pitch, roll,
+                pitch_rate, roll_rate, support_angles: [p, r], grade, ..Motion::default() }
+        });
+        // No further drive input: contacts can redirect momentum, not supply
+        // a second ram or rely on either car backing away to unwind the suspension.
+        for tick in 1..=80 {
+            for (i, car) in cars.iter_mut().enumerate() {
+                at[i] = car.advance(at[i], at[i], car.heading, 0.05, Some(&surface), width, i, &at.map(Some), &[]);
+                if tick >= 40 {
+                    let (y, [dx, dz]) = surface.sample(at[i]);
+                    let m = car.frame(at[i]);
+                    let alignment = (-dx * m[4] + m[5] - dz * m[6]) / (1.0 + dx * dx + dz * dz).sqrt();
+                    assert!(car.traction() && alignment > 0.99 && (at[i][1] - y).abs() < 0.08
+                        && car.pitch_rate.hypot(car.roll_rate) < 0.1,
+                        "slot {i} still rotating or held off the road at {} ms: {:?}", tick * 50, at[i]);
+                }
+            }
+            assert!(distance_squared(at[0], at[1]) >= (width - 0.03).powi(2), "bumper penetration: {at:?}");
+        }
+    }
+
+    #[test]
+    fn a_spinning_roof_landing_slides_clear_despite_a_second_oblique_contact() {
+        let other = [0.0; 3];
+        let initial = Motion { initialized: true, tumbling: true, airborne: true,
+            pitch: 1.0, pitch_rate: 2.0, vy: -2.0, ..Motion::default() };
+        let mut svc = resume([0.0; 3], initial, 1000, None);
+        let width = 0.6 * svc.rules.contact_radius_m;
+        let d = svc.drivers.values_mut().find(|d| !d.state.human).unwrap();
+        for offset in [0.0, 0.75] {
+            let mut at = [offset, 3.2, 0.0];
+            d.motion = initial;
+            for tick in 1..=80 {
+                if tick == 2 {
+                    // No wheel lever while falling. The same oblique approach on the
+                    // road is eligible to flip a car, but must not renew this launch.
+                    super::impact(d, at, [at[0] + 2.0, at[1], at[2] + 1.5],
+                        [32.0, 0.0, 0.0], [0.0; 3], 0.0, width);
+                }
+                at = d.motion.advance(at, at, 0.0, 0.05, None, width, 1, &[Some(other)], &[]);
+                assert!(at[1] <= 3.21 && distance_squared(at, other) >= (width - 0.01).powi(2),
+                    "renewed launch or passed through the occupied car: {at:?}");
+                if tick >= 50 {
+                    assert!(at[0].hypot(at[2]) >= width - 0.01 && at[1].abs() < 0.05 && d.motion.traction(),
+                        "failed to slide off the occupied roof onto the road: {at:?}");
+                }
+            }
+        }
     }
 
     fn sample(svc: &mut DerbyService, time: u64) -> ([f32; 3], [f32; 3]) {

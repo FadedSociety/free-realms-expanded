@@ -130,15 +130,15 @@ impl Package {
 #[test]
 fn aggression_is_an_optional_percentage_on_each_arena_row() {
     let package = Package::shipped();
-    for field in ["aggression_pct", "climb_boost_grade_pct"] {
-        for value in [json!(0), json!(100), json!(101), json!(-1), json!(0.5)] {
+    for (field, minimum) in [("aggression_pct", 0), ("climb_boost_grade_pct", 0), ("climb_max_grade_pct", 1)] {
+        for value in [json!(0), json!(1), json!(100), json!(101), json!(-1), json!(0.5)] {
             let mut wildwood = one_row(DEFAULT_GAME, &[BURT]);
             let mut other = one_row(BREAK_ER_IN, &[BURT]);
             wildwood[field] = json!(35);
             other[field] = value.clone();
             package.write_rows(vec![wildwood, other]);
             assert_eq!(DerbyGateway::load(package.path(), None).is_ok(),
-                value.as_u64().is_some_and(|n| n <= 100), "{field}={value}");
+                value.as_u64().is_some_and(|n| (minimum..=100).contains(&n)), "{field}={value}");
         }
     }
 }
@@ -160,12 +160,51 @@ fn a_hosted_room_offers_the_field_its_arena_can_actually_place() {
     assert!(gateway.lobby_limits(2, &[(1, 2)]).is_err(), "no fourth grid marker to advertise");
     let seats = [7, 8, 9].map(|guid| osfr_tools::derby_gateway::DerbySeat {
         guid, name: format!("Driver {guid}"), look: None, next_instance: 42,
+        previous_grid_xz: None,
     });
     let room = gateway.host(1, &three, &seats).unwrap();
     let starts: std::collections::BTreeSet<_> = seats.iter().map(|seat| {
         room.service().driver_position(ParticipantKey(seat.guid)).unwrap().map(f32::to_bits)
     }).collect();
     assert_eq!(starts.len(), seats.len(), "the advertised third seat really gets its own car");
+}
+
+#[test]
+fn a_short_hosted_field_spreads_rivals_across_the_authored_grid_and_changes_ends_on_reentry() {
+    use osfr_tools::{derby_gateway::DerbySeat, power_ups::Rng};
+    let mut gateway = DerbyGateway::load(&content_dir(), None).unwrap().unwrap();
+    let character = CharacterState { guid: 7, zone_id: 0, position: [0.0; 3], rotation: [0.0; 3] };
+    let human = ParticipantKey(character.guid);
+    let mut seat = DerbySeat { guid: human.0, name: "Driver".into(), look: None,
+        next_instance: 42, previous_grid_xz: None };
+    let options = [(2, 4), (6, 10), (10, 21)]; // Easy Wildwood, five cars
+    let mut home = [0.0_f32; 3];
+    for seed in 0..32 {
+        let room = gateway.host_with_grid_rng(1, &options, std::slice::from_ref(&seat), Rng::seeded(seed)).unwrap();
+        let mut s = room.service().clone();
+        let here = s.driver_position(human).unwrap();
+        if seat.previous_grid_xz.is_some() {
+            assert!((here[0] - home[0]).hypot(here[2] - home[2]) > 60.0, "same approach in consecutive rooms");
+        }
+        home = here;
+        seat.previous_grid_xz = Some([here[0], here[2]].map(f32::to_bits));
+        let setup = s.handle_client(human, &register_for(human), 0).unwrap();
+        let mut zones = std::collections::BTreeSet::new();
+        for car in setup.iter().filter_map(|a| match decode_inner(&a.packet).ok()? {
+            DerbyMessage::CreateVehicle(c) => Some(c), _ => None,
+        }) {
+            let pos = [12, 13, 14].map(|i| f32::from_bits(car.start_transform_bits[i]));
+            assert_eq!(s.road_height_at(pos), Some(pos[1]));
+            assert_eq!(s.driver_position(car.key), Some(pos));
+            if car.key != human { zones.insert((pos[0] > 310.0, pos[2] > 240.0)); }
+        }
+        assert_eq!(zones.len(), 4, "use all four pairs of authored markers, not four neighboring rivals");
+        gateway.sit(&room, human.0);
+        gateway.exit();
+    }
+    gateway.begin(&character).unwrap(); // Same connection switches from hosted to solo.
+    let solo = gateway.driver_position(human).unwrap();
+    assert!((solo[0] - home[0]).hypot(solo[2] - home[2]) > 60.0);
 }
 
 /// A quest-chapter fixture that also carries the shipped derby package.
@@ -313,10 +352,12 @@ fn start_and_ready(
     (key, npcs)
 }
 
-/// L931: pose the player's car beside `npc`'s, where a contact counts.
-fn beside(gateway: &mut Gateway, key: ParticipantKey, npc: ParticipantKey, now: u64) {
-    let at = gateway.gameplay().unwrap().derby_driver_position(npc);
-    gateway_send(gateway, &pose_at(key, at.expect("the car has a pose")), now);
+fn ram(gateway: &mut Gateway, key: ParticipantKey, npc: ParticipantKey, now: &mut u64) -> Vec<Vec<u8>> {
+    let at = gateway.gameplay().unwrap().derby_driver_position(npc).unwrap();
+    derby_play::ram_to_ko(key, npc, at, now, 0, |msg, t| match msg {
+        Some(packet) => gateway_send(gateway, packet, t),
+        None => gateway.tick_at(t).unwrap().replies.into_iter().filter_map(|p| p.get(7..).map(<[u8]>::to_vec)).collect(),
+    }, |p| p)
 }
 
 /// Knock out all seven NPC drivers, wait out their respawn, knock out four more, then let the
@@ -329,13 +370,12 @@ fn drive_to_results(
     base: u64,
 ) -> Vec<Vec<u8>> {
     gateway_send(gateway, &pose(key), base + 2_900);
-    for (index, npc) in npcs.iter().enumerate() {
-        let at = base + 3_000 + index as u64 * 100;
-        beside(gateway, key, *npc, at - 1);
-        let out = gateway_send(gateway, &hit_for(key, *npc, 10_000.0), at);
+    let mut clock = base + 2_900;
+    for &npc in npcs {
+        let out = ram(gateway, key, npc, &mut clock);
         assert!(!out.is_empty(), "the contact is resolved by the server");
     }
-    let respawn_at = base + 8_000;
+    let respawn_at = clock + 6_000;
     gateway_send(gateway, &pose(key), respawn_at - 100);
     let respawned = gateway.tick_at(respawn_at).unwrap();
     assert!(
@@ -348,10 +388,9 @@ fn drive_to_results(
     );
     let respawn_at = respawn_at + 1_000;
     gateway.tick_at(respawn_at).unwrap();
-    for (index, npc) in npcs.iter().take(KNOCKOUTS_TO_WIN).enumerate() {
-        let at = respawn_at + 100 + index as u64 * 100;
-        beside(gateway, key, *npc, at - 1);
-        gateway_send(gateway, &hit_for(key, *npc, 10_000.0), at);
+    clock = respawn_at;
+    for &npc in npcs.iter().take(KNOCKOUTS_TO_WIN) {
+        ram(gateway, key, npc, &mut clock);
     }
     assert_eq!(
         gateway.gameplay().unwrap().derby_phase(),
@@ -1155,12 +1194,17 @@ fn npc_driving_is_validated_at_load_and_the_default_row_has_a_switch() {
 fn driving_surface_rejects_incomplete_heights_and_a_mistyped_scene() {
     let package = Package::new(&["derby_entry.json"]);
     let mut file = rows_file(vec![]);
-    let surface = json!({"origin_xz":[0.0,0.0], "cell_m":4.0, "columns":2,
+    let surface = json!({"origin_xz":[100.0,100.0], "cell_m":300.0, "columns":2,
                          "chassis_y":[2.0,3.0,4.0,5.0]});
     file["driving_surfaces"] = json!({"sg_dm_arena":surface.clone()});
     let path = package.path().join("derby_rows.json");
     json::write_pretty(&path, &file);
     assert!(DerbyGateway::load(package.path(), None).unwrap().is_some());
+    file["driving_surfaces"]["sg_dm_arena"]["origin_xz"] = json!([0.0,0.0]);
+    file["driving_surfaces"]["sg_dm_arena"]["cell_m"] = json!(4.0);
+    json::write_pretty(&path, &file);
+    assert!(DerbyGateway::load(package.path(), None).is_err(), "edge clamping is not spawn support");
+    file["driving_surfaces"]["sg_dm_arena"] = surface.clone();
     file["driving_surfaces"]["sg_dm_arena"]["chassis_y"] = json!([2.0,3.0,4.0]);
     json::write_pretty(&path, &file);
     assert!(DerbyGateway::load(package.path(), None).is_err());
@@ -1225,12 +1269,13 @@ fn arena_rows_play_in_their_own_arena_with_their_roster() {
         let mut drivers = Vec::new();
         let package = catalogue.rows().iter().find(|row| row.game_id() == game).unwrap().package();
         let mut slots: std::collections::BTreeSet<_> = std::iter::once(&package.vehicle)
-            .chain(&package.npc_vehicles).map(|v| v.start_transform_bits).collect();
+            .chain(&package.npc_vehicles).map(|v| [v.start_transform_bits[12], v.start_transform_bits[14]]).collect();
         for (index, packet) in setup.iter().enumerate() {
             let Ok(DerbyMessage::CreateVehicle(car)) = decode_inner(packet) else {
                 continue;
             };
-            assert!(slots.remove(&car.start_transform_bits), "duplicate or foreign slot in {arena}");
+            assert!(slots.remove(&[car.start_transform_bits[12], car.start_transform_bits[14]]),
+                "duplicate or foreign column in {arena}");
             if car.key == key {
                 assert_eq!(at(&car.start_transform_bits), gateway.state().position);
                 continue;
@@ -1471,9 +1516,9 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
         let package: DerbyGatewayContent = serde_json::from_slice(
             &fs::read(content_dir().join("derby_entry.json")).unwrap()).unwrap();
         std::iter::once(package.vehicle).chain(package.npc_vehicles)
-            .map(|v| v.start_transform_bits).collect()
+            .map(|v| [v.start_transform_bits[12], v.start_transform_bits[14]]).collect()
     };
-    let mut advertised: Vec<_> = cars.iter().map(|v| v.start_transform_bits).collect();
+    let mut advertised: Vec<_> = cars.iter().map(|v| [v.start_transform_bits[12], v.start_transform_bits[14]]).collect();
     authored.sort_unstable();
     advertised.sort_unstable();
     assert_eq!(advertised, authored, "the captured slots are dealt without replacement");

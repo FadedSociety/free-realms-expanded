@@ -200,6 +200,7 @@ fn builder_tools_admin_cheats_and_feature_switch_are_independent() {
             "reload battles",
             "reload enemies",
             "reload abilities",
+            "reload derby",
             "reload behaviours",
             "reload placements",
             "reload all",

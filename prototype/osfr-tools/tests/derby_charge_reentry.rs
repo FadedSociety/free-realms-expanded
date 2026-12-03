@@ -153,3 +153,37 @@ fn a_blocked_ramp_or_drop_beyond_the_rise_is_not_a_boost_lane() {
         }
     }
 }
+
+#[test]
+fn a_rival_takes_the_powered_shoulder_to_reach_a_driver_above_a_steep_ridge() {
+    // Three metres of rise in two metres of run straight ahead. The left shoulder
+    // gives the car a longer approach; a direct boost into the face is not a pass.
+    let mut heights = Vec::new();
+    for row in 0..48 {
+        let z = 2.0 * row as f32 - 32.0;
+        for col in 0..48 {
+            let x = 2.0 * col as f32 - 48.0;
+            let run = 2.0 + (-x - 5.0).clamp(0.0, 12.0);
+            heights.push(3.0 * ((z - 8.0) / run).clamp(0.0, 1.0));
+        }
+    }
+    let road = DrivingSurface { origin_xz: [-48.0, -32.0], cell_m: 2.0, columns: 48,
+        chassis_y: heights, barriers: vec![] };
+    let mut derby = running(Some(road));
+    let mut shoulder = false;
+    let mut powered = false;
+    for t in (4_200..24_200).step_by(100) {
+        observe(&mut derby, [0.0, 3.0, 22.0], t);
+        let p = drive(&mut derby, t);
+        let m = p.transform_bits.map(f32::from_bits);
+        if m[12] < -5.0 && (4.0..20.0).contains(&m[14]) {
+            shoulder = true;
+            powered |= p.flags[3] != 0;
+        }
+        if derby.driver(HUMAN).unwrap().damage_received > 0 {
+            assert!(shoulder && powered, "rammed without powering the traversable shoulder");
+            return;
+        }
+    }
+    panic!("did not reach upper driver after routing to shoulder: crossed={shoulder}, boosted={powered}");
+}

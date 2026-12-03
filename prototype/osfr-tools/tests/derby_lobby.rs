@@ -459,6 +459,18 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     let (mut a, mut b) = (driver(&content, 7_001), driver(&content, 7_002));
     let (ka, kb) = (key(&a), key(&b));
     let before = (coins(&a), coins(&b));
+    // Only the host reloads. Both drivers must receive the host's new reward
+    // from the shared match, including the guest with an older local catalogue.
+    let reward = COMPLETION_COINS + 7;
+    let path = content.0.join("derby_entry.json");
+    let mut entry = read_json(&path);
+    entry["completion_reward_coins"] = reward.into();
+    fs::write(&path, serde_json::to_vec(&entry).unwrap()).unwrap();
+    a.set_dev_tools(true);
+    a.set_role(osfr_tools::account_store::AccountRole::Builder);
+    let command = osfr_tools::chat::local_request("realm reload derby");
+    let reload = a.handle_at(&wrap(&command), 900).unwrap();
+    assert!(String::from_utf8_lossy(&bodies(&reload).concat()).contains("Reloaded: derby"));
     let (mut world, _rooms, id) = open_room(&mut [&mut a, &mut b], &OPTIONS);
 
     // Each driver's first tick: the job, the arena, then the hidden offer, its ready and the Go.
@@ -519,15 +531,23 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert_eq!(count(&world.heard(&b), 34, 5), 1);
     world.send(&mut b, &pose(kb, [11.0, 0.0, 10.0]), 9_000);
     world.heard(&a);
-    world.send(&mut a, &hit_for(ka, kb, 6_000.0), 9_100);
-    world.send(&mut a, &hit_for(ka, kb, 6_000.0), 9_200);
-    world.send(&mut a, &hit_for(ka, kb, 6_000.0), 9_700);
+    let mut announced = false;
+    for t in (9_100..19_100).step_by(700) {
+        world.send(&mut a, &pose(ka, [11.0, 0.0, 2.0]), t);
+        world.send(&mut b, &pose(kb, [11.0, 0.0, 10.0]), t + 100);
+        world.send(&mut a, &pose(ka, [11.0, 0.0, 8.0]), t + 120);
+        let hit = world.send(&mut a, &hit_for(ka, kb, 6_000.0), t + 121);
+        let duplicate = world.send(&mut a, &hit_for(ka, kb, 6_000.0), t + 122);
+        assert_eq!(count(&duplicate, 34, 11), 0, "repeated report cannot take HP twice");
+        announced |= count(&world.heard(&b), 34, 20) != 0;
+        if hit.iter().any(|p| matches!(decode_inner(p),Ok(DerbyMessage::VehicleState(s)) if s.key == kb && s.health == 0)) { break; }
+    }
     let HostedTable::Derby(derby) = world.table.as_ref().unwrap() else {
         panic!("a derby table");
     };
     let (host, hit) = (derby.service().driver(ka).unwrap(), derby.service().driver(kb).unwrap());
     assert_eq!((host.knockouts_made, hit.knockouts_taken, hit.health), (1, 1, 0), "one knock-out, the cooldown held");
-    assert!(count(&world.heard(&b), 34, 20) >= 1, "the knocked-out driver hears the announcer");
+    assert!(announced, "the knocked-out driver hears the announcer");
 
     // The host's two minutes: the results reach both, and each driver's own tick pays them.
     let end = 8_000 + 120_000;
@@ -537,7 +557,7 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     world.tick(&mut b, end);
     world.tick(&mut a, end + 50);
     world.tick(&mut b, end + 50);
-    assert_eq!((coins(&a), coins(&b)), (before.0 + COMPLETION_COINS, before.1 + COMPLETION_COINS));
+    assert_eq!((coins(&a), coins(&b)), (before.0 + reward, before.1 + reward));
     assert_eq!((paid(&a), paid(&b)), (vec![instance], vec![instance]));
 
     // The Close opens for both; each goes back alone without reopening the closed lobby.
@@ -552,7 +572,22 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert!(b.gameplay().unwrap().derby_active());
     world.send(&mut b, &[26, 0, 42, 0], end + 12_000);
     assert!(world.table.is_none(), "the match closes with its last driver");
-    assert_eq!((coins(&a), coins(&b)), (before.0 + COMPLETION_COINS, before.1 + COMPLETION_COINS));
+    assert_eq!((coins(&a), coins(&b)), (before.0 + reward, before.1 + reward));
+
+    // A successful reload after payout must not reissue its instance or forget
+    // the previous start column just because neither is a content property.
+    let previous = a.derby_seat("Host".into()).unwrap();
+    assert!(previous.previous_grid_xz.is_some());
+    // Close began return zoning (31/0). Chat belongs to the world only
+    // after the client acknowledges the destination with Ready and Loaded.
+    assert!(!a.is_world_loaded());
+    world.send(&mut a, &[13, 0], end + 12_100);
+    world.send(&mut a, &[10, 0], end + 12_200);
+    assert!(a.is_world_loaded());
+    let reload = a.handle_at(&wrap(&command), end + 13_000).unwrap();
+    assert!(String::from_utf8_lossy(&bodies(&reload).concat()).contains("Reloaded: derby"));
+    assert_eq!(a.derby_seat("Host".into()).unwrap(), previous);
+    assert_eq!(paid(&a), [instance]);
 
     // The next match of either driver takes a fresh id, so the ledger can never refuse it.
     let (world, ..) = open_room(&mut [&mut b, &mut a], &OPTIONS);
@@ -704,4 +739,42 @@ fn a_driver_who_drops_gives_their_car_up_and_the_last_ends_the_match() {
     assert!(table.all_settled());
     rooms.leave(ka.raw()).unwrap();
     assert!(rooms.room(id).is_none(), "the room goes with its last seat");
+}
+
+#[test]
+fn derby_reload_applies_row_tuning_to_an_already_open_room() {
+    let content = Shipped::new();
+    let mut host = driver(&content, 7_301);
+    host.set_dev_tools(true);
+    host.set_role(osfr_tools::account_store::AccountRole::Builder);
+    let guid = host.state().guid;
+    let mut rooms = Rooms::default();
+    let limits = host.lobby_limits(LOBBY, &OPTIONS).unwrap().unwrap();
+    rooms.create_with(LOBBY, limits, seat(&host, "Host"), OPTIONS.to_vec()).unwrap();
+    let room = rooms.room_of(guid).unwrap().id;
+
+    let rows_path = content.0.join("derby_rows.json");
+    let mut rows = read_json(&rows_path);
+    let track = rows["rows"].as_array_mut().unwrap().iter_mut()
+        .find(|row| row["game_id"] == 39).unwrap();
+    track["rules"]["start_health"] = 137.into();
+    fs::write(rows_path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let reload = wrap(&osfr_tools::chat::local_request("realm reload derby"));
+    let result = host.handle_at(&reload, 1_100).unwrap();
+    assert!(String::from_utf8_lossy(&bodies(&result).concat()).contains("Reloaded: derby"));
+
+    // A valid JSON edit which would strand this room must not replace its
+    // last working package, even though both files parse on their own.
+    let lobby_path = content.0.join("derby_lobby.json");
+    let mut lobby = read_json(&lobby_path);
+    lobby["tracks"].as_object_mut().unwrap().remove("10");
+    fs::write(lobby_path, serde_json::to_vec(&lobby).unwrap()).unwrap();
+    let result = host.handle_at(&reload, 1_200).unwrap();
+    assert!(String::from_utf8_lossy(&bodies(&result).concat()).contains("track capacity"));
+
+    rooms.start(guid, 2_000).unwrap();
+    assert_eq!(rooms.due(7_000), [room]);
+    let seats = [host.derby_seat("Host".into()).unwrap()];
+    let table = host.host_derby(room, &rooms.room(room).unwrap().options, &seats).unwrap();
+    assert_eq!(table.service().driver(ParticipantKey(guid)).unwrap().health, 137);
 }

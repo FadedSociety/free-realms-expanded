@@ -69,6 +69,8 @@ For manual service-only startup, add `--content '..\lab\references\rust-gameplay
 
 Chat commands include `realm help`, `realm quest`, `realm attack`, `realm respawn`, `realm race start` and `realm status`. C opens gear; I opens Stuff. The native client suppresses similar repeated chat attempts for up to 30 seconds, including unsuccessful retries. The local enemy rules are 100 HP, 25 damage, 600-ms cooldown and an 8-unit range. Quest900001 and the checkpoint course are explicit reconstructions; original quest/minigame completion is not established.
 
+For developer Derby tuning, save the package in the running session's content directory and type `realm reload derby` between matches. For a room match, run it on the host. `realm reload all` includes Derby when loaded. A malformed package or an active race leaves the previous tuning in place; exit the race or fix the reported error before retrying.
+
 Application bundles stage all mutations. Quest reward flags, wallet and item grants commit together. The executable saves the staged snapshot before changing live state or queueing replies. Invalid commands give feedback without modifying progress; unfinished activity clocks reset on a fresh session.
 
 ## Verification

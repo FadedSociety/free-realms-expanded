@@ -519,15 +519,16 @@ fn drive_to_results(
     base: u64,
 ) -> Vec<Vec<u8>> {
     let key = ParticipantKey(character.guid);
-    game.handle_in_world(&pose(key, [0.0, 0.0, 0.0]), character, base + 2_900)
-        .unwrap();
     let mut replies = Vec::new();
     for (index, impact) in impacts.iter().enumerate() {
+        let at = base + 3_000 + index as u64 * 200;
+        game.handle_in_world(&pose(key, [-5.5, 0.0, 0.0]), character, at - 100).unwrap();
+        game.handle_in_world(&pose(key, [-2.0, 0.0, 0.0]), character, at).unwrap();
         let out = game
             .handle_in_world(
                 &hit_for(key, npc, *impact),
                 character,
-                base + 3_000 + index as u64 * 200,
+                at,
             )
             .unwrap();
         replies = out.replies;
@@ -603,9 +604,8 @@ fn npc_entry_reaches_running_results_and_closes_once() {
         Some(osfr_tools::derby::DerbyPhase::Running)
     );
 
-    gateway
-        .handle(&pose(OWNER, [0.0, 0.0, 0.0]), 3_900)
-        .unwrap();
+    gateway.handle(&pose(OWNER, [-5.5, 0.0, 0.0]), 3_900).unwrap();
+    gateway.handle(&pose(OWNER, [-2.0, 0.0, 0.0]), 4_000).unwrap();
     let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
         reporter: OWNER,
         other: npc,
@@ -1133,10 +1133,7 @@ fn an_item_check_or_use_during_a_derby_is_refused_with_a_notice() {
     assert!(other.replies.is_empty());
 }
 
-/// The F164 regression, kept by name for the routed offer. A fabricated stationary collision is a
-/// client report, so it is resolved by the server (it damages the NPC) but it cannot pay by itself:
-/// T219 pays only at the server-observed results phase. Leaving before results therefore pays
-/// nothing and writes no ledger row.
+/// A stationary contact claim cannot deal damage, pay or write a match ledger row.
 #[test]
 fn gameplay_routes_the_npc_offer_and_closes_a_fabricated_contact_without_paying() {
     let fixture = GameplayFixture::new();
@@ -1168,10 +1165,7 @@ fn gameplay_routes_the_npc_offer_and_closes_a_fabricated_contact_without_paying(
     let contact = game
         .handle_in_world(&hit(npc, 5.0), &character, 3_300)
         .unwrap();
-    assert!(
-        !contact.replies.is_empty(),
-        "the fabricated contact is resolved"
-    );
+    assert!(contact.replies.is_empty(), "no impulse or health change without a measured approach");
     assert_eq!(game.derby_phase(), Some(DerbyPhase::Running));
     assert_eq!(game.state().inventory.coins, before_coins);
     assert_eq!(game.state().derby, None, "a contact writes no ledger row");
@@ -1421,16 +1415,29 @@ fn gameplay_routes_the_offer_pays_one_completion_and_ignores_replays() {
 fn staying_to_the_time_limit_pays_without_any_contact() {
     let fixture = GameplayFixture::new();
     let path = fixture.path.join("derby_entry.json");
+    let mut game = Gameplay::load(&fixture.path, None).unwrap();
+    let character = routed_character();
+    game.set_dev_tools(true);
+    game.set_role(osfr_tools::account_store::AccountRole::Builder);
     let mut content: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     content["rules"]["score_target"] = json!(null);
     content["rules"]["time_limit_ms"] = json!(1_000);
     fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
-    let mut game = Gameplay::load(&fixture.path, None).unwrap();
-    let character = routed_character();
+    let reload = |game: &mut Gameplay, now| {
+        let out = game.handle_in_world(&osfr_tools::chat::local_request("realm reload derby"), &character, now).unwrap();
+        String::from_utf8_lossy(&out.replies.concat()).into_owned()
+    };
+    assert!(reload(&mut game, 100).contains("Reloaded: derby"));
+    content["rules"]["time_limit_ms"] = json!(90_000);
+    fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
+    fs::write(fixture.path.join("derby_rows.json"), b"{").unwrap();
+    let refused = reload(&mut game, 200);
+    assert!(refused.contains("derby_rows.json") && refused.contains("Nothing changed"), "{refused}");
     let before_coins = game.state().inventory.coins;
 
     let instance = enter_derby(&mut game, &character, 1_000);
     run_to_running(&mut game, &character, instance, 1_000);
+    assert!(reload(&mut game, 3_900).contains("leave the current derby"));
     let results = game.tick(&character, 4_100).unwrap();
     assert!(messages(&results.replies).contains(&DerbyMessage::GameState(10)));
     assert_eq!(game.derby_phase(), Some(DerbyPhase::Results));
@@ -1682,9 +1689,8 @@ fn the_paid_ledger_is_bounded_and_resumes_above_it() {
                 .handle(&countdown(value), 3_000 + (4 - value) as u64)
                 .unwrap();
         }
-        gateway
-            .handle(&pose(OWNER, [0.0, 0.0, 0.0]), 3_900)
-            .unwrap();
+        gateway.handle(&pose(OWNER, [-5.5, 0.0, 0.0]), 3_900).unwrap();
+        gateway.handle(&pose(OWNER, [-2.0, 0.0, 0.0]), 4_000).unwrap();
         let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
             reporter: OWNER,
             other: npc,

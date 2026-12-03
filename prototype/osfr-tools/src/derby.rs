@@ -29,6 +29,7 @@ mod tactics;
 pub(crate) use tactics::DEFAULT_AGGRESSION_PCT;
 /// Reconstructed minimum rise per 100 horizontal metres for a rival to spend boost uphill.
 pub(crate) const DEFAULT_CLIMB_BOOST_GRADE_PCT: u8 = 12;
+pub(crate) const DEFAULT_CLIMB_MAX_GRADE_PCT: u8 = 100;
 mod room;
 
 pub const DEMO_DERBY_TYPE_ID: i32 = 11;
@@ -1252,10 +1253,13 @@ struct Driver {
     pose_at_ms: Option<u64>,
     /// Preceding AI position and its server step time. Humans never have one.
     previous_npc_pose: Option<(u64, [f32; 3])>,
+    /// Authenticated translations over a short baseline, independent of packet velocity.
+    human_contact_origin: Option<(u64, [f32; 3])>,
     /// For NPC pursuit only: translation between accepted human poses, in server time.
     human_ram_velocity: [f32; 3],
     npc_target: Option<ParticipantKey>,
     driving_line: DrivingLine,
+    shoulder: Option<tactics::Shoulder>,
     /// Signed chassis speed over the bounded simulation step, not wall-clock relay velocity.
     sim_speed: f32,
     motion: motion::Motion,
@@ -1275,6 +1279,13 @@ impl Driver {
         let (x, z) = (f32::from_bits(p.transform_bits[8]), f32::from_bits(p.transform_bits[10]));
         let length = x.hypot(z);
         if length > 0.001 { [x / length, z / length] } else { [0.0; 2] }
+    }
+
+    fn report_motion(&self) -> Option<([f32; 3], [f32; 3])> {
+        let (at, from) = self.human_contact_origin?;
+        let dt = self.pose_at_ms?.checked_sub(at)?;
+        if dt == 0 || dt > NPC_CONTACT_WINDOW_MS { return None; }
+        Some((from, velocity(from, pose_position(self.pose.as_ref()?)?, dt)))
     }
 
     /// Sample one real AI step as the client could render it. Never move a reported human pose,
@@ -1333,7 +1344,8 @@ pub struct DerbyService {
     pickup_schedule: Option<PickupSchedule>,
     /// Pickups off the floor until their time: the time, then the pickup.
     pickups_due: BTreeMap<u32, (u64, DerbyPickup)>,
-    contact_times: BTreeMap<(ParticipantKey, ParticipantKey), u64>,
+    /// Last paid impact, and last continuous touching step, per unordered pair.
+    contact_times: BTreeMap<(ParticipantKey, ParticipantKey), (u64, Option<u64>)>,
     started_at_ms: Option<u64>,
     results_until_ms: Option<u64>,
     lobby_deadline_ms: Option<u64>,
@@ -1343,13 +1355,12 @@ pub struct DerbyService {
     npc_driving: Option<NpcDriving>,
     npc_stepped_ms: Option<u64>,
     npc_bumped_ms: BTreeMap<ParticipantKey, u64>,
-    /// (R) Per rival pair: last registered impact and last step still touching after it.
-    rival_impacts: BTreeMap<(ParticipantKey, ParticipantKey), (u64, u64)>,
     /// Last physical contact (including being hit), independent of the attacker's damage timer.
     npc_contacts: BTreeMap<ParticipantKey, (u64, ParticipantKey, [f32; 3])>,
     driving_surface: Option<Arc<DrivingSurface>>,
     pub(crate) aggression_pct: u8,
     pub(crate) climb_boost_grade_pct: u8,
+    pub(crate) climb_max_grade_pct: u8,
     /// L931: the AI cars by slot (body and start transform); a slot past the end reuses the
     /// human's template.
     npc_vehicles: Vec<DerbyVehicleTemplate>,
@@ -1484,9 +1495,11 @@ impl DerbyService {
                 pose: None,
                 pose_at_ms: None,
                 previous_npc_pose: None,
+                human_contact_origin: None,
                 human_ram_velocity: [0.0; 3],
                 npc_target: None,
                 driving_line: DrivingLine::New,
+                shoulder: None,
                 motion: motion::Motion::default(),
                 sim_speed: 0.0,
                 recovery: None,
@@ -1516,11 +1529,11 @@ impl DerbyService {
             npc_driving: None,
             npc_stepped_ms: None,
             npc_bumped_ms: BTreeMap::new(),
-            rival_impacts: BTreeMap::new(),
             npc_contacts: BTreeMap::new(),
             driving_surface: None,
             aggression_pct: DEFAULT_AGGRESSION_PCT,
             climb_boost_grade_pct: DEFAULT_CLIMB_BOOST_GRADE_PCT,
+            climb_max_grade_pct: DEFAULT_CLIMB_MAX_GRADE_PCT,
             npc_vehicles: Vec::new(),
             start_grid: Vec::new(),
             npc_drivers: Vec::new(),
@@ -1713,9 +1726,11 @@ impl DerbyService {
                 pose: None,
                 pose_at_ms: None,
                 previous_npc_pose: None,
+                human_contact_origin: None,
                 human_ram_velocity: [0.0; 3],
                 npc_target: None,
                 driving_line: DrivingLine::New,
+                shoulder: None,
                 motion: motion::Motion::default(),
                 sim_speed: 0.0,
                 recovery: None,
@@ -1885,6 +1900,7 @@ impl DerbyService {
         if self.phase != DerbyPhase::Starting || self.human_count() == 0 {
             return Err(DerbyError::InvalidPhase);
         }
+        self.support_fixed_starts()?;
         self.fill_npcs(now_ms)?;
         let mut actions = Vec::new();
         self.push_broadcast(&mut actions, DerbyMessage::SetConfig(self.rules.config))?;
@@ -1958,9 +1974,11 @@ impl DerbyService {
                     pose: placed.then(|| vehicle.grid_pose(key, 0)),
                     pose_at_ms: placed.then_some(now_ms),
                     previous_npc_pose: None,
+                    human_contact_origin: None,
                     human_ram_velocity: [0.0; 3],
                     npc_target: None,
                     driving_line: DrivingLine::New,
+                    shoulder: None,
                     sim_speed: 0.0,
                     motion: motion::Motion::default(),
                     motor: NpcMotor::from_definition(&vehicle.definition).unwrap_or(NpcMotor::STANDARD),
@@ -2098,10 +2116,16 @@ impl DerbyService {
             }) {
                 return Ok(Vec::new());
             }
-            self.drivers.get_mut(&sender).ok_or(UNKNOWN_DRIVER)?.recovery = None;
+            let driver = self.drivers.get_mut(&sender).ok_or(UNKNOWN_DRIVER)?;
+            driver.recovery = None;
+            driver.pose_at_ms = None; // The server's reset transform is not an observed approach.
         }
         self.guard_pose(sender, &pose, now_ms);
         let driver = self.drivers.get_mut(&sender).ok_or(UNKNOWN_DRIVER)?;
+        if driver.human_contact_origin.is_none_or(|(at, _)|
+            driver.pose_at_ms.is_some_and(|last| last.saturating_sub(at) >= 50)) {
+            driver.human_contact_origin = driver.pose_at_ms.zip(driver.pose.as_ref().and_then(pose_position));
+        }
         driver.human_ram_velocity = driver.pose_at_ms.zip(driver.pose.as_ref().and_then(pose_position))
             .and_then(|(at, from)| {
                 let dt = now_ms.checked_sub(at)?;
@@ -2109,6 +2133,7 @@ impl DerbyService {
             }).unwrap_or([0.0; 3]);
         driver.pose = Some(pose);
         driver.pose_at_ms = Some(now_ms);
+        self.observe_separation(sender, position);
         let recipients: Vec<_> = self
             .connected_humans()
             .into_iter()
@@ -2138,7 +2163,8 @@ impl DerbyService {
             return Ok(Vec::new());
         }
         let impact = f32::from_bits(report.impact_bits);
-        if !impact.is_finite() || impact <= 0.0 || impact > self.rules.max_impact {
+        if !impact.is_finite() || impact <= 0.0 || impact > self.rules.max_impact
+            || (impact * self.rules.contact_damage_per_unit).ceil() > self.rules.max_damage_per_contact as f32 {
             return Ok(Vec::new());
         }
         if self.pose_jumped(sender, report.other, now_ms) {
@@ -2157,13 +2183,14 @@ impl DerbyService {
         else {
             return Ok(Vec::new());
         };
-        if attacker.state.health == 0 {
+        if attacker.state.health == 0 || attacker.recovery.is_some() || victim.recovery.is_some()
+            || attacker_age > NPC_CONTACT_WINDOW_MS
+            || ((victim.state.human || self.npc_driving.is_some()) && victim_age > NPC_CONTACT_WINDOW_MS) {
             return Ok(Vec::new());
         }
         let reach2 = (self.rules.contact_radius_m * HUMAN_REPORT_SLACK).powi(2);
         if distance_squared(from, to) > reach2
-            && (attacker_age > NPC_CONTACT_WINDOW_MS
-                || self.pose_jumps.get(&sender).is_some_and(|until| *until > now_ms)
+            && (self.pose_jumps.get(&sender).is_some_and(|until| *until > now_ms)
                 || !victim.near_npc_sample(
                     from, (now_ms - victim_age, to), now_ms, &self.rules,
                     self.npc_contacts.get(&report.other).map(|&(time, _, _)| time),
@@ -2171,9 +2198,26 @@ impl DerbyService {
         {
             return Ok(Vec::new());
         }
-        let velocities = [attacker.driving_velocity(), victim.driving_velocity()];
-        self.apply_hit(sender, report.other, impact, [from, to], velocities, now_ms)
+        let Some((prior, v)) = attacker.report_motion() else { return Ok(Vec::new()) };
+        let other = if victim.state.human {
+            victim.report_motion().map_or([0.0; 3], |(_, v)| v)
+        } else { victim.driving_velocity() };
+        // The incoming side remains defined when the latest centre has reached or
+        // just passed the other car. Never take an impulse from the packet alone.
+        let t = pair_contact::entry(prior, to, from, to, self.rules.contact_radius_m);
+        let at = t.map_or(from, |t| pair_contact::point(prior, from, t));
+        if self.driving_surface.as_ref().is_some_and(|s| barriers::separated(&s.barriers, from, to)) {
+            return Ok(Vec::new());
+        }
+        let passed = (to[0] - from[0]) * (to[0] - at[0]) + (to[2] - from[2]) * (to[2] - at[2]) <= 0.0;
+        let centers = if passed && distance_squared(from, to) <= self.rules.contact_radius_m.powi(2) {
+            [at, to]
+        } else { [from, to] };
+        let Some((bound, mutual)) = self.measured_impact([sender, report.other], [at, to], [v, other])
+            else { return Ok(Vec::new()) };
+        self.apply_hit(sender, report.other, (impact.min(bound), mutual), centers, [v, other], now_ms)
     }
+
 
     /// Resolve one validated hit by `sender` on `other`: damage, shield, knock-out, score, the
     /// announcer and the score-target finish. The calling contact detector supplies the
@@ -2182,7 +2226,7 @@ impl DerbyService {
         &mut self,
         sender: ParticipantKey,
         other: ParticipantKey,
-        impact: f32,
+        (impact, mutual): (f32, bool),
         centers: [[f32; 3]; 2],
         velocities: [[f32; 3]; 2],
         now_ms: u64,
@@ -2192,44 +2236,15 @@ impl DerbyService {
             other,
             impact_bits: impact.to_bits(),
         };
-        let attacker = self.drivers.get(&sender).ok_or(UNKNOWN_DRIVER)?;
-        let multiplier = if attacker
-            .state
-            .ultimate_until_ms
-            .is_some_and(|until| until > now_ms)
-        {
-            self.rules.ultimate_multiplier
-        } else if attacker
-            .state
-            .attack_until_ms
-            .is_some_and(|until| until > now_ms)
-        {
-            self.rules.attack_multiplier
-        } else {
-            1.0
-        };
-        let base = impact * self.rules.contact_damage_per_unit;
-        let ceiling = self.rules.max_damage_per_contact as f32;
-        if attacker.state.human && base.ceil() > ceiling {
+        let pair = ordered_pair(sender, other);
+        let reported_pair = self.drivers[&sender].state.human || self.drivers[&other].state.human;
+        if self.drivers[&other].state.health == 0 || self.contact_times.get(&pair).is_some_and(|&(prev, touch)|
+            now_ms.saturating_sub(prev) < self.rules.contact_cooldown_ms || (reported_pair && touch.is_some())
+                || (self.drivers[&sender].state.human && self.drivers[&sender].pose_at_ms <= Some(prev))) {
             return Ok(Vec::new());
         }
-        let victim = &self.drivers[&other];
-        let aspect = contact_aspect(centers, victim.pose.as_ref(), &self.rules);
-        // A valid powered rear hit caps at the authored ceiling instead of disappearing.
-        let damage = (base * multiplier * aspect).ceil().clamp(1.0, ceiling) as u32;
-        let victim_was_alive = victim.state.health > 0;
-        if !victim_was_alive {
-            return Ok(Vec::new());
-        }
-        if self.drivers[&sender].state.human {
-            let pair = ordered_pair(sender, report.other);
-            if self.contact_times.get(&pair).is_some_and(|previous| {
-                now_ms.saturating_sub(*previous) < self.rules.contact_cooldown_ms
-            }) {
-                return Ok(Vec::new());
-            }
-            self.contact_times.insert(pair, now_ms);
-        }
+        self.contact_times.insert(pair, (now_ms, Some(now_ms)));
+        let keys = [sender, other];
         if self.npc_driving.is_some() {
             for (i, car, opponent) in [(0, sender, other), (1, other, sender)] {
                 let driver = self.drivers.get_mut(&car).ok_or(UNKNOWN_DRIVER)?;
@@ -2256,77 +2271,88 @@ impl DerbyService {
                 packet: encode_inner(&DerbyMessage::VehicleHit(report))?,
             });
         }
-        let defender = &self.drivers[&report.other].state;
-        if defender.shield_until_ms.is_some_and(|until| until > now_ms)
-            || defender.ultimate_until_ms.is_some_and(|until| until > now_ms)
-        {
-            return Ok(actions);
-        }
         let was_leader = self.unique_leader();
-        let points = if was_leader == Some(report.other) {
-            self.rules.leader_knockout_points
-        } else {
-            self.rules.knockout_points
-        };
-        let victim_name = self.driver_name(report.other);
-        let victim = self.drivers.get_mut(&report.other).ok_or(UNKNOWN_DRIVER)?;
-        victim.state.damage_received = victim.state.damage_received.saturating_add(damage);
-        victim.state.health = victim.state.health.saturating_sub(damage);
-        let knocked_out = victim.state.health == 0;
-        if knocked_out {
-            victim.state.score = victim
-                .state
-                .score
-                .saturating_sub(self.rules.knockout_point_loss);
-            let floor = if victim.state.human { RECOVERY_HUD_MS } else { RESET_ANIMATION_MS };
-            let before_reset = self.rules.respawn_delay_ms.max(floor) - RESET_ANIMATION_MS;
-            victim.recovery = Some(Recovery::ResetAt(now_ms.saturating_add(before_reset)));
-            victim.state.knockouts_taken = victim.state.knockouts_taken.saturating_add(1);
-        }
-        let stopped = if knocked_out && !victim.state.human && self.npc_driving.is_some() {
-            victim.previous_npc_pose = None;
-            victim.npc_target = None;
-            victim.driving_line = DrivingLine::New;
-            victim.sim_speed = 0.0;
-            victim.pose.as_mut().map(|pose| {
-                // A 34/11 health change does not cancel the remote car's last physics input.
-                // Keep the actual impact transform (including its bank) and vector W fields.
-                pose.vector_a_bits[..3].fill(0);
-                pose.vector_b_bits[..3].fill(0);
-                pose.controls_bits = [0; 3];
-                pose.flags = [0; 4];
-                pose.sequence = now_ms.max(pose.sequence.saturating_add(1));
-                victim.pose_at_ms = Some(now_ms);
-                *pose
-            })
-        } else {
-            None
-        };
-        let attacker = self.drivers.get_mut(&sender).ok_or(UNKNOWN_DRIVER)?;
-        attacker.state.damage_dealt = attacker.state.damage_dealt.saturating_add(damage);
-        if knocked_out {
-            attacker.state.score = attacker.state.score.saturating_add(points);
-            attacker.state.knockouts_made = attacker.state.knockouts_made.saturating_add(1);
-            if let Some(name) = victim_name {
-                let made = attacker.state.named_knockouts.entry(name).or_insert(0);
-                *made = made.saturating_add(1);
+        let mut wrecks = [false; 2];
+        let mut stopped = [None; 2];
+        let mut changed = false;
+        for i in 0..if mutual { 2 } else { 1 } {
+            let (car, other) = (keys[i], keys[1 - i]);
+            let active = |end: Option<u64>| end.is_some_and(|t| t > now_ms);
+            let victim = &self.drivers[&other];
+            if active(victim.state.shield_until_ms) || active(victim.state.ultimate_until_ms) { continue; }
+            let attacker = &self.drivers[&car].state;
+            let multiplier = if active(attacker.ultimate_until_ms) { self.rules.ultimate_multiplier }
+                else if active(attacker.attack_until_ms) { self.rules.attack_multiplier } else { 1.0 };
+            let aspect = contact_aspect([centers[i], centers[1 - i]], victim.pose.as_ref(), &self.rules);
+            let damage = (impact * self.rules.contact_damage_per_unit * multiplier * aspect)
+                .ceil().clamp(1.0, self.rules.max_damage_per_contact as f32) as u32;
+            changed = true;
+            let victim_name = self.driver_name(other);
+            let victim = self.drivers.get_mut(&other).ok_or(UNKNOWN_DRIVER)?;
+            victim.state.damage_received = victim.state.damage_received.saturating_add(damage);
+            victim.state.health = victim.state.health.saturating_sub(damage);
+            let ko = victim.state.health == 0;
+            wrecks[1 - i] = ko;
+            if ko {
+                let floor = if victim.state.human { RECOVERY_HUD_MS } else { RESET_ANIMATION_MS };
+                let before_reset = self.rules.respawn_delay_ms.max(floor) - RESET_ANIMATION_MS;
+                victim.recovery = Some(Recovery::ResetAt(now_ms.saturating_add(before_reset)));
+                victim.state.knockouts_taken = victim.state.knockouts_taken.saturating_add(1);
+                if !victim.state.human && self.npc_driving.is_some() {
+                    victim.previous_npc_pose = None;
+                    victim.npc_target = None;
+                    victim.driving_line = DrivingLine::New;
+                    victim.shoulder = None;
+                    victim.sim_speed = 0.0;
+                    if let Some(pose) = &mut victim.pose {
+                        // A health change alone does not stop the remote car. Keep the bank and W fields.
+                        pose.vector_a_bits[..3].fill(0);
+                        pose.vector_b_bits[..3].fill(0);
+                        pose.controls_bits = [0; 3];
+                        pose.flags = [0; 4];
+                        pose.sequence = now_ms.max(pose.sequence.saturating_add(1));
+                        victim.pose_at_ms = Some(now_ms);
+                        stopped[1 - i] = Some(*pose);
+                    }
+                }
+            }
+            let attacker = self.drivers.get_mut(&car).ok_or(UNKNOWN_DRIVER)?;
+            attacker.state.damage_dealt = attacker.state.damage_dealt.saturating_add(damage);
+            if ko {
+                let points = if was_leader == Some(other) { self.rules.leader_knockout_points }
+                    else { self.rules.knockout_points };
+                attacker.state.score = attacker.state.score.saturating_add(points);
+                attacker.state.knockouts_made = attacker.state.knockouts_made.saturating_add(1);
+                if let Some(name) = victim_name {
+                    let made = attacker.state.named_knockouts.entry(name).or_insert(0);
+                    *made = made.saturating_add(1);
+                }
             }
         }
-        self.push_broadcast(&mut actions, self.state_message(sender))?;
-        self.push_broadcast(&mut actions, self.state_message(report.other))?;
-        if let Some(pose) = stopped {
+        if !changed { return Ok(actions); }
+        for (i, key) in keys.into_iter().enumerate() {
+            if wrecks[i] {
+                let state = &mut self.drivers.get_mut(&key).ok_or(UNKNOWN_DRIVER)?.state;
+                state.score = state.score.saturating_sub(self.rules.knockout_point_loss);
+            }
+            self.push_broadcast(&mut actions, self.state_message(key))?;
+        }
+        for pose in stopped.into_iter().flatten() {
             self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
         }
-        if knocked_out {
+        for (i, key) in keys.into_iter().enumerate() {
+            if !wrecks[i] { continue; }
             self.push_broadcast(
                 &mut actions,
                 DerbyMessage::Announcer {
                     kind: 2,
                     sub_kind: 0,
-                    first: sender,
-                    second: report.other,
+                    first: keys[1 - i],
+                    second: key,
                 },
             )?;
+        }
+        if wrecks.contains(&true) {
             if let Some(leader) = self.unique_leader()
                 && Some(leader) != was_leader
             {
@@ -2344,7 +2370,7 @@ impl DerbyService {
         if self
             .rules
             .score_target
-            .is_some_and(|target| self.drivers[&sender].state.score >= target)
+            .is_some_and(|target| keys.iter().any(|k| self.drivers[k].state.score >= target))
         {
             actions.extend(self.finish_match(now_ms)?);
         }
@@ -2693,9 +2719,11 @@ impl DerbyService {
                     driver.pose = pose;
                 }
                 driver.previous_npc_pose = None;
+                driver.human_contact_origin = None;
                 driver.human_ram_velocity = [0.0; 3];
                 driver.npc_target = None;
                 driver.driving_line = DrivingLine::New;
+                driver.shoulder = None;
                 driver.sim_speed = 0.0;
                 driver.motion = motion::Motion::default();
                 let human = driver.state.human;
@@ -3010,6 +3038,8 @@ impl DerbyService {
             {
                 claimed[j] += 1;
             }
+            let mut shoulder = driver.shoulder.filter(|_| release.is_none() && target.is_some_and(|(j, goal)|
+                driver.npc_target == Some(keys[j]) && surface.is_some_and(|s| s.sample(goal).0 > from[1])));
             if traction && let Some(goal) = target.map(|(_, at)| at).or_else(|| release.map(|_| from)) {
                 let dx = goal[0] - from[0];
                 let dz = goal[2] - from[2];
@@ -3018,9 +3048,17 @@ impl DerbyService {
                 let clearance = 0.8 * radius;
                 let reverse = release.is_some_and(|(_, reverse)| reverse);
                 let too_high = gap <= radius && (goal[1] - from[1]).abs() >= clearance;
-                let attacking = release.is_none() && !too_high;
+                let via = if release.is_none() && let Some(s) = surface {
+                    if shoulder.is_none() { shoulder = tactics::shoulder(s, from, goal, clearance, self.climb_max_grade_pct); }
+                    let via = shoulder.as_mut().and_then(|p| p.via(from, clearance));
+                    if via.is_none() { shoulder = None; }
+                    via
+                } else { None };
+                let attacking = release.is_none() && via.is_none() && !too_high;
                 if let Some((bearing, _)) = release {
                     wanted = if reverse { bearing + std::f32::consts::PI } else { bearing };
+                } else if let Some(p) = via {
+                    wanted = (p[0] - from[0]).atan2(p[2] - from[2]);
                 } else if attacking && fresh_target && npc.speed_mps > 0.0
                     && continuous_motion
                 {
@@ -3039,7 +3077,11 @@ impl DerbyService {
                                 else if (i + j) % 2 == 0 { 1.0 } else { -1.0 };
                             // Approach the near flank rather than always pointing at the
                             // nose. Taper the offset away at the bumpers; never hit that offset.
-                            let width = radius * ((gap - clearance) / (2.0 * radius)).min(1.0);
+                            // Start straightening before the final bumper sample.
+                            // A fast car travels several car lengths while changing bearing.
+                            let runout = (2.0 * radius).max(driver.sim_speed.max(0.0)
+                                / npc.turn_rate_deg_s.to_radians().max(f32::EPSILON));
+                            let width = clearance * ((gap - clearance) / runout).min(1.0);
                             let flank = side * front.max(0.0) * width;
                             let rear = 0.5 * (1.0 - front.abs()) * width;
                             x += fz * flank - fx * rear;
@@ -3071,7 +3113,7 @@ impl DerbyService {
                             .clamp(-3.6 * npc.speed_mps, 3.6 * npc.speed_mps);
                         let run = intercept.map_or(lane, |t| lane * t);
                         let road = surface.map_or(Some(false), |s| tactics::climbing(
-                            s, from, [sx, sz], run, clearance, self.climb_boost_grade_pct));
+                            s, from, [sx, sz], run, clearance, self.climb_boost_grade_pct, self.climb_max_grade_pct));
                         let pull = attacking && fresh_target && if holding {
                             alignment > 0.45 && forward > 0.4 * npc.speed_mps
                         } else {
@@ -3094,6 +3136,7 @@ impl DerbyService {
                                     [from[0] + sx * along, from[1], from[2] + sz * along]).0);
                                 across * across + (at[1] - y).powi(2) >= clearance * clearance
                             });
+                        let clear = clear && (via.is_none() || alignment > 0.92);
                         climbing = clear && !pull;
                         if climbing {
                             // Drive the supported uphill lane, not a crawl at full lock
@@ -3101,7 +3144,11 @@ impl DerbyService {
                             wanted = prior_heading;
                             victim = None;
                         }
-                        boosting = charged && clear;
+                        // Buy the rise and retain cruise speed at the crest. Spending
+                        // the whole tank here sends the car past its next turn in flight.
+                        let needs_power = shoulder.is_none_or(|p| forward * forward
+                            < npc.speed_mps * npc.speed_mps + 2.0 * motion::GRAVITY * p.rise_left(from[1]));
+                        boosting = charged && clear && (pull || needs_power);
                     }
                     // (R) Retail slot 6 under throttle, before its first boost: 3.7, 6.8,
                     // 14.6 and 27.7 m/s at +0.81, 1.63, 2.44 and 3.26 s. Higher revs pull
@@ -3148,19 +3195,14 @@ impl DerbyService {
             if prior.is_none() { motion.place(from, surface, None, heading); }
             let before = motion;
             let planned = position;
-            // The client fell from 34/10 during the countdown; integrate that time once.
-            // A subsequent 34/18 has a fresh timestamp, so it falls on the ordinary clock.
-            let motion_seconds = if elapsed_ms == 0 && grid_drop[i] {
-                pose_elapsed_ms as f32 / 1_000.0
-            } else { seconds };
-            position = motion.advance(from, planned, heading, motion_seconds, surface, solid,
+            position = motion.advance(from, planned, heading, seconds, surface, solid,
                 i, &positions[..count], &reserved[..count]);
             let coast_speed = motion.forward_speed();
             if !traction || coast_speed == 0.0 { sim_speed = coast_speed; }
             if !motion.traction() { boosting = false; steering = 0.0; }
             let mut stopped_at_bumper = false;
             if let Some((j, goal)) = target
-                && fresh_target && release.is_none() && sim_speed > 0.0
+                && traction && motion.traction() && fresh_target && release.is_none() && sim_speed > 0.0
                 && let Some(t) = pair_contact::entry(from, goal, position, goal, solid)
                 // A driver placed inside another bumper can still drive out of it.
                 && (t > 0.0 || (0..3).map(|k| (goal[k] - from[k]) * (position[k] - from[k])).sum::<f32>() > 0.0)
@@ -3177,7 +3219,12 @@ impl DerbyService {
                     }
                     motion = before;
                     position[1] = motion.advance(from, pair_contact::point(from, planned, t),
-                        heading, motion_seconds * t, surface, solid, i, &positions[..count], &reserved[..count])[1];
+                        heading, seconds * t, surface, solid, i, &positions[..count], &reserved[..count])[1];
+                    // The bumper clips tread travel, not the clock of the suspension.
+                    // Flight/roll steps already swept all bodies inside Motion::advance.
+                    motion.stopped();
+                    position = motion.advance(position, position, heading, seconds * (1.0 - t),
+                        surface, solid, i, &positions[..count], &reserved[..count]);
                     stopped_at_bumper = true;
                     sim_speed = 0.0;
                     boosting &= t > 0.0;
@@ -3208,11 +3255,13 @@ impl DerbyService {
             driver.state.boost = charge;
             driver.npc_target = target.map(|(j, _)| keys[j]);
             driver.driving_line = line;
+            driver.shoulder = shoulder;
             driver.sim_speed = sim_speed;
             driver.motion = motion;
             driver.previous_npc_pose = prior_at.map(|at| (at, from)).filter(|_| !grid_drop[i] && !before.dropping);
             driver.pose = Some(pose);
             driver.pose_at_ms = Some(now_ms);
+            self.observe_separation(key, position);
             self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
             if let Some((j, goal)) = target
                 && self.drivers[&keys[j]].state.human
@@ -3230,10 +3279,12 @@ impl DerbyService {
                 if self.driving_surface.as_ref().is_some_and(|s| barriers::separated(&s.barriers, at, goal)) {
                     continue;
                 }
-                let approach = incoming[i].map_or(speed, |(_, v)| v);
-                if !cooling && let Some(impact) = npc_ram_impact(npc, at, goal, approach, other_speed, continuous_motion)
+                let approach = incoming[i].map_or_else(|| velocity(from, position, pose_elapsed_ms), |(_, v)| v);
+                let human = &self.drivers[&keys[j]];
+                let other = human.report_motion().map_or([0.0; 3], |(_, v)| v);
+                if !cooling && let Some(impact) = self.measured_impact([key, keys[j]], [at, goal], [approach, other])
                 {
-                    self.npc_hit(key, keys[j], impact, [at, goal], [approach, other_speed], now_ms, &mut actions)?;
+                    self.npc_hit(key, keys[j], impact, [at, goal], [approach, other], now_ms, &mut actions)?;
                 } else if stopped_at_bumper || distance_squared(position, goal) <= solid * solid {
                     // A slow approach in the outer contact band can still finish its
                     // run. Release without damage only once the bodies actually meet.
@@ -3241,7 +3292,7 @@ impl DerbyService {
                 }
             }
         }
-        self.rival_contacts(npc, &keys[..count], &positions[..count], &incoming[..count], now_ms, &mut actions)?;
+        self.rival_contacts(&keys[..count], &positions[..count], &incoming[..count], now_ms, &mut actions)?;
         Ok(actions)
     }
 
@@ -3611,27 +3662,6 @@ fn velocity(from: [f32; 3], to: [f32; 3], elapsed_ms: u64) -> [f32; 3] {
     std::array::from_fn(|i| (to[i] - from[i]) / seconds)
 }
 
-/// (R) Only a car driving into a closing contact can ram. Project velocities onto
-/// the line of contact: parallel traffic doesn't hit hard just because it's fast.
-fn npc_ram_impact(npc: NpcDriving, from: [f32; 3], to: [f32; 3], speed: [f32; 3],
-    other: [f32; 3], continuous_motion: bool) -> Option<f32> {
-    let (x, z) = (to[0] - from[0], to[2] - from[2]);
-    let gap = x.hypot(z);
-    if gap <= f32::EPSILON || npc.speed_mps == 0.0 { return None; }
-    let (nx, nz) = (x / gap, z / gap);
-    let toward = speed[0] * nx + speed[2] * nz;
-    // Discontinuities (e.g. a human's reset or two datagrams arriving together)
-    // aren't evidence of additional speed into the attacker.
-    let projected = other[0] * nx + other[2] * nz;
-    let other_radial = if continuous_motion {
-        projected
-    } else {
-        // Even an unusually fast *departing* car is not a stationary target.
-        projected.max(0.0)
-    };
-    let closure = (toward - other_radial) / npc.speed_mps;
-    (toward > 0.0 && closure >= 0.2).then(|| npc.bump_impact * closure.min(2.0).powi(2))
-}
 
 /// Synthetic 34/5: row-major chassis basis, world motion, controls, flags and native sequence.
 fn npc_pose(

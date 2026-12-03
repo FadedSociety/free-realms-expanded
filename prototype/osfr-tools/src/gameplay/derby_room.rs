@@ -36,6 +36,7 @@ impl Gameplay {
             name,
             look: self.kart_entry.as_ref().and_then(|kart| kart.chosen_look(2)),
             next_instance: derby.next_instance(),
+            previous_grid_xz: derby.previous_grid_xz,
         })
     }
 
