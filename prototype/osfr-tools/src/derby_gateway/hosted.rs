@@ -327,7 +327,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(invalid)?;
-        row.apply_surface(&mut service)?;
+        row.apply_arena(&mut service)?;
         let driving = row.npc_driving().map(|mut driving| {
             driving.speed_mps *= plan.ai_speed;
             driving

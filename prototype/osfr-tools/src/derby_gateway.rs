@@ -129,6 +129,8 @@ struct DerbyRowContent {
     /// L931 (R): chase-and-bump NPC drivers for this row; unset keeps inert placeholder NPCs.
     #[serde(default)]
     npc_driving: Option<NpcDriving>,
+    /// Reconstructed willingness to trade a head-on impact for a finish, in percent.
+    aggression_pct: Option<u8>,
     /// The arena this row zones into (Frost Ridge's `sh_dm_arena`, Tangletrack's `bw_dm_arena`);
     /// unset inherits the default package's.
     #[serde(default)]
@@ -171,6 +173,7 @@ pub struct DerbyRow {
     npcs: Vec<u64>,
     npc_driving: Option<NpcDriving>,
     surface: Option<Arc<DrivingSurface>>,
+    aggression_pct: u8,
 }
 
 impl DerbyRow {
@@ -189,7 +192,8 @@ impl DerbyRow {
         self.npc_driving
     }
 
-    fn apply_surface(&self, service: &mut DerbyService) -> io::Result<()> {
+    fn apply_arena(&self, service: &mut DerbyService) -> io::Result<()> {
+        service.aggression_pct = self.aggression_pct;
         if let Some(surface) = &self.surface {
             service.set_driving_surface(Arc::clone(surface)).map_err(invalid)?;
         }
@@ -498,11 +502,16 @@ fn resolve_row(
     validate_content(&package)
         .map_err(|error| invalid(format!("derby row {}: {error}", row.game_id)))?;
     check_driving(row.npc_driving, &package.rules, row.game_id)?;
+    let aggression_pct = row.aggression_pct.unwrap_or(crate::derby::DEFAULT_AGGRESSION_PCT);
+    if aggression_pct > 100 {
+        return Err(invalid(format!("derby row {}: aggression_pct must be 0..=100", row.game_id)));
+    }
     Ok(DerbyRow {
         package: Arc::new(package),
         npcs: row.npcs,
         npc_driving: row.npc_driving,
         surface: None,
+        aggression_pct,
     })
 }
 
@@ -651,6 +660,7 @@ impl DerbyGateway {
                 npcs: gate_npcs,
                 npc_driving: default_npc_driving,
                 surface: None,
+                aggression_pct: crate::derby::DEFAULT_AGGRESSION_PCT,
             }),
         );
         Ok(Self {
@@ -804,7 +814,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(|error| invalid(error.to_string()))?;
-        row.apply_surface(&mut service)?;
+        row.apply_arena(&mut service)?;
         service
             .set_npc_driving(npc_driving)
             .map_err(|error| invalid(error.to_string()))?;

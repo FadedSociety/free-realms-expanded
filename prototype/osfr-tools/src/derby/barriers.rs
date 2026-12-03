@@ -75,6 +75,24 @@ pub(super) fn sweep(rails: &Rails, from: [f32; 3], dir: [f32; 2], limit: f32, r:
     result
 }
 
+/// A slow nose-first impact needs room to steer, even if the goal ray is clear.
+/// Keep a glancing car sliding unless the next face closes that lane too.
+pub(super) fn back_out(rails: &Rails, from: [f32; 3], heading: f32, clearance: f32,
+    forward: f32, cruise: f32) -> bool {
+    if rails.is_empty() || forward > 0.35 * cruise { return false; }
+    let (sx, sz) = heading.sin_cos();
+    let r = 0.5 * clearance;
+    // Once backing, open a chassis-length of space before returning to drive.
+    let probe = if forward < 0.0 { clearance } else { 0.25 * r };
+    let Some(hit) = sweep(rails, from, [sx, sz], probe, r) else { return false; };
+    let along = sx * hit.tangent[0] + sz * hit.tangent[1];
+    if along.abs() >= std::f32::consts::FRAC_1_SQRT_2
+        && sweep(rails, from, hit.tangent.map(|v| v * along.signum()), r, r).is_none() {
+        return false;
+    }
+    sweep(rails, from, [-sx, -sz], 0.25 * r, r).is_none()
+}
+
 /// Sweep to impact, then keep only the remaining motion in the contact plane.
 /// The caller sweeps this single chord before broadcasting it to interpolating clients.
 pub(super) fn slide(dir: [f32; 2], length: f32, hit: f32, tangent: [f32; 2]) -> ([f32; 2], f32) {
@@ -149,5 +167,46 @@ mod tests {
             heading += turn;
         }
         panic!("failed to clear the bent rail and resume pursuit: {at:?}");
+    }
+
+    #[test]
+    fn a_wall_bound_nose_backs_and_turns_onto_the_clear_goal_lane() {
+        use super::super::{NpcDriving, ParticipantKey, npc_pose, steer_clear};
+        let rails = [vec![[-32.0, 8.0], [32.0, 8.0]]];
+        let npc = NpcDriving { pose_interval_ms: 50, speed_mps: 13.0, turn_rate_deg_s: 90.0,
+            spawn_radius_m: 25.0, bump_impact: 10.0, bump_interval_ms: 5000, human_chasers: 1 };
+        for side in [-1.0_f32, 1.0] {
+            let mut at = [0.0, 0.0, 6.0];
+            let goal = [side * 20.0, 0.0, 1.0];
+            let (mut heading, mut speed) = (0.0, 0.0);
+            let mut pose = npc_pose(ParticipantKey(2), at, heading, [0.0; 2], [0.0; 3],
+                0.0, 0.0, [0; 4], 0);
+            let mut forward_again = false;
+            for tick in 1..=300 {
+                let backing = back_out(&rails, at, heading, 4.0, speed, npc.speed_mps);
+                let (dx, dz) = (goal[0] - at[0], goal[2] - at[2]);
+                let gap = dx.hypot(dz);
+                let (next, turn, wheel, signed_speed) = steer_clear(at, &pose, heading, dx.atan2(dz),
+                    if backing { -0.2 } else { 0.2 }, 0.05, &npc, gap, 4.0, 0,
+                    Some(1), &[Some(at), Some(goal)], &rails);
+                if tick == 1 {
+                    assert!(next[2] < at[2] && signed_speed < 0.0, "did not back off the wall");
+                    assert!(turn * side > 0.0 && turn * wheel < 0.0, "incorrect reverse lock");
+                }
+                assert!(next[2] <= 6.001, "cut inside the bumper clearance");
+                if signed_speed > 0.0 { forward_again = true; }
+                if forward_again {
+                    assert!(!backing, "alternated between gears at the wall");
+                    if gap < 3.0 { break; }
+                }
+                assert!(tick < 300, "never returned to pursuit: {next:?}");
+                let velocity = [(next[0] - at[0]) / 0.05, 0.0, (next[2] - at[2]) / 0.05];
+                heading += turn;
+                pose = npc_pose(pose.key, next, heading, [0.0; 2], velocity, turn / 0.05,
+                    wheel, [0; 4], tick);
+                at = next;
+                speed = signed_speed;
+            }
+        }
     }
 }

@@ -127,6 +127,20 @@ impl Package {
     }
 }
 
+#[test]
+fn aggression_is_an_optional_percentage_on_each_arena_row() {
+    let package = Package::shipped();
+    for value in [json!(0), json!(100), json!(101), json!(-1), json!(0.5)] {
+        let mut wildwood = one_row(DEFAULT_GAME, &[BURT]);
+        let mut other = one_row(BREAK_ER_IN, &[BURT]);
+        wildwood["aggression_pct"] = json!(35);
+        other["aggression_pct"] = value.clone();
+        package.write_rows(vec![wildwood, other]);
+        assert_eq!(DerbyGateway::load(package.path(), None).is_ok(),
+            value.as_u64().is_some_and(|n| n <= 100), "{value}");
+    }
+}
+
 fn default_package(package: &Package) -> DerbyGatewayContent {
     serde_json::from_slice(&fs::read(package.path().join("derby_entry.json")).unwrap()).unwrap()
 }

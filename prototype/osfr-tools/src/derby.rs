@@ -23,6 +23,8 @@ use std::{
 
 mod barriers;
 mod pair_contact;
+mod tactics;
+pub(crate) use tactics::DEFAULT_AGGRESSION_PCT;
 mod room;
 
 pub const DEMO_DERBY_TYPE_ID: i32 = 11;
@@ -1310,6 +1312,7 @@ pub struct DerbyService {
     /// Last physical contact (including being hit), independent of the attacker's damage timer.
     npc_contacts: BTreeMap<ParticipantKey, (u64, ParticipantKey, [f32; 3])>,
     driving_surface: Option<Arc<DrivingSurface>>,
+    pub(crate) aggression_pct: u8,
     /// L931: the AI cars by slot (body and start transform); a slot past the end reuses the
     /// human's template.
     npc_vehicles: Vec<DerbyVehicleTemplate>,
@@ -1475,6 +1478,7 @@ impl DerbyService {
             npc_bumped_ms: BTreeMap::new(),
             npc_contacts: BTreeMap::new(),
             driving_surface: None,
+            aggression_pct: DEFAULT_AGGRESSION_PCT,
             npc_vehicles: Vec::new(),
             npc_drivers: Vec::new(),
             goal: DerbyGoal::default(),
@@ -2767,18 +2771,22 @@ impl DerbyService {
                             other == human && distance_squared(site, goal) <= radius * radius
                                 && (victim.human_ram_velocity[0].hypot(victim.human_ram_velocity[2]) < npc.speed_mps * 0.2
                                     || distance_squared(site, goal) <= (0.2 * radius).powi(2)));
-                    let rank = (cooling[i] && !covering, driver.npc_target != Some(human),
+                    let screened = self.driving_surface.as_ref()
+                        .is_some_and(|surface| barriers::separated(&surface.barriers, from, goal));
+                    let rank = (cooling[i] && !covering, screened, driver.npc_target != Some(human),
                         distance_squared(from, goal).to_bits(), i, j);
                     if best.is_none_or(|current| rank < current) {
                         best = Some(rank);
                     }
                 }
             }
-            let Some((_, _, _, i, j)) = best else { break };
+            let Some((_, _, _, _, i, j)) = best else { break };
             human_target[i] = Some(j);
             claimed[j] += 1;
         }
         let mut actions = Vec::new();
+        // Only a car stopped by its assigned bumper needs a separate incoming velocity.
+        let mut incoming = [None; MAX_DERBY_DRIVERS];
         for (i, &key) in keys[..count].iter().enumerate() {
             if self.phase != DerbyPhase::Running {
                 break;
@@ -2814,6 +2822,11 @@ impl DerbyService {
                 now_ms.saturating_sub(*time) < npc.bump_interval_ms
             });
             let cooling = cooling[i];
+            let protected = |state: &DerbyDriverState| {
+                state.shield_until_ms.max(state.ultimate_until_ms).is_some_and(|end| end > now_ms)
+            };
+            let aggression = tactics::risk(self.aggression_pct, driver.state.health,
+                self.rules.start_health, protected(&driver.state));
             // A contact is an edge, not a timed command. Do not restart an exit
             // on successive steps while its damage cooldown is still running.
             let new_contact = self.npc_contacts.get(&key)
@@ -2852,17 +2865,23 @@ impl DerbyService {
                             behind > 0.0 && behind < gap.min(2.5 * radius)
                                 && (x * nz - z * nx).abs() < 0.8 * radius && (p[1] - at[1]).abs() < radius
                         });
+                        let walled = self.driving_surface.as_ref()
+                            .is_some_and(|s| barriers::separated(&s.barriers, from, at));
+                        let committed = driver.npc_target == Some(keys[j]) && !cooling
+                            && !screened && !walled && !protected(&other.state)
+                            && driver.pose.is_some_and(|p| p.flags[3] != 0);
                         // Distance in metres plus the equivalent cost of turning, chasing
                         // a departing rival or approaching its nose. An incumbent gets
                         // two radii of hysteresis; a clearly better rival can take its place.
                         let cost = gap + turn * npc.speed_mps / npc.turn_rate_deg_s.to_radians()
-                            + radius * (leaving + mobile * 0.5 + health + front + f32::from(claimed[j])
+                            + radius * (leaving + mobile * 0.5 + tactics::matchup(aggression,
+                                health, front, protected(&other.state)) + f32::from(claimed[j])
                                 + if screened { 2.5 } else { 0.0 }
                                 + if driver.npc_target == Some(keys[j]) { 0.0 } else { 2.0 });
                         (other.state.human, human_target[j].is_some(),
                             contact.is_some_and(|(_, hit, _)| hit == keys[j]),
                             matches!(driver.driving_line, DrivingLine::Exit { .. }) && gap < 2.0 * radius,
-                            cost.to_bits())
+                            walled, !committed, cost.to_bits())
                     })
                 });
             let prior_heading = prior.map_or(0.0, |p| {
@@ -2939,39 +2958,42 @@ impl DerbyService {
                     heading = wanted; // A ring placement has no previous chassis orientation.
                 } else if let Some(previous) = prior.as_ref().filter(|_| seconds > 0.0 && npc.speed_mps > 0.0) {
                     let victim = target.filter(|_| attacking).map(|(j, _)| j);
-                    // The assigned victim is the destination, not a disc to steer around.
-                    // Brake before crossing its centre on a late step. Account for a slope:
-                    // a horizontal standoff alone can leave the bumpers forever out of range.
-                    let dy = goal[1] - from[1];
-                    // Don't coast into a stale human's hitbox and wait there for a free hit.
-                    let stand_off = if fresh_target { 0.6 * radius } else { clearance };
-                    let bumper = (stand_off.powi(2) - dy * dy).max(0.0).sqrt();
                     let forward = driver.sim_speed;
                     let holding = previous.flags[3] != 0;
                     let alignment = (wanted - prior_heading).cos();
-                    // Start down an actual lane, not the last few metres to a bumper.
-                    // Forecast a short pull, including a target already coming toward us.
-                    // Once engaged the native boost is a held input, not a speed threshold.
+                    // A short pull is useful too if the bumpers will meet in the lane.
+                    // This forecast chooses an input; it never awards or places a contact.
                     boosting = attacking && fresh_target
                         && pose_elapsed_ms <= (3 * npc.pose_interval_ms).min(1_000)
                         && (ultimate || (charge >= boost_cost && (holding || charge >= 0.75 * motor.drain)))
                         && if holding {
                             alignment > 0.45 && forward > 0.4 * npc.speed_mps
-                        } else if alignment > 0.95 && forward >= 0.65 * npc.speed_mps {
+                        } else if alignment > 0.98 - 0.10 * aggression && forward >= 0.65 * npc.speed_mps {
                             let (sx, sz) = prior_heading.sin_cos();
                             let lane = 0.8 * (forward + 0.4 * motor.boost_accel).min(3.6 * npc.speed_mps);
                             let target_speed = (sx * other_speed[0] + sz * other_speed[2])
                                 .clamp(-3.6 * npc.speed_mps, 3.6 * npc.speed_mps);
-                            gap - bumper > (lane - 0.8 * target_speed).max(2.0 * radius)
-                                && self.driving_surface.as_ref().is_none_or(|s|
-                                    barriers::sweep(&s.barriers, from, [sx, sz], lane, clearance * 0.5).is_none())
+                            let end = [from[0] + sx * lane, from[1], from[2] + sz * lane];
+                            let intercept = continuous_motion.then(|| {
+                                let moving = std::array::from_fn(|k| goal[k] + 0.8 * other_speed[k]);
+                                pair_contact::entry(from, goal, end, moving, clearance)
+                            }).flatten();
+                            let useful = intercept.map_or(
+                                gap - clearance > (lane - 0.8 * target_speed).max(2.0 * radius),
+                                |t| 0.8 * t > 0.25 * (1.0 - aggression),
+                            );
+                            useful && self.driving_surface.as_ref().is_none_or(|s| barriers::sweep(
+                                &s.barriers, from, [sx, sz], lane * intercept.unwrap_or(1.0), clearance * 0.5,
+                            ).is_none())
                         } else { false };
                     // (R) Retail slot 6 under throttle, before its first boost: 3.7, 6.8,
                     // 14.6 and 27.7 m/s at +0.81, 1.63, 2.44 and 3.26 s. Higher revs pull
                     // harder. Straight speed scales with the row; cruise is not top gear.
                     let normal_top = 2.5 * npc.speed_mps;
                     let accel = (1.6 * (forward - 4.0)).clamp(4.25, 16.5);
-                    let next = if reverse {
+                    let next = if reverse || (attacking && self.driving_surface.as_ref().is_some_and(|s|
+                        barriers::back_out(&s.barriers, from, prior_heading, clearance, forward, npc.speed_mps)))
+                    {
                         (forward - 28.0 * seconds).max(-npc.speed_mps)
                     } else if forward < 0.0 {
                         (forward + 28.0 * seconds).min(0.0)
@@ -2986,18 +3008,21 @@ impl DerbyService {
                         } else { coast_speed }
                     };
                     let reach = next * seconds;
-                    let stopping_room = (gap - bumper).max(0.0);
-                    let travel = if attacking && reach > stopping_room
+                    // Pursue a stale transform but don't enter its bumper while waiting for news.
+                    // On a live lane steer the full step first; only a real intersection stops it.
+                    let travel = if attacking && !fresh_target && reach > 0.0
                         && self.driving_surface.as_ref().is_none_or(|s| !barriers::separated(&s.barriers, from, goal))
-                    { stopping_room } else { reach };
+                    {
+                        let dy = goal[1] - from[1];
+                        reach.min((gap - (clearance * clearance - dy * dy).max(0.0).sqrt()).max(0.0))
+                    } else { reach };
                     (position, yaw_step, steering, sim_speed) = steer_clear(
                         from, previous, prior_heading, wanted, travel,
                         seconds, &npc, gap, clearance, i, victim, &positions[..count],
                         self.driving_surface.as_ref().map_or(&[], |s| &s.barriers[..]),
                     );
-                    // Charge a held, moving pull through an ordinary bend. The sweep can
-                    // demand a real brake for a bumper/rail: don't light the exhaust or
-                    // spend charge on that step. Use simulated speed, not a jitter-diluted relay.
+                    // Use the achieved speed after wheel, rails and traffic, but before
+                    // impact. Reaching the intended bumper is not a reason to lift early.
                     boosting &= sim_speed > 0.4 * npc.speed_mps
                         && sim_speed >= forward * if holding { 0.5 } else { 1.0 };
                     heading += yaw_step;
@@ -3006,6 +3031,26 @@ impl DerbyService {
             let mut grade = [0.0; 2];
             if let Some(surface) = &self.driving_surface {
                 (position[1], grade) = surface.sample(position);
+            }
+            let solid = 0.6 * radius;
+            let mut stopped_at_bumper = false;
+            if let Some((j, goal)) = target
+                && fresh_target && release.is_none() && sim_speed > 0.0
+                && let Some(t) = pair_contact::entry(from, goal, position, goal, solid)
+                // A driver placed inside another bumper can still drive out of it.
+                && (t > 0.0 || (0..3).map(|k| (goal[k] - from[k]) * (position[k] - from[k])).sum::<f32>() > 0.0)
+            {
+                let at = pair_contact::point(from, position, t);
+                if self.driving_surface.as_ref().is_none_or(|s| !barriers::separated(&s.barriers, at, goal)) {
+                    if t > 0.0 { incoming[i] = Some((j, velocity(from, position, pose_elapsed_ms))); }
+                    position = at;
+                    if let Some(surface) = &self.driving_surface {
+                        (position[1], grade) = surface.sample(position);
+                    }
+                    stopped_at_bumper = true;
+                    sim_speed = 0.0;
+                    boosting &= t > 0.0;
+                }
             }
             positions[i] = Some(position);
             let speed = velocity(from, position, pose_elapsed_ms);
@@ -3033,26 +3078,31 @@ impl DerbyService {
             self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
             if let Some((j, goal)) = target
                 && self.drivers[&keys[j]].state.human
-                // (R) Make bumper contact, not a hit immediately at the outer reporting radius.
-                && distance_squared(position, goal) <= (0.8 * radius).powi(2)
+                // Unlike two NPC steps, a human observation has no aligned start
+                // sample. Both final bumpers must meet; leading is steering only.
                 && release.is_none()
                 // Chase the last known position, but don't damage a human or spend a ram
                 // there after their updates stopped. Only server receipt times are comparable.
                 && fresh_target
-                && self.driving_surface.as_ref().is_none_or(|s| !barriers::separated(&s.barriers, position, goal))
+                && distance_squared(position, goal) <= (0.8 * radius).powi(2)
+                && let Some(t) = pair_contact::entry(from, goal, position, goal, 0.8 * radius)
             {
-                if let Some(impact) = npc_ram_impact(npc, from, goal, speed, other_speed, continuous_motion)
-                    && !cooling
+                let at = pair_contact::point(from, position, t);
+                if self.driving_surface.as_ref().is_some_and(|s| barriers::separated(&s.barriers, at, goal)) {
+                    continue;
+                }
+                let approach = incoming[i].map_or(speed, |(_, v)| v);
+                if !cooling && let Some(impact) = npc_ram_impact(npc, at, goal, approach, other_speed, continuous_motion)
                 {
                     self.npc_hit(key, keys[j], impact, now_ms, &mut actions)?;
-                } else {
-                    // Already touching, blocked, or travelling together: clear the bodies
-                    // without taking health or spending the attacker's next damage interval.
+                } else if stopped_at_bumper || distance_squared(position, goal) <= solid * solid {
+                    // A slow approach in the outer contact band can still finish its
+                    // run. Release without damage only once the bodies actually meet.
                     self.npc_contacts.insert(key, (now_ms, keys[j], goal));
                 }
             }
         }
-        self.rival_contacts(npc, &keys[..count], &positions[..count], now_ms, &mut actions)?;
+        self.rival_contacts(npc, &keys[..count], &positions[..count], &incoming[..count], now_ms, &mut actions)?;
         Ok(actions)
     }
 
@@ -3241,16 +3291,20 @@ fn steer_clear(
     // median 0.60 units/s. After release, yaw decays rather than reversing with the wheel.
     const STEER_RISE: f32 = 0.6;
     const YAW_RESPONSE_S: f32 = 0.18; // (R) median release time constant, 0.176 s.
+    if travel == 0.0 { return (from, 0.0, 0.0, 0.0); }
     let wheel = f32::from_bits(previous.controls_bits[2]);
     let yaw = f32::from_bits(previous.vector_b_bits[1]);
     let yaw_limit = npc.turn_rate_deg_s.to_radians();
     let direction = travel.signum();
-    let room_in = |[sx, sz]: [f32; 2], length: f32, radius: f32| {
+    // A pursuing car backing out of a wall still wants its *nose* pointed at
+    // the forward escape lane. A deliberate reverse exit plans a lane aft.
+    let plan_sign = if victim.is_some() { 1.0 } else { direction };
+    let room_in = |[sx, sz]: [f32; 2], length: f32, radius: f32, skip: Option<usize>| {
         let mut free = length;
         let mut blocker = None;
         for (j, &other) in positions.iter().enumerate() {
             let Some(other) = other else { continue };
-            if j == own || Some(j) == victim { continue; }
+            if j == own || Some(j) == skip { continue; }
             let (x, y, z) = (other[0] - from[0], other[1] - from[1], other[2] - from[2]);
             let along = x * sx + z * sz;
             if along <= 0.0 || along >= free + radius { continue; }
@@ -3271,11 +3325,11 @@ fn steer_clear(
         }
         (free, blocker, None)
     };
-    let towards = |bearing: f32| {
+    let towards = |bearing: f32, sign: f32| {
         let (s, c) = bearing.sin_cos();
-        [s * direction, c * direction]
+        [s * sign, c * sign]
     };
-    let room = |bearing, length, radius| room_in(towards(bearing), length, radius);
+    let room = |bearing, length, radius| room_in(towards(bearing, plan_sign), length, radius, victim);
     // Plan a little outside the swept chassis. A grazing sightline should blend back
     // into pursuit, not alternate between driving straight and a 45-degree detour.
     let margin = clearance * 0.25;
@@ -3291,28 +3345,34 @@ fn steer_clear(
     if let Some([tx, tz]) = rail {
         // Once following the wall, keep that side around the bend. The bearing
         // to a screened target switches sides as we pass its nearest rail point.
-        let tangent = tx.atan2(tz);
-        let along = (prior - tangent).cos();
-        let prefer = if along.abs() >= std::f32::consts::FRAC_1_SQRT_2 {
-            along
-        } else { (wanted - tangent).cos() };
-        let first = if prefer >= 0.0 { tangent } else { tangent + PI };
-        for candidate in [first, first + PI, wanted + PI] {
-            let (free, _, bend) = room(candidate, look, clearance);
+        let along = |[x, z]: [f32; 2], [tx, tz]: [f32; 2]| x * tx + z * tz;
+        let tangent = [tx, tz];
+        let existing = along(towards(prior, plan_sign), tangent);
+        let goal = towards(wanted, plan_sign);
+        let prefer = if existing.abs() >= std::f32::consts::FRAC_1_SQRT_2 {
+            existing
+        } else { along(goal, tangent) };
+        let first = tangent.map(|v| v * prefer.signum());
+        // Use the face vector itself: an angle round trip can point a nominal
+        // tangent slightly into the wall, rejecting a clear turn at contact.
+        let nose = |[x, z]: [f32; 2]| (x * plan_sign).atan2(z * plan_sign);
+        for path in [first, first.map(|v| -v), goal.map(|v| -v)] {
+            let candidate = nose(path);
+            let (free, _, bend) = room_in(path, look, clearance, victim);
             if free >= look { course = candidate; break; }
             if free > best + margin { course = candidate; best = free; }
             // A tangent to the first chord can point into the next. Try the
             // continuation on that face before choosing a U-turn.
-            if let Some([tx, tz]) = bend {
-                let next = tx.atan2(tz);
-                let next = if (next - candidate).cos() >= 0.0 { next } else { next + PI };
-                let free = room(next, look, clearance).0;
+            if let Some(face) = bend {
+                let next_path = face.map(|v| v * along(face, path).signum());
+                let next = nose(next_path);
+                let free = room_in(next_path, look, clearance, victim).0;
                 if free >= look { course = next; break; }
                 if free > best + margin { course = next; best = free; }
             }
         }
     } else if let Some((x, y, z)) = blocker {
-        let bearing = (direction * x).atan2(direction * z);
+        let bearing = (plan_sign * x).atan2(plan_sign * z);
         let distance = x.hypot(z);
         let radius = (envelope * envelope - y * y).sqrt();
         let width = if distance >= radius { (radius / distance).asin() } else {
@@ -3327,7 +3387,7 @@ fn steer_clear(
         // For a near-centred obstacle, keep the side already being driven.
         let side = if route.abs() >= tie { route.signum() }
             else if existing.abs() >= tie { existing.signum() }
-            else if wheel != 0.0 { wheel.signum() } else { 1.0 };
+            else if wheel != 0.0 { wheel.signum() * direction } else { 1.0 };
         for turn in [width, -width, FRAC_PI_2, -FRAC_PI_2, PI] {
             let candidate = bearing + side * turn;
             let free = room(candidate, look, clearance).0;
@@ -3341,22 +3401,26 @@ fn steer_clear(
     let error = angle_delta(prior, course);
     // Aim ahead of the coasting yaw so a nearly aligned driver unwinds the wheel
     // instead of overshooting and repeatedly requesting the opposite lock.
-    let demand = ((error / YAW_RESPONSE_S - yaw) / yaw_limit).clamp(-1.0, 1.0);
+    let demand = direction * ((error / YAW_RESPONSE_S - yaw) / yaw_limit).clamp(-1.0, 1.0);
     // The native controller centres on release/opposite input, then builds up the
     // new input (vehicle +0x15d4); the remote client consumes this third control.
     let held = if demand * wheel > 0.0 { wheel.abs() } else { 0.0 };
     let steering = demand.signum() * demand.abs().min(held + STEER_RISE * seconds);
-    let next_yaw = yaw + (yaw_limit * steering - yaw) * (seconds / (YAW_RESPONSE_S + seconds));
+    let next_yaw = yaw + (direction * yaw_limit * steering - yaw) * (seconds / (YAW_RESPONSE_S + seconds));
     let turn = next_yaw * seconds;
     let heading = prior + turn;
     // Limit the speed *for this turn*, not a fraction of last frame's velocity every
     // tick. Compounding a steering correction stalls even a driver unwinding the wheel.
     let alignment = (course - heading).cos().max(0.0);
     let mut corner_limit = npc.speed_mps * (0.25 + 3.5 * alignment * alignment);
-    if victim.is_some() && blocker.is_none() && error.abs() > 0.05 {
-        // Aim through the inner bumper, not a mathematical point. A line already
-        // passing through it needs no extra turn; braking for the centre of a
-        // crossing rival turns an available side impact into a slow tail chase.
+    let dir = towards(heading, direction);
+    if let Some(goal) = victim.and_then(|j| positions[j])
+        && blocker.is_none() && error.abs() > 0.05
+        && pair_contact::entry(from, goal, [from[0] + dir[0] * look, from[1], from[2] + dir[1] * look],
+            goal, clearance).is_none()
+    {
+        // The wheel still tracks the opponent during a pull. Only demand a tighter
+        // turn (and trade speed for it) if the steered course misses the bumper.
         let bumper_angle = (0.5 * clearance / gap.max(clearance)).asin();
         let miss = (error.abs() - bumper_angle).max(0.0);
         // An arc through the remaining bearing error a at range d has curvature
@@ -3368,21 +3432,31 @@ fn steer_clear(
         }
     }
     let desired = travel.abs().min(seconds * corner_limit);
-    let dir = towards(heading);
-    let (ahead, hazard, wall) = room_in(dir, look.max(desired), clearance);
+    // The intended victim is not a free lane behind a reversing chassis.
+    let skip = if direction > 0.0 { victim } else { None };
+    let (ahead, hazard, wall) = room_in(dir, look.max(desired), clearance, skip);
     let (dir, length) = if let Some(tangent) = wall {
         // A static wall cancels inward motion at impact, not the whole throttle.
         // Re-sweep the actual broadcast chord: the slide must clear the next
         // segment at a joint and must not slip through a third car.
         if ahead < desired {
-            let (dir, length) = barriers::slide(dir, desired, ahead, tangent);
-            (dir, room_in(dir, length, clearance).0)
+            let (slide, length) = barriers::slide(dir, desired, ahead, tangent);
+            let (free, _, joint) = room_in(slide, length, clearance, skip);
+            if let Some(face) = joint.filter(|_| ahead == 0.0 && free == 0.0) {
+                // Both faces touch now: the first tangent may lead into the
+                // second face even though its own tangent leads out of the bend.
+                let (slide, length) = barriers::slide(dir, desired, 0.0, face);
+                (slide, room_in(slide, length, clearance, skip).0)
+            } else { (slide, free) }
         } else { (dir, desired) }
     } else if hazard.is_some() {
         // Reserve the distance the wheel needs to turn away from a moving bumper.
         let turn_time = (2.0 * error.abs() / (STEER_RISE * yaw_limit)).sqrt() + YAW_RESPONSE_S;
         (dir, desired.min(ahead * (seconds / turn_time).min(1.0)))
     } else { (dir, desired) };
+    // Both the drive and its slide may be blocked at a joint. Locking the
+    // wheels still changes their input, not the angle of a stationary chassis.
+    let turn = if wall.is_some() && length == 0.0 { 0.0 } else { turn };
     ([from[0] + length * dir[0], from[1], from[2] + length * dir[1]],
         turn, steering, direction * length / seconds)
 }

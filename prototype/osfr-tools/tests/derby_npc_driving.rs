@@ -1198,6 +1198,59 @@ fn a_rival_spends_charge_on_an_accelerating_run_then_recharges() {
 }
 
 #[test]
+fn a_rival_steers_and_boosts_into_a_short_open_lane_without_crossing_the_car() {
+    let npc = NpcDriving { pose_interval_ms: 250, ..driving() };
+    let rules = DerbyRules { max_drivers: 2, ..DerbyRules::default() };
+    let radius = rules.contact_radius_m;
+    let mut derby = service(rules, Some(npc));
+    derby.set_npc_vehicles(vec![grid_car([0.0, 6.0, 0.0])]).unwrap();
+    run_to_live(&mut derby);
+    let pose_in = |actions: &[DerbyAction]| messages(actions).into_iter().find_map(|m| match m {
+        DerbyMessage::VehiclePose(p) => Some(p), _ => None,
+    }).unwrap();
+    let at = |p: VehiclePose| [12, 13, 14].map(|i| f32::from_bits(p.transform_bits[i]));
+    // Build momentum without spending the tank on an old transform.
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 6.0, 1_000.0]), 4_200).unwrap();
+    for now in (4_200..8_200).step_by(250) { derby.tick(now).unwrap(); }
+    let ready = pose_in(&derby.tick(8_200).unwrap());
+    assert_eq!(ready.flags[3], 0);
+    let [x, y, z] = at(ready);
+    let goal = [x + 0.25 * radius, y, z + 3.1 * radius];
+    // Two stationary observations: the arrival from the far site isn't approach velocity.
+    for now in [8_400, 8_450] {
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, goal), now).unwrap();
+    }
+    let pull = pose_in(&derby.tick(8_450).unwrap());
+    let charge = derby.driver(pull.key).unwrap().boost;
+    assert_ne!(pull.flags[3], 0, "a reachable bumper is a reason to boost, not to coast");
+    assert!(f32::from_bits(pull.controls_bits[2]) > 0.0, "steer towards the exposed side");
+    assert!(gap(at(pull), goal) > 0.8 * radius);
+    assert_eq!(derby.driver(HUMAN).unwrap().damage_received, 0);
+
+    let mut airborne = derby.clone();
+    let overhead = [goal[0], y + 0.8 * radius + 0.2, goal[2]];
+    airborne.handle_client(HUMAN, &pose_packet(HUMAN, overhead), 8_700).unwrap();
+    let miss = airborne.tick(8_700).unwrap();
+    assert!(at(pose_in(&miss))[2] > goal[2], "the horizontal paths must actually cross");
+    assert_eq!(airborne.driver(HUMAN).unwrap().damage_received, 0, "no hit across different levels");
+
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, goal), 8_700).unwrap();
+    let events = derby.tick(8_700).unwrap();
+    let impact_pose = pose_in(&events);
+    let end = at(impact_pose);
+    assert!(end[2] < goal[2] && (0.5 * radius..=0.8 * radius).contains(&gap(end, goal)));
+    assert_ne!(impact_pose.flags[3], 0, "keep pulling until contact");
+    assert!(derby.driver(pull.key).unwrap().boost < charge);
+    let impulse = messages(&events).into_iter().find_map(|m| match m {
+        DerbyMessage::VehicleHit(h) if h.reporter == pull.key && h.other == HUMAN =>
+            Some(f32::from_bits(h.impact_bits)),
+        _ => None,
+    }).expect("hit on the observed bumper, in this step");
+    assert!(impulse > npc.bump_impact, "use incoming speed, not the shortened pose displacement");
+    assert!(derby.driver(HUMAN).unwrap().damage_received > 0);
+}
+
+#[test]
 fn a_held_boost_releases_at_a_rail_without_burning_the_remaining_charge() {
     use osfr_tools::derby::DrivingSurface;
     let npc = NpcDriving { pose_interval_ms: 50, ..driving() };
