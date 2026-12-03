@@ -6,6 +6,7 @@
 //! The room's options are the captured 102/2 catalogue's (`kart_lobby.json`, lobby type 2). What
 //! each one does to the match is reconstructed (R) and lives in `derby_lobby.json`.
 use super::*;
+use crate::derby::DerbyTactics;
 use crate::game_room::Limits;
 
 pub const LOBBY_FILE: &str = "derby_lobby.json";
@@ -31,6 +32,9 @@ pub struct DerbyLobby {
     difficulty_setting: u32,
     /// (R) Difficulty value to the AI cars' speed, as a share of the row's.
     difficulty_speed: BTreeMap<u32, f32>,
+    /// (R) Optional tactics by catalogue display key. Older packages have only speed.
+    #[serde(default)]
+    difficulty_tactics: BTreeMap<u32, DerbyTactics>,
     ai_setting: u32,
     total_time_setting: u32,
     total_time_s: BTreeMap<u32, u64>,
@@ -61,12 +65,48 @@ pub struct RoomPlan {
     pub game_id: i32,
     pub auto_start: bool,
     pub ai_speed: f32,
+    pub tactics: DerbyTactics,
 }
 
 impl DerbyLobby {
+    /// Parse and validate a lobby package, including a not-yet-saved Studio edit.
+    pub fn from_slice(bytes: &[u8]) -> io::Result<Self> {
+        if bytes.len() > MAX_LOBBY_BYTES {
+            return Err(invalid("derby_lobby.json exceeds 16 KiB"));
+        }
+        let lobby: Self = serde_json::from_slice(bytes)
+            .map_err(|e| invalid(format!("{LOBBY_FILE}: {e}")))?;
+        lobby.check()?;
+        Ok(lobby)
+    }
+
     fn check(&self) -> io::Result<()> {
         let seats = |seats: &usize| (2..=crate::derby::MAX_DERBY_DRIVERS).contains(seats);
         let speeds = |speed: &f32| speed.is_finite() && (0.1..=4.0).contains(speed);
+        for (&key, t) in &self.difficulty_tactics {
+            let problem = if !self.difficulty_speed.contains_key(&key) {
+                Some("profile key does not match a difficulty_speed entry")
+            } else if t.reaction_window_ms > 1_200 {
+                Some("reaction_window_ms exceeds 1200")
+            } else if t.reaction_window_ms == 0
+                && (t.dodge_cooldown_ms != 0 || t.jump_mps != 0.0 || t.flankers != 0 || t.podium_pressure_pct != 0)
+            {
+                Some("zero reaction window needs zero cooldown, jump speed, support cars and podium pressure")
+            } else if t.reaction_window_ms != 0 && !(500..=10_000).contains(&t.dodge_cooldown_ms) {
+                Some("an active reaction window needs 500–10000 ms dodge cooldown")
+            } else if !(0.0..=18.0).contains(&t.jump_mps) {
+                Some("jump_mps must be between 0 and 18")
+            } else if t.flankers > 2 {
+                Some("flankers exceeds two support cars")
+            } else if t.podium_pressure_pct > 100 {
+                Some("podium_pressure_pct must be between 0 and 100")
+            } else {
+                None
+            };
+            if let Some(problem) = problem {
+                return Err(invalid(format!("{LOBBY_FILE}: difficulty_tactics/{key}: {problem}")));
+            }
+        }
         let sound = self.schema_version == 1
             && !self.source.is_empty()
             && self.lobby_type != 0
@@ -102,14 +142,15 @@ impl DerbyLobby {
             Some(key) => Some(self.total_time_s.get(&key)?.saturating_mul(1_000)),
             None => None,
         };
-        let speed = value(self.difficulty_setting).and_then(|key| self.difficulty_speed.get(&key));
+        let difficulty = value(self.difficulty_setting);
         Some(RoomPlan {
             seats,
             ai: value(self.ai_setting).map_or(self.default_ai, |key| key == self.yes),
             time_limit_ms,
             game_id,
             auto_start: value(self.auto_start_setting) == Some(self.yes),
-            ai_speed: speed.copied().unwrap_or(1.0),
+            ai_speed: difficulty.and_then(|key| self.difficulty_speed.get(&key)).copied().unwrap_or(1.0),
+            tactics: difficulty.and_then(|key| self.difficulty_tactics.get(&key)).copied().unwrap_or_default(),
         })
     }
 }
@@ -119,10 +160,7 @@ pub(super) fn load_lobby(directory: &Path) -> io::Result<Option<Arc<DerbyLobby>>
     let Some(bytes) = read_regular_limited(&path, MAX_LOBBY_BYTES, "derby lobby")? else {
         return Ok(None);
     };
-    let lobby: DerbyLobby = serde_json::from_slice(&bytes)
-        .map_err(|e| invalid(format!("{LOBBY_FILE}: {e}")))?;
-    lobby.check()?;
-    Ok(Some(Arc::new(lobby)))
+    Ok(Some(Arc::new(DerbyLobby::from_slice(&bytes)?)))
 }
 
 /// A driver taking a seat: who, the name on their car, their garage car and the next match
@@ -369,6 +407,7 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(invalid)?;
+        service.tactics = plan.tactics;
         let driving = row.npc_driving().map(|mut driving| {
             driving.speed_mps *= plan.ai_speed;
             driving

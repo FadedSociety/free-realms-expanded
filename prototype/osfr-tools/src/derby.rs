@@ -22,9 +22,12 @@ use std::{
 };
 
 mod barriers;
+mod evasion;
 mod grid;
 mod motion;
 mod pair_contact;
+mod pincer;
+mod podium;
 mod tactics;
 pub(crate) use tactics::DEFAULT_AGGRESSION_PCT;
 /// Reconstructed minimum rise per 100 horizontal metres for a rival to spend boost uphill.
@@ -1000,6 +1003,17 @@ impl DrivingSurface {
     }
 }
 
+/// Reconstructed, opt-in reactions for a hosted difficulty. Zero preserves legacy driving.
+#[derive(Deserialize, Default, Debug, Clone, Copy, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct DerbyTactics {
+    pub reaction_window_ms: u16,
+    pub dodge_cooldown_ms: u16,
+    pub jump_mps: f32,
+    pub flankers: u8,
+    pub podium_pressure_pct: u8,
+}
+
 /// (R) Server-driven Derby opponents: the original server AI is unknown. An authored car
 /// starts at its own grid slot; a missing slot uses the ring. Cars seek other living drivers,
 /// keeping room for each other and releasing after contact. Without this they remain inert.
@@ -1359,6 +1373,7 @@ pub struct DerbyService {
     npc_contacts: BTreeMap<ParticipantKey, (u64, ParticipantKey, [f32; 3])>,
     driving_surface: Option<Arc<DrivingSurface>>,
     pub(crate) aggression_pct: u8,
+    pub(crate) tactics: DerbyTactics,
     pub(crate) climb_boost_grade_pct: u8,
     pub(crate) climb_max_grade_pct: u8,
     /// L931: the AI cars by slot (body and start transform); a slot past the end reuses the
@@ -1532,6 +1547,7 @@ impl DerbyService {
             npc_contacts: BTreeMap::new(),
             driving_surface: None,
             aggression_pct: DEFAULT_AGGRESSION_PCT,
+            tactics: DerbyTactics::default(),
             climb_boost_grade_pct: DEFAULT_CLIMB_BOOST_GRADE_PCT,
             climb_max_grade_pct: DEFAULT_CLIMB_MAX_GRADE_PCT,
             npc_vehicles: Vec::new(),
@@ -2280,12 +2296,7 @@ impl DerbyService {
             let active = |end: Option<u64>| end.is_some_and(|t| t > now_ms);
             let victim = &self.drivers[&other];
             if active(victim.state.shield_until_ms) || active(victim.state.ultimate_until_ms) { continue; }
-            let attacker = &self.drivers[&car].state;
-            let multiplier = if active(attacker.ultimate_until_ms) { self.rules.ultimate_multiplier }
-                else if active(attacker.attack_until_ms) { self.rules.attack_multiplier } else { 1.0 };
-            let aspect = contact_aspect([centers[i], centers[1 - i]], victim.pose.as_ref(), &self.rules);
-            let damage = (impact * self.rules.contact_damage_per_unit * multiplier * aspect)
-                .ceil().clamp(1.0, self.rules.max_damage_per_contact as f32) as u32;
+            let damage = self.contact_damage(&self.drivers[&car], victim, [centers[i], centers[1-i]], impact, now_ms);
             changed = true;
             let victim_name = self.driver_name(other);
             let victim = self.drivers.get_mut(&other).ok_or(UNKNOWN_DRIVER)?;
@@ -2525,6 +2536,15 @@ impl DerbyService {
         }
         self.push_broadcast(&mut actions, self.state_message(sender))?;
         Ok(actions)
+    }
+
+    fn contact_damage(&self, attacker: &Driver, victim: &Driver, centers: [[f32; 3]; 2], impact: f32, now_ms: u64) -> u32 {
+        let active = |end: Option<u64>| end.is_some_and(|t| t > now_ms);
+        let multiplier = if active(attacker.state.ultimate_until_ms) { self.rules.ultimate_multiplier }
+            else if active(attacker.state.attack_until_ms) { self.rules.attack_multiplier } else { 1.0 };
+        let aspect = contact_aspect(centers, victim.pose.as_ref(), &self.rules);
+        (impact * self.rules.contact_damage_per_unit * multiplier * aspect)
+            .ceil().clamp(1.0, self.rules.max_damage_per_contact as f32) as u32
     }
 
     fn state_message(&self, key: ParticipantKey) -> DerbyMessage {
@@ -2849,6 +2869,9 @@ impl DerbyService {
                 slot += 1;
             }
         }
+        // Every observer sees the start of the tick, not another car's future endpoint.
+        let observers = (self.tactics.reaction_window_ms != 0 && self.tactics.dodge_cooldown_ms != 0)
+            .then(|| evasion::observations(self, &keys[..count], &positions, now_ms, npc.speed_mps));
         // Give each available human one challenger, not a convoy. A living car ready
         // to ram can relieve a cooling one; otherwise finish the pursuit already underway.
         let mut human_target = [None; MAX_DERBY_DRIVERS];
@@ -2887,6 +2910,13 @@ impl DerbyService {
             let Some((_, _, _, _, i, j)) = best else { break };
             human_target[i] = Some(j);
             claimed[j] += 1;
+        }
+        let podium = self.podium(&keys[..count]);
+        let finish = podium.as_ref().and_then(|board| self.assign_finisher(board, &keys[..count],
+            &positions[..count], &cooling[..count], now_ms, npc, &mut human_target, &mut claimed));
+        if self.tactics.flankers != 0 {
+            self.assign_flanks(&keys[..count], &positions[..count], &cooling[..count],
+                now_ms, npc, &mut human_target, &mut claimed);
         }
         let mut actions = Vec::new();
         // Only a car stopped by its assigned bumper needs a separate incoming velocity.
@@ -2983,16 +3013,24 @@ impl DerbyService {
                         // Distance in metres plus the equivalent cost of turning, chasing
                         // a departing rival or approaching its nose. An incumbent gets
                         // two radii of hysteresis; a clearly better rival can take its place.
+                        let pressure = podium.as_ref().map_or(0.0, |board| {
+                            if board.weight[j] == 0 || claimed[j] > self.tactics.flankers || screened || walled
+                                || protected(&other.state) || gap > radius + 2.0 * npc.speed_mps
+                                || !self.sees_car(i, j, &keys[..count], &positions[..count], now_ms)
+                            { return 0.0; }
+                            radius * f32::from(board.weight[j]) * f32::from(self.tactics.podium_pressure_pct)
+                                * 0.01 * (2.0 - health)
+                        });
                         let cost = gap + turn * npc.speed_mps / npc.turn_rate_deg_s.to_radians()
                             + radius * (leaving + mobile * 0.5 + tactics::matchup(aggression,
                                 health, front, protected(&other.state)) + f32::from(claimed[j])
                                 + if screened { 2.5 } else { 0.0 }
                                 + if driver.npc_target == Some(keys[j]) { 0.0 } else { 2.0 });
-                        (other.state.human, human_target[j].is_some(),
+                        (other.state.human && pressure == 0.0, human_target[j].is_some(),
                             contact.is_some_and(|(_, hit, _)| hit == keys[j]),
                             matches!(driver.driving_line, DrivingLine::Exit { .. }) && gap < 2.0 * radius && !exposed,
                             walled, !committed, matches!(driver.driving_line, DrivingLine::Exit { .. }) && !exposed,
-                            cost.to_bits())
+                            (cost - pressure).max(0.0).to_bits())
                     })
                 });
             let mut motion = driver.motion;
@@ -3040,6 +3078,18 @@ impl DerbyService {
             }
             let mut shoulder = driver.shoulder.filter(|_| release.is_none() && target.is_some_and(|(j, goal)|
                 driver.npc_target == Some(keys[j]) && surface.is_some_and(|s| s.sample(goal).0 > from[1])));
+            let dodge = observers.as_ref().and_then(|seen| {
+                (traction && !motion.skidding && seconds > 0.0 && now_ms >= motion.dodge_ready_at
+                    && pose_elapsed_ms <= self.rules.max_pose_age_ms.min(NPC_CONTACT_WINDOW_MS))
+                    .then(|| seen.plan(i, driver, motion, self.tactics, surface,
+                        &reserved[..count], radius, ultimate, npc.speed_mps,
+                        finish.filter(|&(attacker, _)| attacker == i).map(|(_, king)| king))).flatten()
+            });
+            if let Some(dodge) = dodge {
+                charge -= dodge.apply(&mut motion, ultimate);
+                motion.dodge_ready_at = now_ms.saturating_add(u64::from(self.tactics.dodge_cooldown_ms));
+            }
+            let traction = traction && dodge.is_none() && !motion.skidding;
             if traction && let Some(goal) = target.map(|(_, at)| at).or_else(|| release.map(|_| from)) {
                 let dx = goal[0] - from[0];
                 let dz = goal[2] - from[2];
@@ -3240,6 +3290,8 @@ impl DerbyService {
             // stream and velocity, and retail's AI poses arrive every 51 ms with a real velocity.
             charge = if boosting {
                 if ultimate { charge } else { (charge - boost_cost).max(0.0) }
+            } else if dodge.is_some_and(|d| d.uses_boost()) {
+                charge
             } else {
                 (charge + motor.refill * meter_seconds).min(BOOST_CAPACITY)
             };

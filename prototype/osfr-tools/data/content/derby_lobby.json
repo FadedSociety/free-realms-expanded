@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "Lobby type 2 of the captured 102/2 catalogue (kart_lobby.json): settings 1 Max Players, 2 Difficulty, 6 Track, 8 Enable AI, 10 Total Time, 13 Auto-Start; option values are its display keys (their texts give 2-5 players and 120/180/240 s, and locale 416867/416868/384347 name Wildwood, Frost Ridge and Tangletrack). Labels: locale 3053 'Demo Derby Lobby', 382789 'Demo Derby'. The gate option is freerealms.com 2009 ('click on the demo derby icon at the turnstiles and choose the Demo Derby Lobby'). (R): each track's row is that arena's free-play MiniGameData row (39, 40, 41); Max Players counts every car, AI filling the seats no player took; the difficulty speeds, the start timeout, the pose guard (a human's car that moves faster than max_pose_speed_mps between two poses may not hit another human for pose_jump_penalty_ms; the kart capture's peak step speed was 40.5 m/s) and keeping the client's lobby through the match are reconstructed and tunable here.",
+  "source": "Lobby type 2 of the captured 102/2 catalogue (kart_lobby.json): settings 1 Max Players, 2 Difficulty, 6 Track, 8 Enable AI, 10 Total Time, 13 Auto-Start; option values are display keys. The English locale resolves Difficulty 4/26/5/27 to Easy/Medium/Hard/Expert (3036/2947/3037/71937); their display texts 1/2/3/4 are not the selector keys. The other texts give 2-5 players and 120/180/240 s; locale 416867/416868/384347 name Wildwood, Frost Ridge and Tangletrack. Labels: locale 3053 'Demo Derby Lobby', 382789 'Demo Derby'. The gate option is freerealms.com 2009 ('click on the demo derby icon at the turnstiles and choose the Demo Derby Lobby'). (R): each track uses its arena's free-play MiniGameData row (39, 40, 41); Max Players counts all cars, with AI filling spare seats. Difficulty speeds and tactics are reconstructed: harder rivals get more time to see a threat, recover sooner and can field more support. The start timeout, pose guard (the kart capture's peak step speed was 40.5 m/s; above max_pose_speed_mps a human cannot hit another human for pose_jump_penalty_ms), and keeping the client's lobby through a match are also reconstructed.",
   "lobby_type": 2,
   "menu_string_id": 3053,
   "solo_menu_string_id": 382789,
@@ -12,6 +12,11 @@
   "default_track": 39,
   "difficulty_setting": 2,
   "difficulty_speed": { "4": 0.85, "26": 1.0, "5": 1.15, "27": 1.3 },
+  "difficulty_tactics": {
+    "26": { "reaction_window_ms": 350, "dodge_cooldown_ms": 3500, "jump_mps": 0.0, "flankers": 0, "podium_pressure_pct": 35 },
+    "5": { "reaction_window_ms": 600, "dodge_cooldown_ms": 2400, "jump_mps": 14.0, "flankers": 1, "podium_pressure_pct": 65 },
+    "27": { "reaction_window_ms": 900, "dodge_cooldown_ms": 1500, "jump_mps": 14.0, "flankers": 2, "podium_pressure_pct": 90 }
+  },
   "ai_setting": 8,
   "default_ai": true,
   "total_time_setting": 10,

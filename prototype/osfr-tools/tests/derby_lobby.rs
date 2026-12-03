@@ -8,7 +8,7 @@ mod derby_play;
 use derby_play::{countdown_for, hit_for, phase_for, register_for, start_request};
 use osfr_tools::{
     character_store::CharacterState,
-    derby::{DerbyMessage, DerbyPhase, ParticipantKey, VehiclePose, decode_inner, encode_inner},
+    derby::{DerbyMessage, DerbyPhase, DerbyTactics, ParticipantKey, VehiclePose, decode_inner, encode_inner},
     derby_gateway::DerbyGateway,
     game_room::{Limits, Phase, Rooms, Seat},
     gateway::{Gateway, GatewayOutcome},
@@ -427,6 +427,60 @@ fn the_lobby_options_are_the_captured_catalogues() {
     assert_eq!(derby.lobby_limits(4, &OPTIONS), Ok(None), "chess keeps its two seats");
     let goal_free = |id: i32| derby.rows().iter().any(|row| row.game_id() == id && row.package().goal.is_none());
     assert!([39, 40, 41].into_iter().all(goal_free), "lobby tracks are free play");
+}
+
+#[test]
+fn difficulty_selects_only_the_authored_rival_tactics() {
+    let derby = DerbyGateway::load(&data(), None).unwrap().unwrap();
+    let lobby = derby.lobby().unwrap();
+    let tactics = |options: &[(u32, u32)]| lobby.plan(options).unwrap().tactics;
+    assert_eq!(tactics(&[]), DerbyTactics::default());
+    assert_eq!(tactics(&[(2, 4)]), DerbyTactics::default());
+    let [medium, hard, expert] = [26, 5, 27].map(|id| tactics(&[(2, id)]));
+    assert!(medium.reaction_window_ms > 0 && medium.reaction_window_ms < hard.reaction_window_ms);
+    assert!(hard.reaction_window_ms < expert.reaction_window_ms);
+    assert!(medium.dodge_cooldown_ms > hard.dodge_cooldown_ms && hard.dodge_cooldown_ms > expert.dodge_cooldown_ms);
+    assert!(medium.jump_mps == 0.0 && hard.jump_mps > 0.0 && expert.jump_mps >= hard.jump_mps);
+    assert!(medium.flankers < hard.flankers && hard.flankers < expert.flankers);
+    assert!(0 < medium.podium_pressure_pct && medium.podium_pressure_pct < hard.podium_pressure_pct);
+    assert!(hard.podium_pressure_pct < expert.podium_pressure_pct);
+}
+
+#[test]
+fn legacy_lobby_and_profile_validation() {
+    let mut lobby = read_json(&data().join("derby_lobby.json"));
+    let mut profiles = lobby.as_object_mut().unwrap().remove("difficulty_tactics").unwrap();
+    let load = |v: &Value| osfr_tools::derby_gateway::DerbyLobby::from_slice(&serde_json::to_vec(v).unwrap());
+    let plan = load(&lobby).unwrap().plan(&[(2, 27)]).unwrap();
+    assert_eq!(plan.tactics, DerbyTactics::default());
+    assert!(plan.ai_speed > 1.0);
+    let medium = profiles.as_object_mut().unwrap().remove("26").unwrap();
+    lobby["difficulty_tactics"] = profiles;
+    assert_eq!(load(&lobby).unwrap().plan(&[(2, 26)]).unwrap().tactics, DerbyTactics::default());
+    for key in ["4", "81"] {
+        let mut custom = lobby.clone();
+        custom["difficulty_speed"][key] = 1.1.into();
+        custom["difficulty_tactics"][key] = medium.clone();
+        let plan = load(&custom).unwrap().plan(&[(2, key.parse().unwrap())]).unwrap();
+        assert!(plan.tactics.reaction_window_ms > 0, "an authored selector can opt in");
+    }
+    for (key, bad) in [
+        ("3", medium.clone()),
+        ("5", serde_json::json!({"flankers": 1})),
+        ("5", serde_json::json!({"podium_pressure_pct": 1})),
+        ("5", serde_json::json!({"reaction_window_ms": 500,"dodge_cooldown_ms": 500,"podium_pressure_pct": 101})),
+        ("5", serde_json::json!({"reaction_window_ms": 1201,"dodge_cooldown_ms": 500})),
+        ("5", serde_json::json!({"reaction_window_ms": 500,"dodge_cooldown_ms": 499})),
+        ("5", serde_json::json!({"reaction_window_ms": 0,"jump_mps": 1})),
+        ("5", serde_json::json!({"reaction_window_ms": 500,"dodge_cooldown_ms": 500,"jump_mps": 19})),
+        ("27", serde_json::json!({"flankers": 3})),
+        ("27", serde_json::json!({"flankers": 1.5})),
+        ("27", serde_json::json!({"jump": 1})),
+    ] {
+        let mut candidate = lobby.clone();
+        candidate["difficulty_tactics"][key] = bad;
+        assert!(load(&candidate).is_err(), "accepted {}", candidate["difficulty_tactics"][key]);
+    }
 }
 
 /// The gate lists the solo derby and, under it, the lobby; the lobby option opens the list and

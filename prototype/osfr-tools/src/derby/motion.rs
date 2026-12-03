@@ -8,6 +8,8 @@ pub(super) const GRAVITY: f32 = 34.4;
 pub(super) struct Motion {
     pub(super) initialized: bool,
     pub(super) dropping: bool,
+    pub(super) dodge_ready_at: u64,
+    pub(super) skidding: bool,
     airborne: bool,
     tumbling: bool,
     support_angles: [f32; 2], // unloaded wheels cannot acquire a new contact plane across a cliff
@@ -52,6 +54,20 @@ impl Motion {
         !self.airborne && (self.pitch - p).cos() * (self.roll - r).cos() > std::f32::consts::FRAC_1_SQRT_2
     }
 
+    // Reconstructed takeoff and lateral boost are impulses, not transform changes.
+    // Keep the supported tangent velocity, then let the existing swept suspension
+    // resolve gravity, terrain, rails and every other body.
+    pub(super) fn dodge_impulse(&mut self, lift: f32, lateral: f32) {
+        let (s, c) = self.heading.sin_cos();
+        let side_grade = self.grade[0] * c - self.grade[1] * s;
+        let lateral = lateral / (1.0 + side_grade * side_grade).sqrt();
+        self.coast[0] += c * lateral;
+        self.coast[1] -= s * lateral;
+        self.vy = self.grade[0] * self.coast[0] + self.grade[1] * self.coast[1] + lift;
+        self.airborne = lift > 0.0;
+        self.skidding = lateral != 0.0;
+    }
+
     // (R) Keep a tilted chassis off its axle line while it rolls onto its roof
     // and back onto the wheels. Width comes from the arena's existing bumper.
     fn body_lift(&self, width: f32) -> f32 {
@@ -66,7 +82,7 @@ impl Motion {
         reserved: &[Option<[f32; 3]>]) -> [f32; 3] {
         let mut at = from;
         self.heading = heading;
-        let driven = self.traction();
+        let driven = self.traction() && !self.skidding;
         if seconds == 0.0 {
             if !self.airborne { at[1] = self.road(surface, at).0 + self.body_lift(width); }
             return at;
@@ -211,8 +227,19 @@ impl Motion {
                 }
                 if coasting && !self.airborne {
                     let drag = (-frequency * dt).exp();
-                    self.coast = self.coast.map(|v| v * drag);
-                    self.vy *= drag;
+                    if self.skidding {
+                        // Tires scrub lateral slip, not forward momentum. The normal
+                        // drive takes over once the wheels are tracking the nose again.
+                        let (s, c) = self.heading.sin_cos();
+                        let side = c * self.coast[0] - s * self.coast[1];
+                        self.coast[0] -= c * side * (1.0 - drag);
+                        self.coast[1] += s * side * (1.0 - drag);
+                        self.vy = self.grade[0] * self.coast[0] + self.grade[1] * self.coast[1];
+                        self.skidding = (side * drag).abs() > 0.5;
+                    } else {
+                        self.coast = self.coast.map(|v| v * drag);
+                        self.vy *= drag;
+                    }
                 }
             }
             at = end;
@@ -247,7 +274,7 @@ impl Motion {
     pub(super) fn velocity(&self, before: &Self, chord: [f32; 3]) -> [f32; 3] {
         // A landing redirects the whole velocity. Combining pre-contact horizontal
         // displacement with post-contact climb advertises energy the chassis doesn't have.
-        if self.airborne || before.airborne || !before.traction() {
+        if self.airborne || before.airborne || before.skidding || !before.traction() {
             [self.coast[0], self.vy, self.coast[1]]
         } else { chord }
     }
