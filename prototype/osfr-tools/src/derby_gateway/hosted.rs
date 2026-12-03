@@ -269,6 +269,10 @@ impl DerbyGateway {
         self.lobby.as_deref()
     }
 
+    fn room_row(&self, plan: RoomPlan) -> Option<&DerbyRow> {
+        self.rows.iter().find(|row| row.game_id() == plan.game_id && row.start_grid.len() >= plan.seats)
+    }
+
     /// The limits of a room in the derby's lobby. `Ok(None)`: not this lobby. `Err`: the options
     /// name something the catalogue or the hosted rows do not have.
     pub fn lobby_limits(&self, lobby_type: u32, options: &[(u32, u32)]) -> Result<Option<Limits>, ()> {
@@ -276,9 +280,7 @@ impl DerbyGateway {
             return Ok(None);
         };
         let plan = lobby.plan(options).ok_or(())?;
-        if !self.rows.iter().any(|row| row.game_id() == plan.game_id) {
-            return Err(());
-        }
+        self.room_row(plan).ok_or(())?;
         // (R) AI off needs a second driver to hit; with AI the host may start alone.
         let min_seats = if plan.ai { 1 } else { 2 };
         Ok(Some(Limits { capacity: plan.seats, min_seats, auto_start: plan.auto_start }))
@@ -297,37 +299,42 @@ impl DerbyGateway {
         options: &[(u32, u32)],
         seats: &[DerbySeat],
     ) -> io::Result<HostedDerby> {
+        self.host_with_grid_rng(room, options, seats, crate::power_ups::Rng::from_entropy()?)
+    }
+
+    /// Same match builder with a reproducible grid stream for simulations. Live rooms use
+    /// `host`: the one authoritative deal is already complete when each viewer takes a seat.
+    pub fn host_with_grid_rng(
+        &self,
+        room: u32,
+        options: &[(u32, u32)],
+        seats: &[DerbySeat],
+        grid_rng: crate::power_ups::Rng,
+    ) -> io::Result<HostedDerby> {
         let lobby = self.lobby().ok_or_else(|| invalid("no derby lobby content"))?;
         let plan = lobby.plan(options).ok_or_else(|| invalid("unknown derby lobby option"))?;
-        let row = (self.rows.iter().find(|row| row.game_id() == plan.game_id))
-            .ok_or_else(|| invalid("derby lobby track is not hosted"))?;
+        let row = self.room_row(plan).ok_or_else(|| invalid("derby track cannot host this field"))?;
         let package = row.package();
         let (host, guests) = seats.split_first().ok_or_else(|| invalid("a derby needs a driver"))?;
         let instance = seats.iter().map(|seat| seat.next_instance).max().unwrap_or(0);
         let instance = i32::try_from(instance).map_err(|_| invalid("derby instance overflow"))?;
-        // A guest starts where the last AI cars would: the AI fills its slots from the first.
-        let car = |index: usize, seat: &DerbySeat| {
+        let car = |seat: &DerbySeat| {
             let mut vehicle = package.vehicle.clone();
             if let Some(look) = &seat.look {
                 vehicle.definition = look.clone();
             }
             vehicle.name = seat.name.clone().into_bytes();
-            let slot = package.npc_vehicles.len().checked_sub(index);
-            if let Some(slot) = slot.filter(|_| index > 0).and_then(|at| package.npc_vehicles.get(at)) {
-                vehicle.start_transform_bits = slot.start_transform_bits;
-            }
             vehicle
         };
         let mut service = DerbyService::new(
             instance,
             package.game_id,
             ParticipantKey(host.guid),
-            car(0, host),
+            car(host),
             package.rules.clone(),
             package.pickups.clone(),
         )
         .map_err(invalid)?;
-        row.apply_arena(&mut service)?;
         let driving = row.npc_driving().map(|mut driving| {
             driving.speed_mps *= plan.ai_speed;
             driving
@@ -336,18 +343,21 @@ impl DerbyGateway {
         if service.set_npc_driving(driving).is_err() {
             service.set_npc_driving(row.npc_driving()).map_err(invalid)?;
         }
-        service.set_npc_vehicles(package.npc_vehicles.clone()).map_err(invalid)?;
         service.set_npc_drivers(package.npc_drivers.clone()).map_err(invalid)?;
         service.set_goal(package.goal.clone().unwrap_or_default()).map_err(invalid)?;
         service.set_name_id(self.row_names.get(&package.game_id).copied());
         service.set_pickup_schedule(package.pickup_schedule.clone());
-        for (index, guest) in guests.iter().enumerate() {
+        service.set_field(plan.seats, plan.time_limit_ms);
+        for guest in guests {
             let key = ParticipantKey(guest.guid);
-            if !service.add_human(key, car(index + 1, guest)).map_err(invalid)? {
+            if !service.add_human(key, car(guest)).map_err(invalid)? {
                 return Err(invalid("derby room has no seat left"));
             }
         }
-        service.set_field(if plan.ai { plan.seats.max(seats.len()) } else { 0 }, plan.time_limit_ms);
+        if !plan.ai {
+            service.set_field(0, None);
+        }
+        row.apply_arena(&mut service, grid_rng)?;
         service.set_pose_guard(lobby.max_pose_speed_mps, lobby.pose_jump_penalty_ms);
         service.go();
         Ok(HostedDerby {

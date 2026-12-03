@@ -151,8 +151,7 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
         .map(|reply| ParticipantKey(u64::from_le_bytes(reply[4..12].try_into().unwrap())))
         .collect();
     assert_eq!(npcs.len(), 7, "seven AI cars");
-    // L931: the live Wildwood start slot (`derby_shipped_package.rs`).
-    let mut car = [373.99_f32, 6.0, 274.55];
+    let mut car = table.server.sessions[&table.keys[0]].gateway.state().position;
     for phase in 3..=8 {
         table.send(0, &phase_for(me, phase), 1_600 + phase as u64);
     }
@@ -165,7 +164,7 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
     // the tick, which hands the newest to the match.
     let mut now = 7_000;
     tick_client(&mut table, now);
-    assert_eq!(gameplay(&table).derby_driver_position(me), None, "no pose of the player's car yet");
+    assert_eq!(gameplay(&table).derby_driver_position(me), Some(car), "still at the assigned grid");
     let key = table.keys[0];
     let session = table.server.sessions.get_mut(&key).unwrap();
     session.sender.queue_message(&wrap(&pose(npcs[0], car, 1))).unwrap();

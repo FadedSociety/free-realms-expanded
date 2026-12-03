@@ -92,8 +92,8 @@ pub struct DerbyGatewayContent {
     /// L931: the arena the match zones into (the live op31 `sg_dm_arena` frame); none plays in place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scene: Option<ZoneTransition>,
-    /// L931: the AI cars by slot, slot 1 first (the live 34/10 bodies and start transforms); a
-    /// slot past the end reuses `vehicle`.
+    /// Captured 34/10 AI cars in roster order. Their start matrices and `vehicle`'s matrix form
+    /// one grid: the match deals a distinct marker to each human and AI, independent of body.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub npc_vehicles: Vec<DerbyVehicleTemplate>,
     /// L959: the AI drivers by slot, slot 1 first (the live 35/2 names and bodies); none names no
@@ -131,16 +131,17 @@ struct DerbyRowContent {
     npc_driving: Option<NpcDriving>,
     /// Reconstructed willingness to trade a head-on impact for a finish, in percent.
     aggression_pct: Option<u8>,
+    climb_boost_grade_pct: Option<u8>,
     /// The arena this row zones into (Frost Ridge's `sh_dm_arena`, Tangletrack's `bw_dm_arena`);
     /// unset inherits the default package's.
     #[serde(default)]
     scene: Option<ZoneTransition>,
-    /// The player's car start transform in that arena (row-major 4x4 bits, as the vehicle's);
-    /// unset keeps the default package's slot.
+    /// First authored grid marker (the captured player's 34/10, row-major 4x4 bits).
+    /// A row without an override keeps the default package's marker.
     #[serde(default)]
     start_transform_bits: Option<[u32; 16]>,
-    /// The AI cars' start slots in that arena, slot 1 first (row-major 4x4 bits); the bodies stay
-    /// the default package's. A slot past the end keeps its default transform.
+    /// Remaining grid markers (the captured rivals' 34/10 matrices). Only the placements
+    /// vary per match; body order and named-driver quest goals do not move with them.
     #[serde(default)]
     npc_start_transform_bits: Option<Vec<[u32; 16]>>,
     /// The arena's AI drivers by slot (the roster the row fields).
@@ -170,10 +171,13 @@ struct DerbyRowsFile {
 #[derive(Clone, Debug)]
 pub struct DerbyRow {
     package: Arc<DerbyGatewayContent>,
+    /// Validated once at load; empty for a legacy package with no authored placements.
+    start_grid: Arc<[[u32; 16]]>,
     npcs: Vec<u64>,
     npc_driving: Option<NpcDriving>,
     surface: Option<Arc<DrivingSurface>>,
     aggression_pct: u8,
+    climb_boost_grade_pct: u8,
 }
 
 impl DerbyRow {
@@ -192,11 +196,14 @@ impl DerbyRow {
         self.npc_driving
     }
 
-    fn apply_arena(&self, service: &mut DerbyService) -> io::Result<()> {
+    fn apply_arena(&self, service: &mut DerbyService, mut grid_rng: crate::power_ups::Rng) -> io::Result<()> {
         service.aggression_pct = self.aggression_pct;
+        service.climb_boost_grade_pct = self.climb_boost_grade_pct;
         if let Some(surface) = &self.surface {
             service.set_driving_surface(Arc::clone(surface)).map_err(invalid)?;
         }
+        service.set_npc_vehicles(self.package.npc_vehicles.clone()).map_err(invalid)?;
+        service.deal_grid(self.start_grid.to_vec(), &mut grid_rng);
         Ok(())
     }
 }
@@ -499,19 +506,25 @@ fn resolve_row(
         goal: row.goal.or_else(|| default.goal.clone()),
         reward: None,
     };
-    validate_content(&package)
+    let start_grid = validate_content(&package)
         .map_err(|error| invalid(format!("derby row {}: {error}", row.game_id)))?;
     check_driving(row.npc_driving, &package.rules, row.game_id)?;
     let aggression_pct = row.aggression_pct.unwrap_or(crate::derby::DEFAULT_AGGRESSION_PCT);
     if aggression_pct > 100 {
         return Err(invalid(format!("derby row {}: aggression_pct must be 0..=100", row.game_id)));
     }
+    let climb_boost_grade_pct = row.climb_boost_grade_pct.unwrap_or(crate::derby::DEFAULT_CLIMB_BOOST_GRADE_PCT);
+    if climb_boost_grade_pct > 100 {
+        return Err(invalid(format!("derby row {}: climb_boost_grade_pct must be 0..=100", row.game_id)));
+    }
     Ok(DerbyRow {
         package: Arc::new(package),
+        start_grid,
         npcs: row.npcs,
         npc_driving: row.npc_driving,
         surface: None,
         aggression_pct,
+        climb_boost_grade_pct,
     })
 }
 
@@ -595,7 +608,7 @@ impl DerbyGateway {
         rows: Vec<DerbyRowContent>,
         minigames: Option<&[MinigameRow]>,
     ) -> io::Result<Self> {
-        validate_content(&content)?;
+        let start_grid = validate_content(&content)?;
         check_driving(default_npc_driving, &content.rules, content.game_id)?;
         if let Some(gates) = &gates {
             if gates.schema_version != 1
@@ -657,10 +670,12 @@ impl DerbyGateway {
             0,
             default_row.unwrap_or_else(|| DerbyRow {
                 package: Arc::clone(&content),
+                start_grid,
                 npcs: gate_npcs,
                 npc_driving: default_npc_driving,
                 surface: None,
                 aggression_pct: crate::derby::DEFAULT_AGGRESSION_PCT,
+                climb_boost_grade_pct: crate::derby::DEFAULT_CLIMB_BOOST_GRADE_PCT,
             }),
         );
         Ok(Self {
@@ -814,12 +829,9 @@ impl DerbyGateway {
             package.pickups.clone(),
         )
         .map_err(|error| invalid(error.to_string()))?;
-        row.apply_arena(&mut service)?;
+        row.apply_arena(&mut service, crate::power_ups::Rng::from_entropy()?)?;
         service
             .set_npc_driving(npc_driving)
-            .map_err(|error| invalid(error.to_string()))?;
-        service
-            .set_npc_vehicles(package.npc_vehicles.clone())
             .map_err(|error| invalid(error.to_string()))?;
         service
             .set_npc_drivers(package.npc_drivers.clone())
@@ -1074,8 +1086,10 @@ impl DerbyGateway {
         start: &mut Vec<Vec<u8>>,
     ) -> Option<ZoneTransition> {
         let mut scene = self.active_package().scene.clone()?;
-        if let Some(grid) = self.service.as_ref().and_then(|s| s.grid_position(ParticipantKey(character.guid))) {
-            scene.position[..3].copy_from_slice(&grid);
+        if let Some(slot) = self.service.as_ref().and_then(|s| s.grid_transform(ParticipantKey(character.guid))) {
+            scene.position[..3].copy_from_slice(&[12, 13, 14].map(|i| f32::from_bits(slot[i])));
+            // As on a return to the world (gameplay/housing.rs), op31 carries XYZ facing.
+            scene.rotation = [8, 9, 10, 11].map(|i| f32::from_bits(slot[i]));
         }
         self.arena = Some(ArenaVisit {
             return_to: character.clone(),
@@ -1132,7 +1146,7 @@ fn packets_for_owner(actions: &[DerbyAction], owner: ParticipantKey) -> io::Resu
     Ok(replies)
 }
 
-fn validate_content(content: &DerbyGatewayContent) -> io::Result<()> {
+fn validate_content(content: &DerbyGatewayContent) -> io::Result<Arc<[[u32; 16]]>> {
     if content.schema_version != 1
         || content.game_id <= 0
         || content.rules.score_target.is_none() && content.rules.time_limit_ms.is_none()
@@ -1181,5 +1195,5 @@ fn validate_content(content: &DerbyGatewayContent) -> io::Result<()> {
     {
         return Err(invalid("derby goal names a driver the row does not field"));
     }
-    Ok(())
+    service.authored_grid(content.vehicle.start_transform_bits).map(Arc::from).map_err(invalid)
 }

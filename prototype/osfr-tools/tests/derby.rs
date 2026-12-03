@@ -481,12 +481,27 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
     assert_eq!(derby.driver(OTHER).unwrap().health, 0);
     assert!(derby.handle_client(OWNER, &hit, 6_100).unwrap().is_empty());
 
+    // Another driver parked in the drop column: hold the actual native reset, not just the heal.
+    let mut blocked = derby.clone();
+    blocked.handle_client(OWNER, &pose(OWNER, [grid[0], 2.7, grid[2]]), 9_990).unwrap();
+    assert!(blocked.tick(10_000).unwrap().is_empty());
+    assert!(blocked.tick(11_000).unwrap().is_empty());
+    assert_eq!(blocked.driver(OTHER).unwrap().health, 0);
+    blocked.handle_client(OWNER, &pose(OWNER, [0.0; 3]), 11_010).unwrap();
+    assert!(messages(&blocked.tick(11_010).unwrap()).contains(&DerbyMessage::ResetVehicle(OTHER)));
+    assert_eq!(blocked.driver(OTHER).unwrap().health, 0, "the animation starts on dispatch");
+    blocked.tick(12_010).unwrap();
+    assert_eq!(blocked.driver_position(OTHER), Some(grid));
+    assert_eq!(blocked.driver(OTHER).unwrap().health, 20);
+
     // Four seconds starts the reset; the five-second local HUD is still counting.
     assert!(derby.tick(9_999).unwrap().is_empty());
     let reset = derby.tick(10_000).unwrap();
     assert!(reset.iter().any(|action| action.recipients.contains(&OTHER)
         && decode_inner(&action.packet).unwrap() == DerbyMessage::ResetVehicle(OTHER)));
     assert_eq!(derby.driver(OTHER).unwrap().health, 0);
+    assert!(derby.handle_client(OTHER, &pose(OTHER, [2.0, 0.0, 0.0]), 10_500).unwrap().is_empty(),
+        "no stray 34/5 pulls a peer back to the wreck during relocation");
     assert!(derby.tick(10_999).unwrap().is_empty());
     let release = messages(&derby.tick(11_000).unwrap());
     assert!(release.iter().any(|message| matches!(message, DerbyMessage::VehicleState(state)

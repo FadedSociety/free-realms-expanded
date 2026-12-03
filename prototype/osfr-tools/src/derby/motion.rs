@@ -1,0 +1,387 @@
+//! Reconstructed rival dynamics. The heightfield contains chassis heights, not terrain under the arena.
+use super::{DrivingSurface, Driver, VehiclePose, angle_delta, barriers, pair_contact};
+
+// The retail grid drop (34/5, frames 12599..12690): -8.731 to -11.621 m/s in 84 ms.
+const GRAVITY: f32 = 34.4;
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Motion {
+    pub(super) initialized: bool,
+    pub(super) dropping: bool,
+    airborne: bool,
+    tumbling: bool,
+    support_angles: [f32; 2], // unloaded wheels cannot acquire a new contact plane across a cliff
+    pub(super) heading: f32,
+    pitch: f32, // positive lifts the nose
+    roll: f32,  // positive lifts the right wheels
+    pitch_rate: f32,
+    roll_rate: f32,
+    vy: f32,
+    coast: [f32; 2],
+    grade: [f32; 2], // the last supported patch, including the uphill tangent at a crest
+    flat_y: f32, // legacy arenas without a road grid
+}
+
+fn angles([dx, dz]: [f32; 2], heading: f32) -> (f32, f32) {
+    let (s, c) = heading.sin_cos();
+    let pitch = (s * dx + c * dz).atan();
+    (pitch, ((c * dx - s * dz) * pitch.cos()).atan())
+}
+
+impl Motion {
+    pub(super) fn place(&mut self, at: [f32; 3], surface: Option<&DrivingSurface>, pose: Option<VehiclePose>, heading: f32) {
+        self.flat_y = at[1];
+        let (floor, grade) = self.road(surface, at);
+        self.initialized = true;
+        self.grade = grade;
+        self.heading = heading;
+        self.dropping = pose.is_some() && at[1] > floor + 0.001;
+        self.airborne = self.dropping;
+        (self.pitch, self.roll) = if let Some(p) = pose.filter(|_| self.dropping) {
+            let m = p.transform_bits.map(f32::from_bits);
+            (m[9].atan2(m[8].hypot(m[10])), m[1].atan2(m[5]))
+        } else { angles(grade, heading) };
+    }
+
+    fn road(&self, s: Option<&DrivingSurface>, at: [f32; 3]) -> (f32, [f32; 2]) {
+        s.map_or((self.flat_y, [0.0; 2]), |s| s.sample(at))
+    }
+
+    pub(super) fn traction(&self) -> bool {
+        let (p, r) = angles(self.grade, self.heading);
+        !self.airborne && (self.pitch - p).cos() * (self.roll - r).cos() > std::f32::consts::FRAC_1_SQRT_2
+    }
+
+    // (R) Keep a tilted chassis off its axle line while it rolls onto its roof
+    // and back onto the wheels. Width comes from the arena's existing bumper.
+    fn body_lift(&self, width: f32) -> f32 {
+        if !self.tumbling { return 0.0; }
+        let [pitch, roll] = self.support_angles;
+        let up = (self.pitch - pitch).cos() * (self.roll - roll).cos();
+        0.5 * width * ((1.0 - up) * 0.5).sqrt()
+    }
+
+    pub(super) fn advance(&mut self, from: [f32; 3], planned: [f32; 3], heading: f32, seconds: f32,
+        surface: Option<&DrivingSurface>, width: f32, own: usize, bodies: &[Option<[f32; 3]>],
+        reserved: &[Option<[f32; 3]>]) -> [f32; 3] {
+        let mut at = from;
+        self.heading = heading;
+        let driven = self.traction();
+        if seconds == 0.0 {
+            if !self.airborne { at[1] = self.road(surface, at).0; }
+            return at;
+        }
+        let delta = [planned[0] - from[0], planned[2] - from[2]];
+        if driven { self.coast = delta.map(|v| v / seconds); }
+        if surface.is_none() && driven && !self.tumbling && reserved.iter().all(Option::is_none) {
+            return planned;
+        }
+        let travel = seconds * self.coast[0].hypot(self.coast[1]);
+        // Resolve both sides of a crest within one pose interval. Bound work also on late ticks.
+        let steps = ((seconds * 50.0).max(surface.map_or(0.0, |s| 2.0 * travel / s.cell_m))
+            .ceil() as u32).clamp(1, 128);
+        let dt = seconds / steps as f32;
+        let frequency = (GRAVITY / (0.5 * width).max(0.01)).sqrt();
+        let mut coasting = !driven;
+        let mut progress = 0.0;
+        for _ in 0..steps {
+            let mut end = if coasting {
+                [at[0] + self.coast[0] * dt, at[1], at[2] + self.coast[1] * dt]
+            } else {
+                // Meter travel along the supported tangent rather than giving the car
+                // its full planar speed plus a free upward velocity on a steep ramp.
+                let rise = delta[0] * self.grade[0] + delta[1] * self.grade[1];
+                let projection = if rise == 0.0 { 1.0 } else { travel / travel.hypot(rise) };
+                progress += projection / steps as f32;
+                self.coast = delta.map(|v| v * projection / seconds);
+                [from[0] + progress * delta[0], at[1], from[2] + progress * delta[1]]
+            };
+            if coasting && let Some(s) = surface {
+                let (x, z) = (end[0] - at[0], end[2] - at[2]);
+                let length = x.hypot(z);
+                if length > 0.0 && let Some(hit) = barriers::sweep(&s.barriers, at, [x / length, z / length], length, 0.5 * width) {
+                    end = pair_contact::point(at, end, hit.distance / length);
+                    self.coast = [0.0; 2];
+                }
+            }
+            // A released wreck is descending into this XZ column. The start height
+            // isn't open space beneath it, even before the next sample shows the drop.
+            for (j, &column) in reserved.iter().enumerate() {
+                if j == own { continue; }
+                if let Some([x, _, z]) = column && let Some(t) = inward_entry(at, end, [x, at[1], z], width) {
+                    end = pair_contact::point(at, end, t);
+                    self.coast = [0.0; 2];
+                    coasting = true;
+                }
+            }
+            let (mut road, mut grade) = self.road(surface, end);
+            // If this substep just entered a *steeper* face, its incoming tangent
+            // overestimates horizontal reach. Use the actual chord through the rise.
+            if !coasting && road > at[1] {
+                let chord = (end[0] - at[0]).hypot(end[2] - at[2]).hypot(road - at[1]);
+                let budget = travel / steps as f32;
+                if chord > budget && budget > 0.0 {
+                    let reach = budget / chord;
+                    let short = pair_contact::point(at, end, reach);
+                    progress -= (short[0] - end[0]).hypot(short[2] - end[2]) / travel;
+                    end = short;
+                    self.coast = self.coast.map(|v| v * reach);
+                    (road, grade) = self.road(surface, end);
+                }
+            }
+            let lift = self.body_lift(width);
+            let mut floor = road + lift;
+            if !self.airborne && !coasting {
+                self.vy = self.grade[0] * self.coast[0] + self.grade[1] * self.coast[1];
+            }
+            end[1] = at[1] + (self.vy - 0.5 * GRAVITY * dt) * dt;
+            self.vy -= GRAVITY * dt;
+            if coasting && end[1] < floor {
+                // The signed distance to the tangent plane divided by its normal length.
+                // Correct position AND velocity along that normal; following grade*vx
+                // with unchanged planar speed previously launched a 47 m/s car at 107 m/s.
+                let [dx, dz] = grade;
+                let inv_normal2 = 1.0 / (1.0 + dx * dx + dz * dz);
+                let correction = (floor - end[1]) * inv_normal2;
+                if dx != 0.0 || dz != 0.0 {
+                    end[0] -= dx * correction;
+                    end[1] += correction;
+                    end[2] -= dz * correction;
+                    (road, grade) = self.road(surface, end);
+                    floor = road + lift;
+                }
+                // Only remove motion *into* the support. Tangential momentum cannot
+                // gain energy from an inelastic contact; gravity in flight stays untouched.
+                let inward = (dx * self.coast[0] + dz * self.coast[1] - self.vy).max(0.0) * inv_normal2;
+                self.coast[0] -= dx * inward;
+                self.coast[1] -= dz * inward;
+                self.vy += inward;
+            }
+            self.airborne = end[1] > floor + 0.0001;
+            if !self.airborne {
+                end[1] = floor;
+                // Sample the supported side at a cell boundary, not the outgoing side
+                // of the lip: losing support cannot instantaneously turn momentum downhill.
+                self.grade = if travel > 0.0 { self.road(surface, pair_contact::point(at, end, 0.5)).1 } else { grade };
+                if !coasting {
+                    // Resolve a change of supported grade using the same tread-speed
+                    // budget as the drive step, not a new vertical component on top.
+                    let tangent_y = self.grade[0] * self.coast[0] + self.grade[1] * self.coast[1];
+                    let norm = self.coast[0].hypot(self.coast[1]).hypot(tangent_y);
+                    let scale = if norm > 0.0 { (travel / seconds / norm).min(1.0) } else { 1.0 };
+                    self.coast = self.coast.map(|v| v * scale);
+                    self.vy = tangent_y * scale;
+                }
+            }
+            if self.airborne || coasting {
+                // Hold above a car immediately below; don't descend through its roof
+                // or use it as a driving surface. Once it clears, gravity resumes.
+                let mut fraction = 1.0_f32;
+                for (j, &body) in bodies.iter().enumerate() {
+                    if j != own && let Some(other) = body && let Some(t) = inward_entry(at, end, other, width) {
+                        fraction = fraction.min(t);
+                    }
+                }
+                if fraction < 1.0 {
+                    end = pair_contact::point(at, end, fraction);
+                    self.airborne = end[1] > self.road(surface, end).0 + 0.0001;
+                    self.coast = [0.0; 2];
+                    self.vy = 0.0;
+                }
+            }
+            if self.airborne {
+                coasting = true;
+                self.pitch += self.pitch_rate * dt;
+                self.roll += self.roll_rate * dt;
+            } else {
+                self.dropping = false;
+                let (pitch, roll) = angles(grade, heading);
+                settle(&mut self.pitch, &mut self.pitch_rate, pitch, frequency, dt);
+                settle(&mut self.roll, &mut self.roll_rate, roll, frequency, dt);
+                if self.tumbling {
+                    // Only a supported chassis can change its suspension reference, and
+                    // only over time. Looking at the next sampled face lifted the car on
+                    // the *downhill* edge before gravity could separate it from the road.
+                    let blend = 1.0 - (-frequency * dt).exp();
+                    for (angle, target) in self.support_angles.iter_mut().zip([pitch, roll]) {
+                        *angle += angle_delta(*angle, target) * blend;
+                    }
+                }
+                if self.tumbling && self.body_lift(width) < 0.001
+                    && self.pitch_rate.abs() + self.roll_rate.abs() < 0.01 {
+                    self.tumbling = false;
+                }
+                if coasting {
+                    let drag = (-frequency * dt).exp();
+                    self.coast = self.coast.map(|v| v * drag);
+                    self.vy *= drag;
+                }
+            }
+            at = end;
+        }
+        at
+    }
+
+    pub(super) fn forward_speed(&self) -> f32 {
+        let (s, c) = self.heading.sin_cos();
+        s * self.coast[0] + c * self.coast[1]
+    }
+
+    pub(super) fn stopped(&mut self) { self.coast = [0.0; 2]; }
+
+    pub(super) fn velocity(&self, before: &Self, chord: [f32; 3]) -> [f32; 3] {
+        // A landing redirects the whole velocity. Combining pre-contact horizontal
+        // displacement with post-contact climb advertises energy the chassis doesn't have.
+        if self.airborne || before.airborne || !before.traction() {
+            [self.coast[0], self.vy, self.coast[1]]
+        } else { chord }
+    }
+
+    // Row-major (right, up, forward), as read by 009ef5e0 and applied by 009f39b0/5.
+    pub(super) fn frame(&self, at: [f32; 3]) -> [f32; 16] {
+        let (s, c) = self.heading.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        let (sr, cr) = self.roll.sin_cos();
+        [c * cr - s * sp * sr, cp * sr, -s * cr - c * sp * sr, 0.0,
+         -c * sr - s * sp * cr, cp * cr, s * sr - c * sp * cr, 0.0,
+         s * cp, sp, c * cp, 0.0, at[0], at[1], at[2], 1.0]
+    }
+
+    pub(super) fn angular(&self, before: &Self, yaw: f32, seconds: f32) -> [f32; 3] {
+        if seconds == 0.0 { return [0.0; 3]; }
+        let (s, c) = self.heading.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        let p = (self.pitch - before.pitch) / seconds;
+        let r = (self.roll - before.roll) / seconds;
+        [-c * p + s * cp * r, yaw + sp * r, s * p + c * cp * r]
+    }
+}
+
+// Exact critically damped rotation toward the local road. Even an inverted car
+// rights by rotating over several poses, never by replacing its basis on landing.
+fn settle(angle: &mut f32, rate: &mut f32, target: f32, freq: f32, dt: f32) {
+    let offset = -angle_delta(*angle, target);
+    let c = *rate + freq * offset;
+    let decay = (-freq * dt).exp();
+    *angle += (offset + c * dt) * decay - offset;
+    *rate = (*rate - freq * c * dt) * decay;
+}
+
+fn inward_entry(at: [f32; 3], end: [f32; 3], other: [f32; 3], width: f32) -> Option<f32> {
+    let inward: f32 = (0..3).map(|k| (other[k] - at[k]) * (end[k] - at[k])).sum();
+    if inward <= 0.0 { return None; }
+    pair_contact::entry(at, other, end, other, width)
+}
+
+// An oblique ram catches a corner rather than lifting two centred bumpers. Use
+// the impact parameter of the *relative approach*, not the chosen target, score
+// float, or an arbitrary side based on participant ID. (R) The struck corner
+// takes part of the closing speed as lift, rotating about the opposite wheels.
+pub(super) fn impact(driver: &mut Driver, center: [f32; 3], other: [f32; 3], velocity: [f32; 3],
+    other_velocity: [f32; 3], heading: f32, width: f32) {
+    let m = &mut driver.motion;
+    if driver.state.human || driver.state.health == 0 || !m.initialized || m.dropping { return; }
+    let (x, z) = (other[0] - center[0], other[2] - center[2]);
+    let (vx, vz) = (velocity[0] - other_velocity[0], velocity[2] - other_velocity[2]);
+    let speed = vx.hypot(vz);
+    let range = x.hypot(z);
+    if !speed.is_finite() || !range.is_finite() || range <= 0.001 || speed <= 0.001 { return; }
+    let (nx, nz) = (x / range, z / range);
+    let offset = ((vx / speed * z - vz / speed * x) / width).abs().min(1.0);
+    let closing = (vx * nx + vz * nz).clamp(0.0, (GRAVITY * width).sqrt() * 4.0);
+    let lift = closing * offset * 0.5;
+    if !lift.is_finite() || lift <= 0.0 { return; }
+    let (s, c) = heading.sin_cos();
+    let rate = 2.0 * lift / width;
+    let max_rate = 4.0 * (GRAVITY / width.max(0.01)).sqrt();
+    m.roll_rate = (m.roll_rate + rate * (c * nx - s * nz)).clamp(-max_rate, max_rate);
+    m.pitch_rate = (m.pitch_rate + rate * (s * nx + c * nz)).clamp(-max_rate, max_rate);
+    m.vy += lift.min((2.0 * (GRAVITY * width).sqrt() - m.vy).max(0.0));
+    if !m.tumbling {
+        let (pitch, roll) = angles(m.grade, m.heading);
+        m.support_angles = [pitch, roll];
+    }
+    m.tumbling = true;
+    m.airborne = true;
+}
+
+#[cfg(test)]
+mod replay_tests {
+    use super::super::*;
+    use super::{GRAVITY, Motion};
+
+    // Resume each recorded 34/5 in the real service. Only the unrecorded internal
+    // suspension state is reconstructed; ground, steering, tick and wire path are live.
+    fn resume(at: [f32; 3], motion: Motion, t: u64, goal: Option<[f32; 3]>) -> DerbyService {
+        let human = ParticipantKey(8671);
+        let car = DerbyVehicleTemplate { name: vec![], definition: vec![],
+            start_transform_bits: motion.frame(at).map(f32::to_bits), unknown_flag: false, unknown_value_bits: 0 };
+        let mut svc = DerbyService::new(931, 607, human, car.clone(),
+            DerbyRules { max_drivers: 2, ..DerbyRules::default() }, vec![]).unwrap();
+        let mut rows: serde_json::Value = serde_json::from_str(include_str!("../../data/content/derby_rows.json")).unwrap();
+        let surface: DrivingSurface = serde_json::from_value(rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap();
+        svc.set_driving_surface(surface.into()).unwrap();
+        svc.set_npc_driving(Some(NpcDriving { pose_interval_ms: 50, speed_mps: 13.0, turn_rate_deg_s: 90.0,
+            spawn_radius_m: 12.0, bump_impact: 5.0, bump_interval_ms: 1500, human_chasers: 1 })).unwrap();
+        svc.set_npc_vehicles(vec![car]).unwrap();
+        svc.fill_npcs(t).unwrap();
+        svc.phase = DerbyPhase::Running;
+        svc.npc_stepped_ms = Some(t);
+        let d = svc.drivers.values_mut().find(|d| !d.state.human).unwrap();
+        d.motion = motion;
+        d.sim_speed = motion.forward_speed();
+        d.pose = Some(npc_pose(d.state.key, motion.frame(at), [motion.coast[0], motion.vy, motion.coast[1]],
+            [0.0; 3], 0.0, 0.0, [0; 4], t));
+        if let Some(goal) = goal {
+            let at = npc_pose(human, Motion::default().frame(goal), [0.0; 3], [0.0; 3], 0.0, 0.0, [0; 4], t);
+            svc.handle_client(human, &encode_inner(&DerbyMessage::VehiclePose(at)).unwrap(), t).unwrap();
+        }
+        svc
+    }
+
+    fn sample(svc: &mut DerbyService, time: u64) -> ([f32; 3], [f32; 3]) {
+        svc.tick(time).unwrap().iter().find_map(|action| match decode_inner(&action.packet).unwrap() {
+            DerbyMessage::VehiclePose(p) => Some((pose_position(&p).unwrap(), [0, 1, 2].map(|i| f32::from_bits(p.vector_a_bits[i])))),
+            _ => None,
+        }).expect("rival motion broadcast")
+    }
+
+    #[test]
+    fn airborne_contact_with_a_steep_wildwood_face_cannot_create_launch_energy() {
+        // Last pose before the bad takeoff in replay round 1. The side hit at 56.300 s
+        // gave the car 9 m/s upwards; the next face gave it 107, previously reaching y=146.
+        let at = [379.68, 3.19, 269.73];
+        let m = Motion { initialized: true, tumbling: true, airborne: true, coast: [12.462, -45.082],
+            vy: 9.014, heading: 0.2664_f32.atan2(-0.9639), pitch: 0.164, roll: -0.318,
+            pitch_rate: 3.28, roll_rate: -6.36, ..Motion::default() };
+        let total = |p: [f32; 3], v: [f32; 3]| v.iter().map(|c| c * c * 0.5).sum::<f32>() + GRAVITY * p[1];
+        let initial = total(at, [m.coast[0], m.vy, m.coast[1]]);
+        let mut svc = resume(at, m, 56_350, None);
+        let mut ascended = false;
+        for time in (56_400..=59_300).step_by(50) {
+            let (p, v) = sample(&mut svc, time);
+            ascended |= p[1] > at[1] + 1.0;
+            // Allow rotation of the body about a bumper; never conjure translational energy.
+            assert!(total(p, v) <= initial + GRAVITY * svc.rules.contact_radius_m, "{time}: {p:?} {v:?}");
+        }
+        assert!(ascended, "must ride the actual incline, not freeze at its base");
+    }
+
+    #[test]
+    fn an_unloaded_downhill_face_does_not_lift_then_drop_a_recovering_chassis() {
+        // Replay round 3: 7.03 -> 7.47 -> 6.20 m in two 50 ms samples, while the
+        // road *fell* from 7.00 to 6.69 to 5.43 m and the chassis was almost level.
+        let at = [349.13, 7.03, 259.51];
+        let m = Motion { initialized: true, tumbling: true, coast: [1.481, 13.018], vy: -0.055,
+            heading: 0.113_f32.atan2(0.9933), pitch: -0.0237, roll: 0.0234, ..Motion::default() };
+        let mut svc = resume(at, m, 53_950, Some([352.0, 3.0, 288.0]));
+        for time in (54_000..=54_150).step_by(50) {
+            let (p, v) = sample(&mut svc, time);
+            let dt = (time - 53_950) as f32 / 1000.0;
+            assert!(p[1] <= at[1] + 0.05 && p[1] >= at[1] + m.vy * dt - 0.5 * GRAVITY * dt * dt - 0.08,
+                "discontinuous body clearance or downhill snap: {time} {p:?}");
+            assert!(v[1] >= m.vy - GRAVITY * dt - 0.5, "downward acceleration beyond gravity: {v:?}");
+            assert!(p[2] > at[2] + 8.0 * dt, "must carry forward through the lip");
+        }
+    }
+}

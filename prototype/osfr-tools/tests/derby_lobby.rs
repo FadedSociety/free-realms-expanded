@@ -474,9 +474,7 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert_eq!(theirs[3..7], offer[3..7], "one match, one instance");
     let arrival = |packets: &[Vec<u8>]| {
         let zoning = packets.iter().find(|p| p.starts_with(&[31, 0])).expect("arena zoning");
-        let scene = osfr_tools::zone_transition::decode(&wrap(zoning)).unwrap();
-        let [x, y, z, _] = scene.position;
-        [x, y, z]
+        osfr_tools::zone_transition::decode(&wrap(zoning)).unwrap()
     };
     // The client's own Go after the server's changes nothing.
     assert_eq!(count(&world.send(&mut a, &start_request(instance), 6_600), 39, 17), 0);
@@ -492,7 +490,11 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert_eq!(named("Guest Two").key, kb);
     for (car, packets) in [(named("Host One"), &started), (named("Guest Two"), &guest)] {
         let grid = [12, 13, 14].map(|i| f32::from_bits(car.start_transform_bits[i]));
-        assert_eq!(arrival(packets), grid, "each seat arrives at its own car");
+        let scene = arrival(packets);
+        assert_eq!(scene.position[..3], grid, "each seat arrives at its own car");
+        assert_eq!(scene.rotation, [8, 9, 10, 11].map(|i| f32::from_bits(car.start_transform_bits[i])));
+        let HostedTable::Derby(table) = world.table.as_ref().unwrap() else { panic!("expected derby") };
+        assert_eq!(table.service().driver_position(car.key), Some(grid), "the shared match agrees");
     }
     let mut slots: Vec<_> = cars.iter().map(|car| car.start_transform_bits).collect();
     slots.sort_unstable();

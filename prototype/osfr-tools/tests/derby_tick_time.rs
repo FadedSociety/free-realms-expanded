@@ -85,7 +85,7 @@ fn a_running_derby_tick_costs_this_much() {
 
     let (mut clone, mut tick, mut save) = (Vec::new(), Vec::new(), Vec::new());
     let mut now = 13_000;
-    let mut car = [373.99_f32, 6.0, 274.55];
+    let mut car = gateway.state().position;
     for step in 0..TICKS {
         car[2] += 0.3;
         gateway_send(&mut gateway, &pose(me, car, step + 1), now);

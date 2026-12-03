@@ -1,8 +1,8 @@
 //! Two rivals have *different human targets*. Only their real, simultaneous crossing is a ram.
 #[path = "support/derby_play.rs"]
 mod derby_play;
-use osfr_tools::derby::{decode_inner, encode_inner, DerbyMessage, DerbyRules, DerbyService,
-    DerbyVehicleTemplate, NpcDriving, ParticipantKey, VehiclePose};
+use osfr_tools::derby::{decode_inner, encode_inner, DerbyMessage, DerbyPickup, DerbyRules, DerbyService,
+    DerbyVehicleTemplate, NpcDriving, ParticipantKey, PickupKind, VehiclePose};
 
 const HUMANS: [ParticipantKey; 2] = [ParticipantKey(11), ParticipantKey(12)];
 
@@ -12,18 +12,26 @@ fn grid(at: [f32; 3], [x, z]: [f32; 2]) -> DerbyVehicleTemplate {
             at[0], at[1], at[2], 1.0].map(f32::to_bits) }
 }
 
-fn crossing(height: f32, health: u32) -> (f32, Vec<(ParticipantKey, ParticipantKey)>, DerbyService) {
-    let rules = DerbyRules { max_drivers: 4, start_health: health, ..Default::default() };
+fn crossing(height: f32, health: u32, shielded: bool, stagger: f32)
+    -> (f32, Vec<(ParticipantKey, ParticipantKey)>, DerbyService, bool) {
+    let rules = DerbyRules { max_drivers: 4, start_health: health, shield_duration_ms: 20_000, ..Default::default() };
     let north = [0.0, 1.0];
     let east = [1.0, 0.0];
-    let mut derby = DerbyService::new(1, 39, HUMANS[0], grid([0.0; 3], north), rules, vec![]).unwrap();
+    let mut positions = [[0.0, 0.0, -43.25_f32], [-43.25 - stagger, height, 0.0]];
+    let pickups = if shielded {
+        positions.iter().enumerate().map(|(i, &[x, y, z])| DerbyPickup {
+            id: i as u32 + 1, definition_id: 900, kind: PickupKind::Shield,
+            position_bits: [x, y, z, 1.0].map(f32::to_bits), unknown_floats_bits: [0; 2],
+            response_parameters_bits: [0; 3],
+        }).collect()
+    } else { vec![] };
+    let mut derby = DerbyService::new(1, 39, HUMANS[0], grid([0.0; 3], north), rules, pickups).unwrap();
     derby.add_human(HUMANS[1], grid([0.0; 3], east)).unwrap();
     derby.set_npc_driving(Some(NpcDriving { pose_interval_ms: 250, speed_mps: 12.0,
         turn_rate_deg_s: 90.0, spawn_radius_m: 0.0, bump_impact: 5.0, bump_interval_ms: 100,
         human_chasers: 2 })).unwrap();
     // At cruise under boost a 250 ms relay step travels 10.8 m. Put the crossing in its
     // middle: the start and end bumpers are clear, but the simultaneous paths intersect.
-    let mut positions = [[0.0, 0.0, -43.25], [-43.25, height, 0.0]];
     derby.set_npc_vehicles(vec![grid(positions[0], north), grid(positions[1], east)]).unwrap();
     derby.offer_packet().unwrap();
     derby.handle_minigame_packet(&derby_play::start_request(1)).unwrap();
@@ -37,6 +45,7 @@ fn crossing(height: f32, health: u32) -> (f32, Vec<(ParticipantKey, ParticipantK
     }
     let mut hits = Vec::new();
     let mut closest = f32::INFINITY;
+    let mut tipped_after_hit = false;
     for now in (4_100..=10_100).step_by(250) {
         // Establish assignments in their own lanes first, then keep both humans beyond the intersection.
         let ahead = if now == 4_100 { -20.0 } else { 250.0 };
@@ -47,13 +56,33 @@ fn crossing(height: f32, health: u32) -> (f32, Vec<(ParticipantKey, ParticipantK
             derby.handle_client(key, &encode_inner(&DerbyMessage::VehiclePose(pose)).unwrap(), now).unwrap();
         }
         let before = positions;
-        for action in derby.tick(now).unwrap() {
+        let actions = derby.tick(now).unwrap();
+        for (index, action) in actions.iter().enumerate() {
             match decode_inner(&action.packet).unwrap() {
                 DerbyMessage::VehiclePose(p) => {
                     positions[(p.key.0 as u8 - 1) as usize] = [12, 13, 14].map(|k| f32::from_bits(p.transform_bits[k]));
+                    if !hits.is_empty() {
+                        let [up_x, up_z] = [4, 6].map(|k| f32::from_bits(p.transform_bits[k]));
+                        let [wx, wz] = [0, 2].map(|k| f32::from_bits(p.vector_b_bits[k]));
+                        tipped_after_hit |= up_x.hypot(up_z) > 0.001 && wx.hypot(wz) > 0.001;
+                    }
                 }
                 DerbyMessage::VehicleHit(h) => {
                     assert!(!HUMANS.contains(&h.reporter) && !HUMANS.contains(&h.other));
+                    assert_eq!(action.recipients.as_slice(), &HUMANS);
+                    if shielded {
+                        assert!(derby.driver(h.other).unwrap().shield_until_ms.is_some_and(|until| until > now));
+                    } else {
+                        // The native observer receives the impact and both keyed HUD states
+                        // in this reply, not just the scoreboard at the end of the match.
+                        for key in [h.reporter, h.other] {
+                            let expected = derby.driver(key).unwrap();
+                            assert!(actions[index + 1..].iter().any(|a| a.recipients.as_slice() == HUMANS
+                                && matches!(decode_inner(&a.packet).unwrap(), DerbyMessage::VehicleState(s)
+                                    if s.key == key && s.health == expected.health
+                                    && s.damage_received == expected.damage_received)));
+                        }
+                    }
                     hits.push((h.reporter, h.other));
                 }
                 _ => {}
@@ -67,12 +96,12 @@ fn crossing(height: f32, health: u32) -> (f32, Vec<(ParticipantKey, ParticipantK
         let t = if len > 0.0 { (-d.iter().zip(v).map(|(x,y)| x*y).sum::<f32>() / len).clamp(0.0, 1.0) } else { 0.0 };
         closest = closest.min((0..3).map(|k| (d[k] + t*v[k]).powi(2)).sum::<f32>().sqrt());
     }
-    (closest, hits, derby)
+    (closest, hits, derby, tipped_after_hit)
 }
 
 #[test]
 fn crossing_rivals_damage_one_panel_once_even_when_neither_is_the_pursuit_target() {
-    let (closest, hits, derby) = crossing(0.0, 100);
+    let (closest, hits, derby, _) = crossing(0.0, 100, false, 0.0);
     assert!(closest < 4.0, "crossing missed the actual bumpers by {} m", closest - 4.0);
     assert_eq!(hits.len(), 1, "one entry, not reciprocal or repeated damage");
     let (rammer, victim) = hits[0];
@@ -84,14 +113,14 @@ fn crossing_rivals_damage_one_panel_once_even_when_neither_is_the_pursuit_target
 
 #[test]
 fn crossing_on_different_levels_is_a_near_miss() {
-    let (closest, hits, _) = crossing(4.1, 100);
+    let (closest, hits, _, _) = crossing(4.1, 100, false, 0.0);
     assert!((4.0..5.0).contains(&closest), "the cars must actually cross, separation {closest}");
     assert!(hits.is_empty());
 }
 
 #[test]
 fn an_incidental_knockout_cannot_be_hit_again_while_awaiting_reset() {
-    let (_, hits, mut derby) = crossing(0.0, 1);
+    let (_, hits, mut derby, _) = crossing(0.0, 1, false, 0.0);
     assert_eq!(hits.len(), 1);
     let (rammer, victim) = hits[0];
     let wreck = derby.driver(victim).unwrap();
@@ -111,4 +140,21 @@ fn an_incidental_knockout_cannot_be_hit_again_while_awaiting_reset() {
     }
     assert!(reset);
     assert_eq!(derby.driver(victim).unwrap().health, 1);
+}
+
+#[test]
+fn shielded_rivals_broadcast_the_impact_without_losing_health() {
+    let (_, hits, derby, _) = crossing(0.0, 100, true, 0.0);
+    assert_eq!(hits.len(), 1, "a protected collision is still a single physical contact");
+    for key in [hits[0].0, hits[0].1] {
+        let driver = derby.driver(key).unwrap();
+        assert_eq!((driver.health, driver.damage_dealt, driver.damage_received), (100, 0, 0));
+    }
+}
+
+#[test]
+fn an_off_center_crossing_tips_a_moving_rival_in_the_broadcast_pose() {
+    let (closest, hits, _, tipped) = crossing(0.0, 100, false, 2.0);
+    assert!(closest < 4.0 && !hits.is_empty(), "the staggered rivals must actually collide");
+    assert!(tipped, "on flat ground an offset ram must produce pitch/roll, not only a health change");
 }

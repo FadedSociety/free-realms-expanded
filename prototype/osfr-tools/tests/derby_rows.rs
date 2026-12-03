@@ -130,19 +130,42 @@ impl Package {
 #[test]
 fn aggression_is_an_optional_percentage_on_each_arena_row() {
     let package = Package::shipped();
-    for value in [json!(0), json!(100), json!(101), json!(-1), json!(0.5)] {
-        let mut wildwood = one_row(DEFAULT_GAME, &[BURT]);
-        let mut other = one_row(BREAK_ER_IN, &[BURT]);
-        wildwood["aggression_pct"] = json!(35);
-        other["aggression_pct"] = value.clone();
-        package.write_rows(vec![wildwood, other]);
-        assert_eq!(DerbyGateway::load(package.path(), None).is_ok(),
-            value.as_u64().is_some_and(|n| n <= 100), "{value}");
+    for field in ["aggression_pct", "climb_boost_grade_pct"] {
+        for value in [json!(0), json!(100), json!(101), json!(-1), json!(0.5)] {
+            let mut wildwood = one_row(DEFAULT_GAME, &[BURT]);
+            let mut other = one_row(BREAK_ER_IN, &[BURT]);
+            wildwood[field] = json!(35);
+            other[field] = value.clone();
+            package.write_rows(vec![wildwood, other]);
+            assert_eq!(DerbyGateway::load(package.path(), None).is_ok(),
+                value.as_u64().is_some_and(|n| n <= 100), "{field}={value}");
+        }
     }
 }
 
 fn default_package(package: &Package) -> DerbyGatewayContent {
     serde_json::from_slice(&fs::read(package.path().join("derby_entry.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn a_hosted_room_offers_the_field_its_arena_can_actually_place() {
+    let fixture = Package::new(&["derby_entry.json", "derby_lobby.json"]);
+    let mut package = default_package(&fixture);
+    package.rules.max_drivers = 2; // Solo field, not the limit of the room's grid.
+    package.npc_vehicles.truncate(2); // Three authored slots including the player's.
+    fs::write(fixture.path().join("derby_entry.json"), serde_json::to_vec(&package).unwrap()).unwrap();
+    let gateway = DerbyGateway::load(fixture.path(), None).unwrap().unwrap();
+    let three = [(1, 16)];
+    assert_eq!(gateway.lobby_limits(2, &three).unwrap().unwrap().capacity, 3);
+    assert!(gateway.lobby_limits(2, &[(1, 2)]).is_err(), "no fourth grid marker to advertise");
+    let seats = [7, 8, 9].map(|guid| osfr_tools::derby_gateway::DerbySeat {
+        guid, name: format!("Driver {guid}"), look: None, next_instance: 42,
+    });
+    let room = gateway.host(1, &three, &seats).unwrap();
+    let starts: std::collections::BTreeSet<_> = seats.iter().map(|seat| {
+        room.service().driver_position(ParticipantKey(seat.guid)).unwrap().map(f32::to_bits)
+    }).collect();
+    assert_eq!(starts.len(), seats.len(), "the advertised third seat really gets its own car");
 }
 
 /// A quest-chapter fixture that also carries the shipped derby package.
@@ -1171,11 +1194,10 @@ fn arena_rows_play_in_their_own_arena_with_their_roster() {
     // Six names read off the 2009 results board; the seventh car's driver, Jess Roadrunner 19342,
     // is the client's one unplaced Tangletrack driver name (R).
     let tangletrack = [19_337, 19_340, 19_338, 19_343, 19_341, 19_339, 19_342];
-    for (offset, (live_row, game, arena, start, names)) in [
-        // F3 (rc-0136): Frost Ridge's player start moved off the slope that rolled the car into the
-        // central pile while the arena loaded (240, 106, 215 is now AI slot 7's).
-        (67_u32, 40_i32, "sh_dm_arena", [240.0_f32, 102.0, 310.0], &frost_ridge[..]),
-        (68, 41, "bw_dm_arena", [305.0, 3.0, 265.0], &tangletrack[..]),
+    let catalogue = DerbyGateway::load(&content_dir(), None).unwrap().unwrap();
+    for (offset, (live_row, game, arena, names)) in [
+        (67_u32, 40_i32, "sh_dm_arena", &frost_ridge[..]),
+        (68, 41, "bw_dm_arena", &tangletrack[..]),
     ]
     .into_iter()
     .enumerate()
@@ -1201,13 +1223,16 @@ fn arena_rows_play_in_their_own_arena_with_their_roster() {
         let at = |bits: &[u32; 16]| [12, 13, 14].map(|slot| f32::from_bits(bits[slot]));
         let near = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.01);
         let mut drivers = Vec::new();
-        let mut human_start = None;
+        let package = catalogue.rows().iter().find(|row| row.game_id() == game).unwrap().package();
+        let mut slots: std::collections::BTreeSet<_> = std::iter::once(&package.vehicle)
+            .chain(&package.npc_vehicles).map(|v| v.start_transform_bits).collect();
         for (index, packet) in setup.iter().enumerate() {
             let Ok(DerbyMessage::CreateVehicle(car)) = decode_inner(packet) else {
                 continue;
             };
+            assert!(slots.remove(&car.start_transform_bits), "duplicate or foreign slot in {arena}");
             if car.key == key {
-                human_start = Some(at(&car.start_transform_bits));
+                assert_eq!(at(&car.start_transform_bits), gateway.state().position);
                 continue;
             }
             // L959: a named slot's driver NPC precedes its car; an unnamed slot has none.
@@ -1220,17 +1245,10 @@ fn arena_rows_play_in_their_own_arena_with_their_roster() {
                     near(at(&car.start_transform_bits), npc.position[..3].try_into().unwrap()),
                     "the driver stands at the car's own slot"
                 );
-                assert!(
-                    !near(at(&car.start_transform_bits), [360.09, 15.0, 215.0]),
-                    "row {live_row}: the Wildwood slots are not reused"
-                );
                 drivers.push(npc.name_string_id);
             }
         }
-        assert!(
-            near(human_start.expect("the player's car"), start),
-            "row {live_row}: the player's car starts in its arena: {human_start:?}"
-        );
+        assert!(slots.is_empty(), "the full field uses the complete arena grid");
         assert_eq!(drivers, names, "row {live_row}: the arena's own roster");
     }
 }
@@ -1449,15 +1467,18 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
     let at = |bits: &[u32; 16]| [12, 13, 14].map(|slot| f32::from_bits(bits[slot]));
     let human = cars.iter().find(|car| car.key == key).unwrap();
     assert_eq!(arrival, at(&human.start_transform_bits), "arrive on the playable grid");
-    // The live start slots (`opus/minigames/derby.md`), to the capture's precision.
-    let near = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.01);
-    assert!(near(at(&human.start_transform_bits), [373.99, 6.0, 274.55]));
+    let mut authored: Vec<_> = {
+        let package: DerbyGatewayContent = serde_json::from_slice(
+            &fs::read(content_dir().join("derby_entry.json")).unwrap()).unwrap();
+        std::iter::once(package.vehicle).chain(package.npc_vehicles)
+            .map(|v| v.start_transform_bits).collect()
+    };
+    let mut advertised: Vec<_> = cars.iter().map(|v| v.start_transform_bits).collect();
+    authored.sort_unstable();
+    advertised.sort_unstable();
+    assert_eq!(advertised, authored, "the captured slots are dealt without replacement");
     assert!(human.unknown_flag, "the live human create carries flag 1");
     let slots: Vec<_> = cars.iter().filter(|car| car.key != key).collect();
-    assert!(near(
-        at(&slots[0].start_transform_bits),
-        [360.09, 15.0, 215.0]
-    ));
     let body = |car: &&VehicleCreate, model: &[u8]| {
         car.definition.windows(model.len()).any(|w| w == model)
     };

@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn a_wall_bound_nose_backs_and_turns_onto_the_clear_goal_lane() {
-        use super::super::{NpcDriving, ParticipantKey, npc_pose, steer_clear};
+        use super::super::{NpcDriving, ParticipantKey, motion::Motion, npc_pose, steer_clear};
         let rails = [vec![[-32.0, 8.0], [32.0, 8.0]]];
         let npc = NpcDriving { pose_interval_ms: 50, speed_mps: 13.0, turn_rate_deg_s: 90.0,
             spawn_radius_m: 25.0, bump_impact: 10.0, bump_interval_ms: 5000, human_chasers: 1 };
@@ -179,8 +179,9 @@ mod tests {
             let mut at = [0.0, 0.0, 6.0];
             let goal = [side * 20.0, 0.0, 1.0];
             let (mut heading, mut speed) = (0.0, 0.0);
-            let mut pose = npc_pose(ParticipantKey(2), at, heading, [0.0; 2], [0.0; 3],
-                0.0, 0.0, [0; 4], 0);
+            let mut chassis = Motion::default();
+            let mut pose = npc_pose(ParticipantKey(2), chassis.frame(at), [0.0; 3],
+                [0.0; 3], 0.0, 0.0, [0; 4], 0);
             let mut forward_again = false;
             for tick in 1..=300 {
                 let backing = back_out(&rails, at, heading, 4.0, speed, npc.speed_mps);
@@ -202,8 +203,9 @@ mod tests {
                 assert!(tick < 300, "never returned to pursuit: {next:?}");
                 let velocity = [(next[0] - at[0]) / 0.05, 0.0, (next[2] - at[2]) / 0.05];
                 heading += turn;
-                pose = npc_pose(pose.key, next, heading, [0.0; 2], velocity, turn / 0.05,
-                    wheel, [0; 4], tick);
+                chassis.heading = heading;
+                pose = npc_pose(pose.key, chassis.frame(next), velocity,
+                    [0.0, turn / 0.05, 0.0], signed_speed, wheel, [0; 4], tick);
                 at = next;
                 speed = signed_speed;
             }

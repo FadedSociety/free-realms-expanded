@@ -836,6 +836,182 @@ fn wildwood_advertises_the_road_under_each_car_at_the_bank_transitions() {
     }
 }
 
+fn rival_sample(events: &[DerbyAction]) -> VehiclePose {
+    messages(events).into_iter().find_map(|m| match m {
+        DerbyMessage::VehiclePose(p) if p.key != HUMAN => Some(p), _ => None,
+    }).expect("ordinary driven 34/5")
+}
+
+#[test]
+fn wildwood_lip_preserves_momentum_until_landing_even_if_the_target_turns_away() {
+    let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
+        Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
+    let mut rows: serde_json::Value = serde_json::from_str(include_str!("../data/content/derby_rows.json")).unwrap();
+    let surface = serde_json::from_value::<osfr_tools::derby::DrivingSurface>(
+        rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap();
+    derby.set_driving_surface(surface.into()).unwrap();
+    // Native 003622Z: crossed (343.59, 6.88, 259.05) heading (-0.31, 0.95).
+    // The following 54 ms previously dropped 2 m (-37 m/s) onto the lower lane.
+    let h = (-0.313_f32).atan2(0.95);
+    let (s, c) = h.sin_cos();
+    let mut start = grid_car([353.9, 6.7, 227.7]);
+    (start.start_transform_bits[0], start.start_transform_bits[2]) = (c.to_bits(), (-s).to_bits());
+    (start.start_transform_bits[8], start.start_transform_bits[10]) = (s.to_bits(), c.to_bits());
+    derby.set_npc_vehicles(vec![start]).unwrap();
+    run_to_live(&mut derby);
+    let mut flight = None::<[f32; 2]>;
+    let (mut pitches, mut coast_samples) = (false, 0);
+    for now in (4_200..10_000).step_by(50) {
+        let goal = if flight.is_some() { [440.0, 6.0, 210.0] } else { [326.0, 4.0, 312.0] };
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, goal), now).unwrap();
+        let p = rival_sample(&derby.tick(now).unwrap());
+        let m = p.transform_bits.map(f32::from_bits);
+        let [vx, vy, vz, _] = p.vector_a_bits.map(f32::from_bits);
+        let w = p.vector_b_bits.map(f32::from_bits);
+        pitches |= w[0].hypot(w[2]) > 0.01;
+        if flight.is_none() && (261.0..265.5).contains(&m[14]) && m[13] > 5.7 {
+            flight = Some([vx, vz]);
+        }
+        if let Some([launch_x, launch_z]) = flight {
+            if m[13] < 4.2 && p.controls_bits[0] != 0 {
+                assert!(coast_samples >= 3 && pitches, "missing flight samples or ramp pitch");
+                return;
+            }
+            if m[13] > 4.5 {
+                assert_eq!(p.controls_bits, [0; 3], "no throttle, reverse or steering in flight");
+                assert_eq!(p.flags[3], 0);
+                assert!((vx - launch_x).hypot(vz - launch_z) < 0.2, "turned toward a new target in air");
+                assert!(vy > -16.0, "snapped to the lower surface: {vy}");
+                coast_samples += 1;
+            }
+        }
+    }
+    panic!("rival failed to leave the real ledge and regain traction on its lower road");
+}
+
+#[test]
+fn an_offset_human_ram_rolls_the_rival_then_it_rights_and_drives_but_a_centered_ram_does_not_flip() {
+    for offset in [false, true] {
+        let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
+            Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
+        derby.set_npc_vehicles(vec![grid_car([0.0; 3])]).unwrap();
+        run_to_live(&mut derby);
+        let (from, hit) = if offset { ([-6.4, 0.0, 3.7], [-3.5, 0.0, 0.4]) }
+            else { ([-7.5, 0.0, 0.0], [-3.5, 0.0, 0.0]) };
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, from), 4_200).unwrap();
+        let key = rival_sample(&derby.tick(4_200).unwrap()).key;
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, hit), 4_300).unwrap();
+        let report = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+            reporter: HUMAN, other: key, impact_bits: 2.0_f32.to_bits(),
+        })).unwrap();
+        derby.handle_client(HUMAN, &report, 4_300).unwrap();
+        assert!(derby.driver(key).unwrap().damage_received > 0, "both are genuine impacts");
+        let (mut inverted, mut recovered, mut angular, mut lifted) = (false, false, false, false);
+        for now in (4_350..9_000).step_by(50) {
+            derby.handle_client(HUMAN, &pose_packet(HUMAN, [300.0, 0.0, 220.0]), now).unwrap();
+            let p = rival_sample(&derby.tick(now).unwrap());
+            let m = p.transform_bits.map(f32::from_bits);
+            let w = p.vector_b_bits.map(f32::from_bits);
+            angular |= w[0].hypot(w[2]) > 0.1;
+            lifted |= m[13] > 0.4;
+            if m[5] < -0.25 {
+                inverted = true;
+                assert_eq!(p.controls_bits, [0; 3], "no wheel inputs while inverted");
+            }
+            if inverted && m[5] > 0.98 && m[13] < 0.15 && p.controls_bits[0] != 0 { recovered = true; break; }
+        }
+        assert_eq!((angular, lifted, inverted, recovered), (offset, offset, offset, offset));
+    }
+}
+
+#[test]
+fn a_grid_drop_holds_above_occupied_bumpers_then_falls_before_it_can_drive() {
+    let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
+        Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
+    derby.set_npc_vehicles(vec![grid_car([0.0, 8.0, 0.0])]).unwrap();
+    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { origin_xz: [-10.0; 2],
+        cell_m: 20.0, columns: 2, chassis_y: vec![0.0; 4], barriers: vec![] }.into()).unwrap();
+    run_to_live(&mut derby);
+    let mut roof = 0.0;
+    for now in (4_200..=4_500).step_by(50) {
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0; 3]), now).unwrap();
+        let p = rival_sample(&derby.tick(now).unwrap());
+        let m = p.transform_bits.map(f32::from_bits);
+        assert!(m[13] > 1.5 && m[13] < 8.0, "passed through another chassis or never descended");
+        assert_eq!((m[12], m[14], p.controls_bits), (0.0, 0.0, [0; 3]));
+        roof = m[13];
+    }
+    let mut falling = 0;
+    for now in (4_550..=6_000).step_by(50) {
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 0.0, 40.0]), now).unwrap();
+        let p = rival_sample(&derby.tick(now).unwrap());
+        let m = p.transform_bits.map(f32::from_bits);
+        if m[13] > 0.001 {
+            assert!(m[13] < roof && m[12] == 0.0 && m[14] == 0.0);
+            assert_eq!(p.controls_bits, [0; 3]);
+            roof = m[13];
+            falling += 1;
+        } else if m[14] > 0.0 {
+            assert!(falling >= 3, "teleported down once the column cleared");
+            return;
+        }
+    }
+    panic!("never landed and regained the wheels");
+}
+
+#[test]
+fn a_crowded_legacy_ring_places_each_car_clear_of_both_humans_and_its_neighbours() {
+    let rules = DerbyRules::default();
+    let radius = rules.contact_radius_m;
+    let mut derby = service(rules, Some(NpcDriving { spawn_radius_m: 0.0, ..driving() }));
+    // A real human with a key above the NPC namespace occupies the first nominal ring point.
+    let second = ParticipantKey(u64::MAX);
+    assert!(derby.add_human(second, template()).unwrap());
+    run_drivers_to_live(&mut derby, &[HUMAN, second]);
+    let neighbour = [START[0] + radius, START[1], START[2]];
+    derby.handle_client(HUMAN, &pose_packet(HUMAN, START), 4_200).unwrap();
+    derby.handle_client(second, &pose_packet(second, neighbour), 4_200).unwrap();
+    let placements = npc_poses(&derby.tick(4_200).unwrap());
+    assert!(!placements.is_empty());
+    let mut occupied = vec![START, neighbour];
+    for (_, at) in placements {
+        assert!(occupied.iter().all(|p| gap(*p, at) >= radius - 0.001), "overlapping placement: {at:?}");
+        occupied.push(at);
+    }
+}
+
+#[test]
+fn a_rival_carries_the_uphill_tangent_off_a_banked_ramp() {
+    let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
+        Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
+    // Same authored grid format as the arenas: 32 m run-up, 12 m at 1:2,
+    // crossfall across the lane, then a lower landing. The goal never goes up.
+    let chassis_y = (0..=24).flat_map(|row| {
+        let rise = if (8..=11).contains(&row) { (row - 8) as f32 * 2.0 } else { 0.0 };
+        [rise - 0.2, rise, rise + 0.2]
+    }).collect();
+    derby.set_driving_surface(osfr_tools::derby::DrivingSurface { origin_xz: [-4.0, 0.0],
+        cell_m: 4.0, columns: 3, chassis_y, barriers: vec![] }.into()).unwrap();
+    derby.set_npc_vehicles(vec![grid_car([0.0; 3])]).unwrap();
+    run_to_live(&mut derby);
+    let mut climbing_in_air = false;
+    for now in (4_200..12_000).step_by(50) {
+        derby.handle_client(HUMAN, &pose_packet(HUMAN, [0.0, 0.0, 110.0]), now).unwrap();
+        let p = rival_sample(&derby.tick(now).unwrap());
+        let m = p.transform_bits.map(f32::from_bits);
+        if m[14] > 44.0 && m[13] > 6.5 && f32::from_bits(p.vector_a_bits[1]) > 1.0 {
+            assert!(m[9] > 0.1 && m[1] > 0.005, "lost ramp pitch/bank at takeoff");
+            assert_eq!(p.controls_bits, [0; 3]);
+            climbing_in_air = true;
+        }
+        if m[14] > 48.0 && m[13] < 0.3 && p.controls_bits[0] != 0 {
+            assert!(climbing_in_air, "lost upwards speed at the ramp edge");
+            return;
+        }
+    }
+    panic!("no wheel-supported driving after the ramp landing");
+}
+
 #[test]
 fn malformed_road_samples_cannot_be_installed() {
     use osfr_tools::derby::DrivingSurface;
@@ -1289,21 +1465,29 @@ fn a_held_boost_releases_at_a_rail_without_burning_the_remaining_charge() {
 
 #[test]
 fn easy_wildwood_rivals_can_wreck_a_full_health_opponent_without_a_player_hit() {
-    use osfr_tools::derby_gateway::{DerbyGateway, DerbySeat};
+    use osfr_tools::derby_gateway::DerbyGateway;
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let gateway = DerbyGateway::load(&data, None).unwrap().unwrap();
+    for seed in 0..3 {
+        assert!(independent_wreck(&gateway, seed), "no independent knockout in grid deal {seed}");
+    }
+}
+
+fn independent_wreck(gateway: &osfr_tools::derby_gateway::DerbyGateway, seed: u64) -> bool {
+    use osfr_tools::{derby_gateway::DerbySeat, power_ups::Rng};
     // The real hosted five-seat Wildwood row, easy speed, authored grid/surface and four-minute clock.
-    let room = gateway.host(10, &[(2, 4), (6, 10), (10, 21)], &[DerbySeat {
+    let room = gateway.host_with_grid_rng(10, &[(2, 4), (6, 10), (10, 21)], &[DerbySeat {
         guid: HUMAN.0, name: String::from("Test Driver"), look: None, next_instance: INSTANCE as u32,
-    }]).unwrap();
+    }], Rng::seeded(seed)).unwrap();
     let mut derby = room.service().clone();
     let setup = derby.handle_client(HUMAN, &derby_play::register_for(HUMAN), 0).unwrap();
-    let grid = setup.iter().filter(|a| a.packet.starts_with(&[34, 0, 10, 0]))
+    let mut grid = setup.iter().filter(|a| a.packet.starts_with(&[34, 0, 10, 0]))
         .find_map(|a| match decode_inner(&a.packet).unwrap() {
         DerbyMessage::CreateVehicle(v) if v.key == HUMAN =>
             Some([12, 13, 14].map(|i| f32::from_bits(v.start_transform_bits[i]))),
         _ => None,
     }).unwrap();
+    grid[1] = derby.road_height_at(grid).expect("the parked human has landed on the road");
     count_down(&mut derby, &[HUMAN]);
     let mut hits = BTreeMap::<ParticipantKey, usize>::new();
     for now in (4_150..=244_100).step_by(50) {
@@ -1316,14 +1500,14 @@ fn easy_wildwood_rivals_can_wreck_a_full_health_opponent_without_a_player_hit() 
                 DerbyMessage::Announcer { kind: 2, first, second, .. } if first != HUMAN && second != HUMAN => {
                     assert!(hits[&second] > 1, "a fresh car must not die to its first rival hit");
                     assert_eq!(derby.driver(HUMAN).unwrap().damage_dealt, 0);
-                    return;
+                    return true;
                 }
                 _ => {}
             }
         }
         if derby.phase() != DerbyPhase::Running { break; }
     }
-    panic!("no independent knockout in easy Wildwood's clock");
+    false
 }
 
 #[test]
