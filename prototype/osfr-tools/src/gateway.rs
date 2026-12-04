@@ -23,6 +23,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Component, Path};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod admin_move;
@@ -93,6 +94,20 @@ struct ProfileLayout {
     rank_offset: usize,
 }
 
+/// Several transaction layers can hold the same checkpoint. Only the first
+/// writer needs its own gameplay state; a failed stage still drops its changes.
+#[derive(Clone)]
+struct StagedGameplay(Arc<Gameplay>);
+
+impl std::ops::Deref for StagedGameplay {
+    type Target = Gameplay;
+    fn deref(&self) -> &Gameplay { &self.0 }
+}
+
+impl std::ops::DerefMut for StagedGameplay {
+    fn deref_mut(&mut self) -> &mut Gameplay { Arc::make_mut(&mut self.0) }
+}
+
 #[derive(Clone)]
 pub struct Gateway {
     state: CharacterState,
@@ -105,7 +120,7 @@ pub struct Gateway {
     loaded: bool,
     /// The welcome splash went out this login; reloads skip it (see `startup_for`).
     welcomed: bool,
-    gameplay: Option<Box<Gameplay>>, // boxed: staged clones stay off the stack (stack_room.rs)
+    gameplay: Option<StagedGameplay>,
     identity: Option<CharacterIdentity>,
     /// Developer-only chat commands; off unless the launcher opts in.
     dev_tools: bool,
@@ -918,7 +933,7 @@ impl Gateway {
             ready: false,
             loaded: false,
             welcomed: false,
-            gameplay: gameplay.map(Box::new),
+            gameplay: gameplay.map(|g| StagedGameplay(Arc::new(g))),
             identity: None,
             dev_tools: false,
             role_commands: false,
@@ -1143,7 +1158,7 @@ impl Gateway {
         if let Some(identity) = &self.identity {
             gameplay.set_character_name(identity.display_name());
         }
-        self.gameplay = Some(Box::new(gameplay));
+        self.gameplay = Some(StagedGameplay(Arc::new(gameplay)));
         Ok(())
     }
 
@@ -1669,9 +1684,10 @@ impl Gateway {
                             outcome.applications.push(inner.clone());
                             continue;
                         }
-                        let mut staged_game = game.clone(); // clones the box: heap, not this frame
+                        let mut staged_game = game.clone();
                         // `realm role`, the L042 moderation words and mail (gateway/staff.rs).
-                        if self.staff_packet(game, &inner, &state, now_ms, &mut outcome) {
+                        if self.staff_packet(&mut staged_game, &inner, &state, now_ms, &mut outcome) {
+                            gameplay = Some(staged_game);
                             continue;
                         }
                         let result = match staged_game.handle_in_world(&inner, &state, now_ms) {

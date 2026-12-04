@@ -375,7 +375,7 @@ pub struct Gameplay {
     health_synced: bool,
     game_rules: GameRuleSet,
     profile_content_directory: Option<PathBuf>,
-    recipe_catalog: crate::recipes::RecipeCatalog,
+    recipe_catalog: Arc<crate::recipes::RecipeCatalog>,
     learned_recipes: BTreeSet<u32>,
     /// Warpstone attunement and travel cooldowns (W142).
     warp: Box<piece_077::WarpRegistry>,
@@ -1300,7 +1300,7 @@ impl Gameplay {
                 .join("profiles.json")
                 .is_file()
                 .then(|| directory.to_path_buf()),
-            recipe_catalog,
+            recipe_catalog: Arc::new(recipe_catalog),
             learned_recipes,
             warp,
             lent_friend: None,

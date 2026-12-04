@@ -2569,7 +2569,7 @@ fn a_quest_brings_the_recipe_no_pattern_teaches() {
     let mut game = game();
     let learned = game.learned_recipes.clone();
     // The opening fixture's recipes all have patterns: make one like the forge quests' recipes.
-    let recipe = (game.recipe_catalog.records.iter_mut())
+    let recipe = Arc::make_mut(&mut game.recipe_catalog).records.iter_mut()
         .find(|recipe| recipe.recipe_id.is_some_and(|id| !learned.contains(&id)))
         .expect("the fixture has a recipe the character has not learned");
     recipe.recipe_item_definition_id = None;
@@ -2592,7 +2592,7 @@ fn a_recipe_nothing_else_teaches_comes_with_its_rank() {
     let mut game = game();
     let active = game.profiles.as_ref().unwrap().active();
     let learned = game.learned_recipes.clone();
-    let mut free = (game.recipe_catalog.records.iter_mut())
+    let mut free = Arc::make_mut(&mut game.recipe_catalog).records.iter_mut()
         .filter(|recipe| recipe.recipe_id.is_some_and(|id| !learned.contains(&id)));
     let (ranked, locked) = (free.next().expect("an unlearned recipe"), free.next().expect("a second one"));
     for (recipe, profile) in [(&mut *ranked, active), (&mut *locked, 999_999)] {

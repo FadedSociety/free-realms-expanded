@@ -186,7 +186,7 @@ fn a_direct_car_pose_reaches_the_match_so_the_ai_hunt_and_the_players_hits_count
         let Some(wire) = ready.next() else { return Ok(None) };
         buffer[..wire.len()].copy_from_slice(&wire);
         Ok(Some((wire.len(), key.peer)))
-    }).unwrap();
+    }, || 0).unwrap();
     assert!(table.server.sessions[&key].sender.is_idle(), "the ACK retired the AI pose before retry");
     car[2] += 3.0;
     now += 50;

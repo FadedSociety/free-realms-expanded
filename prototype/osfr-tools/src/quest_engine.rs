@@ -19,6 +19,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs, io,
     path::{Path, PathBuf},
+    sync::Arc,
 };
 
 /// G3: the staff quest setter (`character_admin`), kept beside its module.
@@ -1074,7 +1075,7 @@ struct EngineOptions {
 pub struct QuestEngine {
     character_id: u64,
     eligibility: CharacterEligibility,
-    definitions: BTreeMap<u32, QuestDefinition>,
+    definitions: Arc<BTreeMap<u32, QuestDefinition>>,
     split_locale_fields: BTreeMap<u32, QuestLocaleFields>,
     /// (quest id, objective id) -> what the NPC says when that talk step is done.
     step_dialogue: BTreeMap<(u32, u32), u32>,
@@ -1605,7 +1606,7 @@ impl QuestEngine {
         let mut engine = Self {
             character_id,
             eligibility,
-            definitions: indexed,
+            definitions: Arc::new(indexed),
             split_locale_fields: BTreeMap::new(),
             step_dialogue: BTreeMap::new(),
             conversations: BTreeMap::new(),
@@ -2443,7 +2444,7 @@ impl QuestEngine {
             .map(|(id, _)| *id)
             .collect();
         for quest_id in ids {
-            let Some(definition) = self.definitions.get(&quest_id).cloned() else {
+            let Some(definition) = self.definitions.get(&quest_id) else {
                 continue;
             };
             let Some(progress) = self.state.quests.get_mut(&quest_id) else {
@@ -2534,7 +2535,7 @@ impl QuestEngine {
                     .saturating_add(increment)
                     .min(objective.required);
                 outcome.changed = true;
-                let percent = overall_progress(&definition, &progress.counts);
+                let percent = overall_progress(definition, &progress.counts);
                 outcome.messages.push(format!(
                     "{}: {}/{}.",
                     objective.description, progress.counts[index], objective.required

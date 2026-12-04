@@ -257,10 +257,10 @@ mod tests {
         }
         let (mut server, _keys, scratch) =
             super::super::t020_group_routing::server_rig("tick-stats-input");
-        // One more ordinary datagram than a turn can service. Keep this queue
-        // in memory: no sender thread, sleeps or socket buffer timing.
+        // A slow datagram crosses the tick deadline while 64 others are ready.
+        // No thread scheduling or real-time sleeps enter this test.
         let peer = "127.0.0.1:0".parse().unwrap();
-        let mut ready = 0..=INPUT_BATCH;
+        let mut ready = 0..INPUT_BATCH + 1;
         let mut reads = Vec::new();
         let mut receive = |_: &UdpSocket, buffer: &mut [u8], wait| {
             reads.push(wait);
@@ -271,13 +271,18 @@ mod tests {
             Ok(Some((2, peer)))
         };
         server.next_tick_ms = 0;
-        server.step_receiving(&mut receive).unwrap();
-        assert!(server.next_tick_ms > 0, "the world tick ran between batches");
+        let mut clock = [100, 150].into_iter();
+        server.drain_input(&mut receive, || clock.next().expect("read beyond deadline")).unwrap();
+        assert_eq!(ready.len(), INPUT_BATCH, "an overdue tick gets control after the slow datagram");
         server.next_tick_ms = u64::MAX;
-        server.drain_input(&mut receive).unwrap();
-        assert_eq!(reads.len(), INPUT_BATCH + 2, "one packet remained, then an empty read");
-        assert!(reads[..INPUT_BATCH].iter().all(|&wait| !wait));
-        assert_eq!(&reads[INPUT_BATCH..], &[true, false], "only the first idle read can wait");
+        server.drain_input(|_, buf, wait| {
+            reads.push(wait);
+            buf[..2].copy_from_slice(&[0, 6]);
+            Ok(ready.next().map(|_| (2, peer)))
+        }, || 150).unwrap();
+        assert_eq!(ready.len(), 0, "all remaining input drained in order under the batch ceiling");
+        assert_eq!(reads.len(), INPUT_BATCH + 1);
+        assert!(!reads[0] && reads[1] && reads[2..].iter().all(|&wait| !wait));
         let _ = std::fs::remove_dir_all(scratch);
     }
 
