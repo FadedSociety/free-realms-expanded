@@ -3617,11 +3617,7 @@ impl Server {
         mut clock_ms: impl FnMut() -> u64,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let (mut buffer, bind, lan) = ([0; 65_535], self.options.bind.ip(), self.options.allow_lan);
-        let began = clock_ms();
-        let can_wait = began < self.next_tick_ms;
-        // At an overdue tick, still drain cheap ready ACKs/poses for one clock
-        // quantum. A slow application datagram must not buy 63 more ahead of the tick.
-        let yield_at = self.next_tick_ms.max(began.saturating_add(1));
+        let (can_wait, yield_at) = tick_stats::receive_window(clock_ms(), self.next_tick_ms);
         for index in 0..tick_stats::INPUT_BATCH {
             match recv(&self.socket, &mut buffer, index == 0 && can_wait)? {
                 Some((length, peer)) if osfr_tools::net_policy::admits(bind, peer.ip(), lan) => {

@@ -20,6 +20,12 @@ use std::time::{Duration, Instant};
 /// first datagram, and only when the tick isn't already due.
 pub(super) const INPUT_BATCH: usize = 64;
 
+/// At an overdue tick, allow cheap ready ACKs and poses for one clock quantum;
+/// a slow application datagram must not buy another full batch ahead of the tick.
+pub(super) fn receive_window(began: u64, next_tick: u64) -> (bool, u64) {
+    (began < next_tick, next_tick.max(began.saturating_add(1)))
+}
+
 pub(super) type DatagramRead = io::Result<Option<(usize, SocketAddr)>>;
 
 pub(super) fn recv_datagram(socket: &UdpSocket, buffer: &mut [u8], wait: bool) -> DatagramRead {

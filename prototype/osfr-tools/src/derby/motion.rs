@@ -390,6 +390,10 @@ impl Motion {
 #[path = "pose_rate_tests.rs"]
 mod pose_rate_tests;
 
+#[cfg(test)]
+#[path = "ramp_tests.rs"]
+mod ramp_tests;
+
 // (R) Once the downhill load exceeds the available grip on a running face,
 // the tires no longer dictate the chord. Keep the incident tangent and let
 // gravity and unilateral contact turn the slide, rather than driving up a wall.
@@ -696,7 +700,3 @@ mod replay_tests {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "ramp_tests.rs"]
-mod ramp_tests;

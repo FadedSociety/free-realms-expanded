@@ -23,7 +23,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Component, Path};
-use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod admin_move;
@@ -32,6 +31,7 @@ mod companions;
 mod encounter_join;
 mod group_arena;
 mod staff;
+mod staging;
 mod startup_source;
 mod startup_stream;
 mod trade_bridge;
@@ -94,20 +94,6 @@ struct ProfileLayout {
     rank_offset: usize,
 }
 
-/// Several transaction layers can hold the same checkpoint. Only the first
-/// writer needs its own gameplay state; a failed stage still drops its changes.
-#[derive(Clone)]
-struct StagedGameplay(Arc<Gameplay>);
-
-impl std::ops::Deref for StagedGameplay {
-    type Target = Gameplay;
-    fn deref(&self) -> &Gameplay { &self.0 }
-}
-
-impl std::ops::DerefMut for StagedGameplay {
-    fn deref_mut(&mut self) -> &mut Gameplay { Arc::make_mut(&mut self.0) }
-}
-
 #[derive(Clone)]
 pub struct Gateway {
     state: CharacterState,
@@ -120,7 +106,7 @@ pub struct Gateway {
     loaded: bool,
     /// The welcome splash went out this login; reloads skip it (see `startup_for`).
     welcomed: bool,
-    gameplay: Option<StagedGameplay>,
+    gameplay: Option<staging::StagedGameplay>,
     identity: Option<CharacterIdentity>,
     /// Developer-only chat commands; off unless the launcher opts in.
     dev_tools: bool,
@@ -933,7 +919,7 @@ impl Gateway {
             ready: false,
             loaded: false,
             welcomed: false,
-            gameplay: gameplay.map(|g| StagedGameplay(Arc::new(g))),
+            gameplay: gameplay.map(Into::into),
             identity: None,
             dev_tools: false,
             role_commands: false,
@@ -1158,7 +1144,7 @@ impl Gateway {
         if let Some(identity) = &self.identity {
             gameplay.set_character_name(identity.display_name());
         }
-        self.gameplay = Some(StagedGameplay(Arc::new(gameplay)));
+        self.gameplay = Some(gameplay.into());
         Ok(())
     }
 
