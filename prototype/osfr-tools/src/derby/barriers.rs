@@ -57,9 +57,12 @@ pub(super) fn sweep(rails: &Rails, from: [f32; 3], dir: [f32; 2], limit: f32, r:
             }
             for [px, pz] in [w[0], w[1]] {
                 let (ox, oz) = (px - x, pz - z);
-                let projection = ox * dx + oz * dz;
+                let (along_x, along_z) = (ox * dx, oz * dz);
+                let projection = along_x + along_z;
                 let cross = ox * dz - oz * dx;
-                if projection > 0.0 && cross.abs() < r {
+                // Re-sweeping a normalized round-tip tangent can leave one ulp of
+                // inward motion where these products cancel. It is still a slide.
+                if projection > f32::EPSILON * (along_x.abs() + along_z.abs()) && cross.abs() < r {
                     let at = (projection - (r * r - cross * cross).sqrt()).max(0.0);
                     // At a round tip the contact plane is perpendicular to the
                     // radius at impact, not parallel to either incident segment.
@@ -132,6 +135,22 @@ mod tests {
         assert!(sweep(&rails, [0.0; 3], [0.0, 1.0], 20.0, 1.0).is_none());
         let hit = sweep(&rails, [1.5, 0.0, 0.0], [0.0, 1.0], 20.0, 1.0).unwrap();
         assert!(hit.distance > 7.0 && hit.distance < 7.5);
+    }
+
+    #[test]
+    fn sliding_off_a_round_tip_does_not_recollide_but_turning_back_toward_it_does() {
+        let rails = [vec![[-6.0, 0.0], [0.0, 0.0]]];
+        let nose = [-std::f32::consts::FRAC_1_SQRT_2; 2];
+        // Two recorded bumper offsets, translated to a tip at the origin.
+        for [x, z] in [[1.4882202, 1.3255615], [1.9495392, -0.23690796]] {
+            let from = [x, 0.0, z];
+            let hit = sweep(&rails, from, nose, 0.1, 2.0).unwrap();
+            let (dir, length) = slide(nose, 0.1, hit.distance, hit.tangent);
+            assert!(length > 0.0 && sweep(&rails, from, dir, length, 2.0).is_none());
+            let inward = [dir[0] - 0.0001, dir[1]];
+            let unit = inward.map(|v| v / inward[0].hypot(inward[1]));
+            assert_eq!(sweep(&rails, from, unit, length, 2.0).unwrap().distance, 0.0);
+        }
     }
 
     #[test]
