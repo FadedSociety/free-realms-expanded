@@ -21,14 +21,16 @@ fn rivals_pitch_up_the_lower_wildwood_banks_into_both_health_pickup_volumes() {
         let mut car = Motion::default();
         car.place(at, Some(&road), None, heading);
         let mut reached = false;
-        for _ in 0..80 {
-            at = car.advance(at, [at[0] - 0.30, at[1], z], heading, 0.05,
+        // Carry speed onto the bank, as the native car does; holding a slow
+        // throttle cannot haul a stopped chassis up the near-vertical section.
+        for _ in 0..300 {
+            at = car.advance(at, [at[0] - 0.24, at[1], at[2]], heading, 0.01,
                 Some(&road), 0.6 * rules.contact_radius_m, 0, &[], &[]);
             if (at[0] - x).abs() < 0.2 {
                 // Placed racing-bowl collision yields lower chassis heights 10.58/10.40 m;
                 // its opposite-facing ceiling is above 22 m. 34/5 row 2 is the forward axis.
                 let fy = car.frame(at)[9];
-                assert!((at[1] - 10.5).abs() < 0.8 && fy > 0.30 && car.traction(),
+                assert!((at[1] - 10.5).abs() < 0.8 && fy > 0.30 && !car.airborne,
                     "pad {id}: not climbing on the lower wheels: {at:?}, forward Y {fy}");
                 assert!((at[0] - x).hypot(at[1] - y).hypot(at[2] - z) < rules.pickup_radius,
                     "the driven chassis never enters the native pickup volume at pad {id}");
@@ -65,12 +67,12 @@ fn rivals_climb_both_wildwood_faces_with_their_wheels_toward_the_road() {
         let mut car = Motion::default();
         car.place(at, Some(&road), None, heading);
         let mut climbed = false;
-        for _ in 0..160 {
-            at = car.advance(at, [at[0] - 0.40, at[1], z], heading, 0.05, Some(&road), 3.0, 0, &[], &[]);
-            if at[0] <= 237.01 {
+        for _ in 0..300 {
+            at = car.advance(at, [at[0] - 0.24, at[1], at[2]], heading, 0.01, Some(&road), 3.0, 0, &[], &[]);
+            if at[1] >= h {
                 let m = car.frame(at);
                 let dot = |axis: &[f32]| axis.iter().zip(normal).map(|(x, n)| x * n).sum::<f32>();
-                assert!(car.traction() && (at[1] - h).abs() < 0.75, "failed upper climb at {at:?}");
+                assert!(!car.airborne && (at[1] - h).abs() < 0.75, "failed upper climb at {at:?}");
                 assert!(dot(&m[4..7]) > 0.94, "wheels not facing track: up={:?}", &m[4..7]);
                 // Every corner of the reconstructed tread, not only the nose:
                 // signed separation from the local face through the chassis.
@@ -125,4 +127,79 @@ fn a_cross_slope_turn_holds_all_four_wheels_on_the_face_but_an_airborne_car_is_n
     let before = at;
     at = car.advance(at, at, car.heading, 0.1, Some(&road), 3.0, 0, &[], &[]);
     assert!(at[1] > before[1] && at[1] > road.sample(at).0 + 0.8 && !car.traction());
+}
+
+#[test]
+fn a_slow_rival_slips_down_the_repair_bank_despite_uphill_throttle() {
+    // 044513Z: slot 2 spent 19.7 s within two metres of this point.
+    let road = wildwood();
+    let mut at = [238.2914, 0.0, 269.5420];
+    let (floor, [dx, dz]) = road.sample(at);
+    at[1] = floor;
+    let heading = dx.atan2(dz);
+    let (s, c) = heading.sin_cos();
+    let mut car = Motion::default();
+    car.place(at, Some(&road), None, heading);
+    for _ in 0..16 {
+        at = car.advance(at, [at[0] + 0.1*s, at[1], at[2] + 0.1*c], heading, 0.05,
+            Some(&road), 3.0, 0, &[], &[]);
+        assert!(at[1] >= road.sample(at).0 - 0.01, "slipped through the bank: {at:?}");
+    }
+    assert!(floor - at[1] > 2.0, "slow tires held the chassis on the wall: {at:?}");
+}
+
+#[test]
+fn an_oblique_bank_exit_carries_its_along_face_motion_and_rotation_into_flight() {
+    // 044513Z: Willow and the human passed the same lip near (250.6, 12.8,
+    // 288.8). The rival lost almost all lateral motion and froze its basis for
+    // half a second. Start at its last pose on the lower approach.
+    let road = wildwood();
+    let mut at = [251.68, 8.46, 284.00];
+    let heading = -0.04375_f32;
+    let (s, c) = heading.sin_cos();
+    let mut car = Motion::default();
+    car.place(at, Some(&road), None, heading);
+    let dt = 0.05;
+    let step = dt * 36.76_f32.hypot(14.91).hypot(1.61);
+    for _ in 0..40 {
+        at = car.advance(at, [at[0] + s*step, at[1], at[2] + c*step], heading, dt,
+            Some(&road), 3.0, 0, &[], &[]);
+        if car.airborne && at[1] > road.sample(at).0 + 1.0 {
+            let prior = car;
+            let start = at;
+            at = car.advance(at, at, heading, dt, Some(&road), 3.0, 0, &[], &[]);
+            assert!(car.airborne && at[2] > start[2] + 0.5, "stopped against the open lip: {start:?} -> {at:?}");
+            assert!((car.vy - prior.vy + super::GRAVITY * dt).abs() < 0.02, "flight lost gravity");
+            assert!((car.pitch-prior.pitch).hypot(car.roll-prior.roll) > 0.005, "attitude froze at takeoff");
+            return;
+        }
+    }
+    panic!("the oblique approach never cleared the lip: {at:?}");
+}
+
+#[test]
+fn crossing_onto_a_gripping_face_cannot_stop_a_sideways_slide_in_one_pose() {
+    // Expert 17, t=228.5 s: each return from the steep face to the lower face
+    // erased the entire velocity in one 50 ms pose. Isolate the same transition
+    // on two continuous planes, without a repair, rail or other car.
+    let road: DrivingSurface = serde_json::from_str(r#"{"origin_xz":[0,0],"cell_m":100,"columns":2,
+        "chassis_y":[0,0,0,0],"banks":[{"max_grip":1.5,"slices":[
+        {"z":0,"samples":[[0,40],[10,20],[30,0]]},{"z":40,"samples":[[0,40],[10,20],[30,0]]}]}]}"#).unwrap();
+    let mut at = [9.95, 20.10, 12.0];
+    let heading = -std::f32::consts::FRAC_PI_2;
+    let mut car = Motion::default();
+    car.place(at, Some(&road), None, heading);
+    car.coast = [2.0, 8.0];
+    car.vy = -4.0;
+    let dt = 0.05;
+    at = car.advance(at, at, heading, dt, Some(&road), 3.0, 0, &[], &[]);
+    assert!(at[0] > 10.0 && car.traction(), "did not reach the lower running face");
+    let before = at;
+    let along = car.coast[1];
+    // Drive requests uphill with no sideways velocity. Only the surface's
+    // friction can remove that component: gravity and the normal have no Z.
+    at = car.advance(at, [at[0]-0.1, at[1], at[2]], heading, dt, Some(&road), 3.0, 0, &[], &[]);
+    let bound = along - 1.5 * super::GRAVITY * dt / 2.0_f32.sqrt();
+    assert!(car.coast[1] >= bound - 0.001 && at[2] - before[2] >= bound * dt,
+        "reacquiring grip erased the slide: {before:?} -> {at:?}, vz={}", car.coast[1]);
 }

@@ -7,6 +7,13 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub struct DrivingBank {
     pub slices: Vec<BankSlice>,
+    /// Maximum supported rise/run. Omit to retain ordinary traction on this survey.
+    #[serde(default, deserialize_with = "deserialize_grip", skip_serializing_if = "Option::is_none")]
+    pub max_grip: Option<f32>,
+}
+
+fn deserialize_grip<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f32>, D::Error> {
+    f32::deserialize(d).map(Some)
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -19,7 +26,9 @@ pub struct BankSlice {
 
 impl DrivingBank {
     pub(super) fn valid(&self) -> bool {
-        (2..=128).contains(&self.slices.len()) && self.slices.windows(2).all(|s| s[1].z - s[0].z >= 0.001)
+        self.max_grip.is_none_or(|grip| (0.0..=16.0).contains(&grip))
+            && (2..=128).contains(&self.slices.len())
+            && self.slices.windows(2).all(|s| s[1].z - s[0].z >= 0.001)
             && self.slices.iter().all(|s| s.z.abs() <= 1_000_000.0 && (2..=32).contains(&s.samples.len())
                 && s.samples.len() == self.slices[0].samples.len()
                 && s.samples.iter().flatten().all(|v| v.abs() <= 1_000_000.0)
@@ -59,8 +68,19 @@ impl DrivingBank {
 }
 
 impl DrivingSurface {
-    pub(super) fn bank_sample(&self, [x, _, z]: [f32; 3]) -> Option<(f32, [f32; 2])> {
-        self.banks.iter().find_map(|bank| bank.sample(x, z))
+    pub(super) fn surveyed_bank(&self, [x, _, z]: [f32; 3]) -> Option<(f32, [f32; 2], Option<f32>)> {
+        self.banks.iter().find_map(|bank| {
+            bank.sample(x, z).map(|(height, grade)| (height, grade, bank.max_grip))
+        })
+    }
+
+    pub(super) fn bank_sample(&self, at: [f32; 3]) -> Option<(f32, [f32; 2])> {
+        self.surveyed_bank(at).map(|(height, grade, _)| (height, grade))
+    }
+
+    pub(super) fn bank_grip_at(&self, at: [f32; 3]) -> Option<(f32, [f32; 2], f32)> {
+        let (height, grade, grip) = self.surveyed_bank(at)?;
+        Some((height, grade, grip?))
     }
 }
 
@@ -70,7 +90,7 @@ mod tests {
 
     #[test]
     fn a_skewed_survey_has_bounded_support_and_rejects_folded_or_ragged_rows() {
-        let mut bank = DrivingBank { slices: vec![
+        let mut bank = DrivingBank { max_grip: None, slices: vec![
             BankSlice { z: 0.0, samples: vec![[0.0, 2.0], [4.0, 10.0]] },
             BankSlice { z: 2.0, samples: vec![[2.0, 2.0], [6.0, 10.0]] },
         ]};
@@ -83,5 +103,36 @@ mod tests {
         assert!(!bank.valid());
         bank.slices[1].samples.remove(0);
         assert!(!bank.valid());
+    }
+
+    #[test]
+    fn grip_belongs_to_the_first_supporting_survey() {
+        let mut row = serde_json::json!({"slices": [
+            {"z": 0, "samples": [[0, 2], [1, 3]]},
+            {"z": 1, "samples": [[0, 2], [1, 3]]}
+        ]});
+        let mut surface: DrivingSurface = serde_json::from_value(serde_json::json!({
+            "origin_xz": [0, 0], "cell_m": 1, "columns": 2, "chassis_y": [0, 0, 0, 0],
+            "banks": [row, row]
+        })).unwrap();
+        let at = [0.5, 0.0, 0.5];
+        surface.banks[1].max_grip = Some(1.0);
+        assert_eq!(surface.bank_sample(at), Some((2.5, [1.0, 0.0])));
+        assert_eq!(surface.bank_grip_at(at), None);
+        for grip in [0.0, 1.0, 16.0] {
+            row["max_grip"] = serde_json::json!(grip);
+            surface.banks[0] = serde_json::from_value(row.clone()).unwrap();
+            assert!(surface.is_valid());
+            assert_eq!(surface.bank_grip_at(at), Some((2.5, [1.0, 0.0], grip)));
+        }
+        assert_eq!(surface.bank_grip_at([2.0, 0.0, 0.5]), None);
+        for bad in [-0.01, 16.01, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            surface.banks[0].max_grip = Some(bad);
+            assert!(!surface.is_valid());
+        }
+        for bad in [serde_json::Value::Null, serde_json::json!("1")] {
+            row["max_grip"] = bad;
+            assert!(serde_json::from_value::<DrivingBank>(row.clone()).is_err());
+        }
     }
 }

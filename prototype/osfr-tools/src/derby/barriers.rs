@@ -164,12 +164,13 @@ mod tests {
             flags: [0; 4], sequence: 0 };
         let mut at = [-6.0, 0.0, 6.0];
         let mut heading = std::f32::consts::FRAC_PI_3;
+        let mut yaw = 0.0;
         let goal = [8.0_f32, 0.0, 14.0];
         let mut passed_end = false;
         for tick in 0..400 {
             let (dx, dz) = (goal[0] - at[0], goal[2] - at[2]);
             let gap = dx.hypot(dz);
-            let (next, turn, wheel, _) = steer_clear(at, &prior, heading, dx.atan2(dz),
+            let (next, turn, wheel, _) = steer_clear(at, &prior, yaw, heading, dx.atan2(dz),
                 0.65, 0.05, &npc, gap, 4.0, 0, Some(1), &[Some(at), Some(goal)], Some(&road));
             let (sx, sz) = (next[0] - at[0], next[2] - at[2]);
             if tick == 0 { assert!(sx > 0.0, "the first glancing impact killed all motion"); }
@@ -185,7 +186,7 @@ mod tests {
             passed_end |= next[0] > 16.0;
             if passed_end && gap < 3.0 { return; }
             prior.controls_bits[2] = wheel.to_bits();
-            prior.vector_b_bits[1] = (turn / 0.05).to_bits();
+            yaw = turn / 0.05;
             prior.vector_a_bits = [sx / 0.05, 0.0, sz / 0.05, 1.0].map(f32::to_bits);
             at = next;
             heading += turn;
@@ -203,6 +204,7 @@ mod tests {
             let mut at = [0.0, 0.0, 6.0];
             let goal = [side * 20.0, 0.0, 1.0];
             let (mut heading, mut speed) = (0.0, 0.0);
+            let mut yaw = 0.0;
             let mut chassis = Motion::default();
             let mut pose = npc_pose(ParticipantKey(2), chassis.frame(at), [0.0; 3],
                 [0.0; 3], 0.0, 0.0, [0; 4], 0);
@@ -211,7 +213,7 @@ mod tests {
                 let backing = back_out(&road, at, heading, 4.0, speed, npc.speed_mps);
                 let (dx, dz) = (goal[0] - at[0], goal[2] - at[2]);
                 let gap = dx.hypot(dz);
-                let (next, turn, wheel, signed_speed) = steer_clear(at, &pose, heading, dx.atan2(dz),
+                let (next, turn, wheel, signed_speed) = steer_clear(at, &pose, yaw, heading, dx.atan2(dz),
                     if backing { -0.2 } else { 0.2 }, 0.05, &npc, gap, 4.0, 0,
                     Some(1), &[Some(at), Some(goal)], Some(&road));
                 if tick == 1 {
@@ -228,8 +230,9 @@ mod tests {
                 let velocity = [(next[0] - at[0]) / 0.05, 0.0, (next[2] - at[2]) / 0.05];
                 heading += turn;
                 chassis.heading = heading;
+                yaw = turn / 0.05;
                 pose = npc_pose(pose.key, chassis.frame(next), velocity,
-                    [0.0, turn / 0.05, 0.0], signed_speed, wheel, [0; 4], tick);
+                    [0.0, yaw, 0.0], signed_speed, wheel, [0; 4], tick);
                 at = next;
                 speed = signed_speed;
             }

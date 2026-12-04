@@ -74,6 +74,38 @@ fn recorded_incoming_player_produces_a_ballistic_native_pose_not_a_jump_flag() {
 }
 
 #[test]
+fn a_midair_knockout_cuts_the_engine_but_not_gravity() {
+    let (mut svc, car) = bout(ORIGIN, 0.0, 0.0, DerbyTactics::default());
+    let rival = svc.drivers.get_mut(&car).unwrap();
+    rival.state.health = 1;
+    rival.motion.dodge_impulse(14.0, 0.0);
+    observe(&mut svc, 950, [100.0, 0.0, 0.0], [0.0; 3]);
+    for t in (1000..1500).step_by(50) { wire(&mut svc, car, t); }
+    let falling = wire(&mut svc, car, 1500);
+    let [x, y, z] = pose_position(&falling).unwrap();
+    assert!(y > 1.0 && f32::from_bits(falling.vector_a_bits[1]) < 0.0);
+    observe(&mut svc, 1501, [x + 7.0, y, z], [0.0; 3]);
+    observe(&mut svc, 1551, [x + 3.8, y, z], [0.0; 3]);
+    let report = DerbyMessage::VehicleHit(VehicleHitReport { reporter: HUMAN, other: car, impact_bits: 2.0_f32.to_bits() });
+    svc.handle_client(HUMAN, &encode_inner(&report).unwrap(), 1551).unwrap();
+    assert_eq!(svc.driver(car).unwrap().health, 0);
+    let hit = svc.drivers[&car].pose.unwrap();
+    assert!(f32::from_bits(hit.vector_a_bits[1]) < 0.0, "a wreck in flight retains its descent");
+    let mut height = y;
+    for t in (1600..=2600).step_by(50) {
+        let p = wire(&mut svc, car, t);
+        let next = pose_position(&p).unwrap()[1];
+        assert!(next >= -0.001 && next <= height, "wreck rose or penetrated the road");
+        assert_eq!((p.controls_bits, p.flags), ([0; 3], [0; 4]));
+        height = next;
+    }
+    assert!(height.abs() < 0.001);
+    let parked = svc.drivers[&car].pose.unwrap();
+    assert_eq!(parked.vector_a_bits[..3], [0; 3]);
+    assert_eq!(parked.vector_b_bits[..3], [0; 3]);
+}
+
+#[test]
 fn front_boundary_traffic_and_ridge_occlude_only_the_actual_sight_segment() {
     let nose = [0.0, 1.0];
     let goal = [8.0, 0.0, 0.0];

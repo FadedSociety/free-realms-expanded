@@ -21,6 +21,49 @@ pub(super) fn point(from: [f32; 3], end: [f32; 3], t: f32) -> [f32; 3] {
 }
 
 impl DerbyService {
+    // Never sweep against a parked car's location before it was observed there.
+    pub(super) fn parked_contact(&mut self, keys: [ParticipantKey; 2], from: [f32; 3], end: [f32; 3],
+        parked: [f32; 3], v: [f32; 3], [start, stop]: [u64; 2], parked_at: u64) {
+        let lo = start.max(parked_at);
+        if lo < stop {
+            let from = point(from, end, (lo - start) as f32 / (stop - start) as f32);
+            self.solid_contact(keys, [from, parked], [end, parked], [v, [0.0; 3]], [lo, stop]);
+        }
+    }
+
+    // Position/time evidence, not an outer-band score, establishes a physical entry.
+    // Use the entry normal even when fast karts have passed one another by the end.
+    fn solid_contact(&mut self, keys: [ParticipantKey; 2], from: [[f32; 3]; 2], end: [[f32; 3]; 2],
+        v: [[f32; 3]; 2], [start, stop]: [u64; 2]) {
+        let width = 0.6 * self.rules.contact_radius_m;
+        // Same geometric tolerance as the suspension: a clipped world-space f32
+        // endpoint can round a few micrometres outside its own intersection.
+        let Some(t) = entry(from[0], from[1], end[0], end[1], width + 0.0001) else { return };
+        if t == 0.0 { return; } // pressing against a chassis isn't a fresh impact
+        let stamp = start + ((stop - start) as f32 * t).round() as u64;
+        let pair = ordered_pair(keys[0], keys[1]);
+        // Either observer can finish an overlapping interval more than once. A
+        // genuinely separated new approach needn't wait out the scoring cooldown.
+        if self.solid_times.get(&pair).is_some_and(|&last| start < last || stamp <= last) { return; }
+        let p = [0, 1].map(|i| point(from[i], end[i], t));
+        if self.driving_surface.as_ref().is_some_and(|s| barriers::separated(&s.barriers, p[0], p[1]))
+            || !self.plausible_approach(keys, v) { return; }
+        self.solid_times.insert(pair, stamp);
+        for i in 0..2 {
+            if let Some(d) = self.drivers.get_mut(&keys[i]) {
+                let heading = d.motion.heading;
+                motion::impact(d, p[i], p[1-i], v[i], v[1-i], heading, width);
+            }
+        }
+    }
+
+    fn plausible_approach(&self, keys: [ParticipantKey; 2], v: [[f32; 3]; 2]) -> bool {
+        // Packet bursts and relocations are not additional energy in either direction.
+        let limit = self.pose_guard.map_or(65.0, |(speed, _)| speed);
+        (0..2).all(|i| !self.drivers[&keys[i]].state.human
+            || v[i].iter().map(|x| x * x).sum::<f32>() <= limit * limit)
+    }
+
     // A client report and a server sweep can describe the same impact in either order.
     // Rearm after a position actually clears the bumper, never on time alone.
     pub(super) fn observe_separation(&mut self, key: ParticipantKey, at: [f32; 3]) {
@@ -41,10 +84,7 @@ impl DerbyService {
     /// Return impulse and whether both front panels were struck.
     pub(super) fn measured_impact(&self, keys: [ParticipantKey; 2], p: [[f32; 3]; 2], v: [[f32; 3]; 2])
         -> Option<(f32, bool)> {
-        // Packet bursts and relocations are not additional energy in either direction.
-        let limit = self.pose_guard.map_or(65.0, |(speed, _)| speed);
-        if (0..2).any(|i| self.drivers[&keys[i]].state.human
-            && v[i].iter().map(|x| x * x).sum::<f32>() > limit * limit) { return None; }
+        if !self.plausible_approach(keys, v) { return None; }
         let (x, z) = (p[1][0] - p[0][0], p[1][2] - p[0][2]);
         let gap = x.hypot(z);
         if gap <= f32::EPSILON { return None; }
@@ -88,6 +128,10 @@ impl DerbyService {
         let (a0, a1) = (at(a, b, h0, h1, lo), at(a, b, h0, h1, hi));
         let (b0, b1) = (at(c, d, r0, r1, lo), at(c, d, r0, r1, hi));
         let radius = self.rules.contact_radius_m;
+        let va = velocity(a, b, h1 - h0);
+        let chord = velocity(c, d, r1 - r0);
+        let approach = r.npc_contact_approach.filter(|(target, _)| *target == human).map_or(chord, |(_, v)| v);
+        self.solid_contact([human, rival], [a0, b0], [a1, b1], [va, approach], [lo, hi]);
         let Some(mut t) = entry(a0, b0, a1, b1, 0.8 * radius) else { return Ok(()) };
         if t == 0.0 {
             // An observation starting inside the outer band must actually reach the
@@ -98,15 +142,12 @@ impl DerbyService {
         }
         let (pa, pb) = (point(a0, a1, t), point(b0, b1, t));
         let (dx, dy, dz) = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
-        let va = velocity(a, b, h1 - h0);
-        let chord = velocity(c, d, r1 - r0);
         let (vx, vz) = (va[0] - chord[0], va[2] - chord[2]);
         // Without a native impact, require a primarily closing (not grazing or
         // vertically stacked) encounter on the observed chords, even if braking clipped one.
         if dx.hypot(dz) < dy.abs() || vx * dx + vz * dz <= (vx * dz - vz * dx).abs()
             || self.driving_surface.as_ref().is_some_and(|s| barriers::separated(&s.barriers, pa, pb))
         { return Ok(()); }
-        let approach = r.npc_contact_approach.filter(|(target, _)| *target == human).map_or(chord, |(_, v)| v);
         let at = lo + ((hi - lo) as f32 * t).round() as u64;
         if !self.blocked_mixed_entry(human, rival, at, now, distance_squared(a1, b1)) {
             self.driven_pair_hit([human, rival], [pa, pb], [va, approach], now, actions)?;
@@ -152,7 +193,7 @@ impl DerbyService {
             keys.swap(0, 1); p.swap(0, 1); v.swap(0, 1);
         }
         let Some(impact) = self.measured_impact(keys, p, v) else { return Ok(false) };
-        self.npc_hit(keys[0], keys[1], impact, p, v, now, actions)?;
+        self.npc_hit(keys[0], keys[1], impact, p, now, actions)?;
         Ok(true)
     }
 
@@ -182,6 +223,7 @@ impl DerbyService {
                     .filter(|(target, _)| *target == other)
                     .map_or_else(|| velocity(from, to, now - at_a), |(_, v)| v);
                 let (va, vb) = (approach(i, j, from_a, end_a), approach(j, i, from_b, end_b));
+                self.solid_contact([left, right], [from_a, from_b], [end_a, end_b], [va, vb], [at_a, now]);
                 let end_gap = distance_squared(end_a, end_b);
                 let occupied = end_gap <= (0.6 * self.rules.contact_radius_m).powi(2)
                     || (end_gap <= bumper * bumper && (incoming[i].is_some_and(|(k, _)| k == j)
@@ -220,9 +262,9 @@ impl DerbyService {
     }
 
     pub(super) fn npc_hit(&mut self, car: ParticipantKey, other: ParticipantKey, impact: (f32, bool),
-        centers: [[f32; 3]; 2], velocities: [[f32; 3]; 2], now: u64,
+        centers: [[f32; 3]; 2], now: u64,
         actions: &mut Vec<DerbyAction>) -> Result<(), DerbyError> {
-        let hit = self.apply_hit(car, other, impact, centers, velocities, now)?;
+        let hit = self.apply_hit(car, other, impact, centers, now)?;
         if !hit.is_empty() {
             if !self.drivers[&car].state.human { self.npc_bumped_ms.insert(car, now); }
             actions.extend(hit);
@@ -282,6 +324,22 @@ mod tests {
             DerbyMessage::VehicleHit(h) => Some((h.reporter, h.other)),
             _ => None,
         }).collect()
+    }
+
+    #[test]
+    fn a_score_in_the_outer_band_does_not_consume_the_next_steps_fast_bumper_crossing() {
+        let (mut derby, [a, b, _]) = bout();
+        derby.drivers.get_mut(&b).unwrap().motion.place([0.0; 3], None, None, 0.0);
+        assert_eq!(step(&mut derby, [(a,-6.5,-3.75),(b,0.0,0.0)], 1_000, 1_100), [(a,b)]);
+        let hp = derby.driver(b).unwrap().health;
+        assert!(hp < derby.rules.start_health && derby.drivers[&b].motion.forward_speed() == 0.0);
+        // Both endpoints are clear of the solid. The entry on the inside of
+        // this segment shoves +Z, not -Z from the attacker's final position.
+        assert!(step(&mut derby, [(a,-3.75,4.0),(b,0.0,0.0)], 1_100, 1_300).is_empty());
+        assert_eq!(derby.driver(b).unwrap().health, hp, "no second payment");
+        let m = &mut derby.drivers.get_mut(&b).unwrap().motion;
+        let pos = m.advance([0.0;3], [0.0;3], 0.0, 0.05, None, 3.0, 1, &[], &[]);
+        assert!(pos[2] > 0.5 && pos[1] == 0.0, "centred solid hit should shove, not pop: {pos:?}");
     }
 
     #[test]

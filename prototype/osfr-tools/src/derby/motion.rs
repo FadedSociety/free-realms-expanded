@@ -10,7 +10,9 @@ pub(super) struct Motion {
     pub(super) dropping: bool,
     pub(super) dodge_ready_at: u64,
     pub(super) skidding: bool,
-    airborne: bool,
+    bank_slip: bool,
+    bank_regrip: bool,
+    pub(super) airborne: bool,
     tumbling: bool,
     support_angles: [f32; 2], // unloaded wheels cannot acquire a new contact plane across a cliff
     pub(super) heading: f32,
@@ -57,6 +59,7 @@ impl Motion {
         let (floor, grade) = self.road(surface, at);
         self.initialized = true;
         self.grade = grade;
+        self.bank_slip = surface.and_then(|s| s.bank_grip_at(at)).is_some_and(|(_, g, grip)| loses_bank_grip(g, grip));
         self.heading = heading;
         self.dropping = pose.is_some() && at[1] > floor + 0.001;
         self.airborne = self.dropping;
@@ -72,7 +75,7 @@ impl Motion {
 
     pub(super) fn traction(&self) -> bool {
         let (p, r) = angles(self.grade, self.heading);
-        !self.airborne && (self.pitch - p).cos() * (self.roll - r).cos() > std::f32::consts::FRAC_1_SQRT_2
+        !self.airborne && !self.bank_slip && (self.pitch - p).cos() * (self.roll - r).cos() > std::f32::consts::FRAC_1_SQRT_2
     }
 
     // Reconstructed takeoff and lateral boost are impulses, not transform changes.
@@ -109,7 +112,7 @@ impl Motion {
             return at;
         }
         let delta = [planned[0] - from[0], planned[2] - from[2]];
-        if driven { self.coast = delta.map(|v| v / seconds); }
+        if driven && !self.bank_regrip { self.coast = delta.map(|v| v / seconds); }
         if surface.is_none() && driven && !self.tumbling && reserved.iter().all(Option::is_none) {
             return planned;
         }
@@ -119,9 +122,9 @@ impl Motion {
             .ceil() as u32).clamp(1, 128);
         let dt = seconds / steps as f32;
         let frequency = (GRAVITY / (0.5 * width).max(0.01)).sqrt();
-        let mut coasting = !driven;
+        let mut coasting = !driven || self.bank_regrip;
         let mut progress = 0.0;
-        for _ in 0..steps {
+        for step in 0..steps {
             let on_wheels = !self.airborne && !self.tumbling && !self.skidding;
             let mut end = if coasting {
                 [at[0] + self.coast[0] * dt, at[1] + (self.vy - 0.5 * GRAVITY * dt) * dt, at[2] + self.coast[1] * dt]
@@ -209,7 +212,11 @@ impl Motion {
                 (road, grade) = self.road(surface, end);
                 floor = road + lift;
             }
-            self.airborne = end[1] > floor + 0.0001;
+            // The sliding contact was corrected along the face normal. A small
+            // vertical residual on a steep curved face is smaller still in that
+            // normal; classify it with the same contact tolerance as flat road.
+            self.airborne = end[1] > floor + 0.0001 && (!self.bank_slip ||
+                (end[1] - floor).powi(2) > 0.0001_f32.powi(2) * (1.0 + grade[0]*grade[0] + grade[1]*grade[1]));
             if !self.airborne {
                 end[1] = floor;
                 // Sample the supported side at a cell boundary, not the outgoing side
@@ -232,14 +239,32 @@ impl Motion {
             } else {
                 if !self.airborne { self.dropping = false; }
                 let (pitch, roll) = angles(grade, heading);
-                if on_wheels && !self.airborne && !body_support
-                    && let Some(s) = surface && let Some(bank) = s.bank_sample(end) {
+                let bank = surface.and_then(|s| s.surveyed_bank(end));
+                let was_slipping = self.bank_slip;
+                self.bank_slip = !self.airborne && !body_support && !self.tumbling
+                    && bank.is_some_and(|(_, g, grip)| grip.is_some_and(|grip| loses_bank_grip(g, grip)));
+                let grip = bank.and_then(|(_, _, grip)| grip);
+                self.bank_regrip = (self.bank_regrip || was_slipping) && !self.bank_slip
+                    && !self.airborne && !body_support && !self.tumbling && !self.skidding && grip.is_some();
+                coasting |= self.bank_slip;
+                if on_wheels && !self.airborne && !body_support && let Some(s) = surface
+                    && let Some((_, g, grip)) = bank {
                     // Supported tires follow the road, not a delayed correction toward
                     // world up. Do not pull a released, overturned or roof-supported car
                     // toward a wall; those use the existing suspension and flight paths.
-                    (self.pitch, self.roll) = wheel_angles(s, end, heading, bank.1, 0.5 * width);
-                    self.pitch_rate = 0.0;
-                    self.roll_rate = 0.0;
+                    let (p, r) = wheel_angles(s, end, heading, g, 0.5 * width);
+                    if grip.is_some() {
+                        // A lip releases the rotation accumulated as the wheels rode
+                        // around the curve. Use the suspension response to average
+                        // finite changes of tread angle across survey stations.
+                        let blend = 1.0 - (-frequency * dt).exp();
+                        self.pitch_rate += blend * (angle_delta(self.pitch, p) / dt - self.pitch_rate);
+                        self.roll_rate += blend * (angle_delta(self.roll, r) / dt - self.roll_rate);
+                    } else {
+                        self.pitch_rate = 0.0;
+                        self.roll_rate = 0.0;
+                    }
+                    (self.pitch, self.roll) = (p, r);
                 } else {
                     settle(&mut self.pitch, &mut self.pitch_rate, pitch, frequency, dt);
                     settle(&mut self.roll, &mut self.roll_rate, roll, frequency, dt);
@@ -252,12 +277,40 @@ impl Motion {
                     for (angle, target) in self.support_angles.iter_mut().zip([pitch, roll]) {
                         *angle += angle_delta(*angle, target) * blend;
                     }
+                    // Seat the chassis on the clearance of its *new* attitude this
+                    // substep. Leaving it at its old clearance as the springs righted
+                    // it manufactured an air gap and restarted free fall every tick.
+                    if !self.airborne && !body_support {
+                        let seated = [end[0], road + self.body_lift(width), end[2]];
+                        let t = first_body(end, seated, width, own, bodies, None).map_or(1.0, |b| b.2);
+                        end[1] += t * (seated[1] - end[1]);
+                    }
                 }
                 if self.tumbling && self.body_lift(width) < 0.001
                     && self.pitch_rate.abs() + self.roll_rate.abs() < 0.01 {
                     self.tumbling = false;
                 }
-                if coasting && !self.airborne {
+                if self.bank_regrip {
+                    // The first lower patch supplies a finite tire impulse, not
+                    // permission to replace the whole incoming slide with throttle.
+                    // Until drive input is available, carry the slide unmodified.
+                    if driven && free >= 1.0 && let Some(grip) = grip {
+                        let [dx, dz] = grade;
+                        let rise = dx * delta[0] + dz * delta[1];
+                        let planar = delta[0].hypot(delta[1]);
+                        let scale = if planar > 0.0 { planar / planar.hypot(rise) / seconds } else { 0.0 };
+                        let vx = delta[0] * scale - self.coast[0];
+                        let vz = delta[1] * scale - self.coast[1];
+                        let vy = dx * vx + dz * vz;
+                        let needed = vx.hypot(vz).hypot(vy);
+                        let available = grip * GRAVITY * dt / (1.0 + dx * dx + dz * dz).sqrt();
+                        let fraction = if needed > available { available / needed } else { 1.0 };
+                        self.coast[0] += fraction * vx;
+                        self.coast[1] += fraction * vz;
+                        self.vy += fraction * vy;
+                        self.bank_regrip = needed > available || step + 1 < steps;
+                    }
+                } else if coasting && !self.airborne && !self.bank_slip {
                     let drag = (-frequency * dt).exp();
                     if self.skidding {
                         // Tires scrub lateral slip, not forward momentum. The normal
@@ -325,10 +378,23 @@ impl Motion {
         if seconds == 0.0 { return [0.0; 3]; }
         let (s, c) = self.heading.sin_cos();
         let (sp, cp) = self.pitch.sin_cos();
-        let p = (self.pitch - before.pitch) / seconds;
-        let r = (self.roll - before.roll) / seconds;
+        // Wheel contact can express the same attitude on a different Euler branch.
+        // Send the physical turn, not an extra revolution during the pose interval.
+        let p = angle_delta(before.pitch, self.pitch) / seconds;
+        let r = angle_delta(before.roll, self.roll) / seconds;
         [-c * p + s * cp * r, yaw + sp * r, s * p + c * cp * r]
     }
+}
+
+#[cfg(test)]
+#[path = "pose_rate_tests.rs"]
+mod pose_rate_tests;
+
+// (R) Once the downhill load exceeds the available grip on a running face,
+// the tires no longer dictate the chord. Keep the incident tangent and let
+// gravity and unilateral contact turn the slide, rather than driving up a wall.
+fn loses_bank_grip([dx, dz]: [f32; 2], grip: f32) -> bool {
+    dx * dx + dz * dz > grip * grip
 }
 
 // Exact critically damped rotation toward the local road. Even an inverted car
@@ -389,27 +455,36 @@ pub(super) fn impact(driver: &mut Driver, center: [f32; 3], other: [f32; 3], vel
     let m = &mut driver.motion;
     // This is a lever about the opposite wheels. Another scored contact while
     // the wheels are unloaded cannot restart the same pop on every side of a pile.
-    if driver.state.human || driver.state.health == 0 || !m.initialized || !m.traction() { return; }
+    if driver.state.human || driver.state.health == 0 || !m.initialized || m.tumbling || !m.traction() { return; }
     let (x, z) = (other[0] - center[0], other[2] - center[2]);
     let (vx, vz) = (velocity[0] - other_velocity[0], velocity[2] - other_velocity[2]);
     let speed = vx.hypot(vz);
     let range = x.hypot(z);
-    if !speed.is_finite() || !range.is_finite() || range <= 0.001 || speed <= 0.001 { return; }
+    if !speed.is_finite() || !range.is_finite() || range <= 0.001 || speed <= 0.001
+        || range < (other[1] - center[1]).abs() { return; } // stacked bodies use roof support
     let (nx, nz) = (x / range, z / range);
     let offset = ((vx / speed * z - vz / speed * x) / width).abs().min(1.0);
-    let closing = (vx * nx + vz * nz).clamp(0.0, (GRAVITY * width).sqrt() * 4.0);
-    let lift = closing * offset * 0.5;
-    if !lift.is_finite() || lift <= 0.0 { return; }
+    let closing = vx * nx + vz * nz;
+    if closing <= 0.0 { return; }
+    // Equal-mass inelastic bumpers share normal velocity; tangent momentum
+    // survives. Use the incident velocity, not a drive chord clipped to zero.
+    let shove = 0.5 * closing;
+    m.coast = [velocity[0] - shove * nx, velocity[2] - shove * nz];
+    // The energy lost along the collision normal pays for both the lift and
+    // the rotation (I ≈ m*r²); an off-centre target must not spin in place.
+    let lift = shove.min(2.0 * (GRAVITY * width).sqrt()) * offset * std::f32::consts::FRAC_1_SQRT_2;
+    if lift == 0.0 {
+        m.skidding = true;
+        return;
+    }
     let (s, c) = heading.sin_cos();
     let rate = 2.0 * lift / width;
     let max_rate = 4.0 * (GRAVITY / width.max(0.01)).sqrt();
     m.roll_rate = (m.roll_rate + rate * (c * nx - s * nz)).clamp(-max_rate, max_rate);
     m.pitch_rate = (m.pitch_rate + rate * (s * nx + c * nz)).clamp(-max_rate, max_rate);
     m.vy += lift.min((2.0 * (GRAVITY * width).sqrt() - m.vy).max(0.0));
-    if !m.tumbling {
-        let (pitch, roll) = angles(m.grade, m.heading);
-        m.support_angles = [pitch, roll];
-    }
+    let (pitch, roll) = angles(m.grade, m.heading);
+    m.support_angles = [pitch, roll];
     m.tumbling = true;
     m.airborne = true;
 }
@@ -446,6 +521,69 @@ mod replay_tests {
             svc.handle_client(human, &encode_inner(&DerbyMessage::VehiclePose(at)).unwrap(), t).unwrap();
         }
         svc
+    }
+
+    #[test]
+    fn reported_wildwood_near_misses_score_without_a_shove_or_a_second_launch() {
+        // 053436Z: actual centres and incident velocities submitted to impact.
+        // Reconstruct a 100 ms closing observation, ending 4.721 / 4.233 m apart.
+        let h = ParticipantKey(8671);
+        for (t, at, other, v, hv) in [
+            (57_475, [303.51334,7.12783,263.24454], [304.5478,6.91893,258.6435],
+                [-8.81183,-0.19482,-2.33381], [-40.43266,-1.08340,25.02441]),
+            (61_479, [308.54282,7.03983,258.60172], [304.90134,6.94350,260.75845],
+                [-0.15680,-0.03876,-0.01842], [17.67810,-0.09436,-22.10209]),
+        ] {
+            for tumbling in [true, false] {
+                let m = Motion { initialized: true, tumbling, coast: [v[0],v[2]], vy: v[1], ..Motion::default() };
+                let mut svc = resume(at, m, t, None);
+                let d = svc.drivers.values_mut().find(|d| !d.state.human).unwrap();
+                let rival = d.state.key;
+                d.previous_npc_pose = Some((t - 100, std::array::from_fn(|i| at[i] - 0.1*v[i])));
+                d.pose_at_ms = Some(t);
+                for (time, pos) in [(t-100, std::array::from_fn(|i| other[i] - 0.1*hv[i])), (t, other)] {
+                    let pose = npc_pose(h, m.frame(pos), hv, [0.0; 3], 0.0, 0.0, [0; 4], time);
+                    svc.relay_pose(h, pose, time).unwrap();
+                }
+                svc.contact(h, VehicleHitReport { reporter: h, other: rival, impact_bits: 2.0_f32.to_bits() }, t).unwrap();
+                let d = &svc.drivers[&rival];
+                assert!(d.state.damage_received > 0, "the existing scoring band still pays");
+                assert_eq!((d.motion.coast, d.motion.vy, d.motion.pitch_rate, d.motion.roll_rate),
+                    (m.coast, m.vy, m.pitch_rate, m.roll_rate), "{t}: impulse without bumper entry");
+            }
+        }
+    }
+
+    #[test]
+    fn a_supported_but_still_righting_car_has_no_wheel_lever_for_another_pop() {
+        let m = Motion { initialized: true, tumbling: true, pitch: 0.2493, roll: -0.0054,
+            pitch_rate: -0.8406, roll_rate: 0.0141, ..Motion::default() };
+        let mut svc = resume([0.0; 3], m, 57_475, None);
+        let d = svc.drivers.values_mut().find(|d| !d.state.human).unwrap();
+        super::impact(d, [0.0; 3], [-3.0,0.0,0.0], [0.0; 3], [40.0,0.0,20.0], 0.0, 3.0);
+        assert_eq!((d.motion.vy, d.motion.pitch_rate, d.motion.roll_rate), (m.vy, m.pitch_rate, m.roll_rate));
+        assert!(!d.motion.airborne);
+    }
+
+    #[test]
+    fn a_settling_wildwood_chassis_does_not_repeatedly_lose_the_floor_as_its_clearance_shrinks() {
+        // Slot 2 at 61607, just before landing; 61813..62607 alternated support
+        // six times over 0.30 m of planar travel. No further impact or drive input.
+        let mut at = [308.86127,7.49969,258.68530];
+        let heading = -1.68902;
+        let grade = [0.05,0.0];
+        let (p,r) = super::angles(grade, heading);
+        let mut m = Motion { initialized: true, tumbling: true, airborne: true, heading, grade,
+            coast: [2.15772,0.63367], vy: 0.25585, pitch: 0.49324, roll: 0.39490,
+            pitch_rate: 3.41796, roll_rate: 2.71066, support_angles: [p,r], ..Motion::default() };
+        let road = resume(at, m, 61_607, None).driving_surface.unwrap();
+        let mut landed = false;
+        for _ in 0..60 {
+            at = m.advance(at, at, heading, 0.052, Some(&road), 3.0, 0, &[], &[]);
+            assert!(!landed || !m.airborne, "lost support on the same measured road: {at:?}");
+            landed |= !m.airborne;
+        }
+        assert!(landed && !m.tumbling && m.traction() && (at[1] - road.sample(at).0).abs() < 0.01);
     }
 
     #[test]

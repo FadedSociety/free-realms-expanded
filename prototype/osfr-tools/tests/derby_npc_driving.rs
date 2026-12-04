@@ -892,13 +892,15 @@ fn wildwood_lip_preserves_momentum_until_landing_even_if_the_target_turns_away()
 
 #[test]
 fn an_offset_human_ram_rolls_the_rival_then_it_rights_and_drives_but_a_centered_ram_does_not_flip() {
-    for offset in [false, true] {
+    for (from, hit, rolls) in [
+        ([-7.5, 0.0, 0.0], [-2.5, 0.0, 0.0], false), // centred, solid bump
+        ([-6.4, 0.0, 3.7], [-3.5, 0.0, 0.4], false), // 3.52 m: score only
+        ([-6.6, 0.0, -2.7], [-1.8, 0.0, 0.9], true), // 60 m/s oblique, crosses solid bumper
+    ] {
         let mut derby = service(DerbyRules { max_drivers: 2, ..DerbyRules::default() },
             Some(NpcDriving { pose_interval_ms: 50, ..driving() }));
         derby.set_npc_vehicles(vec![grid_car([0.0; 3])]).unwrap();
         run_to_live(&mut derby);
-        let (from, hit) = if offset { ([-6.4, 0.0, 3.7], [-3.5, 0.0, 0.4]) }
-            else { ([-7.5, 0.0, 0.0], [-3.5, 0.0, 0.0]) };
         derby.handle_client(HUMAN, &pose_packet(HUMAN, from), 4_200).unwrap();
         let key = rival_sample(&derby.tick(4_200).unwrap()).key;
         derby.handle_client(HUMAN, &pose_packet(HUMAN, hit), 4_300).unwrap();
@@ -906,13 +908,16 @@ fn an_offset_human_ram_rolls_the_rival_then_it_rights_and_drives_but_a_centered_
             reporter: HUMAN, other: key, impact_bits: 2.0_f32.to_bits(),
         })).unwrap();
         derby.handle_client(HUMAN, &report, 4_300).unwrap();
-        assert!(derby.driver(key).unwrap().damage_received > 0, "both are genuine impacts");
+        assert!(derby.driver(key).unwrap().damage_received > 0, "all three score");
         let (mut inverted, mut recovered, mut angular, mut lifted) = (false, false, false, false);
         for now in (4_350..9_000).step_by(50) {
             derby.handle_client(HUMAN, &pose_packet(HUMAN, [300.0, 0.0, 220.0]), now).unwrap();
             let p = rival_sample(&derby.tick(now).unwrap());
             let m = p.transform_bits.map(f32::from_bits);
             let w = p.vector_b_bits.map(f32::from_bits);
+            if now == 4_350 && rolls {
+                assert!(m[12] > 0.5, "stopped rival must move away from the incoming bumper");
+            }
             angular |= w[0].hypot(w[2]) > 0.1;
             lifted |= m[13] > 0.4;
             if m[5] < -0.25 {
@@ -921,7 +926,7 @@ fn an_offset_human_ram_rolls_the_rival_then_it_rights_and_drives_but_a_centered_
             }
             if inverted && m[5] > 0.98 && m[13] < 0.15 && p.controls_bits[0] != 0 { recovered = true; break; }
         }
-        assert_eq!((angular, lifted, inverted, recovered), (offset, offset, offset, offset));
+        assert_eq!((angular, lifted, inverted, recovered), (rolls, rolls, rolls, rolls));
     }
 }
 
