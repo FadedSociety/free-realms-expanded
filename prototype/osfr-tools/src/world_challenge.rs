@@ -183,12 +183,48 @@ impl Stage {
     }
 }
 
-/// A bonus goal: winning inside this many seconds.
-#[derive(Clone, Copy, Debug, Deserialize)]
+/// A bonus goal: winning inside `within_seconds`, or taking every one of `collect`'s things (they
+/// stand for the whole run beside the stages' things). Its `coins` are paid on top of the row's
+/// when the run is won with the bonus made.
+#[derive(Clone, Copy, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Bonus {
     pub name_id: u32,
+    /// A timed bonus; 0 for a collect bonus.
+    #[serde(default)]
     pub within_seconds: u32,
+    #[serde(default)]
+    pub collect: Option<BonusCollect>,
+    #[serde(default)]
+    pub coins: u32,
+}
+
+/// What a collect bonus lays out.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BonusCollect {
+    pub count: u32,
+    pub radius: f32,
+    pub model_id: i32,
+}
+
+impl Bonus {
+    fn is_bad(&self) -> bool {
+        if self.name_id == 0 || self.coins > MAX_PAYOUT {
+            return true;
+        }
+        match self.collect {
+            None => !(1..=MAX_SECONDS).contains(&self.within_seconds),
+            Some(collect) => {
+                self.within_seconds != 0
+                    || !(1..=MAX_COUNT).contains(&collect.count)
+                    || !collect.radius.is_finite()
+                    || collect.radius <= 0.0
+                    || collect.radius > MAX_DISTANCE
+                    || collect.model_id <= 0
+            }
+        }
+    }
 }
 
 /// One challenge row.
@@ -242,10 +278,7 @@ impl Challenge {
             || self.stages.len() > MAX_STAGES
             || self.bonuses.len() > MAX_BONUSES
             || self.stages.iter().any(Stage::is_bad)
-            || self
-                .bonuses
-                .iter()
-                .any(|b| b.name_id == 0 || !(1..=MAX_SECONDS).contains(&b.within_seconds));
+            || self.bonuses.iter().any(Bonus::is_bad);
         if bad {
             return Err(invalid(format!("world challenge {} is malformed", self.id)));
         }
@@ -306,10 +339,14 @@ impl Challenge {
             ..plain(WIN_GOAL_ID, self.win_goal_id, 1, false)
         }];
         goals.extend((0..self.stages.len()).map(|i| self.stage_goal(i)));
-        goals.extend(
-            (self.bonuses.iter().enumerate())
-                .map(|(i, b)| plain(self.bonus_goal_id(i), b.name_id, 4, true)),
-        );
+        goals.extend((self.bonuses.iter().enumerate()).map(|(i, b)| {
+            let mut goal = plain(self.bonus_goal_id(i), b.name_id, 4, true);
+            if let Some(collect) = b.collect {
+                goal.total = collect.count;
+            }
+            goal.coins = b.coins as i32;
+            goal
+        }));
         spec.objectives = goals;
         spec
     }
@@ -449,6 +486,10 @@ pub struct Session {
     /// Every stage's things, laid out at the start so a stage cannot fail to fit half-way.
     laid: Vec<Vec<Thing>>,
     taken: BTreeSet<usize>,
+    /// What each collect bonus lays out, beside the stages' things (empty for a timed bonus).
+    bonus_laid: Vec<Vec<Thing>>,
+    /// The indices taken of each bonus's things.
+    bonus_taken: Vec<BTreeSet<usize>>,
     done: u32,
     total: u32,
     /// Everything done across the stages: the 39/18 score.
@@ -460,9 +501,19 @@ impl Session {
     /// Lay a run out, or `None` when the ground around the giver has no room for it.
     pub fn plan(challenge: &Arc<Challenge>, tuning: &Tuning, setup: Setup) -> Option<Self> {
         let mut rng = Rng::new(setup.seed);
-        let widest = (challenge.stages.iter())
+        let widest = challenge
+            .stages
+            .iter()
             .filter(|stage| stage.places())
-            .fold(0.0_f32, |w, stage| w.max(stage.radius));
+            .map(|stage| stage.radius)
+            .chain(
+                challenge
+                    .bonuses
+                    .iter()
+                    .filter_map(|bonus| bonus.collect)
+                    .map(|collect| collect.radius),
+            )
+            .fold(0.0_f32, f32::max);
         let field = Field::new(
             setup.giver,
             setup.ground,
@@ -504,6 +555,23 @@ impl Session {
                     .collect::<Vec<_>>(),
             );
         }
+        let mut bonus_laid = Vec::with_capacity(challenge.bonuses.len());
+        for (b, bonus) in challenge.bonuses.iter().enumerate() {
+            let mut laid_out = Vec::new();
+            if let Some(collect) = bonus.collect {
+                reach = reach.max(collect.radius);
+                // A rough spot can lay out fewer things than the bonus asks for: the bonus is
+                // simply never made, which is not a plan failure.
+                let points = layout::scatter(&field, collect.radius, collect.count, &mut rng);
+                for (i, position) in points.into_iter().enumerate() {
+                    laid_out.push(Thing {
+                        guid: guid(setup.instance, MAX_STAGES + b, i),
+                        position,
+                    });
+                }
+            }
+            bonus_laid.push(laid_out);
+        }
         let things = laid.first().cloned()?;
         let total = goal_total(&challenge.stages[0], &things);
         Some(Self {
@@ -523,6 +591,8 @@ impl Session {
             things,
             laid,
             taken: BTreeSet::new(),
+            bonus_taken: (0..bonus_laid.len()).map(|_| BTreeSet::new()).collect(),
+            bonus_laid,
             done: 0,
             score: 0,
             carrying: false,
@@ -578,6 +648,75 @@ impl Session {
         (now_ms.min(self.ends_ms).saturating_sub(self.started_ms) / 1_000) as u32
     }
 
+    /// The bonus thing of actor `guid`, as `(bonus, index)`, when it is one of this run's.
+    fn bonus_at(&self, guid: u64) -> Option<(usize, usize)> {
+        (self.bonus_laid.iter().enumerate()).find_map(|(b, laid)| {
+            (laid.iter().position(|thing| thing.guid == guid)).map(|index| (b, index))
+        })
+    }
+
+    /// The first untaken thing of a collect bonus within `range` of `position`.
+    fn bonus_within(&self, range: f32, position: [f32; 3]) -> Option<(usize, usize)> {
+        (0..self.bonus_laid.len()).find_map(|b| {
+            let (Some(laid), Some(taken)) = (self.bonus_laid.get(b), self.bonus_taken.get(b))
+            else {
+                return None;
+            };
+            (laid.iter().enumerate())
+                .find(|(index, thing)| {
+                    !taken.contains(index) && flat_distance(position, thing.position) <= range
+                })
+                .map(|(index, _)| (b, index))
+        })
+    }
+
+    /// Whether bonus `b` is made at `now_ms`: a collect bonus once every one of its things has
+    /// been taken, a timed one when the win came inside its seconds.
+    fn bonus_made(&self, b: usize, now_ms: u64) -> bool {
+        let Some(bonus) = self.challenge.bonuses.get(b) else {
+            return false;
+        };
+        match bonus.collect {
+            Some(_) => {
+                let laid = self.bonus_laid.get(b).map_or(0, Vec::len);
+                let taken = self.bonus_taken.get(b).map_or(0, BTreeSet::len);
+                laid > 0 && taken == laid
+            }
+            None => self.elapsed_seconds(now_ms) <= bonus.within_seconds,
+        }
+    }
+
+    /// The coins of the bonuses made, paid on top of the row's when the run is won.
+    pub fn bonus_coins(&self, now_ms: u64) -> u32 {
+        (self.challenge.bonuses.iter().enumerate())
+            .filter(|(b, _)| self.bonus_made(*b, now_ms))
+            .map(|(_, bonus)| bonus.coins)
+            .fold(0_u32, u32::saturating_add)
+    }
+
+    /// Take one of a collect bonus's things: it goes with a sparkle and the bonus goal's count
+    /// moves; the last one completes the goal. Neither ends the run.
+    fn take_bonus(&mut self, b: usize, index: usize) -> Step {
+        let Some(laid) = self.bonus_laid.get(b) else {
+            return Step::default();
+        };
+        let Some(guid) = laid.get(index).map(|thing| thing.guid) else {
+            return Step::default();
+        };
+        let Some(taken) = self.bonus_taken.get_mut(b) else {
+            return Step::default();
+        };
+        taken.insert(index);
+        let goal = self.challenge.bonus_goal_id(b) as i32;
+        let mut step = Step::default();
+        step.packets.push(wire::remove_with_sparkle(guid));
+        step.packets.push(wire::objective_update(goal, taken.len() as i32));
+        if taken.len() == laid.len() {
+            step.packets.push(wire::objective_complete(goal, 0));
+        }
+        step
+    }
+
     /// The current stage's things going up, and its panel row.
     fn stage_packets(&self) -> Vec<Vec<u8>> {
         let mut packets = Vec::new();
@@ -605,7 +744,27 @@ impl Session {
     /// What goes out before the client's 39/17 (the HUD reads the tracker row when it opens) and
     /// what goes out after it.
     pub fn start_packets(&self) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
-        let before = self.stage_packets();
+        let mut before = self.stage_packets();
+        // Every collect bonus's things stand beside the stages' things for the whole run.
+        for (b, laid) in self.bonus_laid.iter().enumerate() {
+            let model_id = self
+                .challenge
+                .bonuses
+                .get(b)
+                .and_then(|bonus| bonus.collect)
+                .map_or(0, |collect| collect.model_id);
+            for thing in laid {
+                let yaw = ((thing.guid & 0xff) as f32 * 0.618).fract() * std::f32::consts::TAU;
+                before.extend(wire::spawn(
+                    thing.guid,
+                    model_id,
+                    0,
+                    thing.position,
+                    yaw,
+                    self.tuning.click_range,
+                ));
+            }
+        }
         let mut after = vec![wire::start_timer(
             self.challenge.time_limit_seconds as i32,
         )];
@@ -652,6 +811,9 @@ impl Session {
         }
         let t = self.tuning;
         let near = |thing: &Thing, range: f32| flat_distance(position, thing.position) <= range;
+        if let Some((b, index)) = self.bonus_within(t.touch_range, position) {
+            return self.take_bonus(b, index);
+        }
         match self.current().kind {
             Kind::Race => {
                 let next = self.done as usize;
@@ -692,6 +854,27 @@ impl Session {
 
     /// A click on actor `guid`: `None` when it is not one of this run's things.
     pub fn click(&mut self, guid: u64, position: [f32; 3], now_ms: u64) -> Option<Step> {
+        // Bonus things stay clickable even during a `Return` stage, which spawns nothing.
+        if let Some((b, index)) = self.bonus_at(guid) {
+            if now_ms >= self.ends_ms {
+                return Some(Step::ended(End::TimedOut));
+            }
+            let taken = self
+                .bonus_taken
+                .get(b)
+                .is_some_and(|taken| taken.contains(&index));
+            let far = self
+                .bonus_laid
+                .get(b)
+                .and_then(|laid| laid.get(index))
+                .is_some_and(|thing| {
+                    flat_distance(position, thing.position) > self.tuning.click_range
+                });
+            if taken || far {
+                return Some(Step::default());
+            }
+            return Some(self.take_bonus(b, index));
+        }
         if !self.spawns() {
             return None;
         }
@@ -807,6 +990,14 @@ impl Session {
     pub fn cleanup_packets(&self) -> Vec<Vec<u8>> {
         let mut packets = vec![wire::stop_timer(), Pin::encode(None)];
         packets.extend(self.clear_things());
+        for (b, laid) in self.bonus_laid.iter().enumerate() {
+            let taken = self.bonus_taken.get(b);
+            packets.extend(
+                (laid.iter().enumerate())
+                    .filter(|(index, _)| taken.is_none_or(|taken| !taken.contains(index)))
+                    .map(|(_, thing)| wire::remove_after(thing.guid, 0)),
+            );
+        }
         packets
     }
 
@@ -816,10 +1007,9 @@ impl Session {
         let mut packets = self.cleanup_packets();
         if won {
             packets.push(wire::objective_complete(WIN_GOAL_ID as i32, self.xp as i32));
-            let elapsed = self.elapsed_seconds(now_ms);
-            for (i, bonus) in self.challenge.bonuses.iter().enumerate() {
+            for i in 0..self.challenge.bonuses.len() {
                 let id = self.challenge.bonus_goal_id(i) as i32;
-                packets.push(if elapsed <= bonus.within_seconds {
+                packets.push(if self.bonus_made(i, now_ms) {
                     wire::objective_complete(id, 0)
                 } else {
                     wire::objective_fail(id)
@@ -1050,6 +1240,7 @@ mod tests {
         challenge.bonuses.push(Bonus {
             name_id: 7,
             within_seconds: 5,
+            ..Bonus::default()
         });
         let run = plan(&Arc::new(challenge));
         let id = 3_i32.to_le_bytes();
@@ -1060,6 +1251,117 @@ mod tests {
         assert!(done(&quick, 3) && !done(&quick, 4));
         let slow = run.ending_packets(true, 30_000);
         assert!(done(&slow, 4) && !done(&slow, 3));
+    }
+
+    #[test]
+    fn a_collect_bonus_is_made_by_taking_all_its_things() {
+        let mut challenge = (*row(Kind::Collect, 1)).clone();
+        challenge.bonuses.push(Bonus {
+            name_id: 7,
+            coins: 5,
+            collect: Some(BonusCollect {
+                count: 2,
+                radius: 20.0,
+                model_id: 99,
+            }),
+            ..Bonus::default()
+        });
+        let challenge = Arc::new(challenge);
+        let mut run = plan(&challenge);
+        let spawned = run
+            .start_packets()
+            .0
+            .iter()
+            .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .count();
+        assert_eq!(spawned, 3, "the stage's thing and both bonus things go up at Go");
+        let bonus: Vec<Thing> = run.bonus_laid[0].clone();
+        for thing in &bonus {
+            run.click(thing.guid, thing.position, 2_000)
+                .expect("a thing of the run");
+        }
+        let stage_thing = run.things[0].clone();
+        let won = run
+            .click(stage_thing.guid, stage_thing.position, 2_000)
+            .expect("a thing of the run");
+        assert_eq!(won.end, Some(End::Won), "the last click wins");
+        assert_eq!(run.bonus_coins(2_000), 5, "the made bonus pays its coins");
+        let id = 3_i32.to_le_bytes();
+        let done = |packets: &[Vec<u8>], sub: u8| {
+            packets
+                .iter()
+                .any(|p| p.starts_with(&[45, 0, sub]) && p[3..7] == id)
+        };
+        let ending = run.ending_packets(true, 2_000);
+        assert!(done(&ending, 3) && !done(&ending, 4), "the bonus goal completes");
+    }
+
+    #[test]
+    fn a_collect_bonus_left_short_pays_nothing_and_fails() {
+        let mut challenge = (*row(Kind::Collect, 1)).clone();
+        challenge.bonuses.push(Bonus {
+            name_id: 7,
+            coins: 5,
+            collect: Some(BonusCollect {
+                count: 2,
+                radius: 20.0,
+                model_id: 99,
+            }),
+            ..Bonus::default()
+        });
+        let challenge = Arc::new(challenge);
+        let mut run = plan(&challenge);
+        let thing = run.bonus_laid[0][0].clone();
+        run.click(thing.guid, thing.position, 2_000)
+            .expect("a thing of the run");
+        let stage_thing = run.things[0].clone();
+        let won = run
+            .click(stage_thing.guid, stage_thing.position, 2_000)
+            .expect("a thing of the run");
+        assert_eq!(won.end, Some(End::Won));
+        assert_eq!(run.bonus_coins(2_000), 0, "one thing short pays nothing");
+        let id = 3_i32.to_le_bytes();
+        let failed = run
+            .ending_packets(true, 2_000)
+            .iter()
+            .any(|p| p.starts_with(&[45, 0, 4]) && p[3..7] == id);
+        assert!(failed, "the shorted bonus goal fails");
+    }
+
+    #[test]
+    fn a_malformed_bonus_is_refused() {
+        let shipped = fs::read(crate::content::bundled_content().join(CONTENT_FILE)).unwrap();
+        let good: serde_json::Value = serde_json::from_slice(&shipped).unwrap();
+        assert!(Challenges::parse(&shipped).is_ok());
+        let collect = serde_json::json!({
+            "count": 2,
+            "radius": 20.0,
+            "model_id": 99
+        });
+        let refuse = |bonus: serde_json::Value| {
+            let mut value = good.clone();
+            value["challenges"][0]["bonuses"] = serde_json::json!([bonus]);
+            Challenges::parse(&serde_json::to_vec(&value).unwrap()).is_err()
+        };
+        let mut valid = good.clone();
+        valid["challenges"][0]["bonuses"] =
+            serde_json::json!([{ "name_id": 7, "coins": 5, "collect": collect }]);
+        assert!(
+            Challenges::parse(&serde_json::to_vec(&valid).unwrap()).is_ok(),
+            "the collect bonus's shape itself is accepted"
+        );
+        let mut timed_and_collect = serde_json::json!({ "name_id": 7, "coins": 5 });
+        timed_and_collect["within_seconds"] = 5.into();
+        timed_and_collect["collect"] = collect.clone();
+        assert!(refuse(timed_and_collect), "a collect bonus carries no seconds");
+        let mut short = serde_json::json!({ "name_id": 7, "coins": 5 });
+        short["collect"] =
+            serde_json::json!({ "count": 0, "radius": 20.0, "model_id": 99 });
+        assert!(refuse(short), "nothing to collect");
+        let mut modelless = serde_json::json!({ "name_id": 7, "coins": 5 });
+        modelless["collect"] =
+            serde_json::json!({ "count": 2, "radius": 20.0, "model_id": 0 });
+        assert!(refuse(modelless), "no model to spawn");
     }
 
     #[test]

@@ -1517,7 +1517,7 @@
           "count": 8,
           "radius": 45.0,
           "name_id": 394637,
-          "model_id": 578
+          "model_id": 1076
         },
         {
           "kind": "return",
@@ -1525,7 +1525,26 @@
           "name_id": 394407
         }
       ],
-      "bonuses": [],
+      "bonuses": [
+        {
+          "name_id": 398692,
+          "coins": 3,
+          "collect": {
+            "count": 3,
+            "radius": 45.0,
+            "model_id": 1337
+          }
+        },
+        {
+          "name_id": 398694,
+          "coins": 3,
+          "collect": {
+            "count": 3,
+            "radius": 45.0,
+            "model_id": 1338
+          }
+        }
+      ],
       "coins": 3,
       "xp": 39,
       "source": [
@@ -1535,7 +1554,8 @@
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect the Orange Power Crystals: checked model for 'Collect the Orange Power Crystals'",
         "giver: wiki names t r walker jr",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "A84 14.2 2026-12-07: orange crystal model 1076 sg_car_crystals_01.adr (first tint orange); blue 1337 and green 1338 are its tint aliases (Models.txt); bonus goals 398692/398694 and their 3 coins from the wiki page's coin cells; no source gives the blue or green count, so 3 each (R)"
       ]
     },
     {

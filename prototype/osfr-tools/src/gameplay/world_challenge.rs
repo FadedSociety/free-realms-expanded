@@ -447,7 +447,7 @@ impl Gameplay {
             elapsed: session.elapsed_seconds(now_ms),
             score: session.done(),
         };
-        let grant = self.challenge_grant(&row, &session, player);
+        let grant = self.challenge_grant(&row, &session, now_ms, player);
         let snapshot = self.reward_snapshot();
         let runs = &mut self.world_challenge.runs;
         let paid = if won {
@@ -468,7 +468,10 @@ impl Gameplay {
         if run.reward_state.is_some() {
             // The score screen's rewards tab reads the bundle this replaces.
             let mut spec = row.run_spec(session.xp());
-            spec.reward_bundles = row.bundles(Some((row.coins, session.xp())), session.xp());
+            spec.reward_bundles = row.bundles(
+                Some((row.coins.saturating_add(session.bonus_coins(now_ms)), session.xp())),
+                session.xp(),
+            );
             out.replies
                 .push(minigame::reward_update_packet(offered.instance, &spec)?);
         }
@@ -483,8 +486,15 @@ impl Gameplay {
         Ok(())
     }
 
-    /// A win's pay: the row's coins and the job's XP (nothing for a job the content lacks).
-    fn challenge_grant(&self, row: &Challenge, session: &Session, player: u64) -> RewardGrant {
+    /// A win's pay: the row's coins, the bonuses made, and the job's XP (nothing for a job the
+    /// content lacks).
+    fn challenge_grant(
+        &self,
+        row: &Challenge,
+        session: &Session,
+        now_ms: u64,
+        player: u64,
+    ) -> RewardGrant {
         let profile = self.challenge_profile(row);
         let job_xp = if self.profiles.is_some() && profile != 0 && session.xp() > 0 {
             BTreeMap::from([(profile, session.xp())])
@@ -492,7 +502,7 @@ impl Gameplay {
             BTreeMap::new()
         };
         RewardGrant {
-            coins: row.coins,
+            coins: row.coins.saturating_add(session.bonus_coins(now_ms)),
             items: Vec::new(),
             job_xp,
             sc: 0,

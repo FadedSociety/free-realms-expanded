@@ -535,3 +535,57 @@ fn biting_back_catches_the_tricksters_for_the_postman_quest() {
     assert_eq!(quest.counts, vec![1], "FinishMinigame(301) credited");
     assert!(!game.world_challenge.is_active());
 }
+
+/// A84 14.2: row 311, Crystal Collection, after its fix: eight orange crystals by click, a return
+/// to the giver, and two collect bonuses (three blue and three green crystals) standing beside
+/// the course for the whole run. Taking every one pays both bonuses' coins on top of the row's.
+#[test]
+fn crystal_collection_pays_its_blue_and_green_bonuses() {
+    let mut game = ready(48, 311);
+    let coins = game.inventory.state().coins;
+    let row = shipped_row(&game, 311);
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+    let things = spawns(&go.replies);
+    assert_eq!(
+        things.iter().filter(|t| t.model_id == 1076).count(),
+        row.stages[0].count as usize,
+        "the row's orange crystals"
+    );
+    let bonus_coins: u32 = row.bonuses.iter().map(|b| b.coins).sum();
+    let mut expected = row.stages[0].count as usize;
+    for bonus in &row.bonuses {
+        let collect = bonus.collect.expect("a collect bonus");
+        assert_eq!(
+            things.iter().filter(|t| t.model_id == collect.model_id).count(),
+            collect.count as usize,
+            "bonus {}'s crystals are laid out",
+            bonus.name_id
+        );
+        expected += collect.count as usize;
+    }
+    assert_eq!(things.len(), expected, "only the course and the bonuses stand");
+
+    let last = take_every_thing(&mut game, &things, T0 + 1_000);
+    assert!(
+        find(&last.replies, &[39, 0, 18]).is_none(),
+        "the crystals and bonuses alone do not win: the return is still open"
+    );
+    // Back at the giver: the return stage closes on the tick, which is the win.
+    let back = game.pet_tick(&player, T0 + 5_000).unwrap_or_default();
+    let won = find(&back.replies, &[39, 0, 18]).expect("the result at the giver");
+    assert_eq!(won[15], 1, "won");
+    assert!(back.changed, "the payout is a save");
+    assert_eq!(
+        game.inventory.state().coins,
+        coins + row.coins + bonus_coins,
+        "the row's coins and both bonuses, once"
+    );
+    let _ = game.pet_tick(&player, T0 + 6_000);
+    assert_eq!(
+        game.inventory.state().coins,
+        coins + row.coins + bonus_coins,
+        "paid once"
+    );
+    assert!(!game.world_challenge.is_active());
+}
