@@ -645,6 +645,8 @@ impl OpeningEngine {
         let mut outcome = self.status();
         if command == "help" {
             outcome.messages.push("Talk to nearby guides to accept and turn in steps. Use real resource objects, equipment, classes and combat; chat cannot complete objectives.".into());
+            // A84: the same line as the world's `realm help` (`gameplay.rs`), here before the opening ends.
+            outcome.messages.push("Host and testers: realm sc <amount> / realm coins <amount> / realm give <item id> [count] / realm level <1-20> / realm god / realm goto <x> <y> <z>.".into());
         }
         outcome
     }

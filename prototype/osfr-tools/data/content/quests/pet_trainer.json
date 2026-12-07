@@ -59,6 +59,10 @@
       ],
       "source": [
         {
+          "kind": "reconstructed",
+          "evidence": "(R) A84 (tester 2026-12-06): stays disabled. The wiki lists Pet Trainer under Obsolete Jobs (FR Job (FR Help)) and job_xp_curve.json records the job removed 2009-12-14, so this entry quest promised a job no one can take. The line's items stay available as retired items (DONT-DO 3)."
+        },
+        {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Pet Trainer.md: Quest line > Entry quests (town introductions and the job itself), row E1; name 'Become a Pet Trainer'; title id cell 3702038637 ucdt; 2841653821 ugdt"
         },
@@ -100,7 +104,7 @@
         }
       ],
       "description_string_id": 415142,
-      "enabled": true,
+      "enabled": false,
       "end_text_string_id": 416261
     },
     {
