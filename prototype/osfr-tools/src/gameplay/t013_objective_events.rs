@@ -140,7 +140,7 @@ impl Drop for Scratch {
     }
 }
 
-fn copy_tree(source: &Path, destination: &Path) {
+pub(super) fn copy_tree(source: &Path, destination: &Path) {
     fs::create_dir_all(destination).unwrap();
     for entry in fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();

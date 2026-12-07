@@ -10,17 +10,65 @@ use crate::{
     smelting::SmeltingOutcome,
 };
 
-fn content() -> PathBuf {
-    std::env::var_os("W104_CONTENT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/references/rust-w104-content")
-        })
+use std::{fs, sync::atomic::{AtomicU64, Ordering}};
+
+/// The content folder these tests load from. `W104_CONTENT` names it verbatim and is never
+/// removed; otherwise this is a fresh copy under the temp dir -- today's `data/content` with
+/// `data/release` layered over it, plus the two private runtime files the frozen folder never
+/// had -- removed on drop, so no test can outlive its folder or read a stale one.
+struct W104Content {
+    path: PathBuf,
+    owned: bool,
 }
 
-fn game(kind: ObjectiveKind, required: u32) -> Gameplay {
-    let mut game = Gameplay::load(&content(), None).unwrap();
+static NEXT: AtomicU64 = AtomicU64::new(0);
+
+impl W104Content {
+    fn new() -> Self {
+        if let Some(path) = std::env::var_os("W104_CONTENT") {
+            return Self {
+                path: PathBuf::from(path),
+                owned: false,
+            };
+        }
+        let crate_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let path = std::env::temp_dir().join(format!(
+            "osfr-w104-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        super::t013_objective_events::copy_tree(&crate_dir.join("data/content"), &path);
+        // `data/release` is layered over `data/content`: where both name a file, release wins.
+        super::t013_objective_events::copy_tree(&crate_dir.join("data/release"), &path);
+        for name in ["combat-template.bin", "quest-journal.bin"] {
+            let target = path.join(name);
+            if !target.is_file() {
+                let private = crate_dir
+                    .join("../../../lab/references/rust-w104-content")
+                    .join(name);
+                if private.is_file() {
+                    fs::copy(&private, &target).unwrap();
+                }
+            }
+        }
+        Self { path, owned: true }
+    }
+
+    fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for W104Content {
+    fn drop(&mut self) {
+        if self.owned {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+}
+
+fn game(content: &Path, kind: ObjectiveKind, required: u32) -> Gameplay {
+    let mut game = Gameplay::load(content, None).unwrap();
     let definition = QuestDefinition {
         id: 1,
         title: "Synthetic hook (R)".into(),
@@ -77,6 +125,7 @@ fn count(game: &Gameplay, expected: u32) {
 }
 
 fn stage(
+    content: &Path,
     game: &mut Gameplay,
     stage_id: u32,
     profile: i32,
@@ -97,7 +146,7 @@ fn stage(
         }
     }
     // Memory-only fixture; no campaign content or user save changes.
-    game.opening = Some(OpeningEngine::load(&content(), Some(state)).unwrap());
+    game.opening = Some(OpeningEngine::load(content, Some(state)).unwrap());
     let profiles = game.profiles.as_mut().unwrap();
     profiles.unlock(profile).unwrap();
     profiles.select(profile, &game.inventory).unwrap();
@@ -126,7 +175,8 @@ fn stage(
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn collect_hook_grant_failure_and_inactive_quest() {
-    let mut game = game(ObjectiveKind::CollectItem { item_id: 1195 }, 2);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::CollectItem { item_id: 1195 }, 2);
     let mut out = Outcome::default();
     assert!(game.grant_reward(0, &[(i32::MAX, 1)], &mut out).is_err());
     count(&game, 0);
@@ -139,7 +189,9 @@ fn collect_hook_grant_failure_and_inactive_quest() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn equip_hook_accepts_owned_slot_and_ignores_replay() {
+    let content = W104Content::new();
     let mut game = game(
+        content.path(),
         ObjectiveKind::EquipItem {
             definition_id: 68878,
         },
@@ -175,7 +227,8 @@ fn equip_hook_accepts_owned_slot_and_ignores_replay() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn gathering_payout_hook_and_minigame_hook() {
-    let mut game = game(ObjectiveKind::GatherResource { resource_id: 2884 }, 2);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::GatherResource { resource_id: 2884 }, 2);
     game.profiles.as_mut().unwrap().unlock(45).unwrap();
     game.profiles
         .as_mut()
@@ -203,7 +256,7 @@ fn gathering_payout_hook_and_minigame_hook() {
     )
     .unwrap();
     count(&game, 2);
-    let mut minigame = self::game(ObjectiveKind::FinishMinigame { minigame_id: 111 }, 1);
+    let mut minigame = self::game(content.path(), ObjectiveKind::FinishMinigame { minigame_id: 111 }, 1);
     minigame.profiles.as_mut().unwrap().unlock(45).unwrap();
     minigame
         .profiles
@@ -244,8 +297,10 @@ fn gathering_payout_hook_and_minigame_hook() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn gather_node_hook_checks_accepted_progress() {
-    let mut game = game(ObjectiveKind::GatherResource { resource_id: 1001 }, 2);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::GatherResource { resource_id: 1001 }, 2);
     stage(
+        content.path(),
         &mut game,
         910004,
         45,
@@ -284,7 +339,7 @@ fn gather_node_hook_checks_accepted_progress() {
         })
         .unwrap()
         .clone();
-    game.opening = Some(OpeningEngine::load(&content(), Some(state)).unwrap());
+    game.opening = Some(OpeningEngine::load(content.path(), Some(state)).unwrap());
     let mut character = CharacterState {
         guid: 1,
         zone_id: actor.zone_id,
@@ -313,8 +368,10 @@ fn gather_node_hook_checks_accepted_progress() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn cooking_craft_hook() {
-    let mut game = game(ObjectiveKind::CraftRecipe { recipe_id: 70 }, 1);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::CraftRecipe { recipe_id: 70 }, 1);
     let character = stage(
+        content.path(),
         &mut game,
         910004,
         45,
@@ -353,8 +410,10 @@ fn cooking_craft_hook() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn smelting_craft_hook() {
-    let mut game = game(ObjectiveKind::CraftRecipe { recipe_id: 2002 }, 1);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::CraftRecipe { recipe_id: 2002 }, 1);
     let character = stage(
+        content.path(),
         &mut game,
         910005,
         14,
@@ -385,8 +444,10 @@ fn smelting_craft_hook() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn forging_craft_hook() {
-    let mut game = game(ObjectiveKind::CraftRecipe { recipe_id: 11 }, 1);
+    let content = W104Content::new();
+    let mut game = game(content.path(), ObjectiveKind::CraftRecipe { recipe_id: 11 }, 1);
     let character = stage(
+        content.path(),
         &mut game,
         910006,
         16,
@@ -417,6 +478,7 @@ fn forging_craft_hook() {
 #[test]
 #[ignore = "private W104 scratch package; no native client"]
 fn movement_hook_area_and_radius() {
+    let content = W104Content::new();
     for kind in [
         ObjectiveKind::EnterArea { area_id: 0 },
         ObjectiveKind::VisitPosition {
@@ -425,7 +487,7 @@ fn movement_hook_area_and_radius() {
             radius: 1.,
         },
     ] {
-        let mut game = game(kind, 1);
+        let mut game = game(content.path(), kind, 1);
         let mut character = CharacterState {
             guid: 1,
             zone_id: 1,
