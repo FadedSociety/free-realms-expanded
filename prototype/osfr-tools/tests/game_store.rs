@@ -6,6 +6,7 @@ use osfr_tools::{
     },
 };
 use std::fs;
+use std::path::Path;
 
 fn initial() -> CharacterState {
     CharacterState {
@@ -14,6 +15,16 @@ fn initial() -> CharacterState {
         position: [1.0, 2.0, 3.0],
         rotation: [0.0, 0.0, 1.0],
     }
+}
+
+/// File names in `dir` that look like a set-aside damaged copy of `state.json`.
+fn corrupt_names(dir: &Path) -> Vec<String> {
+    fs::read_dir(dir)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.starts_with("state.json.corrupt-"))
+        .collect()
 }
 
 #[test]
@@ -45,10 +56,22 @@ fn version_one_migrates_without_changing_coordinates_and_corruption_is_preserved
     assert_eq!(load_or_create(&path, initial()).unwrap(), loaded);
     for bytes in [b"not-json".to_vec(), vec![b' ';MAX_SNAPSHOT_BYTES+1],br#"{"version":99,"character":{"guid":1,"zone_id":0,"position":[1,2,3],"rotation":[0,0,1]}}"#.to_vec()] {
         fs::write(&path,&bytes).unwrap();
-        assert!(load_or_create(&path,initial()).is_err());
-        assert_eq!(fs::read(&path).unwrap(),bytes);
+        let names_before = corrupt_names(&dir);
+        // The damaged file recovers from `.last-good` instead of locking the character out.
+        assert_eq!(load_or_create(&path,initial()).unwrap(), loaded);
+        assert_eq!(fs::read(&path).unwrap(), before); // The good save is restored byte for byte.
+        let fresh: Vec<String> = corrupt_names(&dir)
+            .into_iter()
+            .filter(|name| !names_before.contains(name))
+            .collect();
+        assert_eq!(fresh.len(), 1, "exactly one damaged copy is set aside");
+        assert_eq!(fs::read(dir.join(&fresh[0])).unwrap(), bytes);
     }
     fs::remove_file(path).unwrap();
+    fs::remove_file(dir.join("state.json.last-good")).unwrap();
+    for name in corrupt_names(&dir) {
+        fs::remove_file(dir.join(name)).unwrap();
+    }
     fs::remove_dir(dir).unwrap();
 }
 
@@ -108,6 +131,9 @@ fn one_save_writes_character_and_roster_and_none_keeps_the_disk_roster() {
     assert_eq!(fs::read(&path).unwrap(), before);
 
     fs::remove_file(path).unwrap();
+    // The backup sidecar exists here (an earlier save wrote it); remove it too or the
+    // directory is not empty.
+    fs::remove_file(dir.join("state.json.last-good")).unwrap();
     fs::remove_dir(dir).unwrap();
 }
 
@@ -166,5 +192,77 @@ fn replace_pose_changes_only_the_pose_and_refusals_change_nothing() {
     let absent = osfr_tools::game_store::replace_pose(&missing, 0, [0.0; 3], None).unwrap_err();
     assert_eq!(absent.kind(), std::io::ErrorKind::NotFound);
     assert!(!missing.exists(), "a move must never create a save");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+/// A damaged save with no `.last-good` to fall back on still fails: the load errors with
+/// `InvalidData`, the damaged bytes are left exactly as they were, and no other file appears.
+#[test]
+fn a_damaged_save_without_a_backup_still_errors_and_changes_nothing() {
+    let dir =
+        std::env::temp_dir().join(format!("osfr-game-store-no-backup-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("state.json");
+    let damaged = b"not-json".to_vec();
+    fs::write(&path, &damaged).unwrap();
+    let error = load_or_create(&path, initial()).unwrap_err();
+    assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+    let refused = save(
+        &path,
+        &Snapshot {
+            character: initial(),
+            gameplay: None,
+            pets: None,
+        },
+    );
+    assert!(refused.is_err());
+    assert_eq!(fs::read(&path).unwrap(), damaged);
+    let files: Vec<String> = fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(files, vec!["state.json".to_string()]);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+/// `save` on top of a damaged file with a good `.last-good` recovers first, then saves: the
+/// new document lands, the backup keeps its exact bytes, and the damaged bytes are set aside
+/// rather than deleted.
+#[test]
+fn save_over_a_damaged_file_recovers_from_the_last_good_backup_first() {
+    let dir = std::env::temp_dir().join(format!(
+        "osfr-game-store-save-over-damaged-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("state.json");
+    load_or_create(&path, initial()).unwrap();
+    save_housing_state(&path, &serde_json::json!({"rooms": 2})).unwrap();
+    let backup = fs::read(dir.join("state.json.last-good")).unwrap();
+    let damaged = b"not-json".to_vec();
+    fs::write(&path, &damaged).unwrap();
+    let moved = Snapshot {
+        character: CharacterState {
+            position: [4.0, 5.0, 6.0],
+            ..initial()
+        },
+        gameplay: None,
+        pets: None,
+    };
+    save(&path, &moved).unwrap();
+    let saved: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        saved["character"]["position"],
+        serde_json::json!([4.0, 5.0, 6.0])
+    );
+    assert_eq!(load_or_create(&path, initial()).unwrap(), moved);
+    // The backup keeps its bytes and the damaged file was set aside, not deleted.
+    assert_eq!(fs::read(dir.join("state.json.last-good")).unwrap(), backup);
+    assert_eq!(corrupt_names(&dir).len(), 1);
+    assert!(fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(Result::ok)
+        .any(|entry| fs::read(entry.path()).unwrap() == damaged));
     fs::remove_dir_all(dir).unwrap();
 }
