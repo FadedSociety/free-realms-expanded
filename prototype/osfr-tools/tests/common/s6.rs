@@ -35,7 +35,7 @@ pub fn w104_content() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/build/w104/scratch/content")
+                .join("../../../lab/references/rust-w104-content")
         });
     assert!(
         path.join("opening.json").is_file() && path.join("harvesting.json").is_file(),
