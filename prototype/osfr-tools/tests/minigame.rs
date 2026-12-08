@@ -244,6 +244,46 @@ fn expected_finish(instance_id: i32, game_id: i32, won: bool) -> Vec<Vec<u8>> {
     vec![movie, game_over, scores, remove]
 }
 
+// The loss result set a mid-game leave sends: OnGameLostMsg then 39/18, 39/47 and 39/19,
+// all zeroed. Mirrors expected_finish's layout with loss values (0, 0, 0).
+fn expected_leave_loss(instance_id: i32, game_id: i32) -> Vec<Vec<u8>> {
+    let mut movie = vec![39, 0, 14];
+    for id in [instance_id, -1, game_id] {
+        movie.extend(id.to_le_bytes());
+    }
+    let event = "OnGameLostMsg";
+    movie.extend(((event.len() + 1) as i32).to_le_bytes());
+    movie.extend(event.as_bytes());
+    movie.push(0);
+
+    let mut game_over = vec![39, 0, 18];
+    for id in [instance_id, -1, game_id] {
+        game_over.extend(id.to_le_bytes());
+    }
+    game_over.push(0_u8);
+    for value in [0_i32, 0, 0] {
+        game_over.extend(value.to_le_bytes());
+    }
+
+    let mut scores = vec![39, 0, 47];
+    for id in [instance_id, -1, game_id] {
+        scores.extend(id.to_le_bytes());
+    }
+    scores.extend(1_i32.to_le_bytes());
+    let label = b"scoreTotalScore";
+    scores.extend((label.len() as i32).to_le_bytes());
+    scores.extend(label);
+    for value in [-1_i32, 4, -1, -1, 0] {
+        scores.extend(value.to_le_bytes());
+    }
+
+    let mut remove = vec![39, 0, 19];
+    for id in [instance_id, -1, game_id] {
+        remove.extend(id.to_le_bytes());
+    }
+    vec![movie, game_over, scores, remove]
+}
+
 fn grant() -> RewardGrant {
     RewardGrant {
         coins: 5,
@@ -522,11 +562,7 @@ fn leave_and_disconnect_cancel_without_reward_or_activity_mutation() {
     leave_runs.handle_client(&request(5, 125)).unwrap();
     leave_runs.started(125);
     let left = leave_runs.handle_client(&request(6, 125)).unwrap();
-    let mut expected_remove = vec![39, 0, 19];
-    for id in [125_i32, -1, 46] {
-        expected_remove.extend(id.to_le_bytes());
-    }
-    assert_eq!(left.replies, vec![expected_remove]);
+    assert_eq!(left.replies, expected_leave_loss(125, 46));
     assert_eq!(left.state, Some(RunState::Cancelled));
     assert!(left.reward_packets.is_empty());
     assert_eq!(reward_state.inventory.state().coins, 10);
@@ -848,4 +884,38 @@ fn a_won_run_lands_its_wheel_and_pays_the_slot_with_the_win() {
         assert!(stop.accepted && stop.reward_packets.is_empty(), "the stop report pays nothing");
         assert!(!runs.handle_client(&request(46, instance)).unwrap().accepted, "once");
     }
+}
+
+#[test]
+fn mid_game_leave_sends_the_loss_set_only_for_a_flagged_run() {
+    // A flagged run left mid-game (no win) sends the loss result set, as forfeit does.
+    let mut flagged = MinigameRuns::new(160).unwrap();
+    flagged.offer(spec()).unwrap();
+    flagged.handle_client(&request(5, 160)).unwrap();
+    flagged.started(160);
+    let left = flagged.handle_client(&request(6, 160)).unwrap();
+    assert_eq!(left.replies, expected_leave_loss(160, 46));
+    assert_eq!(left.state, Some(RunState::Cancelled));
+
+    // An unflagged encounter (flags[4] cleared, as fishing does) left the same way gets the
+    // bare instance removal 39/19, not the loss set.
+    let mut encounter = RunSpec::empty(
+        4,
+        4,
+        RunMode::Encounter {
+            encounter_id: 77,
+            player_guid: 0x0102_0304_0506_0708,
+        },
+    );
+    encounter.flags[4] = 0;
+    let mut unflagged = MinigameRuns::new(161).unwrap();
+    unflagged.offer(encounter).unwrap();
+    unflagged.handle_client(&request(5, 161)).unwrap();
+    unflagged.started(161);
+    let bare = unflagged.handle_client(&request(6, 161)).unwrap();
+    assert_eq!(
+        bare.replies,
+        vec![vec![39, 0, 19, 161, 0, 0, 0, 255, 255, 255, 255, 4, 0, 0, 0]]
+    );
+    assert_eq!(bare.state, Some(RunState::Cancelled));
 }

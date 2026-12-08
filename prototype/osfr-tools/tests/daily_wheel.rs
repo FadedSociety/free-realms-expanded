@@ -203,8 +203,8 @@ fn leaving_the_wheel_frees_the_player_and_costs_no_spin() {
     send(&mut game, &lifecycle(5, FIRST_INSTANCE));
     // The wheel's close button (39/6) is answered with the instance removal 39/19.
     let left = send(&mut game, &lifecycle(6, FIRST_INSTANCE));
-    assert_eq!(left.replies.len(), 1);
-    assert!(left.replies[0].starts_with(&[39, 0, 19]));
+    assert_eq!(left.replies.len(), 4);
+    assert!(left.replies[0].starts_with(&[39, 0, 14]));
     assert_eq!(game.state().last_spin_day, None, "no spin used");
     // The player is free again: the wheel opens anew, on the next instance id.
     assert_eq!(open(&mut game), FIRST_INSTANCE + 1);

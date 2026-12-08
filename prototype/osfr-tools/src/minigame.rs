@@ -829,7 +829,8 @@ impl MinigameRuns {
                     RunState::Offered | RunState::Starting | RunState::Playing
                 ) =>
                 {
-                    // 39/19 alone takes the client's end screen down its lost path.
+                    // A88 9.6 / L957: a mid-game leave in a flag +616 game sends the loss result
+                    // set (as `forfeit` does); a bare 39/19 leaves the end screen unresolved, hiding the HUD.
                     let game_id = run.spec.game_id;
                     let (state, replies) = match run.client_win {
                         Some(win) => {
@@ -843,6 +844,12 @@ impl MinigameRuns {
                                 win.score,
                             )?);
                             (RunState::Won, replies)
+                        }
+                        None
+                            if matches!(run.state, RunState::Starting | RunState::Playing)
+                                && run.spec.flags[4] == 1 =>
+                        {
+                            (RunState::Cancelled, loss_replies(id, game_id)?)
                         }
                         None => (RunState::Cancelled, vec![state_remove_packet(id, game_id)]),
                     };
@@ -1018,8 +1025,7 @@ impl MinigameRuns {
         if run.instance_id != instance_id || run.state != RunState::Playing {
             return Ok(RunOutcome::default());
         }
-        let mut replies = vec![payload_packet(instance_id, run.spec.game_id, "OnGameLostMsg")?];
-        replies.extend(result_packets(instance_id, run.spec.game_id, false, 0, 0, 0)?);
+        let replies = loss_replies(instance_id, run.spec.game_id)?;
         run.state = RunState::Lost;
         Ok(RunOutcome {
             accepted: true,
@@ -1499,6 +1505,14 @@ fn result_packets(
         scores,
         state_remove_packet(instance_id, game_id),
     ])
+}
+
+/// The loss reply set a mid-game quit sends: `OnGameLostMsg` then the 39/18-lost, 39/47 and
+/// 39/19 result packets (L957). Shared by [`MinigameRuns::forfeit`] and the shared 39/6 leave.
+fn loss_replies(instance_id: i32, game_id: i32) -> io::Result<Vec<Vec<u8>>> {
+    let mut replies = vec![payload_packet(instance_id, game_id, "OnGameLostMsg")?];
+    replies.extend(result_packets(instance_id, game_id, false, 0, 0, 0)?);
+    Ok(replies)
 }
 
 /// The client's `39/19` result-screen reader is `009bf190`; its automatic

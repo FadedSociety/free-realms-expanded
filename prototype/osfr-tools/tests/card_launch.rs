@@ -401,7 +401,7 @@ fn the_type_16_handshake_sends_a_one_time_ticket_in_39_28() {
     let left = launches
         .route(&client(6, instance), CHARACTER, 4_000)
         .unwrap();
-    assert_eq!(subs(&left.replies), vec![(39, 19)]);
+    assert_eq!(subs(&left.replies), vec![(39, 14), (39, 18), (39, 47), (39, 19)]);
     assert!(!launches.is_active());
     let after = launches
         .route(&client(37, instance), CHARACTER, 4_100)
@@ -632,7 +632,7 @@ fn the_card_start_order_runs_end_to_end_through_the_gateway() {
 
     // Closing the card window: 39/6 -> 39/19, then the client's 39/7 ack.
     let left = bodies(&send(&mut gateway, &client(6, instance), 4_000));
-    assert_eq!(subs(&left), vec![(39, 19)]);
+    assert_eq!(subs(&left), vec![(39, 14), (39, 18), (39, 47), (39, 19)]);
     let ack = send(&mut gateway, &client(7, instance), 4_010);
     assert!(ack.replies.is_empty());
 }
@@ -899,7 +899,7 @@ fn only_the_cancel_ends_a_card_run_and_only_by_its_own_instance() {
     let cancelled = launches
         .route(&client(6, instance), CHARACTER, 2_000)
         .unwrap();
-    assert_eq!(subs(&cancelled.replies), vec![(39, 19)]);
+    assert_eq!(subs(&cancelled.replies), vec![(39, 14), (39, 18), (39, 47), (39, 19)]);
     assert!(!launches.is_active());
     // The ack of the ended run is still the run's; a second cancel retires nothing.
     assert!(launches.owns(&client(7, instance)));
