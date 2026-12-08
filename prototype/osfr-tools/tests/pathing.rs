@@ -672,6 +672,20 @@ fn a_stalled_take_me_there_ask_gets_a_different_line() {
     assert_ne!(second.points, first.points, "the stalled ask must get a different line");
 }
 
+/// Lead review (A88 15.1): a walker still stuck after the stalled reply must not get that same
+/// line again; each stall in a row gets a line unlike the one before.
+#[test]
+fn a_walker_stalled_twice_gets_yet_another_line() {
+    let (terrain, mut path) = (terrain(), Pathing::default());
+    let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
+    let packet = request(2, from, to);
+    let first = decode(&ask(&mut path, &terrain, &packet, 0).unwrap().unwrap());
+    let second = decode(&ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap());
+    let third = decode(&ask(&mut path, &terrain, &packet, 10_000).unwrap().unwrap());
+    assert_ne!(third.points, second.points, "a second stall must not repeat the first stalled line");
+    assert_ne!(second.points, first.points);
+}
+
 /// The player moved 5 m since the remembered reply, so the stall rule does not fire and the
 /// normal route comes back, byte for byte what a fresh pathing answers.
 #[test]

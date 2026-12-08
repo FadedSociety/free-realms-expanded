@@ -107,6 +107,8 @@ struct LastWalk {
     target: [f32; 4],
     player: [f32; 3],
     at_ms: u64,
+    /// Stalled asks in a row for this target; each gets a line unlike the one before.
+    stalls: u32,
 }
 
 struct Request {
@@ -220,15 +222,20 @@ impl Pathing {
                 // the remembered state unreliable.
                 now_ms >= last.at_ms && same_target && not_arrived && barely_moved
             });
+        let stalls = match self.last_walk.as_ref() {
+            Some(last) if stalled => last.stalls.saturating_add(1),
+            _ => 0,
+        };
         let anchors = if stalled {
             // Skip the road graph: the straight line between the client's own two points.
             let straight = route_anchors(None, zone, from, to);
-            if road_anchors == straight {
-                // The road graph already fell back to this straight line, so the last reply
-                // was the same; shift the final anchor sideways for a different attempt.
-                offset_final(straight, grid)
-            } else {
+            if stalls == 1 && road_anchors != straight {
                 straight
+            } else {
+                // The straight line was the last reply (the road graph fell back to it, or the
+                // walker stalled on it too): shift the end sideways, to the other side on each
+                // further stall, so no two stalled replies in a row are the same line.
+                offset_final(straight, grid, if stalls % 2 == 1 { 1.0 } else { -1.0 })
             }
         } else {
             road_anchors
@@ -241,6 +248,7 @@ impl Pathing {
                 target: to,
                 player,
                 at_ms: now_ms,
+                stalls,
             }));
         }
         Ok(reply(request.kind, request.aux, &points))
@@ -313,10 +321,10 @@ fn along(anchors: &[[f32; 4]], distance: f32) -> [f32; 4] {
     anchors.last().copied().unwrap_or([0.0; 4])
 }
 
-/// Shift the final anchor [`OFFSET_M`] metres to the side (perpendicular to the last
-/// segment), on the ground [`sample`] snaps to, so a straight line that repeats the last
-/// reply becomes a different attempt for a stalled walker.
-fn offset_final(anchors: Vec<[f32; 4]>, grid: &HeightGrid) -> Vec<[f32; 4]> {
+/// Shift the final anchor [`OFFSET_M`] metres to one side (`side` 1.0 or -1.0, perpendicular
+/// to the last segment), on the ground [`sample`] snaps to, so a straight line that repeats
+/// the last reply becomes a different attempt for a stalled walker.
+fn offset_final(anchors: Vec<[f32; 4]>, grid: &HeightGrid, side: f32) -> Vec<[f32; 4]> {
     let mut anchors = anchors;
     if anchors.is_empty() {
         return anchors;
@@ -337,8 +345,8 @@ fn offset_final(anchors: Vec<[f32; 4]>, grid: &HeightGrid) -> Vec<[f32; 4]> {
         (0.0, 1.0)
     };
     let last_idx = anchors.len() - 1;
-    anchors[last_idx][0] += px * OFFSET_M;
-    anchors[last_idx][2] += pz * OFFSET_M;
+    anchors[last_idx][0] += px * OFFSET_M * side;
+    anchors[last_idx][2] += pz * OFFSET_M * side;
     // Put the shifted anchor on the ground the sample snaps to.
     if let Some(height) = grid.height_at(anchors[last_idx][0], anchors[last_idx][2]) {
         anchors[last_idx][1] = height;
