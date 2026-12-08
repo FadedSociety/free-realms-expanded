@@ -2571,6 +2571,11 @@
           "id": 1,
           "text_string_id": 140669,
           "npc_id": 9500000517,
+          "lines": [
+            {
+              "text_id": 140667
+            }
+          ],
           "source": [
             {
               "kind": "client",
@@ -2587,6 +2592,11 @@
           "id": 2,
           "text_string_id": 140672,
           "npc_id": 9500004865,
+          "lines": [
+            {
+              "text_id": 140671
+            }
+          ],
           "source": [
             {
               "kind": "client",
@@ -2627,6 +2637,11 @@
           "id": 4,
           "text_string_id": 391023,
           "npc_id": 9500000520,
+          "lines": [
+            {
+              "text_id": 140675
+            }
+          ],
           "source": [
             {
               "kind": "client",
@@ -2647,6 +2662,11 @@
           "id": 5,
           "text_string_id": 391034,
           "npc_id": 9500000519,
+          "lines": [
+            {
+              "text_id": 140650
+            }
+          ],
           "source": [
             {
               "kind": "client",

@@ -38,6 +38,8 @@ const NOMI: u64 = 9_500_000_509;
 /// Hasti's content row and the extra spawn the client clicks (`npc_spawns_extra.json`).
 const HASTI: u64 = 9_500_001_008;
 const HASTI_SPAWN: u64 = 100_000_003_016;
+/// Pux Frillwillow, quest 3000028's first Talk step (sanctuary.json).
+const PUX: u64 = 9_500_000_517;
 
 /// The fork's coin reward on every quest here (R).
 const COINS: u32 = 30;
@@ -666,5 +668,22 @@ fn close_and_another_menu_end_the_conversation_through_the_gateway() {
     assert!(
         dead.iter()
             .all(|packet| !packet.starts_with(&[26, 0, 3, 0]))
+    );
+}
+
+/// Quest 3000028 "Take a Number": the first step's Talk at Pux speaks the step's own
+/// client line (140667), not the stock "Hello!" fallback (139503).
+#[test]
+fn take_a_number_first_step_speaks_its_own_line() {
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, 3_000_028, QuestStatus::Active, &[0, 0, 0, 0, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+
+    let talked = SANCTUARY.talk(&mut game, CHARACTER, PUX, 1_000);
+    assert_eq!(
+        dialogue_body(&talked),
+        140_667,
+        "the step's own line, not the stock greeting"
     );
 }
