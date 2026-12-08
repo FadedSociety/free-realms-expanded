@@ -42,6 +42,12 @@
 //! reply carry w = 1.0; the request handle and tail are ignored; the rate cap; "own zone"
 //! means both points are covered by the zone's height grid and the start is within 300 m
 //! of the server's position for the player.
+
+//! (R) Stall retry, reconstructed: no client message reports arrival, so the server can only
+//! notice a stall on the next ask. After a kind-2 reply it remembers the target, the player's
+//! position and the time; on the next kind-2 ask for the same target, a player still more than
+//! 10 m from it who has moved less than 2 m is stalled and gets a different line — the straight
+//! route, with its final anchor shifted 3 m to the side when that repeats the last reply.
 use crate::{
     road_graph::RoadGraph,
     terrain::{HeightGrid, Terrain},
@@ -66,6 +72,16 @@ pub const MAX_POINTS: usize = 80;
 pub const MAX_PER_SECOND: u32 = 4;
 const WINDOW_MS: u64 = 1_000;
 
+/// (R) Metres from the target that counts as arrived; a walker still beyond it has not
+/// arrived. The tester asked the server to check the character really got there.
+const ARRIVAL_M: f32 = 10.0;
+/// (R) Metres of movement that counts as still moving. The client re-asks every 5 s while
+/// the route is open, so a blocked walker moves less than this between asks.
+const STALL_M: f32 = 2.0;
+/// (R) Metres to shift the final anchor sideways when the straight line repeats the last
+/// reply, so the stalled walker gets a different attempt.
+const OFFSET_M: f32 = 3.0;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
     Malformed,
@@ -80,6 +96,19 @@ pub enum Refusal {
 pub struct Pathing {
     window_start_ms: u64,
     used: u32,
+    last_walk: Option<Box<LastWalk>>,
+}
+
+/// (R) The last kind-2 reply, so the next ask for the same target can tell a stalled
+/// walker from one still moving. Reconstructed: no client message reports arrival, so the
+/// server can only notice a stall on the next ask. Boxed on `Pathing` (DONT-DO 6).
+#[derive(Clone, Debug)]
+struct LastWalk {
+    target: [f32; 4],
+    player: [f32; 3],
+    at_ms: u64,
+    /// Stalled asks in a row for this target; each gets a line unlike the one before.
+    stalls: u32,
 }
 
 struct Request {
@@ -166,10 +195,8 @@ impl Pathing {
         // Only an answered request spends budget: the gateway drops state for a silent
         // refusal, and silence costs nothing to send.
         if now_ms.saturating_sub(self.window_start_ms) >= WINDOW_MS {
-            *self = Self {
-                window_start_ms: now_ms,
-                used: 0,
-            };
+            self.window_start_ms = now_ms;
+            self.used = 0;
         }
         if self.used >= MAX_PER_SECOND {
             return Err(Refusal::TooFast);
@@ -182,8 +209,49 @@ impl Pathing {
             return Err(Refusal::OutOfZone);
         }
         self.used += 1;
-        let anchors = route_anchors(road, zone, from, to);
-        Ok(reply(request.kind, request.aux, &sample(grid, &anchors)))
+        let road_anchors = route_anchors(road, zone, from, to);
+        let stalled = request.kind == 2
+            && self.last_walk.as_ref().is_some_and(|last| {
+                let same_target = sq(to[0], last.target[0]) + sq(to[2], last.target[2]) <= 1.0;
+                let not_arrived =
+                    sq(player[0], to[0]) + sq(player[2], to[2]) > ARRIVAL_M * ARRIVAL_M;
+                let barely_moved = sq(player[0], last.player[0])
+                    + sq(player[2], last.player[2])
+                    < STALL_M * STALL_M;
+                // The request must not predate the remembered reply; a backwards clock makes
+                // the remembered state unreliable.
+                now_ms >= last.at_ms && same_target && not_arrived && barely_moved
+            });
+        let stalls = match self.last_walk.as_ref() {
+            Some(last) if stalled => last.stalls.saturating_add(1),
+            _ => 0,
+        };
+        let anchors = if stalled {
+            // Skip the road graph: the straight line between the client's own two points.
+            let straight = route_anchors(None, zone, from, to);
+            if stalls == 1 && road_anchors != straight {
+                straight
+            } else {
+                // The straight line was the last reply (the road graph fell back to it, or the
+                // walker stalled on it too): shift the end sideways, to the other side on each
+                // further stall, so no two stalled replies in a row are the same line.
+                offset_final(straight, grid, if stalls % 2 == 1 { 1.0 } else { -1.0 })
+            }
+        } else {
+            road_anchors
+        };
+        let points = sample(grid, &anchors);
+        // Remember this kind-2 reply so the next ask can tell a stalled walker from one
+        // still moving. Only a reply with nodes is worth remembering.
+        if request.kind == 2 && !points.is_empty() {
+            self.last_walk = Some(Box::new(LastWalk {
+                target: to,
+                player,
+                at_ms: now_ms,
+                stalls,
+            }));
+        }
+        Ok(reply(request.kind, request.aux, &points))
     }
 }
 
@@ -251,4 +319,37 @@ fn along(anchors: &[[f32; 4]], distance: f32) -> [f32; 4] {
         left -= length;
     }
     anchors.last().copied().unwrap_or([0.0; 4])
+}
+
+/// Shift the final anchor [`OFFSET_M`] metres to one side (`side` 1.0 or -1.0, perpendicular
+/// to the last segment), on the ground [`sample`] snaps to, so a straight line that repeats
+/// the last reply becomes a different attempt for a stalled walker.
+fn offset_final(anchors: Vec<[f32; 4]>, grid: &HeightGrid, side: f32) -> Vec<[f32; 4]> {
+    let mut anchors = anchors;
+    if anchors.is_empty() {
+        return anchors;
+    }
+    // Direction of the last segment; a single point has no direction, so shift along x.
+    let (dx, dz) = if anchors.len() >= 2 {
+        let prev = anchors[anchors.len() - 2];
+        let last = anchors[anchors.len() - 1];
+        (last[0] - prev[0], last[2] - prev[2])
+    } else {
+        (1.0, 0.0)
+    };
+    let length = (dx * dx + dz * dz).sqrt();
+    // Perpendicular to the segment: (-dz, dx), normalised.
+    let (px, pz) = if length > 0.0 {
+        (-dz / length, dx / length)
+    } else {
+        (0.0, 1.0)
+    };
+    let last_idx = anchors.len() - 1;
+    anchors[last_idx][0] += px * OFFSET_M * side;
+    anchors[last_idx][2] += pz * OFFSET_M * side;
+    // Put the shifted anchor on the ground the sample snaps to.
+    if let Some(height) = grid.height_at(anchors[last_idx][0], anchors[last_idx][2]) {
+        anchors[last_idx][1] = height;
+    }
+    anchors
 }
