@@ -1655,7 +1655,7 @@
     {
       "id": 383,
       "title": "Power Source",
-      "giver": 9500000709,
+      "giver": 9500003217,
       "name_id": 91619,
       "description_id": 91620,
       "icon_id": 9550,
@@ -1680,7 +1680,8 @@
         "goals: wiki fr_minigame_power_source",
         "Check all of the light sources!: checked model for 'Power Source'",
         "giver: the quest's giver (R)",
-        "time limit 90 s, coins, xp: (R) by difficulty"
+        "time limit 90 s, coins, xp: (R) by difficulty",
+        "A87 2026-12-07: giver is the barrel 9500003217 beside Phyll, as the wiki's start line says (\"Click the Barrel next to Phyll to start.\"); quest 3954688 binds it"
       ]
     },
     {
@@ -1816,7 +1817,7 @@
     {
       "id": 571,
       "title": "Pool of Seashells",
-      "giver": 9500000617,
+      "giver": 9500002612,
       "name_id": 389229,
       "description_id": 390135,
       "icon_id": 9550,
@@ -1847,7 +1848,8 @@
         "kind, counts, timer: community fork Challenges.json (R)",
         "Grab Seashells: fork model",
         "giver: wiki names rainchaser",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "time limit 150 s, coins, xp: wiki or fork, (R)",
+        "A87 2026-12-07: giver is the Seashell Bucket 9500002612 beside Rainchaser, as the wiki's start line says (\"Click on the bucket next to Rainchaser to start this minigame.\"); quest 3954201 binds it"
       ]
     },
     {
@@ -2941,7 +2943,7 @@
     {
       "id": 592,
       "title": "Can I Have Your Autograph",
-      "giver": 9500000620,
+      "giver": 9500005519,
       "name_id": 395139,
       "description_id": 394798,
       "icon_id": 9550,
@@ -3010,7 +3012,8 @@
         "(R) left out: Aimee, Winnie and Kenny (npc_spawns_extra bodies with no content key), Tigee, Taffy, Swatch and Saul (no body anywhere), Flurrie Flo, the Great Koodini, Duane, Diggy and Kendall (rows 270-335 m out, beyond an Easy run's timer). The fans' thank-you lines 394818, 394821, 394824, 394826 and 394828 are not spoken.",
         "giver: Roxy 9500000620 (Seaside, name 395119; her lines 395127 and 431357 say to click the barrel next to her). The barrel, npc_spawns_extra 100000001742 'Roxy's Barrel' (model 83, 2.2 m from her), has no NPC content key, so her own menu offers the game, as Amber Violet's does for 660 (R).",
         "time limit 150 s, coins 45, one stop per stage: (R) by difficulty as 588; the live game's 'as many as you can' count is unknown. xp 35 is only the fallback: with data/release/job_xp_curve.json in the bundle a win pays the Kart Driver's activity_xp (97 per race, L927), as every profile-48 row does.",
-        "P-autograph hand row"
+        "P-autograph hand row",
+        "A87 2026-12-07: giver is Roxy's Barrel 9500005519 beside Roxy, as the wiki's start line says (\"Click on the barrel next to Roxy to begin this minigame.\"); kart_driver quest 3080023 binds it"
       ]
     },
     {

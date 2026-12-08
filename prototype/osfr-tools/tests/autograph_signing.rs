@@ -3,7 +3,7 @@
 //!
 //! The client has text for the game (395139, the fan lines 394796-394881, the groups 394794 and
 //! 394899) but no `MiniGameData.txt` row and no emitter, so 592 is a hand id (R) and the game runs
-//! on the in-world challenge system: Roxy's menu offers it, Go lays the six fans' stops out, and
+//! on the in-world challenge system: Roxy's Barrel offers it, Go lays the six fans' stops out, and
 //! walking up to each fan in turn signs for them. A win sends the 39/18 that credits a
 //! `finish_minigame` step naming 592 (`enabled_quest_reachability` pins the id).
 //!
@@ -33,6 +33,11 @@ use std::{
 const CRATE: &str = env!("CARGO_MANIFEST_DIR");
 const AUTOGRAPH: u32 = 592;
 const ROXY: u64 = 9_500_000_620;
+/// A87: Roxy's Barrel, the object beside Roxy that the wiki's start line clicks; the game's giver now.
+const ROXYS_BARREL: u64 = 9_500_005_519;
+/// A87: the runtime guid the world draws the barrel under: the `npc_spawns_extra` spawn
+/// 100000001742 binding content key 9500005519. Clicks carry the runtime guid, not the key.
+const ROXYS_BARREL_SPAWN: u64 = 100_000_001_742;
 /// The NPC content's Seaside package label; the town itself lies in the open world, zone 0.
 const SEASIDE: u32 = 11;
 const KART_DRIVER: i32 = 48;
@@ -277,7 +282,7 @@ fn the_shipped_row_is_roxys_six_stop_signing_in_seaside() {
     assert_eq!(row.title, "Can I Have Your Autograph");
     assert_eq!(
         (row.giver, row.name_id, row.description_id),
-        (ROXY, NAME, DESCRIPTION)
+        (ROXYS_BARREL, NAME, DESCRIPTION)
     );
     assert_eq!(
         (row.difficulty, row.profile),
@@ -320,12 +325,12 @@ fn roxys_menu_offers_the_signing_and_walking_to_every_fan_wins_it() {
     let mut gateway = gateway_at(&content, roxy);
     let coins_before = gateway.snapshot().gameplay.unwrap().inventory.coins;
 
-    // The click on Roxy lists the game under the quest line's own client text.
-    let menu = bodies(&gateway.handle_at(&wrap(&npc_click(ROXY)), NOW).unwrap());
-    let option = menu_option(&menu, NAME).expect("Roxy's menu offers the signing");
+    // A87: the menu is Roxy's Barrel's now; the click on it lists the game under the quest line's own client text.
+    let menu = bodies(&gateway.handle_at(&wrap(&npc_click(ROXYS_BARREL_SPAWN)), NOW).unwrap());
+    let option = menu_option(&menu, NAME).expect("Roxy's Barrel's menu offers the signing");
     let offered = bodies(
         &gateway
-            .handle_at(&wrap(&npc_select(ROXY, option)), NOW + 100)
+            .handle_at(&wrap(&npc_select(ROXYS_BARREL_SPAWN, option)), NOW + 100)
             .unwrap(),
     );
     let offer = offered
@@ -403,18 +408,18 @@ fn a_fan_out_of_order_or_a_player_far_from_roxy_changes_nothing() {
     let (_, roxy) = npcs.location(ROXY).unwrap();
     let (_, banani) = npcs.location(FANS[5].1).unwrap();
 
-    // A click on Roxy from across town opens no menu (and a choice there starts nothing).
+    // A87: a click on Roxy's Barrel from across town opens no menu (and a choice there starts nothing).
     let mut far = gateway_at(&content, banani);
     let before = serde_json::to_vec(&far.snapshot()).unwrap();
     let menu = far
-        .handle_at(&wrap(&npc_click(ROXY)), NOW)
+        .handle_at(&wrap(&npc_click(ROXYS_BARREL_SPAWN)), NOW)
         .map(|out| bodies(&out))
         .unwrap_or_default();
     assert!(
         menu_option(&menu, NAME).is_none(),
-        "Roxy is out of reach from Banani's spot, so the signing is not offered"
+        "Roxy's Barrel is out of reach from Banani's spot, so the signing is not offered"
     );
-    let _ = far.handle_at(&wrap(&npc_select(ROXY, 1)), NOW + 100);
+    let _ = far.handle_at(&wrap(&npc_select(ROXYS_BARREL_SPAWN, 1)), NOW + 100);
     assert!(
         !bodies(&far.tick_at(NOW + 200).unwrap())
             .iter()
@@ -429,10 +434,10 @@ fn a_fan_out_of_order_or_a_player_far_from_roxy_changes_nothing() {
 
     // The first stop is Cole's: standing by Banani first signs nothing.
     let mut gateway = gateway_at(&content, roxy);
-    let menu = bodies(&gateway.handle_at(&wrap(&npc_click(ROXY)), NOW).unwrap());
+    let menu = bodies(&gateway.handle_at(&wrap(&npc_click(ROXYS_BARREL_SPAWN)), NOW).unwrap());
     let option = menu_option(&menu, NAME).unwrap();
     gateway
-        .handle_at(&wrap(&npc_select(ROXY, option)), NOW + 100)
+        .handle_at(&wrap(&npc_select(ROXYS_BARREL_SPAWN, option)), NOW + 100)
         .unwrap();
     gateway
         .handle_at(&wrap(&lifecycle(5, FIRST_INSTANCE_ID)), NOW + 200)
