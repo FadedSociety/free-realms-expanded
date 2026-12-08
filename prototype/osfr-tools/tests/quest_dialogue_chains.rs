@@ -32,6 +32,8 @@ const BRENNA: u64 = 9_500_000_562;
 const YANCY: u64 = 9_500_000_645;
 const TAZINNA: u64 = 9_500_000_633;
 const EMUZZ: u64 = 9_500_000_580;
+/// Pux, the first step NPC of "Take a Number" (3000028).
+const PUX: u64 = 9_500_000_517;
 const OTHER: u64 = CHARACTER + 1;
 
 const NOMI: u64 = 9_500_000_509;
@@ -667,4 +669,22 @@ fn close_and_another_menu_end_the_conversation_through_the_gateway() {
         dead.iter()
             .all(|packet| !packet.starts_with(&[26, 0, 3, 0]))
     );
+}
+
+/// Quest 3000028 "Take a Number" step 1: Pux must speak his own client line
+/// (140667), not the stock NO_OFFER_LINE 139503 "Hello!".
+#[test]
+fn pux_says_his_own_line_on_take_a_number() {
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, 3_000_028, QuestStatus::Active, &[0, 0, 0, 0, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+
+    let talked = SANCTUARY.talk(&mut game, CHARACTER, PUX, 1_000);
+    assert_eq!(
+        dialogue_body(&talked),
+        140_667,
+        "Pux says his own line on step 1, not the stock 'Hello!'"
+    );
+    assert_ne!(dialogue_body(&talked), 139_503);
 }

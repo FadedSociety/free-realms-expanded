@@ -2571,10 +2571,20 @@
           "id": 1,
           "text_string_id": 140669,
           "npc_id": 9500000517,
+          "dialogue_string_id": 140667,
+          "lines": [
+            {
+              "text_id": 140667
+            }
+          ],
           "source": [
             {
               "kind": "client",
               "evidence": "140669 'Speak to Pux Frillwillow'; 140659 'See if Pux Frillwillow in Sanctuary's inner circle will let you have his appointment slip'; Pux's line 140667 (a chugawug hiding behind Jacque's cafe)."
+            },
+            {
+              "kind": "client",
+              "evidence": "140667 Pux's line at this step: 'What have I been waiting in line for? ... Figure out what she wants and I'll give up my spot for you.' (Pux's own voice)."
             },
             {
               "kind": "video",
@@ -2587,10 +2597,20 @@
           "id": 2,
           "text_string_id": 140672,
           "npc_id": 9500004865,
+          "dialogue_string_id": 140671,
+          "lines": [
+            {
+              "text_id": 140671
+            }
+          ],
           "source": [
             {
               "kind": "client",
               "evidence": "140672 'Confront the Chugawug by Jacque's cafe'; 140671 'Papers'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 140671 'Papers' sits in the client block beside the goal 140672 'Confront the Chugawug by Jacque's cafe'; inferred as Bertaboo's line at the confrontation."
             },
             {
               "kind": "wiki",
@@ -2627,10 +2647,20 @@
           "id": 4,
           "text_string_id": 391023,
           "npc_id": 9500000520,
+          "dialogue_string_id": 140675,
+          "lines": [
+            {
+              "text_id": 140675
+            }
+          ],
           "source": [
             {
               "kind": "client",
               "evidence": "Quills's pass line 140675/393183: 'You have the next appointment slip? ... Take this pass with you to the palace entrance.'"
+            },
+            {
+              "kind": "client",
+              "evidence": "140675 Quills's pass line at this step: 'You have the next appointment slip? ... Take this pass with you to the palace entrance.' (Quills's own voice)."
             },
             {
               "kind": "wiki",
@@ -2647,10 +2677,20 @@
           "id": 5,
           "text_string_id": 391034,
           "npc_id": 9500000519,
+          "dialogue_string_id": 140650,
+          "lines": [
+            {
+              "text_id": 140650
+            }
+          ],
           "source": [
             {
               "kind": "client",
               "evidence": "The end text 140650 is the Queen's ('...perhaps you have come to offer your services to the crown?'); 140654 '[*Player*] has offered their services to Queen Valerian of Sanctuary!'."
+            },
+            {
+              "kind": "client",
+              "evidence": "140650 the Queen's end text at this step: '...perhaps you have come to offer your services to the crown?' (the Queen's own voice; also the quest's end_text_string_id)."
             },
             {
               "kind": "wiki",
