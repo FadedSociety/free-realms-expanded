@@ -22,6 +22,8 @@ use super::*;
 pub(super) struct ArenaSim {
     /// Enemy GUID to its last attack time.
     pub(super) attacks: BTreeMap<u64, u64>,
+    /// Per victim, when each occupied attack slot is available again.
+    pub(super) swing_slots: BTreeMap<u64, Vec<u64>>,
     /// Enemy GUIDs whose walk animation is active.
     pub(super) moving: BTreeSet<u64>,
     /// Fleeing actors: running or resting, until a time.
@@ -178,12 +180,14 @@ impl ArenaSim {
             .into_iter()
             .partition(|l| l.due <= now_ms && l.target == t.target);
         self.landings = flying;
+        let mut impacts = 0;
         for l in landed {
             let from = states.iter().find(|s| s.guid == l.guid).map(|s| s.position);
             let within = match l.attack.kind {
                 // (R) One metre of grace: the swing was already on its way.
                 AttackKind::Melee => {
-                    from.is_some_and(|from| distance(position, from) <= l.attack.reach + 1.0)
+                    from.is_some_and(|from| distance(position, from) <= l.attack.reach + 1.0
+                        && clear_segment(t.ground, from, position))
                 }
                 _ => distance(position, l.point) <= l.attack.radius,
             };
@@ -192,20 +196,13 @@ impl ArenaSim {
                     .push(composite_effect(l.guid, l.attack.land_effect, l.point));
             }
             if within && !t.guarded {
+                impacts += 1;
                 let dealt = self.land(l.guid, &l.attack, l.base, t, total_damage, out);
                 total_damage = total_damage.saturating_add(dealt);
             }
         }
-        // A paced fight lets only the enemies nearest the player swing; the rest hold.
-        let front: Option<BTreeSet<u64>> = t.max_attackers.map(|most| {
-            let mut near: Vec<(f32, u64)> = (actors.iter())
-                .filter_map(|a| states.iter().find(|s| s.guid == a.guid))
-                .filter(|s| s.health > 0 && !s.dormant)
-                .map(|s| (distance(position, s.position), s.guid))
-                .collect();
-            near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-            near.into_iter().take(most as usize).map(|(_, guid)| guid).collect()
-        });
+        let mut pack = Vec::new();
+        let mut turns = Vec::with_capacity(actors.len());
         let plain = Behaviour::default();
         for actor in actors {
             let guid = actor.guid;
@@ -298,6 +295,7 @@ impl ArenaSim {
             let reach = attack.as_ref().map_or(b.reach, Attack::reach);
             // Fleeing: run, rest, run again, striking nobody.
             if let Move::Flee { ms, speed } = stance.movement {
+                memory.combat_pose = None;
                 self.kite_turn(&actor, &mut states[i], t, b, u64::from(ms), speed, out);
                 continue;
             }
@@ -310,36 +308,51 @@ impl ArenaSim {
             }
             let pace = speed * elapsed.min(250) as f32 / 1000.0;
             let rooted = t.skills.rooted(guid, now_ms);
+            let melee = attack.as_ref().is_some_and(|a| a.kind == AttackKind::Melee);
+            if melee && !rooted && stance.movement == Move::Chase && b.spacing > 0.
+                && delta <= reach + b.spacing
+            {
+                pack.push((guid, states[i].position));
+            }
+            if !melee || delta > reach {
+                memory.combat_pose = None;
+            }
+            turns.push((actor, i, b, stance, ordered, attack, reach, delta, pace, rooted, melee));
+        }
+        pack.sort_unstable_by_key(|&(guid, _)| guid);
+        let mut ready = Vec::new();
+        for (actor, i, b, stance, ordered, attack, reach, delta, pace, rooted, melee) in turns {
+            let guid = actor.guid;
             let mut stands = true;
             match &stance.movement {
                 Move::Chase if !rooted => {
-                    // A77: a chaser whose straight line ends on another enemy takes its own
-                    // place of a ring around the player instead, so a crowd surrounds the
-                    // player rather than stacking into one body. The ring is inside reach, so
-                    // stepping aside never delays a swing.
-                    let ring = (reach - 0.1).max(0.1);
-                    if let Some(goal) = ring_place(states, i, position, ring, b.spacing) {
-                        let step = pace.min(distance(states[i].position, goal));
-                        self.walk_to(guid, &mut states[i], goal, step, t, out);
-                    } else if delta > reach {
-                        let s = &mut states[i];
-                        let heading = [
-                            (position[0] - s.position[0]) / delta,
-                            0.0,
-                            (position[2] - s.position[2]) / delta,
-                        ];
-                        // Stop inside reach so f32 rounding at world coordinates cannot
-                        // strand a pursuer just outside the attack threshold.
-                        let step = pace.min(delta - (reach - 0.1));
-                        for (coord, to) in s.position.iter_mut().zip(position) {
-                            *coord += (to - *coord) / delta * step;
+                    let from = states[i].position;
+                    let ring = melee.then(|| ring_place(guid, &pack, position, reach, t.ground, |_| true)).flatten();
+                    let (goal, step) = match ring {
+                        Some(goal) => (goal, pace.min(distance(from, goal))),
+                        None if delta > reach => (position, pace.min(delta - (reach - 0.1))),
+                        None => (from, 0.),
+                    };
+                    if step > 0. && (ring.is_none() || distance(from, goal) > 0.02) {
+                        let left = distance(from, goal);
+                        let raw = std::array::from_fn(|j| from[j] + (goal[j] - from[j]) * (step / left));
+                        let next = if melee { melee_ground(t.ground, raw) } else { Some(t.ground.snapped(raw)) };
+                        if let Some(next) = next.filter(|&p| !melee || clear_segment(t.ground, from, p)) {
+                            let face = (melee && distance(next, position) <= reach)
+                                .then(|| facing(next, position)).flatten();
+                            if let Some(memory) = self.brains.get_mut(&guid) {
+                                memory.combat_pose = face.map(|dir| (next, dir));
+                            }
+                            states[i].position = next;
+                            out.replies.push(movement(guid, next, face.or_else(|| facing(from, goal)).unwrap_or_default()));
+                            if self.moving.insert(guid) {
+                                out.replies.push(animation(guid, 3, true));
+                            }
+                            stands = ring.is_none_or(|p| distance(next, p) <= 0.02);
+                            out.changed = true;
+                        } else {
+                            self.stop(guid, out);
                         }
-                        t.ground.snap(&mut s.position);
-                        out.replies.push(movement(guid, s.position, heading));
-                        if self.moving.insert(guid) {
-                            out.replies.push(animation(guid, 3, true));
-                        }
-                        out.changed = true;
                     }
                 }
                 Move::KeepAway { min, max } if !rooted => {
@@ -404,10 +417,13 @@ impl ArenaSim {
                 }
                 continue;
             }
+            if melee && let Some(memory) = self.brains.get_mut(&guid) {
+                face_target(memory, guid, states[i].position, position, out);
+            }
             if stands {
                 self.stop(guid, out);
             }
-            if t.guarded || front.as_ref().is_some_and(|front| !front.contains(&guid)) {
+            if t.guarded || melee && !clear_segment(t.ground, states[i].position, position) {
                 continue;
             }
             if ordered.is_none()
@@ -420,11 +436,31 @@ impl ArenaSim {
             {
                 continue;
             }
+            ready.push((guid, i, actor.damage, attack));
+        }
+        if let Some(cap) = t.max_attackers {
+            let slots = self.swing_slots.entry(t.target).or_default();
+            slots.retain(|&due| due > now_ms);
+            let available = (cap as usize).saturating_sub(slots.len().max(impacts));
+            if available == 0 {
+                return total_damage;
+            }
+            // Only ready attacks compete. Rotate by oldest swing; an absent or cooling actor
+            // cannot exclude another fighter. A handoff spends the same slot and interval.
+            ready.sort_unstable_by(|a, b| self.attacks.get(&a.0).cmp(&self.attacks.get(&b.0))
+                .then_with(|| distance(position, states[a.1].position).total_cmp(&distance(position, states[b.1].position)))
+                .then(a.0.cmp(&b.0)));
+            ready.truncate(available);
+            slots.extend(ready.iter().map(|(_, _, _, attack)| now_ms.saturating_add(
+                attack.interval_ms.max(t.attack_ms).max(attack.windup_ms.saturating_add(attack.travel_ms))
+            )));
+        }
+        for (guid, i, damage, attack) in ready {
             self.attacks.insert(guid, now_ms);
             out.replies.push(animation(guid, attack.animation, false));
             let wait = attack.windup_ms.saturating_add(attack.travel_ms);
             if wait == 0 {
-                let dealt = self.land(guid, &attack, actor.damage, t, total_damage, out);
+                let dealt = self.land(guid, &attack, damage, t, total_damage, out);
                 total_damage = total_damage.saturating_add(dealt);
                 continue;
             }
@@ -443,7 +479,7 @@ impl ArenaSim {
                     target: t.target,
                     point,
                     attack,
-                    base: actor.damage,
+                    base: damage,
                 });
             }
         }
@@ -631,47 +667,71 @@ impl ArenaSim {
     }
 }
 
-/// A77: where chaser `me` stands instead of on its straight line, on a ring of `radius` around
-/// `target`: its own bearing turned the least that keeps `spacing` (m) from every other standing
-/// enemy by the target with a lower guid (the lower guid keeps its place, so two never trade
-/// places). `None` when the straight line is clear (alone, or `spacing` 0), so the chase keeps
-/// its exact old step, and when the ring has no room left.
-fn ring_place(
-    states: &[EnemyState],
-    me: usize,
-    target: [f32; 3],
-    radius: f32,
-    spacing: f32,
+/// Close, same-target melee pursuers each own a sector. The first approach sets the
+/// formation's bearing. Short chords take the others around (not through) the target.
+pub(super) fn ring_place(
+    guid: u64, pack: &[(u64, [f32; 3])], target: [f32; 3], reach: f32,
+    ground: &Ground, allowed: impl Fn([f32; 3]) -> bool,
 ) -> Option<[f32; 3]> {
-    let s = &states[me];
-    if spacing <= 0.0 || radius <= 0.0 {
-        return None;
-    }
+    use std::f32::consts::{FRAC_PI_3, PI, TAU};
+    if pack.len() < 2 { return None; }
+    let rank = pack.binary_search_by_key(&guid, |&(g, _)| g).ok()?;
+    let from = pack[rank].1;
     let bearing = |p: [f32; 3]| (p[2] - target[2]).atan2(p[0] - target[0]);
-    let own = bearing(s.position);
-    let near = radius + spacing;
-    let taken: Vec<f32> = (states.iter())
-        .filter(|o| o.guid < s.guid && o.health > 0 && !o.dormant)
-        .filter(|o| (o.position[0] - target[0]).hypot(o.position[2] - target[2]) <= near)
-        .map(|o| bearing(o.position))
-        .collect();
-    let gap = 2.0 * (spacing / (2.0 * radius)).min(1.0).asin();
-    let clear = |a: f32| taken.iter().all(|&o| turn(a, o).abs() >= gap - 1e-4);
-    if clear(own) {
-        return None;
+    let sector = TAU / pack.len() as f32;
+    let slot = bearing(pack[0].1) + sector * rank as f32;
+    let own = bearing(from);
+    let r = (reach - 0.1).max(0.);
+    let dy = (from[1] - target[1]).abs();
+    if dy >= r { return None; }
+    let radius = ((r - dy) * (r + dy)).sqrt();
+    for offset in [0., -0.25, 0.25] {
+        let mut angle = slot + sector * offset;
+        if horizontal_distance(from, target) > 0.02 {
+            let turn = (angle - own + PI).rem_euclid(TAU) - PI;
+            angle = own + turn.clamp(-FRAC_PI_3, FRAC_PI_3);
+        }
+        let (sin, cos) = angle.sin_cos();
+        for scale in [1., 0.8, 0.6] {
+            let raw = [target[0] + radius * scale * cos, from[1], target[2] + radius * scale * sin];
+            if let Some(p) = melee_ground(ground, raw)
+                && distance(p, target) <= reach && allowed(p)
+                && clear_segment(ground, from, p) && clear_segment(ground, p, target)
+            {
+                return Some(p);
+            }
+        }
     }
-    let best = (taken.iter())
-        .flat_map(|&o| [o + gap, o - gap])
-        .filter(|&a| clear(a))
-        .min_by(|a, b| turn(*a, own).abs().total_cmp(&turn(*b, own).abs()))?;
-    Some([target[0] + radius * best.cos(), s.position[1], target[2] + radius * best.sin()])
+    None
 }
 
-/// The signed turn from bearing `from` to bearing `to`, in (-pi, pi].
-fn turn(to: f32, from: f32) -> f32 {
-    use std::f32::consts::{PI, TAU};
-    let d = (to - from).rem_euclid(TAU);
-    if d > PI { d - TAU } else { d }
+/// Some instance scenes have no baked grid: retain their authored vertical coordinates.
+fn melee_ground(ground: &Ground, p: [f32; 3]) -> Option<[f32; 3]> {
+    if ground.0.as_ref().is_some_and(|(terrain, zone)| terrain.grid(*zone).is_some()) {
+        ground.field_position(p)
+    } else {
+        Some(p)
+    }
+}
+
+/// Reconstructed body band, matching the outdoor walk's prop clearance and body height.
+pub(super) fn clear_segment(ground: &Ground, from: [f32; 3], to: [f32; 3]) -> bool {
+    !ground.0.as_ref().is_some_and(|(terrain, zone)|
+        terrain.obstacles().segment_blocked(*zone, from, to, 0.5, 1.8))
+}
+
+pub(super) fn facing(from: [f32; 3], to: [f32; 3]) -> Option<[f32; 3]> {
+    let d = horizontal_distance(from, to);
+    (d > 0.001).then(|| [(to[0] - from[0]) / d, 0., (to[2] - from[2]) / d])
+}
+
+pub(super) fn face_target(memory: &mut Memory, guid: u64, at: [f32; 3], target: [f32; 3], out: &mut EncounterOutcome) {
+    if let Some(face) = facing(at, target)
+        && !memory.combat_pose.is_some_and(|(p, dir)| p == at && horizontal_distance(dir, face) < 0.01)
+    {
+        out.replies.push(movement(guid, at, face));
+        memory.combat_pose = Some((at, face));
+    }
 }
 
 /// An enemy's target (R): its last attacker while that member is standing in the fight, else

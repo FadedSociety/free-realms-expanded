@@ -47,6 +47,8 @@ pub struct Memory {
     pub flags: Flags,
     /// An attack ordered by a rule or the fight, used at the enemy's next move.
     pub ordered: Option<String>,
+    /// Position and heading last sent for an in-reach fighter. Runtime only, like its stance.
+    pub(crate) combat_pose: Option<([f32; 3], [f32; 3])>,
     /// The last `target` rule.
     pub target_rule: Option<TargetRule>,
     /// It gave up (`yield`): it stands as an NPC and decides nothing more.

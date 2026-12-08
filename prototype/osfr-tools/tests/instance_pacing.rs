@@ -102,6 +102,20 @@ fn home() -> CharacterState {
 }
 
 #[test]
+fn pixie_hunters_keeps_its_solo_clear_budget_with_rotating_attackers() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    // The captured clearing (difficulty 2, no entry gate), and the authored level-3 starter.
+    for (id, level) in [(12311, 1), (14085, 3)] {
+        let sim = engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, level), home()).unwrap();
+        println!("{id}: {:?} at {} s, health {}/{}", sim.end, sim.seconds, sim.health, sim.max_health);
+        assert!(sim.end == SimEnd::Won && (BAND.0..=BAND.1).contains(&sim.seconds),
+            "{id}: {:?} in {} s", sim.end, sim.seconds);
+    }
+}
+
+#[test]
 fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     let engine = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();

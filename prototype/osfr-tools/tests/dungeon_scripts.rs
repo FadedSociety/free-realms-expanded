@@ -159,6 +159,9 @@ fn every_dungeon_record_runs_its_fight_or_says_why() {
     assert_eq!(bonus, ["bixie_hive"], "the one bonus goal the evidence places");
 }
 
+#[path = "common/melee_pose.rs"]
+mod melee_pose;
+
 fn shipped_engine() -> EncounterEngine {
     let mut engine = EncounterEngine::load(&content_dir(), None).unwrap_or_else(|e| panic!("{e}"));
     engine
@@ -605,4 +608,51 @@ fn chasers_surround_the_player_instead_of_stacking() {
         }
     }
     assert!(most >= 2, "several enemies reached the player (most {most})");
+}
+
+#[test]
+fn pixie_hunters_surround_face_and_rotate_one_paced_attack_slot() {
+    let dir = content_dir();
+    let mut e = EncounterEngine::load(&dir, None).unwrap();
+    e.load_behaviours(&dir.join("behaviours.json")).unwrap();
+    e.load_field_battles(&dir.join("field_battles.json")).unwrap();
+    e.set_player_job(BRAWLER, 1);
+    let start = e.begin(12311, at([-888., -33.5, -376.]), BRAWLER).unwrap();
+    let me = start.zoning.unwrap().position;
+    e.on_zone_ready(BRAWLER, 0).unwrap();
+    let ids = [100001231101_u64, 100001231102, 100001231103];
+    let mut poses = [None; 3];
+    let mut counts = [0; 3];
+    let mut last = None;
+    for tick in 1..=240 {
+        let now = tick * 100;
+        let out = e.tick(me, BRAWLER, now).unwrap();
+        let mut swung = Vec::new();
+        let mut hit = Vec::new();
+        for p in &out.replies {
+            if let Some((guid, at, face)) = melee_pose::pose(p)
+                && let Some(i) = ids.iter().position(|&g| g == guid) { poses[i] = Some((at, face)); }
+            if p.starts_with(&[35,0,8,0]) && p[12..16] == 1001_i32.to_le_bytes() {
+                swung.push(u64::from_le_bytes(p[4..12].try_into().unwrap()));
+            }
+            if p.starts_with(&[32,0,7,0]) {
+                let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
+                if let Some(i) = ids.iter().position(|&g| g == guid) {
+                    assert!(u32::from_le_bytes(p[28..32].try_into().unwrap()) > 0);
+                    counts[i] += 1;
+                    hit.push(guid);
+                    assert!(last.is_none_or(|previous| now - previous >= 2300), "a fresh attacker bypassed the pace");
+                    last = Some(now);
+                }
+            }
+        }
+        assert_eq!(swung, hit, "the body that swings deals the damage");
+    }
+    assert!(counts.iter().all(|&n| n >= 2), "starved cultist: {counts:?}");
+    let positions = poses.map(|pose| {
+        let (at, face) = pose.unwrap();
+        melee_pose::assert_facing(at, face, me);
+        at
+    });
+    melee_pose::assert_surround(positions, me);
 }
