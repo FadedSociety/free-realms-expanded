@@ -433,3 +433,43 @@ fn a_save_in_a_zone_nothing_claims_still_logs_in() {
     assert_eq!(gateway.recover_login_pose(), None);
     assert_eq!(gateway.state(), &fine);
 }
+
+/// A88: a table teleport must not drop the player inside the chess / Spot-the-Difference /
+/// cooking table, and the three dungeon-gate battle mouths must not land at the gate's own spot.
+#[test]
+fn no_table_or_gate_teleport_lands_inside() {
+    let points = points();
+    let mut tables = Vec::new();
+    for model in [309i64, 3836, 419] {
+        tables.extend(extra_rows(model));
+    }
+    let table_pos: Vec<[f32; 3]> = tables.iter().map(|row| vec3(&row["position"])).collect();
+
+    for point in points.iter().filter(|p| p["notification_type"] == 6) {
+        let (id, name) = (
+            point["id"].as_i64().unwrap(),
+            point["name"].as_str().unwrap(),
+        );
+        let spawn = vec3(point.get("spawn").unwrap_or(&point["position"]));
+        let nearest = table_pos
+            .iter()
+            .map(|t| ((spawn[0] - t[0]).powi(2) + (spawn[2] - t[2]).powi(2)).sqrt())
+            .fold(f32::INFINITY, |m, d| m.min(d));
+        assert!(
+            nearest >= 2.0,
+            "{id} {name}: lands {nearest:.2} m from a chess/spot/cooking table"
+        );
+    }
+
+    for id in [60i64, 84, 90] {
+        let point = points
+            .iter()
+            .find(|p| p["id"].as_i64().unwrap() == id)
+            .unwrap_or_else(|| panic!("row {id}"));
+        let name = point["name"].as_str().unwrap();
+        let spawn = vec3(point.get("spawn").unwrap_or(&point["position"]));
+        let pos = vec3(&point["position"]);
+        let d = ((spawn[0] - pos[0]).powi(2) + (spawn[2] - pos[2]).powi(2)).sqrt();
+        assert!(d >= 2.0, "{id} {name}: lands {d:.2} m from its own gate");
+    }
+}
