@@ -768,7 +768,7 @@
       "title_id": 389672,
       "description_id": 390607,
       "objective_id": 389734,
-      "difficulty": 3,
+      "difficulty": 2,
       "required_combat_level": 5,
       "spawner": {
         "guid": 100001234000,
@@ -962,6 +962,10 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md Part D: Thugamug is a bandit with two 'Hands', encounter 144, who 'has taken over a bridge and is charging tolls'. notes/Build Guides/Content/Jobs/Adventurer.md E4 'Chapter 1: Thugamug's Thievery': 'Thugamug has taken over a bridge and is charging tolls! Knock this thieving thugawug out!' and 'Defeat Thugamug and his two Hands'; the guide records no original roster count, arena, health, damage, level or reward."
         },
         {
+          "kind": "wiki",
+          "evidence": "FRX-10 (2026-12-07), eq2.fanbyte.com wiki cache (lab/references/fanbyte-battles-20261112): page 'The Bandit Thugamug (FR Battle)' (modified 2013-03-03) shows Difficulty 2 of 5 icons filled (img 153876 twice, 127946 three times empty), category 'Tier 2 Battles (FR)', and battles.json record tier 'Tier 2'; the page's card and goal text (390607, 389734) are this row's description and objective verbatim. Difficulty set to 2 from that evidence; required combat level 5 kept as local balance because the page and the guide give no level and the engine has no quest-entry gate."
+        },
+        {
           "kind": "video",
           "evidence": "Owner Field Notes: the tracked goal is 'Defeat Thugamug' and the toll alert bubble is 'You're not crossing this bridge without a fight!' (db53WZqLX58/00048, hmx3WC_T-V8/00014); the battle itself was not recorded, so it is represented by the existing field-battle route."
         },
@@ -971,7 +975,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Local battle id 12340, actor GUIDs 100001234000-403 and definition ids 1234000-403. The roster (Thugamug plus two Hands), difficulty 3, required combat level 5, 220 HP / 12 damage for Thugamug and 140 HP / 9 damage for each Hand are local balance, not a recovered original roster; the loader scales them through the existing difficulty-3 template. The reward is the existing 25-coin battle payout and one draw from the existing four-item prize pool. Model 199 is used for Thugamug and both Hands because the guide gives no gender evidence for the pair and the guide's Left/Right Hand ucdt ids do not resolve; model 200 is a recovered female bandit body but not selected. Marker adaptation: the visible bandit model replaces a non-rendering tent spawner, and overhead image 11970 reuses native battle 96. The battle reuses zone 9600 sg_random_encounter_clearing with battle 96's arrival [136,-0.5,155]."
+          "evidence": "(R) Local battle id 12340, actor GUIDs 100001234000-403 and definition ids 1234000-403. The roster (Thugamug plus two Hands), required combat level 5, 220 HP / 12 damage for Thugamug and 140 HP / 9 damage for each Hand are local balance, not a recovered original roster; the loader scales them through the existing difficulty-2 template (difficulty 2 itself follows the wiki page's Tier 2 rating, see the FRX-10 wiki source note). The reward is the existing 25-coin battle payout and one draw from the existing four-item prize pool. Model 199 is used for Thugamug and both Hands because the guide gives no gender evidence for the pair and the guide's Left/Right Hand ucdt ids do not resolve; model 200 is a recovered female bandit body but not selected. Marker adaptation: the visible bandit model replaces a non-rendering tent spawner, and overhead image 11970 reuses native battle 96. The battle reuses zone 9600 sg_random_encounter_clearing with battle 96's arrival [136,-0.5,155]."
         },
         {
           "kind": "reconstructed",
