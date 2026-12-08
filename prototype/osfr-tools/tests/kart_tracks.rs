@@ -601,3 +601,38 @@ fn every_track_has_at_least_min_gates_coverable_leaves() {
         );
     }
 }
+
+/// FRX-38: every garage mechanic in the shipped `kart_garage.json` must be an NPC content
+/// record: the loader opens the Garage menu only for an id the `npcs/*.json` records hold, and
+/// logs `garage_gate_unknown_npc` for anything else. Three speedway gates once named spawn
+/// guids (`1000000xxxxx`) instead of content ids.
+#[test]
+fn every_garage_gate_npc_is_a_content_npc() {
+    let garage: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(content().join("kart_garage.json")).unwrap())
+            .expect("kart_garage.json is JSON");
+    let mut content_ids: BTreeSet<u64> = BTreeSet::new();
+    for entry in std::fs::read_dir(content().join("npcs")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        let document: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        for record in document["records"].as_array().unwrap() {
+            if let Some(id) = record["npc_id"].as_u64() {
+                content_ids.insert(id);
+            }
+        }
+    }
+    let gates = garage["gate_npcs"].as_array().expect("gate_npcs");
+    assert!(!gates.is_empty(), "the shipped garage names its mechanics");
+    for gate in gates {
+        let npc_id = gate["npc_id"].as_u64().expect("gate row npc_id");
+        assert!(
+            content_ids.contains(&npc_id),
+            "garage gate {:?} names {npc_id}, which no npcs/*.json record holds; the loader logs garage_gate_unknown_npc and the Garage menu never opens",
+            gate["name"].as_str().unwrap_or("?")
+        );
+    }
+}

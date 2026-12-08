@@ -27377,7 +27377,8 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1749; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3006 (ModelId=574, ModelFileName=fairy_m_blacksmith_01.agr, NameId=401324)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500004867
     },
     {
       "spawn_guid": 100000003014,

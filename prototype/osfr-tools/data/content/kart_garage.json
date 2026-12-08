@@ -35,19 +35,19 @@
       "evidence": "fr_mob_trevor_wilkes_e206e1.html 'Outside of the speedway'; npcs/seaside.json"
     },
     {
-      "npc_id": 100000003006,
+      "npc_id": 9500004867,
       "name": "Bunsen Nolts",
       "where": "Frost Ridge Speedway",
-      "evidence": "fr_mob_bunsen_nolts_4b24f7.html; npc_spawns_extra.json row (not NPC content yet: the loader logs garage_gate_unknown_npc until a record exists)"
+      "evidence": "fr_mob_bunsen_nolts_4b24f7.html; content record 9500004867 in npcs/quest_spawned.json, bound to npc_spawns_extra.json row 100000003006 (FRX-38)"
     },
     {
-      "npc_id": 100000003022,
+      "npc_id": 9500004389,
       "name": "Big Paulie",
       "where": "Wildwood Speedway",
       "evidence": "fr_mob_big_paulie_52546a.html; video FkCPRbskFVU 8 (back beside him on leaving); npc_spawns_extra.json row"
     },
     {
-      "npc_id": 100000003061,
+      "npc_id": 9500004678,
       "name": "Duncan Slickshoes",
       "where": "Thunder Falls Speedway",
       "evidence": "fr_mob_duncan_slickshoes_3fe445.html; npc_spawns_extra.json row"
