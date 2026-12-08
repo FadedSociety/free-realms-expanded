@@ -2594,13 +2594,17 @@
           "npc_id": 9500004865,
           "lines": [
             {
-              "text_id": 140671
+              "text_id": 140666
             }
           ],
           "source": [
             {
               "kind": "client",
               "evidence": "140672 'Confront the Chugawug by Jacque's cafe'; 140671 'Papers'."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A88 14.3 (lead, 2026-12-08): Bertaboo's line is 140666 '*grrrr...*', the growl in this quest's own string block (140647-140685, just before Pux's line 140667). 140671 'Papers' sits between two step texts and reads as a label, not speech."
             },
             {
               "kind": "wiki",
