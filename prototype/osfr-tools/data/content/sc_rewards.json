@@ -9,7 +9,8 @@
   "dungeon_clear": 10,
   "hardest_dungeon_clear": 25,
   "hardest_dungeons": [
-    12303
+    12303,
+    12360
   ],
   "dungeon_overrides": {},
   "quest_complete": 1,
@@ -43,6 +44,10 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) The hardest dungeon is 12303, Stone Heart's Hideaway: it is the only loaded combat run at difficulty 5 with a required combat level of 13 (field_battles.json row 12303, enforced by the shared entry gate), while every other loaded run is difficulty 4 or lower and needs level 9 or lower (the next is 12360 Bandit Hideout at difficulty 4, level 9; the opening cave 411 is the first-hour tutorial dungeon). notes/Build Guides/Content/Dungeons/Dungeons.md lists it at difficulty 5, minimum level 13, and data/content/dungeons/stone_heart_s_hideaway.json carries difficulty 5. A harder run added later is a data edit; the first-clear ride is validated to name a dungeon in hardest_dungeons."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Owner 2026-12-08 (FRX-7, once Stone Heart's Hideaway can only be started during Festival of Hearts): \"Yeah just pay the 25 all year\". 12360 Bandit Hideout (difficulty 4, level 9, the hardest year-round run) also pays hardest_dungeon_clear, so the 25 is earnable every day. 12303 stays listed: it still pays 25 in season and keeps the Chrome Drake first-clear ride (first_clear_ride must name a hardest dungeon)."
     },
     {
       "kind": "client",
