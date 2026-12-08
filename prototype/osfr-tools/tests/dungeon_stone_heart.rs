@@ -34,6 +34,10 @@ const STONE_HEART: u64 = 100_001_230_301;
 const HEARTBREAKERS: [u64; 3] = [100_001_230_302, 100_001_230_303, 100_001_230_304];
 const PLAYER_POSITION: [f32; 3] = [-950.582, -34.42554, -648.0];
 
+/// 2026-02-14 12:00 UTC: inside Festival of Hearts (Feb 1 to Mar 31), the event the
+/// hideaway battle stands behind (FRX-7).
+const FESTIVAL_MS: u64 = 1_771_070_400_000;
+
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
@@ -351,6 +355,18 @@ fn walk(gateway: &mut Gateway, guid: u64, to: [f32; 3], now_ms: &mut u64) {
 fn stone_heart_hideaway_is_singular_level_gated_and_pays_through_gateway_once() {
     let fixture = Fixture::new();
     let mut gateway = fixture.gateway();
+    // FRX-7: the hideaway battle stands only while Festival of Hearts runs, on every start
+    // route below. The event is on for the whole test, so each route reaches its own gate
+    // unchanged; the live world is the fixture's own folder, with no hand toggles.
+    gateway
+        .gameplay_mut()
+        .unwrap()
+        .set_world_dir(Some(fixture.root.join("world")))
+        .unwrap();
+    gateway
+        .gameplay_mut()
+        .unwrap()
+        .set_event_clock(Some(FESTIVAL_MS));
     let mut loaded = send(&mut gateway, &13_u16.to_le_bytes(), 100);
     loaded
         .replies
@@ -605,4 +621,47 @@ fn stone_heart_hideaway_is_singular_level_gated_and_pays_through_gateway_once() 
         ((paid.0 + piles).saturating_sub(piles_reloaded), paid.1, paid.2)
     );
     assert_eq!(reloaded.state().zone_id, 0);
+}
+
+/// 2026-07-01 12:00 UTC: outside Festival of Hearts (FRX-7).
+const SUMMER_MS: u64 = 1_782_907_200_000;
+const CLOSED: &str = "Stone Heart's Hideaway only stands during Festival of Hearts.";
+
+/// FRX-7: outside Festival of Hearts every start route refuses the hideaway with the event's
+/// name and starts nothing: Go on a screen opened during the event, portal Play and
+/// `realm battle`. Back inside the event, the same screen's Go starts it.
+#[test]
+fn stone_heart_hideaway_starts_only_during_festival_of_hearts() {
+    let fixture = Fixture::new();
+    let mut gateway = fixture.gateway();
+    let game = gateway.gameplay_mut().unwrap();
+    game.set_world_dir(Some(fixture.root.join("world"))).unwrap();
+    game.set_event_clock(Some(FESTIVAL_MS));
+    send(&mut gateway, &13_u16.to_le_bytes(), 100);
+    send(&mut gateway, &10_u16.to_le_bytes(), 200);
+    assert!(send(&mut gateway, &switch_job(BRAWLER), 300).state_changed);
+    send(&mut gateway, &chat::local_request("realm level 13"), 400);
+    assert_eq!(level(&gateway, BRAWLER), 13);
+    let screen = send(&mut gateway, &interact(ENTRANCE), 500);
+    let details = details(&screen).expect("the screen opens during the festival").to_vec();
+
+    gateway.gameplay_mut().unwrap().set_event_clock(Some(SUMMER_MS));
+    let refused = send(&mut gateway, &go(&details), 600);
+    assert!(!refused.began_zoning, "Go starts nothing out of season");
+    assert!(chat_text(&refused).contains(CLOSED), "Go: {:?}", refused.replies);
+    for (route, inner) in [
+        ("portal Play", play(BATTLE)),
+        ("realm battle", chat::local_request("realm battle 12303")),
+    ] {
+        let before = gateway.snapshot();
+        let refused = send(&mut gateway, &inner, 700);
+        assert!(!refused.began_zoning, "{route} starts nothing out of season");
+        assert!(chat_text(&refused).contains(CLOSED), "{route}: {:?}", refused.replies);
+        assert_eq!(gateway.snapshot(), before, "{route} changes nothing");
+    }
+
+    gateway.gameplay_mut().unwrap().set_event_clock(Some(FESTIVAL_MS));
+    let started = send(&mut gateway, &go(&details), 800);
+    assert!(started.began_zoning, "the festival's Go starts the battle");
+    assert_eq!(gateway.state().zone_id, 9600);
 }

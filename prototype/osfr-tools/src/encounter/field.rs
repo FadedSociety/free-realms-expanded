@@ -248,6 +248,15 @@ impl EncounterEngine {
         level_refusal(level, required)
     }
 
+    /// FRX-7: a battle's starter name and its event key, the first `live_event` among its
+    /// starter and enemies. `None`: the battle stands all year (or there is no such battle).
+    pub(crate) fn battle_event(&self, battle: u32) -> Option<(&str, &str)> {
+        let row = self.battles.iter().find(|row| row.id == battle)?;
+        let key = (std::iter::once(&row.spawner).chain(&row.enemies))
+            .find_map(|actor| actor.live_event.as_deref())?;
+        Some((row.spawner.name.as_str(), key))
+    }
+
     /// Level refusal for the battle whose start screen is open.
     pub(crate) fn pending_battle_level_refusal(&self, level: u32) -> Option<u32> {
         let (id, _) = self.pending_battle?;

@@ -2882,6 +2882,7 @@ impl Gameplay {
                     field_battle::BattleStart::Unavailable => {
                         say(out, field_battle::UNAVAILABLE_BATTLE_PRIZE.into())
                     }
+                    field_battle::BattleStart::Closed(line) => say(out, line),
                     field_battle::BattleStart::Refused(error) => {
                         say(out, format!("Cannot start battle {battle}: {error}"));
                     }
@@ -3176,14 +3177,9 @@ impl Gameplay {
                         self.begin_card_game(card, &mut out)?;
                     }
                     Ok((battle, crate::activity_portal::Kind::Battle)) => {
-                        match self.begin_field_battle(battle, character, &mut out)? {
-                            field_battle::BattleStart::Started => {}
-                            field_battle::BattleStart::Unavailable => out
-                                .replies
-                                .push(chat::system(field_battle::UNAVAILABLE_BATTLE_PRIZE)),
-                            field_battle::BattleStart::Refused(_) => out
-                                .replies
-                                .push(chat::system("You cannot start that activity here.")),
+                        let start = self.begin_field_battle(battle, character, &mut out)?;
+                        if let Some(line) = start.portal_refusal() {
+                            out.replies.push(chat::system(line));
                         }
                     }
                     // L097: the kart race and derby rows; L098 recipes; L100 gather; L102 fishing.

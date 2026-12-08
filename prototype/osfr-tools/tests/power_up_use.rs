@@ -421,6 +421,17 @@ fn interact(guid: u64) -> Vec<u8> {
     [vec![26, 0, 8, 0], guid.to_le_bytes().to_vec(), vec![0]].concat()
 }
 
+/// FRX-7: Stone Heart's battle stands only during Festival of Hearts. Give the fixture the
+/// shipped calendar and pin the event clock inside the festival (2026-02-14 12:00 UTC).
+fn festival(fixture: &Fixture, game: &mut Gameplay) {
+    let bundled = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    for name in ["client_areas.json", "event_calendar.json"] {
+        fs::copy(bundled.join(name), fixture.content().join(name)).unwrap();
+    }
+    game.set_event_clock(Some(1_771_070_400_000));
+    game.set_world_dir(Some(fixture.content().join("world"))).unwrap();
+}
+
 /// Click a battle marker (26/8 -> 41/114), send Go (41/108) and perform the
 /// arena zone change the gateway owns, then spawn the arena.
 fn enter_battle(
@@ -640,6 +651,7 @@ fn a_difficulty_five_battle_scales_the_flame_wave_by_its_tier() {
     let fixture = Fixture::new();
     let (mut game, location, _) = fresh_game(&fixture, 0);
     let kill = hold(&mut game, &location);
+    festival(&fixture, &mut game); // FRX-7: the battle stands only during Festival of Hearts
     let arena = enter_battle(&mut game, TIER_FIVE_AT, TIER_FIVE_MARKER, kill + 300);
     assert!(
         game.state().encounter.as_ref().unwrap().active.is_some(),
@@ -835,6 +847,7 @@ fn super_shield_blocks_instance_damage_for_its_window_then_expires() {
     let fixture = Fixture::with_drop("super_shield");
     let (mut game, location, _) = fresh_game(&fixture, 0);
     let kill = hold(&mut game, &location);
+    festival(&fixture, &mut game); // FRX-7: the battle stands only during Festival of Hearts
     let arena = enter_battle(&mut game, TIER_FIVE_AT, TIER_FIVE_MARKER, kill + 300);
     let in_arena = CharacterState {
         position: [136.0, -0.6, 173.0],

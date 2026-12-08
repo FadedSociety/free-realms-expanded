@@ -15,8 +15,22 @@ pub(super) enum BattleStart {
     Started,
     /// A previewed prize cannot resolve against this save's item catalogue.
     Unavailable,
+    /// FRX-7: the battle stands only during an event that is not running; the player's line.
+    Closed(String),
     /// The encounter engine refused the start (busy, level or content state).
     Refused(io::Error),
+}
+
+impl BattleStart {
+    /// The activity portal's chat line for a start that did not happen.
+    pub(super) fn portal_refusal(&self) -> Option<&str> {
+        match self {
+            Self::Started => None,
+            Self::Unavailable => Some(UNAVAILABLE_BATTLE_PRIZE),
+            Self::Closed(line) => Some(line),
+            Self::Refused(_) => Some("You cannot start that activity here."),
+        }
+    }
 }
 
 impl Gameplay {
@@ -38,14 +52,26 @@ impl Gameplay {
         rows_available && self.inventory.accepts_reward_bundle(&bundle.into_inner())
     }
 
+    /// FRX-7: `Some(line)` when `battle` stands only during an event that is not running now:
+    /// the first `live_event` among its starter and enemies, asked through the one event gate
+    /// (`event_running`). Every start route asks it: Go, the portal, `realm battle`, a group join.
+    fn battle_closed(&self, battle: u32) -> Option<String> {
+        let (title, key) = self.encounter.as_ref()?.battle_event(battle)?;
+        (!self.event_running(key))
+            .then(|| format!("{title} only stands during {}.", self.event_name(key)))
+    }
+
     /// Start a battle from a production path other than the open start screen.
-    /// The prize gate runs before the encounter or inventory can change.
+    /// The event and prize gates run before the encounter or inventory can change.
     pub(super) fn begin_field_battle(
         &mut self,
         battle: u32,
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<BattleStart> {
+        if let Some(line) = self.battle_closed(battle) {
+            return Ok(BattleStart::Closed(line));
+        }
         if !self.battle_prizes_available(battle) {
             return Ok(BattleStart::Unavailable);
         }
@@ -137,6 +163,10 @@ impl Gameplay {
             }
             return Ok(false);
         };
+        if let Some(line) = self.battle_closed(battle) {
+            self.refuse_battle(battle, profile, &line, out);
+            return Ok(true);
+        }
         if !self.battle_prizes_available(battle) {
             self.refuse_battle(battle, profile, UNAVAILABLE_BATTLE_PRIZE, out);
             return Ok(true);
@@ -234,6 +264,7 @@ impl Gameplay {
         match self.begin_field_battle(battle, character, &mut out)? {
             BattleStart::Started => Ok(out),
             BattleStart::Unavailable => Err(invalid(UNAVAILABLE_BATTLE_PRIZE)),
+            BattleStart::Closed(line) => Err(invalid(line)),
             BattleStart::Refused(error) => Err(error),
         }
     }
