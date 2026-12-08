@@ -36,6 +36,13 @@
 //! route longer than `max_route_m`, another zone, or no loaded graph falls back to the
 //! straight line.
 //!
+//! Stall retry (A88 15.1, reconstructed — no client event reports arrival): after a kind-2
+//! reply with nodes the server remembers the target, the player's position and the time. On
+//! the next kind-2 ask for the same target (within 1 m) from a player still more than 10 m
+//! short and barely moved (< 2 m), it answers with a different line: the straight route,
+//! with the final anchor offset 3 m aside when that would repeat the last reply. Kind 1 is
+//! unchanged.
+//!
 //! (R) Not recovered, chosen here: kind 2 gets the same path as kind 1; the reply echoes
 //! the request's `kind` (the client routes the reply by it) and `aux`; the fallback is a
 //! straight line sampled every [`STEP`] metres (no obstacle avoidance); road nodes in the
@@ -65,6 +72,15 @@ pub const MAX_POINTS: usize = 80;
 /// player moves, plus one immediate retry after a failure.
 pub const MAX_PER_SECOND: u32 = 4;
 const WINDOW_MS: u64 = 1_000;
+/// (R) A88 15.1 stall retry, reconstructed (no client event reports arrival). A kind-2
+/// walker is stalled when it is still more than `ARRIVAL_M` from the remembered target and
+/// has moved less than `STALL_M` since that reply; the retry then sends the straight route,
+/// offsetting its final anchor `OFFSET_M` aside when that would repeat the last reply.
+/// `SAME_TARGET_M` is how close a new ask's target must be to count as the same one.
+const ARRIVAL_M: f32 = 10.0;
+const STALL_M: f32 = 2.0;
+const OFFSET_M: f32 = 3.0;
+const SAME_TARGET_M: f32 = 1.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -80,6 +96,23 @@ pub enum Refusal {
 pub struct Pathing {
     window_start_ms: u64,
     used: u32,
+    /// (R) A88 15.1: the last kind-2 reply with nodes, for the stall retry. Boxed because
+    /// `Pathing` sits inline in `Gameplay` and the gateway tests run near the 2 MB stack limit.
+    last_walk: Option<Box<LastWalk>>,
+}
+
+/// (R) A88 15.1: what a kind-2 reply left behind, so the next ask can tell a stalled walker.
+#[derive(Clone, Debug)]
+struct LastWalk {
+    /// The request's target (`to`).
+    target: [f32; 4],
+    /// The player's position when the reply was sent.
+    player: [f32; 3],
+    /// When the reply was sent.
+    #[allow(dead_code)]
+    at_ms: u64,
+    /// The reply's nodes, to tell whether a retry would repeat it.
+    points: Vec<[f32; 4]>,
 }
 
 struct Request {
@@ -164,12 +197,10 @@ impl Pathing {
             return Err(Refusal::OutOfZone);
         }
         // Only an answered request spends budget: the gateway drops state for a silent
-        // refusal, and silence costs nothing to send.
+        // refusal, and silence costs nothing to send. The stall state survives the reset.
         if now_ms.saturating_sub(self.window_start_ms) >= WINDOW_MS {
-            *self = Self {
-                window_start_ms: now_ms,
-                used: 0,
-            };
+            self.window_start_ms = now_ms;
+            self.used = 0;
         }
         if self.used >= MAX_PER_SECOND {
             return Err(Refusal::TooFast);
@@ -182,8 +213,51 @@ impl Pathing {
             return Err(Refusal::OutOfZone);
         }
         self.used += 1;
-        let anchors = route_anchors(road, zone, from, to);
-        Ok(reply(request.kind, request.aux, &sample(grid, &anchors)))
+        // (R) A88 15.1: a stalled Take Me There walker gets a different line on the next ask.
+        let stalled = request.kind == 2
+            && self.last_walk.as_ref().is_some_and(|last| {
+                let same_target = sq(last.target[0], to[0])
+                    + sq(last.target[2], to[2])
+                    <= SAME_TARGET_M * SAME_TARGET_M;
+                let short = sq(player[0], to[0]) + sq(player[2], to[2]) > ARRIVAL_M * ARRIVAL_M;
+                let barely_moved = sq(player[0], last.player[0])
+                    + sq(player[2], last.player[2])
+                    < STALL_M * STALL_M;
+                same_target && short && barely_moved
+            });
+        let mut anchors = if stalled {
+            route_anchors(None, zone, from, to)
+        } else {
+            route_anchors(road, zone, from, to)
+        };
+        let mut points = sample(grid, &anchors);
+        // The straight retry would repeat the last reply: shift its final anchor aside so the
+        // walker gets a genuinely different line.
+        if stalled && self.last_walk.as_ref().is_some_and(|last| last.points == points) {
+            if let Some(final_anchor) = anchors.last_mut() {
+                let first = anchors.first().copied().unwrap_or([0.0; 4]);
+                let (dx, dz) = (final_anchor[0] - first[0], final_anchor[2] - first[2]);
+                let length = (dx * dx + dz * dz).sqrt();
+                if length > 0.0 {
+                    // Perpendicular to the line, in the x/z plane; the ground snaps its height.
+                    let (px, pz) = (-dz / length, dx / length);
+                    let x = final_anchor[0] + OFFSET_M * px;
+                    let z = final_anchor[2] + OFFSET_M * pz;
+                    let y = grid.height_at(x, z).unwrap_or(final_anchor[1]);
+                    *final_anchor = [x, y, z, final_anchor[3]];
+                }
+            }
+            points = sample(grid, &anchors);
+        }
+        if request.kind == 2 && !points.is_empty() {
+            self.last_walk = Some(Box::new(LastWalk {
+                target: to,
+                player,
+                at_ms: now_ms,
+                points: points.clone(),
+            }));
+        }
+        Ok(reply(request.kind, request.aux, &points))
     }
 }
 
