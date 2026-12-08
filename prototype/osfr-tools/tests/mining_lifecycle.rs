@@ -544,8 +544,8 @@ fn quit_and_disconnect_preserve_materials_and_create_no_grant() {
 
     let quit = lifecycle.handle(&header(6, id), Some(&before)).unwrap();
     assert_eq!(quit.state, Some(RunState::Cancelled));
-    assert_eq!(quit.replies.len(), 4);
-    assert_eq!(quit.replies[0][..3], [39, 0, 14]);
+    assert_eq!(quit.replies.len(), 1);
+    assert_eq!(quit.replies[0][..3], [39, 0, 19]);
     assert!(quit.reward_state.is_none());
     assert!(quit.reward_packets.is_empty());
     assert!(quit.quest_events.is_empty());

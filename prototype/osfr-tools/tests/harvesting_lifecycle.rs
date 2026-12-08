@@ -545,8 +545,8 @@ fn leave_and_disconnect_preserve_materials_and_create_no_grant() {
 
     let leave = lifecycle.handle(&header(6, id), Some(&before)).unwrap();
     assert_eq!(leave.state, Some(RunState::Cancelled));
-    assert_eq!(leave.replies.len(), 4);
-    assert_eq!(leave.replies[0][..3], [39, 0, 14]);
+    assert_eq!(leave.replies.len(), 1);
+    assert_eq!(leave.replies[0][..3], [39, 0, 19]);
     assert!(leave.reward_state.is_none());
     assert!(leave.reward_packets.is_empty());
     assert!(leave.quest_events.is_empty());

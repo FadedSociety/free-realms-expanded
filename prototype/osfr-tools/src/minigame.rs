@@ -831,6 +831,9 @@ impl MinigameRuns {
                 {
                     // A88 9.6 / L957: a mid-game leave in a flag +616 game sends the loss result
                     // set (as `forfeit` does); a bare 39/19 leaves the end screen unresolved, hiding the HUD.
+                    // Type-8 gathering runs (Mining18, Harvesting111) are left out: players reach them
+                    // through `Type8Engine`, whose 26/42 quit sends the bare 39/19, and this shared
+                    // lifecycle must answer as that live route does (`gathering_payout`).
                     let game_id = run.spec.game_id;
                     let (state, replies) = match run.client_win {
                         Some(win) => {
@@ -847,7 +850,8 @@ impl MinigameRuns {
                         }
                         None
                             if matches!(run.state, RunState::Starting | RunState::Playing)
-                                && run.spec.flags[4] == 1 =>
+                                && run.spec.flags[4] == 1
+                                && run.spec.type_id != TYPE8_TYPE_ID =>
                         {
                             (RunState::Cancelled, loss_replies(id, game_id)?)
                         }
@@ -1506,6 +1510,10 @@ fn result_packets(
         state_remove_packet(instance_id, game_id),
     ])
 }
+
+/// The run type of the type-8 gathering games (Mining18, Harvesting111): their lifecycle adapters
+/// build specs with it (`mining_lifecycle.rs`, `harvesting_lifecycle.rs`).
+const TYPE8_TYPE_ID: i32 = 8;
 
 /// The loss reply set a mid-game quit sends: `OnGameLostMsg` then the 39/18-lost, 39/47 and
 /// 39/19 result packets (L957). Shared by [`MinigameRuns::forfeit`] and the shared 39/6 leave.
