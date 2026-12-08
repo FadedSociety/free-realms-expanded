@@ -657,3 +657,44 @@ fn a_loaded_game_answers_road_routes_from_its_content_set() {
     // Zone 99 has no height grid: the client's empty failure reply, not a road route.
     assert!(decode(&reply(1, 99, 3_000)).points.is_empty());
 }
+
+/// A88 15.1: the client re-asks every 5 s while the route is open and there is no arrival
+/// message, so a stalled walker is only noticed on the next ask. The second ask for the same
+/// target from the same spot gets a different line: the straight route with its final anchor
+/// shifted 3 m to the side, on the ground.
+#[test]
+fn a_stalled_take_me_there_ask_gets_a_different_line() {
+    let (terrain, mut path) = (terrain(), Pathing::default());
+    let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
+    let packet = request(2, from, to);
+    let first = decode(&ask(&mut path, &terrain, &packet, 0).unwrap().unwrap());
+    let second = decode(&ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap());
+    assert_ne!(second.points, first.points, "the stalled ask must get a different line");
+}
+
+/// The player moved 5 m since the remembered reply, so the stall rule does not fire and the
+/// normal route comes back, byte for byte what a fresh pathing answers.
+#[test]
+fn a_moved_player_gets_the_normal_route_again() {
+    let (terrain, mut path) = (terrain(), Pathing::default());
+    let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
+    assert!(ask(&mut path, &terrain, &request(2, from, to), 0).unwrap().is_ok());
+    let packet = request(2, [15.0, 1.0, 10.0, 1.0], to);
+    let reply = path
+        .answer(&packet, ZONE, [15.0, 1.0, 10.0], Some(&terrain), None, 5_000)
+        .unwrap()
+        .unwrap();
+    assert_eq!(reply, straight_reply(&terrain, &packet), "a moved player gets the normal route");
+}
+
+/// Kind 1 is never stalled and never remembered, so a breadcrumb ask for the same target
+/// after a kind-2 ask still gets the normal route.
+#[test]
+fn a_breadcrumb_ask_is_unaffected_by_the_stall_rule() {
+    let (terrain, mut path) = (terrain(), Pathing::default());
+    let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
+    assert!(ask(&mut path, &terrain, &request(2, from, to), 0).unwrap().is_ok());
+    let packet = request(1, from, to);
+    let reply = ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap();
+    assert_eq!(reply, straight_reply(&terrain, &packet), "kind 1 is unaffected");
+}
