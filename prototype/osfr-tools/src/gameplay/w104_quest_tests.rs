@@ -411,7 +411,9 @@ fn cooking_craft_hook() {
 #[ignore = "private W104 scratch package; no native client"]
 fn smelting_craft_hook() {
     let content = W104Content::new();
-    let mut game = game(content.path(), ObjectiveKind::CraftRecipe { recipe_id: 2002 }, 1);
+    // The craft credit names the recipe catalog's id (Copper Bar = 4, as live quest 3020002
+    // asks), not the opening's local trigger 2002 (recipes.json has carried 4 since T033).
+    let mut game = game(content.path(), ObjectiveKind::CraftRecipe { recipe_id: 4 }, 1);
     let character = stage(
         content.path(),
         &mut game,
