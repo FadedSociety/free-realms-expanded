@@ -34,6 +34,10 @@ const STONE_HEART: u64 = 100_001_230_301;
 const HEARTBREAKERS: [u64; 3] = [100_001_230_302, 100_001_230_303, 100_001_230_304];
 const PLAYER_POSITION: [f32; 3] = [-950.582, -34.42554, -648.0];
 
+/// 2026-02-14 12:00 UTC: inside Festival of Hearts (Feb 1 to Mar 31), the event the
+/// hideaway battle stands behind (FRX-7).
+const FESTIVAL_MS: u64 = 1_771_070_400_000;
+
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
@@ -351,6 +355,18 @@ fn walk(gateway: &mut Gateway, guid: u64, to: [f32; 3], now_ms: &mut u64) {
 fn stone_heart_hideaway_is_singular_level_gated_and_pays_through_gateway_once() {
     let fixture = Fixture::new();
     let mut gateway = fixture.gateway();
+    // FRX-7: the hideaway battle stands only while Festival of Hearts runs, on every start
+    // route below. The event is on for the whole test, so each route reaches its own gate
+    // unchanged; the live world is the fixture's own folder, with no hand toggles.
+    gateway
+        .gameplay_mut()
+        .unwrap()
+        .set_world_dir(Some(fixture.root.join("world")))
+        .unwrap();
+    gateway
+        .gameplay_mut()
+        .unwrap()
+        .set_event_clock(Some(FESTIVAL_MS));
     let mut loaded = send(&mut gateway, &13_u16.to_le_bytes(), 100);
     loaded
         .replies

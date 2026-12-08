@@ -199,12 +199,20 @@ impl Gameplay {
         });
     }
 
-    /// gifts-codes: whether calendar event `key` runs now for this session, through the shared
-    /// gate (`EventCalendar::is_running`) and the hand toggles this session follows.
-    pub(crate) fn gift_event_running(&self, key: &str) -> bool {
+    /// FRX-7: whether calendar event `key` runs now for this session — the one shared gate
+    /// (`EventCalendar::is_running`) behind the gift/codes shop, the activity portal, and the
+    /// field battles tagged with an event. No live world loaded means no seasons and no event
+    /// runs: the gate fails closed, so an event-only row stays closed until a world loads.
+    pub(crate) fn event_running(&self, key: &str) -> bool {
         let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
         (self.event_watch.seasons.as_ref())
             .is_some_and(|areas| areas.calendar().is_running(key, areas, unix_ms))
+    }
+
+    /// gifts-codes: whether calendar event `key` runs now for this session, through the shared
+    /// gate (`EventCalendar::is_running`) and the hand toggles this session follows.
+    pub(crate) fn gift_event_running(&self, key: &str) -> bool {
+        self.event_running(key)
     }
 
     /// Every calendar event running now, by the same gate, with its run: the local date the run
