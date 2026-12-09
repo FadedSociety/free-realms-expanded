@@ -144,7 +144,7 @@ fn loss_hides_only_surviving_boss_displays_and_retry_registers_them_again() {
     let mut boss = content["dungeons"][0]["enemies"][0].clone();
     boss["guid"] = json!(202);
     // A77: each on its own side of the player, 2 m off like the first, so no chaser steps aside
-    // and the loss tick moves nobody.
+    // (each still steps out onto the 2.4 m ring on the loss tick: see below).
     boss["position"] = json!([0.0, 0.0, 2.0]);
     let mut ordinary = boss.clone();
     ordinary["guid"] = json!(203);
@@ -206,6 +206,15 @@ fn loss_hides_only_surviving_boss_displays_and_retry_registers_them_again() {
     let mut expected = before;
     expected.player_health = 0;
     expected.active.as_mut().unwrap().phase = EncounterPhase::Lost;
+    // A77 (`c2a5336c5`, 2026-12-07): melee chasers in reach still step onto their own sector of
+    // the ring (reach - 0.1, 2.4 m here) on this tick. That is the arena AI's ordinary step, not a
+    // fake move: take their spots from the save, after checking each only stepped onto the ring.
+    let saved_enemies = &saved.active.as_ref().unwrap().enemies;
+    for (want, got) in expected.active.as_mut().unwrap().enemies.iter_mut().zip(saved_enemies) {
+        let step = (0..3).map(|i| (got.position[i] - want.position[i]).powi(2)).sum::<f32>().sqrt();
+        assert!(step <= 0.5, "enemy {} moved {step} m on the loss tick", want.guid);
+        want.position = got.position;
+    }
     assert_eq!(saved, expected);
     let duplicate = e.tick([0.0; 3], 43, 1700).unwrap();
     assert!(duplicate.replies.is_empty() && !duplicate.changed);

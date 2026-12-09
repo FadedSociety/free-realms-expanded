@@ -281,8 +281,10 @@ impl Fixture {
     }
 
     fn write_derby_content(&self) {
+        // Legacy in-place package: a non-authored matrix (slot[15] != 1.0) is skipped by
+        // authored_grid, so a single car needs no distinct start slots.
         let transform = [
-            1.0_f32, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+            1.0_f32, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         ]
         .map(f32::to_bits);
         write_json(
