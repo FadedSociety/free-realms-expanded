@@ -532,8 +532,9 @@ struct Session {
     /// per-frame reports never crowd out its reliable traffic.
     direct: Bucket,
     bytes: Bucket,
-    /// L965: the newest ship report (94/16, by its stamp) since the last tick. The tick hands it
-    /// on once, so the client's frame rate never sets the server's work.
+    /// Latest direct vehicle report (ship, derby or race). Dispatch once per tick or
+    /// immediately before a dependent reliable action.
+
     ship_report: Option<Vec<u8>>,
     secure: Box<osfr_tools::secure_channel::SecureChannel>, // sealed client messages, opened
     sent: u64,

@@ -296,6 +296,41 @@ fn direct(app: &[u8], compressed: bool) -> Vec<u8> {
 }
 
 #[test]
+fn kart_pose_burst_dispatches_only_the_last_arrival_on_tick() {
+    if !test_support::bin_test_target("gateway") {
+        return;
+    }
+    let scratch = test_support::Scratch::new("kart-pose-burst");
+    let options = test_support::options(scratch.state());
+    if !test_support::fixtures_present(&options) {
+        return;
+    }
+    let mut session = test_support::enter(&options, 1);
+    session.recent_on = true;
+    let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let mut world = SharedWorld::new();
+    let mut membership = World::runtime();
+    let mut sessions = SessionMap::new();
+    let mut pose = vec![33, 0, 6, 0];
+    pose.resize(89, 0);
+    for frame in (0..32u32).rev() {
+        pose[40..44].copy_from_slice(&(frame as f32).to_le_bytes());
+        pose[81..85].copy_from_slice(&frame.to_le_bytes());
+        let wire = direct(&wrap(&pose), frame % 2 == 0);
+        session.handle(&socket, &wire, &options, 32 - u64::from(frame),
+            &mut world, &mut membership, &mut sessions).unwrap();
+    }
+    let dispatched = |s: &Session| s.recent.iter()
+        .filter(|r| r["dir"] == "in" && r["family"] == 33).count();
+    assert_eq!(dispatched(&session), 0);
+    assert_eq!(session.ship_report.as_deref(), Some(wrap(&pose).as_slice()));
+    session.dispatch_held(&options, 50, &mut world, &mut membership, &mut sessions).unwrap();
+    session.dispatch_held(&options, 100, &mut world, &mut membership, &mut sessions).unwrap();
+    assert_eq!(dispatched(&session), 1);
+}
+
+
+#[test]
 #[ignore = "requires OSFR_KART_WEAPONS private content and initialization"]
 fn private_direct_pose_reaches_session_and_unlocks_reliable_rocket_use() {
     if !test_support::bin_test_target("gateway") {
@@ -479,8 +514,10 @@ fn private_direct_pose_reaches_session_and_unlocks_reliable_rocket_use() {
             )
             .unwrap();
     }
+    // Both encodings arrived before the tick. Reliable use must flush the newest pose
+    // before the action, not require an intervening tick or process both frames.
     let after = serde_json::to_value(session.gateway.snapshot()).unwrap();
-    assert!(after["gameplay"]["kart_entry"]["race"]["weapon_pose"].is_object());
+    assert_eq!(after, before);
     assert_eq!(
         after["gameplay"]["kart_entry"]["race"]["queued_items"],
         json!([1])
@@ -499,6 +536,9 @@ fn private_direct_pose_reaches_session_and_unlocks_reliable_rocket_use() {
         )
         .unwrap();
     let paid = serde_json::to_value(session.gateway.snapshot()).unwrap();
+    assert!(paid["gameplay"]["kart_entry"]["race"]["weapon_pose"].is_object());
+    let prior = before["gameplay"]["kart_entry"]["race"]["observations"].as_u64().unwrap();
+    assert_eq!(paid["gameplay"]["kart_entry"]["race"]["observations"], prior + 1);
     assert_eq!(
         paid["gameplay"]["kart_entry"]["race"]["queued_items"],
         json!([])

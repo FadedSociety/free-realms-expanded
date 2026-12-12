@@ -3,6 +3,7 @@ use super::*;
 
 /// F3: the derby car's pose head (34/5), held per session for the tick like `SHIP_REPORT`.
 const DERBY_POSE: [u8; 4] = [34, 0, 5, 0];
+const KART_POSE: [u8; 4] = [33, 0, 6, 0];
 
 impl Session {
     /// A direct application packet, alone or out of a Multi frame.
@@ -31,6 +32,12 @@ impl Session {
         // the derby car's pose (34/5), whose stamp is its last 8 bytes (`009f0ce0`).
         let selected = self.selected_character || options.account_store.is_none();
         let inner = message.get(7..).unwrap_or_default();
+        // Racing sends 33/6 even while waiting for Go. Dispatching every frame starved
+        // reliable input in 173100Z. Its tail words are not a verified clock: last arrival wins.
+        if selected && inner.starts_with(&KART_POSE) {
+            self.ship_report = Some(message);
+            return Ok(());
+        }
         if selected && (inner.starts_with(&SHIP_REPORT) || inner.starts_with(&DERBY_POSE)) {
             let stamp = |report: &[u8]| match report.get(7..11) {
                 Some(head) if head == DERBY_POSE => {
@@ -57,7 +64,7 @@ impl Session {
         Ok(())
     }
 
-    /// L965: the newest held report (ship or derby pose) since the last tick, handed on once.
+    /// Dispatch the held vehicle report (ship, derby or kart) once per tick.
     pub(super) fn dispatch_held(
         &mut self,
         options: &Options,
@@ -89,8 +96,15 @@ impl Session {
         membership: &mut World,
         sessions: &mut SessionMap,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        // 33/19 uses the last accepted pose. Flush only for the matching vehicle;
+        // unrelated reliable traffic (including heartbeats) must not drain the slot.
+        let Some(head) = self.ship_report.as_deref().and_then(|report| report.get(7..11)) else {
+            return Ok(());
+        };
         let hit = |message: &Vec<u8>| {
-            matches!(message.get(7..11), Some([34, 0, 14 | 16, 0]))
+            matches!((head, message.get(7..11)),
+                ([34, 0, 5, 0], Some([34, 0, 14 | 16, 0]))
+                | ([33, 0, 6, 0], Some([33, 0, 19, 0])))
                 && matches!(message.get(..2), Some([5 | 6, 0]))
         };
         if messages.iter().any(hit) {
