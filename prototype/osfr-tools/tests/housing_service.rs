@@ -1848,7 +1848,7 @@ fn enabled_lots_have_distinct_scenes_and_shipped_skies() {
             );
         }
     }
-    // P-housing: the Wilds Farm (34, farming_wilds_farmstead_01) joined the 23 houses.
+    // P-housing: the Wilds Farm (34, farming_wilds_farmstead_02) joined the 23 houses.
     assert_eq!(scenes.len(), 24);
 }
 

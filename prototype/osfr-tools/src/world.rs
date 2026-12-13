@@ -872,7 +872,7 @@ impl NpcVisibility {
     /// Re-run the last visibility update (after content changed).
     pub fn refresh(&mut self) -> io::Result<Vec<Vec<u8>>> {
         match (self.zone_id, self.last_position) {
-            (Some(zone), Some(position)) => self.update(zone, position),
+            (Some(zone), Some(position)) => self.update_scene(zone, position, zone != OPEN_WORLD_ZONE),
             _ => Ok(Vec::new()),
         }
     }
@@ -1277,11 +1277,25 @@ impl NpcVisibility {
 
     /// Returns unframed 35/2 additions and 35/3 removals for the current view.
     pub fn update(&mut self, zone_id: u32, position: [f32; 3]) -> io::Result<Vec<Vec<u8>>> {
+        self.update_scene(zone_id, position, false)
+    }
+
+    pub(crate) fn update_scene(
+        &mut self,
+        zone_id: u32,
+        position: [f32; 3],
+        in_house: bool,
+    ) -> io::Result<Vec<Vec<u8>>> {
         if !position.iter().all(|value| value.is_finite()) {
             return Err(invalid("NPC visibility position is not finite"));
         }
-        if self.shared {
-            return Ok(Vec::new()); // (R) Fan-out only in Server's 20 Hz tick.
+        if self.shared && (!in_house || zone_id == OPEN_WORLD_ZONE) {
+            // Re-entering the same property needs fresh actors on the new scene.
+            if self.zone_id.take().is_some() {
+                self.visible.clear();
+                self.last_position = None;
+            }
+            return Ok(Vec::new());
         }
         if self.zone_id != Some(zone_id) {
             self.visible.clear();

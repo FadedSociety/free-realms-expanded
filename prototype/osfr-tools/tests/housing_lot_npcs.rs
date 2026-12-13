@@ -1,5 +1,5 @@
 //! P-housing: an NPC on a player's lot, through the real `Gameplay` entry path. The Wilds Farm
-//! (houses.json property 34, scene `farming_wilds_farmstead_01`) is granted free beside the
+//! (houses.json property 34, scene `farming_wilds_farmstead_02`) is granted free beside the
 //! starter on the first 127/23 (wiki Farms: "Wilds Farm free"; its tutorial quest, client text
 //! 435268, says "Click the Wilds Farm option in your Houses Browser to meet Farmer Chug"). Farmer
 //! Chug (npcs/wilds.json, `house_zone_id` 34) is drawn only to a player inside that lot, answers a
@@ -184,7 +184,7 @@ fn the_wilds_farm_ships_enterable_and_granted_with_the_starter() {
     let row = farm_row();
     assert!(row.enabled && row.granted_with_starter, "{row:?}");
     let scene = row.scene.as_ref().expect("a scene");
-    assert_eq!(scene.name, "farming_wilds_farmstead_01");
+    assert_eq!(scene.name, "farming_wilds_farmstead_02");
     assert_eq!(scene.zone_id, FARM_PROPERTY as u32);
     assert_eq!(row.name_id, WILDS_FARM);
     let (_, position) = chug();
@@ -246,10 +246,18 @@ fn an_old_condo_owner_gains_the_farm_once_without_a_second_kit() {
 /// continent, at the very same coordinates, nothing of him is drawn and a click on him is refused.
 #[test]
 fn farmer_chug_is_drawn_on_the_farm_and_answers_a_click_there_only() {
+    check_lot_guide(false);
+    check_lot_guide(true);
+}
+
+fn check_lot_guide(shared: bool) {
     let content = Content::with_houses();
     let mut game = content.game();
     let farm = farm(&grant(&mut game));
     let (chug_guid, _) = chug();
+    if shared {
+        game.take_shared_fields().expect("the native gateway shares continent actors");
+    }
 
     let entered = game
         .handle_in_world(&enter(farm.instance_guid), &in_world(), 2_000)
@@ -257,7 +265,7 @@ fn farmer_chug_is_drawn_on_the_farm_and_answers_a_click_there_only() {
     let scene = entered.scene_zoning.expect("entering moves the client to the lot");
     assert_eq!(
         (scene.scene.as_str(), scene.id),
-        ("farming_wilds_farmstead_01", FARM_PROPERTY)
+        ("farming_wilds_farmstead_02", FARM_PROPERTY)
     );
     let row = farm_row();
     assert_eq!(scene.position, row.spawn_position);
@@ -278,6 +286,7 @@ fn farmer_chug_is_drawn_on_the_farm_and_answers_a_click_there_only() {
     assert_eq!(chug_actor.name_string_id, FARMER_CHUG_NAME);
     assert_eq!(chug_actor.model_id, FARMER_CHUG_MODEL);
     assert_eq!(actors.len(), 1, "he is the only actor the farm draws");
+    assert!(drawn(&game.update_npc_visibility(&on_farm).unwrap()).is_empty());
 
     let clicked = game
         .handle_in_world(&interact(chug_guid), &on_farm, 4_000)
@@ -291,6 +300,16 @@ fn farmer_chug_is_drawn_on_the_farm_and_answers_a_click_there_only() {
     let left = game.handle_in_world(&LEAVE, &on_farm, 5_000).unwrap();
     let back = left.scene_zoning.expect("leaving returns to the world");
     assert_eq!(&back.position[..3], &in_world().position);
+
+    game.initialize_world(&in_world(), 5_100).unwrap();
+    let continent = game.update_npc_visibility(&in_world()).unwrap();
+    if shared {
+        assert!(drawn(&continent).is_empty(), "continent actors still use shared interest");
+    }
+    game.handle_in_world(&enter(farm.instance_guid), &in_world(), 5_200).unwrap();
+    game.initialize_world(&on_farm, 5_300).unwrap();
+    let again = game.update_npc_visibility(&on_farm).unwrap();
+    assert!(drawn(&again).iter().any(|a| a.actor_id == chug_guid));
 
     // The continent at the same spot: the farm's NPC is neither drawn nor reachable.
     let mut world = content.game();
@@ -462,6 +481,6 @@ fn the_farm_survives_a_reload() {
         .unwrap();
     assert_eq!(
         entered.scene_zoning.map(|scene| scene.scene),
-        Some("farming_wilds_farmstead_01".to_owned())
+        Some("farming_wilds_farmstead_02".to_owned())
     );
 }

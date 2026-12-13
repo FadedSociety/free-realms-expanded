@@ -31,10 +31,13 @@ impl Gameplay {
         &mut self,
         character: &CharacterState,
     ) -> io::Result<Vec<Vec<u8>>> {
+        // Only the continent has a shared field simulation. Private lots still
+        // need their own zone-filtered actors, including on an online gateway.
+        let in_house = self.visiting_house().is_some();
         let mut packets = self
             .npc_visibility
             .as_mut()
-            .map(|visibility| visibility.update(character.zone_id, character.position))
+            .map(|visibility| visibility.update_scene(character.zone_id, character.position, in_house))
             .unwrap_or_else(|| Ok(Vec::new()))?;
         if !packets.is_empty() {
             npc_event(serde_json::json!({

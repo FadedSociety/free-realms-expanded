@@ -52664,7 +52664,7 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "The spot lies inside the Wilds Farm lot scene the client manifest names (Assets_manifest.txt:69126 farming_wilds_farmstead_01.gzne.z, houses.json property 34, zone 34); the client draws him only in that scene (35/2 after the lot's 127/28)"
+            "evidence": "The spot lies inside the Wilds Farm lot scene named by the client (farming_wilds_farmstead_02Areas.xml, areas 4311 and 4313; houses.json property 34, zone 34); the client draws him only in that scene (35/2 after the lot's 127/28)"
           },
           {
             "kind": "reconstructed",
@@ -52680,7 +52680,7 @@
         "house_zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) houses.json property 34 zone_id 34, the Wilds Farm scene farming_wilds_farmstead_01"
+            "evidence": "(R) houses.json property 34 zone_id 34, the Wilds Farm scene farming_wilds_farmstead_02"
           }
         ],
         "greeting_string_id": [
