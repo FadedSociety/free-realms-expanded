@@ -48,9 +48,8 @@ const COIN_STORE_MERCHANT_LIST: u16 = 10;
 const TALK_STRING_ID: u32 = 3300;
 // Supplied locale-id-to-text export: locale row 8075 is exactly "Goodbye".
 const GOODBYE_STRING_ID: u32 = 8075;
-// (R) The native menu's generic Interact label is reused for the Shop choice because its
-// localized Shop label was not recovered. Choice behavior is authoritative in the server.
-const SHOP_STRING_ID: u32 = 432156;
+// Client Global.Text.30139: Coin Shop. Distinguish buying from Talk on a dual-role NPC.
+const SHOP_STRING_ID: u32 = 30_139;
 // (R) The existing server reach is 12 m. Native prompt acquisition has separate client rules.
 pub const INTERACTION_RADIUS: f64 = 12.0;
 const MAX_NPC_FILE_BYTES: u64 = 8 * 1024 * 1024;

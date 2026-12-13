@@ -25742,20 +25742,16 @@
       "npc_id": 9500000596,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
-      "name": "Marian and Tuck",
+      "name": "Marian",
       "name_reason": null,
-      "name_string_id": null,
+      "name_string_id": 5101982,
       "name_string_ids": [
         {
-          "table": "unspecified",
-          "id": 2416601291
-        },
-        {
-          "table": "unspecified",
-          "id": 3031458104
+          "table": "Global.Text",
+          "id": 5101982
         }
       ],
-      "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
+      "name_string_id_reason": null,
       "zone": "Seaside",
       "zone_id": 11,
       "zone_reason": null,
@@ -25764,91 +25760,69 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Archer job merchants (both added 6 August 2013)"
+        "Archer job merchant"
       ],
       "roles": [
         "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Marian near the Information Center; Tuck in Seaside"
+        "Seaside"
       ],
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Point Blank Archer set, Archer shard, ring, necklace, bows (the two stock lists differ slightly)",
+      "vendor_stock": "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of regeneration II; Archer's Ring of Energy II; Archer's Necklace of Bark Skin II; Archer's Horse Bow of Blizzards; Archer's Horse Bow of Volleys.",
       "vendor_stock_reason": null,
       "services": [
-        "Point Blank Archer set, Archer shard, ring, necklace, bows (the two stock lists differ slightly)"
+        "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of regeneration II; Archer's Ring of Energy II; Archer's Necklace of Bark Skin II; Archer's Horse Bow of Blizzards; Archer's Horse Bow of Volleys."
       ],
       "services_reason": null,
       "position": [
-        -629.214133,
-        9.31,
-        -1044.003134
+        -564.5361,
+        -0.24013,
+        -1156.872
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.8572989891886034,
+        -0.11243723429176108,
         0.0,
-        0.5148188449699553
+        0.9936588289472497
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 13 by longest normalized whole-name score 7; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982).",
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          "kind": "wiki",
+          "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          "evidence": "(R) Regional key for Marian; replaces the unbound extra body from Legacy 1753, not a captured actor id."
         }
       ],
       "field_sources": {
         "npc_id": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+            "evidence": "(R) Regional key for Marian; replaces the unbound extra body from Legacy 1753, not a captured actor id."
           }
         ],
         "id_kind": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+            "evidence": "(R) Regional key for Marian; replaces the unbound extra body from Legacy 1753, not a captured actor id."
           }
         ],
         "reference_ids": [
@@ -25867,12 +25841,8 @@
         ],
         "name": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "name_reason": [
@@ -25887,32 +25857,20 @@
         ],
         "name_string_id": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "name_string_id_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "zone": [
@@ -25975,30 +25933,14 @@
         ],
         "title_or_role": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
           }
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
           }
         ],
         "enemy_kind": [
@@ -26009,12 +25951,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
           }
         ],
         "quests_given": [
@@ -26057,12 +25995,8 @@
         ],
         "vendor_stock": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
           }
         ],
         "vendor_stock_reason": [
@@ -26077,12 +26011,8 @@
         ],
         "services": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+            "evidence": "Marian revision 32541, https://freerealms.fandom.com/wiki/Marian, CC BY-SA: Sells, Archer stock."
           }
         ],
         "services_reason": [
@@ -26097,18 +26027,14 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "position_w": [
@@ -26119,45 +26045,426 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) Regional key for Marian; replaces the unbound extra body from Legacy 1753, not a captured actor id."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
           }
         ]
-      }
+      },
+      "heading": -0.225351,
+      "model_id": 4487,
+      "model_file_name": "fairy_f_merchant_archer_african_decadent.agr"
+    },
+    {
+      "npc_id": 9500001024,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Tuck",
+      "name_reason": null,
+      "name_string_id": 5101983,
+      "name_string_ids": [
+        {
+          "table": "Global.Text",
+          "id": 5101983
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Seaside",
+      "zone_id": 11,
+      "zone_reason": null,
+      "region_pages": [
+        "Seaside"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Archer job merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Seaside"
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "vendor_stock": "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of Vitality II; Archer's Necklace of Vitality II; Archer's Ring of Regeneration II; Archer's Horse Bow of Splintering; Archer's Horse Bow of Explosions.",
+      "vendor_stock_reason": null,
+      "services": [
+        "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of Vitality II; Archer's Necklace of Vitality II; Archer's Ring of Regeneration II; Archer's Horse Bow of Splintering; Archer's Horse Bow of Explosions."
+      ],
+      "services_reason": null,
+      "position": [
+        -439.223,
+        -21.17395,
+        -1229.173
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.9689860243117204,
+        0.0,
+        0.24711552903159698
+      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983).",
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional key for Tuck; replaces the unbound extra body from Legacy 1795, not a captured actor id."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key for Tuck; replaces the unbound extra body from Legacy 1795, not a captured actor id."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key for Tuck; replaces the unbound extra body from Legacy 1795, not a captured actor id."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) reference aliases retain resolved W22 keys so unchanged jobs.json trainer ids remain joinable"
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) presence is a directory classification derived from the guide section"
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) this row does not establish an enemy kind"
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "Tuck revision 48994, https://freerealms.fandom.com/wiki/Tuck, CC BY-SA: Sells, Archer stock."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 126; source cell: [client name] [wiki]"
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key for Tuck; replaces the unbound extra body from Legacy 1795, not a captured actor id."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
+          }
+        ]
+      },
+      "heading": 2.642188,
+      "model_id": 4484,
+      "model_file_name": "human_f_merchant_archer_caucasian.agr"
     },
     {
       "npc_id": 9500000597,
@@ -31706,13 +32013,13 @@
       "npc_id": 9500000608,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
-      "name": "Muglap",
+      "name": "Coin Farmer Muglap",
       "name_reason": null,
       "name_string_id": 429168,
       "name_string_ids": [
         {
-          "table": "unspecified",
-          "id": 3257982852
+          "table": "Global.Text",
+          "id": 429168
         }
       ],
       "name_string_id_reason": null,
@@ -31738,77 +32045,55 @@
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Farmer supplies (wiki)",
+      "vendor_stock": "Basic Topsoil (100, 500, 1000), farming supplies and seeds.",
       "vendor_stock_reason": null,
       "services": [
-        "Farmer supplies (wiki)"
+        "Basic Topsoil (100, 500, 1000), farming supplies and seeds."
       ],
       "services_reason": null,
       "position": [
-        -645.663709,
-        9.31,
-        -1043.617703
+        -571.5761,
+        -0.05791444,
+        -1158.147
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.8572989891886034,
+        -0.0855921457272847,
         0.0,
-        0.5148188449699553
+        0.9963302587946424
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 13 by longest normalized whole-name score 7; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168).",
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+          "kind": "wiki",
+          "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          "evidence": "(R) Regional key for Coin Farmer Muglap; replaces the unbound extra body from Legacy 1752, not a captured actor id."
         }
       ],
       "field_sources": {
         "npc_id": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+            "evidence": "(R) Regional key for Coin Farmer Muglap; replaces the unbound extra body from Legacy 1752, not a captured actor id."
           }
         ],
         "id_kind": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+            "evidence": "(R) Regional key for Coin Farmer Muglap; replaces the unbound extra body from Legacy 1752, not a captured actor id."
           }
         ],
         "reference_ids": [
@@ -31827,12 +32112,8 @@
         ],
         "name": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "name_reason": [
@@ -31847,32 +32128,20 @@
         ],
         "name_string_id": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "name_string_id_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "zone": [
@@ -31935,30 +32204,14 @@
         ],
         "title_or_role": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
           }
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
           }
         ],
         "enemy_kind": [
@@ -31969,12 +32222,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
           }
         ],
         "quests_given": [
@@ -32017,12 +32266,8 @@
         ],
         "vendor_stock": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
           }
         ],
         "vendor_stock_reason": [
@@ -32037,12 +32282,8 @@
         ],
         "services": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part E. Merchants and shops, row 131; source cell: [client] [wiki; video reads \"Coin Farmer Mu?lap\" at low confidence]"
+            "evidence": "Muglap revision 46797, https://freerealms.fandom.com/wiki/Muglap, CC BY-SA: Seaside farmer supplies; image Coin Farmer Muglap.png."
           }
         ],
         "services_reason": [
@@ -32057,18 +32298,14 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "position_w": [
@@ -32079,45 +32316,62 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) Regional key for Coin Farmer Muglap; replaces the unbound extra body from Legacy 1752, not a captured actor id."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
           }
         ]
-      }
+      },
+      "heading": -0.171394,
+      "model_id": 488,
+      "model_file_name": "chugawug_farmer_m.adr"
     },
     {
       "npc_id": 9500000609,

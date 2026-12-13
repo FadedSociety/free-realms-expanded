@@ -66,28 +66,1864 @@
     }
   },
   "coverage": {
-    "vendor_keys_total": 197,
-    "vendors_with_item_ids": 166,
-    "vendors_without_item_ids": 31,
+    "vendor_keys_total": 198,
+    "vendors_with_item_ids": 169,
+    "vendors_without_item_ids": 29,
     "wiki_npc_pages_with_sells_lists": 94,
     "unique_wiki_stock_names": 1133,
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 5,
     "item_names_considered": 1139,
-    "items_resolved": 2549,
+    "items_resolved": 2594,
     "items_ambiguous": 20,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2549,
+    "items_with_stores_price": 2594,
     "mapped_items_without_stores_price": 0,
-    "vendors_with_runtime_item_ids": 166,
+    "vendors_with_runtime_item_ids": 169,
     "t797_pet_kit_rows": 326,
-    "reconstructed_vendors": 68,
-    "reconstructed_stock_rows": 612
+    "reconstructed_vendors": 69,
+    "reconstructed_stock_rows": 633
   },
   "vendors": [
+    {
+      "npc_id": 9500000608,
+      "npc_name": "Coin Farmer Muglap",
+      "npc_content_file": "seaside.json",
+      "vendor_stock_description": "Basic Topsoil (100, 500, 1000), farming supplies and seeds.",
+      "stock_completeness": "reconstructed_by_analogy",
+      "reconstruction": {
+        "kind": "reconstructed",
+        "evidence": "(R) Muglap rev 46797 identifies this farmer and his trade; client 429168 and Legacy 1752 place Coin Farmer Muglap. Same farm supplies as Wug by analogy with Vending Machine rev 46940; not a captured shelf or quote."
+      },
+      "item_ids": [
+        78660,
+        78661,
+        78662,
+        14261,
+        38715,
+        38716,
+        38717,
+        38718,
+        38719,
+        38720,
+        38722,
+        38724,
+        38726,
+        38728,
+        38730,
+        38732,
+        15963,
+        15964,
+        15965,
+        15966,
+        15967
+      ],
+      "items": [
+        {
+          "item_id": 78660,
+          "item_name": "Basic Topsoil (100)",
+          "source_stock_name": "Basic Topsoil (100)",
+          "item_name_id": 5103094,
+          "purchase_price_coins": 6,
+          "member_price_coins": 5,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103094,
+            "english_text": "Basic Topsoil (100)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78660,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 78661,
+          "item_name": "Basic Topsoil (500)",
+          "source_stock_name": "Basic Topsoil (500)",
+          "item_name_id": 5103096,
+          "purchase_price_coins": 23,
+          "member_price_coins": 20,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103096,
+            "english_text": "Basic Topsoil (500)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78661,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 78662,
+          "item_name": "Basic Topsoil (1000)",
+          "source_stock_name": "Basic Topsoil (1000)",
+          "item_name_id": 5103098,
+          "purchase_price_coins": 39,
+          "member_price_coins": 35,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103098,
+            "english_text": "Basic Topsoil (1000)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78662,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 14261,
+          "item_name": "Briarapple Seed",
+          "source_stock_name": "Briarapple Seed",
+          "item_name_id": 435440,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 435440,
+            "english_text": "Briarapple Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 14261,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38715,
+          "item_name": "Bumbleberry Seed",
+          "source_stock_name": "Bumbleberry Seed",
+          "item_name_id": 148454,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148454,
+            "english_text": "Bumbleberry Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38715,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38716,
+          "item_name": "Spiralmint Seed",
+          "source_stock_name": "Spiralmint Seed",
+          "item_name_id": 148455,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148455,
+            "english_text": "Spiralmint Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38716,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38717,
+          "item_name": "Wildroot Seed",
+          "source_stock_name": "Wildroot Seed",
+          "item_name_id": 148456,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148456,
+            "english_text": "Wildroot Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38717,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38718,
+          "item_name": "Snowberry Seed",
+          "source_stock_name": "Snowberry Seed",
+          "item_name_id": 148457,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148457,
+            "english_text": "Snowberry Seed",
+            "item_type": 1,
+            "min_profile_rank": 3,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38718,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38719,
+          "item_name": "Rainleaf Seed",
+          "source_stock_name": "Rainleaf Seed",
+          "item_name_id": 148458,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148458,
+            "english_text": "Rainleaf Seed",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38719,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38720,
+          "item_name": "Gummyfruit Seed",
+          "source_stock_name": "Gummyfruit Seed",
+          "item_name_id": 148459,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148459,
+            "english_text": "Gummyfruit Seed",
+            "item_type": 1,
+            "min_profile_rank": 7,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38720,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38722,
+          "item_name": "Starnut Seed",
+          "source_stock_name": "Starnut Seed",
+          "item_name_id": 148461,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148461,
+            "english_text": "Starnut Seed",
+            "item_type": 1,
+            "min_profile_rank": 9,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38722,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38724,
+          "item_name": "Stickfruit Seed",
+          "source_stock_name": "Stickfruit Seed",
+          "item_name_id": 148463,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148463,
+            "english_text": "Stickfruit Seed",
+            "item_type": 1,
+            "min_profile_rank": 11,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38724,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38726,
+          "item_name": "Chugaroot Seed",
+          "source_stock_name": "Chugaroot Seed",
+          "item_name_id": 148465,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148465,
+            "english_text": "Chugaroot Seed",
+            "item_type": 1,
+            "min_profile_rank": 13,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38726,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38728,
+          "item_name": "Moonbean Seed",
+          "source_stock_name": "Moonbean Seed",
+          "item_name_id": 148467,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148467,
+            "english_text": "Moonbean Seed",
+            "item_type": 1,
+            "min_profile_rank": 15,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38728,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38730,
+          "item_name": "Briarmelon Seed",
+          "source_stock_name": "Briarmelon Seed",
+          "item_name_id": 148469,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148469,
+            "english_text": "Briarmelon Seed",
+            "item_type": 1,
+            "min_profile_rank": 17,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38730,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38732,
+          "item_name": "Sunleaf Seed",
+          "source_stock_name": "Sunleaf Seed",
+          "item_name_id": 148471,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148471,
+            "english_text": "Sunleaf Seed",
+            "item_type": 1,
+            "min_profile_rank": 19,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38732,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15963,
+          "item_name": "Bug Repellent",
+          "source_stock_name": "Bug Repellent",
+          "item_name_id": 434527,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434527,
+            "english_text": "Bug Repellent",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15963,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15964,
+          "item_name": "Fungus Killer",
+          "source_stock_name": "Fungus Killer",
+          "item_name_id": 434526,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434526,
+            "english_text": "Fungus Killer",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15964,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15965,
+          "item_name": "Dynamite",
+          "source_stock_name": "Dynamite",
+          "item_name_id": 434525,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434525,
+            "english_text": "Dynamite",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15965,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15966,
+          "item_name": "Chainsaw Fuel",
+          "source_stock_name": "Chainsaw Fuel",
+          "item_name_id": 434524,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434524,
+            "english_text": "Chainsaw Fuel",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15966,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15967,
+          "item_name": "Miracle Grow",
+          "source_stock_name": "Miracle Grow",
+          "item_name_id": 434523,
+          "purchase_price_coins": 20,
+          "member_price_coins": 18,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Coin Farmer Muglap: trade rev 46797, individual farming goods by analogy with Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 434523,
+            "english_text": "Miracle Grow",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15967,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 9500000596,
+      "npc_name": "Marian",
+      "npc_content_file": "seaside.json",
+      "vendor_stock_description": "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of regeneration II; Archer's Ring of Energy II; Archer's Necklace of Bark Skin II; Archer's Horse Bow of Blizzards; Archer's Horse Bow of Volleys.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        75002,
+        75003,
+        75186,
+        75196,
+        75214,
+        75233,
+        75738,
+        75739,
+        75740,
+        75741,
+        75742,
+        75743
+      ],
+      "wiki_stock_page": {
+        "title": "Marian",
+        "url": "https://freerealms.fandom.com/wiki/Marian",
+        "revision_timestamp": "2013-09-24T02:44:29Z",
+        "section": "Sells",
+        "license": "CC BY-SA"
+      },
+      "items": [
+        {
+          "item_id": 75002,
+          "item_name": "Archer's Horse Bow of Volleys",
+          "source_stock_name": "Archer's Horse Bow of Volleys",
+          "item_name_id": 131886,
+          "purchase_price_coins": 850,
+          "member_price_coins": 765,
+          "sell_price_coins": 85,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Horse Bow of Volleys",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 131886,
+            "english_text": "{n}Archer's Horse Bow of Volleys{pl=\"Archer's Horse Bow of Volleys\"}",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75002,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75003,
+          "item_name": "Archer's Horse Bow of Blizzards",
+          "source_stock_name": "Archer's Horse Bow of Blizzards",
+          "item_name_id": 131887,
+          "purchase_price_coins": 850,
+          "member_price_coins": 765,
+          "sell_price_coins": 85,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Horse Bow of Blizzards",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 131887,
+            "english_text": "{n}Archer's Horse Bow of Blizzards{pl=\"Archer's Horse Bow of Blizzards\"}",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75003,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75186,
+          "item_name": "Archer's Necklace of Bark Skin II",
+          "source_stock_name": "Archer's Necklace of Bark Skin II",
+          "item_name_id": 130930,
+          "purchase_price_coins": 81,
+          "member_price_coins": 72,
+          "sell_price_coins": 8,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Necklace of Bark Skin II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130930,
+            "english_text": "Archer's Necklace of Bark Skin II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75186,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75196,
+          "item_name": "Archer's Ring of Energy II",
+          "source_stock_name": "Archer's Ring of Energy II",
+          "item_name_id": 130940,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Ring of Energy II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130940,
+            "english_text": "Archer's Ring of Energy II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75196,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75214,
+          "item_name": "Archer's Power Shard of Regeneration II",
+          "source_stock_name": "Archer's Power Shard of regeneration II",
+          "item_name_id": 130958,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Power Shard of regeneration II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130958,
+            "english_text": "Archer's Power Shard of Regeneration II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75214,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75233,
+          "item_name": "Archer's Flair Shard of Spores",
+          "source_stock_name": "Archer's Flair Shard of Spores",
+          "item_name_id": 130977,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Archer's Flair Shard of Spores",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130977,
+            "english_text": "{n}Archer's Flair Shard of Spores{pl=\"Archer's Flair Shard of Spores\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75233,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75738,
+          "item_name": "Point Blank Archer Tunic",
+          "source_stock_name": "Point Blank Archer Tunic",
+          "item_name_id": 132746,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Tunic",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132746,
+            "english_text": "Point Blank Archer Tunic",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75738,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75739,
+          "item_name": "Point Blank Archer Boots",
+          "source_stock_name": "Point Blank Archer Boots",
+          "item_name_id": 132747,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Boots",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132747,
+            "english_text": "{n}Point Blank Archer Boots{pl=\"Point Blank Archer Boots\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75739,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75740,
+          "item_name": "Point Blank Archer Gloves",
+          "source_stock_name": "Point Blank Archer Gloves",
+          "item_name_id": 132748,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Gloves",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132748,
+            "english_text": "{n}Point Blank Archer Gloves{pl=\"Point Blank Archer Gloves\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75740,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75741,
+          "item_name": "Point Blank Archer Cap",
+          "source_stock_name": "Point Blank Archer Cap",
+          "item_name_id": 132749,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Cap",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132749,
+            "english_text": "Point Blank Archer Cap",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75741,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75742,
+          "item_name": "Point Blank Archer Leggings",
+          "source_stock_name": "Point Blank Archer Leggings",
+          "item_name_id": 132750,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Leggings",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132750,
+            "english_text": "{n}Point Blank Archer Leggings{pl=\"Point Blank Archer Leggings\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75742,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75743,
+          "item_name": "Point Blank Archer Quiver",
+          "source_stock_name": "Point Blank Archer Quiver",
+          "item_name_id": 132751,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Marian",
+            "url": "https://freerealms.fandom.com/wiki/Marian",
+            "revision_timestamp": "2013-09-24T02:44:29Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Quiver",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132751,
+            "english_text": "Point Blank Archer Quiver",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75743,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 9500001024,
+      "npc_name": "Tuck",
+      "npc_content_file": "seaside.json",
+      "vendor_stock_description": "Point Blank Archer Quiver; Point Blank Archer Leggings; Point Blank Archer Cap; Point Blank Archer Gloves; Point Blank Archer Boots; Point Blank Archer Tunic; Archer's Flair Shard of Spores; Archer's Power Shard of Vitality II; Archer's Necklace of Vitality II; Archer's Ring of Regeneration II; Archer's Horse Bow of Splintering; Archer's Horse Bow of Explosions.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        75004,
+        75005,
+        75181,
+        75191,
+        75225,
+        75233,
+        75738,
+        75739,
+        75740,
+        75741,
+        75742,
+        75743
+      ],
+      "wiki_stock_page": {
+        "title": "Tuck",
+        "url": "https://freerealms.fandom.com/wiki/Tuck",
+        "revision_timestamp": "2025-05-31T20:23:04Z",
+        "section": "Sells",
+        "license": "CC BY-SA"
+      },
+      "items": [
+        {
+          "item_id": 75004,
+          "item_name": "Archer's Horse Bow of Explosions",
+          "source_stock_name": "Archer's Horse Bow of Explosions",
+          "item_name_id": 131888,
+          "purchase_price_coins": 850,
+          "member_price_coins": 765,
+          "sell_price_coins": 85,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Horse Bow of Explosions",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 131888,
+            "english_text": "{n}Archer's Horse Bow of Explosions{pl=\"Archer's Horse Bow of Explosions\"}",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75004,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75005,
+          "item_name": "Archer's Horse Bow of Splintering",
+          "source_stock_name": "Archer's Horse Bow of Splintering",
+          "item_name_id": 131889,
+          "purchase_price_coins": 850,
+          "member_price_coins": 765,
+          "sell_price_coins": 85,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Horse Bow of Splintering",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 131889,
+            "english_text": "Archer's Horse Bow of Splintering",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75005,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75181,
+          "item_name": "Archer's Ring of Regeneration II",
+          "source_stock_name": "Archer's Ring of Regeneration II",
+          "item_name_id": 130925,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Ring of Regeneration II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130925,
+            "english_text": "Archer's Ring of Regeneration II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75181,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75191,
+          "item_name": "Archer's Necklace of Vitality II",
+          "source_stock_name": "Archer's Necklace of Vitality II",
+          "item_name_id": 130935,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Necklace of Vitality II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130935,
+            "english_text": "Archer's Necklace of Vitality II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75191,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75225,
+          "item_name": "Archer's Power Shard of Vitality II",
+          "source_stock_name": "Archer's Power Shard of Vitality II",
+          "item_name_id": 130969,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Power Shard of Vitality II",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130969,
+            "english_text": "Archer's Power Shard of Vitality II",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75225,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75233,
+          "item_name": "Archer's Flair Shard of Spores",
+          "source_stock_name": "Archer's Flair Shard of Spores",
+          "item_name_id": 130977,
+          "purchase_price_coins": 806,
+          "member_price_coins": 725,
+          "sell_price_coins": 80,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Archer's Flair Shard of Spores",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 130977,
+            "english_text": "{n}Archer's Flair Shard of Spores{pl=\"Archer's Flair Shard of Spores\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75233,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75738,
+          "item_name": "Point Blank Archer Tunic",
+          "source_stock_name": "Point Blank Archer Tunic",
+          "item_name_id": 132746,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Tunic",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132746,
+            "english_text": "Point Blank Archer Tunic",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75738,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75739,
+          "item_name": "Point Blank Archer Boots",
+          "source_stock_name": "Point Blank Archer Boots",
+          "item_name_id": 132747,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Boots",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132747,
+            "english_text": "{n}Point Blank Archer Boots{pl=\"Point Blank Archer Boots\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75739,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75740,
+          "item_name": "Point Blank Archer Gloves",
+          "source_stock_name": "Point Blank Archer Gloves",
+          "item_name_id": 132748,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Gloves",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132748,
+            "english_text": "{n}Point Blank Archer Gloves{pl=\"Point Blank Archer Gloves\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75740,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75741,
+          "item_name": "Point Blank Archer Cap",
+          "source_stock_name": "Point Blank Archer Cap",
+          "item_name_id": 132749,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Cap",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132749,
+            "english_text": "Point Blank Archer Cap",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75741,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75742,
+          "item_name": "Point Blank Archer Leggings",
+          "source_stock_name": "Point Blank Archer Leggings",
+          "item_name_id": 132750,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Leggings",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132750,
+            "english_text": "{n}Point Blank Archer Leggings{pl=\"Point Blank Archer Leggings\"}",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75742,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 75743,
+          "item_name": "Point Blank Archer Quiver",
+          "source_stock_name": "Point Blank Archer Quiver",
+          "item_name_id": 132751,
+          "purchase_price_coins": 403,
+          "member_price_coins": 362,
+          "sell_price_coins": 40,
+          "member_only": null,
+          "price_basis": "(R) stores.json reference price; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "Tuck",
+            "url": "https://freerealms.fandom.com/wiki/Tuck",
+            "revision_timestamp": "2025-05-31T20:23:04Z",
+            "section": "Sells",
+            "listed_as": "Point Blank Archer Quiver",
+            "license": "CC BY-SA"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 132751,
+            "english_text": "Point Blank Archer Quiver",
+            "item_type": 1,
+            "min_profile_rank": 4,
+            "mapping_policy": "Exact normalized locale name, including inflection markup."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 75743,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
     {
       "npc_id": 9500000475,
       "npc_name": "Farmer Wug",
@@ -101799,24 +103635,14 @@
       "npc_content_file": "seaside.json",
       "reason": "(R) Kelpy sells his oceanfront home; house deeds are Type 16 rows the coin store refuses (housing preview soft-lock)."
     },
-    {
-      "npc_id": 9500000596,
-      "npc_name": "Marian and Tuck",
-      "npc_content_file": "seaside.json",
-      "reason": "(R) An aggregate record for two NPCs (Marian and Tuck); their Point Blank Archer stock is known, but the record has no single locale name for a drawable actor. Splitting it is NPC content work."
-    },
+
     {
       "npc_id": 9500000601,
       "npc_name": "Merchant stubs with no quest or stock list: Aimee , Amai , Cierci , Kenny , Michelle Oceanflutter , Mystic Glint , Panoply Flakywings , Paul Powers , Pinky Punchytoes , Raith , Selma , Winnie",
       "npc_content_file": "seaside.json",
       "reason": "(R) An aggregate record for twelve wiki merchant stubs; no single NPC name."
     },
-    {
-      "npc_id": 9500000608,
-      "npc_name": "Muglap",
-      "npc_content_file": "seaside.json",
-      "reason": "(R) Muglap's farmer supplies are known, but the client locale names him only 'Coin Farmer Muglap' (429168); a spawn row needs a name id that reads exactly 'Muglap', so he stays undrawn and unstocked."
-    },
+
     {
       "npc_id": 9500000748,
       "npc_name": "Foreman Hetfield",

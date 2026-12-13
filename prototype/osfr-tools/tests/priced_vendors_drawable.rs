@@ -117,6 +117,9 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
 
 /// The brief's representative subset; each row opens its real 165/10 coin window.
 const REPRESENTATIVE: &[u64] = &[
+    9_500_000_596, // Marian
+    9_500_001_024, // Tuck, not a copy of Marian
+    9_500_000_608, // Coin Farmer Muglap
     9_500_000_482,
     9_500_000_746,
     9_500_000_339,

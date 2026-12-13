@@ -66,7 +66,7 @@ const OPEN_WORLD: u32 = 0;
 /// `job_trainers.json` Smitty row for "Become a Blacksmith" (profile 16).
 const LEARN_BLACKSMITH_LABEL: u32 = 412_314;
 /// `npc_interaction::SHOP_STRING_ID`, the 26/9 menu label whose action is `Shop`.
-const SHOP_LABEL: u32 = 432_156;
+const SHOP_LABEL: u32 = 30_139;
 const MERCHANDISE_END_TEXT: u32 = 90_073;
 const CANCELATION_END_TEXT: u32 = 90_737;
 

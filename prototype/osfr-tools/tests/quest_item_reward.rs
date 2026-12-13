@@ -74,7 +74,7 @@ const ABSENT: i32 = 999_999;
 /// Melninster, a shipped vendor (`vendors.json`) whose shop buys any `stores.json` item.
 const VENDOR: u64 = 9_500_000_045;
 /// The 26/9 Shop option label (`npc_interaction::SHOP_STRING_ID`).
-const SHOP_LABEL: u32 = 432_156;
+const SHOP_LABEL: u32 = 30_139;
 
 struct Fixture {
     content: ContentFixture,

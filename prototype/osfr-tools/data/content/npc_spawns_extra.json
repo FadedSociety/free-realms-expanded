@@ -7650,50 +7650,7 @@
       ],
       "position_w": null
     },
-    {
-      "spawn_guid": 100000001752,
-      "legacy_npc_id": 1752,
-      "model_id": 488,
-      "model_file_name": "chugawug_farmer_m.adr",
-      "name": "Coin Farmer Muglap",
-      "name_string_id": 429168,
-      "position": [
-        -571.5761,
-        -0.05791444,
-        -1158.147
-      ],
-      "heading": -0.171394,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:514; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1752 (ModelId=488, ModelFileName=chugawug_farmer_m.adr, NameId=429168)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000001753,
-      "legacy_npc_id": 1753,
-      "model_id": 4487,
-      "model_file_name": "fairy_f_merchant_archer_african_decadent.agr",
-      "name": "Marian",
-      "name_string_id": 5101982,
-      "position": [
-        -564.5361,
-        -0.24013,
-        -1156.872
-      ],
-      "heading": -0.225351,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:515; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1753 (ModelId=4487, ModelFileName=fairy_f_merchant_archer_african_decadent.agr, NameId=5101982)."
-        }
-      ],
-      "position_w": null
-    },
+
     {
       "spawn_guid": 100000001755,
       "legacy_npc_id": 1755,
@@ -8194,28 +8151,7 @@
       "position_w": null,
       "texture_alias": "tanktop"
     },
-    {
-      "spawn_guid": 100000001795,
-      "legacy_npc_id": 1795,
-      "model_id": 4484,
-      "model_file_name": "human_f_merchant_archer_caucasian.agr",
-      "name": "Tuck",
-      "name_string_id": 5101983,
-      "position": [
-        -439.223,
-        -21.17395,
-        -1229.173
-      ],
-      "heading": 2.642188,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:555; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1795 (ModelId=4484, ModelFileName=human_f_merchant_archer_caucasian.agr, NameId=5101983)."
-        }
-      ],
-      "position_w": null
-    },
+
     {
       "spawn_guid": 100000001796,
       "legacy_npc_id": 1796,

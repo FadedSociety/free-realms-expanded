@@ -696,7 +696,7 @@ fn the_mechanic_opens_the_garage_for_a_driver_and_turns_the_carless_away() {
 fn a_kart_bought_from_the_mechanic_is_a_loadout_at_once() {
     use osfr_tools::npc_interaction::{MerchantBuyRequestV2, encode_merchant_buy_66_43};
     const ANDREA: u64 = 9_000_000_008;
-    const SHOP_LABEL: u32 = 432_156;
+    const SHOP_LABEL: u32 = 30_139;
     const BLAST_SPEEDSTER: i32 = 56_984;
     let content = Content::new().with_release_items();
     let mut state = content.state();

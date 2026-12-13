@@ -368,7 +368,11 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
     // dressing (3,300). EV: the captured login stream's three Halloween actors at the Blackspore
     // warpstone are rows tagged halloween, so they leave with the event (3,303). L1217: Little J's
     // body beside Snowhill's ice fishing hole (3,304).
-    assert_eq!(extra_rows.len(), 3304);
+    // The three Seaside traders now draw from regional rows. Never leave a twin extra behind.
+    for (actor, legacy) in [(9_500_000_608, 1752), (9_500_000_596, 1753), (9_500_001_024, 1795)] {
+        assert!(actors.contains(&actor), "missing Seaside merchant {actor}");
+        assert!(!extra_rows.iter().any(|row| row["legacy_npc_id"] == legacy));
+    }
     assert_eq!(captured_actors.len(), 9);
     println!(
         "NPC placements: {regional_legacy} Legacy, {regional_reconstructed} reconstructed; {} extra spawns, {} capture-confirmed",

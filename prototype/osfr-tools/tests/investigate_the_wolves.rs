@@ -103,7 +103,7 @@ const ARENA_ZONE: u32 = 9_600;
 const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
 const VELA: u64 = 9_500_000_281;
 /// `npc_interaction::SHOP_STRING_ID`: the 26/9 Shop option label.
-const SHOP_LABEL: u32 = 432_156;
+const SHOP_LABEL: u32 = 30_139;
 
 // ---------------------------------------------------------------------------
 // Fixture helpers.

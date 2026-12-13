@@ -113,7 +113,7 @@ fn vendor_menu_shop_buy_sell_and_close_use_coin_shop_validation() {
     ).unwrap();
     let talk = art["icons"]["talk"].as_i64().unwrap() as i32;
     let shop = art["icons"]["shop"].as_i64().unwrap() as i32;
-    for value in [1i32, talk, 3300, 0, 0, 0, 0, 2, shop, 432156, 0, 0, 0, 0] {
+    for value in [1i32, talk, 3300, 0, 0, 0, 0, 2, shop, 30_139, 0, 0, 0, 0] {
         expected_menu.extend(value.to_le_bytes());
     }
     expected_menu.extend(9u32.to_le_bytes());
@@ -859,7 +859,7 @@ const COBBLESTONE_ZONE: u32 = 3;
 const SWAMP_VENDOR: u64 = 9_500_000_007;
 const SWAMP_ZONE: u32 = 1;
 /// `npc_interaction::SHOP_STRING_ID`: the 26/9 label of the Shop choice.
-const SHOP_LABEL: u32 = 432_156;
+const SHOP_LABEL: u32 = 30_139;
 /// The shipped catalogue's one client-reported goal (Cooking 101's second step).
 const CLIENT_GOAL_QUEST: u32 = 3_050_004;
 const CLIENT_GOAL: u32 = 30_500_041;

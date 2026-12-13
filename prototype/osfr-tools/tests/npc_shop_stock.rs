@@ -48,7 +48,7 @@ const MR_TWINKLE: u64 = 9_500_000_758;
 /// The NPC file that carries Mr. Twinkle's row.
 const MR_TWINKLE_FILE: &str = "snowhill.json";
 /// Vendor-role NPCs with no priced stock: no Shop choice, so no empty window.
-const NO_SHOP_VENDORS: usize = 31;
+const NO_SHOP_VENDORS: usize = NO_SHOP.len();
 /// The vendor-role NPCs that offer no Shop, pinned so a stock change or a new
 /// vendor without stock has to be a deliberate content edit. Each is listed with
 /// its reason in `vendors.json` `unstocked_vendors`: no trade (camp guards,
@@ -83,9 +83,7 @@ const NO_SHOP: &[u64] = &[
     9_500_000_566,
     9_500_000_584,
     9_500_000_593,
-    9_500_000_596,
     9_500_000_601,
-    9_500_000_608,
     9_500_000_748,
     9_500_000_758,
     9_500_000_852,

@@ -83,12 +83,13 @@ const CONSUMERS: [(&str, &[&str], usize, usize, usize); 4] = [
     // B2 event shops: 162 audited event rows added, 118 of them B3's new item rows (12 in the
     // captured inventory).
     // Wug adds 21 farming goods to both sets: six captured and fifteen from the supplement.
-    ("stores.json", &["item_id"], 18_199, 868, 17_576),
+    // Tuck adds the Necklace of Vitality II price; the two Archer shelves add 12 distinct IDs.
+    ("stores.json", &["item_id"], 18_200, 868, 17_577),
     // P-kart-garage: the two mechanics' 280 kart ids (the same 13 captured), none shared with
     // the other vendors' stock. P-vendor-stock: 435 more ids across 67 reconstructed shops (41
     // captured), all table rows.
     // B2: Zobs no longer stocks the Sanctuary Birthday T-Shirt 9095 (a Coin Shop shirt).
-    ("vendors.json", &["item_id", "item_ids"], 1_901, 388, 1_901),
+    ("vendors.json", &["item_id", "item_ids"], 1_913, 395, 1_913),
     (
         "recipes.json",
         &["definition_id", "recipe_item_definition_id"],
