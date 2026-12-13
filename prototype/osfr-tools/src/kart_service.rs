@@ -1639,6 +1639,9 @@ impl KartService {
     pub fn prepare(&mut self, context: RaceContext, now_ms: u64) -> Result<(), ServiceError> {
         self.begin(context, now_ms)?;
         self.phase = RacePhase::Preparing;
+        if let Some(ai) = &mut self.ai {
+            ai.register(now_ms);
+        }
         Ok(())
     }
 
@@ -1808,7 +1811,11 @@ impl KartService {
         // C6: the AI racers' poses and the board, while the race runs and through the results hold.
         if let Some(guid) = self.context.map(|context| context.player_guid) {
             let racing = self.phase == RacePhase::Racing;
-            if racing || (self.phase == RacePhase::Finished && self.close_at_ms.is_some()) {
+            if matches!(self.phase, RacePhase::Preparing | RacePhase::Countdown) {
+                if let Some(ai) = &mut self.ai {
+                    ai.hold_grid(now_ms, &mut replies);
+                }
+            } else if racing || (self.phase == RacePhase::Finished && self.close_at_ms.is_some()) {
                 let position = self
                     .weapon_pose
                     .map_or(self.last_position, |observed| observed.pose.position);

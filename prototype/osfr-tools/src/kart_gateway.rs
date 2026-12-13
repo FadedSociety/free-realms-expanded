@@ -501,6 +501,12 @@ impl KartGateway {
         // Every track pays the one registered price (the base package's, with the Kart Driver's
         // `activity_xp` already applied above) and reports the base speedway to the registry.
         let mut tracks = kart_tracks::load(directory)?;
+        let ai = crate::kart_ai::KartAi::load(directory)?.map(Arc::new);
+        if let Some(field) = &ai {
+            for track in tracks.values_mut() {
+                field.orient_grid(track)?;
+            }
+        }
         if let Some(base) = &content.race {
             for track in tracks.values_mut() {
                 track.race.reward = base.reward;
@@ -662,7 +668,7 @@ impl KartGateway {
             vehicles: Vehicles::load(directory)?,
             looks: Looks::load(directory)?,
             garage_content: GarageContent::load(directory)?,
-            ai: crate::kart_ai::KartAi::load(directory)?.map(Arc::new),
+            ai,
         };
         if result.state.active.is_some() {
             result.rebuild_entry()?;

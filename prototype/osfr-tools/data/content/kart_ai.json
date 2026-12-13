@@ -75,16 +75,20 @@
       "lap_seconds": 53.5
     },
     "sh_kt_track": {
-      "lap_seconds": 26.5
+      "lap_seconds": 26.5,
+      "drive_gates": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
     },
     "sg_kt_track2": {
-      "lap_seconds": 45.0
+      "lap_seconds": 45.0,
+      "drive_gates": [30, 31, 32, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
     },
     "bw_kt_track": {
-      "lap_seconds": 68.0
+      "lap_seconds": 68.0,
+      "drive_gates": [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 3]
     },
     "ss_kt_track": {
-      "lap_seconds": 75.0
+      "lap_seconds": 75.0,
+      "drive_gates": [44, 43, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 37, 38, 39, 40, 42, 41, 1]
     }
   },
   "rows": [
@@ -345,6 +349,10 @@
     }
   ],
   "source": [
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) One-based routes through the client collision curtains. Grid toward the first leaf; not race validation order. Tangletrack 161t4ZXcLyU 4-16s starts toward the peak before the long side; Frost Ridge FIcowedH54g 24-38s runs down the right then left; Sandstorm tYpKJNMh5Ns 18-32s takes the inside fork. Thunder Falls kNZtSg_Qrsw 28-36s has a separate downhill approach; join at the nearest finish leaf. Branch choices and straight lines between leaf centers need driven-lap review."
+    },
     {
       "kind": "client",
       "evidence": "Retail capture lab/reports/original-minigame-packets racing-*-op33 and the raw packets_racing_minigame.pcapng: five AI 33/11 blocks (vehicles), the seven racers' guids (slot*0x10 << 32 | 0x01700652), the seven 35/2 AddNpc bodies (frames 16794-17349, 334 bytes; driver_npc_hex is the slot 1 body, and the seven differ only in actor guid, name, model and grid position), the grid offsets of the first eight 33/5 frames (slots 1-7 at +-10/+-5/0 m across and 0/25/50 m ahead of slot 0, all at the start height), and the 33/14 stream (i32 @0x08 place, f32 @0x0c gap to the leader, f32 @0x10 distance to run, f32 @0x1d the racer's current-lap clock, four leader guids @0x29; all eight rows about every 50 ms) and the first AI lap (53.49 s on the 1805 m Wildwood loop). Roster by slot: Lily Leadfoot 19358 (871), Zoomer Rex 19359 (872), Jet Swiftpass 19363 (891), Layla Octane 19361 (888), Mai Redline 19362 (888), Connor Rush 19364 (869), Screamin' Steven 19344 (891). Rival names 101902, 394366, 101905, 101908, 101910, 101907, 395167, 101920, 101923 (Mirana Vega, row 651: MiniGameData description 3466 'place higher than Mirana Vega')."

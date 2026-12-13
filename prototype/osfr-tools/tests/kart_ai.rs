@@ -14,7 +14,7 @@ use osfr_tools::{
     inventory::Inventory,
     kart_gateway::{KartGateway, KartGatewayContent, KartRewardClaim},
     profiles::Profiles,
-    kart_service::{GateRule, KartServiceContent, RacePhase},
+    kart_service::{GateRule, KartServiceContent, RacePhase, ScheduledFrame},
     kart_tracks,
 };
 use std::{collections::BTreeSet, fs, path::PathBuf};
@@ -106,6 +106,7 @@ fn race_of(scene: &str) -> KartServiceContent {
 struct Race {
     kart: KartGateway,
     register: Vec<Vec<u8>>,
+    before_green: Vec<Vec<u8>>,
     /// Everything the server sent from the green light on, in order.
     after_green: Vec<Vec<u8>>,
     race: KartServiceContent,
@@ -129,8 +130,27 @@ fn drive(row: u32, speed: f32) -> Race {
     go.extend(active.context.instance_id.to_le_bytes());
     go.extend(PLAYER.to_le_bytes());
     // The client loads for a few seconds first: the schedule's states 4-6 and 33/4 go out then.
-    let mut sent = kart.tick(5_000).unwrap();
+    let mut preparing = kart.tick(5_000).unwrap();
     kart.handle(&go, 6_000).unwrap();
+    // Sample the actual green light, not the catch-up tick after the last scheduled frame.
+    let green = race.schedule.iter().find(|s| matches!(s.frame, ScheduledFrame::Countdown(0))).unwrap();
+    let countdown = kart.state().race.as_ref().unwrap();
+    let start = countdown.countdown_started_ms + green.at_ms - countdown.countdown_offset_ms;
+    let countdown_poses = kart.tick(start - 1).unwrap();
+    let mut sent = kart.tick(start).unwrap();
+    for slot in 1..=7 {
+        let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
+        let grid = registered.iter().find(pose).unwrap();
+        let mut clock = u32_at(grid, 81);
+        for frames in [&preparing, &countdown_poses] {
+            let held = frames.iter().find(pose).unwrap();
+            assert_eq!(&held[4..81], &grid[4..81], "row {row} slot {slot} drifted");
+            assert!(u32_at(held, 81) > clock);
+            clock = u32_at(held, 81);
+        }
+        assert!(u32_at(sent.iter().find(pose).unwrap(), 81) > clock);
+    }
+    preparing.extend(countdown_poses);
     let mut now = 6_000 + race.schedule.last().unwrap().at_ms;
     sent.extend(kart.tick(now).unwrap());
     let phase = |kart: &KartGateway| kart.state().race.as_ref().unwrap().phase;
@@ -191,8 +211,26 @@ fn drive(row: u32, speed: f32) -> Race {
     Race {
         kart,
         register: registered,
+        before_green: preparing,
         after_green: sent,
         race,
+    }
+}
+
+#[test]
+fn rivals_leave_the_grid_forward_without_teleporting() {
+    for row in [28, 37, 38, 567, 578] {
+        let race = drive(row, 40.0);
+        for slot in 1..=7 {
+            let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
+            let grid = race.register.iter().find(pose).unwrap();
+            let go = race.after_green.iter().find(pose).unwrap();
+            let dot = f32_at(grid, 28) * f32_at(go, 28) + f32_at(grid, 36) * f32_at(go, 36);
+            assert!(dot > 0.4, "row {row} slot {slot} turned at Go: {dot}");
+            for axis in [40, 44, 48] {
+                assert!((f32_at(grid, axis) - f32_at(go, axis)).abs() < 0.01, "row {row} slot {slot} jumped");
+            }
+        }
     }
 }
 
@@ -303,13 +341,13 @@ fn seven_racers_join_the_grid_after_the_kart_and_the_client_waits_for_them() {
 fn the_schedule_announces_the_seven_racers_not_zero() {
     let race = drive(28, 40.0);
     let counts: Vec<u32> = race
-        .after_green
+        .before_green
         .iter()
+        .chain(&race.after_green)
         .filter(|f| sub(f) == Some(4))
         .map(|f| u32_at(f, 4))
         .collect();
-    // The schedule's 33/4 sits before the green light (sent on the way to it), so check the
-    // shipped race config the gateway built: no step says zero.
+    // The count is announced during preparation; no later step may reset it to zero.
     assert!(!counts.is_empty() && counts.iter().all(|c| *c == 7), "{counts:?}");
     let ready = race.register.iter().filter(|f| sub(f) == Some(4)).count();
     assert_eq!(ready, 0, "33/4 follows the client's join, not the register");

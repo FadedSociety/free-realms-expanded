@@ -89,11 +89,14 @@ pub struct AiRacerSpec {
     pub look: usize,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TrackPace {
     /// Seconds the pace-1.0 racer needs for one loop of the track's gate waypoints.
     pub lap_seconds: f32,
+    /// One-based coverage leaves in driving order, starting at the end of the grid straight.
+    #[serde(default)]
+    pub drive_gates: Option<Vec<u32>>,
 }
 
 /// A rival a row names ("Place higher than ..."): it replaces the driver of `slot` for that row.
@@ -184,6 +187,40 @@ struct Shared {
 }
 
 impl KartAi {
+    /// The grid and the moving field must use the same first straight. Collision leaves
+    /// are not ordered, and some leaves belong to mutually exclusive branches.
+    pub(crate) fn orient_grid(&self, track: &mut crate::kart_tracks::TrackPackage) -> io::Result<()> {
+        let scene = &track.scene.scene;
+        let Some(order) = self.file.tracks.get(scene).and_then(|p| p.drive_gates.as_ref()) else {
+            return Ok(());
+        };
+        let race = &track.race;
+        let bad = || invalid(format!("invalid kart AI drive_gates for {scene}"));
+        let Some(GateRule::Coverage { finish_gate, min_gates }) = race.gate_rule else {
+            return Err(bad());
+        };
+        if order.len() < (min_gates as usize).max(3) || !order.contains(&finish_gate) {
+            return Err(bad());
+        }
+        let mut seen = [false; crate::kart_service::MAX_GATES];
+        for &gate in order {
+            if gate == 0
+                || gate as usize > race.gates.len()
+                || gate as usize > seen.len()
+                || std::mem::replace(&mut seen[gate as usize - 1], true)
+            {
+                return Err(bad());
+            }
+        }
+        let [x, _, z] = race.gates[order[0] as usize - 1].position;
+        let [gx, _, gz] = race.start_position;
+        if (x - gx).hypot(z - gz) < 1.0 {
+            return Err(bad());
+        }
+        track.heading_deg = (x - gx).atan2(z - gz).to_degrees();
+        Ok(())
+    }
+
     pub fn load(directory: &Path) -> io::Result<Option<Self>> {
         let path = directory.join(FILE);
         let metadata = match std::fs::symlink_metadata(&path) {
@@ -293,27 +330,38 @@ impl KartAi {
         let pace = self.file.tracks.get(scene)?;
         let row_cfg = row.and_then(|id| self.file.rows.iter().find(|r| r.game_id == id));
         let scale = f64::from(row_cfg.and_then(|r| r.pace_scale).unwrap_or(1.0));
-        let points: Vec<[f64; 3]> = race
-            .gates
-            .iter()
-            .map(|g| g.position.map(f64::from))
-            .collect();
-        let path = Path3::new(points)?;
-        let len = path.len;
         let start = race.start_position.map(f64::from);
-        let s_grid = path.project([start[0], start[2]]);
-        let finish_index = match race.gate_rule {
-            Some(GateRule::Coverage { finish_gate, .. }) => (finish_gate as usize).saturating_sub(1),
-            None => path.pts.len() - 1,
-        }
-        .min(path.pts.len() - 1);
-        let s_finish = path.cum[finish_index];
-        // Metres of the first lap: grid to the finish gate along the loop, a full loop at least
-        // half long (a coverage lap cannot close within the first leaves).
-        let mut d0 = (s_finish - s_grid).rem_euclid(len);
+        let finish = match race.gate_rule {
+            Some(GateRule::Coverage { finish_gate, .. }) => finish_gate,
+            None => race.gates.len() as u32,
+        };
+        let (path, finish_index, s_grid) = if let Some(order) = &pace.drive_gates {
+            let finish_index = order.iter().position(|&id| id == finish)?;
+            let points = order
+                .iter()
+                .map(|id| {
+                    let gate = race.gates.get(id.checked_sub(1)? as usize)?;
+                    Some(gate.position.map(f64::from))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            let path = Path3::new(points)?;
+            // Negative arc is a one-time approach, not part of each lap. Projecting the grid
+            // onto the loop instead displaced Thunder Falls by 231 m during the join fade.
+            let s_grid = -dist2(start, path.pts[0]);
+            (path, finish_index, s_grid)
+        } else {
+            let path = Path3::new(race.gates.iter().map(|g| g.position.map(f64::from)).collect())?;
+            let s_grid = path.project([start[0], start[2]]);
+            (path, finish.checked_sub(1)? as usize, s_grid)
+        };
+        let len = path.len;
+        let s_finish = *path.cum.get(finish_index)?;
+        // A finish at the end of the approach still needs a full circuit.
+        let mut d0 = (s_finish - s_grid.max(0.0)).rem_euclid(len);
         if d0 < 0.5 * len {
             d0 += len;
         }
+        d0 -= s_grid.min(0.0);
         let laps = race.laps.max(1);
         let total = d0 + f64::from(laps - 1) * len;
         let top_speed = len / f64::from(pace.lap_seconds);
@@ -352,6 +400,7 @@ impl KartAi {
             driver_npcs: self.file.driver_npcs,
             racers,
             path,
+            start,
             s_grid,
             d0,
             total,
@@ -361,6 +410,7 @@ impl KartAi {
             pose_interval_ms: self.file.pose_interval_ms,
             board_interval_ms: self.file.board_interval_ms,
             started_ms: None,
+            registered_ms: 0,
             next_pose_ms: 0,
             next_board_ms: 0,
             p_local: 0.0,
@@ -483,7 +533,8 @@ pub struct AiField {
     driver_npcs: bool,
     racers: Vec<Racer>,
     path: Path3,
-    /// The arc coordinate of the loop point nearest the local grid slot.
+    start: [f64; 3],
+    /// Projected grid arc, or minus the length of a separate starting straight.
     s_grid: f64,
     /// Metres of the first lap.
     d0: f64,
@@ -495,6 +546,7 @@ pub struct AiField {
     pose_interval_ms: u64,
     board_interval_ms: u64,
     started_ms: Option<u64>,
+    registered_ms: u64,
     next_pose_ms: u64,
     next_board_ms: u64,
     /// The local racer's progress in metres since its grid slot.
@@ -709,6 +761,25 @@ impl AiField {
         body
     }
 
+    // The client integrates remote vehicles even before Go, including downhill drift.
+    // Keep the registration pose live, without starting the board or the lap clock.
+    pub(crate) fn register(&mut self, now_ms: u64) {
+        self.registered_ms = now_ms;
+        self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
+    }
+
+    pub(crate) fn hold_grid(&mut self, now_ms: u64, replies: &mut Vec<Vec<u8>>) {
+        if now_ms < self.next_pose_ms {
+            return;
+        }
+        self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
+        let clock = now_ms.saturating_sub(self.registered_ms);
+        for r in &self.racers {
+            let body = self.pose_body(r.grid, self.basis, [0.0; 3], r.slot, clock, false);
+            replies.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
+        }
+    }
+
     /// Go: the clock starts and the first poses and board go out on the next tick.
     pub fn start(&mut self, now_ms: u64) {
         self.started_ms = Some(now_ms);
@@ -720,12 +791,21 @@ impl AiField {
         self.finished = None;
     }
 
+    fn position_at(&self, arc: f64) -> [f64; 3] {
+        if self.s_grid < 0.0 && arc < 0.0 {
+            let t = arc / self.s_grid;
+            let first = self.path.pts[0];
+            return std::array::from_fn(|i| first[i] + (self.start[i] - first[i]) * t);
+        }
+        self.path.at(arc)
+    }
+
     /// The racer's pose at race second `t_s`: on the loop, plus the grid offset that fades over
     /// `join_s`, heading along the loop.
     fn pose_at(&self, r: &Racer, t_s: f64) -> ([f64; 3], [f32; 9], [f32; 3]) {
         let arc = self.s_grid + self.progress(r, t_s);
-        let on_loop = self.path.at(arc);
-        let on_grid = self.path.at(self.s_grid + r.ahead);
+        let on_loop = self.position_at(arc);
+        let on_grid = self.position_at(self.s_grid + r.ahead);
         let fade = if self.join_s <= 0.0 {
             0.0
         } else {
@@ -737,7 +817,7 @@ impl AiField {
             on_loop[1] + (r.grid[1] - on_grid[1]) * fade,
             on_loop[2] + (r.grid[2] - on_grid[2]) * fade,
         ];
-        let (a, b) = (self.path.at(arc - 6.0), self.path.at(arc + 6.0));
+        let (a, b) = (self.position_at(arc - 6.0), self.position_at(arc + 6.0));
         let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
         let n = dx.hypot(dz).max(1e-9);
         let (sin, cos) = (dx / n, dz / n);
@@ -759,6 +839,19 @@ impl AiField {
         }
         let len = self.path.len;
         let s = self.path.project([f64::from(position[0]), f64::from(position[2])]);
+        // A driver still on the starting straight has not yet earned the distance to
+        // the first gate, even if a later part of the circuit passes near the grid.
+        if self.s_grid < 0.0 && laps_done == 0 && self.p_local < -self.s_grid {
+            let [x, _, z] = position.map(f64::from);
+            let first = self.path.pts[0];
+            let forward = ((x - self.start[0]) * (first[0] - self.start[0])
+                + (z - self.start[2]) * (first[2] - self.start[2])) / -self.s_grid;
+            let straight = forward.clamp(0.0, -self.s_grid);
+            if dist2([x, 0.0, z], self.position_at(self.s_grid + straight)) <= dist2([x, 0.0, z], self.path.at(s)) {
+                self.p_local = straight;
+                return;
+            }
+        }
         // Progress candidates differ by whole loops; take the one nearest the last.
         let base = (s - self.s_grid).rem_euclid(len);
         let m = ((self.p_local - base) / len).round();
@@ -865,7 +958,7 @@ impl AiField {
         if now_ms >= self.next_pose_ms {
             self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
             let t = now_ms.saturating_sub(started) as f64 / 1000.0;
-            let clock = now_ms.saturating_sub(started);
+            let clock = now_ms.saturating_sub(self.registered_ms);
             for r in &self.racers {
                 let (pos, basis, vel) = self.pose_at(r, t);
                 let body = self.pose_body(pos, basis, vel, r.slot, clock, true);
