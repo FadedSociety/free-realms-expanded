@@ -261,9 +261,9 @@ fn order_debits_exact_price_and_grants_once() {
     assert_eq!(reply.len(), 26);
     let once = snapshot(&shop);
 
-    // The same packet is paid at most once: success is replayed, state is untouched.
+    // No new item arrives on replay: success would strand the native purchase overlay.
     let replay = shop.handle(&packet).expect("replay parses");
-    assert_eq!(replay.result_code, station_cash::ORDER_SUCCESS);
+    assert_eq!(replay.result_code, station_cash::ORDER_FAILURE);
     assert!(!replay.changed);
     assert!(
         replay
@@ -275,7 +275,7 @@ fn order_debits_exact_price_and_grants_once() {
         replay
             .replies
             .iter()
-            .any(|reply| reply.starts_with(&[66, 0, 4, 0, 71, 0, 0, 0, 1, 0, 0, 0]))
+            .any(|reply| reply.starts_with(&[66, 0, 4, 0, 71, 0, 0, 0, 2, 0, 0, 0]))
     );
     assert_eq!(snapshot(&shop), once);
 }
@@ -469,8 +469,9 @@ fn order_response_tracking_id_precedes_result() {
     let reply = order_reply(&replay.replies);
     assert_eq!(
         client_order_response(reply),
-        (2, 1, "2".to_string(), 0, other.price)
+        (2, station_cash::ORDER_FAILURE, "2".to_string(), 0, 0)
     );
+    assert_eq!(client_outcome(2, reply), (true, false));
     assert_eq!(snapshot(&shop), paid);
 
     // (d) An unknown bundle (item 8 has no Station Cash row) with tracking 3: order failure.
@@ -2072,7 +2073,7 @@ fn a_boombox_order_debits_once_and_grants_one_and_a_replay_grants_nothing() {
     let once = snapshot(&shop);
 
     let replay = shop.handle(&packet).expect("replay parses");
-    assert_eq!(replay.result_code, station_cash::ORDER_SUCCESS);
+    assert_eq!(replay.result_code, station_cash::ORDER_FAILURE);
     assert!(!replay.changed);
     assert_eq!(
         snapshot(&shop),

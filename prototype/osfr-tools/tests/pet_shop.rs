@@ -127,8 +127,8 @@ fn replaying_an_order_gives_no_second_pet_and_no_second_debit() {
     let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, TINT));
     assert_eq!(
         order_result(&replies),
-        station_cash::ORDER_SUCCESS,
-        "a paid duplicate still answers success"
+        station_cash::ORDER_FAILURE,
+        "without a second adoption the client must not wait for a new item"
     );
     assert!(!outcome.gameplay_changed && !outcome.state_changed);
     assert!(

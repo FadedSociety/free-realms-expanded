@@ -206,8 +206,8 @@ fn buying_a_ride_greys_it_out_and_the_second_order_is_refused() {
         let replay = shop.handle(&buy(1, ride)).unwrap();
         assert_eq!(
             order_result(&replay.replies),
-            (1, station_cash::ORDER_SUCCESS),
-            "a paid packet replays as success ({ride})"
+            (1, REFUSED),
+            "a replay must not promise another item ({ride})"
         );
         assert!(!replay.changed);
         assert!(requirements_in(&replay.replies).is_none());

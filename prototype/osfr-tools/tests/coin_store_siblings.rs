@@ -1653,7 +1653,7 @@ fn gateway_sc_wallet_and_ride_order_are_atomic_and_replay_once() {
         .unwrap();
     assert_eq!(
         order_result(&inner_packets(&replay)),
-        station_cash::ORDER_SUCCESS
+        station_cash::ORDER_FAILURE
     );
     assert!(!replay.state_changed);
     assert_eq!(gateway.snapshot(), once);
@@ -1772,7 +1772,7 @@ fn gateway_sc_balance_and_ride_survive_reload() {
         .unwrap();
     assert_eq!(
         order_result(&inner_packets(&replay)),
-        station_cash::ORDER_SUCCESS
+        station_cash::ORDER_FAILURE
     );
     assert!(!replay.state_changed);
     assert_eq!(wallet_balance(&inner_packets(&replay)), 50);

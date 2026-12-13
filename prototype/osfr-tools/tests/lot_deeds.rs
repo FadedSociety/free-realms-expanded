@@ -245,12 +245,12 @@ fn buying_a_deed_grants_its_lot_once_and_charges_once() {
     assert_eq!(balance(&paid), 1_000 - BOG_SHORE_PRICE, "charged once");
     assert_eq!(deed_items(&paid), 0, "the deed never enters the inventory");
 
-    // A replay of the paid order answers success and changes nothing.
+    // A replay cannot grant a second lot or report a new sale.
     let replay = game
         .handle_in_world(&order(1, BOG_SHORE_DEED), &character(), 2_000)
         .unwrap();
     assert!(!replay.changed);
-    assert_eq!(order_result(&replay.replies).0, station_cash::ORDER_SUCCESS);
+    assert_eq!(order_result(&replay.replies), (station_cash::ORDER_FAILURE, 0));
     assert_eq!(game.state(), paid);
 
     // A second purchase of a lot the player owns is refused with no charge.

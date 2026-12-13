@@ -1256,18 +1256,14 @@ impl Wallet {
             && !self.welcomed
     }
 
-    fn replay(&self, order: &OrderDetail, tracking_id: u32) -> Option<u32> {
-        self.orders
-            .iter()
-            .rev()
-            .find(|record| {
-                record.tracking_id == tracking_id
-                    && record.store_id == order.store_id
-                    && record.bundle_id == order.bundle_id
-                    && record.quantity == order.quantity
-                    && record.tint == order.tint
-            })
-            .map(|record| record.total)
+    fn already_paid(&self, order: &OrderDetail, tracking_id: u32) -> bool {
+        self.orders.iter().rev().any(|record| {
+            record.tracking_id == tracking_id
+                && record.store_id == order.store_id
+                && record.bundle_id == order.bundle_id
+                && record.quantity == order.quantity
+                && record.tint == order.tint
+        })
     }
 }
 
@@ -1438,7 +1434,7 @@ pub fn preview(
     grant_lot: LotGrant,
 ) -> OrderOutcome {
     let (result, total) = match price(catalogue, wallet, inventory, order) {
-        Ok((listing, _, _, None))
+        Ok((listing, _, _, false))
             if listing.deed && grant_lot(listing.item_id, false).is_none() =>
         {
             (ORDER_FAILURE, 0)
@@ -1472,18 +1468,15 @@ pub fn place_order(
         Ok(priced) => priced,
         Err(result) => return refusal(order, result),
     };
-    // A replay of a fully paid order returns its result without touching state.
-    if let Some(old_total) = replay {
+    // The client restarts tracking IDs at 1. A matching paid order grants nothing, so a
+    // second success would wait forever for NewItemsData (ScriptsBase.lua:4996,19853).
+    // Refuse this attempt with its own tracking ID and zero charge; keep the paid receipt.
+    if replay {
         return OrderOutcome {
-            result_code: ORDER_SUCCESS,
+            result_code: ORDER_FAILURE,
             replies: vec![
                 wallet_packet(wallet.balance),
-                order_packet(
-                    order.tracking_id,
-                    ORDER_SUCCESS,
-                    &order.tracking_id.to_string(),
-                    old_total,
-                ),
+                order_packet(order.tracking_id, ORDER_FAILURE, &order.tracking_id.to_string(), 0),
             ],
             ..OrderOutcome::default()
         };
@@ -1549,14 +1542,14 @@ pub fn owns_item(inventory: &InventoryState, item_id: i32) -> bool {
         .any(|item| item.definition_id == item_id && item.count > 0 && item.rental.is_none())
 }
 
-/// Checks run in this order: the listing, the replay (a paid duplicate still answers success),
+/// Checks run in this order: the listing, the paid-order history (before any new charge),
 /// ownership of a ride (a second copy would stack or duplicate it and waste the SC), the balance.
 fn price<'a>(
     catalogue: &'a Catalogue,
     wallet: &Wallet,
     inventory: &InventoryState,
     order: &OrderRequest,
-) -> Result<(&'a Listing, OrderDetail, u32, Option<u32>), u32> {
+) -> Result<(&'a Listing, OrderDetail, u32, bool), u32> {
     if order.gift || order.coupon || order.details.len() != 1 {
         return Err(ORDER_FAILURE);
     }
@@ -1566,8 +1559,8 @@ fn price<'a>(
     }
     let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
     let total = listing.price;
-    let replay = wallet.replay(&detail, order.tracking_id);
-    if replay.is_none() {
+    let replay = wallet.already_paid(&detail, order.tracking_id);
+    if !replay {
         if listing.owned_by(inventory) {
             return Err(ORDER_FAILURE);
         }
