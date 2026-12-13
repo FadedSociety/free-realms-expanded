@@ -219,8 +219,11 @@ fn drive(row: u32, speed: f32) -> Race {
 
 #[test]
 fn rivals_leave_the_grid_forward_without_teleporting() {
-    for row in [28, 37, 38, 567, 578] {
+    // Client race_mini_map initMap: Sacred Grove, Snowhill, Briarwood, Wilds, Seaside.
+    for (row, map) in [(28, 1), (37, 2), (38, 3), (567, 4), (578, 5)] {
         let race = drive(row, 40.0);
+        let config = race.register.iter().find(|p| sub(p) == Some(34)).unwrap();
+        assert_eq!(u32_at(config, 8), map, "row {row} projects racers onto the wrong track");
         for slot in 1..=7 {
             let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
             let grid = race.register.iter().find(pose).unwrap();

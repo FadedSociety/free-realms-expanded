@@ -886,6 +886,11 @@ impl KartGateway {
             .as_ref()
             .ok_or_else(|| invalid("no active kart entry"))?;
         let mut content = self.content.entry.clone();
+        // 33/34 word 1 selects both the outline and the projection of every racer's world pose.
+        // Bind at registration, including a restored race, without changing the saved template.
+        if let Some(map) = self.ai.as_ref().and_then(|ai| ai.minimap(&active.context.scene.scene)) {
+            content.race_config.words[1] = u32::from(map);
+        }
         // The captured kart transform is a fixed track spawn, not the avatar's
         // prior world location. Its translation is also present in 33/11.
         // 33/5 has a slot, not a GUID; register words are rebound by on_register.

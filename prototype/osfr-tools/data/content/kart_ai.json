@@ -72,22 +72,27 @@
   ],
   "tracks": {
     "sg_kt_track": {
-      "lap_seconds": 53.5
+      "lap_seconds": 53.5,
+      "minimap": 1
     },
     "sh_kt_track": {
       "lap_seconds": 26.5,
+      "minimap": 2,
       "drive_gates": [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
     },
     "sg_kt_track2": {
       "lap_seconds": 45.0,
+      "minimap": 4,
       "drive_gates": [30, 31, 32, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
     },
     "bw_kt_track": {
       "lap_seconds": 68.0,
+      "minimap": 3,
       "drive_gates": [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 3]
     },
     "ss_kt_track": {
       "lap_seconds": 75.0,
+      "minimap": 5,
       "drive_gates": [44, 43, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 37, 38, 39, 40, 42, 41, 1]
     }
   },
@@ -349,6 +354,10 @@
     }
   ],
   "source": [
+    {
+      "kind": "client",
+      "evidence": "race_mini_map frame 1 initMap: 1 Sacred Grove, 2 Snowhill, 3 Briarwood, 4 Wilds, 5 Seaside. ScriptsBase RaceMiniMap:SetRacerLocation projects (z,-x). Changing only SetRaceConfig word 1 from 1 to 3 restored the Briarwood outline and dots on Tangletrack."
+    },
     {
       "kind": "reconstructed",
       "evidence": "(R) One-based routes through the client collision curtains. Grid toward the first leaf; not race validation order. Tangletrack 161t4ZXcLyU 4-16s starts toward the peak before the long side; Frost Ridge FIcowedH54g 24-38s runs down the right then left; Sandstorm tYpKJNMh5Ns 18-32s takes the inside fork. Thunder Falls kNZtSg_Qrsw 28-36s has a separate downhill approach; join at the nearest finish leaf. Branch choices and straight lines between leaf centers need driven-lap review."

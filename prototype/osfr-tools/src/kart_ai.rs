@@ -94,6 +94,8 @@ pub struct AiRacerSpec {
 pub struct TrackPace {
     /// Seconds the pace-1.0 racer needs for one loop of the track's gate waypoints.
     pub lap_seconds: f32,
+    /// `race_mini_map` initMap selector. Older track files keep the captured map.
+    pub minimap: Option<u8>,
     /// One-based coverage leaves in driving order, starting at the end of the grid straight.
     #[serde(default)]
     pub drive_gates: Option<Vec<u32>>,
@@ -187,6 +189,10 @@ struct Shared {
 }
 
 impl KartAi {
+    pub(crate) fn minimap(&self, scene: &str) -> Option<u8> {
+        self.file.tracks.get(scene)?.minimap
+    }
+
     /// The grid and the moving field must use the same first straight. Collision leaves
     /// are not ordered, and some leaves belong to mutually exclusive branches.
     pub(crate) fn orient_grid(&self, track: &mut crate::kart_tracks::TrackPackage) -> io::Result<()> {
@@ -271,6 +277,9 @@ impl KartAi {
             }
         }
         for pace in file.tracks.values() {
+            if pace.minimap.is_some_and(|id| !(1..=7).contains(&id)) {
+                return Err(invalid("kart minimap must name a client map (1-7)"));
+            }
             if !(5.0..=600.0).contains(&pace.lap_seconds) {
                 return Err(invalid("invalid kart ai lap seconds"));
             }

@@ -143,8 +143,8 @@ pub struct PlayerState {
     pub counter: u32,
 }
 
-/// ORIGINAL `33/34` body: the captured 21 wire words in order. Field *semantics* beyond the wire
-/// layout are unrecovered, so the words stay positional instead of being named.
+/// ORIGINAL `33/34`: the captured 21 wire words in order. Word 1 (zero-based) selects
+/// RaceMiniMap:initMap (Tangletrack A/B, 1 vs 3). Preserve all other words verbatim.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RaceConfig {
