@@ -108,7 +108,12 @@ fn vendor_menu_shop_buy_sell_and_close_use_coin_shop_validation() {
     expected_menu.extend(VENDOR_ID.to_le_bytes());
     expected_menu.push(0);
     expected_menu.extend(2i32.to_le_bytes());
-    for value in [1i32, 0, 3300, 0, 0, 0, 0, 2, 0, 432156, 0, 0, 0, 0] {
+    let art: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(data.join("npc_menu_icons.json")).unwrap(),
+    ).unwrap();
+    let talk = art["icons"]["talk"].as_i64().unwrap() as i32;
+    let shop = art["icons"]["shop"].as_i64().unwrap() as i32;
+    for value in [1i32, talk, 3300, 0, 0, 0, 0, 2, shop, 432156, 0, 0, 0, 0] {
         expected_menu.extend(value.to_le_bytes());
     }
     expected_menu.extend(9u32.to_le_bytes());

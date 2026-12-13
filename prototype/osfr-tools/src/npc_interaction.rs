@@ -20,6 +20,7 @@ use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs, io,
+    num::NonZeroU16,
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -395,11 +396,72 @@ struct OpenDialogue {
     close_echo_expected: bool,
 }
 
+#[derive(Deserialize)]
+struct MenuIconFile {
+    schema_version: u32,
+    icons: MenuIcons,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MenuIcons {
+    talk: NonZeroU16,
+    turn_in_quest: NonZeroU16,
+    shop: NonZeroU16,
+    race: NonZeroU16,
+    derby: NonZeroU16,
+    derby_lobby: NonZeroU16,
+    garage: NonZeroU16,
+    soccer: NonZeroU16,
+    card_duel: NonZeroU16,
+    buy_card_pack: NonZeroU16,
+    dig_site: NonZeroU16,
+    fish: NonZeroU16,
+    tower_defense: NonZeroU16,
+    pirates: NonZeroU16,
+    board_game: NonZeroU16,
+    board_lobby: NonZeroU16,
+    learn: NonZeroU16,
+    challenge: NonZeroU16,
+}
+
+impl MenuIcons {
+    fn for_action(&self, action: &NpcAction, derby_lobby: Option<(u32, u32)>) -> i32 {
+        let image = match action {
+            NpcAction::Talk => self.talk,
+            NpcAction::TurnInQuest { .. } => self.turn_in_quest,
+            NpcAction::Shop => self.shop,
+            NpcAction::Race => self.race,
+            NpcAction::Derby => self.derby,
+            NpcAction::Garage => self.garage,
+            NpcAction::Soccer { .. } => self.soccer,
+            NpcAction::CardDuel { .. } => self.card_duel,
+            NpcAction::BuyCardPack { .. } => self.buy_card_pack,
+            NpcAction::DigSite { .. } => self.dig_site,
+            NpcAction::Fish => self.fish,
+            NpcAction::TowerDefense { .. } => self.tower_defense,
+            NpcAction::Pirates { .. } => self.pirates,
+            NpcAction::BoardGame { .. } => self.board_game,
+            NpcAction::Lobby { lobby_type } => {
+                if derby_lobby.is_some_and(|(kind, _)| kind == *lobby_type) {
+                    self.derby_lobby
+                } else {
+                    self.board_lobby
+                }
+            }
+            NpcAction::Learn { .. } => self.learn,
+            NpcAction::Challenge { .. } => self.challenge,
+        };
+        i32::from(image.get())
+    }
+}
+
 /// The loaded NPC, price and vendor-stock tables. Immutable after [`NpcInteraction::load`];
 /// shared through an `Arc` so cloning a `Gameplay` per request stays cheap.
 #[derive(Clone)]
 struct NpcContent {
     npcs: BTreeMap<u64, NpcRecord>,
+    menu_icons: Option<MenuIcons>,
     prices: BTreeMap<i32, StorePrice>,
     /// (R) The NPC `vendor` role and this explicit `vendors.json` item list together authorize
     /// which priced items an NPC may sell (see `load`).
@@ -513,10 +575,23 @@ impl NpcInteraction {
                 return Err(invalid("invalid or duplicate store price row"));
             }
         }
-        let vendor_path = npc_dir
+        let content_dir = npc_dir
             .parent()
-            .ok_or_else(|| invalid("NPC content directory has no parent"))?
-            .join("vendors.json");
+            .ok_or_else(|| invalid("NPC content directory has no parent"))?;
+        let menu_icons = match read_bounded(&content_dir.join("npc_menu_icons.json"), 64 * 1024) {
+            Ok(bytes) => {
+                let file: MenuIconFile = serde_json::from_slice(&bytes)
+                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+                if file.schema_version != 1 {
+                    return Err(invalid("unsupported NPC menu icon schema"));
+                }
+                Some(file.icons)
+            }
+            // Older content packs shipped text-only menus.
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
+        let vendor_path = content_dir.join("vendors.json");
         let vendor_bytes = read_bounded(&vendor_path, MAX_VENDOR_FILE_BYTES)?;
         let vendor_file: VendorFile = serde_json::from_slice(&vendor_bytes)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
@@ -550,6 +625,7 @@ impl NpcInteraction {
         Ok(Self {
             content: Arc::new(NpcContent {
                 npcs,
+                menu_icons,
                 prices,
                 vendor_items,
                 race_gates: BTreeSet::new(),
@@ -809,7 +885,7 @@ impl NpcInteraction {
             .ok_or(NpcInteractionError::UnknownNpc)?;
         check_range(npc, self.in_house, zone_id, position)?;
         let options = self.build_options(npc, quests)?;
-        let packet = interaction_list_packet(npc, &options)?;
+        let packet = interaction_list_packet(npc, &options, &self.content)?;
         // (R) Keep one active NPC/menu per session until another interaction or close.
         self.active = Some(ActiveInteraction {
             npc_id,
@@ -1530,6 +1606,7 @@ fn check_range(
 fn interaction_list_packet(
     npc: &NpcRecord,
     options: &[InteractionOption],
+    content: &NpcContent,
 ) -> Result<Vec<u8>, NpcInteractionError> {
     if npc.name.len() > MAX_NAME_BYTES || options.len() > MAX_MENU_OPTIONS {
         return Err(NpcInteractionError::InvalidOption);
@@ -1542,8 +1619,11 @@ fn interaction_list_packet(
     packet.push(u8::from(options.len() == 1));
     packet.extend((options.len() as i32).to_le_bytes());
     for option in options {
-        // Native menu record as used by opening_world::menu: seven dwords per choice.
-        for value in [option.id, 0, option.string_id as i32, 0, 0, 0, 0] {
+        // 00a38570 passes word two to radialMenu:setButton as the image ID.
+        let icon = content.menu_icons.as_ref().map_or(0, |icons| {
+            icons.for_action(&option.action, content.derby_lobby)
+        });
+        for value in [option.id, icon, option.string_id as i32, 0, 0, 0, 0] {
             packet.extend(value.to_le_bytes());
         }
     }

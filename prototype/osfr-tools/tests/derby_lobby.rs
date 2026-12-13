@@ -512,6 +512,14 @@ fn the_gate_lists_the_lobby_under_the_solo_derby() {
     let solo = menu_option(&menu, SOLO_LABEL).expect("the solo derby");
     let lobby = menu_option(&menu, LOBBY_LABEL).expect("the Demo Derby Lobby");
     assert!(solo < lobby, "the lobby comes after the match");
+    // Same gate, distinct images: the solo event and the room browser are different actions.
+    let packet = menu.iter().find(|p| p.starts_with(&[26, 0, 9, 0])).unwrap();
+    let icons = read_json(&data().join("npc_menu_icons.json"));
+    for (id, action) in [(solo, "derby"), (lobby, "derby_lobby")] {
+        let at = 17 + (id as usize - 1) * 28;
+        let image = u32::from_le_bytes(packet[at + 4..at + 8].try_into().unwrap());
+        assert_eq!(image, icons["icons"][action]);
+    }
 
     let chosen = gateway.handle_at(&wrap(&npc_select(DERBY_GATE, lobby)), 2_100).unwrap();
     assert_eq!(chosen.open_lobby, Some(LOBBY));

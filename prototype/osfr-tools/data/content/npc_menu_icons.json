@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "source": [
+    "Interaction menu artwork. Image IDs, not locale or option IDs. A server restart loads changes.",
+    "26/9: 00aa2360 → 00aa2220 → 00aa1600; 00a38570 passes row word 2 to setButton (ScriptsBase.lua:5376).",
+    "packets_demoderby_minigame.pcapng frame 26: Derby 7549, lobby 11622. packets_racing_minigame.pcapng frame 45: racing 7567. packets_soccer_minigame.pcapng frame 109: soccer 1317. (R) Apply by action even where the label differs.",
+    "(R) Talk, Shop and quest use the client example ScriptsBase.lua:27572–27576, not a captured vendor. Card pack uses Shop. Other defaults follow client image names, with context_minigame for games without specific evidence."
+  ],
+  "icons": {
+    "talk": 138,
+    "turn_in_quest": 20,
+    "shop": 453,
+    "race": 7567,
+    "derby": 7549,
+    "derby_lobby": 11622,
+    "garage": 140,
+    "soccer": 1317,
+    "card_duel": 7591,
+    "buy_card_pack": 453,
+    "dig_site": 1114,
+    "fish": 20740,
+    "tower_defense": 1320,
+    "pirates": 1114,
+    "board_game": 1311,
+    "board_lobby": 1311,
+    "learn": 8062,
+    "challenge": 1114
+  }
+}
