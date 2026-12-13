@@ -1,5 +1,10 @@
 {
   "schema_version": 1,
+  "groups": {
+    "radius_m": 9.0,
+    "max_gap_ms": 8500,
+    "max_attackers": 0
+  },
   "source": [
     {
       "kind": "owner",
@@ -12,13 +17,16 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) Wave counts, gaps, attacker caps and heal chances, budgets and cooldowns are local balance, held by the simulator test; none was recovered."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Field battle groups: change groups.radius_m once for the approach distance of all incoming packs; groups.max_gap_ms caps the clear-to-spawn pause across all rows. Shorter story triggers still win. Mobile enemies arrive together near the current player, not at scattered markers. Fixed actors, bosses and dungeon encounters keep their authored locations. Hooligan Bullies! (3jLPsxADZ1w, 0:38 and 1:38) shows groups together; neither the exact distance nor the delay is recoverable from the video. Counts tuned only where needed to retain 60-150 seconds solo. groups.max_attackers is a shared per-player limit: 0 lets enemies in reach strike independently on their own cooldowns, while 1 forces the whole group to take turns."
     }
   ],
   "fights": {
     "96": {
       "waves": 3,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -28,9 +36,8 @@
       "source": "(R) rc-0136 pacing for Troll Summoner Madness!: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
     },
     "12301": {
-      "waves": 4,
+      "waves": 5,
       "wave_gap_ms": 18000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -40,9 +47,8 @@
       "source": "(R) rc-0136 pacing for battle 12301: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 18 s apart"
     },
     "12302": {
-      "waves": 4,
+      "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -54,7 +60,6 @@
     "12303": {
       "waves": 3,
       "wave_gap_ms": 20000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 1.0,
@@ -64,9 +69,8 @@
       "source": "(R) rc-0136 pacing for Stone Heart's Hideaway: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 3 waves 20 s apart"
     },
     "12311": {
-      "waves": 4,
+      "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -76,9 +80,8 @@
       "source": "(R) rc-0136 pacing for battle 12311: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 15 s apart"
     },
     "12340": {
-      "waves": 3,
+      "waves": 5,
       "wave_gap_ms": 20000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -89,7 +92,6 @@
     },
     "12365": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 1.0,
@@ -101,7 +103,6 @@
     "12400": {
       "waves": 4,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -113,7 +114,6 @@
     "13035": {
       "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -124,7 +124,6 @@
     },
     "14006": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -135,7 +134,6 @@
     },
     "14011": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -146,7 +144,6 @@
     },
     "14021": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 1.0,
@@ -158,7 +155,6 @@
     },
     "14022": {
       "wave_gap_ms": 20000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -166,12 +162,11 @@
         "cooldown_ms": 3000
       },
       "source": "(R) rc-0136 pacing for Robgoblin Troublemakers: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 20 s apart",
-      "waves": 4
+      "waves": 5
     },
     "14025": {
       "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -182,7 +177,6 @@
     },
     "14033": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -193,9 +187,8 @@
       "waves": 4
     },
     "14038": {
-      "waves": 4,
+      "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -205,9 +198,8 @@
       "source": "(R) rc-0136 pacing for Snakes in a Maze: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
     },
     "14055": {
-      "waves": 4,
+      "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -218,7 +210,6 @@
     },
     "14059": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -226,11 +217,10 @@
         "cooldown_ms": 3000
       },
       "source": "(R) rc-0136 pacing for Vulture Watch!: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 15 s apart",
-      "waves": 4
+      "waves": 5
     },
     "14061": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -242,7 +232,6 @@
     },
     "14069": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -253,7 +242,6 @@
     },
     "14070": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -264,7 +252,6 @@
     },
     "14078": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -272,11 +259,10 @@
         "cooldown_ms": 3000
       },
       "source": "(R) rc-0136 pacing for Robgoblin Geomancer: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 15 s apart",
-      "waves": 4
+      "waves": 5
     },
     "14017": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 1.0,
@@ -284,11 +270,10 @@
         "cooldown_ms": 2000
       },
       "source": "(R) L1198 pacing for Hooligan Brawling Club (L1192): Hooligan Bullies' row (the same hooligan fight shape) with 4 waves 15 s apart, so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); the owner kept the natural enemy curve (2026-11-13), so pace comes from waves; every value is local balance",
-      "waves": 4
+      "waves": 5
     },
     "14080": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 1.0,
@@ -296,12 +281,11 @@
         "cooldown_ms": 2000
       },
       "source": "(R) L1198 pacing for Thugawug Thug! (L1193): Hooligan Bullies' row (the same hooligan fight shape) with 4 waves 15 s apart, so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); the owner kept the natural enemy curve (2026-11-13), so pace comes from waves; every value is local balance",
-      "waves": 4
+      "waves": 5
     },
     "14076": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -313,7 +297,6 @@
     "14049": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -325,7 +308,6 @@
     "14077": {
       "waves": 7,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -337,7 +319,6 @@
     "14074": {
       "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -349,7 +330,6 @@
     "14010": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -361,7 +341,6 @@
     "14030": {
       "waves": 5,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -373,7 +352,6 @@
     "14052": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -385,7 +363,6 @@
     "14073": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -397,7 +374,6 @@
     "14081": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -409,7 +385,6 @@
     "14082": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -421,7 +396,6 @@
     "14083": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -433,7 +407,6 @@
     "14084": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -445,7 +418,6 @@
     "14085": {
       "waves": 4,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -457,7 +429,6 @@
     "14086": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -469,7 +440,6 @@
     "14087": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -481,7 +451,6 @@
     "14088": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -493,7 +462,6 @@
     "14089": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -505,7 +473,6 @@
     "14090": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -517,7 +484,6 @@
     "14091": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -529,7 +495,6 @@
     "14092": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -541,7 +506,6 @@
     "14093": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -553,7 +517,6 @@
     "14094": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -565,7 +528,6 @@
     "14054": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -577,7 +539,6 @@
     "14095": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -589,7 +550,6 @@
     "14096": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -601,7 +561,6 @@
     "14097": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -613,7 +572,6 @@
     "14098": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -625,7 +583,6 @@
     "14099": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -637,7 +594,6 @@
     "14100": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -649,7 +605,6 @@
     "14101": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -661,7 +616,6 @@
     "14102": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -673,7 +627,6 @@
     "14103": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -685,7 +638,6 @@
     "14104": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -697,7 +649,6 @@
     "14105": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -709,7 +660,6 @@
     "14106": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -721,7 +671,6 @@
     "14107": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -733,7 +682,6 @@
     "14108": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -745,7 +693,6 @@
     "14109": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -757,7 +704,6 @@
     "14110": {
       "waves": 6,
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
@@ -768,7 +714,6 @@
     },
     "14111": {
       "wave_gap_ms": 15000,
-      "max_attackers": 1,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,

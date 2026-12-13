@@ -1265,13 +1265,14 @@ impl EncounterEngine {
             .ok_or_else(|| invalid("encounter instance exhausted"))?;
         // Every start (portal, quest, Go or simulator) consumes the open
         // start screen; a later Go must not replay it.
+        let enemies = self.fresh_enemies(d);
         self.pending_battle = None;
         self.state.active = Some(ActiveEncounter {
             encounter_id: id,
             instance_id: self.state.next_instance_id,
             phase: EncounterPhase::Loading,
             return_location,
-            enemies: d.enemies.iter().map(enemy_state).collect(),
+            enemies,
             run_save: None,
         });
         let (zone, guided) = (d.zone.clone(), d.guide.is_some());
@@ -1955,6 +1956,7 @@ impl EncounterEngine {
         now_ms: u64,
     ) -> io::Result<EncounterOutcome> {
         let mut out = self.tick_encounter(position, profile_id, now_ms)?;
+        self.arena.pace.center = Some(position);
         self.tick_rounds(now_ms, &mut out);
         self.tick_power_ups(position, now_ms, None, &mut out);
         Ok(out)
@@ -2114,7 +2116,7 @@ impl EncounterEngine {
         let Some(d) = self.dungeon() else {
             return Ok(EncounterOutcome::default());
         };
-        let enemies = d.enemies.iter().map(enemy_state).collect();
+        let enemies = self.fresh_enemies(d);
         let lost = |a: &&mut ActiveEncounter| a.phase == EncounterPhase::Lost;
         let Some(a) = self.state.active.as_mut().filter(lost) else {
             return Ok(EncounterOutcome::default());

@@ -102,7 +102,85 @@ fn home() -> CharacterState {
 }
 
 #[test]
-fn pixie_hunters_keeps_its_solo_clear_budget_with_rotating_attackers() {
+fn a_pack_can_hit_together_without_bypassing_individual_cooldowns() {
+    let engine = engine();
+    for id in [14021, 14017, 12311] {
+        let mut fight = engine.clone();
+        fight.set_player_job(BRAWLER, 13);
+        let center = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
+        fight.on_zone_ready(BRAWLER, 0).unwrap();
+        let mut hits = std::collections::BTreeMap::new();
+        let mut first = None;
+        let mut repeated = false;
+        let mut together = BTreeSet::new();
+        for now in (50..=8000).step_by(50) {
+            for packet in fight.tick(center, BRAWLER, now).unwrap().replies {
+                if packet.starts_with(&[32, 0, 7, 0]) {
+                    let guid = u64::from_le_bytes(packet[4..12].try_into().unwrap());
+                    if now - *first.get_or_insert(now) < 1000 {
+                        together.insert(guid);
+                    }
+                    if let Some(last) = hits.insert(guid, now) {
+                        assert!(now - last >= 2300, "{id}: attacker {guid} repeated too soon");
+                        repeated = true;
+                    }
+                }
+            }
+        }
+        assert!(together.len() >= 2, "{id}: one attacker monopolized the pack");
+        assert!(repeated, "{id}: pack stopped attacking");
+        assert!(fight.player_health().0 < fight.player_health().1, "{id}: no damage");
+    }
+}
+
+#[test]
+fn incoming_groups_follow_the_current_player_not_the_door_or_previous_kill() {
+    let e = engine();
+    let settings = json("instance_pacing.json");
+    let radius = settings["groups"]["radius_m"].as_f64().unwrap() as f32;
+    let gap = settings["groups"]["max_gap_ms"].as_u64().unwrap();
+    for id in [14021, 14017, 12311] {
+        let mut fight = e.clone();
+        fight.set_player_job(BRAWLER, 13);
+        let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
+        fight.on_zone_ready(BRAWLER, 0).unwrap();
+        let mut now = 0;
+        let mut center = entry;
+        let mut cleared = 0;
+        for round in 0..2 {
+            while fight.standing_enemies().is_empty() && now - cleared <= gap + 2000 {
+                now += 50;
+                fight.tick(center, BRAWLER, now).unwrap();
+            }
+            let pack = fight.standing_enemies();
+            assert!(pack.len() >= 2, "{id} group {round} missing");
+            if round == 1 {
+                assert!((gap..=gap + 200).contains(&(now - cleared)), "{id}: {}", now - cleared);
+            }
+            for (i, (_, p, _)) in pack.iter().enumerate() {
+                let r = (p[0] - center[0]).hypot(p[2] - center[2]);
+                assert!((radius - 1.0..=radius + 0.1).contains(&r), "{id} group {round}: {r}");
+                for (_, q, _) in &pack[..i] {
+                    assert!((p[0] - q[0]).hypot(p[2] - q[2]) > 1.0, "{id} stacked");
+                }
+            }
+            if round == 0 {
+                for _ in 0..90 {
+                    let Some((guid, at, _)) = fight.standing_enemies().first().copied() else { break };
+                    now += 800;
+                    fight.attack(guid, at, BRAWLER, 0, now).unwrap();
+                    fight.tick(at, BRAWLER, now).unwrap();
+                }
+                assert!(fight.standing_enemies().is_empty(), "{id}: first group alive");
+                cleared = now;
+                center[0] -= 16.0;
+            }
+        }
+    }
+}
+
+#[test]
+fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
     let engine = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();
     abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();

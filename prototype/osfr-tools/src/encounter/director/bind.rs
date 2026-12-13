@@ -554,6 +554,9 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let def = run.def.clone();
+        if let Some(&center) = players.first() {
+            self.arena.pace.center = Some(center);
+        }
         let mut died = Vec::new();
         if let (Some(d), Some(active)) = (self.dungeon(), self.state.active.as_ref()) {
             for (a, s) in d.enemies.iter().zip(&active.enemies) {
@@ -872,8 +875,23 @@ impl EncounterEngine {
                     .cloned()
                     .collect()
             });
+            let incoming = |a: &Actor| {
+                def.kind == Kind::Battle && !a.boss
+                    && run.slot_of(a.guid).is_some_and(|i| def.roster[i].wave.is_some())
+            };
+            let mut mobile = actors.iter().filter(|a| incoming(a));
+            let mut pack = mobile.next().and_then(|first| {
+                self.pack(
+                    self.arena.pace.center.unwrap_or(def.place.arrive),
+                    first.position,
+                    1 + mobile.count(),
+                )
+            });
             for a in &actors {
-                let at = ground.snapped(a.position);
+                let at = match &mut pack {
+                    Some(pack) if incoming(a) => pack.next(a.position),
+                    _ => ground.snapped(a.position),
+                };
                 if let Some(s) = self
                     .state
                     .active

@@ -196,7 +196,7 @@ impl ArenaSim {
                 out.replies
                     .push(composite_effect(l.guid, l.attack.land_effect, l.point));
             }
-            if within && !t.guarded {
+            if within && !t.guarded && total_damage < t.player_health {
                 impacts += 1;
                 let dealt = self.land(l.guid, &l.attack, l.base, t, total_damage, out);
                 total_damage = total_damage.saturating_add(dealt);
@@ -459,6 +459,11 @@ impl ArenaSim {
             )));
         }
         for (guid, i, damage, attack) in ready {
+            // A pack can land several attacks on this tick. A knocked-out target
+            // cannot take another hit, status rider or fresh swing.
+            if total_damage >= t.player_health {
+                break;
+            }
             self.attacks.insert(guid, now_ms);
             out.replies.push(animation(guid, attack.animation, false));
             let wait = attack.windup_ms.saturating_add(attack.travel_ms);

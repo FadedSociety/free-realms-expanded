@@ -744,7 +744,7 @@ fn chasers_surround_the_player_instead_of_stacking() {
 }
 
 #[test]
-fn pixie_hunters_surround_face_and_rotate_one_paced_attack_slot() {
+fn pixie_hunters_surround_face_and_attack_on_independent_cooldowns() {
     let dir = content_dir();
     let mut e = EncounterEngine::load(&dir, None).unwrap();
     e.load_behaviours(&dir.join("behaviours.json")).unwrap();
@@ -756,7 +756,7 @@ fn pixie_hunters_surround_face_and_rotate_one_paced_attack_slot() {
     let ids = [100001231101_u64, 100001231102, 100001231103];
     let mut poses = [None; 3];
     let mut counts = [0; 3];
-    let mut last = None;
+    let mut last = [None; 3];
     for tick in 1..=240 {
         let now = tick * 100;
         let out = e.tick(me, BRAWLER, now).unwrap();
@@ -774,8 +774,8 @@ fn pixie_hunters_surround_face_and_rotate_one_paced_attack_slot() {
                     assert!(u32::from_le_bytes(p[28..32].try_into().unwrap()) > 0);
                     counts[i] += 1;
                     hit.push(guid);
-                    assert!(last.is_none_or(|previous| now - previous >= 2300), "a fresh attacker bypassed the pace");
-                    last = Some(now);
+                    assert!(last[i].is_none_or(|previous| now - previous >= 2300), "cultist {guid} bypassed its cooldown");
+                    last[i] = Some(now);
                 }
             }
         }

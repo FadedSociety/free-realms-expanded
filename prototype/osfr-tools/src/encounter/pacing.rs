@@ -3,11 +3,15 @@
 //! 60 to 150 seconds solo at their recommended level. `instance_pacing.json` holds a row per
 //! fight id:
 //!
+//! `groups` controls all field encounters at once. A shorter scripted delay still wins.
+//! The radius applies to mobile packs only, never a dungeon or a fixed actor.
+//!
 //! - `waves`: how many waves come in all. A fight file's own waves are cycled after its last
 //!   one (`Fight::pace`); a `field_battles.json` row's roster comes back as a new round.
 //! - `wave_gap_ms`: a wave that waits on another's clearing (or the next round) comes this
 //!   long after the clear, so the player catches breath.
-//! - `max_attackers`: at most this many enemies swing at one player at once; the rest hold.
+//! - `groups.max_attackers`: optional shared slot limit per target. Zero keeps each
+//!   enemy's own cooldown without making the pack take turns. Old files use the row limit.
 //! - `attack_ms`: an enemy here swings at most this often. The captured rhythm is 2.3 s
 //!   between bites (`combat_scale.json` `enemy_hit`), the behaviour presets' 1 s is not.
 //! - `heals`: the battle's health power-ups drop more often, never without limit: a chance per
@@ -58,16 +62,28 @@ pub struct HealDrops {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Groups {
+    radius_m: f32,
+    max_gap_ms: u64,
+    max_attackers: u32,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct File {
     schema_version: u32,
     #[allow(dead_code)]
     source: Vec<serde_json::Value>,
+    groups: Option<Groups>,
     fights: BTreeMap<u32, Pacing>,
 }
 
 /// The loaded table: fight id to its pacing.
 #[derive(Clone, Debug, Default)]
-pub struct PacingTable(BTreeMap<u32, Pacing>);
+pub struct PacingTable {
+    fights: BTreeMap<u32, Pacing>,
+    radius_m: f32,
+}
 
 impl PacingTable {
     /// `instance_pacing.json` of a content directory; none there is an empty table.
@@ -101,21 +117,38 @@ impl PacingTable {
                 )));
             }
         }
-        Ok(Self(file.fights))
+        let mut fights = file.fights;
+        let mut radius_m = 0.0;
+        if let Some(groups) = file.groups {
+            if !(5.0..=25.0).contains(&groups.radius_m)
+                || groups.max_gap_ms > 120_000
+                || groups.max_attackers > 16
+            {
+                return Err(refuse("groups: radius_m 5..25, max_gap_ms 0..120000, max_attackers 0..16"));
+            }
+            radius_m = groups.radius_m;
+            for row in fights.values_mut() {
+                row.wave_gap_ms = row.wave_gap_ms.min(groups.max_gap_ms);
+                row.max_attackers = groups.max_attackers;
+            }
+        }
+        Ok(Self { fights, radius_m })
     }
 
     pub fn get(&self, id: u32) -> Option<&Pacing> {
-        self.0.get(&id)
+        self.fights.get(&id)
     }
 
     pub fn ids(&self) -> impl Iterator<Item = u32> + '_ {
-        self.0.keys().copied()
+        self.fights.keys().copied()
     }
 }
 
 /// What a paced run has spent so far (session only, reset with the arena).
 #[derive(Clone, Debug, Default)]
 pub(super) struct PaceRun {
+    /// Last authoritative arena tick, not the entrance or the spot of the last kill.
+    pub(super) center: Option<[f32; 3]>,
     /// Health the dropped hearts hold, in percent of max health, and when the next may drop.
     heal_given_pct: u32,
     heal_ready_ms: u64,
@@ -124,7 +157,77 @@ pub(super) struct PaceRun {
     next_round_ms: Option<u64>,
 }
 
+/// (R) One approaching pack, not independent bearings all around the player. Keep the
+/// authored approach side, but plot a compact arc relative to where the player is now.
+pub(super) struct Pack {
+    center: [f32; 3],
+    radius: f32,
+    bearing: f32,
+    step: f32,
+    ground: Ground,
+}
+
+impl Pack {
+    pub(super) fn next(&mut self, authored: [f32; 3]) -> [f32; 3] {
+        let bearing = self.bearing;
+        self.bearing += self.step;
+        let [x, y, z] = self.center;
+        // A loaded arena grid must cover the approach, not just the destination. Try a
+        // shorter approach before falling back to the authored point at a cliff or void.
+        let grid = self.ground.0.as_ref().is_some_and(|(t, zone)| t.grid(*zone).is_some());
+        let (sin, cos) = bearing.sin_cos();
+        let mut at = self.center;
+        if !grid {
+            // Many random encounters ship no height grid. Interpolate toward the authored
+            // floor height, without extrapolating a slope beyond the source point.
+            let t = self.radius / horizontal_distance(self.center, authored).max(self.radius);
+            return [x + self.radius * cos, y + (authored[1] - y) * t, z + self.radius * sin];
+        }
+        let steps = self.radius.ceil() as u32;
+        for i in 1..=steps {
+            let r = self.radius * i as f32 / steps as f32;
+            let Some(next) = self.ground.field_position([x + r * cos, at[1], z + r * sin]) else {
+                return if r > 5.0 { at } else { self.ground.snapped(authored) };
+            };
+            at = next;
+        }
+        at
+    }
+}
+
 impl EncounterEngine {
+    pub(super) fn pack(&self, center: [f32; 3], first: [f32; 3], count: usize) -> Option<Pack> {
+        let radius = self.fight_state.pacing.radius_m;
+        if count == 0 || radius == 0.0 || !valid_position(center) {
+            return None;
+        }
+        let span = count.saturating_sub(1) as f32;
+        let step = (3.0 / radius).min(std::f32::consts::TAU / count as f32);
+        let bearing = (first[2] - center[2]).atan2(first[0] - center[0]) - span * step * 0.5;
+        Some(Pack { center, radius, bearing, step, ground: self.ground() })
+    }
+
+    /// A legacy row has no director to wake its pack. Lay it out on entry and every
+    /// fresh round, before the initial packets are built. Rejoining keeps saved positions.
+    pub(super) fn round_pack(&self, d: &Dungeon, center: [f32; 3]) -> Option<Pack> {
+        let id = self.fight_state.doors.fight(d.id);
+        let table = &self.fight_state.pacing;
+        if table.get(d.id).or_else(|| table.get(id)).is_none()
+            || self.fight_state.fights.contains_key(&d.id)
+        {
+            return None;
+        }
+        let mut actors = d.enemies.iter()
+            .filter(|a| !a.boss && !a.dormant && a.summon_below_percent.is_none());
+        let first = actors.next()?;
+        self.pack(center, first.position, 1 + actors.count())
+    }
+
+    pub(super) fn fresh_enemies(&self, d: &Dungeon) -> Vec<EnemyState> {
+        let mut pack = self.round_pack(d, d.zone.position);
+        d.enemies.iter().map(|a| round_enemy(a, &mut pack)).collect()
+    }
+
     /// The pacing of the run in progress, if its fight has a row: its own, or that of the fight
     /// an entrance runs it as (an entrance that runs a battle row goes by its own id).
     pub(super) fn pacing(&self) -> Option<&Pacing> {
@@ -240,6 +343,8 @@ impl EncounterEngine {
         let Some(d) = self.dungeon().cloned() else {
             return;
         };
+        let center = self.arena.pace.center.unwrap_or(d.zone.position);
+        let mut pack = self.round_pack(&d, center);
         let Some(active) = self.state.active.as_mut() else {
             return;
         };
@@ -250,10 +355,10 @@ impl EncounterEngine {
         pace.next_round_ms = None;
         pace.rounds += 1;
         let mut standing = Vec::new();
-        for (a, s) in d.enemies.iter().zip(active.enemies.iter_mut()) {
-            *s = enemy_state(a);
+        for (a, s) in d.enemies.iter().zip(&mut active.enemies) {
+            *s = round_enemy(a, &mut pack);
             if !s.dormant {
-                standing.push((a.clone(), s.position, s.health));
+                standing.push((a, s.position, s.health));
             }
         }
         let mut guids = Vec::new();
@@ -262,7 +367,7 @@ impl EncounterEngine {
             self.arena.attacks.remove(&a.guid);
             self.arena.fallen.remove(&a.guid);
             out.replies.push(remove(a.guid));
-            out.replies.push(self.spawn(&a, at, 0));
+            out.replies.push(self.spawn(a, at, 0));
             out.replies
                 .extend(enemy_health(a.guid, health, a.max_health));
             guids.push(a.guid);
@@ -271,4 +376,14 @@ impl EncounterEngine {
         out.replies.push(objective(2, d.objective_id, 0));
         out.changed = true;
     }
+}
+
+fn round_enemy(a: &Actor, pack: &mut Option<Pack>) -> EnemyState {
+    let mut state = enemy_state(a);
+    if !state.dormant && !a.boss {
+        if let Some(pack) = pack {
+            state.position = pack.next(a.position);
+        }
+    }
+    state
 }

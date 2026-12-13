@@ -210,11 +210,8 @@ fn battle_96_fights_at_the_numbers_of_its_tier() {
         ),
         "rank tough and rank minion at tier 1"
     );
-    // Paced (`instance_pacing.json` 96): one enemy swings at a time, each at most every 2.3 s.
-    assert!(!bites.is_empty(), "they fight");
-    for w in bites.windows(2) {
-        assert!(w[0].2 != w[1].2, "two swings in one tick: {w:?}");
-    }
+    // Both Scoutlings can bite together. Neither can spend the other's cooldown.
+    assert!(raised.iter().all(|&guid| bites.iter().any(|b| b.0 == guid)), "starved helper");
     for guid in bites.iter().map(|b| b.0).collect::<BTreeSet<_>>() {
         let mine: Vec<_> = bites.iter().filter(|b| b.0 == guid).collect();
         assert!(mine.windows(2).all(|w| w[1].2 - w[0].2 >= 2_250), "{mine:?}");
