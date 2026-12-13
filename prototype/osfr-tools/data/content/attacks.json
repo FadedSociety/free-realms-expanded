@@ -24,6 +24,18 @@
       "effect": 5409,
       "special": {"chance": 0.04, "hit": 1.5, "effect": 5622}
     },
+    "sniper_shot": {
+      "kind": "lob",
+      "range": 14.0,
+      "radius": 1.5,
+      "hit": 1.0,
+      "interval_ms": 2300,
+      "travel_ms": 600,
+      "animation": 1101,
+      "projectile_effect": 15501,
+      "effect": 15384,
+      "note": "Global.Text 20016, Sniper Shot for Hooligan Archer. (R) AnimationTypes.xml:699 com_range_attack_01; ActorCompositeEffectDefinitions.xml:11247 gray arrow trail, :10155 sniper-shot-land-1. Aim at the current position; moving clear during flight avoids the shot. Timing and distances reconstructed."
+    },
     "bixie_mage_cast": {
       "kind": "lob",
       "range": 8.0,

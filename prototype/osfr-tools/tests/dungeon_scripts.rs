@@ -187,6 +187,49 @@ fn click(guid: u64) -> Vec<u8> {
 }
 
 #[test]
+fn hooligan_archer_fires_at_range_and_a_sidestep_avoids_the_shot() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 13);
+    engine.begin(14043, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 0).unwrap();
+    let (archer, [x, y, z]) = actor(engine.fight_run().unwrap().definition(), "g2");
+    for dodge in [false, true] {
+        let mut fight = engine.clone();
+        let mut fired = None;
+        let mut trail = false;
+        let mut hit = false;
+        for now in (100..=3000).step_by(100) {
+            let sidestep = if dodge && fired.is_some() { 4.0 } else { 0.0 };
+            let target = [x + sidestep, y, z + 9.0];
+            for p in fight.tick(target, BRAWLER, now).unwrap().replies {
+                if p.len() < 12 || p[4..12] != archer.to_le_bytes() {
+                    continue;
+                }
+                if p.starts_with(&[35, 0, 8, 0]) && p[12..16] == 1101_i32.to_le_bytes() {
+                    fired = Some(now);
+                }
+                if p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 15501_i32.to_le_bytes() {
+                    trail = true;
+                }
+                if p.starts_with(&[32, 0, 7, 0]) {
+                    assert!(now >= fired.expect("shot before hit") + 600);
+                    assert_eq!(p[20..28], 77_u64.to_le_bytes());
+                    assert_ne!(p[28..32], [0; 4]);
+                    assert_eq!(p[36..40], 15384_i32.to_le_bytes());
+                    hit = true;
+                }
+            }
+            if fired.is_some_and(|start| now >= start + 800) {
+                break;
+            }
+        }
+        assert!(fired.is_some() && trail, "expected a bow attack and arrow effect");
+        assert_eq!(hit, !dodge, "hit only at the aimed point");
+    }
+}
+
+#[test]
 fn a_hive_mage_casts_at_range_and_hits_the_actual_avatar() {
     let mut engine = shipped_engine();
     let mut player = at([0.; 3]);

@@ -27,6 +27,9 @@
     "note": "(R) com_cast_02, com_spawn, PFX_bones_yellow_troll-spawn, PFX_smoke_black_explosion, PFX_Teleport_Flash. The live game's choices are not recovered."
   },
   "attach": {},
+  "by_definition": {
+    "930012": {"preset": "hooligan_archer"}
+  },
   "presets": {
     "field_roamer": {
       "mode": "melee",
@@ -98,6 +101,12 @@
         {"id": "guards", "when": {"health_below": {"pct": 17}}, "do": [{"summon": {"kind": "troll_young_guardian", "count": 2, "at": "target", "radius": 3, "tag": "helper", "visual": "mound"}}], "once": true}
       ],
       "note": "The 2009-10 ladder read from video: Runtlings out at the start, then Scoutling, Novice Archer, Ragelings and Young Guardians as its health falls. Needs a fight that has those actors asleep."
+    },
+    "hooligan_archer": {
+      "move_speed": 4.0,
+      "leash": 60.0,
+      "stance": {"move": "keep_away", "min": 8, "max": 14, "attack": "sniper_shot"},
+      "note": "Global.Text 20016 names Sniper Shot for Hooligan Archer (5100400, definition 930012). (R) Hold bow range like the other ranged enemies. One definition default covers every appearance; local dialogue and outdoor hostility rules still apply."
     },
     "robgoblin_adept": {
       "move_speed": 4.0,

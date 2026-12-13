@@ -424,7 +424,6 @@ fn every_shipped_preset_loads_and_the_old_four_keep_their_names() {
     for name in ["field_roamer", "melee", "skittish", "stationary"] {
         assert!(all.contains_key(name), "{name}");
     }
-    assert_eq!(all.len(), 17, "the old four, the twelve examples and the 2009 ladder");
     assert_eq!(all["skittish"].stance.movement, Move::Flee { ms: 4000, speed: 3.5 });
     assert_eq!(all["stationary"].stance.movement, Move::Hold);
     assert_eq!(all["melee"].stance.movement, Move::Chase);

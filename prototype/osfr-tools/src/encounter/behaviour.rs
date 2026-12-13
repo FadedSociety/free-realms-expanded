@@ -114,6 +114,8 @@ pub(super) struct BrainData {
     pub(super) field: Option<FieldRules>,
     /// Enemy GUID to the preset it uses whatever its row says.
     pub(super) attach: BTreeMap<u64, String>,
+    /// Default for every copy of this enemy, before local rules and stance overrides.
+    by_definition: BTreeMap<i32, Role>,
 }
 
 /// (R) How a summon and a relocation look. The defaults are this build's choices for the
@@ -210,6 +212,14 @@ pub(super) struct BehaviourFile {
     field: Option<FieldRules>,
     #[serde(default)]
     attach: BTreeMap<u64, String>,
+    #[serde(default)]
+    by_definition: BTreeMap<i32, Role>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Role {
+    preset: String,
 }
 
 /// `data/content/attacks.json` as built, for a `behaviours.json` that has none beside it.
@@ -312,7 +322,9 @@ pub(super) fn resolve_behaviour(
             actor.name, actor.guid
         ))
     };
-    let base = if actor.skittish {
+    let base = if let Some(role) = data.as_ref().and_then(|d| d.by_definition.get(&actor.definition_id)) {
+        named(&role.preset)?
+    } else if actor.skittish {
         presets.get("skittish").cloned().unwrap_or(Behaviour {
             mode: Mode::Skittish,
             ..Behaviour::default()
@@ -466,11 +478,19 @@ pub(super) fn read_presets(
             visuals: file.visuals,
             field: file.field,
             attach: file.attach,
+            by_definition: file.by_definition,
         });
         let mut presets = BTreeMap::new();
         for name in file.presets.keys() {
             resolve_preset(name, &file.presets, &data, &mut presets, 0)
                 .map_err(|e| invalid(&format!("behaviours.json: {e}")))?;
+        }
+        for (id, role) in &data.by_definition {
+            if *id <= 0 || !presets.contains_key(&role.preset) {
+                return Err(invalid(&format!(
+                    "behaviours.json: invalid definition or unknown preset {id}: {}", role.preset
+                )));
+            }
         }
         if let Some((guid, name)) = data.attach.iter().find(|(_, n)| !presets.contains_key(*n)) {
             return Err(invalid(&format!(
