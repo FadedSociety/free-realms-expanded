@@ -112,6 +112,9 @@ impl Gameplay {
 
     /// Replace account rules after account configuration or membership changes.
     pub fn set_game_rules(&mut self, rules: GameRuleSet) {
+        if let Some(shop) = &mut self.npc_coin_shop {
+            shop.set_member_status(rules.membership);
+        }
         self.game_rules = rules;
         self.refresh_npc_quest_eligibility(current_unix_seconds());
     }

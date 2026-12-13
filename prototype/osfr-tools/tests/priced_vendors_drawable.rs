@@ -466,11 +466,12 @@ fn every_priced_vendor_is_drawable() {
         .iter()
         .chain(VENDOR_STOCK_SPAWNS)
         .copied()
+        .chain([9_500_000_475]) // Farmer Wug already had a Sanctuary reference spawn.
         .collect();
     assert_eq!(
         expected.len(),
-        T372_SPAWNS.len() + VENDOR_STOCK_SPAWNS.len(),
-        "duplicate T372 or vendor-stock spawn id"
+        T372_SPAWNS.len() + VENDOR_STOCK_SPAWNS.len() + 1,
+        "duplicate priced spawn id"
     );
     let non_legacy_priced: BTreeSet<u64> = vendors
         .iter()
@@ -566,6 +567,11 @@ fn every_priced_vendor_is_drawable() {
             assert_eq!(extra.legacy_npc_id, Value::Null);
             assert_eq!(extra.capture_match, Value::Null);
             assert_eq!(extra.position_w, Value::Null);
+            if npc.placement == "reference_data" {
+                assert!(source_kind(extra, "reference") && source_kind(extra, "client"));
+                assert!(source_kind(extra, "reconstructed"));
+                continue;
+            }
             assert!(
                 source_kind(extra, "legacy-data"),
                 "vendor {} spawn lacks a legacy-data source",

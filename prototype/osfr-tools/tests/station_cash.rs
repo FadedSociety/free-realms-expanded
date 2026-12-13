@@ -767,7 +767,7 @@ fn a_coin_shop_item_without_a_price_sells_at_the_wiki_price() {
             wallet(0),
         )
         .expect("shop loads");
-        shop.set_member_status(member);
+        shop.set_member_status(osfr_tools::game_rules::MembershipState::new(member, None));
         let outcome = shop.buy(1, TURTLE, 1).expect("buy parses");
         assert_eq!(outcome.result_code, osfr_tools::coin_shop::RESULT_SUCCESS);
         assert_eq!(

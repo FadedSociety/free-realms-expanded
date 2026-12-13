@@ -66,28 +66,820 @@
     }
   },
   "coverage": {
-    "vendor_keys_total": 196,
-    "vendors_with_item_ids": 165,
+    "vendor_keys_total": 197,
+    "vendors_with_item_ids": 166,
     "vendors_without_item_ids": 31,
     "wiki_npc_pages_with_sells_lists": 94,
     "unique_wiki_stock_names": 1133,
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 5,
     "item_names_considered": 1139,
-    "items_resolved": 2528,
+    "items_resolved": 2549,
     "items_ambiguous": 20,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2528,
+    "items_with_stores_price": 2549,
     "mapped_items_without_stores_price": 0,
-    "vendors_with_runtime_item_ids": 165,
+    "vendors_with_runtime_item_ids": 166,
     "t797_pet_kit_rows": 326,
-    "reconstructed_vendors": 67,
-    "reconstructed_stock_rows": 591
+    "reconstructed_vendors": 68,
+    "reconstructed_stock_rows": 612
   },
   "vendors": [
+    {
+      "npc_id": 9500000475,
+      "npc_name": "Farmer Wug",
+      "npc_content_file": "sanctuary.json",
+      "vendor_stock_description": "Basic Topsoil (100, 500, 1000), farming supplies and seeds.",
+      "stock_completeness": "reconstructed_by_analogy",
+      "reconstruction": {
+        "kind": "reconstructed",
+        "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189). (R) Supply, soil and seed shelves by analogy with the farm Vending Machine (wiki revision 46940); no evidence for gear at Wug. Three soil lot sizes and all prices follow FreeRealms-Legacy@9e08202 ClientItemDefinitions, also Sanctuary-main@10f129e. Not a captured vendor quote."
+      },
+      "item_ids": [
+        78660,
+        78661,
+        78662,
+        14261,
+        38715,
+        38716,
+        38717,
+        38718,
+        38719,
+        38720,
+        38722,
+        38724,
+        38726,
+        38728,
+        38730,
+        38732,
+        15963,
+        15964,
+        15965,
+        15966,
+        15967
+      ],
+      "items": [
+        {
+          "item_id": 78660,
+          "item_name": "Basic Topsoil (100)",
+          "source_stock_name": "Basic Topsoil (100)",
+          "item_name_id": 5103094,
+          "purchase_price_coins": 6,
+          "member_price_coins": 5,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103094,
+            "english_text": "Basic Topsoil (100)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78660,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 78661,
+          "item_name": "Basic Topsoil (500)",
+          "source_stock_name": "Basic Topsoil (500)",
+          "item_name_id": 5103096,
+          "purchase_price_coins": 23,
+          "member_price_coins": 20,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103096,
+            "english_text": "Basic Topsoil (500)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78661,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 78662,
+          "item_name": "Basic Topsoil (1000)",
+          "source_stock_name": "Basic Topsoil (1000)",
+          "item_name_id": 5103098,
+          "purchase_price_coins": 39,
+          "member_price_coins": 35,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 5103098,
+            "english_text": "Basic Topsoil (1000)",
+            "item_type": 6,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 78662,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 14261,
+          "item_name": "Briarapple Seed",
+          "source_stock_name": "Briarapple Seed",
+          "item_name_id": 435440,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 435440,
+            "english_text": "Briarapple Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 14261,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38715,
+          "item_name": "Bumbleberry Seed",
+          "source_stock_name": "Bumbleberry Seed",
+          "item_name_id": 148454,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148454,
+            "english_text": "Bumbleberry Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38715,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38716,
+          "item_name": "Spiralmint Seed",
+          "source_stock_name": "Spiralmint Seed",
+          "item_name_id": 148455,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148455,
+            "english_text": "Spiralmint Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38716,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38717,
+          "item_name": "Wildroot Seed",
+          "source_stock_name": "Wildroot Seed",
+          "item_name_id": 148456,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148456,
+            "english_text": "Wildroot Seed",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38717,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38718,
+          "item_name": "Snowberry Seed",
+          "source_stock_name": "Snowberry Seed",
+          "item_name_id": 148457,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148457,
+            "english_text": "Snowberry Seed",
+            "item_type": 1,
+            "min_profile_rank": 3,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38718,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38719,
+          "item_name": "Rainleaf Seed",
+          "source_stock_name": "Rainleaf Seed",
+          "item_name_id": 148458,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148458,
+            "english_text": "Rainleaf Seed",
+            "item_type": 1,
+            "min_profile_rank": 5,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38719,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38720,
+          "item_name": "Gummyfruit Seed",
+          "source_stock_name": "Gummyfruit Seed",
+          "item_name_id": 148459,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148459,
+            "english_text": "Gummyfruit Seed",
+            "item_type": 1,
+            "min_profile_rank": 7,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38720,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38722,
+          "item_name": "Starnut Seed",
+          "source_stock_name": "Starnut Seed",
+          "item_name_id": 148461,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148461,
+            "english_text": "Starnut Seed",
+            "item_type": 1,
+            "min_profile_rank": 9,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38722,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38724,
+          "item_name": "Stickfruit Seed",
+          "source_stock_name": "Stickfruit Seed",
+          "item_name_id": 148463,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 148463,
+            "english_text": "Stickfruit Seed",
+            "item_type": 1,
+            "min_profile_rank": 11,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38724,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38726,
+          "item_name": "Chugaroot Seed",
+          "source_stock_name": "Chugaroot Seed",
+          "item_name_id": 148465,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148465,
+            "english_text": "Chugaroot Seed",
+            "item_type": 1,
+            "min_profile_rank": 13,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38726,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38728,
+          "item_name": "Moonbean Seed",
+          "source_stock_name": "Moonbean Seed",
+          "item_name_id": 148467,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148467,
+            "english_text": "Moonbean Seed",
+            "item_type": 1,
+            "min_profile_rank": 15,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38728,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38730,
+          "item_name": "Briarmelon Seed",
+          "source_stock_name": "Briarmelon Seed",
+          "item_name_id": 148469,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148469,
+            "english_text": "Briarmelon Seed",
+            "item_type": 1,
+            "min_profile_rank": 17,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38730,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 38732,
+          "item_name": "Sunleaf Seed",
+          "source_stock_name": "Sunleaf Seed",
+          "item_name_id": 148471,
+          "purchase_price_coins": 13,
+          "member_price_coins": 11,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 148471,
+            "english_text": "Sunleaf Seed",
+            "item_type": 1,
+            "min_profile_rank": 19,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 38732,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15963,
+          "item_name": "Bug Repellent",
+          "source_stock_name": "Bug Repellent",
+          "item_name_id": 434527,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434527,
+            "english_text": "Bug Repellent",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15963,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15964,
+          "item_name": "Fungus Killer",
+          "source_stock_name": "Fungus Killer",
+          "item_name_id": 434526,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434526,
+            "english_text": "Fungus Killer",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15964,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15965,
+          "item_name": "Dynamite",
+          "source_stock_name": "Dynamite",
+          "item_name_id": 434525,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434525,
+            "english_text": "Dynamite",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15965,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15966,
+          "item_name": "Chainsaw Fuel",
+          "source_stock_name": "Chainsaw Fuel",
+          "item_name_id": 434524,
+          "purchase_price_coins": 10,
+          "member_price_coins": 9,
+          "sell_price_coins": 1,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table-supplement.json",
+            "name_id": 434524,
+            "english_text": "Chainsaw Fuel",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15966,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 15967,
+          "item_name": "Miracle Grow",
+          "source_stock_name": "Miracle Grow",
+          "item_name_id": 434523,
+          "purchase_price_coins": 20,
+          "member_price_coins": 18,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Legacy Cost; discount R2 and resale T633 unless NoSale.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) See the Farmer Wug reconstruction and Vending Machine rev 46940."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 434523,
+            "english_text": "Miracle Grow",
+            "item_type": 1,
+            "min_profile_rank": 0,
+            "mapping_policy": "Exact client name, category and icon; no family substitution."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 15967,
+            "scope": "(R) Legacy Cost, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
     {
       "npc_id": 9000000024,
       "npc_name": "Big J",

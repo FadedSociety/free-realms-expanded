@@ -97,6 +97,37 @@ fn a_vendor_row_the_login_list_lacks_becomes_buyable_and_the_buy_pays_and_delive
     );
 }
 
+/// Quest text 436178/436183 asks the player to buy Basic Topsoil, not just greet Wug.
+#[test]
+fn farmer_wug_sells_topsoil_through_the_coin_window() {
+    const WUG: u64 = 9_500_000_475;
+    const SOIL: i32 = 78_660;
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "wug-soil", WUG, "sanctuary.json");
+    let mut gateway = connect_with(
+        fixture.reference(),
+        fixture.character(),
+        fixture.content(),
+        fixture.state(100, false),
+    );
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    for (member, expires, price) in [(true, None, 5), (false, None, 6), (true, Some(1), 6)] {
+        gateway.set_game_rules(GameRuleSet::new(
+            MembershipState::new(member, expires),
+            RulePolicy::default(),
+        ));
+        send(&mut gateway, &interact(WUG));
+        let opened = send(&mut gateway, &select(WUG, fixture.option()));
+        let window = opened.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).expect("Wug opens Shop");
+        let list = decode_coin_merchant_list_165_10(window).unwrap();
+        assert!(list.entries.iter().any(|r| r.item_id as i32 == SOIL && r.can_buy && r.name_id == 5_103_094));
+        send(&mut gateway, &[165, 0, 8, 0]);
+        let before = inventory_of(&gateway);
+        send(&mut gateway, &coin_buy_packet(WUG, list.fields[0], SOIL, 1));
+        let after = inventory_of(&gateway);
+        assert_eq!(after.coins, before.coins - price);
+        assert_eq!(count_definition(&after, SOIL), count_definition(&before, SOIL) + 1);
+    }
+}
 /// rc-0137 recheck (run 20261112T020333Z): with the shipped `bank.json` the bank answered every
 /// 165/8 with its 11 upgrade rows alone, and the client swaps its whole dynamic list for each
 /// 165/9 (`00c76100`), so Andrea's rows were never buyable and no 165/4 came. The client's order

@@ -19899,7 +19899,8 @@
         "Farm supplier"
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -19912,8 +19913,8 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Basic Topsoil (100, 500, 1000), farming supplies and seeds.",
+      "vendor_stock_reason": null,
       "services": [
         "Basic Topsoil; plant-sample advice"
       ],
@@ -20067,6 +20068,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189)."
           }
         ],
         "enemy_kind": [
@@ -20113,14 +20118,18 @@
         ],
         "vendor_stock": [
           {
+            "kind": "client",
+            "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "evidence": "(R) Supply, soil and seed shelves by analogy with the farm Vending Machine (wiki revision 46940); no evidence for gear at Wug. Three soil lot sizes and all prices follow FreeRealms-Legacy@9e08202 ClientItemDefinitions, also Sanctuary-main@10f129e. Not a captured vendor quote."
           }
         ],
         "vendor_stock_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 73; source cell: [client]"
+            "evidence": "Global.Text.436178, 436181, 436183, 436188 and 436190: Farmer Wug sells farming supplies including Basic Topsoil near Sanctuary. Keep Talk for plant sample advice (436189)."
           }
         ],
         "services": [

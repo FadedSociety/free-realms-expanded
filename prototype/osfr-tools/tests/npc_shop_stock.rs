@@ -8,7 +8,7 @@
 //!
 //! - every vendor-role NPC in `npcs/*.json` either offers Shop and advertises its
 //!   whole mapped stock through the real in-world dispatch, or offers no Shop at
-//!   all; both sets are pinned by id, so a content edit cannot silently empty a
+//!   all; the declared shops and the unstocked exceptions are checked by id, so an edit cannot empty a
 //!   shop or add one without stock;
 //! - Mr. Twinkle (9_500_000_758) offers no Shop because no item-level stock is
 //!   recovered for him (see `notes/Autopilot/T774.md`), a choice the menu does not
@@ -47,11 +47,6 @@ use std::{
 const MR_TWINKLE: u64 = 9_500_000_758;
 /// The NPC file that carries Mr. Twinkle's row.
 const MR_TWINKLE_FILE: &str = "snowhill.json";
-/// Vendor-role NPCs with at least one priced `vendors.json` row (P-kart-garage: the two speedway
-/// mechanics, Andrea Motorspark and Trevor Wilkes, sell the kart tree). P-vendor-stock
-/// (R) stocked the 67 vendors with a knowable trade by analogy (`vendors.json`
-/// `provenance.p_vendor_stock`), so 165 of the 196 offer a Shop.
-const SHOP_VENDORS: usize = 165;
 /// Vendor-role NPCs with no priced stock: no Shop choice, so no empty window.
 const NO_SHOP_VENDORS: usize = 31;
 /// The vendor-role NPCs that offer no Shop, pinned so a stock change or a new
@@ -197,7 +192,10 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let vendors = read_json(&content.join("vendors.json"));
     let stores = read_json(&content.join("stores.json"));
     let npcs = vendor_npcs(&content);
-    assert_eq!(npcs.len(), SHOP_VENDORS + NO_SHOP_VENDORS);
+    let declared: BTreeSet<_> = vendors["vendors"].as_array().unwrap().iter()
+        .map(|vendor| vendor["npc_id"].as_u64().unwrap())
+        .collect();
+    assert_eq!(npcs.len(), declared.len() + NO_SHOP_VENDORS);
     let mut service = service();
     let inventory = Inventory::load(&round70_content::source(), None)
         .expect("the runtime item catalogue loads");
@@ -271,11 +269,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
         shops.insert(*npc_id);
     }
 
-    assert_eq!(
-        shops.len(),
-        SHOP_VENDORS,
-        "the set of NPCs that offer a shop changed"
-    );
+    assert_eq!(shops, declared, "every declared shop must open on its own NPC");
     assert_eq!(
         no_shop.len(),
         NO_SHOP_VENDORS,

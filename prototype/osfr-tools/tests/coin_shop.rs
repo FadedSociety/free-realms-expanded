@@ -96,7 +96,7 @@ fn member_purchase_uses_catalogued_discounted_price() {
         inventory_with_coins(&directory, 100),
         usize::MAX,
     );
-    shop.set_member_status(true);
+    shop.set_member_status(osfr_tools::game_rules::MembershipState::new(true, None));
 
     let result = shop.buy(71005, 8, 1).unwrap();
 

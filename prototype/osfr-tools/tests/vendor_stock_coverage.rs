@@ -5,7 +5,7 @@
 //! and 1,081 grantable stock rows. The stale T019 note said 62 of 192; that number
 //! predates the later ride-vendor additions and does not match the checked catalogue.
 //!
-//! The six selected-hub NPC files contain 59 vendor-role records: 53 fully
+//! The six selected hubs include Farmer Wug (client 436188) among the fully
 //! grantable `vendors.json` records (T275 made Bordon Cloo a vendor; T372 spawns
 //! the ten stocked rows that had no runtime actor; P-vendor-stock reconstructed
 //! the stock of 23 more by analogy, (R) per `vendors.json`
@@ -94,9 +94,11 @@ const REPRODUCED_FULLY_GRANTABLE_VENDORS: usize = 165;
 /// Every vendor-role record in the six selected-hub NPC files, split by the
 /// evidence available for its stock. The test asserts each count, so adding,
 /// removing or emptying a vendor needs a deliberate content change.
-const SELECTED_HUB_VENDOR_COUNT: usize = 59;
-const SELECTED_HUB_VENDOR_RECORD_COUNT: usize = 53;
-const SELECTED_HUB_STOCKED_VENDOR_COUNT: usize = 53;
+const SELECTED_HUB_VENDOR_COUNT: usize = 
+    SELECTED_HUB_VENDOR_RECORD_COUNT + SELECTED_HUB_UNRESOLVED_VENDOR_COUNT;
+const SELECTED_HUB_VENDOR_RECORD_COUNT: usize = 
+    SELECTED_HUB_STOCKED_VENDOR_COUNT + SELECTED_HUB_RESOLVED_EMPTY_VENDOR_COUNT;
+const SELECTED_HUB_STOCKED_VENDOR_COUNT: usize = 54;
 const SELECTED_HUB_RESOLVED_EMPTY_VENDOR_COUNT: usize = 0;
 const SELECTED_HUB_UNRESOLVED_VENDOR_COUNT: usize = 6;
 /// `NpcVisibility::load` sends every data-backed `legacy_data` row and every
@@ -108,11 +110,12 @@ const SELECTED_HUB_UNRESOLVED_VENDOR_COUNT: usize = 6;
 /// cannot keep the total while hiding a reachable-stock regression. L924 gave six
 /// more unstocked vendor-role NPCs a body, so the world draws them (54: 30 stocked, 24 unstocked).
 /// P-vendor-stock stocked 23 hub vendors and drew the seven of them that had no body
-/// (56: 53 stocked, 3 unstocked; Edwin, Gulsh and Saffron are drawn without stock, and the
+/// (Edwin, Gulsh and Saffron are drawn without stock, and the
 /// undrawn three are the Adoption Center building, the aggregate shopkeeper record and the
 /// Sanctuary Tiger record that stands in Blackspore).
-const SELECTED_HUB_SPAWNED_VENDOR_COUNT: usize = 56;
-const SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT: usize = 53;
+const SELECTED_HUB_SPAWNED_VENDOR_COUNT: usize = 
+    SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT + SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT;
+const SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT: usize = SELECTED_HUB_STOCKED_VENDOR_COUNT;
 const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 3;
 /// Stocked `vendors.json` records whose NPC placement has neither a `legacy_data`
 /// row nor an `npc_spawns_extra` actor, so the production visibility loader never

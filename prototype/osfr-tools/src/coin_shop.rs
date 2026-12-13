@@ -18,6 +18,7 @@
 //! and the list. T230 adds the per-character Station Cash wallet and ride orders; wallet funding,
 //! membership and real-money orders stay refused (R).
 
+use crate::game_rules::MembershipState;
 use crate::inventory::Inventory;
 use crate::le;
 use crate::shop_stock;
@@ -316,7 +317,7 @@ pub struct CoinShop {
     inventory: Inventory,
     catalogue: Arc<StoreCatalogue>,
     bag_capacity: usize,
-    is_member: bool,
+    membership: MembershipState,
     /// T230: the per-character Station Cash wallet. `GameplayState::sc_wallet` is its save form.
     sc_wallet: Wallet,
     /// T230: the validated ride catalogue, shared with every staged clone.
@@ -427,7 +428,7 @@ impl CoinShop {
             catalogue: Arc::new(catalogue),
             bag_capacity,
             // (R) The caller must set the verified account flag after construction.
-            is_member: false,
+            membership: MembershipState::new(false, None),
             sc_wallet,
             sc_catalogue: sc_all.clone(),
             sc_all,
@@ -806,8 +807,8 @@ impl CoinShop {
         self.pet_room = Some(room);
     }
 
-    pub fn set_member_status(&mut self, is_member: bool) {
-        self.is_member = is_member;
+    pub fn set_member_status(&mut self, membership: MembershipState) {
+        self.membership = membership;
     }
 
     /// T230: read the live Station Cash wallet (the save field is `GameplayState::sc_wallet`).
@@ -1097,7 +1098,8 @@ impl CoinShop {
                 merchant_id,
             ));
         };
-        let unit_price = if self.is_member {
+        // A membership may expire while the merchant window is open.
+        let unit_price = if self.membership.is_active_at(crate::client_areas::unix_now_ms() / 1000) {
             item.member_price_coins.or(item.purchase_price_coins)
         } else {
             item.purchase_price_coins
