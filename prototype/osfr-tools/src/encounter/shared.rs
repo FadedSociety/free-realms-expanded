@@ -140,6 +140,7 @@ pub struct SharedFieldState {
     pub(super) target_buffs: BTreeMap<(u64, i32), SkillBuff>,
     pub(super) last_tick: Option<u64>,
     pub(super) template: Arc<Content>,
+    enemy_name_scale: f32,
     pub(super) battles: Arc<Vec<FieldBattle>>,
     /// Heading and scale of the entrances among `battles` (`director/entrances.rs`).
     pub(super) doors: Arc<director::entrances::Doors>,
@@ -331,8 +332,9 @@ impl SharedFieldState {
                     &f.actor,
                     f.state.position,
                     0,
-                    true,
+                    Some(self.enemy_name_scale),
                     false, // a shared field is the open world (L1213)
+                    1,
                 )),
                 field_marker::enemy(guid, f.marker),
                 Some(bar),
@@ -429,6 +431,7 @@ impl EncounterEngine {
             target_buffs: BTreeMap::new(),
             last_tick: None,
             template: self.content.clone(),
+            enemy_name_scale: self.wire_state.data.enemy_name_scale,
             battles: Arc::new(self.battles.clone()),
             doors: self.fight_state.doors.clone(),
             // Closed until the host's first tick names the running events.

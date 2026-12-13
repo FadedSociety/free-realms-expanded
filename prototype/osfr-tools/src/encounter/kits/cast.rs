@@ -238,7 +238,16 @@ impl EncounterEngine {
         self.skills.kit.position = Some(position);
         let me = self.me();
         let enemies = self.enemy_bodies();
-        let selected = enemies.iter().any(|b| b.guid == target).then_some(target);
+        let selected = if ability.kind == Kind::Basic && target == me {
+            // A click can select beyond the interaction menu's shorter range.
+            // Never let an old focus steal a new swing after the player moves away.
+            self.skills.kit.focus.filter(|&guid| enemies.iter().any(|b| {
+                b.guid == guid && b.health > 0
+                    && super::flat(position, b.position) <= ability.range + self.target_radius(guid)
+            }))
+        } else {
+            enemies.iter().any(|b| b.guid == target).then_some(target)
+        };
         // A named target that is not a live enemy here is a forged or stale GUID: nothing
         // happens, as in `shared_job_ability`. Only the client's own "no target" (0) lets the
         // kit pick one (lead 2026-11-10, playtest_first_hour).
@@ -266,14 +275,13 @@ impl EncounterEngine {
             now_ms,
         };
         // A shielded summoner is the last choice: put the unshielded in reach first.
-        let mut open: Vec<Body> = enemies.iter().filter(|b| !self.shielded(b.guid)).cloned().collect();
-        let targets = Targets { selected, enemies: &open, allies: &allies };
-        let strike = match resolve(&kit, slot, &caster, &targets) {
-            Err(288) if open.len() < enemies.len() => {
-                open = enemies;
-                let targets = Targets { selected, enemies: &open, allies: &allies };
-                resolve(&kit, slot, &caster, &targets)
-            }
+        let open: Vec<Body> = enemies.iter().filter(|b| !self.shielded(b.guid)).cloned().collect();
+        let cast = |enemies: &[Body]| {
+            let targets = Targets { selected, enemies, allies: &allies };
+            resolve_with_radius(&kit, slot, &caster, &targets, |guid| self.target_radius(guid))
+        };
+        let strike = match cast(&open) {
+            Err(288) if open.len() < enemies.len() => cast(&enemies),
             other => other,
         };
         let strike = match strike {

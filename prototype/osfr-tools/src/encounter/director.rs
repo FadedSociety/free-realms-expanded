@@ -70,6 +70,8 @@ pub enum DirectorAct {
         guid: u64,
         act: Act,
     },
+    /// Roll a pickup table at each location in a fight's named point list.
+    DropPowerUps { table: String, at: String },
     /// A signal for every actor's rules.
     Signal(String),
     OpenExit,
@@ -87,6 +89,13 @@ pub fn begin(fight: &Fight, party: &Party) -> Run {
 /// no actor (a line, a signal, a wake). Everything else comes out of the next `tick`.
 pub fn on_fact(run: &mut Run, fact: &Signal, out: &mut Vec<Act>) {
     run.fact_in(fact, out);
+}
+
+/// A live fact can arrive between ticks. Date its wave and queued actions from the
+/// event itself, without settling timers ahead of the event (e.g. a lethal hit).
+pub(super) fn on_fact_at(run: &mut Run, fact: &Signal, now_ms: u64, out: &mut Vec<Act>) {
+    run.now = run.now.max(now_ms);
+    on_fact(run, fact, out);
 }
 
 /// Advance waves, objectives and timers to `now_ms`.

@@ -186,6 +186,38 @@ fn click(guid: u64) -> Vec<u8> {
     b
 }
 
+#[test]
+fn a_hive_mage_casts_at_range_and_hits_the_actual_avatar() {
+    let mut engine = shipped_engine();
+    let mut player = at([0.; 3]);
+    player.guid = 8;
+    engine.set_player_guid(player.guid);
+    engine.begin(HIVE_FIGHT, player, BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 2_000).unwrap();
+    let (mage, [x, y, z]) = actor(engine.fight_run().unwrap().definition(), "g4");
+    let spot = [x, y, z + 6.0];
+    let mut cast = false;
+    for now in (2_100..=6_000).step_by(100) {
+        let tick = engine.tick(spot, BRAWLER, now).unwrap();
+        for r in tick.replies {
+            if r.len() < 12 || r[4..12] != mage.to_le_bytes() {
+                continue;
+            }
+            if r.starts_with(&[35, 0, 8, 0]) && r[12..16] == 1113_i32.to_le_bytes() {
+                cast = true;
+            }
+            if r.starts_with(&[32, 0, 7, 0]) {
+                assert!(cast, "model 211 must play a supported cast before the hit");
+                assert_eq!(r[20..28], 8_u64.to_le_bytes());
+                assert_eq!(r[36..40], 5409_i32.to_le_bytes(), "Mage impact on the avatar");
+                assert_ne!(r[28..32], [0; 4]);
+                return;
+            }
+        }
+    }
+    panic!("no ranged hit from the Unruly Mage");
+}
+
 /// The Bixie Hive through its door, in the engine: the card lists both goals, the workers go
 /// free one by one, the Queen's arrival brings three waves, Drone Fauzz only after them, and
 /// the results only when the main goal is done and the player takes the exit.
@@ -209,7 +241,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert!(ready.facts.contains(&FightFact::Entered { fight: HIVE_BATTLE }));
     let fight = engine.fight_run().expect("the hive runs its fight").definition().clone();
     let (queen, queen_at) = actor(&fight, "speaker");
-    let (fauzz, fauzz_at) = actor(&fight, "boss");
+    let (fauzz, _) = actor(&fight, "boss");
     // Everything the file stands from the start (the guards, both Bixie Tunnels, the Queen and
     // four workers); not Drone Fauzz, a wave or a tunnel's brood.
     let standing = spawned(&ready.replies);
@@ -227,15 +259,23 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     let stars = |replies: &[Vec<u8>], worker: u64, op: u8| {
         replies.iter().any(|r| r.starts_with(&[35, 0, op, 0]) && r[4..12] == worker.to_le_bytes())
     };
-    // The bonus: each worker goes free with a talk, thanks the player and runs.
+    // One rescue: lying down, rise in place, say thanks, then disappear.
     let mut now = 3_000;
     for n in 1..=4_u32 {
         let (worker, spot) = actor(&fight, &format!("captive_{n}"));
+        let spawn = ready.replies.iter().find(|r| r.starts_with(&[35, 0, 2, 0])
+            && r[4..12] == worker.to_le_bytes()).unwrap();
+        let body = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+        assert_eq!((body.model_id, body.stand_animation_id), (220, 1152));
         assert!(stars(&ready.replies, worker, 41), "worker {n} wears the stun stars");
         now += 1_000;
         let out = engine.handle(&click(worker), 77, spot, BRAWLER, now).unwrap();
         assert!(stars(&out.replies, worker, 42), "worker {n} is helped up: the stars go");
-        assert!(said(&out.replies, worker, WORKER_THANKS), "worker {n} thanks");
+        assert!(out.replies.iter().any(|r| r.starts_with(&[35, 0, 8, 0])
+            && r[4..12] == worker.to_le_bytes() && r[12..16] == 1403_i32.to_le_bytes() && r[20] == 0));
+        assert!(!said(&out.replies, worker, WORKER_THANKS));
+        let thanks = engine.tick(spot, BRAWLER, now + 1_100).unwrap();
+        assert!(said(&thanks.replies, worker, WORKER_THANKS), "worker {n} thanks");
         assert!(objective(&out.replies, 2).contains(&(BONUS_TEXT, n as i32)), "{n}/4");
         let complete = objective(&out.replies, 3).iter().any(|(key, _)| *key == BONUS_TEXT);
         assert_eq!(complete, n == 4, "the bonus's Goal Complete! with the fourth");
@@ -249,12 +289,66 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         now += 3_100;
     }
 
-    // The Queen: coming near her calls the first wave; each cleared wave calls the next.
-    now += 500;
+    // 15/4 (IDA 00B0F680, 00B14350): the third flag and colour 3 put this
+    // same localized line on the green HUD. No separate chat copy.
+    let queen_lines = |replies: &[Vec<u8>]| -> Vec<i32> {
+        replies.iter().map(|r| unframe(r))
+            .filter(|p| p.starts_with(&[15, 0, 4, 0]) && p[4..12] == queen.to_le_bytes())
+            .map(|p| {
+                assert_eq!(p.len(), 43);
+                assert_eq!(&p[16..23], &[0, 1, 1, 3, 0, 0, 0]);
+                i32::from_le_bytes(p[12..16].try_into().unwrap())
+            })
+            .collect()
+    };
+    engine.load_power_ups(&content_dir().join("power_ups.json")).unwrap();
+    engine.set_player_guid(77);
+    // No intervening tick on the walk from worker 4: the promise is timed from
+    // reaching the Queen, not the stale clock at the previous interaction.
+    now += 12_000;
     let met = engine.tick(queen_at, BRAWLER, now).unwrap();
-    assert!(said(&met.replies, queen, QUEEN_LINES[0]));
-    let mut all = met.replies.clone();
-    let (mut waves, mut kills, mut facts) = (vec![spawned(&met.replies).len()], Vec::new(), Vec::new());
+    assert_eq!(queen_lines(&met.replies), [QUEEN_LINES[0]]);
+    let mut all = met.replies;
+    let early = engine.tick(queen_at, BRAWLER, now + 3_999).unwrap();
+    assert!(queen_lines(&early.replies).is_empty());
+    assert_eq!(engine.pickup_count(), 0);
+    now += 4_000;
+    let promise = engine.tick(queen_at, BRAWLER, now).unwrap();
+    assert_eq!(queen_lines(&promise.replies), [QUEEN_LINES[1]]);
+    let hearts: Vec<_> = promise.replies.iter()
+        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| {
+            let heart = osfr_tools::startup_world::parse_add_npc(p).unwrap();
+            assert!(osfr_tools::encounter::is_pickup_guid(heart.actor_id));
+            assert_eq!(heart.model_id, 736);
+            let [x, y, z, _] = heart.position;
+            (heart.actor_id, [x, y, z])
+        })
+        .collect();
+    assert_eq!(hearts.len(), 2);
+    let distance = |a: [f32; 3], b: [f32; 3]| (a[0] - b[0]).hypot(a[2] - b[2]);
+    assert!(hearts.iter().all(|&(_, at)| distance(at, queen_at) < 8.0));
+    assert!(distance(hearts[0].1, hearts[1].1) > 3.0);
+    all.extend(promise.replies);
+
+    // Walk across one heart while hurt. It heals exactly once, removes that
+    // pickup from the client and leaves the other available.
+    let (hp, max) = engine.player_health();
+    engine.toggle_god();
+    engine.receive_arena_damage(hp / 2, now);
+    engine.toggle_god();
+    let hurt = engine.player_health().0;
+    assert!(hurt < hp);
+    let (heart, spot) = hearts[0];
+    let picked = engine.tick(spot, BRAWLER, now + 1).unwrap();
+    assert_eq!(engine.player_health().0, hurt + max * 15 / 100);
+    assert!(picked.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0])
+        && p[6..14] == heart.to_le_bytes()));
+    assert_eq!(engine.pickup_count(), 1);
+    engine.tick(spot, BRAWLER, now + 2).unwrap();
+    assert_eq!(engine.player_health().0, hurt + max * 15 / 100);
+
+    let (mut kills, mut facts) = (Vec::new(), Vec::new());
     let guards = guards(&fight);
     // A swing at a wave enemy can also fell the bixies standing at the Queen (A74).
     let mut wave_kills = 0;
@@ -267,9 +361,6 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
             .find(|e| !guards.contains(&e.0))
         else {
             let out = engine.tick(queen_at, BRAWLER, now).unwrap();
-            if !spawned(&out.replies).is_empty() {
-                waves.push(spawned(&out.replies).len());
-            }
             all.extend(out.replies);
             facts.extend(out.facts);
             continue;
@@ -279,47 +370,65 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         wave_kills += hit.kills.iter().filter(|k| !guards.contains(&k.guid)).count();
         facts.extend(hit.facts);
         let out = engine.tick(queen_at, BRAWLER, now + 100).unwrap();
-        if !spawned(&hit.replies).is_empty() || !spawned(&out.replies).is_empty() {
-            waves.push(spawned(&hit.replies).len() + spawned(&out.replies).len());
-        }
         all.extend(hit.replies);
         all.extend(out.replies);
         facts.extend(out.facts);
     }
-    assert_eq!(waves[..3], [3, 3, 3], "three waves of two Unruly Warriors and an Unruly Mage: {waves:?}");
-    assert_eq!(wave_kills, 9, "the three waves' nine");
+    // Count the wave actors, not pickups. Fauzz and both escorts first
+    // appear after all three incoming groups have fallen.
+    let arrivals = spawned(&all);
+    let waves: Vec<_> = arrivals.iter().filter_map(|guid| {
+        let i = (0..fight.roster.len()).find(|&i| fight.guid(Some(i)) == *guid)?;
+        fight.roster[i].wave.map(|(wave, _)| wave)
+    }).collect();
+    assert_eq!(waves, [0, 0, 0, 1, 1, 2, 2, 2]);
+    assert_eq!(wave_kills, waves.len());
     assert!(!kills.contains(&FAUZZ), "Drone Fauzz is not in a wave");
-    for line in &QUEEN_LINES[..4] {
-        assert!(said(&all, queen, *line), "the Queen says {line}");
+    assert_eq!(queen_lines(&all), &QUEEN_LINES[..5]);
+    let party = [fauzz, actor(&fight, "fauzz_guard").0, actor(&fight, "fauzz_mage").0];
+    for guid in party {
+        let spawn = all.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+            && p[4..12] == guid.to_le_bytes()).expect("Fauzz and escorts must spawn");
+        let [x, y, z, _] = osfr_tools::startup_world::parse_add_npc(spawn).unwrap().position;
+        assert!(distance([x, y, z], [148., 0., 432.]) < 12.0, "5_U-uAzDuR4 186 s: {x}, {z}");
     }
-    // Drone Fauzz arrives after the waves, with his boss bar and the Queen's line.
     assert!(
         all.iter().any(|r| r.starts_with(&[32, 0, 9, 0]) && r[4..12] == fauzz.to_le_bytes()),
         "his boss bar"
     );
-    now += 600;
-    all.extend(engine.tick(queen_at, BRAWLER, now).unwrap().replies);
-    assert!(said(&all, queen, QUEEN_LINES[4]), "the betrayal line");
     assert!(!facts.iter().any(|f| matches!(f, FightFact::Won { .. })));
+
+    // A party that stays beside the Queen instead (YiiSNx4cjZw 202-216 s)
+    // must not be left hunting an idle boss 77 m away.
+    for _ in 0..72 {
+        now += 250;
+        let out = engine.tick(queen_at, BRAWLER, now).unwrap();
+        assert!(queen_lines(&out.replies).is_empty(), "no repeated call");
+    }
+    let standing = engine.standing_enemies();
+    for guid in party {
+        let (_, spot, _) = standing.iter().find(|e| e.0 == guid).unwrap();
+        assert!(distance(*spot, queen_at) < 20.0, "incoming enemy stalled at {spot:?}");
+    }
 
     // Fauzz falls: the main goal is done, the Queen thanks the player, the exit opens.
     let mut end = Vec::new();
     for _ in 0..200 {
-        if !engine.standing_enemies().iter().any(|e| e.0 == fauzz) {
+        let Some((_, at, _)) = engine.standing_enemies().into_iter().find(|e| e.0 == fauzz) else {
             break;
-        }
+        };
         now += 700;
-        let hit = engine.attack(fauzz, fauzz_at, BRAWLER, 0, now).unwrap();
+        let hit = engine.attack(fauzz, at, BRAWLER, 0, now).unwrap();
         kills.extend(hit.kills.iter().map(|k| k.kind));
         end.extend(hit.replies);
         facts.extend(hit.facts);
-        let out = engine.tick(fauzz_at, BRAWLER, now + 100).unwrap();
+        let out = engine.tick(at, BRAWLER, now + 100).unwrap();
         end.extend(out.replies);
         facts.extend(out.facts);
     }
-    assert_eq!(kills.last(), Some(&FAUZZ), "Fauzz's kill is the last");
+    assert_eq!(kills.iter().filter(|&&kind| kind == FAUZZ).count(), 1);
     assert!(objective(&end, 3).iter().any(|(key, _)| *key == MAIN_TEXT), "Goal Complete!");
-    assert!(said(&end, queen, QUEEN_LINES[5]), "the Queen's thanks");
+    assert_eq!(queen_lines(&end), [QUEEN_LINES[5]], "the Queen's thanks");
     let door = fight.guid(None);
     assert!(spawned(&end).contains(&door), "the exit door");
     assert!(!facts.iter().any(|f| matches!(f, FightFact::Won { .. })), "no results yet");
@@ -334,6 +443,30 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert_eq!((card["scoreObjectives"].0, card["scoreObjectives"].1), (1, 1));
     assert_eq!((card["scoreBonusObjectives"].0, card["scoreBonusObjectives"].1), (1, 1));
     assert_eq!(engine.run_phase(), Some(EncounterPhase::Won));
+}
+
+/// A slow party never has a live wave skipped by timeout. Instant clears still
+/// give the Queen time to speak; a relog during a lull cannot strand the run.
+#[test]
+fn hive_wave_gates_survive_a_relog_after_a_fast_clear() {
+    let hive = fights().remove(&HIVE_FIGHT).unwrap();
+    let mut replay = fight_kit::Replay::start(&hive, 1);
+    replay.fact(director::Signal::Reached { place: "speaker".into() });
+    replay.step(31_000);
+    assert_eq!(replay.waves(), ["w1"]);
+    assert_eq!(replay.clear("wave:w1"), 3);
+    for (current, count, next) in [("wave:w2", 2, "wave:w3"), ("wave:w3", 3, "fauzz_party")] {
+        assert_eq!(replay.clear(current), count);
+        assert!(replay.living(next).is_empty(), "no immediate {next}");
+        let saved = replay.run.save();
+        replay.now += 60_000;
+        replay.run = director::Run::restore(&hive, &saved, replay.now).unwrap();
+        replay.step(4_000);
+        assert!(replay.living(next).is_empty(), "no overlap with the Queen's line");
+        replay.step(6_000);
+        assert!(!replay.living(next).is_empty(), "missing {next} on return");
+    }
+    assert_eq!(replay.living("fauzz_party").len(), 3);
 }
 
 /// Royal Honey ("Recover some Royal Honey from Fauzz") drops from the hive's own Drone Fauzz, who

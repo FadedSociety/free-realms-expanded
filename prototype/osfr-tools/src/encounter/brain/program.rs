@@ -476,6 +476,7 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
     let s: SayJson = serde_json::from_value(value.clone()).map_err(|e| format!("{what}: {e}"))?;
     let how = match s.how.as_deref() {
         None | Some("bubble") => How::Bubble,
+        Some("green") => How::Green,
         Some("red") => How::Red,
         Some("system") => How::System,
         Some(other) => return Err(format!("{what}: unknown how '{other}'")),
@@ -488,6 +489,9 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
     }
     if s.text_ids.len() > 16 || s.text_ids.iter().any(|id| *id <= 0) {
         return Err(format!("{what}: say text_ids holds 1..=16 positive ids"));
+    }
+    if how == How::Green && s.text_ids.is_empty() && s.text_id.is_none_or(|id| id <= 0) {
+        return Err(format!("{what}: green say needs a positive text_id or text_ids"));
     }
     Ok(Line {
         text_id: s.text_id,

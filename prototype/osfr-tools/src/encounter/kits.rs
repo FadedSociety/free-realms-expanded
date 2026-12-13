@@ -192,6 +192,16 @@ fn lead_with(hit: &mut Vec<&Body>, first: Option<u64>) {
 /// 286 cannot be used, 288 no target in reach. (287, not ready, is the engine's: it owns the
 /// clock.)
 pub fn resolve(kit: &Kit, slot: u8, caster: &Caster, targets: &Targets) -> Result<Strike, i32> {
+    resolve_with_radius(kit, slot, caster, targets, |_| 0.0)
+}
+
+fn resolve_with_radius(
+    kit: &Kit,
+    slot: u8,
+    caster: &Caster,
+    targets: &Targets,
+    target_radius: impl Fn(u64) -> f32,
+) -> Result<Strike, i32> {
     let ability = kit.slot(slot).ok_or(286)?;
     if caster.energy < ability.cost {
         return Err(285);
@@ -200,7 +210,8 @@ pub fn resolve(kit: &Kit, slot: u8, caster: &Caster, targets: &Targets) -> Resul
     let id = ability.ability_id;
     let mut alive: Vec<&Body> = targets.enemies.iter().filter(|b| b.health > 0).collect();
     alive.sort_by(by_distance(caster.position));
-    let within = |b: &Body, reach: f32| flat(caster.position, b.position) <= reach;
+    // Only caster reach uses the footprint. Aim, ordering, jumps and splash keep the real positions.
+    let within = |b: &Body, reach: f32| flat(caster.position, b.position) <= reach + target_radius(b.guid);
     // The aimed-at enemy: the selected one if it is in reach (a selected enemy out of reach
     // fails instead of silently hitting another), else the nearest in reach.
     let aimed = |reach: f32| -> Result<&Body, i32> {
@@ -394,6 +405,8 @@ pub(super) struct KitRun {
     pub(super) table: Option<Arc<KitTable>>,
     pub(super) statuses: Arc<StatusTable>,
     pub(super) book: status::Book,
+    /// Enemy clicked with 26/8. The client addresses the following 36/10 basic to self.
+    pub(super) focus: Option<u64>,
     /// Critical hits rolled, so a cast can tell whether one of its own hits was critical.
     pub(super) crits: u32,
     /// Crit chance added by the target of the hit in flight.
@@ -410,6 +423,7 @@ impl KitRun {
     /// A new job or a new run: session state goes, content and the weapon stay.
     pub(super) fn reset(&mut self) {
         self.book.clear();
+        self.focus = None;
         self.crit_against = 0;
         self.helpers = None;
         self.last_health = None;
@@ -484,7 +498,7 @@ impl EncounterEngine {
                 .filter(|s| {
                     self.enemy(s.guid).is_some()
                         && s.health > 0
-                        && distance(position, s.position) <= range
+                        && distance(position, s.position) <= range + self.target_radius(s.guid)
                 })
                 // An unshielded enemy in reach first, then the nearest.
                 .min_by(|a, b| {
@@ -515,6 +529,6 @@ impl EncounterEngine {
         }
         let (range, damage) = self.scale.profile_stats(profile_id, slot);
         let damage = (damage as f32 * self.damage_scale).round() as u32;
-        self.strike(guid, position, range, damage, now_ms)
+        self.strike(guid, position, range + self.target_radius(guid), damage, now_ms)
     }
 }

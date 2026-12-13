@@ -637,6 +637,11 @@ mod tests {
         });
         let damage = |guid| hits.iter().find(|h| h.0 == guid).map_or(0, |h| h.1);
         assert!(damage(2) > 0, "the minion B last hit swings at B: {hits:?}");
+        for (member, _, replies) in &hits {
+            for hit in replies.iter().filter(|p| p.starts_with(&[32, 0, 7, 0])) {
+                assert_eq!(hit[20..28], member.to_le_bytes(), "target the actual recipient");
+            }
+        }
         assert_eq!(arena.attack_clock(TIER_75[0]), Some(20_000));
         let swings = |member: u64, guid: u64| {
             hits.iter()

@@ -66,6 +66,9 @@ impl SkillEffects {
         self.holds.remove(&guid);
         self.target_buffs.retain(|(target, _), _| *target != guid);
         self.kit.book.forget(guid);
+        if self.kit.focus == Some(guid) {
+            self.kit.focus = None;
+        }
     }
 
     pub(super) fn expire(&mut self, now_ms: u64) {

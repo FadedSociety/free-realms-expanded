@@ -98,7 +98,7 @@ fn public_reply(inner: &[u8]) -> bool {
             .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor))
 }
 
-/// 32/7 attack-processed: its target is the member's own actor 1, so only that member gets it.
+/// 32/7 carries the targeted member's own health and hit feedback; only that member gets it.
 fn private_hit(inner: &[u8]) -> bool {
     inner.starts_with(&[32, 0, 7, 0])
 }

@@ -24,6 +24,17 @@
       "effect": 5409,
       "special": {"chance": 0.04, "hit": 1.5, "effect": 5622}
     },
+    "bixie_mage_cast": {
+      "kind": "lob",
+      "range": 8.0,
+      "radius": 2.5,
+      "hit": 1.0,
+      "interval_ms": 1500,
+      "windup_ms": 500,
+      "animation": 1113,
+      "effect": 5409,
+      "note": "Client model 211 bixie_f_mage.adr (pack_04/002618) has com_cast_03 (AnimationGroups.xml:1562) with magic and ap_contact, not com_h2h_attack_01. Bixie Hive guide: Bixie Mage Attack; kg/tree/dungeons/bixie-hive--bixie-hive.json and 5_U-uAzDuR4 at 50/120 s identify the group, not spell timing. (R) Short aimed cast at the last player position; step outside the radius to dodge."
+    },
     "adept_firebolt": {
       "kind": "lob",
       "range": 14.0,

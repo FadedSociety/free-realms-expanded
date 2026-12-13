@@ -706,7 +706,8 @@ fn an_instance_coin_pile_pays_the_coins_of_the_fights_tier() {
             engine.attack(grunt, at, BRAWLER, 0, now).unwrap();
             now += 700;
         }
-        let picked = engine.tick(spot, BRAWLER, now).unwrap();
+        let landing = power_ups["kinds"]["coins_small"]["duration_ms"].as_u64().unwrap();
+        let picked = engine.tick(spot, BRAWLER, now + landing).unwrap();
         let tier = difficulty.max(1) as usize - 1;
         let coins = shipped["kinds"]["coins_small"]["coins_by_tier"][tier].as_u64().unwrap();
         let paid: Vec<u64> = picked.rewards.iter().map(|r| u64::from(r.coins)).collect();
@@ -758,10 +759,13 @@ fn leaving_a_run_removes_the_coin_piles_left_on_the_ground() {
     assert_eq!(engine.pickup_count(), 1, "it is still on the ground");
 
     let left = engine.exit().unwrap();
-    let removes = |guid: u64| {
-        (left.replies.iter()).any(|r| !r.starts_with(&[35, 0, 2, 0]) && r.windows(8).any(|w| w == guid.to_le_bytes()))
-    };
-    assert!(removes(piles[0]), "leaving removes the pile from the client");
+    let guid = piles[0].to_le_bytes();
+    let stop = left.replies.iter().position(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..12] == guid)
+        .expect("leaving mid-burst stops the effect");
+    let remove = left.replies.iter().position(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == guid)
+        .expect("leaving removes the pile from the client");
+    assert!(stop < remove);
+    assert!(left.rewards.is_empty());
     assert_eq!(engine.pickup_count(), 0);
     let _ = std::fs::remove_dir_all(dir);
 }

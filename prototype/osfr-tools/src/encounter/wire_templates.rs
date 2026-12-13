@@ -275,6 +275,8 @@ pub struct WireData {
     pub schema_version: u32,
     pub death: Death,
     pub hit_effects: HitEffects,
+    /// Forced HP bars use a different label size from ordinary world actors.
+    pub enemy_name_scale: f32,
     pub settings: SettingsPair,
     /// The live player-hit shape, when it has no kit to name its cast: the 36/3 ability and
     /// the launch template of a basic swing. Absent = the swing stays animation 1099.
@@ -295,6 +297,7 @@ impl Default for WireData {
             schema_version: 1,
             death: Death::default(),
             hit_effects: HitEffects::default(),
+            enemy_name_scale: 0.016,
             settings: SettingsPair::default(),
             live_swing: None,
             launches: BTreeMap::new(),
@@ -322,6 +325,7 @@ impl WireData {
         if data.schema_version != 1
             || !(0..=minute).contains(&data.death.duration_ms)
             || data.death.effect_id < 0
+            || !(0.014..=0.020).contains(&data.enemy_name_scale)
             || [
                 data.hit_effects.normal,
                 data.hit_effects.special,

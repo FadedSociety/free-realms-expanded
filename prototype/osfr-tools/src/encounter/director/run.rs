@@ -644,14 +644,15 @@ impl Run {
                 self.started.is_some() && self.elapsed() >= *after_ms
             }
             Trigger::Clock { ms } => self.started.is_some() && self.elapsed() >= *ms,
-            Trigger::WaveLeft { wave, left } => {
-                let fired = self
-                    .def
-                    .waves
-                    .iter()
-                    .position(|w| w.id == *wave)
-                    .is_some_and(|w| self.waves[w].fired > 0);
-                fired && self.alive(&format!("wave:{wave}")) <= *left
+            Trigger::WaveLeft { wave, left, after_ms } => {
+                // Like `or_after_ms`, count from the most recent firing (or the return
+                // to a saved fight), not from a queued act that a relog could lose.
+                self.def.waves.iter().position(|w| w.id == *wave).is_some_and(|w| {
+                    let state = &self.waves[w];
+                    state.fired > 0
+                        && self.now.saturating_sub(state.last) >= *after_ms
+                        && self.alive(&format!("wave:{wave}")) <= *left
+                })
             }
             Trigger::ObjectiveDone { id } => self
                 .goal(id)
@@ -831,12 +832,13 @@ impl Run {
                         self.goals[g].credited = self.goals[g].credited.saturating_add(n);
                     }
                 }
-                Action::DropPowerUps { table, .. } => {
-                    out.push(DirectorAct::Actor {
+                Action::DropPowerUps { table, at } => out.push(match at {
+                    Some(at) => DirectorAct::DropPowerUps { table, at },
+                    None => DirectorAct::Actor {
                         guid: 0,
                         act: Act::Drop(table),
-                    });
-                }
+                    },
+                }),
                 Action::Brain(act) => {
                     match &act {
                         Act::Signal(name) => self.events.push(Event::Signal(name.clone())),

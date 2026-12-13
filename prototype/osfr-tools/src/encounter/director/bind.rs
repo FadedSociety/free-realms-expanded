@@ -67,6 +67,7 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
         "name_id": kind.name_id,
         "name": kind.name,
         "texture_alias": kind.texture_alias,
+        "overhead_effect_id": kind.overhead_effect_id,
         "position": slot.spot,
         "max_health": health,
         "damage": damage,
@@ -256,6 +257,13 @@ impl EncounterEngine {
     /// The run in progress, if it is a fight file's.
     pub fn fight_run(&self) -> Option<&Run> {
         self.run.run.as_ref().filter(|run| !run.legacy)
+    }
+
+    /// Only an actor in the current fight can supply a footprint for a player attack.
+    pub(in crate::encounter) fn target_radius(&self, guid: u64) -> f32 {
+        self.fight_run()
+            .and_then(|run| run.slot_of(guid).map(|i| run.def.roster[i].target_radius))
+            .unwrap_or_default()
     }
 
     /// Give every fight that is a `field_battles.json` row its roster, arena and goal on that
@@ -527,7 +535,7 @@ impl EncounterEngine {
 
     fn feed(&mut self, run: &mut Run, fact: &Signal, now_ms: u64, out: &mut EncounterOutcome) {
         let mut plain = Vec::new();
-        on_fact(run, fact, &mut plain);
+        on_fact_at(run, fact, now_ms, &mut plain);
         let mut acts: Vec<DirectorAct> = plain
             .into_iter()
             .map(|act| DirectorAct::Actor { guid: 0, act })
@@ -779,6 +787,12 @@ impl EncounterEngine {
                         self.send_extra(&def, guid, out);
                     }
                 }
+                DirectorAct::DropPowerUps { table, at } => {
+                    let kill = (def.guid(None), now_ms);
+                    for &point in &def.points[&at] {
+                        self.drop_power_ups(&table, kill, point, now_ms, 1, true, out);
+                    }
+                }
                 DirectorAct::Actor { guid: 0, act } => match act {
                     Act::Say(line) => out.replies.push(wire::say(0, &line)),
                     Act::Signal(name) => self.run.signals.push(name),
@@ -817,18 +831,21 @@ impl EncounterEngine {
             }
         } else if let Some(i) = (0..def.roster.len()).find(|&i| def.guid(Some(i)) == guid) {
             if let Some(ally) = actor_of(def, i, 1) {
-                out.replies
-                    .push(self.spawn(&ally, ground.snapped(ally.position), 1));
+                // A separate 35/8 can be lost during zone entry. Put the held pose in
+                // AddNpc itself so a newly visible captive starts on the ground.
+                let pose = pose_of(def, i).unwrap_or_default();
+                out.replies.push(wire::spawn_actor(
+                    &self.content.template, &ally, ground.snapped(ally.position), 1,
+                    None, self.active(), pose.animation.max(1),
+                ));
                 if let Some(interact) = def.interact(i) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
-                if let Some(pose) = pose_of(def, i) {
-                    if pose.animation > 0 {
-                        out.replies.push(wire::animation(guid, pose.animation, true));
-                    }
-                    if pose.effect > 0 {
-                        out.replies.push(wire::attach(guid, POSE_TAG, pose.effect, 0));
-                    }
+                if pose.animation > 0 {
+                    out.replies.push(wire::animation(guid, pose.animation, true));
+                }
+                if pose.effect > 0 {
+                    out.replies.push(wire::attach(guid, POSE_TAG, pose.effect, 0));
                 }
             }
         }
@@ -894,9 +911,12 @@ impl EncounterEngine {
             } else if run.bind.shown.contains(&guid) {
                 // (R) A freed captive runs a few steps for the way in and is gone FLEE_MS later
                 // (the guide: "tell them it is safe to leave"); any other ally goes at once.
-                let since = *run.bind.clocks.entry(format!("fled:{i}")).or_insert(now_ms);
+                let (since, first) = match run.bind.clocks.entry(format!("fled:{i}")) {
+                    std::collections::btree_map::Entry::Vacant(slot) => (*slot.insert(now_ms), true),
+                    std::collections::btree_map::Entry::Occupied(slot) => (*slot.get(), false),
+                };
                 let gone = run.lives[i] == Life::Gone;
-                if gone && since == now_ms {
+                if gone && first {
                     // Helped up: it stands and its pose effect goes before it runs.
                     if let Some(pose) = pose_of(&def, i) {
                         if pose.effect > 0 {
@@ -904,6 +924,10 @@ impl EncounterEngine {
                         }
                         if pose.animation > 0 {
                             out.replies.push(wire::animation(guid, 1, true));
+                        }
+                        if pose.rise_animation > 0 {
+                            out.replies.push(wire::animation(guid, pose.rise_animation, false));
+                            continue;
                         }
                     }
                     let (from, to) = (def.roster[i].spot, def.place.arrive);

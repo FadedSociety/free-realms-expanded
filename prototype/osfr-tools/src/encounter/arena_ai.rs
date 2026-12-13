@@ -79,11 +79,12 @@ pub(super) struct Landing {
 /// What one arena tick reads from the engine; the sim itself is `&mut`.
 pub(super) struct ArenaTick<'a> {
     pub(super) position: [f32; 3],
-    /// The player these enemies fight (1 in a solo run).
+    /// The character these enemies fight, including in a solo instance.
     pub(super) target: u64,
     pub(super) ground: &'a Ground,
     pub(super) behaviours: &'a BTreeMap<u64, Behaviour>,
     pub(super) skills: &'a SkillEffects,
+    pub(super) hit_effects: &'a wire::HitEffects,
     pub(super) mitigation: f32,
     pub(super) player_health: u32,
     pub(super) max_health: u32,
@@ -314,7 +315,7 @@ impl ArenaSim {
             {
                 pack.push((guid, states[i].position));
             }
-            if !melee || delta > reach {
+            if delta > reach {
                 memory.combat_pose = None;
             }
             turns.push((actor, i, b, stance, ordered, attack, reach, delta, pace, rooted, melee));
@@ -417,7 +418,9 @@ impl ArenaSim {
                 }
                 continue;
             }
-            if melee && let Some(memory) = self.brains.get_mut(&guid) {
+            if (melee || attack.kind == AttackKind::Lob)
+                && let Some(memory) = self.brains.get_mut(&guid)
+            {
                 face_target(memory, guid, states[i].position, position, out);
             }
             if stands {
@@ -507,11 +510,11 @@ impl ArenaSim {
         let damage = attack_damage.min(left);
         out.replies.push(wire::enemy_hit(&wire::EnemyHit {
             attacker: guid,
-            target: 1,
+            target: t.target,
             damage,
             target_max: t.max_health,
             target_current: left.saturating_sub(damage),
-            effect: special.map_or(attack.effect, |s| s.effect),
+            effect: t.hit_effects.impact(special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left),
             special: special.is_some(),
             knockout: damage > 0 && damage == left,
         }));
@@ -831,6 +834,7 @@ impl EncounterEngine {
                 position: p.position,
                 target: p.guid,
                 ground: &ground,
+                hit_effects: &self.wire_state.data.hit_effects,
                 behaviours: &self.behaviour_of,
                 skills: &self.skills,
                 mitigation: p.mitigation,
@@ -894,6 +898,7 @@ impl EncounterEngine {
                 .cloned()
                 .collect()
         };
+        let target = self.solo_guid();
         let states = if let Some(a) = &mut self.state.active {
             &mut a.enemies
         } else {
@@ -902,8 +907,9 @@ impl EncounterEngine {
         let alive = tags_alive(states, &self.behaviour_of, &self.arena.tagged);
         let tick = ArenaTick {
             position,
-            target: 1,
+            target,
             ground: &ground,
+            hit_effects: &self.wire_state.data.hit_effects,
             behaviours: &self.behaviour_of,
             skills: &self.skills,
             mitigation,

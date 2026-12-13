@@ -242,6 +242,12 @@ pub struct KindRow {
     pub max_health: Option<u32>,
     pub damage: Option<u32>,
     pub scale: Option<f32>,
+    /// Metres from the origin to the edge players can hit. Independent of visual scale.
+    pub target_radius: f32,
+    /// Client composite to play instead of the normal knockout effect on a lethal removal.
+    pub death_effect_id: Option<i32>,
+    /// An actor-bound marker, e.g. a red combat arrow above a destructible target.
+    pub overhead_effect_id: Option<i32>,
     pub behaviour: Option<Value>,
     pub power_up_table: Option<String>,
     pub tags: Vec<String>,
@@ -281,6 +287,8 @@ pub struct Pose {
     pub animation: i32,
     /// `ActorCompositeEffectDefinitions.xml` id (e.g. 2, the stun stars).
     pub effect: i32,
+    /// One-shot on rescue. Hold position for the farewell instead of fleeing immediately.
+    pub rise_animation: i32,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -327,6 +335,9 @@ pub enum Trigger {
         wave: String,
         #[serde(default)]
         left: u32,
+        /// Minimum age of the named wave, even if the party clears it instantly.
+        #[serde(default)]
+        after_ms: u64,
     },
     ObjectiveDone {
         id: String,
@@ -448,6 +459,7 @@ fn line(v: &Value) -> Result<Line, String> {
     }
     let how = match v.get("how").and_then(Value::as_str) {
         None | Some("bubble") => How::Bubble,
+        Some("green") => How::Green,
         Some("red") => How::Red,
         Some("system") => How::System,
         Some(other) => return Err(format!("unknown say how '{other}'")),
@@ -455,8 +467,11 @@ fn line(v: &Value) -> Result<Line, String> {
     let text_id = v
         .get("text_id")
         .and_then(Value::as_i64)
-        .filter(|id| *id > 0)
-        .map(|id| id as i32);
+        .and_then(|id| i32::try_from(id).ok())
+        .filter(|id| *id > 0);
+    if how == How::Green && text_id.is_none() {
+        return Err("green say needs a positive text_id".into());
+    }
     let text = v.get("text").and_then(Value::as_str).map(str::to_owned);
     if text_id.is_none() && text.is_none() {
         return Err("say needs text_id or text".into());
@@ -559,7 +574,7 @@ fn action(name: &str, v: &Value) -> Result<Action, String> {
         },
         "drop_power_ups" => Action::DropPowerUps {
             table: text("table")?,
-            at: v.get("at").and_then(Value::as_str).map(str::to_owned),
+            at: v.get("at").map(|_| text("at")).transpose()?,
         },
         "say" => Action::Brain(Act::Say(line(v)?)),
         "wake" => Action::Brain(Act::Wake(text("tag")?)),
@@ -793,6 +808,7 @@ pub struct Slot {
     pub boss: bool,
     pub side: Side,
     pub rank: Rank,
+    pub target_radius: f32,
     pub guarded_by: Option<String>,
     /// The actor row's `interact`, else its kind's.
     pub interact: Option<ActorInteract>,
@@ -961,6 +977,7 @@ impl Fight {
             wave.when = Trigger::WaveLeft {
                 wave: previous.clone(),
                 left: 0,
+                after_ms: 0,
             };
             (wave.or_after_ms, wave.repeat) = (None, None);
             previous.clone_from(&wave.id);
@@ -1134,6 +1151,17 @@ impl Fight {
                 return Err(format!("/points/{list}: 1..64 finite points"));
             }
         }
+        for (key, kind) in &self.kinds {
+            if !(0.0..=5.0).contains(&kind.target_radius) {
+                return Err(format!("/kinds/{key}/target_radius: expected 0..5 metres"));
+            }
+            if kind.overhead_effect_id.is_some_and(|id| id <= 0) {
+                return Err(format!("/kinds/{key}/overhead_effect_id: expected a positive id"));
+            }
+            if kind.death_effect_id.is_some_and(|id| id <= 0) {
+                return Err(format!("/kinds/{key}/death_effect_id: expected a positive id"));
+            }
+        }
         self.build_roster(catalogue)?;
         self.check_waves()?;
         self.check_objectives()?;
@@ -1212,7 +1240,7 @@ impl Fight {
                 }
             }
             if let Some(pose) = row.pose {
-                if side != Side::Ally || pose.animation < 0 || pose.effect < 0 {
+                if side != Side::Ally || pose.animation < 0 || pose.effect < 0 || pose.rise_animation < 0 {
                     return Err(format!("{at}/pose: only an ally holds a pose; its ids are 0 or more"));
                 }
             }
@@ -1237,6 +1265,7 @@ impl Fight {
                 boss: row.boss || kind.boss,
                 side,
                 rank: kind.rank,
+                target_radius: kind.target_radius,
                 guarded_by: row.guarded_by.clone(),
                 interact: row.interact.clone().or_else(|| kind.interact.clone()),
             });
@@ -1302,6 +1331,7 @@ impl Fight {
                                     boss: kind.boss,
                                     side: kind.side,
                                     rank: kind.rank,
+                                    target_radius: kind.target_radius,
                                     guarded_by: None,
                                     interact: kind.interact.clone(),
                                 });
@@ -1348,6 +1378,9 @@ impl Fight {
                 .ok_or(format!("unknown tag '{tag}'"))
         };
         match when {
+            Trigger::WaveLeft { after_ms, .. } if *after_ms > 600_000 => {
+                Err("wave_left/after_ms: ten minutes at most".into())
+            }
             Trigger::WaveLeft { wave, .. } => self
                 .waves
                 .iter()
@@ -1621,6 +1654,11 @@ impl Fight {
                         at: Some(point), ..
                     } if !self.points.contains_key(point) => {
                         return Err(format!("{at}: unknown point '{point}'"));
+                    }
+                    Action::Brain(Act::Say(line) | Act::Telegraph { say: line, .. })
+                        if line.how == How::Green && step.on.is_none() =>
+                    {
+                        return Err(format!("{at}/on: green say needs a speaker tag"));
                     }
                     Action::Brain(Act::Wake(tag)) if !self.tag_known(tag) => {
                         return Err(format!("{at}: unknown tag '{tag}'"));

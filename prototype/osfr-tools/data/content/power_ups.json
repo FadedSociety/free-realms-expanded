@@ -55,15 +55,19 @@
     "coins_small": {
       "model_id": 841,
       "auto": true,
+      "name_id": 139649,
+      "duration_ms": 500,
       "coins_by_tier": [2, 4, 7, 12, 18],
-      "source": "Model 841 loot_coins_01.adr (Models.txt; served per Assets_manifest). Client locale 431547: 'Sometimes when you defeat an opponent they'll drop coins. Run near or Interact with the coin pile to pick them up.'; 435933 'Coin Pile'. Pickup effect 15094 PFX_coins_gold_collect_loot, drop burst 15093 PFX_coins_gold_explode_loot. Used automatically. (R) The coins by tier are the field_kill_rewards.json band at each tier's recommended level (1, 3, 5, 9, 13+); no source holds the original amounts."
+      "source": "Model 841 loot_coins_01.adr (Models.txt). Locale 139649 'Coin Drop' (5_U-uAzDuR4 00:56), 431547 'Run near or Interact with the coin pile to pick them up.' ActorCompositeEffectDefinitions.xml: pickup 15094, burst 15093. (R) Land after emitter 16216's 500 ms burst, before loop 16226 at 750 ms. Coins by tier use the field_kill_rewards.json band at each tier's recommended level (1, 3, 5, 9, 13+); no source holds the original amounts."
     },
     "coins_big": {
       "model_id": 841,
       "auto": true,
+      "name_id": 139649,
+      "duration_ms": 500,
       "scale": 1.4,
       "coins_by_tier": [6, 12, 21, 36, 54],
-      "source": "Model 841 loot_coins_01.adr (Models.txt; served per Assets_manifest). Client locale 431547: 'Sometimes when you defeat an opponent they'll drop coins. Run near or Interact with the coin pile to pick them up.'; 435933 'Coin Pile'. Pickup effect 15094 PFX_coins_gold_collect_loot, drop burst 15093 PFX_coins_gold_explode_loot. Used automatically. (R) Three times coins_small, drawn 1.4x larger; no source holds the original amounts."
+      "source": "Model 841 loot_coins_01.adr (Models.txt). Locale 139649 'Coin Drop' (5_U-uAzDuR4 00:56), 431547 'Run near or Interact with the coin pile to pick them up.' ActorCompositeEffectDefinitions.xml: pickup 15094, burst 15093. (R) Land after emitter 16216's 500 ms burst, before loop 16226 at 750 ms. Three times coins_small, drawn 1.4x larger; no source holds the original amounts."
     }
   },
   "tables": {
@@ -84,6 +88,10 @@
       },
       "coin_roll": { "chance": 0.5, "pool": { "coins_small": 60, "coins_big": 40 } },
       "source": "(R) Tougher enemies drop more often; chances and weights are reconstructed."
+    },
+    "healing": {
+      "guaranteed": ["health_small"],
+      "source": "(R) Scripted aid. Bixie Queen Global.Text 421146 and 38626; YiiSNx4cjZw 168-170 s and 5_U-uAzDuR4 174-186 s show heart pickups. The personal 15% heart rather than the group-sized one is reconstructed."
     },
     "boss": {
       "guaranteed": ["health_big"],

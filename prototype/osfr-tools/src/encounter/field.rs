@@ -970,7 +970,9 @@ impl EncounterEngine {
                     damage,
                     target_max: victim.max_health,
                     target_current: left.saturating_sub(damage),
-                    effect: special.map_or(attack.effect, |s| s.effect),
+                    effect: self.wire_state.data.hit_effects.impact(
+                        special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left,
+                    ),
                     special: special.is_some(),
                     knockout: damage > 0 && damage == left,
                 }));

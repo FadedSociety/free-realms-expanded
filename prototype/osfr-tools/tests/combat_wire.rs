@@ -475,6 +475,8 @@ fn a_kill_through_the_engine_sends_the_hit_and_the_death_packets_in_order() {
         assert_eq!(out.replies[hit][20..28], target.to_le_bytes());
         let (attack, bar) = (&out.replies[hit], &out.replies[hit + 1]);
         let percent = i32::from_le_bytes(bar[12..16].try_into().unwrap());
+        let flash = engine.wire_data().hit_effects.pick(attack[40] != 0, percent == 0);
+        assert_eq!(attack[36..40], flash.to_le_bytes(), "impact belongs on the struck enemy");
         assert!((0..=100).contains(&percent), "the bar's first int is a percent");
         assert_eq!(bar[16..24], [&attack[32..36], &attack[46..50]].concat(), "then max, current");
         if !out.defeated.is_empty() {

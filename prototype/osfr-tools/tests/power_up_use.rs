@@ -484,6 +484,51 @@ fn hold(game: &mut Gameplay, location: &CharacterState) -> u64 {
     kill
 }
 
+/// Coin Drop (26/8) goes through the same wallet grant as a walk-over. The field
+/// fixture pays nothing up front, so the only balance change must be the pile.
+#[test]
+fn interacting_with_a_landed_coin_drop_updates_the_wallet_once() {
+    let fixture = Fixture::with_drop("coins_big");
+    fs::write(
+        fixture.content().join("field_kill_rewards.json"),
+        r#"{"schema_version":1,"level_rewards":[]}"#,
+    )
+    .unwrap();
+    let power_ups = PowerUps::load(fixture.content().join("power_ups.json")).unwrap();
+    let kind = &power_ups.kinds["coins_big"];
+    let amount = kind.coins_by_tier.as_ref().unwrap()[0];
+    let (mut game, location, _) = fresh_game(&fixture, LEVEL_15_XP);
+    let before = game.state().inventory.coins;
+    let kill = kill_target(&mut game, &location, 1_000);
+    let now = kill + u64::from(kind.duration_ms.unwrap());
+    let far = at(CLEAR_AT);
+    let landed = game.tick(&far, now).unwrap();
+    let pile = landed
+        .replies
+        .iter()
+        .filter(|p| p.starts_with(&[35, 0, 12, 0, 1, 0, 0, 0]))
+        .map(|p| u64::from_le_bytes(p[8..16].try_into().unwrap()))
+        .find(|&guid| osfr_tools::encounter::is_pickup_guid(guid))
+        .expect("a coin pile offers interaction after landing");
+    let request = interact(pile);
+    game.handle_in_world(&request, &far, now + 1).unwrap();
+    assert_eq!(game.state().inventory.coins, before);
+    let take = game.handle_in_world(&request, &location, now + 2).unwrap();
+    assert!(take.changed);
+    let balances: Vec<_> = take
+        .replies
+        .iter()
+        .filter(|p| p.starts_with(&[38, 0, 19, 0]))
+        .map(|p| u32::from_le_bytes(p[4..8].try_into().unwrap()))
+        .collect();
+    assert_eq!(balances, [before + amount]);
+    assert_eq!(game.state().inventory.coins, before + amount);
+    game.handle_in_world(&request, &location, now + 3).unwrap();
+    game.tick(&location, now + 200).unwrap();
+    assert_eq!(game.state().inventory.coins, before + amount);
+    assert_eq!(game.pile_coins(), amount);
+}
+
 #[test]
 fn a_held_power_up_uses_its_own_key_once_and_restores_the_job_bar() {
     let fixture = Fixture::new();

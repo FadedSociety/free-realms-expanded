@@ -74,7 +74,7 @@ impl EncounterEngine {
                 self.raise_signal(name);
                 if let Some(run) = self.run.run.as_mut() {
                     let mut answers = Vec::new();
-                    director::on_fact(run, &director::Signal::Named(name.clone()), &mut answers);
+                    director::on_fact_at(run, &director::Signal::Named(name.clone()), now_ms, &mut answers);
                     self.arena
                         .decided
                         .extend(answers.into_iter().map(|a| (guid, a)));
@@ -148,12 +148,14 @@ impl EncounterEngine {
         out.changed = true;
     }
 
-    /// Engine load: read this piece's own content from `directory` (absent files leave the
-    /// feature dormant). The brain's content is `behaviours.json` with `attacks.json` beside
-    /// it; both load through `load_behaviours`, which is also the hot reload, so there is
-    /// nothing more to read here.
-    pub(super) fn load_brains(&mut self, _directory: &Path) -> io::Result<()> {
-        Ok(())
+    /// Compile authored attacks before a direct engine user can install a battle roster.
+    pub(super) fn load_brains(&mut self, directory: &Path) -> io::Result<()> {
+        let path = directory.join("behaviours.json");
+        if path.is_file() {
+            return self.load_behaviours(&path);
+        }
+        // Fight files add actors with inline rules, even without a preset catalogue.
+        self.rebuild_behaviours()
     }
 
     /// A run's actors were sent to the client (`guids` holds every actor shown, the guide too).
@@ -166,7 +168,7 @@ impl EncounterEngine {
         &mut self,
         guids: &[u64],
         now_ms: u64,
-        _out: &mut EncounterOutcome,
+        out: &mut EncounterOutcome,
     ) {
         let Some(d) = self.dungeon() else {
             return;
@@ -176,6 +178,10 @@ impl EncounterEngine {
             let Some(health) = self.enemy(actor.guid).map(|(_, s)| s.health) else {
                 continue;
             };
+            if let Some(effect) = actor.overhead_effect_id {
+                // The actor owns the marker, including on rejoin. Removal ends its loop.
+                out.replies.push(wire::attach(actor.guid, 3, effect, 0));
+            }
             let mut memory = if health < actor.max_health {
                 Memory::resumed(actor.guid, health_pct(health, actor.max_health))
             } else {

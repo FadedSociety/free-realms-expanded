@@ -101,7 +101,35 @@
       "name": "Unruly Mage",
       "name_id": 16347,
       "model_id": 211,
-      "rank": "minion"
+      "rank": "minion",
+      "behaviour": {
+        "stance": {"move": "chase", "attack": "bixie_mage_cast"}
+      }
+    },
+    "incoming_warrior": {
+      "definition_id": 930053,
+      "name": "Unruly Warrior",
+      "name_id": 16348,
+      "model_id": 220,
+      "rank": "minion",
+      "behaviour": {
+        "notice": 110,
+        "chase_limit": 110,
+        "move_speed": 5
+      }
+    },
+    "incoming_mage": {
+      "definition_id": 930052,
+      "name": "Unruly Mage",
+      "name_id": 16347,
+      "model_id": 211,
+      "rank": "minion",
+      "behaviour": {
+        "notice": 110,
+        "chase_limit": 110,
+        "move_speed": 5,
+        "stance": {"move": "chase", "attack": "bixie_mage_cast"}
+      }
     },
     "drone_fauzz": {
       "definition_id": 1300319,
@@ -123,7 +151,7 @@
       "definition_id": 1300351,
       "name": "Frightened Bixie Worker",
       "name_id": 130479,
-      "model_id": 219,
+      "model_id": 220,
       "rank": "normal",
       "side": "ally"
     },
@@ -193,6 +221,9 @@
       "name_id": 421143,
       "model_id": 1906,
       "rank": "object",
+      "death_effect_id": 16302,
+      "overhead_effect_id": 16391,
+      "target_radius": 2.5,
       "max_health": 2000
     },
     "bixie_drone": {
@@ -905,15 +936,29 @@
     },
     "boss": {
       "definition": "drone_fauzz",
-      "at": [
-        148.17,
-        80.59,
-        426.02
-      ],
+      "at": [145.2, 80.59, 426.0],
       "heading": 1.749,
       "boss": true,
       "dormant": true,
+      "tags": ["fauzz_party"],
+      "behaviour": {
+        "notice": 110,
+        "chase_limit": 110,
+        "move_speed": 5
+      },
       "scale": 1.3
+    },
+    "fauzz_guard": {
+      "definition": "incoming_warrior",
+      "at": [143.2, 80.59, 425.0],
+      "dormant": true,
+      "tags": ["fauzz_party"]
+    },
+    "fauzz_mage": {
+      "definition": "incoming_mage",
+      "at": [147.2, 80.59, 427.0],
+      "dormant": true,
+      "tags": ["fauzz_party"]
     },
     "speaker": {
       "definition": "bixie_queen",
@@ -940,8 +985,9 @@
         "captive_1"
       ],
       "pose": {
-        "animation": 1401,
-        "effect": 2
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
       }
     },
     "captive_2": {
@@ -957,8 +1003,9 @@
         "captive_2"
       ],
       "pose": {
-        "animation": 1401,
-        "effect": 2
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
       }
     },
     "captive_3": {
@@ -974,8 +1021,9 @@
         "captive_3"
       ],
       "pose": {
-        "animation": 1401,
-        "effect": 2
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
       }
     },
     "captive_4": {
@@ -991,8 +1039,9 @@
         "captive_4"
       ],
       "pose": {
-        "animation": 1401,
-        "effect": 2
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
       }
     }
   },
@@ -1004,22 +1053,13 @@
         357.1
       ]
     ],
-    "finale": [
-      [
-        116.61,
-        81.13,
-        356.62
-      ],
-      [
-        118.61,
-        81.13,
-        360.62
-      ],
-      [
-        117.61,
-        81.13,
-        352.62
-      ]
+    "queen_hearts": [
+      [116.61, 81.13, 356.62],
+      [115.1, 81.13, 361.1]
+    ],
+    "return_hearts": [
+      [113.59, 79.51, 395.51],
+      [133.1, 79.34, 417.1]
     ]
   },
   "waves": [
@@ -1032,16 +1072,9 @@
         }
       },
       "spawn": [
-        {
-          "definition": "bixie_soldier",
-          "count": 2,
-          "at": "finale"
-        },
-        {
-          "definition": "bixie_battlemage",
-          "count": 1,
-          "at": "finale"
-        }
+        {"definition": "incoming_warrior", "at": [111.1, 81.13, 363.1]},
+        {"definition": "incoming_warrior", "at": [115.1, 81.13, 363.1]},
+        {"definition": "incoming_mage", "at": [113.1, 81.13, 365.1]}
       ]
     },
     {
@@ -1049,44 +1082,29 @@
       "when": {
         "wave_left": {
           "wave": "w1",
-          "left": 0
+          "left": 0,
+          "after_ms": 9000
         }
       },
       "spawn": [
-        {
-          "definition": "bixie_soldier",
-          "count": 2,
-          "at": "finale"
-        },
-        {
-          "definition": "bixie_battlemage",
-          "count": 1,
-          "at": "finale"
-        }
-      ],
-      "or_after_ms": 30000
+        {"definition": "incoming_warrior", "at": [112.2, 79.51, 394.0]},
+        {"definition": "incoming_mage", "at": [111.2, 79.51, 397.0]}
+      ]
     },
     {
       "id": "w3",
       "when": {
         "wave_left": {
           "wave": "w2",
-          "left": 0
+          "left": 0,
+          "after_ms": 7000
         }
       },
       "spawn": [
-        {
-          "definition": "bixie_soldier",
-          "count": 2,
-          "at": "finale"
-        },
-        {
-          "definition": "bixie_battlemage",
-          "count": 1,
-          "at": "finale"
-        }
-      ],
-      "or_after_ms": 30000
+        {"definition": "incoming_warrior", "at": [132.42, 79.34, 418.06]},
+        {"definition": "incoming_warrior", "at": [136.42, 79.34, 418.06]},
+        {"definition": "incoming_mage", "at": [134.42, 79.34, 420.06]}
+      ]
     }
   ],
   "objectives": [
@@ -1116,22 +1134,23 @@
       "when": {
         "wave_left": {
           "wave": "w3",
-          "left": 0
+          "left": 0,
+          "after_ms": 6000
         }
       },
       "once": true,
       "do": [
         {
-          "wake": {
-            "tag": "actor:boss"
-          }
+          "say": {
+            "text_id": 38627,
+            "how": "green"
+          },
+          "on": "speaker"
         },
         {
-          "say": {
-            "text_id": 38627
-          },
-          "on": "speaker",
-          "wait_ms": 500
+          "wake": {
+            "tag": "fauzz_party"
+          }
         }
       ]
     },
@@ -1148,7 +1167,8 @@
           "say": {
             "text_id": 130474
           },
-          "on": "captive_1"
+          "on": "captive_1",
+          "wait_ms": 1000
         }
       ]
     },
@@ -1165,7 +1185,8 @@
           "say": {
             "text_id": 130474
           },
-          "on": "captive_2"
+          "on": "captive_2",
+          "wait_ms": 1000
         }
       ]
     },
@@ -1182,7 +1203,8 @@
           "say": {
             "text_id": 130474
           },
-          "on": "captive_3"
+          "on": "captive_3",
+          "wait_ms": 1000
         }
       ]
     },
@@ -1199,7 +1221,8 @@
           "say": {
             "text_id": 130474
           },
-          "on": "captive_4"
+          "on": "captive_4",
+          "wait_ms": 1000
         }
       ]
     },
@@ -1215,16 +1238,36 @@
       "do": [
         {
           "say": {
-            "text_id": 38625
+            "text_id": 38625,
+            "how": "green"
+          },
+          "on": "speaker"
+        }
+      ]
+    },
+    {
+      "id": "power_ups",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 3,
+          "after_ms": 4000
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 421146,
+            "how": "green"
           },
           "on": "speaker"
         },
         {
-          "say": {
-            "text_id": 421146
-          },
-          "on": "speaker",
-          "wait_ms": 4000
+          "drop_power_ups": {
+            "table": "healing",
+            "at": "queen_hearts"
+          }
         }
       ]
     },
@@ -1232,17 +1275,24 @@
       "id": "line_w2",
       "when": {
         "wave_left": {
-          "wave": "w1",
-          "left": 0
+          "wave": "w2",
+          "left": 2
         }
       },
       "once": true,
       "do": [
         {
           "say": {
-            "text_id": 14787
+            "text_id": 14787,
+            "how": "green"
           },
           "on": "speaker"
+        },
+        {
+          "drop_power_ups": {
+            "table": "healing",
+            "at": "return_hearts"
+          }
         }
       ]
     },
@@ -1250,15 +1300,16 @@
       "id": "line_w3",
       "when": {
         "wave_left": {
-          "wave": "w2",
-          "left": 0
+          "wave": "w3",
+          "left": 3
         }
       },
       "once": true,
       "do": [
         {
           "say": {
-            "text_id": 38626
+            "text_id": 38626,
+            "how": "green"
           },
           "on": "speaker"
         }
@@ -1275,7 +1326,8 @@
       "do": [
         {
           "say": {
-            "text_id": 38629
+            "text_id": 38629,
+            "how": "green"
           },
           "on": "speaker"
         }
@@ -1323,6 +1375,26 @@
   },
   "source": [
     {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 64-66/106 s, YiiSNx4cjZw 58-62/84-96 s and PkDgb0sfUD8 38-40 s: marked Bixie Tunnels have a red down arrow above their bar. (R) Composite 16391, emitter 22220, arrow_combat_overhead_red.xml at 6 m for model 1906. Wall decoration is not a combat target."
+    },
+    {
+      "kind": "video",
+      "evidence": "Combat update: 5_U-uAzDuR4 at 158 s by the Queen (111,357), 172 s (113,391), 182 s (137,425), 184 s betrayal over multiple enemies, 186-190 s boss bar and goal at (148,432). PkDgb0sfUD8 at 78 s (112,358), 88 s (115,396), 92 s (145,425), 96-98 s (162,429). Original frames matched to sg_bixie_hive with minimap_reader and minimap_match, scores 0.91-0.97. These are player locations, not exact spawn coordinates. YiiSNx4cjZw 202-216 s and wlFOW5TbYSI 220-226 s instead show Fauzz fought beside the Queen."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4: green rescue line 160 s, power-up promise 164 s, brutes 170 s, more coming 178 s, betrayal 184 s, thanks 192 s. PkDgb0sfUD8: rescue 80 s, both lines stacked 84 s, hearts 92 s and betrayal 96 s. YiiSNx4cjZw: rescue 164 s, promise 168 s, two hearts near the Queen 170 s. Hearts also on the return route at 174 and 186 s in 5_U-uAzDuR4."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 16234, 38625, 421146, 14787, 38626, 38627, 38629. IDA 00B0F680 and 00B14350: 15/4 speech with the third flag set and colour 3 displays the speaker and localized line in green via 00A94900, alongside normal speech."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Worker rescue: 5_U-uAzDuR4 at 40, 76, 82, 164 s and client 130474; owner observed standing under stars. Both gatherer ADRs (219/210) lack prone and get-up clips. Use the male combat Bixie body (220, pack_04/002620.adr) as an ally with AnimationGroups.xml 1152 com_death_static_01 and 1403 com_get_up. Rise before speaking, disappear after the line. Body substitution and timing reconstructed."
+    },
+    {
       "kind": "reference",
       "evidence": "BJX fork Resources/Battles.json Id 4 ('Bixie Hive (the live dungeon: Drone Fauzz's bixie soldiers and battlemages throu'): scene sg_bixie_hive, 6 groups standing at the start, 1 coming later, the boss Drone Fauzz last; every spot is the fork's."
     },
@@ -1340,7 +1412,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Bixie Queen stands at the middle of the fork's last group (where its boss waits) and speaks the notes page's lines in order"
+      "evidence": "(R) Reaching the Queen starts the defense. Four seconds after her rescue line the Queen supplies two personal hearts, then two on the way back with the next attack. Exact positions, number, attribution and 15% healing are reconstructed; the videos show the promise and pickups, not the original drop rolls."
     },
     {
       "kind": "reconstructed",
@@ -1352,7 +1424,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Finale: 3 waves of bixie_soldier, bixie_battlemage, bixie_soldier at the fork's last group, the first when a player comes within 12 m of Bixie Queen, each next one when the one before is down or 30 s after it; one wave per line of hers that calls more in."
+      "evidence": "(R) Finale: 12 m approach, three incoming packs of 3/2/3 on the return route. Each must fall and have started at least 9/7/6 seconds earlier before the next pack or boss; timing between the faster and slower runs. Two more escort Fauzz from group 8 within the 64-actor budget. Only reinforcements and Fauzz notice and chase out to 110 m at 5 m/s: intercept them on the way back as in the combat update, or let them reach the Queen. No need to find a second trigger."
     },
     {
       "kind": "reconstructed",
@@ -1361,6 +1433,10 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/bixie_hive.json, its notes page and the fork battle; the entrance counts as battle 12370 for quests."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Tunnel destruction: PkDgb0sfUD8 38-40 s brackets the collapse; YiiSNx4cjZw 58-60 s shows the burst of dust, rock chips and gold. ActorCompositeEffectDefinitions.xml 16302 (bixie-despawn) triggers particle 22114. ActorParticleEmitterDefinitions.xml maps it to dust_brown_exp_sph_lg_short_l_bixie-despawn.xml, whose Smoke, rocks, honey, honey_chunks and honey_ground emitters match the burst; 11 and 5195 emit only rocks."
     },
     {
       "kind": "wiki",
@@ -1376,7 +1452,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A74: heights are the client's own floor at each spot (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; Drone Fauzz waits beside the last group at the east end (fought there in 5_U-uAzDuR4 and PkDgb0sfUD8); the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
+      "evidence": "(R) A74: heights are the client's own floor at each spot (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The Brawler hits the broad mouth of each Bixie Tunnel (5_U-uAzDuR4/00064-00066, 00106). A 2.5 m footprint lets the 3 m click reach the rim where the client stopped 5.11-5.41 m from the first tunnel's centre (native run 20261212T225557Z)."
     }
   ]
 }

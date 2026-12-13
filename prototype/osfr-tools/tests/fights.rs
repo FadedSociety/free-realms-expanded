@@ -9,6 +9,8 @@ use serde_json::{Value, json};
 
 #[path = "support/fight_kit.rs"]
 mod fight_kit;
+#[path = "common/gateway_packets.rs"]
+mod gateway_packets;
 use fight_kit::*;
 
 /// A two-wave battle that loads; each refusal test breaks one thing in it.
@@ -187,6 +189,189 @@ fn limits_and_loops_are_refused() {
     assert!(error.contains("/source"), "{error}");
     let error = broken(|f| f["surprise"] = json!(1));
     assert!(error.contains("surprise"), "{error}");
+}
+
+#[test]
+fn target_radius_must_be_bounded_even_on_unused_kinds() {
+    for radius in [-0.1, 5.1] {
+        let error = broken(|f| f["kinds"]["crate"]["target_radius"] = json!(radius));
+        assert!(error.contains("/kinds/crate/target_radius"), "{error}");
+    }
+}
+
+fn enemy_hp(engine: &EncounterEngine, guid: u64) -> u32 {
+    engine
+        .state()
+        .active
+        .as_ref()
+        .unwrap()
+        .enemies
+        .iter()
+        .find(|s| s.guid == guid)
+        .unwrap()
+        .health
+}
+
+#[test]
+fn hive_bars_belong_to_enemies_and_only_the_tunnels_get_the_red_arrow() {
+    let mut engine = EncounterEngine::load(&content(), None).unwrap();
+    let packets = enter(&mut engine, 13003, 1_000);
+    let mut marked = 0;
+    let mut ordinary = 0;
+    for packet in packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+        let spawn = osfr_tools::startup_world::parse_add_npc(packet).unwrap();
+        let hp = packets.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == packet[4..12]);
+        assert_eq!(spawn.unknown_flag_41, u8::from(hp), "{}", spawn.npc_name);
+        let scale = if hp { engine.wire_data().enemy_name_scale } else { 0.0 };
+        assert_eq!(spawn.name_scale, scale, "{}", spawn.npc_name);
+        let arrows = packets.iter().filter(|p| p.starts_with(&[35, 0, 41, 0])
+            && p[4..12] == packet[4..12] && p[16..20] == 16391_i32.to_le_bytes()).count();
+        if spawn.model_id == 1906 {
+            assert!(hp);
+            assert_eq!(arrows, 1);
+            marked += 1;
+        } else {
+            assert_eq!(arrows, 0);
+            ordinary += usize::from(hp);
+        }
+    }
+    assert_eq!(marked, 2);
+    assert!(ordinary > 0);
+}
+
+#[test]
+fn bixie_tunnel_click_and_basic_reach_the_rim_but_not_beyond_it() {
+    let mut engine = EncounterEngine::load(&content(), None).unwrap();
+    enter(&mut engine, 13003, 1_000);
+    let reach = engine.kit_of(BRAWLER).unwrap().0.slot(0).unwrap().range;
+    // Native run 20261212T225557Z: the refused 26/8 at 253426 ms and the successful
+    // slot 0 at 296726 ms, relative to the two tunnel origins (including the slope).
+    for (key, [dx, dy, dz], now) in [
+        ("tunnel_1", [-4.9313, -0.4061, -2.1958], 2_000),
+        ("tunnel_2", [-0.6264, -0.7405, 4.6569], 4_000),
+    ] {
+        let fight = engine.fight_run().unwrap().definition();
+        let i = fight.roster.iter().position(|s| s.key == key).unwrap();
+        let guid = fight.guid(Some(i));
+        let [x, y, z] = fight.roster[i].spot;
+        let far = [x + reach + fight.roster[i].target_radius + 0.1, y, z];
+        let edge = [x + dx, y + dy, z + dz];
+        let hp = enemy_hp(&engine, guid);
+        let click = gateway_packets::interact(guid);
+        let attack = if key == "tunnel_1" {
+            gateway_packets::select(guid, 103)
+        } else {
+            gateway_packets::melee(8)
+        };
+        let refused = engine.handle(&click, 8, far, BRAWLER, now).unwrap();
+        assert_eq!(refused.feedback.as_deref(), Some("Move closer to attack."));
+        engine.handle(&attack, 8, far, BRAWLER, now).unwrap();
+        assert_eq!(enemy_hp(&engine, guid), hp);
+
+        let menu = engine.handle(&click, 8, edge, BRAWLER, now).unwrap();
+        assert!(menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])));
+        engine.handle(&attack, 8, edge, BRAWLER, now).unwrap();
+        assert!(enemy_hp(&engine, guid) < hp, "{key} from {edge:?}");
+    }
+}
+
+// Graceful removal (client 0x008d69f0, 0x008d6a60): the actor GUID follows the
+// variant, and the composite follows the animation flag and both delays.
+fn death_effects(replies: &[Vec<u8>], guid: u64) -> impl Iterator<Item = i32> + '_ {
+    replies
+        .iter()
+        .filter(move |p| p.starts_with(&[35, 0, 3, 0, 1, 0]) && p[6..14] == guid.to_le_bytes())
+        .map(|p| i32::from_le_bytes(p[23..27].try_into().unwrap()))
+}
+
+#[test]
+fn each_bixie_tunnel_bursts_once_on_the_hit_that_destroys_it() {
+    let mut engine = EncounterEngine::load(&content(), None).unwrap();
+    enter(&mut engine, 13003, 1_000);
+    engine.set_player_guid(8);
+    let mut now = 1_000;
+    for key in ["tunnel_1", "tunnel_2"] {
+        let fight = engine.fight_run().unwrap().definition();
+        let i = fight.roster.iter().position(|s| s.key == key).unwrap();
+        let guid = fight.guid(Some(i));
+        let slot = &fight.roster[i];
+        let at = slot.spot;
+        let effect = fight.resolved[&slot.kind].death_effect_id.expect("tunnel burst");
+        loop {
+            now += 1_000;
+            assert!(now < 240_000, "{key} never fell");
+            let hit = engine.attack(guid, at, BRAWLER, 0, now).unwrap();
+            let killed = hit.kills.iter().any(|kill| kill.guid == guid);
+            assert!(death_effects(&hit.replies, guid).eq(killed.then_some(effect)), "{key}");
+            if killed {
+                break;
+            }
+        }
+        now += 1_000;
+        let replay = engine.attack(guid, at, BRAWLER, 0, now).unwrap();
+        assert!(death_effects(&replay.replies, guid).next().is_none());
+    }
+}
+
+#[test]
+fn a_kind_override_waits_for_death_even_if_the_actor_revives() {
+    for id in [0, -1] {
+        let error = broken(|f| f["kinds"]["crate"]["death_effect_id"] = json!(id));
+        assert!(error.contains("/kinds/crate/death_effect_id"), "{error}");
+    }
+    let mut fight = battle();
+    fight["kinds"]["crate"]["death_effect_id"] = json!(11);
+    fight["actors"] = json!({"box": {
+        "definition": "crate", "at": [0, 0, 2], "max_health": 10,
+        "behaviour": {"rules": [{"id": "second_life", "when": {"died": {}},
+            "once": true, "do": [{"revive": {"pct": 100}}]}]}
+    }});
+    let (dir, mut engine) = engine_with(&[fight]);
+    let guid = spawned(&enter(&mut engine, 500, 1_000))[0];
+    let first = engine.attack(guid, [0.0; 3], BRAWLER, 0, 2_000).unwrap();
+    assert!(enemy_hp(&engine, guid) > 0 && first.kills.is_empty());
+    assert!(death_effects(&first.replies, guid).next().is_none());
+    // The arena clock, not another attack, clears the downed guard.
+    engine.tick([0.0; 3], BRAWLER, 3_000).unwrap();
+    let last = engine.attack(guid, [0.0; 3], BRAWLER, 0, 4_000).unwrap();
+    assert!(last.kills.iter().any(|kill| kill.guid == guid));
+    assert!(death_effects(&last.replies, guid).eq([11]));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn legacy_basic_uses_only_the_targeted_kinds_radius() {
+    let mut fight = battle();
+    fight["kinds"]["crate"]["target_radius"] = json!(2);
+    fight["kinds"]["crate"]["max_health"] = json!(20000);
+    fight["actors"] = json!({
+        "chief": {"definition": "chief", "at": [0, 0, 4]},
+        "crate": {"definition": "crate", "at": [0, 0, 5]}
+    });
+    let (dir, mut engine) = engine_with(&[fight]);
+    enter(&mut engine, 500, 1_000);
+    let def = engine.fight_run().unwrap().definition();
+    let (chief, crate_id) = (def.guid(Some(0)), def.guid(Some(1)));
+    let (chief_hp, crate_hp) = (enemy_hp(&engine, chief), enemy_hp(&engine, crate_id));
+    let attack = gateway_packets::select(crate_id, 103);
+    let basic = gateway_packets::melee(8);
+    for packet in [&attack, &basic] {
+        engine
+            .handle(packet, 8, [0.0, 0.0, -0.1], BRAWLER, 2_000)
+            .unwrap();
+    }
+    assert_eq!(enemy_hp(&engine, crate_id), crate_hp);
+    engine.handle(&basic, 8, [0.0; 3], BRAWLER, 2_000).unwrap();
+    let hit = enemy_hp(&engine, crate_id);
+    assert!(hit < crate_hp);
+    assert_eq!(
+        enemy_hp(&engine, chief),
+        chief_hp,
+        "the nearer chief is still out of reach"
+    );
+    engine.handle(&attack, 8, [0.0; 3], BRAWLER, 4_000).unwrap();
+    assert!(enemy_hp(&engine, crate_id) < hit);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 /// Every fight shape of the design's section 11 as a file the loader accepts.

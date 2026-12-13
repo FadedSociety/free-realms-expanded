@@ -378,6 +378,8 @@ fn scratch(name: &str) -> PathBuf {
         "enemies.json",
         "fights/12365.json",
         // The Bixie Hive door's own fight (fix F5): its door opens only with it.
+        "behaviours.json",
+        "attacks.json",
         "fights/13003.json",
     ] {
         fs::copy(content_dir().join(file), dir.join(file)).unwrap();
@@ -544,6 +546,10 @@ fn fixture_with_fights() -> Fixture {
     let content = fixture.root.join("content");
     content_copy::copy_tree(&fixture.content, &content);
     content_copy::copy_tree(&content_dir().join("fights"), &content.join("fights"));
+    // Shipped actors can name attacks at initial fight registration.
+    for file in ["behaviours.json", "attacks.json"] {
+        fs::copy(content_dir().join(file), content.join(file)).unwrap();
+    }
     let rewards = "field_kill_rewards.json";
     fs::copy(content_dir().join(rewards), content.join(rewards)).unwrap();
     fixture.content = content;
@@ -715,7 +721,10 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         walk_to(&mut gateway, [at[0] + 1.0, at[1], at[2]], &mut now);
         now += 300;
         let out = send(&mut gateway, &interact(guid(&worker)), now);
-        assert!(said(&out.replies, guid(&worker), 130474), "worker {n} thanks the player");
+        assert!(!said(&out.replies, guid(&worker), 130474), "worker {n} rises first");
+        now += 1_100;
+        let thanks = gateway.tick_at(now).unwrap();
+        assert!(said(&thanks.replies, guid(&worker), 130474), "worker {n} thanks the player");
         assert!(panel_twins(&out.replies) > 0, "worker {n}: the bonus count on both lists");
     }
     // The Queen's call brings three waves; the quest that needs the hive waits.

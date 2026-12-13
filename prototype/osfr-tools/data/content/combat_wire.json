@@ -2,9 +2,11 @@
  "schema_version": 1,
  "death": {"animate": true, "effect_id": 5017, "duration_ms": 1000},
  "hit_effects": {"normal": 5409, "special": 5622, "knockout": 5631},
+ "enemy_name_scale": 0.016,
  "settings": {"world": {"flags": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "int_a": -1, "float_b": 1.0, "ints": [3600, 0, 0, 1, 0, 0]}, "battle": {"flags": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "int_a": -1, "float_b": 500.0, "ints": [1, 100000, 500, 300, 25000, 5000]}},
  "live_swing": null,
  "source": [
+  {"field": "enemy_name_scale", "kind": "reconstruction", "evidence": "(R) AddNpc name_scale -> 0092FA16 -> 0097414B. In a close group 0.020 crowds other names; at 0.010 the forced health bar covers the top of the letters. Tune at melee range."},
   {"field": "death", "kind": "capture", "evidence": "p12.pcap t=408.8 (open world, delay 5000) and t=546253.2 (battle, delay 2000): 35/3 graceful with animate 1, effect 5017, duration 1000; the delay itself is combat_rules.json death_delay_ms"},
   {"field": "hit_effects", "kind": "capture", "evidence": "32/7 x83 in p12.pcap and packets_3.pcapng: 5409 on 79 rows, 5622 with the first flag byte on 3, 5631 with the second flag byte on the one hit that knocked the player out (packets_3.pcapng t=114.5)"},
   {"field": "settings", "kind": "capture", "evidence": "packet 62 in p12.pcap: t=18.7 outside a battle, t=546240.0 in the Frostfang Growlers battle; the last three battle values are the client loader fields EncounterNpcKOValue, EncounterKnockoutRewardValue, EncounterKnockoutPenalty (0x01050DB0)"},

@@ -75,7 +75,7 @@ fn gameplay_dir() -> PathBuf {
             let _ = fs::remove_dir_all(&path);
             npc_quest_chain::copy_tree(npc_quest_chain::reference_with_reward_items(), &path);
             npc_quest_chain::copy_tree(&content_dir().join("fights"), &path.join("fights"));
-            for file in ["enemies.json", "instance_pacing.json"] {
+            for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json"] {
                 fs::copy(content_dir().join(file), path.join(file)).unwrap();
             }
             path

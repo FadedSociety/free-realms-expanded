@@ -16,6 +16,8 @@ use std::{
 
 #[path = "common/combat_scale.rs"]
 mod combat_scale;
+#[path = "support/fight_kit.rs"]
+mod fight_kit;
 
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 const FIRST: u64 = 100;
@@ -210,12 +212,15 @@ fn energy(out: &EncounterOutcome) -> Option<i32> {
         .rfind(|p| p.starts_with(&[38, 0, 13, 0]))
         .map(|p| i32::from_le_bytes(p[4..8].try_into().unwrap()))
 }
-/// Composite effect ids an outcome plays (35/16).
-fn effects(out: &EncounterOutcome) -> Vec<i32> {
+/// 35/3 graceful removal: effect id after the guid, animation byte and two delays.
+fn removal_effects(out: &EncounterOutcome) -> Vec<(u64, i32)> {
     out.replies
         .iter()
-        .filter(|p| p.starts_with(&[35, 0, 16, 0]))
-        .map(|p| i32::from_le_bytes(p[20..24].try_into().unwrap()))
+        .filter(|p| p.starts_with(&[35, 0, 3, 0, 1, 0]))
+        .map(|p| (
+            u64::from_le_bytes(p[6..14].try_into().unwrap()),
+            i32::from_le_bytes(p[23..27].try_into().unwrap()),
+        ))
         .collect()
 }
 /// The shipped coins a pile of `kind` pays at battle tier 1 (the field is tier 1).
@@ -334,21 +339,138 @@ fn walking_onto_the_big_heart_heals_from_the_server_position_and_asks_for_the_gr
 fn a_coin_pile_lands_on_the_kill_and_pays_its_coins_once() {
     let f = Fixture::new(&[Some("t_coins")]);
     let mut e = f.load();
+    e.set_player_guid(8);
     let out = kill(&mut e, FIRST, 1_000);
     let drops = spawned(&out);
     assert_eq!(drops.len(), 1);
-    assert_eq!(drops[0].1, 841, "loot_coins_01.adr");
-    assert!(effects(&out).contains(&15093), "the coins burst where they land");
+    let (pile, model) = drops[0];
+    assert_eq!(model, 841, "loot_coins_01.adr");
     assert!(out.rewards.is_empty(), "nothing is paid before the pickup");
-    assert!(e.tick(FAR, 11, 1_200).unwrap().rewards.is_empty());
-    let near = e.tick(SPOT, 11, 1_400).unwrap();
-    assert_eq!(removed(&near), [drops[0].0]);
+    // A world-space 35/16 has no stop handle and keeps emitting coins after removal.
+    assert!(!out.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])
+        && p[20..24] == 15093_i32.to_le_bytes()));
+    let burst = out.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+    assert_eq!(burst[4..12], pile.to_le_bytes());
+    assert_eq!(burst[16..20], 15093_i32.to_le_bytes());
+    assert_eq!(burst[20..28], FIRST.to_le_bytes(), "the defeated enemy, not the player");
+    let landing = 1_000 + u64::from(PowerUps::load(f.path()).unwrap().kinds["coins_small"].duration_ms.unwrap());
+    let early = e.tick(SPOT, 11, landing - 1).unwrap();
+    assert!(early.rewards.is_empty() && removed(&early).is_empty());
+    let near = e.tick(SPOT, 11, landing).unwrap();
+    let stop = near.replies.iter().position(|p| p.starts_with(&[35, 0, 42, 0])
+        && p[4..16] == burst[4..16]).expect("stop the same pile's tag");
+    assert!(stop < near.replies.iter().position(|p| p.starts_with(&[35, 0, 3, 0])).unwrap());
+    assert_eq!(removal_effects(&near), [(pile, 15094)]);
     let coins: Vec<u32> = near.rewards.iter().map(|r| r.coins).collect();
     assert_eq!(coins, [tier_one_coins("coins_small")]);
     assert!(near.rewards.iter().all(|r| r.job_xp == 0 && r.items.is_empty()));
-    assert!(effects(&near).contains(&15094), "the coin pickup effect");
-    let again = e.tick(SPOT, 11, 1_600).unwrap();
-    assert!(again.rewards.is_empty(), "a pile pays once");
+    let again = e.tick(SPOT, 11, landing + 200).unwrap();
+    assert!(again.rewards.is_empty() && removed(&again).is_empty(), "a pile pays once");
+    assert_eq!(e.pile_coins(), tier_one_coins("coins_small"));
+}
+
+#[test]
+fn only_the_landed_coin_pile_answers_a_nearby_click() {
+    let f = Fixture::new(&[Some("t_coins")]);
+    f.edit_power_ups(|doc| {
+        doc["tables"]["t_coins"]["guaranteed"] = json!(["health_small", "coins_big"]);
+        doc["kinds"]["coins_big"]["duration_ms"] = json!(650);
+        doc["kinds"]["coins_big"]["scale"] = json!(1.75);
+        doc["pickup"]["radius"] = json!(1.0);
+    });
+    let mut e = f.load_hurt(wounded());
+    e.set_player_guid(8);
+    let out = kill(&mut e, FIRST, 1_000);
+    let mut actors = out
+        .replies
+        .iter()
+        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| osfr_tools::startup_world::parse_add_npc(p).unwrap());
+    let heart = actors.next().unwrap();
+    let pile = actors.next().unwrap();
+    assert_eq!(pile.position[..3], SPOT, "the enemy is the burst origin");
+    assert_ne!(heart.position[..3], pile.position[..3]);
+    assert_eq!(pile.is_interactable, 1);
+    assert!(pile.interact_range > 1);
+    assert_eq!(pile.name_string_id, 139649, "Coin Drop");
+    let guid = pile.actor_id;
+    let click = fight_kit::click(guid);
+    let reach = [pile.interact_range as f32, 0.0, 0.0];
+    let early = e.handle(&click, 8, SPOT, 11, 1_649).unwrap();
+    assert!(early.rewards.is_empty() && removed(&early).is_empty());
+
+    let land = e.tick(reach, 11, 1_650).unwrap();
+    assert!(land.rewards.is_empty() && removed(&land).is_empty());
+    assert!(land.replies.iter().any(|p| {
+        p.starts_with(&[35, 0, 42, 0]) && p[4..12] == guid.to_le_bytes()
+    }));
+    assert!(land.replies.iter().any(|p| {
+        p.starts_with(&[35, 0, 13, 0])
+            && p[4..12] == guid.to_le_bytes()
+            && p[12..16] == 1.75_f32.to_le_bytes()
+    }));
+    assert!(land.replies.iter().any(|p| {
+        p.starts_with(&[35, 0, 12, 0, 1, 0, 0, 0])
+            && p[8..16] == guid.to_le_bytes()
+            && p[16..19] == [1, 17, 0]
+    }));
+    let idle = e.tick(reach, 11, 1_700).unwrap();
+    assert!(!idle.replies.iter().any(|p| {
+        matches!(p.get(..4), Some([35, 0, 12 | 13 | 41 | 42, 0]))
+    }));
+
+    for (target, at) in [
+        (guid, FAR),
+        (guid, [0.0, 10.0, 0.0]),
+        (guid + 1, SPOT),
+        (heart.actor_id, SPOT),
+    ] {
+        let refused = e
+            .handle(&fight_kit::click(target), 8, at, 11, 1_800)
+            .unwrap();
+        assert!(refused.rewards.is_empty() && removed(&refused).is_empty());
+    }
+    let paid = e.handle(&click, 8, reach, 11, 1_900).unwrap();
+    assert_eq!(removal_effects(&paid), [(guid, 15094)]);
+    assert_eq!(paid.rewards.len(), 1);
+    assert_eq!(paid.rewards[0].coins, tier_one_coins("coins_big"));
+    let replay = e.handle(&click, 8, SPOT, 11, 2_000).unwrap();
+    assert!(replay.rewards.is_empty() && removed(&replay).is_empty());
+    let walk = e.tick(SPOT, 11, 2_100).unwrap();
+    assert_eq!(removed(&walk), [heart.actor_id]);
+    assert!(walk.rewards.is_empty());
+    assert_eq!(e.pile_coins(), tier_one_coins("coins_big"));
+}
+
+#[test]
+fn a_long_power_up_duration_cannot_leave_coins_in_flight_until_expiry() {
+    let f = Fixture::new(&[Some("t_coins")]);
+    f.edit_power_ups(|doc| {
+        doc["kinds"]["coins_small"]["duration_ms"] = json!(30_000);
+        doc["pickup"]["ttl_ms"] = json!(5_000);
+    });
+    let mut e = f.load();
+    let guid = spawned(&kill(&mut e, FIRST, 1_000))[0].0;
+    let due = e.tick(SPOT, 11, 1_750).unwrap();
+    assert_eq!(removal_effects(&due), [(guid, 15094)]);
+    assert_eq!(e.pile_coins(), tier_one_coins("coins_small"));
+}
+
+#[test]
+fn an_expired_coin_burst_is_stopped_without_a_collection_or_payout() {
+    let f = Fixture::new(&[Some("t_coins")]);
+    let ttl = u64::from(PowerUps::load(f.path()).unwrap().pickup.ttl_ms);
+    let mut e = f.load();
+    let pile = pickups(&kill(&mut e, FIRST, 1_000))[0];
+    // A long gap between ticks must not resurrect a late pickup or play the collection cue.
+    let late = e.tick(SPOT, 11, 1_000 + ttl).unwrap();
+    assert!(late.replies.iter().any(|p| p.starts_with(&[35, 0, 42, 0])
+        && p[4..12] == pile.to_le_bytes()));
+    assert_eq!(removal_effects(&late), [(pile, 0)]);
+    assert!(late.rewards.is_empty());
+    let after = e.tick(SPOT, 11, 1_100 + ttl).unwrap();
+    assert!(removed(&after).is_empty() && after.rewards.is_empty());
+    assert_eq!(e.pile_coins(), 0);
 }
 
 /// A40: a field kill whose level band already paid its coins to the wallet drops no coin pile;

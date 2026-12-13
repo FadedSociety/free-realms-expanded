@@ -113,7 +113,7 @@ fn thug_battle() -> ThugBattle {
 fn battle_fixture() -> Fixture {
     let fixture = Fixture::new();
     copy_tree(&content_dir().join("fights"), &fixture.path().join("fights"));
-    for file in ["enemies.json", "instance_pacing.json"] {
+    for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json"] {
         fixture.copy_content(file);
     }
     fixture

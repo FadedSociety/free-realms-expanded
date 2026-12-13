@@ -979,7 +979,7 @@ impl Gameplay {
         let mut encounter = encounter;
         if let Some(engine) = encounter.as_mut() {
             let behaviours = npc_content.join("behaviours.json");
-            if behaviours.is_file() {
+            if npc_content != directory && behaviours.is_file() {
                 engine.load_behaviours(&behaviours)?;
             }
             let path = npc_content.join("field_enemies.json");

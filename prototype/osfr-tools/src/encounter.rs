@@ -224,6 +224,8 @@ struct Actor {
     /// that event runs (`SharedFieldState::set_active_quests`).
     #[serde(default)]
     live_event: Option<String>,
+    #[serde(default)]
+    overhead_effect_id: Option<i32>,
     /// AddNpc scale; the summoned "small trolls" are shrunken troll models.
     #[serde(default)]
     scale: Option<f32>,
@@ -643,6 +645,8 @@ struct PowerUpDrop {
     kill: (u64, u64),
     position: [f32; 3],
     expires_ms: u64,
+    /// Until landing, a coin pile owns the tagged burst on its client actor.
+    burst_until_ms: Option<u64>,
     /// The one-at-a-time refusal was already shown for this pickup.
     told: bool,
 }
@@ -980,12 +984,11 @@ impl EncounterEngine {
             pickup_zone: None,
             pickup_instance: None,
         };
-        engine.rebuild_behaviours()?;
         engine.load_wire(directory)?;
         engine.load_scale(directory)?;
         engine.load_kits(directory)?;
-        engine.load_brains(directory)?;
         engine.load_fights(directory)?;
+        engine.load_brains(directory)?;
         Ok(engine)
     }
 
@@ -1527,6 +1530,11 @@ impl EncounterEngine {
                     return Err(invalid("malformed encounter interaction"));
                 }
                 let guid = crate::le::u64(inner, 4).ok_or_else(|| invalid(SHORT))?;
+                if is_pickup_guid(guid) {
+                    let mut out = EncounterOutcome::default();
+                    self.tick_power_ups(position, now_ms, Some(guid), &mut out);
+                    return Ok(out);
+                }
                 if self.is_battle_spawner(guid) {
                     return Ok(self.battle_screen(guid, position, profile_id));
                 }
@@ -1620,8 +1628,8 @@ impl EncounterEngine {
             };
         }
         if let Some((a, s)) = self.enemy(guid).filter(|(_, s)| s.health > 0) {
-            // T889: a click from farther than the 3 m reach (R) answers a line, not silence.
-            return if distance(position, s.position) <= 3.0 {
+            // T889: beyond 3 m (R) from the target's edge, answer a line, not silence.
+            let menu = if distance(position, s.position) <= 3.0 + self.target_radius(guid) {
                 EncounterOutcome {
                     replies: vec![menu(guid, &a.name, &[(ATTACK, 22498)], true)],
                     ..Default::default()
@@ -1632,6 +1640,8 @@ impl EncounterEngine {
                     ..Default::default()
                 }
             };
+            self.skills.kit.focus = Some(guid);
+            return menu;
         }
         // Not the guide and not a standing enemy: a fight actor (door, captive, talker), if any.
         let mut out = EncounterOutcome::default();
@@ -1839,7 +1849,7 @@ impl EncounterEngine {
             self.skills.forget_target(guid);
             if self.shared_sender.is_none() && death == acts::Death::Die {
                 let delay = self.rules.death_delay(field_index.is_some());
-                out.replies.push(wire::death(guid, delay));
+                out.replies.push(self.enemy_death_packet(guid, delay));
             }
             if boss {
                 out.replies.push(boss_display(guid, false));
@@ -1946,7 +1956,7 @@ impl EncounterEngine {
     ) -> io::Result<EncounterOutcome> {
         let mut out = self.tick_encounter(position, profile_id, now_ms)?;
         self.tick_rounds(now_ms, &mut out);
-        self.tick_power_ups(position, now_ms, &mut out);
+        self.tick_power_ups(position, now_ms, None, &mut out);
         Ok(out)
     }
 
@@ -2084,7 +2094,7 @@ impl EncounterEngine {
             // A lost run left the player knocked out: they leave standing (L1236).
             replies.push(self.knockout_state(false));
         }
-        replies.extend(self.remove_pickups());
+        self.remove_pickups(&mut replies);
         // A73: the Goals panel keeps a left battle's rows unless told to clear.
         replies.extend(crate::minigame::goal_panel_clear_packets());
         self.state.player_health = self.max_health;
@@ -2114,7 +2124,7 @@ impl EncounterEngine {
         self.fight_state.lost_since = None;
         let stood_up = (self.state.player_health == 0).then(|| self.knockout_state(false));
         let mut replies: Vec<Vec<u8>> = stood_up.into_iter().collect();
-        replies.extend(self.remove_pickups());
+        self.remove_pickups(&mut replies);
         // A73: the retry's 47/1 rows would be skipped as known ids, keeping the old counts.
         replies.extend(crate::minigame::goal_panel_clear_packets());
         self.state.player_health = self.max_health;

@@ -266,39 +266,52 @@ fn the_third_ability_needs_the_weapon_and_level_twenty() {
 }
 
 #[test]
+fn a_basic_hits_only_the_selected_enemy_or_the_nearest() {
+    let enemies = [body(100, 0.0, 2.0), body(101, 0.0, 3.0), body(102, 0.0, -1.0)];
+    for id in ["brawler/glancing_blow+leg_sweep", "brawler/wallop+ready_to_rumble"] {
+        for (selected, expected) in [(None, 102), (Some(101), 101)] {
+            let targets = Targets { selected, enemies: &enemies, allies: &[] };
+            let hit = resolve(kit(id), 0, &caster(43, 1, 1, 5), &targets).unwrap();
+            assert_eq!(hit.primary, Some(expected));
+            assert_eq!(hit.hits.iter().map(|h| h.0).collect::<Vec<_>>(), [expected]);
+        }
+    }
+}
+
+#[test]
 fn a_cone_hits_what_is_in_front_up_to_its_cap() {
-    let k = kit("ninja/flame_flash+dragonstrike");
-    let Shape::Front { cone_deg, targets: cap } = k.slot(0).unwrap().shape else {
-        panic!("Flame Flash is frontal");
+    let k = kit("brawler/wild_swing+sucker_punch");
+    let Shape::Front { cone_deg, targets: cap } = k.slot(1).unwrap().shape else {
+        panic!("Sucker Punch is frontal");
     };
     assert_eq!((cone_deg, cap), (120.0, 5));
-    let enemies = [body(100, 0.0, 3.0), body(101, 2.0, 3.0), body(102, 0.0, -3.0), body(103, 4.9, 0.5), body(104, 0.0, 6.0)];
+    let enemies = [body(100, 0.0, 3.0), body(101, 2.0, 3.0), body(102, 0.0, -3.0), body(103, 4.9, 0.5), body(104, 0.0, 16.0)];
     let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
-    let strike = resolve(k, 0, &caster(2, 1, 1, 5), &targets).unwrap();
+    let strike = resolve(k, 1, &caster(43, 1, 1, 5), &targets).unwrap();
     let hit: Vec<u64> = strike.hits.iter().map(|h| h.0).collect();
     assert_eq!(hit, [100, 101], "behind, beside and out of reach are missed");
     assert_eq!(strike.primary, Some(100));
     let crowd: Vec<Body> = (0..9).map(|i| body(100 + i, (i as f32 - 4.0) * 0.3, 3.0)).collect();
     let targets = Targets { selected: Some(104), enemies: &crowd, allies: &[] };
-    let strike = resolve(k, 0, &caster(2, 1, 1, 5), &targets).unwrap();
+    let strike = resolve(k, 1, &caster(43, 1, 1, 5), &targets).unwrap();
     assert_eq!(strike.hits.len(), 5, "target cap");
     assert_eq!(strike.hits[0].0, 104, "the selected enemy is hit first");
     // A heading given by the caller is used instead of the line to the target.
-    let mut turned = caster(2, 1, 1, 5);
+    let mut turned = caster(43, 1, 1, 5);
     turned.heading = [0.0, 0.0, -1.0];
     let targets = Targets { selected: None, enemies: &enemies, allies: &[] };
-    let hit: Vec<u64> = resolve(k, 0, &turned, &targets).unwrap().hits.iter().map(|h| h.0).collect();
+    let hit: Vec<u64> = resolve(k, 1, &turned, &targets).unwrap().hits.iter().map(|h| h.0).collect();
     assert_eq!(hit, [102]);
 }
 
 #[test]
 fn a_radius_hits_around_the_caster() {
     let k = kit("warrior/sweeping_slash+spinning_attack");
-    assert_eq!(k.slot(0).unwrap().shape, Shape::Circle { radius: 6.0, targets: 5 });
+    assert_eq!(k.slot(1).unwrap().shape, Shape::Circle { radius: 6.0, targets: 5 });
     let enemies = [body(100, 0.0, 5.9), body(101, -3.0, -3.0), body(102, 0.0, 6.2)];
     let targets = Targets { selected: None, enemies: &enemies, allies: &[] };
-    let hit: Vec<u64> = resolve(k, 0, &caster(32, 1, 1, 5), &targets).unwrap().hits.iter().map(|h| h.0).collect();
-    assert_eq!(hit, [101, 100], "nearest first, 6.2 m is outside");
+    let hit = resolve(k, 0, &caster(32, 1, 1, 5), &targets).unwrap();
+    assert_eq!(hit.hits, [(101, hit.hits[0].1)], "only the nearest on a basic");
     // Spinning Attack: three hits on each.
     let strike = resolve(k, 1, &caster(32, 1, 1, 5), &targets).unwrap();
     assert_eq!(strike.hits.len(), 6);
@@ -362,7 +375,7 @@ fn riders_heals_and_buffs_land_where_the_tooltip_says() {
     let stuns: usize = (0..2000)
         .map(|t| resolve(ninja, 0, &caster(2, 1, 1, t * 650), &targets).unwrap().statuses.len())
         .sum();
-    assert!((440..=760).contains(&stuns), "about 15 % of 4000 rolls, got {stuns}");
+    assert!((220..=380).contains(&stuns), "about 15 % of 2000 rolls, got {stuns}");
     let again = |t| resolve(ninja, 0, &caster(2, 1, 1, t), &targets).unwrap();
     assert_eq!(again(777), again(777), "the same cast resolves the same way");
     // Leg Sweep always knocks down everyone it hits.
@@ -424,16 +437,33 @@ fn the_loader_refuses_broken_tables() {
     assert_eq!(refusal(&e.cast_slot(1, 100, [0.0; 3], 2, 0).unwrap()), Some(286));
 }
 
+#[test]
+fn self_addressed_basic_honours_a_click_over_a_nearer_enemy_until_defeat() {
+    let f = Fixture::new(1, 0, false);
+    let mut e = f.load(2, 1);
+    let at = [0.0; 3];
+    let click = [vec![26, 0, 8, 0], 102_u64.to_le_bytes().to_vec(), vec![0]].concat();
+    e.handle(&click, 1, at, 2, 900).unwrap();
+    // In 234635Z the client named the Tunnel on click, but sent the avatar on key 1.
+    for (now, target, expected) in [(1000, 100, 100), (1700, 1, 102), (2400, 1, 101)] {
+        let out = e.cast_slot(0, target, at, 2, now).unwrap();
+        let hits = kit_fixture::hits(&out);
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].1, expected);
+        assert_eq!(out.kills[0].guid, expected);
+    }
+}
+
 /// The engine's hit path: slot 0 lands the kit's basic on the tier ladder, once per 650 ms.
 #[test]
 fn the_basic_lands_the_ladder_once_per_650_ms() {
     let f = Fixture::new(100_000, 0, false);
-    for (job, level, hit, count) in [(2, 1, 279, 3), (2, 14, 1492, 3), (43, 4, 444, 3), (35, 1, 279, 3), (32, 8, 853, 3), (12, 12, 1492, 3), (11, 1, 279, 3)] {
+    for (job, level, hit) in [(2, 1, 279), (2, 14, 1492), (43, 4, 444), (35, 1, 279), (32, 8, 853), (12, 12, 1492), (11, 1, 279)] {
         let mut e = f.load(job, level);
         assert!(e.kits_live());
         let out = e.attack(101, [0.0; 3], job, 0, 1000).unwrap();
         let landed = dealt(&out);
-        assert_eq!(landed.len(), count, "job {job}: the three enemies in front");
+        assert_eq!(landed.len(), 1, "job {job}: only the selected enemy");
         for damage in landed {
             assert!(damage == hit || damage == hit * 3 / 2, "job {job} level {level}: {damage} is {hit} or its critical");
         }

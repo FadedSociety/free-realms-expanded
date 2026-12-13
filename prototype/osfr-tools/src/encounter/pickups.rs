@@ -7,15 +7,28 @@
 //! `powerup_health_buff.adr` for a heart) and plays the pickup effect the server sends.
 use super::*;
 
+// ActorCompositeEffectDefinitions.xml: 15093 fires ballistic emitter 16216 for .5 s,
+// then starts continuous 16226 at .75 s. A world-position 35/16 leaves that loop
+// orphaned. Use the pile's own tag (35/41, 35/42) and the finite 15094 on removal.
+const COIN_DROP_EFFECT: i32 = 15093;
+const COIN_PICKUP_EFFECT: i32 = 15094;
+const COIN_DROP_TAG: i32 = 2; // One tag per actor, as for a fight ally's pose.
+const USE_CURSOR: u8 = 17; // Cursors.txt: cursor_interaction_default_use
+
+impl PowerUpDrop {
+    fn stop_burst(&mut self, replies: &mut Vec<Vec<u8>>) -> bool {
+        if self.burst_until_ms.take().is_none() {
+            return false;
+        }
+        replies.push(wire::detach(self.guid, COIN_DROP_TAG));
+        true
+    }
+}
+
 /// (R) rc-0137 (owner: "no fight dropped a single power-up or heal"): the drop table of an
 /// enemy that names none, by its rank, as field enemies drop by theirs (`power_ups.json`: `boss`
 /// a guaranteed big heart, `elite` more often, `standard` the rest). An object and a minion (a
 /// summoned helper, which must not be farmed) drop nothing.
-/// A40: `PFX_coins_gold_collect_loot` (ActorCompositeEffectDefinitions.xml 15094) plays when a
-/// coin pile is picked up, and `PFX_coins_gold_explode_loot` (15093) where one lands.
-const COIN_PICKUP_EFFECT: i32 = 15094;
-const COIN_DROP_EFFECT: i32 = 15093;
-
 pub(in crate::encounter) fn rank_table(rank: Rank) -> Option<String> {
     let table = match rank {
         Rank::Object | Rank::Minion => return None,
@@ -55,6 +68,15 @@ impl EncounterEngine {
             1.0
         };
         let kinds = power_ups::roll_scaled(table, rng, scale);
+        // Centre the coin burst on the defeated actor even when a heart rolled first.
+        // Swap only ground slots, not the order in which drops take the remaining capacity.
+        let centre = if coin_piles && kinds.len() > 1 {
+            kinds
+                .iter()
+                .position(|id| power_ups.kind(id).is_some_and(|k| k.coins_by_tier.is_some()))
+        } else {
+            None
+        };
         for (i, kind_id) in kinds.into_iter().enumerate() {
             if self.pickups.len() >= power_ups.pickup.max_alive_per_instance as usize {
                 break;
@@ -68,7 +90,12 @@ impl EncounterEngine {
             if !self.paced_heart_fits(heal) {
                 continue;
             }
-            if self.place_pickup(&power_ups, kind_id, i, kill, at, now_ms, out) {
+            let slot = match centre {
+                Some(c) if i == c => 0,
+                Some(c) if i == 0 => c,
+                _ => i,
+            };
+            if self.place_pickup(&power_ups, kind_id, slot, kill, at, now_ms, out) {
                 self.charge_paced_heart(heal);
             }
         }
@@ -99,11 +126,12 @@ impl EncounterEngine {
         let position = self
             .ground()
             .snapped([at[0] + i as f32 * 0.8, at[1], at[2]]);
+        let coin = kind.coins_by_tier.is_some();
         let actor = Actor {
             guid,
             definition_id: 0,
             model_id: kind.model_id as i32,
-            name_id: 0,
+            name_id: if coin { kind.name_id.unwrap_or(0) as i32 } else { 0 },
             name: String::new(),
             texture_alias: String::new(),
             position,
@@ -114,64 +142,104 @@ impl EncounterEngine {
             stages: Vec::new(),
             summon_below_percent: None,
             skittish: false,
-            scale: kind.scale.map(|s| s as f32),
+            // (R) Start at the minimum pickup scale, then show the authored pile as
+            // the coins fall. Keep the same actor so the burst can be stopped by tag.
+            scale: if coin { Some(0.25) } else { kind.scale.map(|s| s as f32) },
             behaviour: None,
             power_up_table: None,
             ..Default::default()
         };
         // Disposition 1 (neutral): 0 is hostile and would be Tab-targeted.
         out.replies.push(self.spawn(&actor, position, 1));
-        if kind.coins_by_tier.is_some() {
-            let sender = self.me();
-            out.replies.push(composite_effect(sender, COIN_DROP_EFFECT, position));
-        }
+        let burst_until_ms = coin.then(|| {
+            out.replies
+                .push(wire::attach(guid, COIN_DROP_TAG, COIN_DROP_EFFECT, kill.0));
+            // Never keep a pickup in flight past the asset's transition to the idle loop.
+            now_ms.saturating_add(u64::from(kind.duration_ms.unwrap_or(500).min(750)))
+        });
         self.pickups.push(PowerUpDrop {
             guid,
             kind: kind_id.to_owned(),
             kill,
             position,
             expires_ms: now_ms.saturating_add(u64::from(power_ups.pickup.ttl_ms)),
+            burst_until_ms,
             told: false,
         });
         true
     }
 
-    /// Despawn expired pickups and collect the ones the player stands on. The
-    /// position is the server's own (never a client claim).
+    /// A walk-over tick or a 26/8 on one personal coin pile (locale 431547).
+    /// Both use the server position, the same deadline and the same consuming grant.
     pub(super) fn tick_power_ups(
         &mut self,
         position: [f32; 3],
         now_ms: u64,
+        clicked: Option<u64>,
         out: &mut EncounterOutcome,
     ) {
+        if self.pickups.is_empty() {
+            return;
+        }
         let Some(power_ups) = self.power_ups.clone() else {
             return;
         };
-        let radius = power_ups.pickup.radius as f32;
-        for mut drop in std::mem::take(&mut self.pickups) {
-            let collected = now_ms < drop.expires_ms
-                && self.state.player_health > 0
-                && horizontal_distance(position, drop.position) <= radius
-                && self.collect_power_up(&mut drop, &power_ups, out);
-            if collected || now_ms >= drop.expires_ms {
-                out.replies.push(remove(drop.guid));
-            } else {
-                self.pickups.push(drop);
+        let mut pickups = std::mem::take(&mut self.pickups);
+        pickups.retain_mut(|drop| {
+            if clicked.is_some_and(|guid| guid != drop.guid) {
+                return true;
             }
-        }
+            if now_ms >= drop.expires_ms {
+                drop.stop_burst(&mut out.replies);
+                out.replies.push(remove(drop.guid));
+                return false;
+            }
+            if drop.burst_until_ms.is_some_and(|end| now_ms < end) {
+                return true;
+            }
+            let landed = drop.stop_burst(&mut out.replies);
+            let in_reach = if clicked.is_some() {
+                distance(position, drop.position) <= wire::OBJECT_REACH as f32
+                    && power_ups.kind(&drop.kind).is_some_and(|k| k.coins_by_tier.is_some())
+            } else {
+                horizontal_distance(position, drop.position) <= power_ups.pickup.radius as f32
+            };
+            if in_reach
+                && self.state.player_health > 0
+                && let Some(effect) = self.collect_power_up(drop, &power_ups, out)
+            {
+                out.replies.push(crate::abilities::effect_packets::encode_remove_gracefully(
+                    drop.guid, effect,
+                ));
+                return false;
+            }
+            if landed {
+                let Some(kind) = power_ups.kind(&drop.kind) else {
+                    out.replies.push(remove(drop.guid));
+                    return false;
+                };
+                out.replies.push(crate::consumable_effects::encode_update_scale(
+                    drop.guid,
+                    kind.scale.unwrap_or(1.0) as f32,
+                ));
+                out.replies.push(wire::hover(drop.guid, USE_CURSOR));
+            }
+            true
+        });
+        self.pickups = pickups;
     }
 
-    /// Apply one pickup. `false` leaves it on the ground (the player already
-    /// holds a power-up and this kind is stored, not automatic).
+    /// The removal effect for a consumed pickup. `None` leaves it on the ground
+    /// (the player already holds a power-up and this kind is stored, not automatic).
     fn collect_power_up(
         &mut self,
         drop: &mut PowerUpDrop,
         power_ups: &PowerUps,
         out: &mut EncounterOutcome,
-    ) -> bool {
+    ) -> Option<i32> {
         // A reload that removed the kind just clears the stale pickup.
         let Some(kind) = power_ups.kind(&drop.kind) else {
-            return true;
+            return Some(0);
         };
         if !kind.auto {
             if self.held_power_up.is_some() {
@@ -179,7 +247,7 @@ impl EncounterEngine {
                     out.feedback = Some(ONE_POWER_UP_TEXT.into());
                     drop.told = true;
                 }
-                return false;
+                return None;
             }
             self.held_power_up = Some(drop.kind.clone());
         }
@@ -210,18 +278,10 @@ impl EncounterEngine {
                 ..Default::default()
             });
             self.fight_state.pile_coins = self.fight_state.pile_coins.saturating_add(coins);
+            return Some(COIN_PICKUP_EFFECT);
         }
-        let effect = if coins.is_some() {
-            COIN_PICKUP_EFFECT
-        } else {
-            POWER_UP_PICKUP_EFFECT
-        };
-        out.replies.push(composite_effect(
-            self.me(),
-            effect,
-            drop.position,
-        ));
-        true
+        out.replies.push(composite_effect(self.me(), POWER_UP_PICKUP_EFFECT, drop.position));
+        Some(0)
     }
 
     /// Coins this player has picked up from coin piles this session, before any booster. A
@@ -247,7 +307,10 @@ impl EncounterEngine {
     /// wipe them: a tester's frame showed coin piles from earlier kills still floating after
     /// leaving Cracked Claw Caverns mid-run (tester notes, dungeons 10). They are the client's
     /// actors until now, so removing them is safe before the zone change.
-    pub(in crate::encounter) fn remove_pickups(&mut self) -> Vec<Vec<u8>> {
-        (std::mem::take(&mut self.pickups).into_iter()).map(|drop| remove(drop.guid)).collect()
+    pub(in crate::encounter) fn remove_pickups(&mut self, replies: &mut Vec<Vec<u8>>) {
+        for mut drop in self.pickups.drain(..) {
+            drop.stop_burst(replies);
+            replies.push(remove(drop.guid));
+        }
     }
 }

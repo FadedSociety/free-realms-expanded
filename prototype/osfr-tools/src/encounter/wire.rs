@@ -294,9 +294,12 @@ fn reach(disposition: i32, enemy: bool, instance: bool) -> i32 {
         2 => 12,
         0 if enemy && instance => INSTANCE_ENEMY_REACH,
         0 if enemy => 0,
-        _ => 3,
+        _ => OBJECT_REACH,
     }
 }
+
+/// The server accepts a pickup click within the same reach it advertises in AddNpc.
+pub(super) const OBJECT_REACH: i32 = 3;
 
 /// Live's AddNpc reach for an instance hostile (p12).
 const INSTANCE_ENEMY_REACH: i32 = 100;
@@ -306,9 +309,11 @@ pub(super) fn spawn_actor(
     a: &Actor,
     position: [f32; 3],
     disposition: i32,
-    enemy: bool,
+    enemy_name_scale: Option<f32>,
     instance: bool,
+    stand_animation: i32,
 ) -> Vec<u8> {
+    let enemy = enemy_name_scale.is_some();
     let mut b = template.to_vec();
     b[4..12].copy_from_slice(&a.guid.to_le_bytes());
     b[12..16].copy_from_slice(&a.name_id.to_le_bytes());
@@ -326,7 +331,15 @@ pub(super) fn spawn_actor(
     b[133..137].copy_from_slice(&reach(disposition, enemy, instance).to_le_bytes());
     b[137..141].copy_from_slice(&2_i32.to_le_bytes());
     b[141..145].copy_from_slice(&3_i32.to_le_bytes());
-    b[145..149].copy_from_slice(&1_i32.to_le_bytes());
+    b[145..149].copy_from_slice(&stand_animation.to_le_bytes());
+    // AddNpc flag 41 (+273 in the decoded record) sets actor +0x141 bit 0
+    // at 0092f94a. ProxiedCharacter__Process tests MSB-first bit 15 at
+    // 00974682 to show the model-anchored HP bar even without selection.
+    b[173] = u8::from(enemy);
+    if let Some(scale) = enemy_name_scale {
+        // Override flag 41's double-sized label (0092FA16 -> actor+0xF3C, 0097414B).
+        b[326..330].copy_from_slice(&scale.to_le_bytes());
+    }
     b[233..237].copy_from_slice(&2_i32.to_le_bytes());
     replace_string(&mut b, 106, &a.name);
     replace_string(&mut b, 81, &a.texture_alias);
@@ -375,11 +388,28 @@ impl EncounterEngine {
             hit.ability = Some(cast.ability);
             hit.effect = cast.effect;
         }
+        if hit.dealt > 0 && hit.effect.is_none() {
+            hit.effect = Some(self.wire_state.data.hit_effects.pick(hit.critical, hit.health == 0));
+        }
         if self.rules.player_hit_wire {
             self.wire_state.data.player_hit_live(&hit)
         } else {
             player_hit(&hit)
         }
+    }
+
+    /// PlayClient (0x0093083b) plays 35/3's composite at the removed actor's current
+    /// position. The arena shares that removal, so no separate effect packet is needed.
+    pub(super) fn enemy_death_packet(&self, guid: u64, delay_ms: u32) -> Vec<u8> {
+        let mut removal = templates::Death::default();
+        if let Some(effect_id) = self.fight_run().and_then(|run| {
+            let fight = run.definition();
+            let slot = &fight.roster[run.slot_of(guid)?];
+            fight.resolved.get(&slot.kind)?.death_effect_id
+        }) {
+            removal.effect_id = effect_id;
+        }
+        death_with(&removal, guid, delay_ms)
     }
 
     /// The loaded wire data: templates, the death effect, the hit effects, packet 62 records.
@@ -439,6 +469,19 @@ pub fn player_hit(h: &PlayerHit) -> Vec<Vec<u8>> {
 // packet the server never sent before is written from the layout the design table gives,
 // unproven. None of the new ones is sent by the engine yet.
 
+impl HitEffects {
+    /// Keep spell-specific impacts; an unspecified melee hit uses the captured flash.
+    pub(super) fn impact(&self, authored: i32, special: bool, damage: u32, before: u32) -> i32 {
+        if damage == 0 {
+            0
+        } else if authored != 0 {
+            authored
+        } else {
+            self.pick(special, damage == before)
+        }
+    }
+}
+
 /// One enemy hit on a player (32/7).
 #[derive(Clone, Debug, PartialEq)]
 pub struct EnemyHit {
@@ -470,6 +513,7 @@ pub struct Tag {
 pub enum How {
     #[default]
     Bubble,
+    Green,
     Red,
     System,
 }
@@ -687,7 +731,7 @@ pub fn detach(guid: u64, tag: i32) -> Vec<u8> {
 /// and no listener, the shape our server has already shown natively.
 pub fn say(guid: u64, line: &Line) -> Vec<u8> {
     match (line.text_id, &line.text) {
-        (Some(id), _) => crate::chat::string_say(guid, id),
+        (Some(id), _) => crate::chat::actor_say(guid, id, line.how == How::Green),
         (None, text) => crate::chat::system(text.as_deref().unwrap_or_default()),
     }
 }
@@ -756,12 +800,13 @@ impl EncounterEngine {
     /// instance (a running fight), and draws no press-X prompt.
     pub(in crate::encounter) fn spawn(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
         let (enemy, instance) = (disposition == 0, self.active());
-        spawn_actor(&self.content.template, a, position, disposition, enemy, instance)
+        let scale = enemy.then_some(self.wire_state.data.enemy_name_scale);
+        spawn_actor(&self.content.template, a, position, disposition, scale, instance, 1)
     }
 
     /// A hostile-flagged actor that is not an enemy (the exit door, made friendly at once): it
     /// keeps its press-X prompt.
     pub(in crate::encounter) fn spawn_object(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
-        spawn_actor(&self.content.template, a, position, disposition, false, false)
+        spawn_actor(&self.content.template, a, position, disposition, None, false, 1)
     }
 }

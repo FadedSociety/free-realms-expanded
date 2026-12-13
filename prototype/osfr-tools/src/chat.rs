@@ -137,14 +137,21 @@ pub fn broadcast_text(packet: &[u8]) -> Option<String> {
 /// two u16): speaker u64, string id i32, three bool bytes, colour i32, two u64, elapsed i32. The
 /// dispatcher (0x00b14350) tests the first bool at 0x00b14db5: zero is the `WorldSay` path
 /// (0x009012b0), nonzero an emote (0x00b0e190), so a speech line must send it clear. The second
-/// bool is `OnReceiveSay`'s chat-logged argument (R, set); the third, when set, also prints the
-/// line with the speaker's name (left clear). Colour and the two u64 stay 0 (R).
+/// bool is `OnReceiveSay`'s chat-logged argument (R, set).
 pub fn string_say(speaker: u64, string_id: i32) -> Vec<u8> {
-    let mut packet = vec![15, 0, 4, 0];
+    actor_say(speaker, string_id, false)
+}
+
+/// With the third flag set, the same 15/4 also queues "speaker: line" on the HUD.
+/// IDA 0x00b14350: colour 3 is 0x00FF00; 0x00a94900 sends `SystemMessage`.
+pub(crate) fn actor_say(speaker: u64, string_id: i32, green: bool) -> Vec<u8> {
+    let mut packet = Vec::with_capacity(43);
+    packet.extend([15, 0, 4, 0]);
     packet.extend(speaker.to_le_bytes());
     packet.extend(string_id.to_le_bytes());
-    packet.extend([0, 1, 0]);
-    packet.extend([0; 4 + 8 + 8 + 4]);
+    packet.extend([0, 1, u8::from(green)]);
+    packet.extend(if green { 3_i32 } else { 0 }.to_le_bytes());
+    packet.extend([0; 8 + 8 + 4]);
     packet
 }
 
