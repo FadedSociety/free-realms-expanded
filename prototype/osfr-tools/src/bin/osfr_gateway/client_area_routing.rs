@@ -380,6 +380,9 @@ mod tests {
         assert!(!file.exists(), "a refused toggle wrote the file");
         assert!(switched(&mut scene, JULY + 2_000).is_empty());
 
+        // The nine role refusals above share this account's wall-clock chat allowance.
+        // Start the admin scenario with a fresh burst, independent of machine speed.
+        scene.world.security.lock().unwrap().budgets = Default::default();
         scene.session.gateway.set_role(AccountRole::Admin);
         let on = scene.exchange(&options, &typed("realm halloween on"), 400);
         assert!(said(&on, "halloween (Super Spooktacular): on, running"), "the admin's answer");

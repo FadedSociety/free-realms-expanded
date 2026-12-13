@@ -1,5 +1,5 @@
 // Client for the admin HTTP API: one entry per route the gateway serves (the gm-panel contract, plus the login
-// challenge and logout G1 added, and job edits, undo by key, id names and the powers' state from integration). In mock mode (?mock=1, or when /admin/api/me does not exist) mock.js answers
+// challenge and logout G1 added, and job edits, undo by key, id names and the powers' state from integration). In mock mode (?mock=1) mock.js answers
 // the same calls from mock/*.json, in memory.
 import { createMock } from './mock.js';
 
@@ -62,14 +62,9 @@ export async function useMock() {
   mock = createMock(data);
 }
 
-// Live unless ?mock=1, or the gateway has no admin API at this origin (404, a non-JSON page, or no server).
+// Only an explicit preview may simulate writes. A failed live request must reach the user.
 export async function detectMode() {
-  if (new URLSearchParams(location.search).get('mock') === '1') return useMock();
-  try {
-    const r = await fetch(ROUTES.me[1], { headers: { accept: 'application/json' } });
-    if (r.status === 401 || (r.ok && (r.headers.get('content-type') || '').includes('json'))) return;
-  } catch { /* no server: fall through */ }
-  return useMock();
+  if (new URLSearchParams(location.search).get('mock') === '1') await useMock();
 }
 
 export class ApiError extends Error {
@@ -92,6 +87,7 @@ async function req(name, params = {}, query = null, body = undefined) {
   const data = await r.json().catch(() => null);
   if (r.status === 401 && !NO_CSRF.has(name)) window.dispatchEvent(new Event('admin:signed-out'));
   if (!r.ok) throw new ApiError(r.status, data?.error || `${r.status} ${r.statusText}`);
+  if (data == null) throw new ApiError(r.status, 'Invalid admin API response. Check the gateway address.');
   return data;
 }
 

@@ -59,10 +59,27 @@ GET /admin/api/gifts/codes
 POST /admin/api/gifts/codes
 POST /admin/api/gifts/codes/revoke
 POST /admin/api/gifts/offers`.trim().split('\n').map((l) => l.replace('{character_id}', '{id}'));
-const { ROUTES, MOCK_FILES, api, signChallenge } = await load('js/api.js');
+const { ROUTES, MOCK_FILES, api, signChallenge, detectMode, isMock } = await load('js/api.js');
 assert.deepEqual(Object.values(ROUTES).map(([m, p]) => `${m} ${p}`).sort(), [...CONTRACT].sort(), 'api.js routes differ from the contract');
 ok(Object.keys(ROUTES).length === CONTRACT.length, 'one name per route');
 for (const name of Object.keys(ROUTES)) ok(name in api || ['loginChallenge', 'login', 'logout', 'icon', 'events'].includes(name), `api.${name} is missing`);
+
+// A static host, a gateway outage and an HTML fallback must never turn real edits into preview successes.
+const originalFetch = globalThis.fetch;
+try {
+  globalThis.location = { search: '' };
+  for (const reply of [() => new Response('', { status: 404 }), () => new Response('<html>offline</html>'),
+    () => { throw new TypeError('offline'); }]) {
+    globalThis.fetch = async (url) => url instanceof URL ? new Response('{}') : reply();
+    await detectMode();
+    ok(!isMock(), 'unreachable gateway must stay live');
+    await assert.rejects(api.me(), /404|Invalid admin API response|did not answer/);
+    await assert.rejects(api.coins(1, 'give', 10), /404|Invalid admin API response|did not answer/);
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+  delete globalThis.location;
+}
 
 // 3. The mock answers every route with the served fields.
 const { createMock } = await load('js/mock.js');

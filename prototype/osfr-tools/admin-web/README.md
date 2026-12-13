@@ -26,9 +26,9 @@ Plain HTML, CSS and JavaScript modules. No build step, no dependencies, no reque
   favicon): no inline scripts or style attributes, no `eval`, and no HTML is ever built from API text.
 
 ## Mock mode
-Open `index.html?mock=1`, or open the panel where `/admin/api/me` does not exist (a 404, a non-JSON page or no
-server): it then reads `mock/*.json` and answers every route in memory, writes included, with a "Mock data" pill in
-the top bar. All names, items and numbers in `mock/` are invented. Item icons are neutral tiles in mock mode.
+Only `?mock=1` opens the preview. Its **Mock data** badge means edits affect invented data in memory, not your
+realm. Item icons are neutral tiles. For real changes, open the gateway's `/admin/` without that query. If the API
+is unavailable, check the address and gateway, then select **Try again**.
 
 To try it locally, serve this folder with any static server, e.g. `python -m http.server 8796` here, then open
 `http://127.0.0.1:8796/?mock=1`. Sign out and back in works in mock mode with any account handle.

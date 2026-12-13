@@ -26,8 +26,8 @@ const top = {};
 async function boot() {
   setTheme(savedTheme());
   $('login-form').addEventListener('submit', onLogin);
-  await detectMode();
   try {
+    await detectMode();
     Object.assign(act.me, await api.me());
   } catch (e) {
     if (e.status === 401) return showLogin();
@@ -112,7 +112,7 @@ function buildTop() {
     h('button', { class: 'cmd-btn', type: 'button', onclick: () => openCommandBar(), 'aria-label': 'Open the command bar' },
       icon('search', 16), h('span', { class: 'cmd-btn-text' }, 'Search players or run a command'), h('kbd', {}, 'Ctrl K')),
     h('div', { class: 'top-right' },
-      isMock() ? h('span', { class: 'pill pill-mock', title: 'The gateway has no admin API here, so the panel shows invented data from mock/*.json' }, 'Mock', h('span', { class: 'hide-sm' }, ' data')) : null,
+      isMock() ? h('span', { class: 'pill pill-mock', title: 'Preview only. Changes are not sent to a server.' }, 'Mock', h('span', { class: 'hide-sm' }, ' data')) : null,
       top.spect, top.online, top.theme, top.staff));
 }
 

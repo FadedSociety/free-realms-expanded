@@ -551,6 +551,9 @@ fn gm(rig: &mut Rig, now: &mut u64, ids: &[i32]) -> (Vec<i32>, Vec<String>) {
         &bravo.to_le_bytes(),
     ]
     .concat();
+    // Each menu visit represents a separate user interaction. The scripted 26/10 picks
+    // also charge the real-time combat bucket, which our synthetic clock cannot refill.
+    rig.server.world.security.lock().unwrap().combat = Security::default().combat;
     let mut last = send(rig, "Alpha", &select, now);
     for id in ids {
         let choice = [&[26, 0, 10, 0][..], &bravo.to_le_bytes(), &id.to_le_bytes()].concat();

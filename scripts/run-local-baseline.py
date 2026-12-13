@@ -141,7 +141,9 @@ if use_rust:
         server_command += ["--dev-tools", "--client-logs", str(client / "Logs")]
     if run_options.admin_port:
         # The web admin panel on 127.0.0.1 (admin_http.rs); item icons are read from this client.
-        server_command += ["--admin-port", str(run_options.admin_port), "--admin-client", str(client)]
+        # Admin moves require an audit destination, just as on the packaged host.
+        server_command += ["--admin-port", str(run_options.admin_port), "--admin-client", str(client),
+                           "--security-log", str(run / "security.jsonl")]
     # World Builder live layer: in-game builds (placed NPCs, marks, authored content) persist here.
     if run_options.dev_tools:
         server_command += ["--world", str(lab / "world"),
