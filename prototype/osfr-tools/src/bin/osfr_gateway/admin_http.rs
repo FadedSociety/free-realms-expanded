@@ -732,6 +732,8 @@ fn api(shared: &Shared, request: &Request, rest: &str, peer: IpAddr) -> Answer {
         ("GET", ["mail", "jobs"]) => wire::mail_jobs(&caller),
         ("POST", ["mail"]) => wire::send_mail(shared, &caller, request),
         ("POST", ["players", id, "move"]) => wire::move_player(shared, &caller, request, id),
+        ("GET", ["spawns"]) => wire::scenery(shared, &caller),
+        ("POST", ["spawns"]) => wire::place_scenery(shared, &caller, request),
         ("GET", ["powers"]) => wire::powers_now(shared, &caller),
         ("POST", ["powers"]) => wire::power(shared, &caller, request),
         ("GET", ["map", zone]) => wire::map(shared, &caller, zone),

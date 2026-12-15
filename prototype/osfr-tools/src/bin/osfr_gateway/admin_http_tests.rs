@@ -62,6 +62,9 @@ fn panel(tag: &str, session_ttl: Duration, client: Option<PathBuf>) -> Option<(F
         client,
         session_ttl,
     };
+    if tag == "scenery" {
+        rig.server.options.content = Some(files.dir().to_owned());
+    }
     rig.server.admin = open(config, &rig.server.options).unwrap();
     assert!(rig.server.admin.is_some(), "the panel listens");
     Some((files, rig))
@@ -295,6 +298,39 @@ fn admin_a_moderator_is_refused_admin_routes() {
     // Refused requests left no audit row: two logins and the admin's announcement.
     let actions: Vec<_> = audit_rows(&files).into_iter().map(|row| row.action).collect();
     assert_eq!(actions, ["announce", "login", "login"]);
+}
+
+#[test]
+fn admin_scenery_is_temporary_scoped_and_audited() {
+    let Some((files, mut rig)) = panel("scenery", SESSION_TTL, None) else { return };
+    let path = "/admin/api/spawns";
+    let mo = sign_in(&mut rig, MO_HANDLE);
+    assert_eq!(get(&mut rig, path, Some(&mo)).status, 403);
+    assert_eq!(post(&mut rig, path, json!({"key":""}), &mo).status, 403);
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let fixture = json!({"events":[{"key":"stage","actors":[{"key":"guest","model_id":20,
+        "name_string_id":0,"npc_name":"Guest","position":[1,2,3],"heading":0,
+        "stand_animation_id":1,"hide_nameplate":false,"source":"synthetic"}],"timeline":[]}]});
+    fs::write(files.dir().join("world_events.json"), fixture.to_string()).unwrap();
+    let menu = get(&mut rig, path, Some(&ada)).json();
+    assert_eq!(menu[0]["name"], "Guest");
+    let place = json!({"key":menu[0]["key"]});
+    let clear = json!({"key":""});
+    assert_eq!(post(&mut rig, path, place.clone(), &ada).status, 409);
+    rig.join(ADA).unwrap();
+    assert_eq!(post(&mut rig, path, json!({"key":"unknown"}), &ada).status, 400);
+    assert_eq!(post(&mut rig, path, place.clone(), &ada).status, 200);
+    assert_eq!(post(&mut rig, path, place.clone(), &ada).status, 409);
+    let world = &mut rig.server.world;
+    let tick = |world: &mut SharedWorld, ms| world.world_events.tick(ms, ms, &world.players, &mut world.client_areas);
+    let shown = tick(world, 5_000);
+    assert!(shown.iter().any(|(_, packet)| packet.starts_with(&[35, 0, 2, 0])));
+    let gone = tick(world, 125_000);
+    assert!(gone.iter().any(|(_, packet)| packet.starts_with(&[35, 0, 3, 0])));
+    assert_eq!(post(&mut rig, path, clear.clone(), &ada).status, 409);
+    assert_eq!(post(&mut rig, path, place, &ada).status, 200);
+    assert_eq!(post(&mut rig, path, clear, &ada).status, 200);
+    assert_eq!(audit_rows(&files).iter().filter(|row| row.action == "scenery").count(), 3);
 }
 
 #[test]

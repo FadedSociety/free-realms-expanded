@@ -588,6 +588,71 @@ fn staff_session(sessions: &SessionMap, account: u64) -> Option<SessionKey> {
         .map(|(key, _)| *key)
 }
 
+fn cast(shared: &Shared) -> Result<BTreeMap<String, osfr_tools::startup_world::NpcSpawn>, Reply> {
+    let dir = shared.content.as_deref().ok_or_else(|| error(409, "This realm has no content."))?;
+    osfr_tools::world_events::scenery(dir)
+        .map_err(|_| error(500, "Could not load world event scenery."))
+}
+
+pub(super) fn scenery(shared: &Shared, caller: &Caller) -> Answer {
+    caller.need("powers")?;
+    let mut rows = Vec::new();
+    for (key, actor) in cast(shared)? {
+        if !actor.npc_name.is_empty() {
+            rows.push(json!({"key": key, "name": actor.npc_name}));
+        }
+    }
+    Ok(json_reply(200, Value::Array(rows)))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SpawnBody {
+    key: String,
+}
+
+pub(super) fn place_scenery(shared: &Shared, caller: &Caller, request: &Request) -> Answer {
+    caller.need("powers")?;
+    let SpawnBody { key } = parse(request)?;
+    let actor = if key.is_empty() {
+        None
+    } else {
+        Some(cast(shared)?.remove(&key).ok_or_else(|| error(400, "Select a listed actor."))?)
+    };
+    let account = caller.account;
+    let name = actor.as_ref().map(|actor| actor.npc_name.clone());
+    let position = world_within(shared, EDIT_WAIT, move |server| {
+        let placement = if let Some(actor) = actor {
+            let here = staff_session(&server.sessions, account)
+                .and_then(|id| server.world.players.get(server.sessions[&id].id))
+                .ok_or("Sign in to the game with this account first.")?;
+            if here.zone.zone_id != 0 || here.zone.instance_id != 0 {
+                return Err("Return to the open world first.");
+            }
+            Some((actor, here.position))
+        } else {
+            None
+        };
+        let at = placement.as_ref().map(|(_, position)| *position);
+        let now = now_ms(server);
+        if !server.world.world_events.staff_scenery(account, placement, now) {
+            return Err(if at.is_some() { "Clear your last spawn first." } else { "No active spawn." });
+        }
+        Ok(at)
+    })?.map_err(refused)?;
+    record(shared, &audit::Row {
+        time: unix_now(), staff: caller.staff(), action: "scenery".into(),
+        target: audit::Target::default(), before: Value::Null,
+        after: json!({"key": key, "name": name, "position": position}),
+        reason: None, via: "panel".into(),
+    })?;
+    let message = match name {
+        Some(name) => format!("Placed {name} at your feet for two minutes."),
+        None => "Cleared your spawn.".into(),
+    };
+    Ok(json_reply(200, json!({"message": message})))
+}
+
 fn panel_actor(caller: &Caller) -> Actor {
     Actor {
         account: caller.account,

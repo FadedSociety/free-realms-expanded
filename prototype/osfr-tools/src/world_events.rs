@@ -452,6 +452,21 @@ pub fn load(dir: &Path) -> io::Result<Vec<WorldEvent>> {
     compile_rows(read(dir)?).collect()
 }
 
+/// Validated event cast, without timelines, dance interactions or scheduled rewards.
+/// The panel accepts only these server-side keys, never client model IDs or packets.
+pub fn scenery(dir: &Path) -> io::Result<BTreeMap<String, NpcSpawn>> {
+    let mut cast = BTreeMap::new();
+    for event in load(dir)? {
+        for actor in event.actors {
+            let mut spawn = actor.spawn;
+            spawn.is_interactable = 0;
+            spawn.interact_range = 0;
+            cast.insert(format!("{}:{}", spawn.model_id, spawn.npc_name), spawn);
+        }
+    }
+    Ok(cast)
+}
+
 /// The events that carry a `schedule`. Unlike `load`, a row that is broken is logged and left
 /// out, so one bad event never stops another's schedule; a file that cannot be read at all is
 /// still an error.
@@ -1016,6 +1031,30 @@ fn vote_prompt_packet(actor: u64, dance: &DanceOff) -> Option<Vec<u8>> {
 }
 
 impl WorldEvents {
+    /// A single temporary prop per staff account. The colon is outside the authored key
+    /// alphabet, so removing a prop cannot stop a scheduled event.
+    pub fn staff_scenery(
+        &mut self,
+        account: u64,
+        placement: Option<(NpcSpawn, [f32; 3])>,
+        now_ms: u64,
+    ) -> bool {
+        let key = format!("staff:{account}");
+        let Some((mut spawn, position)) = placement else {
+            return self.stop(&key);
+        };
+        spawn.position[..3].copy_from_slice(&position);
+        let step = |at_ms, op| Step { at_ms, actor: 0, op, branch: None };
+        let event = WorldEvent {
+            key,
+            actors: vec![Actor { spawn, position, remove_effect: 0 }],
+            steps: vec![step(0, Op::Spawn(0)), step(120_000, Op::Remove(0))],
+            cycles: Vec::new(), broadcasts: Vec::new(), branches: Vec::new(),
+            schedule: None, dance_off: None,
+        };
+        self.start(event, ZoneInstance { zone_id: 0, instance_id: 0 }, now_ms)
+    }
+
     /// Start `event` in `instance`; false, changing nothing, while a run of its key is live.
     pub fn start(&mut self, event: WorldEvent, instance: ZoneInstance, now_ms: u64) -> bool {
         self.begin(Arc::new(event), instance, now_ms, None)
