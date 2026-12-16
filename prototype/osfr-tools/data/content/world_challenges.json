@@ -5,7 +5,8 @@
     "Adapted from the Sanctuary community server fork (BubbaJoeX) Resources/Challenges.json and ChallengeManager.cs, AGPL-3.0; see NOTICE.",
     "301 Biting Back runs without the Mail Morph transform (P-quest-games): the Tricksters are caught by clicking them. 302 visits two of its three recipients (Toilin has no NPC row).",
     "Only a win pays and credits quests. A job-less row (profile 0) pays the active job. xp is the fallback; the job's activity_xp (data/release/job_xp_curve.json) pays instead where one challenge is one unit of the job's activity (not for the combat jobs, whose rate is per kill).",
-    "P-autograph: 592 Can I Have Your Autograph is the one row with no MiniGameData id of its own; the client has the game's text but no table row, so the id is a reconstruction (R) in the kart range."
+    "P-autograph: 592 Can I Have Your Autograph has no MiniGameData id of its own; the client has the game's text but no table row, so the id is a reconstruction (R) in the kart range.",
+    "(R) 733-735: the client names the Twelve Days snowball challenges but supplies no matching games in MiniGameData. These server-only ids use existing in-world challenge screens, timed piles and target clicks."
   ],
   "tuning": {
     "start_range": 30.0,
@@ -3047,6 +3048,123 @@
         "giver: Loryn (R), the quest's giver and the Snowhill post office; the live game started from the Snowhill Postboxes (client 130743 tips), 25 m away, which have no NPC content key yet",
         "(R) not modelled: the Wolf and Chihuahua Mail Morph forms (client 130747 'Use your Mail-Morph ability to turn into a wolf and then click on the PCA Tricksters'); a plain click within click_range counts, and the fireball mailbox attacks are left out",
         "count 8, radius 40, time limit 120 s, coins 50, xp 35: (R) by difficulty 2, as lab/tools/world_challenge_rows.py sizes a row with no fork entry"
+      ]
+    },
+    {
+      "id": 733,
+      "title": "Snowball Fighting",
+      "giver": 9500000732,
+      "name_id": 419545,
+      "description_id": 420504,
+      "icon_id": 9550,
+      "difficulty": 2,
+      "profile": 0,
+      "time_limit_seconds": 180,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "collect",
+          "count": 6,
+          "radius": 32.0,
+          "name_id": 423134,
+          "model_id": 1757,
+          "label_id": 421142
+        },
+        {
+          "kind": "use",
+          "count": 6,
+          "radius": 32.0,
+          "name_id": 420503,
+          "model_id": 140,
+          "label_id": 422968,
+          "effect_id": 5236
+        }
+      ],
+      "bonuses": [],
+      "coins": 0,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "(R) id 733 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. The client names Calvin Coldcastle and a team match (441081, 419545, 420504); solo reconstruction: score six hits on Red Team snowman targets.",
+        "Client Models.txt 1757 snowball pile, 140 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
+      ]
+    },
+    {
+      "id": 734,
+      "title": "Day 6: Defend the Gifting Tree",
+      "giver": 9500000733,
+      "name_id": 441098,
+      "description_id": 441164,
+      "icon_id": 9550,
+      "difficulty": 2,
+      "profile": 0,
+      "time_limit_seconds": 180,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "collect",
+          "count": 15,
+          "radius": 32.0,
+          "name_id": 423134,
+          "model_id": 1757,
+          "label_id": 421142
+        },
+        {
+          "kind": "use",
+          "count": 15,
+          "radius": 32.0,
+          "name_id": 441165,
+          "model_id": 1907,
+          "label_id": 420986,
+          "effect_id": 5236
+        }
+      ],
+      "bonuses": [],
+      "coins": 0,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "(R) id 734 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. 15 Snowman Invaders at the Gifting Tree (441164-441165; Fanbyte Day 6). Candi Ivy stands at the tree.",
+        "Client Models.txt 1757 snowball pile, 1907 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
+      ]
+    },
+    {
+      "id": 735,
+      "title": "Day 12: Abominable Invasion",
+      "giver": 9500000733,
+      "name_id": 441122,
+      "description_id": 441200,
+      "icon_id": 9550,
+      "difficulty": 2,
+      "profile": 0,
+      "time_limit_seconds": 180,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "collect",
+          "count": 10,
+          "radius": 32.0,
+          "name_id": 423134,
+          "model_id": 1757,
+          "label_id": 421142
+        },
+        {
+          "kind": "volley",
+          "count": 10,
+          "radius": 32.0,
+          "name_id": 441201,
+          "model_id": 1944,
+          "label_id": 421084,
+          "effect_id": 5236
+        }
+      ],
+      "bonuses": [],
+      "coins": 0,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "(R) id 735 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. Throw ten anti-snowman snowballs at one Abominable Snowman (441200-441201; Fanbyte Day 12). Candi Ivy stands at the tree.",
+        "Client Models.txt 1757 snowball pile, 1944 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
       ]
     }
   ]

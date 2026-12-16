@@ -299,6 +299,13 @@ impl ClientAreas {
         self.content.utc_offset_minutes
     }
 
+    /// The annual start (month, day) only inside the season's natural dates. The calendar
+    /// distinguishes this schedule from a rotation or an out-of-season hand toggle.
+    pub(crate) fn dated_start(&self, name: &str, unix_ms: u64) -> Option<(u8, u8)> {
+        let season = self.content.seasons.iter().find(|s| s.name == name)?;
+        season.contains(self.month_day(unix_ms)).then_some((season.start_month, season.start_day))
+    }
+
     /// `None` for a season the content does not define.
     pub fn season_state(&self, name: &str, unix_ms: u64) -> Option<bool> {
         self.content

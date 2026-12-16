@@ -1,7 +1,7 @@
 //! T556: placed birthday cakes, part 1 of 2. The cake table (`placed_cakes.json`) and a pure
 //! registry of live cakes: no I/O, no clock, no items. The caller owns the clock and the
-//! recipient lists, sends what `place` and `tick` return, and applies the [`Spec`] a `click`
-//! returns (consumable_effects, T473). Part 2 wires the item, its cooldown and the gateway.
+//! recipient lists, sends what `place` and `tick` return, and stages the [`Reward`] a `click`
+//! rolls. Only a committed click closes the prop's window.
 //!
 //! # Recovered client facts
 //!
@@ -75,12 +75,30 @@ pub fn is_cake(guid: u64) -> bool {
     guid & GUID_TAG_MASK == GUID_TAG
 }
 
-/// What one click does, resolved from the client's own ability tables.
+/// What one click does. Reconstructed rewards and timing are identified in the row's source.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Effect {
     Transform { model_id: i32, poof_effect_id: i32 },
     Aura { composite_effect_id: i32 },
+    PetTrial { item_id: i32 },
+    Dispenser { item_id: i32, rare_item_id: i32, rare_one_in: u32 },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Reward {
+    Timed(Spec),
+    PetTrial { item_id: i32, duration_ms: u64 },
+    Item(i32),
+}
+
+/// The decision is made on the server's pose and clock, never on a client-supplied reward.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Click {
+    pub reward: Reward,
+    guid: u64,
+    pick: usize,
+    at_ms: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
@@ -124,7 +142,8 @@ pub struct Row {
 }
 
 impl Row {
-    fn spec(&self, outcome: &Outcome) -> Spec {
+    fn reward(&self, outcome: &Outcome, roll: u64) -> Option<Reward> {
+        let duration_ms = outcome.duration_ms;
         let kind = match outcome.effect {
             Effect::Transform {
                 model_id,
@@ -139,17 +158,29 @@ impl Row {
                 composite_effect_id,
                 delay_ms: 0,
             },
+            Effect::PetTrial { item_id } => {
+                return (item_id > 0 && (1..=consumable_effects::MAX_DURATION_MS).contains(&duration_ms))
+                    .then_some(Reward::PetTrial { item_id, duration_ms });
+            }
+            Effect::Dispenser { item_id, rare_item_id, rare_one_in } => {
+                if item_id <= 0 || rare_item_id <= 0 || rare_one_in < 2 || duration_ms != 0 {
+                    return None;
+                }
+                let rare = roll % u64::from(rare_one_in) == 0;
+                return Some(Reward::Item(if rare { rare_item_id } else { item_id }));
+            }
         };
-        Spec {
+        let spec = Spec {
             kind,
-            duration_ms: outcome.duration_ms,
+            duration_ms,
             icon_id: self.icon_id,
             name_id: self.name_id,
-        }
+        };
+        consumable_effects::admits(&spec).ok().map(|()| Reward::Timed(spec))
     }
 
     /// Sanity bounds, not tuned values.
-    fn valid(&self) -> bool {
+    pub fn valid(&self) -> bool {
         let shot_ok = self.one_shot.is_none_or(|s| {
             s.animation_id > 0
                 && (1..=MAX_SHOT_MS).contains(&s.animation_ms)
@@ -175,7 +206,7 @@ impl Row {
             && self
                 .outcomes
                 .iter()
-                .all(|o| consumable_effects::admits(&self.spec(o)).is_ok())
+                .all(|o| self.reward(o, 0).is_some())
             && !self.source.is_empty()
     }
 }
@@ -468,22 +499,18 @@ impl PlacedCakes {
         out
     }
 
-    /// One click: the same instance, within range, the window open. The first of two clicks in a
-    /// window wins and the second is refused. A refusal changes nothing.
+    /// Prepare a click without spending the window. The host serializes dispatch and commits the
+    /// returned decision only if the clicker's transaction (including any bag save) succeeds.
     pub fn click(
-        &mut self,
+        &self,
         guid: u64,
         clicker: u64,
         instance: ZoneInstance,
         clicker_position: [f32; 3],
         now_ms: u64,
-    ) -> Result<Spec, Refusal> {
-        let cake = self
-            .live
-            .iter_mut()
-            .find(|c| c.guid == guid)
-            .ok_or(Refusal::Unknown)?;
-        let row = Arc::clone(&cake.row);
+    ) -> Result<Click, Refusal> {
+        let cake = self.live.iter().find(|c| c.guid == guid).ok_or(Refusal::Unknown)?;
+        let row = &cake.row;
         if cake.instance != instance {
             return Err(Refusal::Instance);
         }
@@ -502,18 +529,18 @@ impl PlacedCakes {
         {
             return Err(Refusal::Window);
         }
-        let pick = roll_excluding(
-            row.outcomes.len(),
-            cake.last_outcome,
-            seed(guid, clicker, now_ms),
-        );
-        let spec = row
-            .outcomes
-            .get(pick)
-            .map(|o| row.spec(o))
+        let roll = seed(guid, clicker, now_ms);
+        let pick = roll_excluding(row.outcomes.len(), cake.last_outcome, roll);
+        let reward = row.outcomes.get(pick)
+            .and_then(|o| row.reward(o, roll))
             .ok_or(Refusal::NoOutcome)?;
-        cake.last_click_ms = Some(now_ms);
-        cake.last_outcome = Some(pick);
-        Ok(spec)
+        Ok(Click { reward, guid, pick, at_ms: now_ms })
+    }
+
+    pub fn commit_click(&mut self, click: Click) {
+        if let Some(cake) = self.live.iter_mut().find(|c| c.guid == click.guid) {
+            cake.last_click_ms = Some(click.at_ms);
+            cake.last_outcome = Some(click.pick);
+        }
     }
 }

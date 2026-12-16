@@ -119,6 +119,7 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     let cakes = osfr_tools::placed_cakes::Catalogue::load(&directory).unwrap();
     let (mut heals, mut auras, mut transforms) = (0, 0, 0);
     let (mut strikes, mut scales, mut bursts, mut stats, mut restores) = (0, 0, 0, 0, 0);
+    let mut restored_bursts = Vec::new();
     for row in rows {
         match row.effect {
             EffectKind::Heal { .. } => heals += 1,
@@ -134,7 +135,18 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
                 assert!(osfr_tools::consumable_effects::admits(&spec).is_ok());
             }
             EffectKind::Strike { .. } => strikes += 1,
+            EffectKind::Burst { .. } if matches!(row.definition, 55831 | 76628 | 76629) => {
+                restored_bursts.push((row.definition, row.single_use));
+            }
             EffectKind::Burst { .. } => bursts += 1,
+            EffectKind::Stat { .. } if row.definition == 31234 => {
+                assert!(row.single_use);
+                let timing = row.spec().unwrap();
+                let peer = effects.get(31232).unwrap().spec().unwrap();
+                assert_eq!(timing.kind, peer.kind);
+                assert_eq!(timing.duration_ms, peer.duration_ms);
+                assert_eq!(timing.icon_id, 1235);
+            }
             EffectKind::Stat { .. } => stats += 1,
             EffectKind::Restore { .. } => restores += 1,
         }
@@ -154,6 +166,19 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
         "L092: and the Scare Orb, Scare Sphere and Spook Sphere"
     );
     assert_eq!((scales, bursts, stats), (6, 44, 61));
+    assert_eq!(restored_bursts, [(55831, false), (76628, true), (76629, true)]);
+    assert!(effects.get(2894).is_none(), "the recipe ingredient is not the drink");
+    assert!(effects.get(2265).is_some());
+    assert!(matches!(effects.get(31234).unwrap().effect, EffectKind::Stat { stat_id: 27, .. }));
+    assert!(matches!(
+        effects.get(21813).unwrap().effect,
+        EffectKind::Boost { raises: Boosted::Speed, .. }
+    ));
+    for id in [4828, 9114, 76643] {
+        let prop = effects.get(id).unwrap();
+        assert!(!prop.single_use);
+        assert_eq!(prop.effect, EffectKind::PlacedCake { row: id });
+    }
     let scare = effects.get(306).expect("Scare Orb");
     assert_eq!(scare.scare.map(|s| s.flee_ms), Some(4_000));
     assert!(effects.get(896).expect("Spook Sphere").scare.is_none());

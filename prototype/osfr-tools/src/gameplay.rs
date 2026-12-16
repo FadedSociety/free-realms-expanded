@@ -145,6 +145,9 @@ pub struct GameplayState {
     /// Regional quest progress is separate from the byte-parity opening quest state.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub npc_quests: Option<crate::quest_engine::QuestState>,
+    /// Trina's current run and its settled challenges. Old saves have no receipts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub twelve_days: Option<live_events::Presents>,
     /// Numeric client recipe ids accepted/learned by this character.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub learned_recipes: BTreeSet<u32>,
@@ -341,6 +344,7 @@ pub struct Gameplay {
     placement_watch: placement_watch::PlacementWatch, // live stat; never saved
     coin_edits_watch: placement_watch::PlacementWatch, // T525 coin overlay; never saved
     event_watch: live_events::EventWatch, // T418 events.json and the event calendar; never saved
+    twelve_days: Option<live_events::Presents>,
     npc_interaction: Option<NpcInteraction>,
     /// Last NPC Talk packet, retained only for the opt-in offer experiment.
     last_npc_dialogue: Option<(u32, u64, u64, Vec<u8>)>,
@@ -686,6 +690,7 @@ impl Gameplay {
         let saved_chess = state.as_ref().and_then(|s| s.chess);
         let saved_wheel_spins = state.as_ref().map(|s| s.wheel_spins.clone()).unwrap_or_default();
         let saved_sc_wallet = state.as_ref().and_then(|s| s.sc_wallet.clone());
+        let twelve_days = state.as_ref().and_then(|s| s.twelve_days);
         let saved_housing = state.as_ref().and_then(|s| s.housing.clone());
         let saved_item_bar = state.as_ref().and_then(|s| s.item_bar.clone());
         let saved_look = state.as_ref().and_then(|s| s.appearance.clone());
@@ -1277,6 +1282,7 @@ impl Gameplay {
             placement_watch: placement_watch::PlacementWatch::default(),
             coin_edits_watch: placement_watch::PlacementWatch::default(),
             event_watch: Default::default(),
+            twelve_days,
             npc_interaction,
             last_npc_dialogue: None,
             pending_quest_choice: None,
@@ -1538,6 +1544,7 @@ impl Gameplay {
             quests: self.quests.state().clone(),
             combat: self.combat.state(),
             npc_quests: self.npc_quest_state(),
+            twelve_days: self.twelve_days,
             learned_recipes: self.learned_recipes.clone(),
             profiles: self.saved_profile_state(),
             identity_fingerprint: self.identity_fingerprint.clone(),
@@ -1801,6 +1808,9 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        if let Some(encounter) = &mut self.encounter {
+            encounter.set_player_guid(character.guid);
+        }
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
             return Ok(Outcome {
                 replies,
@@ -2137,6 +2147,9 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        if let Some(encounter) = &mut self.encounter {
+            encounter.set_player_guid(character.guid);
+        }
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
         self.offer_extras.boosts.inbound(inner);
@@ -3944,7 +3957,9 @@ impl Gameplay {
                 self.sync_world_stage(&mut out)?;
                 // T521: a committed slot-7 change relabels or empties the bar.
                 self.resend_bar_after_weapon_change(&inventory_before, &mut out)?;
-                self.sync_weapon();
+                if inventory_before.equipment != self.inventory.state().equipment {
+                    self.sync_player_level(&mut out);
+                }
             }
             return Ok(out);
         }
@@ -4671,7 +4686,12 @@ impl Gameplay {
             out.nearby.extend(broadcast);
             self.npc_inventory_events(&before, &mut out)?;
             self.resend_bar_after_weapon_change(&before, &mut out)?;
-            self.sync_weapon();
+            if before.equipment != self.inventory.state().equipment {
+                if let Some(encounter) = &mut self.encounter {
+                    encounter.set_player_guid(guid);
+                }
+                self.sync_player_level(&mut out);
+            }
         }
         if inner.starts_with(&[26, 0, 13, 0]) {
             let (8, Some(id)) = (inner.len(), le::i32(inner, 4)) else {

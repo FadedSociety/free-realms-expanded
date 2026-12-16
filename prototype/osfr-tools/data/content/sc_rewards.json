@@ -63,7 +63,7 @@
     },
     {
       "kind": "wiki",
-      "evidence": "Free Realms wiki, Polar Bear: the 2012 12 Days of Presents quests / Snow Days gift boxes (notes/Research/Ride Sources.md row 23). T418's live events (realm event open/close) only gate quest offers and no seasonal event content (a 12 Days of Presents quest) is loaded, so the row stays dormant and the loader refuses enabled: true until a seasonal event trigger is wired."
+      "evidence": "Free Realms wiki, Polar Bear: the 2012 12 Days of Presents quests / Snow Days gift boxes (notes/Research/Ride Sources.md row 23). Big Present 3 is earned through Trina's twelve challenges, not as Station Cash. The old seasonal Station Cash reservation stays disabled."
     }
   ]
 }

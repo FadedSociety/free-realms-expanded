@@ -664,6 +664,7 @@ pub struct FieldParticipant {
     pub health: u32,
     pub max_health: u32,
     pub mitigation: f32,
+    pub absorb: u32,
     pub dodge: u32,
     pub grace_until: u64,
     pub combat: bool,
@@ -748,6 +749,7 @@ impl EncounterEngine {
             } else {
                 self.skills.mitigation()
             },
+            absorb: self.kit_state.gear.absorb,
             dodge: self.skills.kit.passive.dodge,
             grace_until: self.field_grace_until,
             combat: combat && !self.active(),
@@ -1060,25 +1062,9 @@ impl EncounterEngine {
     /// The active job's level: max health and weapon damage follow it. A
     /// player at full health stays full; health never exceeds the new max.
     pub fn set_player_job(&mut self, profile: i32, level: u32) -> Vec<Vec<u8>> {
-        if profile != self.player_profile {
-            self.skills.clear();
-        }
-        self.player_profile = profile;
-        self.job_level = level.clamp(1, 20);
-        self.refresh_passives();
-        let (health, crit) = self.rules.job_identity(profile);
-        self.crit_percent = crit;
-        let max = (self.scale.level_health(level) as f32 * health * self.skills.kit.passive.health).round() as u32;
-        self.damage_scale = self.scale.tier_factor(level);
-        if max == self.max_health && self.state.player_health <= max {
-            return Vec::new();
-        }
-        let was_full = self.state.player_health >= self.max_health;
-        self.max_health = max;
-        if was_full || self.state.player_health > max {
-            self.state.player_health = max;
-        }
-        vec![player_hp(self.state.player_health, self.max_health)]
+        let mut replies = Vec::new();
+        self.set_worn_job(profile, level, true, std::iter::empty(), &mut replies);
+        replies
     }
 
     fn log_fight(
@@ -1132,7 +1118,7 @@ impl EncounterEngine {
     pub fn heal_full(&mut self) -> Vec<Vec<u8>> {
         let was_down = self.state.player_health == 0;
         self.state.player_health = self.max_health;
-        self.energy = self.rules.energy.max;
+        self.energy = self.energy_max();
         let mut out = vec![
             player_hp(self.max_health, self.max_health),
             crate::abilities::build_energy(self.energy, self.energy),

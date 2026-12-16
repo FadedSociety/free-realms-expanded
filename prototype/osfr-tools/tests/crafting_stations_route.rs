@@ -12,6 +12,10 @@ mod forging_movie;
 #[allow(dead_code)] // Only the shared reply-text extractor is used here.
 #[path = "common/s6.rs"]
 mod s6;
+#[path = "common/content_copy.rs"]
+mod content_copy;
+#[path = "common/gateway_vendor.rs"]
+mod gateway_vendor;
 #[path = "common/station.rs"]
 mod station;
 
@@ -592,6 +596,63 @@ fn interacting_with_each_world_station_opens_its_recipe_window() {
             "opening the window changes nothing"
         );
     }
+}
+
+#[test]
+fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
+    use gateway_vendor::{merchant_status, select, send, vendor_buy_packet};
+    use osfr_tools::npc_interaction::{NpcAction, NpcInteraction};
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut npcs = NpcInteraction::load(&root.join("npcs"), &root.join("stores.json")).unwrap();
+    // The captured opening inventory alone lacks most of these cards. A release loads both.
+    let content = content_copy::opening_with_release_items("merchant-patterns");
+    let stock: &[(u64, &[(i32, u32)])] = &[
+        // Assistant Chef Edward, Tennin and Seppa. Includes all six Cooking with Cloo dishes.
+        (9_000_000_016, &[
+            (850, 40), (855, 45), (858, 48), (860, 50), (861, 51), (862, 52), (868, 58),
+            (55_825, 43), (55_826, 46), (55_827, 59), (55_828, 56),
+        ]),
+        (9_000_000_487, &[(382, 5), (383, 6), (384, 7), (385, 8)]),
+        (9_500_000_939, &[
+            (2513, 18), (2515, 20), (2517, 22), (2520, 25), (2521, 26),
+            (2522, 27), (2524, 29), (2525, 30), (2526, 31),
+        ]),
+    ];
+    for (case, &(merchant, cards)) in CASES.iter().zip(stock) {
+        let (zone, position) = npcs.location(merchant).unwrap();
+        let menu = npcs.interact(merchant, zone, position, None).unwrap();
+        let option = menu.options.iter().find(|o| o.action == NpcAction::Shop).unwrap();
+        let (gateway, _, reference) = gateway_at(case, case.station);
+        let (mut player, _) = reload(&gateway, &content, &reference, |save| {
+            // Location carries a regional NPC label; the client plays on continent 0.
+            save.character.zone_id = 0;
+            save.character.position = position;
+            save.gameplay.as_mut().unwrap().inventory.coins = 10_000;
+        });
+        let menu = send(&mut player, &gateway_vendor::interact(merchant));
+        assert!(menu.iter().any(|p| p.starts_with(&[26, 0, 9, 0])), "merchant {merchant} not visible");
+        let opened = send(&mut player, &select(merchant, option.id.try_into().unwrap()));
+        assert!(opened.iter().any(|p| p.starts_with(&[165, 0, 10, 0])), "merchant {merchant}");
+        for &(card, recipe) in cards {
+            let reply = send(&mut player, &vendor_buy_packet(recipe, card, 1));
+            assert_eq!(merchant_status(reply.last().unwrap()), 1, "merchant {merchant}, card {card}");
+            assert_eq!(count(&player, card), 1, "card {card}");
+        }
+        let bought = player.snapshot().gameplay.unwrap();
+        assert_eq!(bought.inventory.coins, 10_000 - 540 * cards.len() as u32);
+        let (mut player, _) = reload(&player, &content, &reference, |save| {
+            save.character.zone_id = 0;
+            save.character.position = case.station;
+        });
+        let learned = interact(&mut player, case.station_guid);
+        assert_eq!(windows(&learned), [window(case.filter)]);
+        let after = player.snapshot().gameplay.unwrap();
+        for &(card, recipe) in cards {
+            assert!(after.learned_recipes.contains(&recipe), "card {card} teaches {recipe}");
+        }
+    }
+    fs::remove_dir_all(content).unwrap();
 }
 
 #[test]

@@ -76,21 +76,22 @@ const CONSUMERS: [(&str, &[&str], usize, usize, usize); 4] = [
     // P-games-window: the Super Star and Super Coin Booster rows (78, 81).
     // Mounts piece: 34 ride rows in the supplement (rides the original table lacks).
     // P-vendor-stock: 116 RVS coin-price rows for the reconstructed vendor stock (25 of them in
-    // the captured inventory), every one a client item table row. Recipe 861 is not among them:
-    // it is a Learning to Crave the Flave pattern (`tests/zone_quests_sanctuary_r2.rs`).
+    // the captured inventory), every one a client item table row.
     // B3 (event items): 19 Legacy-only event and gift rows the store already priced (Robbie Outfit, Coffin,
     // the Halloween decorations, Cat and Dog Ears, Hot Cocoa Mug, ...) now resolve (17,374 before).
     // B2 event shops: 162 audited event rows added, 118 of them B3's new item rows (12 in the
     // captured inventory).
     // Wug adds 21 farming goods to both sets: six captured and fifteen from the supplement.
     // Tuck adds the Necklace of Vitality II price; the two Archer shelves add 12 distinct IDs.
-    // Three crafting supplies and two unlocked pattern cards now have prices.
-    ("stores.json", &["item_id"], 18_205, 868, 17_582),
+    // Three supplies, two cards, the remaining 24 job patterns and six Snow Days ingredients.
+    // Six client-listed finishes and two Halloween finishes (four captured).
+    ("stores.json", &["item_id"], 18_243, 882, 17_620),
     // P-kart-garage: the two mechanics' 280 kart ids (the same 13 captured), none shared with
     // the other vendors' stock. P-vendor-stock: 435 more ids across 67 reconstructed shops (41
     // captured), all table rows.
     // B2: Zobs no longer stocks the Sanctuary Birthday T-Shirt 9095 (a Coin Shop shirt).
-    ("vendors.json", &["item_id", "item_ids"], 1_913, 395, 1_913),
+    // Edward, Tennin and Seppa sell 24 additional cards, seven captured.
+    ("vendors.json", &["item_id", "item_ids"], 1_937, 402, 1_937),
     (
         "recipes.json",
         &["definition_id", "recipe_item_definition_id"],

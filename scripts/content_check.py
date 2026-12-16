@@ -1293,6 +1293,7 @@ class Checker:
         "talk_to_npc": ("npc_id", 0xffffffffffffffff),
         "collect_item": ("item_id", 0x7fffffff),
         "gather_resource": ("resource_id", 0xffffffff),
+        "complete_dungeon": ("encounter_id", 0xffffffff),
     }
 
     def check_any_of(self, field, alternatives, error):
@@ -1308,7 +1309,7 @@ class Checker:
                 alternative.get("kind") if isinstance(alternative, dict) else None)
             if leaf is None:
                 error(leaf_field, alternative,
-                      "any_of alternative must be talk_to_npc, collect_item or gather_resource")
+                      "any_of alternative must be one of " + ", ".join(self.ANY_OF_LEAVES))
                 continue
             key, maximum = leaf
             target = alternative.get(key)

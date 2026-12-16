@@ -110,11 +110,12 @@ impl EncounterEngine {
 
     /// The maximum the energy regenerates to: the weapon kits' while they run the active job,
     /// else the rules' (as `regenerate_energy` picks it).
-    fn energy_max(&self) -> i32 {
-        match &self.skills.kit.table {
+    pub(super) fn energy_max(&self) -> i32 {
+        let base = match &self.skills.kit.table {
             Some(table) if self.kit_applies(self.player_profile) => table.energy.max,
             _ => self.rules.energy.max,
-        }
+        };
+        base + self.kit_state.gear.energy
     }
 
     /// Adds `hundredths` of a percent of maximum energy; the 38/13 when it changed.

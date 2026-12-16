@@ -20,7 +20,7 @@ use osfr_tools::{
         FixtureAsset, FixtureItemList, FixtureRemove, FixtureUpdate, HouseInfo, InstanceData,
         InstanceList, PlacementDenied, PlayerHousingInstanceInfo, PositionUpdate, ZoneData,
     },
-    housing_service::{HousingContent, fixture_actor_guid},
+    housing_service::{HousingContent, SERVICE_SCHEMA_VERSION, fixture_actor_guid},
     inventory::{InventoryItem, MAX_ITEMS},
     startup_world::{self, NpcSpawn},
     zone_transition,
@@ -362,7 +362,7 @@ fn saves_and_reconnects_inside_a_house_keep_the_world_pose() {
 
 /// L045: a character save from before `placed_by` (housing schema 1, fixture with no placer)
 /// loads through the real `Gameplay`, the fixture is attributed to the lot owner, the next save
-/// is schema 2, and the placer survives another relog.
+/// uses the current schema, and the placer survives another relog.
 #[test]
 fn an_old_schema_save_migrates_placed_by_and_keeps_it_across_relogs() {
     let content = Content::with_houses();
@@ -370,7 +370,7 @@ fn an_old_schema_save_migrates_placed_by_and_keeps_it_across_relogs() {
     let lot = granted(&mut game);
     let mut save = serde_json::to_value(game.state()).unwrap();
     let housing = &mut save["housing"];
-    assert_eq!(housing["schema_version"], 2);
+    assert_eq!(housing["schema_version"], SERVICE_SCHEMA_VERSION);
     housing["schema_version"] = serde_json::json!(1);
     let old_fixture = serde_json::json!({
         "fixture_guid": 0x0f00_0000_0000_0042_u64,
@@ -392,7 +392,7 @@ fn an_old_schema_save_migrates_placed_by_and_keeps_it_across_relogs() {
     let migrated = Gameplay::load(&content.0, Some(old)).unwrap().state();
     let housing = migrated.housing.clone().expect("the lot survives");
     // The next save is the current schema, and the old fixture belongs to the owner.
-    assert_eq!(housing.schema_version, 2);
+    assert_eq!(housing.schema_version, SERVICE_SCHEMA_VERSION);
     assert_eq!(housing.lots[0].fixtures[0].placed_by, OWNER);
 
     // placed_by survives a relog.
@@ -883,6 +883,94 @@ fn owning(content: &Content, definitions: &[i32]) -> Gameplay {
         state.inventory.items.push(single(id, definition));
     }
     Gameplay::load(&content.0, Some(state)).unwrap()
+}
+
+/// A live edit and a re-entry use the same native actor GUID and material. Furniture,
+/// including the starter blocks, and the reusable inventory items stay independent.
+#[test]
+fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
+    use osfr_tools::housing::Surface;
+    let content = Content::with_fixtures();
+    item_catalogue::write(
+        &content.0,
+        &[KIT_BLOCK, 76793, 76780, 76787].map(|id| item_catalogue::sized_row(id as u32, 64)),
+    );
+    let mut owner = owning(&content, &[76793, 76780, 76787]);
+    let lot = granted(&mut owner).instance_guid;
+    let bag = serde_json::to_vec(&owner.state().inventory).unwrap();
+    let furniture = standing(&owner);
+    let apply = |item: i32, slot: &str| {
+        let mut p = vec![127, 0, 59, 0];
+        p.extend(owned(&owner, item)[0].0.to_le_bytes());
+        p.extend(b"\x08\0\0\0Exterior");
+        p.extend((slot.len() as u32).to_le_bytes());
+        p.extend(slot.as_bytes());
+        p
+    };
+    let wall = apply(76793, "Wall");
+    let swap = apply(76787, "Wall");
+    let floor = apply(76780, "Floor");
+    let clear = b"\x7f\0\x3c\0\x08\0\0\0Exterior\x04\0\0\0Wall";
+    owner.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    owner.initialize_world(&character(), 3_000).unwrap();
+    let edit_on = owner.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let group = FixtureUpdate::decode(reply(&edit_on.replies, 40)).unwrap();
+    assert_eq!(group.instance.unknown11, "Exterior");
+    assert_eq!(group.definition.category, "Floor");
+    assert!(group.definition.actions.is_empty());
+
+    let mut guest = content.game();
+    assert!(guest.admit_foreign_lot(owner.own_house_lot(lot).unwrap(), VISITOR));
+    guest.handle_in_world(&enter(lot), &visitor(), 5_000).unwrap();
+    guest.initialize_world(&visitor(), 6_000).unwrap();
+    let refused = guest.handle_in_world(&wall, &visitor(), 6_100).unwrap();
+    assert!(!refused.changed && refused.house_broadcast.is_none());
+    let applied = owner.handle_in_world(&wall, &character(), 7_000).unwrap();
+    let seen = guest.visit_update(applied.house_broadcast.as_ref().unwrap(), VISITOR);
+    assert_eq!(seen, applied.replies);
+    let surface = &actors(&seen)[0];
+    assert_eq!(surface.terrain_object_id, 1325717266);
+    assert_eq!((surface.model_id, surface.replace_terrain_object), (0, 0));
+    // 0090a350 / 008e8510: GUID, type 2, texture and tint aliases, tint, override.
+    let mut expected = vec![35, 0, 46, 0];
+    expected.extend(surface.actor_id.to_le_bytes());
+    expected.extend(2i32.to_le_bytes());
+    expected.extend(b"\x0d\0\0\0customization\x07\0\0\0dyetint");
+    expected.extend(235i32.to_le_bytes());
+    let space = b"hsg_cust_wall_space_01.dds";
+    expected.extend((space.len() as u32).to_le_bytes());
+    expected.extend(space);
+    assert_eq!(seen.last().unwrap(), &expected);
+    let repeated = owner.handle_in_world(&wall, &character(), 7_100).unwrap();
+    assert!(!repeated.changed && repeated.house_broadcast.is_none());
+    let replaced = owner.handle_in_world(&swap, &character(), 7_200).unwrap();
+    let changed = guest.visit_update(replaced.house_broadcast.as_ref().unwrap(), VISITOR);
+    assert_eq!(&changed[0][..12], &expected[..12]);
+    assert!(changed[0].ends_with(b"hsg_cust_wall_butterflies_01.dds"));
+    let floored = owner.handle_in_world(&floor, &character(), 8_000).unwrap();
+    let tiles = guest.visit_update(floored.house_broadcast.as_ref().unwrap(), VISITOR);
+    assert!(tiles.iter().any(|p| p.ends_with(b"hsg_cust_floor_wooddiagonal_01.dds")));
+    assert_eq!(standing(&owner), furniture);
+    assert_eq!(serde_json::to_vec(&owner.state().inventory).unwrap(), bag);
+
+    let mut owner = Gameplay::load(&content.0, Some(owner.state())).unwrap();
+    owner.handle_in_world(&enter(lot), &character(), 9_000).unwrap();
+    let loaded = owner.initialize_world(&character(), 10_000).unwrap();
+    assert!(loaded.replies.contains(&changed[0]));
+    assert!(tiles.iter().all(|p| loaded.replies.contains(p)));
+    owner.handle_in_world(&edit(true), &character(), 11_000).unwrap();
+    let removed = owner.handle_in_world(clear, &character(), 12_000).unwrap();
+    let reset = guest.visit_update(removed.house_broadcast.as_ref().unwrap(), VISITOR);
+    assert!(reset[0].starts_with(&[35, 0, 48, 0]));
+    assert_eq!(&reset[0][4..12], &expected[4..12]);
+    assert_eq!(reset[1], removal(surface.actor_id));
+    assert!(!owner.handle_in_world(clear, &character(), 13_000).unwrap().changed);
+    let remaining = owner.own_house_lot(lot).unwrap();
+    assert!(!remaining.surfaces.contains_key(&Surface::Wall));
+    assert_eq!(remaining.surfaces[&Surface::Floor].definition_id, 76780);
+    assert_eq!(remaining.fixtures, furniture);
+    assert_eq!(serde_json::to_vec(&owner.state().inventory).unwrap(), bag);
+    assert!(guest.state().housing.is_none());
 }
 
 #[test]

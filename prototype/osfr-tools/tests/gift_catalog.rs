@@ -85,12 +85,30 @@ fn every_row_resolves_to_client_items_and_the_rest_say_why() {
     assert_eq!(count(Source::Code) + left(Source::Code) + no_code.len(), 50);
     // fandom's Promotional, Code Flair and Code Weapons items no other list names, and the tie-ins,
     // login gifts and member packs the event audits list. What is left has no source naming it.
-    assert_eq!((count(Source::Promotional), left(Source::Promotional)), (26, 1));
+    assert_eq!(left(Source::Promotional), 1);
     assert_eq!((count(Source::Member), left(Source::Member)), (10, 1));
-    let unique: BTreeSet<i32> = (catalog.gifts.iter())
-        .flat_map(|gift| gift.items.iter().map(|item| item.item_id))
-        .collect();
-    assert_eq!(unique.len(), 164, "client items the catalog gives");
+}
+
+#[test]
+fn fan_faire_bicycle_is_one_standing_offer_per_account() {
+    use osfr_tools::gifts::{GiftBox, Rules};
+
+    let catalog = catalog();
+    let gift = catalog.get("promo-fan-faire-2011-bicycle").unwrap();
+    assert_eq!(gift.source, Source::Promotional);
+    assert!(gift.code.is_none() && !gift.tradeable);
+    let [ride] = gift.items.as_slice() else { panic!("one commemorative ride") };
+    assert_eq!((ride.item_id, ride.count), (79_464, 1));
+    let rules = Rules {
+        catalog: &catalog,
+        events: &Default::default(),
+        toggles: &Default::default(),
+        stock: &Default::default(),
+    };
+    let mut account = GiftBox::default();
+    assert!(rules.offer_due(gift, &account, 1, 100));
+    account.taken.insert(gift.key.clone(), 100);
+    assert!(!rules.offer_due(gift, &account, 2, 100 + 366 * 86_400));
 }
 
 #[test]

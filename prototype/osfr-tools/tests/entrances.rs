@@ -933,6 +933,33 @@ fn shipped_fight(id: u32) -> director::fight::Fight {
         .unwrap()
 }
 
+#[test]
+fn crafty_robgoblins_opens_and_finishes_in_the_snowhill_arena() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let table = table();
+    let starter = row(&table, "crafty_robgoblins");
+    let fight = shipped_fight(starter.fight.unwrap());
+    let fixture = fixture_with_fights();
+    let (mut gateway, _) = fixture.session(starter.at, 2918);
+    send(&mut gateway, &chat("realm event snow_days on"), 200);
+    assert!(send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300).state_changed);
+    send(&mut gateway, &chat("realm god"), 350);
+    let offered = send(&mut gateway, &interact(starter.guid), 400);
+    let card = details(&offered).expect("the holiday starter offers a playable battle");
+    let read = encounter_card::read_card(card);
+    assert!(read.goals.iter().any(|goal| goal.key == 422_975 && goal.counters[2] == 10));
+    let entered = send(&mut gateway, &client_go(card), 500);
+    assert!(entered.began_zoning, "{}", chat_text(&entered));
+    assert_eq!(gateway.state().zone_id, 1240);
+    arena_spawned(&mut gateway, 600);
+    let mut now = 1_000;
+    let fought = fight_to_the_exit(&mut gateway, fight.guid(None), &mut now);
+    assert!(packets(&fought, [35, 0, 2, 0]).iter().any(|p| p[4..12] == fight.guid(None).to_le_bytes()));
+}
+
 /// rc-0137 recheck (trace 20261112T020333Z): the owner's Frostfang Snarlers loaded the grass
 /// clearing (zone load 31/28, the 28-letter `sg_random_encounter_clearing`), every wolf wore the
 /// den's name, no Goals panel showed, and after the last wolf the owner left by the menu (41/109)

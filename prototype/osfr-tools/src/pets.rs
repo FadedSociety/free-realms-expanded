@@ -1433,11 +1433,20 @@ struct Feeding {
     food: Option<i32>,
 }
 
+/// A prop lends the actor, not a roster entry, adoption item, happy buff or care rights.
+#[derive(Clone)]
+struct Trial {
+    presence: PetPresence,
+    pose: crate::pet_follow::PetPose,
+    ends_ms: u64,
+}
+
 #[derive(Clone)]
 pub struct PetService {
     content: Arc<PetContent>,
     roster: PetRoster,
     active: Option<ActivePet>,
+    trial: Option<Box<Trial>>,
     ui_mode: u32,
     /// T487: the pet a zone change left behind, for the destination's loaded signal to bring back.
     /// Session only: never saved and never sent. `Some` means no pet is active, because a summon
@@ -1466,6 +1475,7 @@ impl PetService {
             content: Arc::new(content),
             roster: PetRoster::default(),
             active: None,
+            trial: None,
             ui_mode: 0,
             remembered: None,
             idle_seed: IDLE_SEED,
@@ -1483,6 +1493,7 @@ impl PetService {
             content: Arc::new(content),
             roster,
             active: None,
+            trial: None,
             ui_mode: 0,
             remembered: None,
             idle_seed: IDLE_SEED,
@@ -1583,7 +1594,55 @@ impl PetService {
         owner_guid ^ PET_GUID_TAG ^ (u64::from(pet_id) << 32)
     }
 
+    pub(crate) fn start_trial(
+        &mut self,
+        owner_guid: u64,
+        position: [f32; 3],
+        item_id: i32,
+        ends_ms: u64,
+    ) -> Result<Vec<u8>, &'static str> {
+        if self.trial.is_some() || self.active.is_some() || self.remembered.is_some() {
+            return Err("You already have a pet with you.");
+        }
+        let unavailable = "That trial pet is unavailable.";
+        let follow = self.content.follow.as_ref().ok_or(unavailable)?;
+        let item = self.content.item(item_id).ok_or(unavailable)?;
+        let model = self.content.model(item.model_id).ok_or(unavailable)?;
+        let pose = crate::pet_follow::spawn(follow, position);
+        let presence = PetPresence {
+            owner_guid,
+            pet_id: 0, // Roster ids start at one. Never send a pet-active or roster row.
+            actor_guid: Self::pet_guid(owner_guid, 0),
+            species_id: 0,
+            model: model.adr.clone(),
+            model_id: item.model_id,
+            texture_alias: item.texture_alias.clone().unwrap_or_default(),
+            name: item.name.clone(),
+            speed: self.content.movement_speed.speed,
+            position: pose.position,
+            base_animation: None,
+            attachments: Vec::new(),
+        };
+        let packet = presence.spawn_packet().ok_or(unavailable)?;
+        self.trial = Some(Box::new(Trial { presence, pose, ends_ms }));
+        Ok(packet)
+    }
+
+    pub(crate) fn has_trial(&self) -> bool {
+        self.trial.is_some()
+    }
+
+    pub(crate) fn end_trial(&mut self, now_ms: u64, force: bool) -> Option<Vec<u8>> {
+        if !force && now_ms < self.trial.as_ref()?.ends_ms {
+            return None;
+        }
+        Some(pet_removal_packet(self.trial.take()?.presence.actor_guid))
+    }
+
     pub fn view(&self, owner_guid: u64) -> Option<PetPresence> {
+        if let Some(trial) = &self.trial {
+            return (trial.presence.owner_guid == owner_guid).then(|| trial.presence.clone());
+        }
         let active = self.active?;
         if active.owner_guid != owner_guid {
             return None;
@@ -1634,6 +1693,7 @@ impl PetService {
     /// happy pet's buff is connection-scoped too, so a reconnect starts without it.
     pub fn reset_session(&mut self) {
         self.active = None;
+        self.trial = None;
         self.ui_mode = 0;
         self.remembered = None;
         self.happy = None;
@@ -1843,6 +1903,9 @@ impl PetService {
     ) -> io::Result<PetTransition> {
         if busy.minigame_active {
             return Err(invalid("cannot summon a pet during a minigame"));
+        }
+        if self.trial.is_some() {
+            return Err(invalid("a trial pet is already active"));
         }
         if actor_guid == 0
             || owner_guid == 0
@@ -2418,13 +2481,22 @@ impl PetService {
         now_ms: u64,
     ) -> PetWire {
         let mut wire = PetWire::default();
-        let (Some(follow), Some(active)) = (self.content.follow.as_ref(), self.active.as_mut())
-        else {
+        let Some(follow) = self.content.follow.as_ref() else {
             return wire;
         };
-        if active.owner_guid != owner_guid {
+        let (actor_guid, current, position) = if let Some(active) = self.active.as_mut() {
+            if active.owner_guid != owner_guid {
+                return wire;
+            }
+            (active.actor_guid, &mut active.pose, &mut active.position)
+        } else if let Some(trial) = self.trial.as_mut() {
+            if trial.presence.owner_guid != owner_guid {
+                return wire;
+            }
+            (trial.presence.actor_guid, &mut trial.pose, &mut trial.presence.position)
+        } else {
             return wire;
-        }
+        };
         let owner = crate::pet_follow::OwnerPose {
             position: owner_position,
             at_ms: now_ms,
@@ -2433,19 +2505,18 @@ impl PetService {
             follow,
             self.content.movement_speed.speed,
             owner,
-            active.pose,
+            *current,
             ground,
             obstacles,
             gridded,
             self.ui_mode != 0,
         );
-        active.pose = pose;
-        active.position = pose.position;
+        *current = pose;
+        *position = pose.position;
         if let Some(step) = step {
             use crate::pet_follow::Gait;
             use crate::world_events::piece_052::{ANIM_ID_RUN, ANIM_ID_STAND, ANIM_ID_WALK};
-            let packet =
-                crate::enemies::movement_packet(active.actor_guid, step.position, step.heading);
+            let packet = crate::enemies::movement_packet(actor_guid, step.position, step.heading);
             wire.private.push(packet.clone());
             wire.shared.push(packet);
             // The gait is a base animation: the move alone slides the actor without walking.
@@ -2455,7 +2526,7 @@ impl PetService {
                     Gait::Walk => ANIM_ID_WALK,
                     Gait::Run => ANIM_ID_RUN,
                 };
-                let packet = crate::enemies::animation_packet(active.actor_guid, id, true);
+                let packet = crate::enemies::animation_packet(actor_guid, id, true);
                 wire.private.push(packet.clone());
                 wire.shared.push(packet);
             }

@@ -3,6 +3,16 @@
   "source": "Live quests that knowingly differ from the wiki quest table on one check of tests/quest_fidelity.rs (repeatable, event, rewards, giver), each with its reason. scripts/quest_fidelity.py leaves a listed quest's check alone; the test fails on a row that no longer differs, so this list only shrinks by fixing. Hand-kept; review 2026-11-11 (QF).",
   "exceptions": [
     {
+      "quest_id": 3958513,
+      "check": "rewards",
+      "reason": "(R) The Day 3 present also pays four documented Crafty Robgoblins cookie prizes at turn-in so Day 4 never requires a purchase or a specific wheel roll. The Penguin cookie comes from Everett."
+    },
+    {
+      "quest_id": 3958518,
+      "check": "rewards",
+      "reason": "(R) The Day 8 present includes the five cookies from the 2012 Snow Days Gift Box - Cookies, granted unpacked (12 Days of Presents rev 45575; Global.Text 441221)."
+    },
+    {
       "quest_id": 3020009,
       "check": "rewards",
       "reason": "Pays the wiki's Pro Blacksmith Goggles and also the Rowdy Rumbler Recipe (2511): (R) 2026-11-09, the wiki says this quest teaches the Rowdy Rumbler Hammer, and our recipes are taught by holding the pattern item."

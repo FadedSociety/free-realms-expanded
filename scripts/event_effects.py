@@ -43,8 +43,10 @@ def scale(value, ms):
     return {"scale": {"scale": value, "duration_ms": ms, "icon_id": CHANGEFORM_ICON}}
 
 
-def burst(effect, ms, at_target=False):
+def burst(effect, ms, at_target=False, animation=None):
     body = {"composite_effect_id": effect, "duration_ms": ms}
+    if animation is not None:
+        body["animation_id"] = animation
     if at_target:
         body["at_target"] = True
     return {"burst": body}
@@ -149,8 +151,10 @@ ROWS = [
      "fanbyte Snowman_Mask 'Turns you into a snowman. Use it as many times as you want!' 'Illusion: Snowman - 1 hour' (client locale 441237); model 140 snowman.adr"),
     ("Holigoblin Mask", "twelve_days", transform(1928, 60 * MIN), None,
      "audit: 'Illusion: Holigoblin 1 hour' (client locale 5102962); model 1928 robgoblin_m_xmas.adr (R)"),
-    ("Snowball", "snow_days", burst(5236, 3_000, True), FIREWORK,
-     "fanbyte Snowball: single use, thrown (the Snowball Creation Unit's); effect 5236 PFX_snowball_white_cog_land on the aimed player, 3 s (R)"),
+    (76628, "snow_days", burst(5236, 3_000, True), FIREWORK,
+     "fanbyte Snowball: the Snowball Creation Unit's single-use throw; PC locale 22959 replaces missing 76941; effect 5236 PFX_snowball_white_cog_land on the aimed player, 3 s (R)"),
+    (76629, "snow_days", burst(16377, 3_000, True), FIREWORK,
+     "Yellow Snowball, text 134566 'Snowball fight..?'; effect 16377 PFX_snowball_yellow_cog_land on the aimed player, 3 s (R)"),
     # Birthday Bash
     (77435, "birthday_bash", burst(16517, FIREWORK), FIREWORK,
      "item text 'Shoot off some orange and blue'; effect 16517 PFX_fireworks_blue-orange_birthday (" + FORK + " ability 345)"),
@@ -265,6 +269,12 @@ def aura_outcome(effect):
 
 
 C3_ROWS = [
+    (21813, C3, boost("speed", 30, 30 * MIN), None,
+     "Crispy Choychoy Delight: wiki List of Recipes (Chef) rev 45318 'Increases movement speed'; lower of client texts 3023/3024 (+30%/+50%) for power 1 vs Royal Stew Du Jour power 3, 30 minutes like other Chef foods (R)"),
+    (31234, C3, stat(27, 2, 30 * MIN), None,
+     "Chrono Sour Fruit, ability 404; +2 Timing for 30 minutes like 31232 and 31244 with the same Timing food text 47447 (R)"),
+    (55831, C3, burst(16530, 3_000, animation=3306), FIREWORK,
+     "Gold Badge: text 388135 'Show off to your friends', fanbyte unlimited activation; cosmetic cheer 3306 emo_cheer with 16530 PFX_stars_gold_head_cheer-land for 3 s (R: not a recovered badge effect)"),
     (30, C3, restore(health=40, over_ms=15_000, cast=16324), 30000,
      "item text 'This potion heals over a set amount of time.'; 40% health over 15 s, cast 16324; recast 30 s (" + FORK + " ability 3093)"),
     (32, C3, restore(health=55, over_ms=15_000, cast=16324), 30000,
@@ -631,6 +641,12 @@ SCARES = {77039: {"radius": 10.0, "flee_ms": 6_000}}
 
 # C3: placed props, as PLACED (the sixth field, when present, is the item's recast in ms).
 C3_PLACED = [
+    (4828, C3, 2133, [({"pet_trial": {"item_id": 17841}}, 5 * MIN)],
+     "Balloon Pet Pumper: wiki rev 48101 place and dispense a temporary balloon animal, fanbyte unlimited use; 2133 hsg_balloon_maker_01.adr, a five-minute follower from pet 17841 model 2151 dog_large_balloondog.adr (R)"),
+    (9114, C3, 2200, [({"pet_trial": {"item_id": 55840}}, 5 * MIN)],
+     "Ghost Tails Campfire: fanbyte place and click for a trial ghost pet, unlimited use; 2200 mkt_campfire_01.adr, a five-minute follower from pet 55840 model 1018 dog_large_pointyghost.adr (R)"),
+    (76643, C3, 1972, [({"dispenser": {"item_id": 76628, "rare_item_id": 76629, "rare_one_in": 5}}, 0)],
+     "Snowball Creation Unit: fanbyte place and click for one Snowball, unlimited use; 1972 mkt_snowball_creation_unit_01.adr, text 134548 'pure snow... most of the time' (R: one in five is a Yellow Snowball)"),
     (3007, C3, 2115, [(transform_outcome(2121), 30 * MIN)],
      "item text 'If it be cake you want, you've come to the right place.'; prop 2115 mkt_cakes_pirate_01.adr; a click turns the clicker into a pirate skeleton 2121 skeleton_m_pirate.adr for 30 minutes (R: 'cursed booty', the regional birthday cakes' length)"),
     (4829, C3, 1836, [(aura_outcome(16517), 10_000), (aura_outcome(16516), 10_000), (aura_outcome(16441), 10_000)],
@@ -666,24 +682,20 @@ C3_PLACED = [
 LEFT = {
     69829: "Ectoplasmic Goo is not usable: its only use is trading 15 for the Goo'd Candy minigame (fanbyte).",
     76556: "Oversized Candy Cane is a weapon (category 107), not a consumable.",
-    76643: "Snowball Creation Unit is placed and hands out Snowballs, which have no item row (B3); needs an item-grant outcome.",
-    4828: "Balloon Pet Pumper gives a balloon pet: needs a trial-pet outcome (pets).",
-    8157: "Balloon Pet Pumper gives a balloon pet: needs a trial-pet outcome (pets).",
-    9114: "Ghost Tails Campfire is placed and gives a trial ghost pet (fanbyte): needs a trial-pet outcome (pets).",
+    2894: "Sweetwater Sasparilla is a recipe ingredient (category 16, text 3021), not the drink (2265).",
+    8157: "Balloon Pet Pumper: separate definition from 4828, not the captured placement item.",
     "Crispy Croissant": "No client item or locale name is Crispy Croissant; GC must name its item id.",
     # C3
     2112: "Bravery Biscuit summons a battle pet for 1 minute: needs a combat ally in the encounter engine (battle owner).",
     10352: "Creepy Construct Caller calls a battle companion: needs a combat ally in the encounter engine (battle owner).",
     2687: "Robgoblin Treasure Trove rolls a loot table (the fork's 'treasure-trove'): containers are QF's mystery_chests.json.",
     48154: "Doll Sizing Scroll changes the head size: the client's 35/30 PlayerUpdatePacketHeadInflationScale (ctor 008b4a80, three dwords at +0x10..+0x18) has no decoded reader, and no source gives the size.",
-    55831: "Gold Badge (unlimited use) shows a badge: no client effect, model or text names what it draws (fanbyte: 'Activatable Effects: Gold Badge' only).",
-    68849: "Snowhill Protector Badge: as the Gold Badge, nothing names what it draws.",
+    68849: "Snowhill Protector Badge: nothing names what it draws.",
     65831: "Spaghetti with Meatballs Recipe teaches a Chef recipe (fanbyte: a cooking minigame): recipes.json has no row for it (cooking owner).",
     65833: "Honey Milk Sundae Recipe teaches a Chef recipe (fanbyte: a cooking minigame): recipes.json has no row for it (cooking owner).",
     10482: "Battle Item Mystery Pack is a container (wiki: three Medium Energy and three Medium Health Potions): containers are QF's mystery_chests.json.",
     78137: "Mystery Key is spent by opening a Mystery Chest ('Click Use from the Mystery Chest you want to unlock'), mystery_chest.rs; it has no use of its own.",
-    21824: "Royal Stew Du Jour: the wiki gives 'increases movement speed by 50%'; there is no consumable speed buff yet (the ride owns stat 2, mounts.rs).",
-    21813: "Crispy Choychoy Delight: no wiki page; its sibling Royal Stew Du Jour (ability 2654 next to its 2653) raises movement speed by 50% (R), and there is no consumable speed buff yet.",
+    21824: "Royal Stew Du Jour: wiki sources disagree on movement speed, size and power (Chef guide, conflict 7).",
 }
 
 
@@ -709,6 +721,10 @@ def item_table(directory):
                 values[column["ActivatableAbilityId"]],
                 bool(values[column["Flags"]] & SINGLE_USE_FLAG),
             ))
+        for key, (original, pc) in table.get("pc_name_ids", {}).items():
+            item_id = int(key)
+            if item_id in items and items[item_id][0] == original:
+                items[item_id] = (pc, *items[item_id][1:])
     # C3: then the captured inventory's own definitions (a few consumables only it holds).
     path = Path(directory) / "inventory.json"
     if path.exists():

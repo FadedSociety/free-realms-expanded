@@ -1759,7 +1759,7 @@ impl Session {
         let world_event = outcome.world_event.take();
         let lobby = outcome.open_lobby.take();
         let boombox = outcome.boombox.take();
-        let cake = outcome.shared_cake.take();
+        let cake = cake_routing::stage(self, &mut staged_gateway, &mut outcome, world, now_ms);
         let house_broadcast = outcome.house_broadcast.take();
         let staged = std::mem::take(&mut outcome.moderation);
         // T008: the jump body is built from this request's final pose; fan it out

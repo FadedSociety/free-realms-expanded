@@ -94,6 +94,22 @@
     "pieces": 6,
     "half_sets": 1.215
   },
+  "equipment": {
+    "vitality": [76, 133, 233, 407, 712],
+    "regen": [23, 40, 70, 122, 213],
+    "absorb": [3, 4, 8, 14, 24],
+    "energy": [10, 20, 30, 40, 50],
+    "tool": [23, 47, 70, 93, 117],
+    "extra_damage": [127, 222, 388, 679, 1186],
+    "power_pct": 5,
+    "speed_pct": 10,
+    "crit_pct": 3,
+    "shield_pct": 10,
+    "dodge_pct": 5,
+    "energy_refill": 1,
+    "heal_pct": 2,
+    "spider_chance_pct": 10
+  },
   "player": {
     "damage_multiplier": 1.0,
     "ability_crit": {
@@ -290,6 +306,21 @@
       "field": "defense",
       "kind": "reconstructed",
       "evidence": "(R) piece values 12/23/35/47/58 by tier, six pieces a set; taken = raw x (1 - D / (D + K)), K = 1.215 full sets of the tier; Absorb comes off flat afterwards"
+    },
+    {
+      "field": "equipment",
+      "kind": "client",
+      "evidence": "Item PassiveAbilityId, AbilityEffectTypeSettings 1/2/7/21/24/30-33/35/39-41: health, energy, Defense, Talent, Timing, crit, dodge, shielding, speed, flat health/energy refill and flat absorption. Global.Text 424574-6: armor, root, heal on hit. 400987-90: Spider-Bite proc, extra damage to spiders."
+    },
+    {
+      "field": "equipment",
+      "kind": "wiki",
+      "evidence": "Vitality and Regeneration shard tooltips by tier, Rings of Energy I-V, Archer's Necklace of Bark Skin II (+4), Brawler's Necklace of Bark Skin IV (+14), Jackhammer and New School Branding Iron at levels 1/4/8/12/16. Second Wind, Armadillo and Entangling react to incoming hits; Smiting sometimes deals additional damage."
+    },
+    {
+      "field": "equipment",
+      "kind": "reconstructed",
+      "evidence": "(R) Apply one effect per worn slot, using the final-era names sharing each passive ID, not obsolete item flavor text. Bark Skin's missing steps approximate 1% of basic_rider. Unquantified jewelry borrows comparable job traits (Precision, Reflexes, Magical Shielding, High Morale). Second Wind and Vampire use Combat Medicine's heal size, Vampire on landed attacks. Use kit rider odds and status durations; extra damage follows the half-basic rider ladder. Spider-Bite uses p12 4075's 10 as proc percent, not damage; triggered 4074's amount was not captured."
     },
     {
       "field": "player",

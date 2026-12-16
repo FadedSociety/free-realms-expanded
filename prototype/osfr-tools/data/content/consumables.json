@@ -2546,6 +2546,19 @@
       "source": "Sanctuary-main@10f129e Consumables.json Transformations AbilityId 3072 (Necro Wart Zombie); item 4072 ActivatableAbilityId 3072 (Legacy@9e08202 ClientItemDefinitions Id 4072 NameId 1231 DescriptionId 3118 SingleUse true); model 71 necrowartzombie_01.adr, poof 21 PFX_smoke_black_explosion; DurationMs 1800000; duration locale 3118: thirty minutes; CooldownMs 1800000; icon 3843 icon_status_changeform_32.dds (R, OSFR #126)."
     },
     {
+      "definition": 4828,
+      "name_id": 5663,
+      "description_id": 5665,
+      "cooldown_ms": 60000,
+      "single_use": false,
+      "effect": {
+        "placed_cake": {
+          "row": 4828
+        }
+      },
+      "source": "C3 item_behaviour: Balloon Pet Pumper: wiki rev 48101 place and dispense a temporary balloon animal, fanbyte unlimited use; 2133 hsg_balloon_maker_01.adr, a five-minute follower from pet 17841 model 2151 dog_large_balloondog.adr (R). Client item table: Id 4828 NameId 5663 DescriptionId 5665 ActivatableAbilityId 343 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 60000 ms (R)."
+    },
+    {
       "definition": 4829,
       "name_id": 5664,
       "description_id": 5666,
@@ -2674,6 +2687,19 @@
         }
       },
       "source": "Sanctuary-main@10f129e Consumables.json Cakes ItemId 7974 (Boss Birthday Cake); item 7974 (Legacy@9e08202 ClientItemDefinitions Id 7974 NameId 30109 DescriptionId 30118 SingleUse false); placed by placed_cakes.json row 7974, whose item_cooldown_ms is the recast (R, T556)."
+    },
+    {
+      "definition": 9114,
+      "name_id": 5042,
+      "description_id": 5482,
+      "cooldown_ms": 60000,
+      "single_use": false,
+      "effect": {
+        "placed_cake": {
+          "row": 9114
+        }
+      },
+      "source": "C3 item_behaviour: Ghost Tails Campfire: fanbyte place and click for a trial ghost pet, unlimited use; 2200 mkt_campfire_01.adr, a five-minute follower from pet 55840 model 1018 dog_large_pointyghost.adr (R). Client item table: Id 9114 NameId 5042 DescriptionId 5482 ActivatableAbilityId 360 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 60000 ms (R)."
     },
     {
       "definition": 9116,
@@ -3165,6 +3191,22 @@
       "source": "C3 item_behaviour: item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +2 for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 439). Client item table: Id 21812 NameId 38650 DescriptionId 47445 ActivatableAbilityId 439 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
     },
     {
+      "definition": 21813,
+      "name_id": 38651,
+      "description_id": 47440,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "boost": {
+          "raises": "speed",
+          "percent": 30,
+          "duration_ms": 1800000,
+          "icon_id": 1005
+        }
+      },
+      "source": "C3 item_behaviour: Crispy Choychoy Delight: wiki List of Recipes (Chef) rev 45318 'Increases movement speed'; lower of client texts 3023/3024 (+30%/+50%) for power 1 vs Royal Stew Du Jour power 3, 30 minutes like other Chef foods (R). Client item table: Id 21813 NameId 38651 DescriptionId 47440 ActivatableAbilityId 2653 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+    },
+    {
       "definition": 21814,
       "name_id": 38652,
       "description_id": 47445,
@@ -3577,6 +3619,22 @@
         }
       },
       "source": "C3 item_behaviour: item text 'Eating this food temporarily increases your timing as a Blacksmith, Chef, Miner, and Postman.'; stat 27 Timing +2 for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 402). Client item table: Id 31232 NameId 96638 DescriptionId 47447 ActivatableAbilityId 402 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+    },
+    {
+      "definition": 31234,
+      "name_id": 96640,
+      "description_id": 47447,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "stat": {
+          "stat_id": 27,
+          "value": 2,
+          "duration_ms": 1800000,
+          "icon_id": 1235
+        }
+      },
+      "source": "C3 item_behaviour: Chrono Sour Fruit, ability 404; +2 Timing for 30 minutes like 31232 and 31244 with the same Timing food text 47447 (R). Client item table: Id 31234 NameId 96640 DescriptionId 47447 ActivatableAbilityId 404 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
     },
     {
       "definition": 31240,
@@ -4195,6 +4253,21 @@
         }
       },
       "source": "C3 item_behaviour: item text 'This potion showers you in flowers!'; effect 15369 for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 3875). Client item table: Id 55422 NameId 3703 DescriptionId 3708 ActivatableAbilityId 3875 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+    },
+    {
+      "definition": 55831,
+      "name_id": 388132,
+      "description_id": 388135,
+      "cooldown_ms": 10000,
+      "single_use": false,
+      "effect": {
+        "burst": {
+          "composite_effect_id": 16530,
+          "duration_ms": 3000,
+          "animation_id": 3306
+        }
+      },
+      "source": "C3 item_behaviour: Gold Badge: text 388135 'Show off to your friends', fanbyte unlimited activation; cosmetic cheer 3306 emo_cheer with 16530 PFX_stars_gold_head_cheer-land for 3 s (R: not a recovered badge effect). Client item table: Id 55831 NameId 388132 DescriptionId 388135 ActivatableAbilityId 3896 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 10000 ms (R)."
     },
     {
       "definition": 55850,
@@ -5443,6 +5516,36 @@
       "source": "B1 snow_days: fanbyte Fruit_Cake 'turn into a fruit cake for a couple minutes' (client locale 147639 'Illusion: Fruitcake - 2 minutes'); model 1964 fruitcake_m_basic.adr. Client item table: Id 76627 NameId 134453 DescriptionId 134560 ActivatableAbilityId 5045 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 120000 ms, the effect length (R)."
     },
     {
+      "definition": 76628,
+      "name_id": 22959,
+      "description_id": 134564,
+      "cooldown_ms": 10000,
+      "single_use": true,
+      "effect": {
+        "burst": {
+          "composite_effect_id": 5236,
+          "duration_ms": 3000,
+          "at_target": true
+        }
+      },
+      "source": "B1 snow_days: fanbyte Snowball: the Snowball Creation Unit's single-use throw; PC locale 22959 replaces missing 76941; effect 5236 PFX_snowball_white_cog_land on the aimed player, 3 s (R). Client item table: Id 76628 NameId 22959 DescriptionId 134564 ActivatableAbilityId 5090 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions differs. Recast 10000 ms (R)."
+    },
+    {
+      "definition": 76629,
+      "name_id": 134459,
+      "description_id": 134566,
+      "cooldown_ms": 10000,
+      "single_use": true,
+      "effect": {
+        "burst": {
+          "composite_effect_id": 16377,
+          "duration_ms": 3000,
+          "at_target": true
+        }
+      },
+      "source": "B1 snow_days: Yellow Snowball, text 134566 'Snowball fight..?'; effect 16377 PFX_snowball_yellow_cog_land on the aimed player, 3 s (R). Client item table: Id 76629 NameId 134459 DescriptionId 134566 ActivatableAbilityId 5089 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 10000 ms (R)."
+    },
+    {
       "definition": 76634,
       "name_id": 4049,
       "description_id": 4061,
@@ -5470,6 +5573,19 @@
         }
       },
       "source": "C3 item_behaviour: item text 'Stockings come stuffed with holiday fireworks!'; prop 1971 mkt_holiday_fireplace_01.adr; a click sets off one holiday firework on the clicker for 10 s: 16413, 16380 or 16381 (R: B1's 2011 firework effects; the firework items are not handed out). Client item table: Id 76642 NameId 134442 DescriptionId 134549 ActivatableAbilityId 5091 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 60000 ms (R)."
+    },
+    {
+      "definition": 76643,
+      "name_id": 134441,
+      "description_id": 134548,
+      "cooldown_ms": 60000,
+      "single_use": false,
+      "effect": {
+        "placed_cake": {
+          "row": 76643
+        }
+      },
+      "source": "C3 item_behaviour: Snowball Creation Unit: fanbyte place and click for one Snowball, unlimited use; 1972 mkt_snowball_creation_unit_01.adr, text 134548 'pure snow... most of the time' (R: one in five is a Yellow Snowball). Client item table: Id 76643 NameId 134441 DescriptionId 134548 ActivatableAbilityId 5092 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 60000 ms (R)."
     },
     {
       "definition": 76710,

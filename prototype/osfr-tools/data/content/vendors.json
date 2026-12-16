@@ -74,18 +74,18 @@
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 5,
     "item_names_considered": 1139,
-    "items_resolved": 2594,
+    "items_resolved": 2618,
     "items_ambiguous": 20,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2594,
+    "items_with_stores_price": 2618,
     "mapped_items_without_stores_price": 0,
     "vendors_with_runtime_item_ids": 169,
     "t797_pet_kit_rows": 326,
     "reconstructed_vendors": 69,
-    "reconstructed_stock_rows": 633
+    "reconstructed_stock_rows": 657
   },
   "vendors": [
     {
@@ -58777,7 +58777,7 @@
       "npc_id": 9500000939,
       "npc_name": "Seppa",
       "npc_content_file": "wilds.json",
-      "vendor_stock_description": "Blacksmith gear sets, shards and some recipes (for example Lunar Enchanted Wand, per the Blacksmith page); stock list not recorded.",
+      "vendor_stock_description": "Blacksmith gear sets, shards and some recipes (for example Lunar Enchanted Wand, per the Blacksmith page); stock list not recorded. (R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded.",
       "wiki_stock_page": {
         "title": "Seppa",
         "url": "https://freerealms.fandom.com/wiki/Seppa",
@@ -59373,6 +59373,339 @@
             "scope": "(R) reference price, not captured NPC quote"
           },
           "runtime_eligible": true
+        },
+        {
+          "item_id": 2513,
+          "item_name": "Biting Mongoose Blade Recipe",
+          "source_stock_name": "Biting Mongoose Blade Recipe",
+          "item_name_id": 1572,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1572,
+            "english_text": "Biting Mongoose Blade Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2513,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2515,
+          "item_name": "Alley Fighter Hammer Recipe",
+          "source_stock_name": "Alley Fighter Hammer Recipe",
+          "item_name_id": 1574,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1574,
+            "english_text": "Alley Fighter Hammer Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2515,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2517,
+          "item_name": "Diving Hawk Scythe Recipe",
+          "source_stock_name": "Diving Hawk Scythe Recipe",
+          "item_name_id": 1576,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1576,
+            "english_text": "Diving Hawk Scythe Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2517,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2520,
+          "item_name": "Pain Relief Bonesaw Recipe",
+          "source_stock_name": "Pain Relief Bonesaw Recipe",
+          "item_name_id": 1579,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1579,
+            "english_text": "Pain Relief Bonesaw Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2520,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2521,
+          "item_name": "Stalking Panther Scythe Recipe",
+          "source_stock_name": "Stalking Panther Scythe Recipe",
+          "item_name_id": 1580,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1580,
+            "english_text": "Stalking Panther Scythe Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2521,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2522,
+          "item_name": "Stalwart Protector Hammer Recipe",
+          "source_stock_name": "Stalwart Protector Hammer Recipe",
+          "item_name_id": 1581,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1581,
+            "english_text": "Stalwart Protector Hammer Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2522,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2524,
+          "item_name": "Trauma Support Shockrod Recipe",
+          "source_stock_name": "Trauma Support Shockrod Recipe",
+          "item_name_id": 1583,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1583,
+            "english_text": "Trauma Support Shockrod Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2524,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2525,
+          "item_name": "Striking Serpent Sword Recipe",
+          "source_stock_name": "Striking Serpent Sword Recipe",
+          "item_name_id": 1584,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1584,
+            "english_text": "Striking Serpent Sword Recipe",
+            "class": 58,
+            "min_profile_rank": 20,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2525,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 2526,
+          "item_name": "Intrepid Protector Axe Recipe",
+          "source_stock_name": "Intrepid Protector Axe Recipe",
+          "item_name_id": 1585,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Seppa already sells the Lunar Enchanted Wand Recipe. Additional Blacksmith patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1585,
+            "english_text": "Intrepid Protector Axe Recipe",
+            "class": 58,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 2526,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
         }
       ],
       "item_ids": [
@@ -59389,7 +59722,16 @@
         75808,
         75809,
         75810,
-        75811
+        75811,
+        2513,
+        2515,
+        2517,
+        2520,
+        2521,
+        2522,
+        2524,
+        2525,
+        2526
       ],
       "stock_completeness": "partial_evidence_reference"
     },
@@ -98247,12 +98589,12 @@
       "npc_id": 9000000016,
       "npc_name": "Assistant Chef Edward",
       "npc_content_file": "snowhill.json",
-      "vendor_stock_description": "(R) Chef recipes: Snowberry Topped Sundae, Spiralmint Steak, Savory Spiralmint Soup, Gummyfruit Gumbo, Seared Stainberry, Sizzling Snowberry Saute, Stainberry Chocolate Gumdrop.",
+      "vendor_stock_description": "(R) Chef recipes: Snowberry Topped Sundae, Spiralmint Steak, Savory Spiralmint Soup, Gummyfruit Gumbo, Seared Stainberry, Sizzling Snowberry Saute, Stainberry Chocolate Gumdrop. (R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded.",
       "stock_completeness": "reconstructed_by_analogy",
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) Client 424024020: 'Purchase recipes from Assistant Chef Edward in Snowhill.' Rank 1-10 Chef recipes; the unpriced ones take the 540-coin price of every other priced class-59 recipe. Seared Stainberry Recipe (861) is held back: it is one of the six Learning to Crave the Flave patterns (quest 3050021), which stays off until all six have a source (tests/zone_quests_sanctuary_r2.rs); it returns with that quest.",
+        "basis": "(R) Client 424024020: 'Purchase recipes from Assistant Chef Edward in Snowhill.' Rank 1-10 Chef recipes; the unpriced ones take the 540-coin price of every other priced class-59 recipe.",
         "zone": "Snowhill",
         "npc_vendor_stock": "\"Purchase recipes from Assistant Chef Edward in Snowhill.\" (client 424024020). Wiki: Chef Supplies."
       },
@@ -98262,7 +98604,18 @@
         844,
         845,
         854,
-        857
+        857,
+        850,
+        855,
+        858,
+        860,
+        861,
+        862,
+        868,
+        55825,
+        55826,
+        55827,
+        55828
       ],
       "items": [
         {
@@ -98483,6 +98836,413 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 857,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 850,
+          "item_name": "Punkin Pot Roast Recipe",
+          "source_stock_name": "Punkin Pot Roast Recipe",
+          "item_name_id": 1517,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1517,
+            "english_text": "Punkin Pot Roast Recipe",
+            "class": 0,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 850,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 855,
+          "item_name": "Fried Starnut Stick Recipe",
+          "source_stock_name": "Fried Starnut Stick Recipe",
+          "item_name_id": 1522,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1522,
+            "english_text": "Fried Starnut Stick Recipe",
+            "class": 59,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 855,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 858,
+          "item_name": "Rainleaf Wrapped Dumpling Recipe",
+          "source_stock_name": "Rainleaf Wrapped Dumpling Recipe",
+          "item_name_id": 1525,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1525,
+            "english_text": "Rainleaf Wrapped Dumpling Recipe",
+            "class": 59,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 858,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 860,
+          "item_name": "Royal Stew du Jour Recipe",
+          "source_stock_name": "Royal Stew du Jour Recipe",
+          "item_name_id": 1527,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 1527,
+            "english_text": "Royal Stew du Jour Recipe",
+            "class": 59,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 860,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 861,
+          "item_name": "Seared Stainberry Recipe",
+          "source_stock_name": "Seared Stainberry Recipe",
+          "item_name_id": 1528,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 1528,
+            "english_text": "Seared Stainberry Recipe",
+            "class": 59,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 861,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 862,
+          "item_name": "Spicy Vegetable Stirfry Recipe",
+          "source_stock_name": "Spicy Vegetable Stirfry Recipe",
+          "item_name_id": 1529,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1529,
+            "english_text": "Spicy Vegetable Stirfry Recipe",
+            "class": 59,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 862,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 868,
+          "item_name": "Sweetwater Float Recipe",
+          "source_stock_name": "Sweetwater Float Recipe",
+          "item_name_id": 1535,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 1535,
+            "english_text": "Sweetwater Float Recipe",
+            "class": 0,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 868,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 55825,
+          "item_name": "Gummyfruit Topped Sundae Recipe",
+          "source_stock_name": "Gummyfruit Topped Sundae Recipe",
+          "item_name_id": 387778,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 387778,
+            "english_text": "Gummyfruit Topped Sundae Recipe",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 55825,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 55826,
+          "item_name": "Starnut Sundae Recipe",
+          "source_stock_name": "Starnut Sundae Recipe",
+          "item_name_id": 387777,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 387777,
+            "english_text": "Starnut Sundae Recipe",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 55826,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 55827,
+          "item_name": "Moonbean Mousse Recipe",
+          "source_stock_name": "Moonbean Mousse Recipe",
+          "item_name_id": 387776,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 387776,
+            "english_text": "Moonbean Mousse Recipe",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 55827,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 55828,
+          "item_name": "Moonbean Sundae Sweettreat Recipe",
+          "source_stock_name": "Moonbean Sundae Sweettreat Recipe",
+          "item_name_id": 387775,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Client 424024020 directs Chefs to buy recipes from Edward in Snowhill. Additional Chef patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 387775,
+            "english_text": "Moonbean Sundae Sweettreat Recipe",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 55828,
             "scope": "(R) reference price, not captured NPC quote"
           },
           "runtime_eligible": true
@@ -100083,7 +100843,7 @@
       "npc_id": 9000000487,
       "npc_name": "Tennin",
       "npc_content_file": "snowhill.json",
-      "vendor_stock_description": "(R) Level 20 Miner clothing and tools: the Fully Loded Miner set, Dynamite and the Jackhammer.",
+      "vendor_stock_description": "(R) Level 20 Miner clothing and tools: the Fully Loded Miner set, Dynamite and the Jackhammer. (R) Tennin sells Miner tools at Singing Crystal Mines. Additional Miner patterns by trade; individual sellers are not recorded.",
       "stock_completeness": "reconstructed_by_analogy",
       "reconstruction": {
         "kind": "reconstructed",
@@ -100100,7 +100860,11 @@
         76200,
         76201,
         6394,
-        9028
+        9028,
+        382,
+        383,
+        384,
+        385
       ],
       "items": [
         {
@@ -100395,6 +101159,154 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 9028,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 382,
+          "item_name": "Smelt Tin",
+          "source_stock_name": "Smelt Tin",
+          "item_name_id": 334,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Tennin sells Miner tools at Singing Crystal Mines. Additional Miner patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "client",
+            "path": "data/release/inventory.json",
+            "name_id": 334,
+            "english_text": "Smelt Tin",
+            "class": 0,
+            "min_profile_rank": 0,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 382,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 383,
+          "item_name": "Smelt Iron",
+          "source_stock_name": "Smelt Iron",
+          "item_name_id": 335,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Tennin sells Miner tools at Singing Crystal Mines. Additional Miner patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 335,
+            "english_text": "Smelt Iron",
+            "class": 0,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 383,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 384,
+          "item_name": "Smelt Silver",
+          "source_stock_name": "Smelt Silver",
+          "item_name_id": 336,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Tennin sells Miner tools at Singing Crystal Mines. Additional Miner patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 336,
+            "english_text": "Smelt Silver",
+            "class": 0,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 384,
+            "scope": "(R) reference price, not captured NPC quote"
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 385,
+          "item_name": "Smelt Gold",
+          "source_stock_name": "Smelt Gold",
+          "item_name_id": 337,
+          "purchase_price_coins": 540,
+          "member_price_coins": 486,
+          "sell_price_coins": null,
+          "member_only": null,
+          "price_basis": "(R) Client Cost; no captured retail NPC quote.",
+          "source_tags": [
+            "client",
+            "catalogue",
+            "stores",
+            "reconstructed"
+          ],
+          "stock_source": {
+            "kind": "reconstructed",
+            "claim": "(R) Tennin sells Miner tools at Singing Crystal Mines. Additional Miner patterns by trade; individual sellers are not recorded."
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 337,
+            "english_text": "Smelt Gold",
+            "class": 0,
+            "min_profile_rank": 1,
+            "item_type": 5,
+            "mapping_policy": "Exact recipe_item_definition_id from recipes.json."
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 385,
             "scope": "(R) reference price, not captured NPC quote"
           },
           "runtime_eligible": true

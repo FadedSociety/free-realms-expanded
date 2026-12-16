@@ -479,6 +479,19 @@ TABLE = [
       "days need a bought egg coloring kit; (R) 49"),
     *[e(TW, f"12 Days Bow - Day {d}", [], event=TW, sc=49, name=441524 + d, basis="fanbyte 12 Days "
         "of Holidays 2012: 'you must then purchase the bow for SC'; (R) 49") for d in range(1, 13)],
+
+    # The English table spells the Ivory Coast pair "Cote d'lvoire"; use the full runs.
+    e("world_cup", "Soccer Shirts", R(16294, 16326), event="world_cup", keep=True,
+      basis="Fanbyte: 2010 World Cup only; (R) annual tournament, original coin prices"),
+    e("world_cup", "Soccer Flags", R(16723, 16755), event="world_cup", keep=True,
+      basis="Fanbyte: 2010 World Cup only; (R) annual tournament, original SC prices"),
+    e("fan_faire", "Fan Faire 2011 Bicycle", [79464], event=None, reward=True,
+      basis="Fan Faire 2011 Bicycle wiki rev 50286: attendee award; (R) commemorative gift"),
+    e(S, "Holiday cookies and eggnog", [76620, 76622, 76624, 76625, 76626, 76634],
+      event=S, coins="cost", basis="(R) Repeatable Snow Days supply for Cookie Nom Nom and Nog Hog; "
+      "client Cost, not an archived vendor quote"),
+    e("housing", "Coin Shop wall and floor finishes", [27959, 27972, 76778, 76780, 76788, 76799],
+      event=None, coins="cost", basis="(R) Static Coin Shop list and client Cost; reusable owned finish"),
 ]
 
 # Ride families (owner 2026-11-11: "mounts in the Marketplace grouped with their colours"). The
@@ -681,9 +694,9 @@ def main():
         elif entry["reward"] or (entry["keep"] and entry["sc"] is None and entry["coins"] is None):
             continue  # nothing to sell, nothing to gate
         else:
-            # Type 17 needs surface application, not fixture placement. Retain the
-            # catalog evidence, but never start charging for an unusable surface.
-            if item[1][9] == 17:
+            # Only the wall (59) and floor (51) slots have a working application path.
+            # Roofs and other Type 17 surfaces cannot be placed as furniture.
+            if item[1][9] == 17 and item[1][10] not in (51, 59):
                 waiting.append(dict(entry, ids=[item_id]))
                 continue
             before = new_row(item_id, item)

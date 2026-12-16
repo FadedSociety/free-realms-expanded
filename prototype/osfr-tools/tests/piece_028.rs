@@ -196,6 +196,7 @@ fn seed_housing() -> (Housing, [u64; 2]) {
             fixture(FIXTURE_ONE, first, 1, CHAIR, 7),
             fixture(FIXTURE_TWO, first, 1, TABLE, 0),
         ],
+        surfaces: Default::default(),
         permissions: vec![LotPermission {
             guid: OTHER,
             level: 3,
@@ -216,6 +217,7 @@ fn seed_housing() -> (Housing, [u64; 2]) {
         count: 1,
         build_areas: vec![[218.8, -100.0, 346.1, 481.3, 80.0, 505.7]],
         fixtures: vec![fixture(FIXTURE_THREE, second, 2, CHAIR, 2)],
+        surfaces: Default::default(),
         permissions: Vec::new(),
         locked: true,
     };

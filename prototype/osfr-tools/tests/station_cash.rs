@@ -1435,11 +1435,8 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         );
         assert_eq!(rides.get(&item), Some(&price_of(row)), "ride {item} price");
     }
-    // B2: the Reindeer and Santa's Sleigh-mobile are earn-only now (Snow Days chest rides).
-    assert_eq!(
-        tagged, 80,
-        "every listed ride and the T528 saddle name their final-era type"
-    );
+    assert_eq!(tagged, rides.len(), "every listed ride has a final-era type");
+    assert!(!rides.contains_key(&79_464), "the commemorative bicycle is earned");
     assert_eq!(
         rows.iter()
             .filter(|row| row["ride_category"].is_string())

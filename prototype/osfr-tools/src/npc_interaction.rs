@@ -1449,7 +1449,11 @@ impl NpcInteraction {
             .into_iter()
             .flatten()
         {
-            options.push((NpcAction::Challenge { id }, label));
+            if !crate::world_challenge::snowball_round(id)
+                || quests.is_some_and(|engine| engine.wants_minigame(id))
+            {
+                options.push((NpcAction::Challenge { id }, label));
+            }
         }
         for trainer in self
             .content

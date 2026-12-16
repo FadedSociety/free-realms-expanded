@@ -129,6 +129,7 @@ mod tests {
             count: 0,
             build_areas: Vec::new(),
             fixtures: Vec::new(),
+            surfaces: Default::default(),
             permissions: (permission.into_iter())
                 .map(|level| LotPermission { guid: GUEST, level })
                 .collect(),

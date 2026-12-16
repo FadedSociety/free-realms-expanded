@@ -243,7 +243,7 @@ impl Gameplay {
             share_equip_changes(&worn.replies, out);
             out.replies.extend(worn.replies);
             self.resend_bar_after_weapon_change(&before, out)?;
-            self.sync_weapon();
+            self.sync_player_level(out);
         }
         let (name, _) = item_label(&self.inventory, item);
         out.replies
@@ -291,7 +291,7 @@ impl Gameplay {
         }
         self.npc_inventory_events(&before, out)?;
         self.resend_bar_after_weapon_change(&before, out)?;
-        self.sync_weapon();
+        self.sync_player_level(out);
         out.replies
             .push(chat::system("A GM removed items from your bag."));
         Ok(())
@@ -614,7 +614,7 @@ impl Gameplay {
         }
         self.npc_inventory_events(&before, out)?;
         self.resend_bar_after_weapon_change(&before, out)?;
-        self.sync_weapon();
+        self.sync_player_level(out);
         Ok(())
     }
 }

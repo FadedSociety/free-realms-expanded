@@ -560,15 +560,15 @@
           "evidence": "Event quest: offered only while event twelve_days runs; event_calendar.json event twelve_days's quest list (scripts/quest_fidelity.py)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 441112, the closing line in the quest block starting at 441109."
         }
       ],
       "description_string_id": 441111,
       "intro_text_string_id": 441109,
       "enabled": true,
       "live_event": "twelve_days",
-      "end_text_string_id": 416261
+      "end_text_string_id": 441112
     },
     {
       "id": 3950125,
@@ -8411,15 +8411,15 @@
           "evidence": "Event quest: offered only while event twelve_days runs; event_calendar.json event twelve_days's quest list (scripts/quest_fidelity.py)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 441120, the closing line in the quest block starting at 441117."
         }
       ],
       "description_string_id": 441119,
       "intro_text_string_id": 441117,
       "enabled": true,
       "live_event": "twelve_days",
-      "end_text_string_id": 416261
+      "end_text_string_id": 441120
     },
     {
       "id": 3953106,
@@ -38093,6 +38093,788 @@
       "end_text_string_id": 95140,
       "repeatable": true,
       "repeat_hours": 24
+    },
+    {
+      "id": 3958511,
+      "title_string_id": 441078,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 441127,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441127: Complete A Fishy Situation."
+            }
+          ],
+          "minigame_id": 351,
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911102,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441513: 12 Days Present - Day 1. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 1: Penguin Defense (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_1_penguin_defense_341847)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 1: Penguin Defense (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_1_penguin_defense_341847)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441077 to 441080: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441079,
+      "intro_text_string_id": 441077,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441080
+    },
+    {
+      "id": 3958512,
+      "title_string_id": 441082,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 441133,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441133: Complete a Snowball Fight minigame."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The timed Snowhill challenge 733 in world_challenges.json; only the server-settled win counts."
+            }
+          ],
+          "minigame_id": 733,
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911103,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441514: 12 Days Present - Day 2. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 2: Snowball Fight (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_2_snowball_fight_2611a0)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 2: Snowball Fight (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_2_snowball_fight_2611a0)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441081 to 441084: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441083,
+      "intro_text_string_id": 441081,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441084
+    },
+    {
+      "id": 3958513,
+      "title_string_id": 441086,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "complete_dungeon",
+          "id": 1,
+          "text_string_id": 441139,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441139: Complete the Crafty Robgoblins holiday battle."
+            },
+            {
+              "kind": "client",
+              "evidence": "Crafty Robgoblins, entrance 13063 starts fight 14028 (entrances.json)."
+            }
+          ],
+          "encounter_id": 14028
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911104,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441515: 12 Days Present - Day 3. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 3: Crafty Robgoblins (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_3_crafty_robgoblins_b131fe)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76620,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Bell Cut-Out Cookie from the Crafty Robgoblins battle prizes, credited with the Day 3 win at hand-in (Fanbyte Crafty_Robgoblins_FR_Battle_8402c2c0.html)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76622,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Gingerbread Cookie from the Crafty Robgoblins battle prizes, credited with the Day 3 win at hand-in (Fanbyte Crafty_Robgoblins_FR_Battle_8402c2c0.html)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76625,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Ornament Cut-Out Cookie from the Crafty Robgoblins battle prizes, credited with the Day 3 win at hand-in (Fanbyte Crafty_Robgoblins_FR_Battle_8402c2c0.html)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76626,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Tree Cut-Out Cookie from the Crafty Robgoblins battle prizes, credited with the Day 3 win at hand-in (Fanbyte Crafty_Robgoblins_FR_Battle_8402c2c0.html)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Crafty_Robgoblins_FR_Battle_8402c2c0.html: Bell, Gingerbread, Ornament and Tree cookies in the battle prizes. The Penguin cookie is a separate Snowman Showdown quest reward."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Retain the Day 3 present. Settle the four distinct battle cookies together at the earned hand-in, instead of the historical job-specific wheel. Global.Text 441144 points to quest and battle rewards."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 3: Crafty Robgoblins (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_3_crafty_robgoblins_b131fe)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441085 to 441088: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441087,
+      "intro_text_string_id": 441085,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441088
+    },
+    {
+      "id": 3958514,
+      "title_string_id": 441090,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "use_item",
+          "id": 1,
+          "text_string_id": 441145,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441145: Eat an Ornament Cut-Out Cookie."
+            }
+          ],
+          "item_id": 76625,
+          "count": 1
+        },
+        {
+          "kind": "use_item",
+          "id": 2,
+          "text_string_id": 441147,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441147: Eat a Bell Cut-Out Cookie."
+            }
+          ],
+          "item_id": 76620,
+          "count": 1
+        },
+        {
+          "kind": "use_item",
+          "id": 3,
+          "text_string_id": 441149,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441149: Eat a Penguin Cut-Out Cookie."
+            }
+          ],
+          "item_id": 76634,
+          "count": 1
+        },
+        {
+          "kind": "use_item",
+          "id": 4,
+          "text_string_id": 441151,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441151: Eat a Gingerbread Cookie."
+            }
+          ],
+          "item_id": 76622,
+          "count": 1
+        },
+        {
+          "kind": "use_item",
+          "id": 5,
+          "text_string_id": 441153,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441153: Eat a Tree Cut-Out Cookie."
+            }
+          ],
+          "item_id": 76626,
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911105,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441516: 12 Days Present - Day 4. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 4: Cookie! Nom Nom! (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_4_cookie_nom_nom_4f3656)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 4: Cookie! Nom Nom! (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_4_cookie_nom_nom_4f3656)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441089 to 441092: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441091,
+      "intro_text_string_id": 441089,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441092
+    },
+    {
+      "id": 3958515,
+      "title_string_id": 441094,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 441159,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441159: Catch fish in Wintery Basin."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Catch fish in Wintery Basin - 0/10 (wiki:fr_quest_day_5_wintery_fishing_a71f78); fishing_spots.json Wintery Basin pays each catch as game 600."
+            }
+          ],
+          "minigame_id": 600,
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911106,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441517: 12 Days Present - Day 5. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 5: Wintery Fishing (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_5_wintery_fishing_a71f78)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 5: Wintery Fishing (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_5_wintery_fishing_a71f78)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441093 to 441096: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441095,
+      "intro_text_string_id": 441093,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441096
+    },
+    {
+      "id": 3958516,
+      "title_string_id": 441098,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 441165,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441165: Defeat attacking snowmen in Snowhill."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The timed Snowhill challenge 734 in world_challenges.json; only the server-settled win counts."
+            }
+          ],
+          "minigame_id": 734,
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911107,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441518: 12 Days Present - Day 6. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 6: Defend the Gifting Tree (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_6_defend_the_gifting_tree_9bff18)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 6: Defend the Gifting Tree (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_6_defend_the_gifting_tree_9bff18)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441097 to 441100: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441099,
+      "intro_text_string_id": 441097,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441100
+    },
+    {
+      "id": 3958518,
+      "title_string_id": 441106,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "use_item",
+          "id": 1,
+          "text_string_id": 441177,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441177: Use Eggnog."
+            }
+          ],
+          "item_id": 76624,
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911109,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441520: 12 Days Present - Day 8. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 8: Nog Hog (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_8_nog_hog_0c6424)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76620,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Unpacked 2012 Day 8 Snow Days Gift Box - Cookies (911134): one Bell Cut-Out Cookie, from the Day 4 assortment (Global.Text 441144-441153)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76622,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Unpacked 2012 Day 8 Snow Days Gift Box - Cookies (911134): one Gingerbread Cookie, from the Day 4 assortment (Global.Text 441144-441153)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76625,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Unpacked 2012 Day 8 Snow Days Gift Box - Cookies (911134): one Ornament Cut-Out Cookie, from the Day 4 assortment (Global.Text 441144-441153)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76626,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Unpacked 2012 Day 8 Snow Days Gift Box - Cookies (911134): one Tree Cut-Out Cookie, from the Day 4 assortment (Global.Text 441144-441153)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76634,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Unpacked 2012 Day 8 Snow Days Gift Box - Cookies (911134): one Penguin Cut-out Cookie, from the Day 4 assortment (Global.Text 441144-441153)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "12 Days of Presents (rev 45575) lists the 2012 Day 8 cookie box. Fanbyte fr_item_Snow_Days_Gift_Box_Cookies_f5f78d8b.html: automatically consumed on receipt for five assorted cut-outs."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Retain the Day 8 present and pay the box already unpacked alongside it on earned completion, one per variety required by Cookie! Nom Nom! The exact mix and payout at hand-in instead of opening are reconstructed. No inert box is issued."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 8: Nog Hog (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_8_nog_hog_0c6424)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441105 to 441108: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441107,
+      "intro_text_string_id": 441105,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441108
+    },
+    {
+      "id": 3958520,
+      "title_string_id": 441114,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "text_string_id": 441189,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441189: Complete any of the Snowhill battles."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Day 10: Battle for Snowhill; Hot Springs Haven, The Bat Cave!, Deep Mines, Howling Hills, Frostfang Caverns or Snowy Canyon, mapped to the fight ids in entrances.json."
+            }
+          ],
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14013
+            },
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14044
+            },
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14045
+            },
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14016
+            },
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14027
+            },
+            {
+              "kind": "complete_dungeon",
+              "encounter_id": 14034
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911111,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441522: 12 Days Present - Day 10. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 10: Battle for Snowhill (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_10_battle_for_snowhill_999d5d)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 10: Battle for Snowhill (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_10_battle_for_snowhill_999d5d)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441113 to 441116: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441115,
+      "intro_text_string_id": 441113,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441116
+    },
+    {
+      "id": 3958522,
+      "title_string_id": 441122,
+      "giver_npc_id": 9000000492,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 441201,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441201: Hit the Abominable Snowman with snowballs."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The timed Snowhill challenge 735 in world_challenges.json; only the server-settled win counts."
+            }
+          ],
+          "minigame_id": 735,
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 911113,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441524: 12 Days Present - Day 12. The first-day bow is conditional (441441, 441450)."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Day 12: Abominable Invasion (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_12_abominable_invasion_586b16)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as in the other Trina quests, plus the named present."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Day 12: Abominable Invasion (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_12_abominable_invasion_586b16)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441121 to 441124: introduction, title, description and closing. Global.Text 441441: daily unlock and catch-up during 12 Days of Presents."
+        }
+      ],
+      "description_string_id": 441123,
+      "intro_text_string_id": 441121,
+      "enabled": true,
+      "live_event": "twelve_days",
+      "end_text_string_id": 441124
     }
   ]
 }

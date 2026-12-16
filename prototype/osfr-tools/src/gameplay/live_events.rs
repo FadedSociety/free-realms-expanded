@@ -28,6 +28,9 @@ use crate::event_calendar::{self, Mode};
 use crate::world_events::WorldEventCommand;
 use std::fs;
 
+mod presents;
+pub use presents::Presents;
+
 const EVENTS_FILE: &str = "events.json";
 /// (R) Sanity bounds for an admin's hand-sized list, not tuning values.
 const MAX_EVENTS_BYTES: u64 = 4 * 1024;
@@ -80,6 +83,8 @@ pub(super) struct EventWatch {
     /// The journal has not been cleaned since the last load: the first tick does it, once the
     /// live world (and so the hand toggles) is known and the client can be told.
     unsettled: bool,
+    /// A new daily quest can open at midnight without changing the active season.
+    local_day: Option<i64>,
 }
 
 impl Gameplay {
@@ -101,6 +106,10 @@ impl Gameplay {
     /// offline when an event ended is cleaned on its first tick.
     fn apply_events(&mut self, unix_ms: u64, mut out: Option<&mut Outcome>) {
         self.follow_shop_events(unix_ms);
+        let window = self.present_window(unix_ms);
+        if let (Some((run, _)), Some(out)) = (window, out.as_deref_mut()) {
+            self.reset_old_presents(run, out);
+        }
         let watch = &self.event_watch;
         let mut open = watch.admin_open.clone();
         let mut ended = BTreeSet::new();
@@ -112,7 +121,14 @@ impl Gameplay {
             // A quest row tagged with an event key asks the calendar's one gate (QF).
             for (id, key) in self.npc_quests.iter().flat_map(|engine| engine.event_quests()) {
                 gated.insert(id);
-                if calendar.is_running(key, areas, unix_ms) {
+                if key == presents::EVENT {
+                    // Individual quest toggles cannot open a future day or a held-off event.
+                    open.remove(&id);
+                    running.remove(&id);
+                    if presents::day(id).zip(window).is_some_and(|(day, (_, today))| day <= today) {
+                        running.insert(id);
+                    }
+                } else if calendar.is_running(key, areas, unix_ms) {
                     running.insert(id);
                 }
             }
@@ -154,9 +170,10 @@ impl Gameplay {
         let (mut dropped, mut forgot, mut waiting) = (Vec::new(), false, false);
         for id in ended {
             match engine.state().quests.get(&id).map(|progress| progress.status.clone()) {
-                // A player on this quest's reward screen keeps the reward: try again later.
+                // A pending end normally survives a shutdown. Trina's receipts belong
+                // to one window and cannot be redeemed on an out-of-season screen.
                 Some(crate::quest_engine::QuestStatus::Active)
-                    if engine.state().pending_turnin == Some(id) =>
+                    if engine.state().pending_turnin == Some(id) && presents::day(id).is_none() =>
                 {
                     waiting = true;
                 }
@@ -329,6 +346,10 @@ impl Gameplay {
         let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
         if let Some(areas) = self.event_watch.seasons.as_mut() {
             moved |= areas.poll(unix_ms);
+            let day = areas.local_minute(unix_ms).div_euclid(1_440);
+            if self.event_watch.local_day.replace(day) != Some(day) {
+                moved |= areas.calendar().is_running(presents::EVENT, areas, unix_ms);
+            }
         }
         if moved || out.is_some() && self.event_watch.unsettled {
             self.apply_events(unix_ms, out);

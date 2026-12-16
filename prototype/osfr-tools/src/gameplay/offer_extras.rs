@@ -134,6 +134,7 @@ impl Gameplay {
             let running = match raises {
                 Boosted::Stars => live.stars,
                 Boosted::Coins => live.coins,
+                Boosted::Speed => continue, // Food is never an automatic offer-screen scroll.
             };
             if running >= percent || self.consumable_effects.admits(&spec).is_err() {
                 continue;

@@ -236,6 +236,7 @@ mod tests {
                     count: 0,
                     build_areas: Vec::new(),
                     fixtures: Vec::new(),
+                    surfaces: Default::default(),
                     permissions: Vec::new(),
                     locked: false,
                 },

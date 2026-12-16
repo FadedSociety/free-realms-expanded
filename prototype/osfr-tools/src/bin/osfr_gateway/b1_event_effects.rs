@@ -78,6 +78,89 @@ fn live(rig: &Rig) -> osfr_tools::consumable_effects::Visual {
 }
 
 #[test]
+fn frx123_sasparilla_ingredient_cannot_be_drunk_even_by_immediate_use() {
+    let Some((mut rig, _)) = rig("ingredient", 2894) else { return };
+    let before = rig.saved();
+    for sub in [16, 15] {
+        let request = test_support::msg(42, sub, &[rig.instance]);
+        let reply = rig.exchange(&request, PRESS);
+        let why = b"recipe ingredient";
+        assert!(reply.iter().any(|p| p.windows(why.len()).any(|w| w == why)));
+        assert!(with_head(&reply, [38, 0, 30, 0]).is_empty());
+    }
+    assert!(composites(&rig.press(PRESS + 1)).is_empty());
+    assert_eq!(rig.saved(), before);
+}
+
+#[test]
+fn frx123_gold_badge_cheers_without_a_buff_or_charge_and_respects_recast() {
+    let Some((mut rig, near)) = rig("badge", 55831) else { return };
+    let me = owner_guid(&rig);
+    let motion = osfr_tools::encounter::animation(me, 3306, false);
+    let show = rig.press(PRESS);
+    let seen = rig.drain(near, PRESS);
+    assert!(inners(&show).contains(&motion) && inners(&seen).contains(&motion));
+    let stars = composites(&show);
+    assert_eq!(stars.len(), 1);
+    assert_eq!((stars[0].0, stars[0].2, stars[0].3), (me, 16530, me));
+    assert_eq!(composites(&seen), stars);
+    assert!(with_head(&show, [38, 0, 16, 0]).is_empty());
+    let denied = rig.press(PRESS + 1);
+    assert!(composites(&denied).is_empty() && !inners(&denied).contains(&motion));
+    assert_eq!(removed(&tick_owner(&mut rig, PRESS + 3_000)), [(me, stars[0].1)]);
+    assert_eq!(composites(&rig.press(PRESS + 10_000)).len(), 1);
+    assert_eq!(rig.count(55831), Some(1));
+}
+
+#[test]
+fn frx123_chef_food_changes_real_on_foot_speed_and_fruit_changes_only_timing() {
+    let files = [FILES[0], FILES[1], FILES[2], FILES[3], "mounts.json"];
+    let Some(mut rig) = Rig::with_files("chef-speed", 21813, &files) else { return };
+    let me = owner_guid(&rig);
+    let factor = |rig: &Rig| {
+        osfr_tools::gameplay::Gameplay::speed_modifiers(rig.scene.session.gateway.gameplay())
+            .buff_multiplier
+    };
+    let start = rig.press(PRESS);
+    assert_eq!(stat_records(&start, 2), [(me, 1, 10.4_f32.to_bits() as i32)]);
+    assert!((factor(&rig) - 1.3).abs() < 0.001);
+    assert_eq!(rig.count(21813), None);
+    let end = tick_owner(&mut rig, PRESS + 1_800_000);
+    assert_eq!(stat_records(&end, 2), [(me, 1, 8.0_f32.to_bits() as i32)]);
+    assert_eq!(factor(&rig), 1.0);
+
+    let Some(mut fruit) = Rig::with_files("chrono-fruit", 31234, &FILES) else { return };
+    let me = owner_guid(&fruit);
+    let start = fruit.press(PRESS);
+    assert_eq!(stat_records(&start, 27), [(me, 0, 2)]);
+    assert_eq!(fruit.count(31234), None);
+    assert_eq!(factor(&fruit), 1.0);
+    let end = tick_owner(&mut fruit, PRESS + 1_800_000);
+    assert_eq!(stat_records(&end, 27), [(me, 0, 0)]);
+}
+
+#[test]
+fn frx123_snowballs_are_targeted_single_use_cosmetics() {
+    for (item, effect) in [(76628, 5236), (76629, 16377)] {
+        let Some((mut rig, near)) = rig("snowball", item) else { return };
+        if item == 76628 {
+            assert_eq!(rig.bar(PRESS - 1).name, 22959, "PC locale Snowball");
+        }
+        let me = owner_guid(&rig);
+        let aim = encode_client_request_start_ability(2, 0, Target::Guid(NEIGHBOUR));
+        let owner = rig.exchange(&aim, PRESS);
+        let hit = composites(&owner);
+        assert_eq!(hit.len(), 1);
+        assert_eq!((hit[0].0, hit[0].2, hit[0].3), (NEIGHBOUR, effect, me));
+        assert_eq!(composites(&rig.drain(near, PRESS)), hit);
+        assert!(with_head(&owner, [38, 0, 16, 0]).is_empty());
+        assert_eq!(rig.count(item), None);
+        assert!(composites(&rig.exchange(&aim, PRESS + 1)).is_empty());
+        assert_eq!(removed(&tick_owner(&mut rig, PRESS + 3_000)), [(NEIGHBOUR, hit[0].1)]);
+    }
+}
+
+#[test]
 fn b1_a_vampire_cake_slice_is_a_black_bat_for_five_minutes() {
     const SLICE: i32 = 10433;
     let Some((mut rig, near)) = rig("b1-transform", SLICE) else {

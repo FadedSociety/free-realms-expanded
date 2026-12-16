@@ -168,6 +168,9 @@ pub enum EffectKind {
         duration_ms: u64,
         #[serde(default)]
         at_target: bool,
+        /// Optional one-shot on the user, not the target.
+        #[serde(default)]
+        animation_id: Option<i32>,
     },
     /// B1: a minigame buff (Timing, Talent, Matcher's and Maker's stats): character stat
     /// `stat_id` is `value` for `duration_ms`. C3: or a combat buff or a lure
@@ -287,16 +290,10 @@ impl Effect {
                         && (consumable_effects::MIN_SCALE..=consumable_effects::MAX_SCALE)
                             .contains(&scale)
                 }
-                EffectKind::Boost {
-                    percent,
-                    duration_ms,
-                    icon_id,
-                    ..
-                } => {
-                    icon_id > 0
-                        && duration(duration_ms)
-                        && (1..=consumable_effects::MAX_BOOST_PERCENT).contains(&percent)
-                }
+                EffectKind::Boost { .. } => self.spec().is_some_and(|spec| {
+                    spec.icon_id > 0 && consumable_effects::admits(&spec).is_ok()
+                }),
+                EffectKind::Burst { animation_id: Some(id), .. } if id <= 0 => false,
                 // A burst has no buff row, so no icon; a stat buff has one.
                 EffectKind::Burst { .. } | EffectKind::Stat { .. } => {
                     self.spec().is_some_and(|spec| {
@@ -462,6 +459,7 @@ impl Effect {
                 composite_effect_id,
                 duration_ms,
                 at_target,
+                ..
             } => (
                 consumable_effects::Kind::Burst {
                     composite_effect_id,
@@ -771,7 +769,7 @@ impl ActionBarItems for View<'_> {
         Some(OwnedAction {
             item_instance_id,
             definition_id: item.definition_id,
-            count: item.count.saturating_sub(item.consumed_count),
+            count: item.spendable().saturating_sub(item.consumed_count),
             icon_id: shown.icon_id,
             icon_tint_id: bar_wire::resolve_tint(item.tint, shown.icon_tint),
             name_id: shown.name_id,
@@ -882,11 +880,12 @@ impl ItemBar {
             }
             let word = |at| crate::le::i32(inner, at).ok_or_else(malformed);
             let (slot, definition, tint) = (word(4)?, word(8)?, word(12)?);
-            // Same record match as 42/8 equip: the first owned stack with this definition and tint.
+            // Prefer the usable bag stack, never a rental, a banked stack or applied units.
             let owned = inventory.state().items.iter().find(|i| {
                 i.definition_id == definition
                     && i.tint == tint
-                    && i.count.saturating_sub(i.consumed_count) > 0
+                    && i.rental.is_none()
+                    && i.spendable() > i.consumed_count
             });
             let instance = owned.map_or(-1, |i| i.id);
             return self.assign(slot, instance, inventory, now_ms).map(Some);
@@ -1206,7 +1205,7 @@ impl ItemBar {
             .recast_ms(item.definition_id)
             .filter(|_| item.rental.is_none())
             .ok_or(Refusal::NotUsable)?;
-        if item.count.saturating_sub(item.consumed_count) == 0 {
+        if item.spendable() <= item.consumed_count {
             return Err(Refusal::Empty);
         }
         if !player.alive {

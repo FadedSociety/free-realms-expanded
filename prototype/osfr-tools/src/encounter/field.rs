@@ -966,7 +966,8 @@ impl EncounterEngine {
                 if victim.dodge > 0 && f.random() * 100.0 < victim.dodge as f32 {
                     continue;
                 }
-                let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation);
+                let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation)
+                    .saturating_sub(victim.absorb);
                 let damage = attack_damage.min(left);
                 if damage > 0 && self.skills.kit.table.is_some() {
                     if shared {

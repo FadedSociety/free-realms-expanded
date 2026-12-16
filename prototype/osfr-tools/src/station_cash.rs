@@ -624,9 +624,8 @@ pub struct FirstClearRide {
     pub item_id: i32,
 }
 
-/// A data-driven event ride. No seasonal event content exists yet (T418's live events only gate
-/// quest offers), so a row must stay dormant: the loader refuses `enabled: true` rather than
-/// carrying an unreachable trigger.
+/// Historical event reservations only. No blanket seasonal Station Cash payout:
+/// Trina's earned ride is a separate character quest receipt, not a Marketplace offer.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SeasonalRide {
@@ -841,11 +840,7 @@ impl EarnTable {
                 if !offer.owned && !offer.room {
                     earned.bag_full = true;
                 } else {
-                    wallet.earned_rides.push(item);
-                    if wallet.earned_rides.len() > MAX_EARN_RIDES {
-                        let drop = wallet.earned_rides.len() - MAX_EARN_RIDES;
-                        wallet.earned_rides.drain(..drop);
-                    }
+                    wallet.record_earned_ride(item);
                     if offer.owned {
                         earned.sc = earned.sc.saturating_add(offer.sc_equivalent);
                     } else {
@@ -1210,7 +1205,7 @@ pub struct Wallet {
     pub balance: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub orders: Vec<OrderRecord>,
-    /// Earn-only ride item ids whose first-clear award was already settled, oldest first.
+    /// Earn-only ride item ids whose award was already settled, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub earned_rides: Vec<u32>,
     /// UTC day index (`activity_day`) of the last paid first-completion bonus.
@@ -1222,6 +1217,14 @@ pub struct Wallet {
 }
 
 impl Wallet {
+    pub(crate) fn record_earned_ride(&mut self, item: u32) {
+        self.earned_rides.push(item);
+        if self.earned_rides.len() > MAX_EARN_RIDES {
+            let drop = self.earned_rides.len() - MAX_EARN_RIDES;
+            self.earned_rides.drain(..drop);
+        }
+    }
+
     /// Restore a saved wallet under the current data ceiling, dropping corrupt replay rows. A
     /// package with the feature off keeps the saved wallet byte-for-byte: an unrelated content
     /// change must not clamp or prune a currency it does not currently serve.

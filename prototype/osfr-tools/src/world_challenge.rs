@@ -33,6 +33,12 @@ use std::{
 };
 
 pub const CONTENT_FILE: &str = "world_challenges.json";
+
+/// (R) Trina's three snowball rounds have no MiniGameData ids. Unlike the other
+/// challenges, they require the matching active quest and the full authored layout.
+pub fn snowball_round(id: u32) -> bool {
+    matches!(id, 733..=735)
+}
 /// Instance ids start here, clear of every other activity's range.
 pub const FIRST_INSTANCE_ID: i32 = 937_000_001;
 /// Sent as the client's SCAVENGER_HUNT type for every row, SAMPLE rows included: type 2 ends with
@@ -69,6 +75,8 @@ pub enum Kind {
     Catch,
     /// Explicit clicks only. The actor survives until stage cleanup.
     Use,
+    /// (R) One actor, several distinct throws. Movement never scores a hit.
+    Volley,
     /// Existing NPCs, not temporary actors.
     Deliver,
 }
@@ -172,7 +180,7 @@ impl Stage {
                 && (!self.radius.is_finite() || self.radius <= 0.0 || self.radius > MAX_DISTANCE))
             || (matches!(
                 self.kind,
-                Kind::Collect | Kind::Carry | Kind::Catch | Kind::Use
+                Kind::Collect | Kind::Carry | Kind::Catch | Kind::Use | Kind::Volley
             ) && self.model_id <= 0)
             || (self.kind == Kind::Race && self.count < 2)
             || (self.kind == Kind::Return && self.count != 1)
@@ -477,6 +485,7 @@ pub struct Session {
     xp: u32,
     started_ms: u64,
     ends_ms: u64,
+    next_throw_ms: u64,
     /// Which stage is open, and its things.
     stage: usize,
     things: Vec<Thing>,
@@ -535,10 +544,16 @@ impl Session {
                     .copied()
                     .collect(),
                 Kind::Race => tagged(layout::race_loop(&field, stage.radius, stage.count, &mut rng)),
+                Kind::Volley => tagged(layout::scatter(&field, stage.radius, 1, &mut rng)),
                 _ => tagged(layout::scatter(&field, stage.radius, stage.count, &mut rng)),
             };
-            if stage.kind != Kind::Return && positions.len() < (stage.count.min(2) as usize).max(1)
-            {
+            let minimum = match stage.kind {
+                Kind::Return => 0,
+                Kind::Volley => 1,
+                _ if snowball_round(challenge.id) => stage.count,
+                _ => stage.count.min(2),
+            };
+            if positions.len() < minimum as usize {
                 return None;
             }
             // Include distant recipients in the bounds used by the abandonment check.
@@ -583,6 +598,7 @@ impl Session {
             ends_ms: setup
                 .now_ms
                 .saturating_add(u64::from(challenge.time_limit_seconds) * 1_000),
+            next_throw_ms: 0,
             stage: 0,
             total,
             things,
@@ -818,7 +834,7 @@ impl Session {
                     return self.touch(next, position);
                 }
             }
-            Kind::Use => {}
+            Kind::Use | Kind::Volley => {}
             kind if kind == Kind::Return || self.carrying => {
                 if flat_distance(position, self.giver) <= t.return_range {
                     self.carrying = false;
@@ -874,6 +890,13 @@ impl Session {
         if flat_distance(position, self.things[index].position) > self.tuning.click_range {
             return Some(Step::default());
         }
+        if self.current().kind == Kind::Volley {
+            if now_ms < self.next_throw_ms {
+                return Some(Step::default());
+            }
+            // (R) Half a second between throws: one interaction burst is not ten hits.
+            self.next_throw_ms = now_ms.saturating_add(500);
+        }
         Some(self.touch(index, position))
     }
 
@@ -891,16 +914,18 @@ impl Session {
             Kind::Carry if self.carrying => {
                 return Step::say("Deliver your current pickup before collecting another.");
             }
-            Kind::Use if effect != 0 => {
+            Kind::Use | Kind::Volley if effect != 0 => {
                 step.packets.push(wire::play_effect(thing.guid, effect, thing.position));
             }
-            Kind::Use | Kind::Deliver => {}
+            Kind::Use | Kind::Volley | Kind::Deliver => {}
             Kind::Return => unreachable!("return stages have no actors"),
             Kind::Collect | Kind::Catch | Kind::Carry | Kind::Race => {
                 step.packets.push(wire::remove_with_sparkle(thing.guid));
             }
         }
-        self.taken.insert(index);
+        if kind != Kind::Volley {
+            self.taken.insert(index);
+        }
         self.carrying = kind == Kind::Carry;
         if self.carrying {
             step.packets.extend(self.pin_next(position));
@@ -958,7 +983,7 @@ impl Session {
         if !self.spawns() {
             return Vec::new();
         }
-        let used = self.current().kind == Kind::Use;
+        let used = matches!(self.current().kind, Kind::Use | Kind::Volley);
         // A target going off stays up while its effect plays.
         let linger = if self.current().effect_id != 0 { EFFECT_LINGER_MS } else { 0 };
         (self.things.iter().enumerate())
@@ -1014,10 +1039,10 @@ impl Session {
 }
 
 fn goal_total(stage: &Stage, things: &[Thing]) -> u32 {
-    if stage.kind == Kind::Return {
-        1
-    } else {
-        things.len() as u32
+    match stage.kind {
+        Kind::Return => 1,
+        Kind::Volley => stage.count,
+        _ => things.len() as u32,
     }
 }
 
@@ -1404,6 +1429,23 @@ mod tests {
             .filter(|p| p.starts_with(&[35, 0, 3]))
             .count();
         assert_eq!(removed, 3, "the end clears every target, used or not");
+    }
+
+    #[test]
+    fn a_volley_requires_ten_spaced_hits_on_one_target() {
+        let mut run = plan(&row(Kind::Volley, 10));
+        assert_eq!((run.things.len(), run.total()), (1, 10));
+        let boss = run.things[0].clone();
+        run.tick(0, boss.position, 1_000);
+        run.click(boss.guid, [900.0, 10.0, 900.0], 1_000).unwrap();
+        assert_eq!(run.done(), 0);
+        for i in 0..9 {
+            let now = 2_000 + i * 500;
+            assert!(run.click(boss.guid, boss.position, now).unwrap().end.is_none());
+            assert!(run.click(boss.guid, boss.position, now).unwrap().packets.is_empty());
+        }
+        assert_eq!(run.done(), 9);
+        assert_eq!(run.click(boss.guid, boss.position, 6_500).unwrap().end, Some(End::Won));
     }
 
     #[test]

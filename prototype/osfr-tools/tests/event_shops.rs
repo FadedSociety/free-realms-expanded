@@ -218,6 +218,44 @@ fn the_session_calendar_gates_the_marketplace_screen() {
 }
 
 #[test]
+fn tournament_pairs_return_together_but_the_fan_faire_ride_is_never_sold() {
+    let mut shop = shop_from(&stores(), 10_000, 500);
+    for run in [None, Some(1), None, Some(2)] {
+        shop.follow_events(|key| run.filter(|_| key == "world_cup"));
+        for (shirt, flag) in (16_294..16_326).zip(16_723..16_755) {
+            assert_eq!(shop.window_lists(shirt), run.is_some(), "shirt {shirt}");
+            assert_eq!(shop.sale_block(shirt).is_none(), run.is_some());
+            assert_eq!(shop.sc_catalogue().listing(flag).is_some(), run.is_some(), "flag {flag}");
+        }
+        let before = shop.inventory().state().coins;
+        let purchase = shop.handle(&coin_buy(16_300, 1)).unwrap();
+        assert_eq!(purchase.changed, run.is_some());
+        assert_eq!(shop.inventory().state().coins, before - if run.is_some() { 50 } else { 0 });
+        assert!(shop.sc_catalogue().listing(79_464).is_none());
+        assert!(!shop.window_lists(79_464));
+    }
+    let before = shop.sc_wallet().balance;
+    assert_eq!(shop.handle(&order(1, 79_464)).unwrap().result_code, station_cash::ORDER_FAILURE);
+    assert_eq!(shop.sc_wallet().balance, before);
+}
+
+#[test]
+fn retired_cosmetics_and_holiday_supplies_follow_only_their_own_event() {
+    let mut shop = shop_from(&stores(), 10_000, 500);
+    for run in [1, 2] {
+        for event in ["", "halloween", "festival_of_hearts", "snow_days"] {
+            shop.follow_events(|key| (key == event).then_some(run));
+            for (id, season) in [(1205, "festival_of_hearts"), (911_283, "halloween")] {
+                assert_eq!(shop.sc_catalogue().listing(id).is_some(), event == season, "{id}");
+            }
+            for id in [76_554, 76_620, 76_622, 76_624, 76_625, 76_626, 76_634] {
+                assert_eq!(shop.window_lists(id), event == "snow_days", "{id}");
+            }
+        }
+    }
+}
+
+#[test]
 fn seasonal_shelves_grant_the_right_items_only_while_open() {
     let mut shop = shop_from(&stores(), 10_000, 500);
     for (event, item, price, exclusive) in [
@@ -233,7 +271,7 @@ fn seasonal_shelves_grant_the_right_items_only_while_open() {
             assert!(shop.sc_catalogue().listing(exclusive).is_some());
         }
         for surface in [22_946, 22_948] {
-            assert!(shop.sc_catalogue().listing(surface).is_none());
+            assert_eq!(shop.sc_catalogue().listing(surface).is_some(), event == "halloween");
         }
         let balance = shop.inventory().state().coins;
         let bought = shop.handle(&coin_buy(item, 1)).unwrap();
@@ -251,6 +289,40 @@ fn seasonal_shelves_grant_the_right_items_only_while_open() {
         let balance = shop.inventory().state().coins;
         assert_eq!(shop.handle(&coin_buy(item, 1)).unwrap().result_code, coin_shop::RESULT_SUCCESS);
         assert_eq!(shop.inventory().state().coins, balance - price);
+    }
+}
+
+#[test]
+fn verified_finishes_sell_in_their_native_shops() {
+    let mut shop = shop_from(&stores(), 100_000, 500);
+    let snapshot = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &stores().with_file_name("startup").join("snapshot.json"),
+    ).unwrap();
+    let lists = snapshot.catalogues.coin_store;
+    shop.set_store_lists(coin_shop::StoreLists {
+        static_ids: lists.static_items.iter().map(|row| row.id).collect(),
+        dynamic: lists.dynamic_items.iter().map(|row| (row.id, row.unknown_words, row.unknown_flags)).collect(),
+    });
+    halloween(&mut shop, None);
+    for (id, price) in [
+        (27_959, 15), (27_972, 15), (76_778, 10_000), (76_780, 10_000),
+        (76_788, 10_000), (76_799, 10_000),
+    ] {
+        assert!(shop.window_lists(id));
+        let balance = shop.inventory().state().coins;
+        assert!(shop.handle(&coin_buy(id, 1)).unwrap().changed, "finish {id}");
+        assert_eq!(shop.inventory().state().coins, balance - price);
+    }
+    for id in [22_946, 22_948] {
+        assert!(shop.sc_catalogue().listing(id).is_none());
+    }
+    halloween(&mut shop, Some(1));
+    for id in [22_946, 22_948] {
+        let price = shop.sc_catalogue().listing(id).unwrap().price;
+        let balance = shop.sc_wallet().balance;
+        assert!(shop.handle(&order(id, id as i32)).unwrap().changed, "finish {id}");
+        assert_eq!(shop.sc_wallet().balance, balance - price);
+        assert!(shop.inventory().state().items.iter().any(|row| row.definition_id == id as i32));
     }
 }
 

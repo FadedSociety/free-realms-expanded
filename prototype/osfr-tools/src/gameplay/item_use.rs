@@ -44,6 +44,61 @@ impl Gameplay {
         Ok(outcome_of(emit))
     }
 
+    /// Called only for a live, in-range shared prop. Refusal leaves both the player and the
+    /// prop unchanged; a successful item grant travels through the ordinary gateway save.
+    pub fn take_placed_reward(
+        &mut self,
+        guid: u64,
+        at: [f32; 3],
+        reward: crate::placed_cakes::Reward,
+        now_ms: u64,
+    ) -> Result<Outcome, &'static str> {
+        use crate::placed_cakes::Reward;
+        if self.is_mounted() || self.blocks(|g| g.start)
+            || self.encounter.as_ref().is_some_and(|e| e.state().player_health == 0)
+        {
+            return Err("You can't use that right now.");
+        }
+        match reward {
+            Reward::Timed(spec) => self.apply_consumable_effect(guid, at, spec, now_ms)
+                .map_err(|_| "That effect is unavailable."),
+            Reward::PetTrial { item_id, duration_ms } => {
+                if self.blocks(|g| g.pets) || !self.game_rules.policy.pet_trials_enabled {
+                    return Err("Pet trials are unavailable here.");
+                }
+                let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms))?;
+                Ok(Outcome {
+                    nearby: vec![spawn.clone()],
+                    replies: vec![spawn],
+                    ..Outcome::default()
+                })
+            }
+            Reward::Item(item_id) => {
+                // A dispenser must not mint unusable items or a permanent tool.
+                if !self.inventory.has_definition(item_id)
+                    || !self.item_bar.effect(item_id).is_some_and(|row| row.single_use)
+                {
+                    return Err("That item is unavailable.");
+                }
+                let room = self.inventory.state().bag_stacks();
+                let full = "Make room in your bag first.";
+                let grant = if room < crate::inventory::BAG_STACKS {
+                    self.inventory.grant(0, item_id, 1).map_err(|_| full)?
+                } else {
+                    // A full bag may still accept another unit into a visible stack.
+                    let mut next = self.inventory.clone();
+                    let grant = next.grant(0, item_id, 1).map_err(|_| full)?;
+                    if next.state().bag_stacks() > room {
+                        return Err(full);
+                    }
+                    self.inventory = next;
+                    grant
+                };
+                Ok(Outcome { changed: true, replies: grant.replies, ..Outcome::default() })
+            }
+        }
+    }
+
     /// Expires due effects. With an empty stack this allocates nothing and touches nothing.
     pub(super) fn tick_consumable_effects(&mut self, guid: u64, now_ms: u64, out: &mut Outcome) {
         let emit = self.consumable_effects.tick(guid, now_ms);
@@ -227,6 +282,14 @@ impl Gameplay {
                 .find(|i| i.id == id)
                 .map(|i| i.definition_id)
         });
+        // Text 3021: a recipe ingredient, despite the activation word and the identically
+        // named drink (2265). Never charge it, start a cooldown or open a use confirmation.
+        if definition == Some(2894) {
+            return Ok(Some(Outcome {
+                replies: vec![chat::system("Sweetwater Sasparilla is a recipe ingredient.")],
+                ..Outcome::default()
+            }));
+        }
         if let Some(refused) = definition.and_then(|id| self.lure_refusal(id, press.is_some())) {
             return Ok(Some(refused));
         }
@@ -237,6 +300,20 @@ impl Gameplay {
         let position = character.position;
         let row = definition.and_then(|id| self.item_bar.effect(id));
         let strike = row.is_some_and(|row| matches!(row.effect, EffectKind::Strike { .. }));
+        let animation = match row.map(|row| row.effect) {
+            Some(EffectKind::Burst { animation_id, .. }) => animation_id,
+            Some(EffectKind::Boost { raises: consumable_effects::Boosted::Speed, .. })
+                if self.mounts.is_none() =>
+            {
+                let denial = if press.is_some() {
+                    crate::abilities::unsupported_cast_failure()
+                } else {
+                    crate::chat::system("Movement boosts are unavailable here.")
+                };
+                return Ok(Some(Outcome { replies: vec![denial], ..Outcome::default() }));
+            }
+            _ => None,
+        };
         let target = match (self.encounter.as_mut(), field.as_deref_mut()) {
             _ if !strike => None,
             (Some(engine), Some(field)) => {
@@ -324,6 +401,11 @@ impl Gameplay {
             self.apply_restore(restore, character, now_ms, &mut out);
         }
         if let Some(spec) = reply.effect {
+            if let Some(id) = animation {
+                let motion = crate::encounter::animation(character.guid, id, false);
+                out.nearby.push(motion.clone());
+                out.replies.push(motion);
+            }
             // The item bar admitted this exact spec in the same call, before spending the item,
             // and `apply` runs the same pure check: an error here is unreachable.
             if let Ok(applied) =

@@ -109,10 +109,11 @@ pub fn encode_stat(guid: u64, stat_id: i32, value: i32) -> Vec<u8> {
     bytes
 }
 
-/// The 38/7 a stat buff sends with `value` (0 when it ends): none for a combat stat, an integer
-/// for the rest.
-fn stat_packet(guid: u64, stat_id: i32, value: i32) -> Option<Vec<u8>> {
-    (!COMBAT_STATS.contains(&stat_id)).then(|| encode_stat(guid, stat_id, value))
+/// A 38/7 is an absolute value. Food augments a worn tool, and its expiry
+/// restores the tool value instead of erasing it.
+fn stat_packet(guid: u64, stat_id: i32, value: i32, tool: Option<(i32, i32)>) -> Option<Vec<u8>> {
+    let base = tool.filter(|&(id, _)| id == stat_id).map_or(0, |(_, points)| points);
+    (!COMBAT_STATS.contains(&stat_id)).then(|| encode_stat(guid, stat_id, value.saturating_add(base)))
 }
 
 /// (R) The slot of a stat buff: one minigame buff (B1), one combat buff and one lure live at a
@@ -167,6 +168,8 @@ pub enum Kind {
 pub enum Boosted {
     Stars,
     Coins,
+    /// On-foot speed. Mounts owns the float stat and shares the factor with movement validation.
+    Speed,
 }
 
 /// L087: the live booster percents (0 is none). Sanctuary's `Player.ApplyPercentBoost` (BubbaJoeX fork,
@@ -272,12 +275,14 @@ const COINS: usize = 4;
 const STAT: usize = 5;
 const COMBAT: usize = 6;
 const FISHING: usize = 7;
-const SLOTS: usize = 8;
+const SPEED: usize = 8;
+const SLOTS: usize = 9;
 
 /// One player's live effects. Session-only: nothing here is saved.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EffectStack {
     slots: [Option<Live>; SLOTS],
+    tool: Option<(i32, i32)>,
     bursts: Vec<Burst>,
     next_buff_id: i32,
     next_world_tag: i32,
@@ -287,6 +292,7 @@ impl Default for EffectStack {
     fn default() -> Self {
         Self {
             slots: [None; SLOTS],
+            tool: None,
             bursts: Vec::new(),
             next_buff_id: BUFF_ID_BASE,
             next_world_tag: WORLD_TAG_BASE,
@@ -322,6 +328,7 @@ pub fn admits(spec: &Spec) -> Result<(), Refusal> {
         } if composite_effect_id <= 0 => Err(Refusal::Id),
         Kind::Aura { delay_ms, .. } if delay_ms > MAX_DELAY_MS => Err(Refusal::Delay),
         Kind::Scale { scale } if !(MIN_SCALE..=MAX_SCALE).contains(&scale) => Err(Refusal::Scale),
+        Kind::Boost { raises: Boosted::Speed, percent } if percent > 100 => Err(Refusal::Percent),
         Kind::Boost { percent, .. } if !(1..=MAX_BOOST_PERCENT).contains(&percent) => {
             Err(Refusal::Percent)
         }
@@ -364,6 +371,13 @@ impl EffectStack {
         }
     }
 
+    pub(crate) fn run_factor(&self) -> f32 {
+        match self.slots[SPEED].map(|live| live.spec.kind) {
+            Some(Kind::Boost { percent, .. }) => 1.0 + percent as f32 / 100.0,
+            _ => 1.0,
+        }
+    }
+
     /// L087: the live boosters. The tick ends one on time, so no clock is needed here.
     pub fn boost(&self) -> Boost {
         let percent = |slot: usize| match self.slots[slot].map(|l| l.spec.kind) {
@@ -399,6 +413,10 @@ impl EffectStack {
                 raises: Boosted::Coins,
                 ..
             } => COINS,
+            Kind::Boost {
+                raises: Boosted::Speed,
+                ..
+            } => SPEED,
             // `admits` refused every stat without a slot.
             Kind::Stat { stat_id, .. } => stat_slot(stat_id).unwrap_or(STAT),
             Kind::Burst {
@@ -413,7 +431,7 @@ impl EffectStack {
             }
         };
         if let Some(old) = self.slots[slot].take() {
-            retire(guid, old, false, &mut emit);
+            retire(guid, old, false, self.tool, &mut emit);
         }
         let live_ids: Vec<i32> = self.slots.iter().flatten().map(|l| l.buff_id).collect();
         let buff_id = next_id(&mut self.next_buff_id, BUFF_ID_BASE, &live_ids);
@@ -454,7 +472,7 @@ impl EffectStack {
                 self.slots[SCALE] = Some(live);
             }
             Kind::Stat { stat_id, value } => {
-                emit.to_self.extend(stat_packet(guid, stat_id, value));
+                emit.to_self.extend(stat_packet(guid, stat_id, value, self.tool));
                 emit.to_self.push(row);
                 self.slots[slot] = Some(live);
             }
@@ -500,7 +518,7 @@ impl EffectStack {
         if due(&self.slots[SCALE]) {
             self.end(guid, SCALE, &mut emit);
         }
-        for slot in [STARS, COINS, STAT, COMBAT, FISHING] {
+        for slot in [STARS, COINS, STAT, COMBAT, FISHING, SPEED] {
             if due(&self.slots[slot]) {
                 self.end(guid, slot, &mut emit);
             }
@@ -529,6 +547,26 @@ impl EffectStack {
             self.resync(guid, &mut emit);
         }
         Some(emit)
+    }
+
+    fn food_points(&self, id: i32) -> i32 {
+        match self.slots[STAT].map(|live| live.spec.kind) {
+            Some(Kind::Stat { stat_id, value }) if id == stat_id => value,
+            _ => 0,
+        }
+    }
+
+    pub(crate) fn sync_tool(&mut self, guid: u64, tool: Option<(i32, i32)>, replies: &mut Vec<Vec<u8>>) {
+        if guid == 0 || tool == self.tool {
+            return;
+        }
+        if let Some((old, _)) = self.tool && tool.is_none_or(|(id, _)| id != old) {
+            replies.push(encode_stat(guid, old, self.food_points(old)));
+        }
+        self.tool = tool;
+        if let Some((id, _)) = tool {
+            replies.extend(stat_packet(guid, id, self.food_points(id), tool));
+        }
     }
 
     pub fn visual(&self) -> Visual {
@@ -562,9 +600,12 @@ impl EffectStack {
         for (tag, composite) in visual.auras {
             packets.push(encode_add_composite_effect(guid, tag, composite, guid));
         }
+        if let Some((id, points)) = self.tool && self.food_points(id) == 0 {
+            packets.push(encode_stat(guid, id, points));
+        }
         for slot in [STAT, COMBAT, FISHING] {
             if let Some(Kind::Stat { stat_id, value }) = self.slots[slot].map(|l| l.spec.kind) {
-                packets.extend(stat_packet(guid, stat_id, value));
+                packets.extend(stat_packet(guid, stat_id, value, self.tool));
             }
         }
         for live in self.slots.iter().flatten() {
@@ -596,7 +637,7 @@ impl EffectStack {
     /// Ends the effect in `slot` as an expiry (the transform reverts, the size resets).
     fn end(&mut self, guid: u64, slot: usize, emit: &mut Emit) {
         if let Some(live) = self.slots[slot].take() {
-            retire(guid, live, true, emit);
+            retire(guid, live, true, self.tool, emit);
         }
     }
 
@@ -645,7 +686,7 @@ impl EffectStack {
 
 /// The packets that take `live` off the actor and the buff bar. `revert` is false when a new
 /// effect of the same kind replaces it and sets the model or size itself.
-fn retire(guid: u64, live: Live, revert: bool, emit: &mut Emit) {
+fn retire(guid: u64, live: Live, revert: bool, tool: Option<(i32, i32)>, emit: &mut Emit) {
     match live.spec.kind {
         Kind::Transform { .. } if revert => emit.both(encode_remove_temporary_appearance(guid)),
         Kind::Aura { .. } => {
@@ -654,9 +695,36 @@ fn retire(guid: u64, live: Live, revert: bool, emit: &mut Emit) {
             }
         }
         Kind::Scale { .. } if revert => emit.both(encode_update_scale(guid, 1.0)),
-        // A replacing buff sets its own stat after this, so the old one is always cleared.
-        Kind::Stat { stat_id, .. } => emit.to_self.extend(stat_packet(guid, stat_id, 0)),
+        Kind::Stat { stat_id, .. } => emit.to_self.extend(stat_packet(guid, stat_id, 0, tool)),
         _ => {}
     }
     emit.to_self.push(encode_remove_effect_tag(live.buff_id));
+}
+
+#[cfg(test)]
+mod tool_tests {
+    use super::*;
+
+    #[test]
+    fn expiry_restores_the_current_tool_and_switching_tools_clears_the_old_stat() {
+        let mut stack = EffectStack::default();
+        let mut packets = Vec::new();
+        let food = Spec {
+            kind: Kind::Stat { stat_id: 24, value: 2 },
+            duration_ms: 5000,
+            icon_id: 1234,
+            name_id: 5678,
+        };
+        let guid = 97;
+        stack.sync_tool(guid, Some((24, 23)), &mut packets);
+        let (_, added) = stack.apply(guid, [0.; 3], food, 0).unwrap();
+        assert_eq!(added.to_self[0], encode_stat(guid, 24, 25));
+        stack.sync_tool(guid, Some((24, 47)), &mut packets);
+        assert_eq!(packets.last(), Some(&encode_stat(guid, 24, 49)));
+        assert!(stack.resend_to_self(guid, 100).contains(&encode_stat(guid, 24, 49)));
+        assert_eq!(stack.tick(guid, 5000).to_self[0], encode_stat(guid, 24, 47));
+        packets.clear();
+        stack.sync_tool(guid, Some((27, 47)), &mut packets);
+        assert_eq!(packets, [encode_stat(guid, 24, 0), encode_stat(guid, 27, 47)]);
+    }
 }

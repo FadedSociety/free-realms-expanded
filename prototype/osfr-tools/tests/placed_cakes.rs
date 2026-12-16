@@ -71,7 +71,12 @@ fn boss(cakes: &mut PlacedCakes) -> u64 {
 }
 
 fn near(cakes: &mut PlacedCakes, guid: u64, who: u64, now: u64) -> Result<Spec, Refusal> {
-    cakes.click(guid, who, HERE, [0.0, 0.0, 1.0], now)
+    let click = cakes.click(guid, who, HERE, [0.0, 0.0, 1.0], now)?;
+    let placed_cakes::Reward::Timed(spec) = click.reward else {
+        panic!("expected a timed cake effect");
+    };
+    cakes.commit_click(click);
+    Ok(spec)
 }
 
 #[test]
@@ -95,7 +100,9 @@ fn shipped_rows_are_the_nine_cakes_with_sources_and_bounds() {
             .iter()
             .filter_map(|o| match o.effect {
                 placed_cakes::Effect::Transform { model_id, .. } => Some(model_id),
-                placed_cakes::Effect::Aura { .. } => None,
+                placed_cakes::Effect::Aura { .. }
+                | placed_cakes::Effect::PetTrial { .. }
+                | placed_cakes::Effect::Dispenser { .. } => None,
             })
             .collect()
     };
@@ -126,6 +133,28 @@ fn shipped_rows_are_the_nine_cakes_with_sources_and_bounds() {
         assert!((1..=8).contains(&row.outcomes.len()));
         assert!(row.outcomes.iter().all(|o| o.duration_ms == 1_800_000));
     }
+}
+
+#[test]
+fn frx123_the_unit_rolls_only_snowballs_and_only_a_grant_spends_the_window() {
+    let mut live = registry();
+    let unit = row(76643);
+    let guid = live.place(&unit, PLACER, HERE, [0.0; 3], 0.0, FIRST).unwrap().guid;
+    let mut outcomes = BTreeSet::new();
+    for now in FIRST..FIRST + 128 {
+        let click = live.click(guid, CLICKER, HERE, [0.0; 3], now).unwrap();
+        let placed_cakes::Reward::Item(id) = click.reward else {
+            panic!("expected a dispenser");
+        };
+        outcomes.insert(id);
+    }
+    assert_eq!(outcomes, BTreeSet::from([76628, 76629]));
+    let at = FIRST + 128;
+    let click = live.click(guid, CLICKER, HERE, [0.0; 3], at).unwrap();
+    live.commit_click(click);
+    let opens = at + unit.click_window_ms;
+    assert_eq!(live.click(guid, PLACER, HERE, [0.0; 3], opens - 1), Err(Refusal::Window));
+    assert!(live.click(guid, PLACER, HERE, [0.0; 3], opens).is_ok());
 }
 
 #[test]

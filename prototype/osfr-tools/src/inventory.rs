@@ -324,8 +324,6 @@ fn catalogue_definitions<'de, D: serde::Deserializer<'de>>(
     deserializer.deserialize_seq(Rows)
 }
 
-type CatalogueLoader = fn(File) -> io::Result<BTreeMap<i32, Definition>>;
-
 fn load_catalogue(file: File) -> io::Result<BTreeMap<i32, Definition>> {
     let bytes = read_catalogue_file(file)?;
     let catalogue: Catalogue = serde_json::from_slice(&bytes).map_err(invalid)?;
@@ -576,24 +574,33 @@ impl Inventory {
         // Fixed operator-selected content paths; remote item IDs never become paths. Order is
         // precedence (T877): the lab catalogue fills what `inventory.json` lacks, then the release
         // table fills what both lack, so a lab package keeps its richer rows.
-        for (name, load) in [
-            ("item-catalogue.json", load_catalogue as CatalogueLoader),
-            ("item-table.json", |file| {
-                item_table::load(&read_catalogue_file(file)?)
-            }),
-            // L093: items the original table lacks (reconstructed chests, donor prize rows), last.
-            ("item-table-supplement.json", |file| {
-                item_table::load(&read_catalogue_file(file)?)
-            }),
-        ] {
-            match File::open(directory.join(name)) {
-                Ok(file) => {
-                    for (id, definition) in load(file)? {
-                        definitions.entry(id).or_insert(definition);
+        for name in ["item-catalogue.json", "item-table.json", "item-table-supplement.json"] {
+            let file = match File::open(directory.join(name)) {
+                Ok(file) => file,
+                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                Err(error) => return Err(error),
+            };
+            let rows = if name == "item-catalogue.json" {
+                load_catalogue(file)?
+            } else {
+                let (rows, names) = item_table::load(&read_catalogue_file(file)?)?;
+                // Only the supplement can translate a missing PC name. Require the original
+                // NameId at +4 (008e3760); neither captured rows nor corrected names are replaced.
+                for (id, [original, pc]) in names {
+                    if name != "item-table-supplement.json" || id <= 0 || original <= 0 || pc <= 0 {
+                        return Err(invalid("invalid PC item name override"));
+                    }
+                    if let Some(row) = definitions.get_mut(&id)
+                        && !captured_definition_ids.contains(&id)
+                        && le::i32(&row.bytes, 4) == Some(original)
+                    {
+                        row.bytes[4..8].copy_from_slice(&pc.to_le_bytes());
                     }
                 }
-                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error),
+                rows
+            };
+            for (id, definition) in rows {
+                definitions.entry(id).or_insert(definition);
             }
         }
         let mut profiles = BTreeMap::new();
@@ -1024,6 +1031,25 @@ impl Inventory {
             .and_then(|item| named(item.definition_id))
             .or_else(|| built.and_then(named))
             .or_else(|| self.content.captured_definition_ids.iter().find_map(|&id| named(id)))
+    }
+
+    /// PassiveAbilityId is the seventh effect word after the two model strings.
+    /// Read the actual equipped instance (capture overrides included), never an
+    /// offered item, an inactive outfit, or a count of identical items in the bag.
+    pub(crate) fn equipped_passives(&self, profile: i32, level: u32) -> impl Iterator<Item = (i32, i32)> + '_ {
+        let job = self.content.profiles.get(&profile);
+        self.state.equipment.iter().filter_map(move |worn| {
+            if worn.profile_id != profile || worn.item_id == 0 {
+                return None;
+            }
+            let item = self.state.items.iter().find(|i| i.id == worn.item_id && i.spendable() > 0)?;
+            let row = self.content.definitions.get(&item.definition_id)?;
+            if row.slot != worn.slot || !job?.allows(row) || row.requirement.min_rank > level as i32 {
+                return None;
+            }
+            let id = read(&row.bytes, past_model_strings(&row.bytes)? + 38).ok()?;
+            (id > 0).then_some((row.slot, id))
+        })
     }
 
     /// Combat and preview must use the same definition, including its original text keys.

@@ -102,6 +102,92 @@ fn append_float(bytes: &mut Vec<u8>, value: f32) {
     bytes.extend_from_slice(&value.to_le_bytes());
 }
 
+/// Lua ItemSelected -> 00ac4400 / 00abcce0: inventory GUID, then group and type.
+/// Removal (00ac0850) omits the GUID, rather than sending a zero item.
+fn finish_frame(id: Option<u32>, group: &str, kind: &str) -> Vec<u8> {
+    let mut packet = vec![127, 0, if id.is_some() { 59 } else { 60 }, 0];
+    if let Some(id) = id {
+        packet.extend(id.to_le_bytes());
+    }
+    append_text(&mut packet, group);
+    append_text(&mut packet, kind);
+    packet
+}
+
+#[test]
+fn finishes_require_the_owner_in_edit_mode_a_real_item_and_a_compatible_house() {
+    use housing::Surface;
+    let content = HousingContent::bundled().unwrap();
+    let config = FixtureConfig::capture_defaults();
+    let mut service = HousingService::with_content(config.clone(), content.clone())
+        .unwrap()
+        .with_creative_catalog(true);
+    let house = service.grant_starter_lot(OWNER).unwrap();
+    let mut stock = TestStock::new(vec![owned(INSTANCE, 76793, 1), owned(12, BLOCK_ITEM, 1)]);
+    let wall = finish_frame(Some(INSTANCE), "Exterior", "Wall");
+    let clear = finish_frame(None, "Exterior", "Wall");
+    let before = service.state();
+    assert!(matches!(
+        service.handle(OWNER, &wall, &mut stock),
+        Err(ServiceError::NotInHouse { .. })
+    ));
+    service.handle(OWNER, &enter_frame(house), &mut stock).unwrap();
+    assert_eq!(
+        service.handle(OWNER, &wall, &mut stock).unwrap_err(),
+        ServiceError::EditModeRequired
+    );
+    service.handle(OWNER, &edit_frame(true), &mut stock).unwrap();
+    let mut trailing = clear.clone();
+    trailing.push(0);
+    for packet in [
+        wall[..wall.len() - 1].to_vec(),
+        trailing,
+        finish_frame(Some(0), "Exterior", "Wall"),
+        finish_frame(Some(INSTANCE), "Interior", "Wall"),
+        finish_frame(Some(INSTANCE), "Exterior", "Roof"),
+        finish_frame(Some(INSTANCE), "Exterior", "Floor"),
+        finish_frame(Some(76793), "Exterior", "Wall"),
+        finish_frame(Some(12), "Exterior", "Wall"),
+        finish_frame(Some((1 << 30) + 76793), "Exterior", "Wall"),
+        place_request_frame(INSTANCE),
+    ] {
+        assert!(service.handle(OWNER, &packet, &mut stock).is_err());
+        assert_eq!(service.state(), before);
+    }
+    service.set_permission(OWNER, house, GUEST, PERMISSION_CAN_EDIT).unwrap();
+    service.handle(GUEST, &enter_frame(house), &mut stock).unwrap();
+    service.handle(GUEST, &edit_frame(true), &mut stock).unwrap();
+    let applied = service.handle(OWNER, &wall, &mut stock).unwrap();
+    assert!(applied.changed);
+    let saved = service.state();
+    assert_eq!(saved.lots[0].surfaces[&Surface::Wall].definition_id, 76793);
+    for packet in [&clear, &wall] {
+        assert_eq!(
+            service.handle(GUEST, packet, &mut stock).unwrap_err(),
+            ServiceError::Housing(HousingError::NotPropertyOwner)
+        );
+    }
+    stock.instances.remove(0);
+    assert_eq!(
+        service.handle(OWNER, &wall, &mut stock).unwrap_err(),
+        ServiceError::UnknownInstance { instance_id: INSTANCE }
+    );
+    assert_eq!(service.state(), saved);
+    let mut bad = saved;
+    bad.lots[0].surfaces.get_mut(&Surface::Wall).unwrap().definition_id = 76780;
+    assert!(matches!(
+        HousingService::from_state_with_content(config, content, &bad, &no_items()),
+        Err(StateError::Housing(HousingError::CorruptSnapshot))
+    ));
+    let mut empty = service_with_lot();
+    let mut stock = TestStock::new(vec![owned(INSTANCE, 76793, 1)]);
+    enter(&mut empty, &mut stock);
+    assert_eq!(
+        empty.handle(OWNER, &wall, &mut stock).unwrap_err(),
+        ServiceError::NoSurface
+    );
+}
+
 fn pickup_frame(fixture_guid: u64) -> Vec<u8> {
     let mut bytes = BASE_OPCODE.to_le_bytes().to_vec();
     bytes.extend_from_slice(&3u16.to_le_bytes());
@@ -2637,7 +2723,7 @@ fn a_schema_one_document_migrates_placed_by_to_the_owner() {
     enter(&mut service, &mut stock);
     place(&mut service, &mut stock);
     let current = service.state();
-    assert_eq!(current.schema_version, 2);
+    assert_eq!(current.schema_version, SERVICE_SCHEMA_VERSION);
 
     let mut old = serde_json::to_value(&current).unwrap();
     old["schema_version"] = json!(1);

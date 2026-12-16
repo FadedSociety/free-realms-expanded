@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
+  "pc_name_ids": {
+    "76628": [76941, 22959]
+  },
   "source": {
+    "pc_name_ids": "(R) [original, PC locale]. Snowball 76628: PC Global.Text.76941 is absent; 22959 reads Snowball. Description 134564 'Snowball fight!', image 5581, ability 5090. No change to the original table or captured definitions.",
     "movement": "(R) ItemClasses.txt WIELD_TYPE matched to client AnimationGroups.xml: Precursor and Molten hover boots, Sci-Fighter outfit and ice skates. See NOTICE for Sanctuary data.",
     "farm_supplies": "Basic Topsoil lots 78660-78662, seeds (category 302) and supplies (307) missing from inventory.json: FreeRealms-Legacy@9e08202 ClientItemDefinitions, identical in Sanctuary-main@10f129e, with Param1 in Unknown36. Wug sells supplies and Basic Topsoil (client 436188); assortment inferred from Vending Machine wiki rev 46940 (R).",
     "chests": "Ids 910100-910104 are reconstructed (no catalogue holds a Type 28 chest). Each row is the chest opened in the real client on 2026-10-09 (lab report mystery-chest-intake-20261009T192906Z: Type 28, category 408, rarity 3, no trade, no sale, single use), with the series' client text (locale) and icon (Resources/Images/ImageSets.txt mysterychest, mysterychest_scifi, mysterychest_sunstone, mysterychest_seasonal, mysterychest_genie).",

@@ -106,7 +106,7 @@ impl EncounterEngine {
     }
 
     /// One roll in 0..1 on the engine's own generator (the one crits use).
-    fn kit_roll(&mut self) -> f32 {
+    pub(super) fn kit_roll(&mut self) -> f32 {
         self.crit_seed = self
             .crit_seed
             .wrapping_mul(6_364_136_223_846_793_005)
@@ -132,7 +132,7 @@ impl EncounterEngine {
 
     /// One hit of a kit ability, trait or helper through the engine's hit path (shield,
     /// defeat, rewards, win), with the target's own crit vulnerability counted.
-    fn kit_hit(
+    pub(super) fn kit_hit(
         &mut self,
         guid: u64,
         damage: u32,
@@ -174,7 +174,7 @@ impl EncounterEngine {
     }
 
     fn kit_energy(&mut self, delta: i32, out: &mut EncounterOutcome) {
-        let max = self.skills.kit.table.as_ref().map_or(self.rules.energy.max, |t| t.energy.max);
+        let max = self.energy_max();
         let energy = (self.energy + delta).clamp(0, max);
         if energy != self.energy {
             self.energy = energy;
@@ -483,6 +483,7 @@ impl EncounterEngine {
         }
         // Pay the ability cost first, then grant each earned proc, including multi-KOs.
         for guid in landed {
+            self.item_hit(guid, now_ms, &mut out)?;
             self.fire_traits("hit", Some(guid), now_ms, &mut out)?;
         }
         self.reward_traits(crits, 0, now_ms, &mut out)?;
@@ -625,6 +626,7 @@ impl EncounterEngine {
             self.kit_heal_self((damage as f32 * back).round() as u32, now_ms, out);
         }
         self.skills.kit.position = Some(position);
+        self.item_struck(attacker, now_ms, out);
         self.fire_traits("struck", Some(attacker), now_ms, out)
     }
 

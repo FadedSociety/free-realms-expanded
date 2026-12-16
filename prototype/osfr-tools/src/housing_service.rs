@@ -66,6 +66,7 @@ use std::{
 mod wire;
 
 pub mod creative;
+mod surfaces;
 
 /// Base opcode of the whole housing family (`BaseHousingPacket`).
 pub const BASE_OPCODE: u16 = 127;
@@ -100,8 +101,9 @@ pub const REPLY_PLACEMENT_DENIED: u16 = 53;
 
 /// Schema version of the persisted service state. Bump it when `HousingServiceState` changes.
 /// 2 (L045) adds `SavedFixture::placed_by`; a schema-1 document still loads, its fixtures
-/// attributed to the lot owner on restore, and is written back as 2.
-pub const SERVICE_SCHEMA_VERSION: u32 = 2;
+/// attributed to the lot owner on restore. Version 3 adds optional wall and floor
+/// finishes to each lot; older saves have neither.
+pub const SERVICE_SCHEMA_VERSION: u32 = 3;
 /// RECONSTRUCTED bound on the lots one character snapshot may carry.
 pub const MAX_STATE_LOTS: usize = 64;
 /// RECONSTRUCTED bound on the placed fixtures one character snapshot may carry.
@@ -481,6 +483,11 @@ pub enum Request {
     SetEditMode {
         in_edit_mode: bool,
     },
+    /// 127/59 applies a bag selection; 127/60 clears just this surface.
+    Finish {
+        slot: crate::housing::Surface,
+        instance_id: Option<u32>,
+    },
     Leave,
     Enter {
         house_guid: u64,
@@ -529,6 +536,9 @@ pub fn decode_request(inner: &[u8]) -> Result<Request, RequestError> {
     };
     if base != BASE_OPCODE {
         return Err(RequestError::WrongBaseOpcode { found: base });
+    }
+    if matches!(opcode, 59 | 60) {
+        return surfaces::decode(opcode, body);
     }
     if opcode == OP_REQUEST_GRANT {
         return match body.len() {
@@ -825,6 +835,8 @@ pub enum ServiceError {
     },
     /// RECONSTRUCTED server authorization: edit requests require the session's confirmed mode.
     EditModeRequired,
+    NoSurface,
+    WrongSurface,
     /// The live inventory refused the mutation; nothing was committed.
     StockRejected {
         operation: StockOperation,
@@ -923,6 +935,8 @@ impl ServiceError {
             | Self::ContentJson(_)
             | Self::HouseSceneUnavailable { .. } => "That house is unavailable.",
             Self::EditModeRequired => "Enter edit mode before changing fixtures.",
+            Self::NoSurface => "This lot has no customizable wall or floor.",
+            Self::WrongSurface => "That item doesn't match this wall or floor.",
             Self::NotInHouse { .. } => "Enter a lot before editing it.",
             Self::StockRejected { .. } => "The inventory could not apply that change.",
             Self::MalformedRequest(_) | Self::UnresolvedRequest { .. } | Self::Housing(_) => {
@@ -1018,6 +1032,12 @@ pub enum FixtureActor {
     Spawn(Box<NpcSpawn>),
     /// 35/3 RemoveNpc of this actor guid.
     Remove(u64),
+    /// 35/46 or 35/48, targeting only a server-bound house surface.
+    Customize {
+        guid: u64,
+        remove: bool,
+        detail: Box<Customization>,
+    },
 }
 
 impl FixtureActor {
@@ -1025,6 +1045,11 @@ impl FixtureActor {
     pub fn encode_inner(&self) -> io::Result<Vec<u8>> {
         match self {
             Self::Spawn(npc) => world::unframe_tunnel(&startup_world::build_add_npc(npc)),
+            Self::Customize {
+                guid,
+                remove,
+                detail,
+            } => detail.actor_packet(*guid, *remove),
             Self::Remove(guid) => Ok(crate::abilities::effect_packets::encode_remove_gracefully(
                 *guid, 0,
             )),
@@ -1243,6 +1268,13 @@ impl FixtureConfig {
             return Err(ServiceError::FixtureConfigInvalid(
                 "invalid fixture configuration id",
             ));
+        }
+        if self
+            .rows
+            .iter()
+            .any(|row| surfaces::is_finish(row.item_definition_id))
+        {
+            return Err(ServiceError::FixtureConfigInvalid("finish is not furniture"));
         }
         // A negative tint has no unsigned wire form, and an alias longer than the codec's string
         // bound would fail every 127/42 for that row: both are refused here, at load.
@@ -1554,6 +1586,13 @@ impl HousingService {
             .collect();
         let mut placed = BTreeSet::new();
         for lot in &state.lots {
+            if lot
+                .surfaces
+                .iter()
+                .any(|(&slot, &finish)| !surfaces::valid(slot, finish))
+            {
+                return Err(StateError::Housing(HousingError::CorruptSnapshot));
+            }
             for fixture in &lot.fixtures {
                 if !placed.insert(fixture.item_instance_id) {
                     return Err(StateError::PlacedInstanceDuplicated {
@@ -1590,6 +1629,17 @@ impl HousingService {
         content.validate().map_err(StateError::Config)?;
         let mut service = Self::from_state(config, state, inventory)?;
         service.adopt_content(content).map_err(StateError::Config)?;
+        for lot in &state.lots {
+            if lot.surfaces.keys().any(|&slot| {
+                service
+                    .house_definitions
+                    .get(&lot.property_id)
+                    .and_then(|d| d.scene.as_ref())
+                    .is_none_or(|scene| surfaces::targets(&scene.name, slot).is_empty())
+            }) {
+                return Err(StateError::Housing(HousingError::CorruptSnapshot));
+            }
+        }
         Ok(service)
     }
 
@@ -1787,7 +1837,12 @@ impl HousingService {
                 let house_guid = self.house_of(actor_guid)?;
                 self.move_fixture(actor_guid, house_guid, fixture_guid, transform, stock)
             }
-            Request::SetEditMode { in_edit_mode } => self.set_edit_mode(actor_guid, in_edit_mode),
+            Request::SetEditMode { in_edit_mode } => {
+                self.set_edit_mode(actor_guid, in_edit_mode, stock)
+            }
+            Request::Finish { slot, instance_id } => {
+                self.finish(actor_guid, slot, instance_id, stock)
+            }
             Request::PlaceFixtureRequest {
                 selection_id,
                 second: _,
@@ -1904,6 +1959,7 @@ impl HousingService {
             ));
             actors.push(self.fixture_actor(&placed, saved.fixture_definition_id)?);
         }
+        surfaces::replay(&mut actors, &scene.name, &lot, true)?;
         let (spawn_position, spawn_rotation) =
             (definition.spawn_position, definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
@@ -2050,11 +2106,15 @@ impl HousingService {
         let house_guid =
             *(self.entered.get(&actor_guid)).ok_or(ServiceError::NotInHouse { actor_guid })?;
         // Before `end_visit`, which drops a visitor's copy of the lot.
-        let actors = self
-            .housing
-            .saved_fixtures(house_guid)
-            .map(|lot| fixture_removals(&lot))
-            .unwrap_or_default();
+        let lot = self.housing.saved_fixtures(house_guid)?;
+        let mut actors = fixture_removals(&lot);
+        if let Some(scene) = self
+            .house_definitions
+            .get(&lot.property_id)
+            .and_then(|d| d.scene.as_ref())
+        {
+            surfaces::replay(&mut actors, &scene.name, &lot, false)?;
+        }
         self.end_visit(actor_guid);
         Ok(ServiceOutcome {
             zone_change: Some(HousingZoneChange::ReturnToPreviousZone {
@@ -2070,16 +2130,26 @@ impl HousingService {
         &mut self,
         actor_guid: u64,
         in_edit_mode: bool,
+        stock: &dyn FurnitureStock,
     ) -> Result<ServiceOutcome, ServiceError> {
         let house_guid = self.house_of(actor_guid)?;
         self.housing.can_enter(actor_guid, house_guid)?;
-        self.edit_mode.insert(actor_guid, in_edit_mode);
         let lot = self.housing.saved_fixtures(house_guid)?;
+        let previous = self.edit_mode.insert(actor_guid, in_edit_mode);
+        let mut replies = vec![HousingReply::HouseInfo(self.house_info(actor_guid, &lot))];
+        if actor_guid == lot.owner_guid
+            && previous.unwrap_or(false) != in_edit_mode
+            && let Some(scene) = self
+                .house_definitions
+                .get(&lot.property_id)
+                .and_then(|d| d.scene.as_ref())
+            && let Some(group) = surfaces::floor_group(&scene.name, &lot, stock, in_edit_mode)
+        {
+            replies.push(group);
+        }
         Ok(ServiceOutcome {
-            zone_change: None,
-            replies: vec![HousingReply::HouseInfo(self.house_info(actor_guid, &lot))],
-            actors: Vec::new(),
-            changed: false,
+            replies,
+            ..ServiceOutcome::default()
         })
     }
 

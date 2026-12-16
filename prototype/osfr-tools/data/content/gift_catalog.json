@@ -3436,6 +3436,30 @@
       "stock_group": null,
       "note": "charity promotion pet",
       "evidence": "https://freerealms.fandom.com/wiki/Zando (the T-Rex pet of the Haiti relief drive, Jan 15-18 2010); https://eq2.fanbyte.com/wiki/Special_Pets_(FR)"
+    },
+    {
+      "key": "promo-fan-faire-2011-bicycle",
+      "name": "Fan Faire 2011 Bicycle",
+      "items": [
+        {
+          "item_id": 79464,
+          "count": 1,
+          "name_id": 436136
+        }
+      ],
+      "source": "promotional",
+      "code": null,
+      "per": "account",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) A commemorative ride, once per account. Not for sale. The original was an attendee award.",
+      "evidence": "Free Realms Wiki, Fan Faire 2011 Bicycle, revision 50286: exclusive registration reward. (R) Standing reissue instead of an attendance check."
     }
   ],
   "unresolved": [

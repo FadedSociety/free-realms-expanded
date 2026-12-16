@@ -1,0 +1,234 @@
+use super::*;
+use crate::{encounter::FightFact, quest_engine::QuestEvent};
+
+const DEC_13: u64 = 1_797_163_200_000; // 2026-12-13 12:00 UTC
+const DAY: u64 = 86_400_000;
+const OPEN: u64 = DEC_13 + 12 * DAY;
+const COOKIES: [i32; 5] = [76_625, 76_620, 76_634, 76_622, 76_626];
+
+fn load(now: u64, state: Option<GameplayState>) -> Gameplay {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut game = Gameplay::load(&release, state).unwrap();
+    game.set_event_clock(Some(now));
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    game.tick_live_events(1_500, Some(&mut Outcome::default()));
+    game
+}
+
+fn at_trina(game: &Gameplay) -> CharacterState {
+    let (_, position) = game.npc_interaction.as_ref().unwrap().location(TRINA).unwrap();
+    CharacterState { guid: 1, zone_id: 0, position, rotation: [0.0, 0.0, 1.0] }
+}
+
+fn visit(game: &mut Gameplay) -> Outcome {
+    let player = at_trina(game);
+    game.update_npc_visibility(&player).unwrap();
+    let interaction = npc_interaction::NpcInteractRequest { target: TRINA, trailing_flag: false }.encode();
+    game.handle_in_world(&interaction, &player, 9_000).unwrap();
+    let mut talk = vec![26, 0, 10, 0];
+    talk.extend(TRINA.to_le_bytes());
+    talk.extend(1_i32.to_le_bytes());
+    game.handle_in_world(&talk, &player, 9_010).unwrap()
+}
+
+fn reply(game: &mut Gameplay, id: u32, sub: u8) -> Outcome {
+    let mut packet = vec![49, 0, sub, 0, 0, 0];
+    packet.extend(id.to_le_bytes());
+    if sub == 2 {
+        packet.push(1);
+    }
+    game.handle_in_world(&packet, &at_trina(game), 5_000).unwrap()
+}
+
+fn start(game: &mut Gameplay, n: usize) {
+    let id = QUESTS[n - 1];
+    let engine = game.npc_quests.as_mut().unwrap();
+    let offer = engine.offer(id, TRINA);
+    assert!(offer.changed, "Day {n}: {:?}", offer.denial);
+    reply(game, id, 2);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(id).unwrap().status, QuestStatus::Active);
+}
+
+fn count(game: &Gameplay, id: i32) -> u32 {
+    game.inventory.state().items.iter().filter(|i| i.definition_id == id).map(|i| i.count).sum()
+}
+
+fn wallet(game: &Gameplay) -> &station_cash::Wallet {
+    game.npc_coin_shop.as_ref().unwrap().sc_wallet()
+}
+
+/// Everett supplies the one cookie not dropped by Crafty Robgoblins.
+fn earn_penguin_cookie(game: &mut Gameplay) {
+    let id = 3_954_720;
+    let everett = 9_500_000_745;
+    assert!(game.npc_quests.as_mut().unwrap().offer(id, everett).changed);
+    reply(game, id, 2);
+    let engine = game.npc_quests.as_mut().unwrap();
+    for _ in 0..50 {
+        engine.on_event(QuestEvent::CollectNode { node_type: "quest-coal".into() }).unwrap();
+    }
+    engine.on_event(QuestEvent::TalkToNpc { npc_id: everett }).unwrap();
+    reply(game, id, 14);
+    assert_eq!(count(game, 76_634), 1);
+}
+
+/// Drive the production event consumer and 49/14. The snowball challenge producer
+/// itself is exercised through Go and clicks in world_challenge/tests.rs.
+fn earn(game: &mut Gameplay, n: usize) {
+    start(game, n);
+    let id = QUESTS[n - 1];
+    let mut out = Outcome::default();
+    match n {
+        3 | 10 => {
+            let fight = if n == 3 { 14_028 } else { 14_045 };
+            game.credit_combat(vec![], vec![], None, vec![], vec![FightFact::Won { fight }], &mut out).unwrap();
+        }
+        4 => {
+            for cookie in COOKIES {
+                game.inventory.consume_definition(cookie, 1).unwrap();
+                game.emit_item_use(Some(cookie), &mut out).unwrap();
+            }
+        }
+        8 => {
+            game.emit_item_use(Some(76_624), &mut out).unwrap();
+            assert_eq!(game.npc_quests.as_ref().unwrap().progress(id).unwrap().counts, [1]);
+            game.emit_item_use(Some(76_624), &mut out).unwrap();
+        }
+        _ => {
+            let minigame_id = [351, 733, 0, 0, 600, 734, 641, 0, 43, 0, 40, 735][n - 1];
+            for _ in 0..if n == 5 { 10 } else { 1 } {
+                game.npc_quest_event(QuestEvent::FinishMinigame { minigame_id }, &mut out).unwrap();
+            }
+        }
+    }
+    game.npc_quest_event(QuestEvent::TalkToNpc { npc_id: TRINA }, &mut out).unwrap();
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(id));
+    let present = 911_101 + n as i32;
+    let before = count(game, present);
+    let paid = reply(game, id, 14);
+    assert!(paid.changed && count(game, present) == before + 1, "Day {n} present");
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(id).unwrap().status, QuestStatus::Completed);
+    if n == 3 || n == 8 {
+        for cookie in COOKIES {
+            let expected = u32::from(n == 8 || cookie != 76_634);
+            assert_eq!(count(game, cookie), expected, "Day {n} cookie {cookie}");
+        }
+        assert_eq!(count(game, 911_134), 0, "no inert box");
+        if n == 3 {
+            earn_penguin_cookie(game);
+        }
+    }
+}
+
+#[test]
+fn all_twelve_earned_days_open_at_trina_once_even_after_trade_and_relog() {
+    let mut game = load(DEC_13, None);
+    assert!(!game.npc_quests.as_mut().unwrap().offer(QUESTS[1], TRINA).changed);
+    earn(&mut game, 1);
+    assert_eq!(count(&game, FIRST_BOW), 1, "first-day bow");
+    reply(&mut game, QUESTS[0], 14);
+    assert_eq!(count(&game, FIRST_BOW), 1, "49/14 replay");
+    game.set_event_clock(Some(DEC_13 + 11 * DAY));
+    game.tick_live_events(30_000, Some(&mut Outcome::default()));
+    // The previously playable three and bought bows cannot replace the other days.
+    for n in [7, 9, 11] {
+        earn(&mut game, n);
+    }
+    assert_eq!(count(&game, FIRST_BOW + 6), 0, "no late free bow");
+    let mut partial = game.clone();
+    partial.inventory.grant(0, FIRST_BOW + 6, 1).unwrap();
+    partial.set_event_clock(Some(OPEN));
+    partial.open_big_present(TRINA, &mut Outcome::default());
+    assert_eq!(count(&partial, BEAR), 0);
+    for n in [2, 3, 4, 5, 6, 8, 10, 12] {
+        earn(&mut game, n);
+    }
+    assert_eq!(count(&game, FIRST_BOW + 11), 1);
+    assert_eq!(game.twelve_days.unwrap().earned, ALL);
+    assert_eq!(count(&game, BEAR), 0, "not before opening day");
+    let save: GameplayState = serde_json::from_slice(&serde_json::to_vec(&game.state()).unwrap()).unwrap();
+    let mut game = load(OPEN, Some(save));
+    let mut owned = game.clone();
+    owned.inventory.grant(0, BEAR, 1).unwrap();
+    let sc = wallet(&owned).balance;
+    visit(&mut owned);
+    assert_eq!(count(&owned, BEAR), 1);
+    assert_eq!(wallet(&owned).balance, sc);
+    assert!(wallet(&owned).earned_rides.contains(&(BEAR as u32)));
+
+    let mut full = game.clone();
+    for tint in 1..=crate::inventory::BAG_STACKS as i32 {
+        if full.inventory.state().bag_stacks() == crate::inventory::BAG_STACKS { break; }
+        full.inventory.grant_with_tint(0, 76_624, 1, tint).unwrap();
+    }
+    let refused = visit(&mut full);
+    assert!(refused.replies.iter().any(|p| String::from_utf8_lossy(p).contains("Make room")));
+    assert_eq!(count(&full, BEAR), 0);
+    assert!(!wallet(&full).earned_rides.contains(&(BEAR as u32)));
+    full.inventory.consume_definition(76_624, 1).unwrap();
+    visit(&mut full);
+    assert_eq!(count(&full, BEAR), 1);
+
+    let sc = wallet(&game).balance;
+    assert!(visit(&mut game).changed);
+    assert_eq!(count(&game, BEAR), 1);
+    assert_eq!(wallet(&game).balance, sc, "no purchase or SC substitute");
+    game.inventory.consume_definition(BEAR, 1).unwrap(); // no longer in this bag
+    let mut again = load(OPEN, Some(game.state()));
+    visit(&mut again);
+    assert_eq!(count(&again, BEAR), 0, "durable proof, not just current ownership");
+    assert!(wallet(&again).earned_rides.contains(&(BEAR as u32)));
+}
+
+#[test]
+fn late_last_day_awards_only_after_turnin_and_a_new_run_cannot_mix_receipts() {
+    let mut game = load(OPEN, None);
+    for n in 1..12 {
+        earn(&mut game, n);
+    }
+    assert_eq!(count(&game, BEAR), 0);
+    let next = OPEN + 365 * DAY;
+    let mut new_run = load(next, Some(game.state()));
+    earn(&mut new_run, 12);
+    assert_eq!(new_run.twelve_days.unwrap().earned, 1 << 11);
+    assert_eq!(count(&new_run, BEAR), 0);
+    assert!(new_run.npc_quests.as_mut().unwrap().offer(QUESTS[0], TRINA).changed);
+
+    let id = QUESTS[11];
+    start(&mut game, 12);
+    let engine = game.npc_quests.as_mut().unwrap();
+    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 735 }).unwrap();
+    assert!(engine.begin_turnin(id, TRINA).changed);
+    assert_eq!(count(&game, BEAR), 0, "ready is not turned in");
+    let mut blocked = game.clone();
+    blocked.event_watch.seasons.as_mut().unwrap().set_hand_modes(BTreeMap::from([(EVENT.to_owned(), Mode::Off)]));
+    reply(&mut blocked, id, 14);
+    assert_eq!(count(&blocked, BEAR), 0, "a late reply cannot override a closure");
+    assert_eq!(count(&blocked, 911_113), 0);
+    reply(&mut game, id, 14);
+    reply(&mut game, id, 14);
+    assert_eq!(count(&game, BEAR), 1);
+    assert_eq!(count(&game, 911_113), 1);
+    assert_eq!(count(&game, FIRST_BOW + 11), 0, "late even for Day 12");
+}
+
+#[test]
+fn manual_window_allows_catch_up_but_requires_one_of_the_six_actual_snowhill_wins() {
+    let july = 1_784_116_800_000;
+    let mut game = load(july, None);
+    assert!(!game.npc_quests.as_mut().unwrap().offer(QUESTS[9], TRINA).changed);
+    game.event_watch.seasons.as_mut().unwrap().set_hand_modes(BTreeMap::from([(EVENT.to_owned(), Mode::On)]));
+    game.apply_events(july, Some(&mut Outcome::default()));
+    start(&mut game, 10);
+    let id = QUESTS[9];
+    let engine = game.npc_quests.as_ref().unwrap();
+    for fight in [14_013, 14_044, 14_045, 14_016, 14_027, 14_034] {
+        let mut copy = engine.clone();
+        for outside in [14_028, 13_015] {
+            copy.on_event(QuestEvent::CompleteDungeon { encounter_id: outside }).unwrap();
+        }
+        assert_eq!(copy.progress(id).unwrap().counts, [0]);
+        copy.on_event(QuestEvent::CompleteDungeon { encounter_id: fight }).unwrap();
+        assert_eq!(copy.progress(id).unwrap().counts, [1], "fight {fight}");
+    }
+}

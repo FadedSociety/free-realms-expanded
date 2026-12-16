@@ -61,6 +61,8 @@ struct Table {
     flags: Vec<String>,
     /// Wield type per item class, from captured rows; a class that is absent reads 0 (R).
     wield_by_class: BTreeMap<i32, i32>,
+    #[serde(default)]
+    pc_name_ids: NameOverrides,
     rows: Vec<Row>,
 }
 
@@ -99,8 +101,10 @@ impl Row {
     }
 }
 
+pub(super) type NameOverrides = BTreeMap<i32, [i32; 2]>;
+
 /// Every definition in a table file, bounded like the lab catalogue.
-pub(super) fn load(bytes: &[u8]) -> io::Result<BTreeMap<i32, Definition>> {
+pub(super) fn load(bytes: &[u8]) -> io::Result<(BTreeMap<i32, Definition>, NameOverrides)> {
     let table: Table = serde_json::from_slice(bytes).map_err(invalid)?;
     if table.schema_version != 1
         || table.columns != COLUMNS
@@ -146,5 +150,5 @@ pub(super) fn load(bytes: &[u8]) -> io::Result<BTreeMap<i32, Definition>> {
             return Err(invalid("duplicate item table row"));
         }
     }
-    Ok(definitions)
+    Ok((definitions, table.pc_name_ids))
 }

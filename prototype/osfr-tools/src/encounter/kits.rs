@@ -8,6 +8,7 @@
 use super::*;
 
 mod cast;
+pub(super) mod equipment;
 pub mod status;
 pub mod table;
 
@@ -44,6 +45,7 @@ pub struct KitState {
     /// Each job's equipped weapon by profile id, as gameplay last reported it (`equip_weapon`).
     pub weapons: BTreeMap<i32, WeaponFacts>,
     pub cast: Option<Cast>,
+    pub(super) gear: equipment::Gear,
 }
 
 /// One filled action-bar slot, as packet 36/5 lists it.

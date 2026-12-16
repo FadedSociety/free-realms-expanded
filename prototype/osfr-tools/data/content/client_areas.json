@@ -110,6 +110,15 @@
       "end_day": 15,
       "area_ids": [],
       "source": "fanbyte Category:Seaside_Summer_Splash: 'the Seaside Summer Splash celebration, which ran from July 3 to July 15, 2009' (lab/references/fanbyte-quest-pages-20261111). (R) Only 2009 is dated and the yearly repeat follows the owner's once-a-year rule (2026-11-10). No switchable client area carries this season's name in FabledRealmsAreas.xml, so area_ids is empty and the row only gates events."
+    },
+    {
+      "name": "World Cup",
+      "start_month": 6,
+      "start_day": 11,
+      "end_month": 7,
+      "end_day": 11,
+      "area_ids": [],
+      "source": "(R) Annual shop window using the 2010 tournament dates, June 11 through July 11. The archived sale was World Cup only; no client area switches."
     }
   ]
 }

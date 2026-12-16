@@ -281,11 +281,11 @@ impl Gameplay {
         // `stage_job_selection`, `begin_kart_race`, `begin_derby`), so the marker pass that ends
         // this packet reads the new job.
         self.refresh_npc_quest_eligibility(current_unix_seconds());
-        self.sync_player_level(out);
         // Repair the outfit and weapon before the bar: T521 labels the basic
         // slot from the live slot-7 weapon, so a job re-armed here must not
         // send the empty bar first.
         self.ensure_outfit(job, out)?;
+        self.sync_player_level(out);
         // The bar goes through the power-up seam: a held kind keeps its slot.
         if self.abilities.is_some() {
             out.replies.extend(self.ability_activation_for(job)?);

@@ -171,6 +171,8 @@ pub(super) struct CombatScale {
     /// Health a regenerating enemy regains per second of a fight, in percent.
     enemy_regen_percent: f32,
     defense: Defense,
+    /// Older custom scales predate item passives.
+    pub(super) equipment: Option<kits::equipment::Tuning>,
     player: PlayerRow,
     /// Walk, run and return-home speed per body class.
     speeds: BTreeMap<String, [f32; 3]>,
@@ -248,6 +250,9 @@ impl CombatScale {
             && scale.defense.piece.iter().all(|p| positive(*p, 100_000.0))
             && positive(scale.defense.pieces, 100.0)
             && positive(scale.defense.half_sets, 100.0)
+            && scale.equipment.as_ref().is_none_or(|gear| {
+                gear.valid() && scale.source.iter().any(|s| s.field == "equipment")
+            })
             && positive(player.damage_multiplier, 100.0)
             && crit(player.ability_crit)
             && crit(player.melee_crit)
@@ -487,10 +492,17 @@ let steps = (level.clamp(1, self.max_level) - 1) as f32 / self.health_step_level
     /// Damage a player takes from a raw hit: Defense removes `D / (D + K)` of it, where K is
     /// `half_sets` full clothing sets of the tier, then Absorb comes off flat.
     pub(super) fn mitigate(&self, raw: u32, defense: u32, absorb: u32, tier: u8) -> u32 {
-        let set = self.defense.pieces * self.defense.piece[self.tier_index(tier)];
-        let (k, defense) = (self.defense.half_sets * set, defense as f32);
-        let taken = (raw as f32 * (1.0 - defense / (defense + k))).round() as u32;
+        let taken = (raw as f32 * self.defense_factor(defense as f32, tier)).round() as u32;
         taken.saturating_sub(absorb)
+    }
+
+    fn defense_factor(&self, defense: f32, tier: u8) -> f32 {
+        let set = self.defense.pieces * self.defense.piece[self.tier_index(tier)];
+        1.0 - defense / (defense + self.defense.half_sets * set)
+    }
+
+    pub(super) fn armor_factor(&self, pieces: u32, tier: u8) -> f32 {
+        self.defense_factor(pieces as f32 * self.defense.piece[self.tier_index(tier)], tier)
     }
 
     /// Walk, run and return-home speed of a body class (`small`, `pack`, `large`).

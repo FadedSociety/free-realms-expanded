@@ -6,7 +6,7 @@ impl Gameplay {
     /// Max health and weapon damage follow the active combat job's level
     /// (final-era scaling in the encounter engine); other jobs stay at the
     /// level-1 baseline.
-    pub(super) fn sync_player_level(&mut self, out: &mut Outcome) {
+    pub(crate) fn sync_player_level(&mut self, out: &mut Outcome) {
         let Some(profile) = self.profiles.as_ref().map(Profiles::active) else {
             return;
         };
@@ -14,9 +14,11 @@ impl Gameplay {
             .abilities
             .as_ref()
             .is_some_and(|a| a.supports_basic(profile));
-        let level = if combat { self.job_level(profile) } else { 1 };
+        let level = self.job_level(profile);
         if let Some(encounter) = self.encounter.as_mut() {
-            out.replies.extend(encounter.set_player_job(profile, level));
+            let worn = self.inventory.equipped_passives(profile, level);
+            let tool = encounter.set_worn_job(profile, level, combat, worn, &mut out.replies);
+            self.consumable_effects.sync_tool(encounter.stat_owner(), tool, &mut out.replies);
             self.health_synced = true;
         }
         self.sync_weapon();

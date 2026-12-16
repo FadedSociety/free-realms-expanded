@@ -236,6 +236,7 @@ pub(crate) enum AnyOfFamily {
     GatherResource,
     /// Combat design section 12: "defeat any of these kinds" as plain `defeat` leaves.
     Defeat,
+    CompleteDungeon,
 }
 
 /// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
@@ -249,6 +250,8 @@ pub enum AnyOfTarget {
     GatherResource { resource_id: u32 },
     /// One enemy definition; the leaf has no place or condition of its own.
     Defeat { model_id: u32 },
+    /// One terminal battle win, under the same id as the plain goal.
+    CompleteDungeon { encounter_id: u32 },
 }
 
 impl AnyOfTarget {
@@ -258,6 +261,7 @@ impl AnyOfTarget {
             Self::CollectItem { .. } => AnyOfFamily::CollectItem,
             Self::GatherResource { .. } => AnyOfFamily::GatherResource,
             Self::Defeat { .. } => AnyOfFamily::Defeat,
+            Self::CompleteDungeon { .. } => AnyOfFamily::CompleteDungeon,
         }
     }
 
@@ -265,6 +269,9 @@ impl AnyOfTarget {
     fn target_id(&self) -> Option<u64> {
         match self {
             Self::Defeat { model_id } => (*model_id != 0).then_some(u64::from(*model_id)),
+            Self::CompleteDungeon { encounter_id } => {
+                (*encounter_id != 0).then_some(u64::from(*encounter_id))
+            }
             Self::TalkToNpc { npc_id } => (*npc_id != 0).then_some(*npc_id),
             Self::CollectItem { item_id } => u64::try_from(*item_id).ok().filter(|id| *id > 0),
             Self::GatherResource { resource_id } => {
@@ -1590,7 +1597,9 @@ fn validate_goal(
                     )?,
                     // The quest engine validates the resource binding, like gather_resource;
                     // the reachability gate resolves a defeat leaf's kind.
-                    AnyOfTarget::GatherResource { .. } | AnyOfTarget::Defeat { .. } => {}
+                    AnyOfTarget::GatherResource { .. }
+                    | AnyOfTarget::Defeat { .. }
+                    | AnyOfTarget::CompleteDungeon { .. } => {}
                 }
             }
             Ok(())

@@ -249,9 +249,8 @@ impl PlaceFixture {
     }
 }
 
-/// Legacy-reference customization block (Sanctuary `CustomizationDetail` order); retail semantics
-/// and value rules remain unverified.
-#[derive(Clone, Debug, PartialEq)]
+/// Shared 127/40 and 35/46,48 material block (reader 008e8510).
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Customization {
     pub kind: i32,
     pub texture_alias: String,
@@ -261,6 +260,16 @@ pub struct Customization {
 }
 
 impl Customization {
+    /// 0092f460 cases 46 and 48 -> 0090a350/0090a3b0: actor GUID and the same
+    /// detail block. The removal needs the original aliases to reset (00780350).
+    pub(crate) fn actor_packet(&self, guid: u64, remove: bool) -> io::Result<Vec<u8>> {
+        let mut writer = Writer::new(35);
+        writer.out.extend_from_slice(&[if remove { 48 } else { 46 }, 0]);
+        writer.u64(guid);
+        self.encode(&mut writer)?;
+        Ok(writer.finish())
+    }
+
     fn encode(&self, writer: &mut Writer) -> io::Result<()> {
         writer.i32(self.kind);
         writer.string(&self.texture_alias)?;
@@ -283,7 +292,7 @@ impl Customization {
 
 /// Local fixture-record projection guided by the client reader and Legacy `FixtureInstance` shape.
 /// Unknown fields are not evidence of retail server values.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct FixtureInstance {
     pub guid: u64,
     pub house_guid: u64,
@@ -427,7 +436,7 @@ pub struct FixtureAction {
 
 /// Legacy-reference `FixtureDefinition` projection (variable length; 50 bytes with empty strings
 /// and actions under this local codec).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct FixtureDefinition {
     pub id: i32,
     pub item_definition_id: i32,

@@ -88,6 +88,7 @@ pub(super) struct ArenaTick<'a> {
     pub(super) skills: &'a SkillEffects,
     pub(super) hit_effects: &'a wire::HitEffects,
     pub(super) mitigation: f32,
+    pub(super) absorb: u32,
     pub(super) dodge: u32,
     pub(super) player_health: u32,
     pub(super) max_health: u32,
@@ -516,7 +517,8 @@ impl ArenaSim {
         if t.dodge > 0 && self.roll() * 100.0 < t.dodge as f32 {
             return 0;
         }
-        let attack_damage = (base as f32 * hit * t.mitigation * t.skills.kit.book.dealt(guid)).round() as u32;
+        let raw = (base as f32 * hit * t.mitigation * t.skills.kit.book.dealt(guid)).round() as u32;
+        let attack_damage = raw.saturating_sub(t.absorb);
         let left = t.player_health.saturating_sub(taken);
         let damage = attack_damage.min(left);
         if damage > 0 && t.skills.kit.table.is_some() {
@@ -855,6 +857,7 @@ impl EncounterEngine {
                 behaviours: &self.behaviour_of,
                 skills: &self.skills,
                 mitigation: p.mitigation,
+                absorb: p.absorb,
                 dodge: p.dodge,
                 player_health: p.health,
                 max_health: p.max_health,
@@ -931,6 +934,7 @@ impl EncounterEngine {
             behaviours: &self.behaviour_of,
             skills: &self.skills,
             mitigation,
+            absorb: self.kit_state.gear.absorb,
             dodge: self.skills.kit.passive.dodge,
             player_health: self.state.player_health,
             max_health: self.max_health,

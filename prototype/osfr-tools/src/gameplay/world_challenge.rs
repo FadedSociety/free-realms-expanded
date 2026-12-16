@@ -158,6 +158,13 @@ impl Gameplay {
         }
     }
 
+    fn challenge_available(&self, id: u32) -> bool {
+        !crate::world_challenge::snowball_round(id)
+            || (self.event_running("twelve_days")
+                && self.event_running("snow_days")
+                && self.npc_quests.as_ref().is_some_and(|engine| engine.wants_minigame(id)))
+    }
+
     /// The giver's menu choice: put the start screen (39/16) up. A refusal is one chat line.
     pub(super) fn begin_world_challenge(
         &mut self,
@@ -174,7 +181,7 @@ impl Gameplay {
             .content
             .as_ref()
             .and_then(|content| content.get(id))
-            .filter(|row| row.giver == giver)
+            .filter(|row| row.giver == giver && self.challenge_available(id))
             .cloned();
         let Some(row) = row else {
             return Ok(refuse(UNAVAILABLE));
@@ -300,7 +307,7 @@ impl Gameplay {
         ) else {
             return Ok(());
         };
-        let Some(row) = content.get(offered.id).cloned() else {
+        let Some(row) = content.get(offered.id).filter(|_| self.challenge_available(offered.id)).cloned() else {
             self.world_challenge.cancel(out, UNAVAILABLE);
             return Ok(());
         };
@@ -440,7 +447,7 @@ impl Gameplay {
             return Ok(());
         };
         let row = Arc::clone(session.challenge());
-        let won = end == End::Won;
+        let won = end == End::Won && self.challenge_available(row.id);
         let verdict = Verdict {
             won,
             stars: if won { session.xp() } else { 0 },

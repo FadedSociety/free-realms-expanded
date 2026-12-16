@@ -27,7 +27,7 @@
       "name": "12 Days of Presents",
       "season": "12 Days of Presents",
       "mode": "calendar",
-      "source": "Trina Turtledove's daily challenges, wiki pages 'Day 9: Snowhill Soccer' and 'Day 11: Snowhill Derby' (the other ten days have no record yet)."
+      "source": "Trina Turtledove's twelve daily challenges. Fanbyte 12 Days of Holidays 2012; (R) annual return, final turn-in on December 25."
     },
     {
       "key": "festival_of_hearts",
@@ -84,6 +84,13 @@
       "season": "Seaside Summer Splash",
       "mode": "calendar",
       "source": "Category 'Seaside Summer Splash' (fanbyte harvest 2026-11-02, category 'Free Realms Events'; the category page fetched 2026-11-11): its quests carry live_event seaside_summer_splash (scripts/quest_fidelity.py)."
+    },
+    {
+      "key": "world_cup",
+      "name": "World Cup",
+      "season": "World Cup",
+      "mode": "calendar",
+      "source": "Fanbyte 2010 World Cup soccer shirts and flags. (R) Reissue all 32 country pairs together each year."
     }
   ]
 }

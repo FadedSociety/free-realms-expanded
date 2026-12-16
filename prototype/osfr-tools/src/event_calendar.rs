@@ -479,6 +479,31 @@ impl EventCalendar {
         self.running(areas, unix_ms).any(|event| event.key == key)
     }
 
+    /// The current run and its one-based local day for a staged event. A hand opening
+    /// outside the dated season, or a short rotation, has no daily schedule (catch-up).
+    /// A rotation gets its own start even if adjacent turns name the same event.
+    pub(crate) fn daily_window(&self, key: &str, areas: &ClientAreas, unix_ms: u64) -> Option<(i64, Option<i64>)> {
+        if !self.is_running(key, areas, unix_ms) {
+            return None;
+        }
+        let event = self.content.events.iter().find(|e| e.key == key)?;
+        let minute = areas.local_minute(unix_ms);
+        let today = minute.div_euclid(DAY);
+        let (year, month, day) = civil(today);
+        if event.by_date && let Some((m, d)) = areas.dated_start(&event.season, unix_ms) {
+            let start = (i64::from(m), i64::from(d));
+            let year = year - i64::from((month, day) < start);
+            let first = days_from_civil(year, start.0, start.1);
+            return Some((first * DAY, Some(today - first + 1)));
+        }
+        if let Some(turn) = self.turns_at(minute).find(|turn| turn.event == key) {
+            return Some((turn.starts, None));
+        }
+        // (R) Hand modes have no dated start. Keep one manual run per local year,
+        // separate from the dated one, even across a close/reopen or a relog.
+        Some((-year, None))
+    }
+
     /// The quests of the events running at `unix_ms`.
     pub fn open_quests(&self, areas: &ClientAreas, unix_ms: u64) -> BTreeSet<u32> {
         (self.running(areas, unix_ms))

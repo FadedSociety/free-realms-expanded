@@ -417,7 +417,7 @@ impl EncounterEngine {
         self.energy -= ability.energy_cost;
         if ability.energy_cost > 0 {
             out.replies
-                .push(build_energy(self.energy, self.rules.energy.max));
+                .push(build_energy(self.energy, self.energy_max()));
             self.energy_regen_at = now_ms.saturating_add(self.rules.energy.step_ms);
         }
         self.ability_ready.insert(
@@ -598,15 +598,15 @@ impl EncounterEngine {
     pub(super) fn regenerate_energy(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
         // With the kits live the captured rhythm applies (+4 once a second), plus what
         // traits and statuses add; otherwise the rules' own step.
-        let (max, step, step_ms) = match &self.skills.kit.table {
+        let max = self.energy_max();
+        let (step, step_ms) = match &self.skills.kit.table {
             Some(table) if self.kit_applies(self.player_profile) => (
-                table.energy.max,
                 table.energy.per_tick
                     + self.skills.kit.passive.energy_per_tick
                     + self.skills.kit.book.energy_per_tick(kits::status::ME),
                 table.energy.tick_ms,
             ),
-            _ => (self.rules.energy.max, self.rules.energy.step, self.rules.energy.step_ms),
+            _ => (self.rules.energy.step, self.rules.energy.step_ms),
         };
         if self.energy < max && now_ms >= self.energy_regen_at {
             self.energy = (self.energy + step).min(max);
@@ -638,7 +638,7 @@ impl EncounterEngine {
             return;
         }
         let step = ((max as f32 * percent * self.skills.kit.passive.regen / 100.0).round() as u32).max(1);
-        let health = health.saturating_add(step).min(max);
+        let health = health.saturating_add(step).saturating_add(self.kit_state.gear.regen).min(max);
         (regen.seen, regen.next_at) = (health, now_ms.saturating_add(1_000));
         // No save of its own, as a heal over time: the next change saves the health with it.
         self.state.player_health = health;

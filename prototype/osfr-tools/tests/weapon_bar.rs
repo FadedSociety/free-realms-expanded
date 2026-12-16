@@ -170,6 +170,23 @@ fn give(game: &mut Gameplay, character: &CharacterState, definition: i32, now: u
         .id
 }
 
+#[test]
+fn ring_energy_follows_the_active_outfit_not_the_bag() {
+    let f = Fixture::new();
+    let (mut game, character) = f.game();
+    let ring = give(&mut game, &character, 75260, 110);
+    let capacity = |out: &Outcome| {
+        out.replies.iter().rev().find(|p| p.starts_with(&[38, 0, 13, 0]))
+            .map(|p| i32::from_le_bytes(p[8..12].try_into().unwrap()))
+    };
+    let worn = game.handle_in_world(&equip(ring, BRAWLER, 8), &character, 120).unwrap();
+    let full = capacity(&worn).expect("putting on the energy ring changes capacity");
+    let replay = game.handle_in_world(&equip(ring, BRAWLER, 8), &character, 130).unwrap();
+    assert_eq!(capacity(&replay), None);
+    let removed = game.handle_in_world(&unequip(8, BRAWLER), &character, 140).unwrap();
+    assert!(capacity(&removed).expect("the ring came off") < full);
+}
+
 fn toolbars(out: &Outcome) -> Vec<&Vec<u8>> {
     out.replies
         .iter()

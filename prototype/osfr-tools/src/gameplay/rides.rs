@@ -95,6 +95,7 @@ impl Gameplay {
 
     fn run_factor(&self) -> f32 {
         self.encounter.as_ref().map_or(1.0, |engine| engine.run_speed_factor())
+            * self.consumable_effects.run_factor()
     }
 
     /// T532: the live happy-pet bonus for the movement allowance; 0 without the buff.
@@ -518,7 +519,14 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) {
-        if self.pets.active_pet_id().is_none() && !self.resummon_pet(character, now_ms, out) {
+        if let Some(packet) = self.pets.end_trial(now_ms, false) {
+            out.nearby.push(packet.clone());
+            out.replies.push(packet);
+        }
+        if self.pets.active_pet_id().is_none()
+            && !self.pets.has_trial()
+            && !self.resummon_pet(character, now_ms, out)
+        {
             return;
         }
         let terrain = self.terrain.clone();
@@ -594,6 +602,18 @@ impl Gameplay {
         zoned: bool,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        if self.pets.has_trial() {
+            let force = zoned || self.blocks(|g| g.pets);
+            if let Some(packet) = self.pets.end_trial(now_ms, force) {
+                let mut out = Outcome::default();
+                if zoned {
+                    out.replies.extend(self.pets.clear_treasure());
+                }
+                out.nearby.push(packet.clone());
+                out.replies.push(packet);
+                return Ok(out);
+            }
+        }
         if !zoned {
             return Ok(Outcome::default());
         }

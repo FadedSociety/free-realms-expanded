@@ -324,6 +324,33 @@
       "source": "C3 item_behaviour: item text 'If it be cake you want, you've come to the right place.'; prop 2115 mkt_cakes_pirate_01.adr; a click turns the clicker into a pirate skeleton 2121 skeleton_m_pirate.adr for 30 minutes (R: 'cursed booty', the regional birthday cakes' length); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
     },
     {
+      "item_id": 4828,
+      "name_id": 5663,
+      "model_id": 2133,
+      "cursor_id": 5,
+      "animation_id": 1,
+      "spawn_effect_ids": [
+        21
+      ],
+      "lifetime_ms": 60000,
+      "item_cooldown_ms": 60000,
+      "click_window_ms": 5000,
+      "click_range_m": 5.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 3843,
+      "outcomes": [
+        {
+          "effect": {
+            "pet_trial": {
+              "item_id": 17841
+            }
+          },
+          "duration_ms": 300000
+        }
+      ],
+      "source": "C3 item_behaviour: Balloon Pet Pumper: wiki rev 48101 place and dispense a temporary balloon animal, fanbyte unlimited use; 2133 hsg_balloon_maker_01.adr, a five-minute follower from pet 17841 model 2151 dog_large_balloondog.adr (R); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
+    },
+    {
       "item_id": 4829,
       "name_id": 5664,
       "model_id": 1836,
@@ -365,6 +392,33 @@
         }
       ],
       "source": "C3 item_behaviour: item text 'It's full of birthday party supplies! Place this crate on the ground to get the party started.'; prop 1836 hsg_crate_01.adr and its fireworks 16517, 16516 and 16441 (Sanctuary-BubbaJoeX Consumables.json Cakes ItemId 4829); a click sets one off on the clicker for 10 s (R); the balloons it hands out are not wired; cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
+    },
+    {
+      "item_id": 9114,
+      "name_id": 5042,
+      "model_id": 2200,
+      "cursor_id": 5,
+      "animation_id": 1,
+      "spawn_effect_ids": [
+        21
+      ],
+      "lifetime_ms": 60000,
+      "item_cooldown_ms": 60000,
+      "click_window_ms": 5000,
+      "click_range_m": 5.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 3843,
+      "outcomes": [
+        {
+          "effect": {
+            "pet_trial": {
+              "item_id": 55840
+            }
+          },
+          "duration_ms": 300000
+        }
+      ],
+      "source": "C3 item_behaviour: Ghost Tails Campfire: fanbyte place and click for a trial ghost pet, unlimited use; 2200 mkt_campfire_01.adr, a five-minute follower from pet 55840 model 1018 dog_large_pointyghost.adr (R); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
     },
     {
       "item_id": 9296,
@@ -910,6 +964,35 @@
         }
       ],
       "source": "C3 item_behaviour: item text 'Stockings come stuffed with holiday fireworks!'; prop 1971 mkt_holiday_fireplace_01.adr; a click sets off one holiday firework on the clicker for 10 s: 16413, 16380 or 16381 (R: B1's 2011 firework effects; the firework items are not handed out); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
+    },
+    {
+      "item_id": 76643,
+      "name_id": 134441,
+      "model_id": 1972,
+      "cursor_id": 5,
+      "animation_id": 1,
+      "spawn_effect_ids": [
+        21
+      ],
+      "lifetime_ms": 60000,
+      "item_cooldown_ms": 60000,
+      "click_window_ms": 5000,
+      "click_range_m": 5.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 3843,
+      "outcomes": [
+        {
+          "effect": {
+            "dispenser": {
+              "item_id": 76628,
+              "rare_item_id": 76629,
+              "rare_one_in": 5
+            }
+          },
+          "duration_ms": 0
+        }
+      ],
+      "source": "C3 item_behaviour: Snowball Creation Unit: fanbyte place and click for one Snowball, unlimited use; 1972 mkt_snowball_creation_unit_01.adr, text 134548 'pure snow... most of the time' (R: one in five is a Yellow Snowball); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
     },
     {
       "item_id": 77330,

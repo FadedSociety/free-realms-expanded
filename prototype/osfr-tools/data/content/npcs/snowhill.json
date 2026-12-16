@@ -44978,26 +44978,74 @@
       ],
       "quests_given": [
         {
-          "quest_id": 3950114,
-          "title": "Day 9: Snowhill Soccer",
-          "title_string_id": 441110,
+          "quest_id": 3958511,
+          "title": "Day 1: Penguin Defense",
+          "title_string_id": 441078,
           "relation": "gives",
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Day 9: Snowhill Soccer (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_day_9_snowhill_soccer_a49743)."
+              "evidence": "Day 1: Penguin Defense (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_1_penguin_defense_341847)."
             }
           ]
         },
         {
-          "quest_id": 3953095,
-          "title": "Day 11: Snowhill Derby",
-          "title_string_id": 441118,
+          "quest_id": 3958512,
+          "title": "Day 2: Snowball Fight",
+          "title_string_id": 441082,
           "relation": "gives",
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Day 11: Snowhill Derby (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_day_11_snowhill_derby_97de36)."
+              "evidence": "Day 2: Snowball Fight (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_2_snowball_fight_2611a0)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958513,
+          "title": "Day 3: Crafty Robgoblins",
+          "title_string_id": 441086,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 3: Crafty Robgoblins (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_3_crafty_robgoblins_b131fe)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958514,
+          "title": "Day 4: Cookie! Nom Nom!",
+          "title_string_id": 441090,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 4: Cookie! Nom Nom! (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_4_cookie_nom_nom_4f3656)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958515,
+          "title": "Day 5: Wintery Fishing",
+          "title_string_id": 441094,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 5: Wintery Fishing (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_5_wintery_fishing_a71f78)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958516,
+          "title": "Day 6: Defend the Gifting Tree",
+          "title_string_id": 441098,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 6: Defend the Gifting Tree (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_6_defend_the_gifting_tree_9bff18)."
             }
           ]
         },
@@ -45016,12 +45064,81 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958518,
+          "title": "Day 8: Nog Hog",
+          "title_string_id": 441106,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 8: Nog Hog (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_8_nog_hog_0c6424)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3950114,
+          "title": "Day 9: Snowhill Soccer",
+          "title_string_id": 441110,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 9: Snowhill Soccer (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_day_9_snowhill_soccer_a49743)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958520,
+          "title": "Day 10: Battle for Snowhill",
+          "title_string_id": 441114,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 10: Battle for Snowhill (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_10_battle_for_snowhill_999d5d)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3953095,
+          "title": "Day 11: Snowhill Derby",
+          "title_string_id": 441118,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 11: Snowhill Derby (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_day_11_snowhill_derby_97de36)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958522,
+          "title": "Day 12: Abominable Invasion",
+          "title_string_id": 441122,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Day 12: Abominable Invasion (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_12_abominable_invasion_586b16)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
+        3958511,
+        3958512,
+        3958513,
+        3958514,
+        3958515,
+        3958516,
+        3957715,
+        3958518,
         3950114,
+        3958520,
         3953095,
-        3957715
+        3958522
       ],
       "quests_given_text": [
         "The 12 daily quests (12 Days quests)."

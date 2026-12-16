@@ -454,6 +454,53 @@ fn take_every_thing(game: &mut Gameplay, things: &[NpcSpawn], from: u64) -> Outc
     last
 }
 
+/// The three reconstructed Snow Days rounds are won by actual in-range interactions,
+/// not by starting, gathering alone, replaying a used target or walking past the boss.
+#[test]
+fn trina_snowball_rounds_score_the_full_course_at_calvin_and_candi() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut base = Gameplay::load(&release, None).unwrap();
+    base.set_event_clock(Some(1_798_113_600_000)); // December 24, 2026 12:00 UTC
+    base.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    for (id, quest, hits, model) in [
+        (733, 3_958_512, 6, 140),
+        (734, 3_958_516, 15, 1907),
+        (735, 3_958_522, 10, 1944),
+    ] {
+        let mut game = base.clone();
+        let row = shipped_row(&game, id);
+        let npc = row.giver;
+        let player = where_is(&game, npc);
+        game.update_npc_visibility(&player).unwrap();
+        let early = game.begin_world_challenge(id, npc, 0).unwrap();
+        assert!(find(&early.replies, &[39, 0, 16]).is_none(), "no round without the quest");
+        let engine = game.npc_quests.as_mut().unwrap();
+        assert!(engine.offer(quest, 9_000_000_492).changed);
+        let mut accept = vec![49, 0, 2, 0, 0, 0];
+        accept.extend(quest.to_le_bytes());
+        accept.push(1);
+        send(&mut game, &player, &accept, T0 - 1);
+        let (player, instance, _) = offer(&mut game, npc, row.name_id, T0);
+        let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+        let piles = spawns(&go.replies);
+        assert_eq!(piles.len(), hits);
+        assert!(piles.iter().all(|p| p.model_id == 1757));
+        let gathered = take_every_thing(&mut game, &piles, T0 + 500);
+        assert!(find(&gathered.replies, &[39, 0, 18]).is_none());
+        let targets = spawns(&gathered.replies);
+        assert_eq!(targets.len(), if id == 735 { 1 } else { hits });
+        assert!(targets.iter().all(|p| p.model_id == model));
+        for i in 0..hits {
+            let target = &targets[i % targets.len()];
+            let player = at([target.position[0], target.position[1], target.position[2]]);
+            let hit = send(&mut game, &player, &click(target.actor_id), T0 + 1_000 + i as u64 * 600);
+            let won = find(&hit.replies, &[39, 0, 18]).is_some_and(|p| p[15] == 1);
+            assert_eq!(won, i + 1 == hits, "game {id}, hit {}", i + 1);
+        }
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(quest).unwrap().counts, [1]);
+    }
+}
+
 /// P-quest-games: Postman: Bixie Buds's game, through Honey's menu. Ten buds are laid out around
 /// her, each is taken by a click, and the walk back to Honey wins the run, pays the row once and
 /// credits `FinishMinigame(243)`.

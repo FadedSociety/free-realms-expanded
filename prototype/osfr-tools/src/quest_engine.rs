@@ -497,6 +497,7 @@ fn any_of_family(kind: &ObjectiveKind) -> Option<crate::content::AnyOfFamily> {
         ObjectiveKind::CollectItem { .. } => Some(crate::content::AnyOfFamily::CollectItem),
         ObjectiveKind::GatherResource { .. } => Some(crate::content::AnyOfFamily::GatherResource),
         ObjectiveKind::KillActorKind { .. } => Some(crate::content::AnyOfFamily::Defeat),
+        ObjectiveKind::CompleteDungeon { .. } => Some(crate::content::AnyOfFamily::CompleteDungeon),
         _ => None,
     }
 }
@@ -515,6 +516,9 @@ impl From<&crate::content::AnyOfTarget> for ObjectiveKind {
             },
             crate::content::AnyOfTarget::Defeat { model_id } => Self::KillActorKind {
                 actor_kind_id: *model_id,
+            },
+            crate::content::AnyOfTarget::CompleteDungeon { encounter_id } => Self::CompleteDungeon {
+                encounter_id: *encounter_id,
             },
         }
     }
@@ -2707,6 +2711,17 @@ impl QuestEngine {
         quest_id: u32,
         reward_state: &RewardState,
     ) -> io::Result<(QuestOutcome, RewardState)> {
+        self.finish_turnin_with_bonus(quest_id, reward_state, None)
+    }
+
+    /// A conditional item (Trina's on-time bow) belongs to the same transaction as the
+    /// present: either both fit or the end screen stays pending.
+    pub(crate) fn finish_turnin_with_bonus(
+        &mut self,
+        quest_id: u32,
+        reward_state: &RewardState,
+        bonus: Option<i32>,
+    ) -> io::Result<(QuestOutcome, RewardState)> {
         if self.state.pending_turnin != Some(quest_id) {
             return Ok((denied(QuestDenial::NoPendingTurnin), reward_state.clone()));
         }
@@ -2722,8 +2737,16 @@ impl QuestEngine {
             }
             None => format!("quest:{}:{}", self.character_id, quest_id),
         };
+        let mut augmented;
+        let reward = if let Some(definition_id) = bonus {
+            augmented = definition.reward.clone();
+            augmented.items.push(rewards::ItemGrant { definition_id, count: 1 });
+            &augmented
+        } else {
+            &definition.reward
+        };
         let (next_reward_state, reward_packets) =
-            match rewards::apply_grant(reward_state, &definition.reward, &grant_key) {
+            match rewards::apply_grant(reward_state, reward, &grant_key) {
                 Ok(granted) => granted,
                 Err(failure) => {
                     return Ok((self.refuse_turnin(quest_id, failure), reward_state.clone()));
@@ -2752,7 +2775,7 @@ impl QuestEngine {
                     }),
                 ])
                 .collect(),
-            rewards: vec![reward_summary(quest_id, &definition.reward)],
+            rewards: vec![reward_summary(quest_id, reward)],
             messages: vec![format!("Completed: {}.", definition.title)],
             ..QuestOutcome::default()
         };

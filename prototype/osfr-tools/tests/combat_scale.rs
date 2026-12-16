@@ -287,7 +287,9 @@ fn the_data_file_tunes_the_scale_without_code() {
 #[test]
 fn an_invalid_scale_file_refuses_the_load() {
     let f = Fixture::new(100, 0);
-    let bad: [(&str, fn(&mut Value)); 25] = [
+    let bad: [(&str, fn(&mut Value)); 27] = [
+        ("short vitality ladder", |v| v["equipment"]["vitality"] = json!([1, 2])),
+        ("impossible item proc", |v| v["equipment"]["spider_chance_pct"] = json!(101)),
         ("tiers must start at 1", |v| {
             v["tier_min_levels"] = json!([2, 4, 8])
         }),

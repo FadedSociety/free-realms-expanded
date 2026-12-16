@@ -9,7 +9,7 @@
 //! one that left range before the despawn keeps the actor until its next scene load. A refused
 //! click is silent. The cap and the cake table are `placed_cakes.json`'s.
 use super::*;
-use osfr_tools::placed_cakes::{Action, Catalogue, PlacedCakes};
+use osfr_tools::placed_cakes::{Action, Catalogue, Click, PlacedCakes};
 
 /// The world's live cakes and the table they are placed from. Session-only: never saved.
 #[derive(Clone, Debug, Default)]
@@ -66,6 +66,42 @@ fn pose(owner: &Session, world: &SharedWorld) -> Option<(ZoneInstance, [f32; 3],
     Some((player.zone, player.position, player.heading))
 }
 
+pub(super) enum Staged {
+    Place(i32),
+    Click(Click),
+}
+
+/// Inventory and companion changes belong to the clicker's normal save/queue transaction.
+/// A refused grant, full bag or failed save must not burn the shared click window.
+pub(super) fn stage(
+    owner: &Session,
+    gateway: &mut Gateway,
+    outcome: &mut GatewayOutcome,
+    world: &SharedWorld,
+    now_ms: u64,
+) -> Option<Staged> {
+    let guid = match outcome.shared_cake.take()? {
+        Action::Place { row } => return Some(Staged::Place(row)),
+        Action::Click { guid } => guid,
+    };
+    let (zone, at, _) = pose(owner, world)?;
+    let who = owner.character_guid;
+    let click = world.cakes.live.click(guid, who, zone, at, now_ms).ok()?;
+    let game = gateway.gameplay_mut()?;
+    let out = match game.take_placed_reward(who, at, click.reward, now_ms) {
+        Ok(out) => out,
+        Err(reason) => {
+            outcome.replies.push(wrap_application(&osfr_tools::chat::system(reason)));
+            return None;
+        }
+    };
+    outcome.state_changed |= out.changed;
+    outcome.gameplay_changed |= out.changed;
+    outcome.replies.extend(out.replies.iter().map(|p| wrap_application(p)));
+    outcome.nearby.extend(out.nearby);
+    Some(Staged::Click(click))
+}
+
 /// A committed press or click. Everything here answers to the one session that acted; no error
 /// reaches another session.
 pub(super) fn apply(
@@ -73,11 +109,11 @@ pub(super) fn apply(
     sessions: &mut SessionMap,
     world: &mut SharedWorld,
     now_ms: u64,
-    action: Action,
+    action: Staged,
 ) {
     match action {
-        Action::Place { row } => place(owner, sessions, world, now_ms, row),
-        Action::Click { guid } => click(owner, sessions, world, now_ms, guid),
+        Staged::Place(row) => place(owner, sessions, world, now_ms, row),
+        Staged::Click(click) => world.cakes.live.commit_click(click),
     }
 }
 
@@ -113,49 +149,6 @@ fn place(
     for id in world.players.nearby_sessions(zone, at) {
         if let Some(session) = session_of(owner, sessions, world, id) {
             placed.spawn.iter().for_each(|packet| send(session, packet));
-        }
-    }
-}
-
-/// A click on a live cake rolls the clicker's outcome. Every refusal (not a cake, out of range,
-/// the window still closed, another instance) is silent, and the clicker's gameplay and the
-/// registry change together or not at all: the only step after the registry's is the effect
-/// stack's, whose check the cake table already passed at load.
-fn click(
-    owner: &mut Session,
-    sessions: &mut SessionMap,
-    world: &mut SharedWorld,
-    now_ms: u64,
-    guid: u64,
-) {
-    let Some((zone, at, _)) = pose(owner, world) else {
-        return;
-    };
-    let clicker = owner.character_guid;
-    let Ok(spec) = world.cakes.live.click(guid, clicker, zone, at, now_ms) else {
-        return;
-    };
-    let Some(Ok(out)) = (owner.gateway.gameplay_mut())
-        .map(|game| game.apply_consumable_effect(clicker, at, spec, now_ms))
-    else {
-        return;
-    };
-    for packet in &out.replies {
-        send(owner, packet);
-    }
-    for delivery in world.ride_fanout(owner.id, &out.nearby) {
-        let session = world.session_keys.get(&delivery.recipient);
-        if let Some(session) = session.and_then(|key| sessions.get_mut(key)) {
-            if let Err(error) = session.queue_shared_message(&delivery.bytes) {
-                event(json!({"event": "cake_send_refused", "reason": error.to_string()}));
-            }
-        }
-    }
-    // A late joiner's AddPc must show the new model and auras (as for any visible change).
-    if out.changed {
-        refresh_public_look(world, clicker, &owner.gateway);
-        if let Ok(look) = owner.gateway.player_presentation(owner.is_member) {
-            let _ = world.players.set_presentation(owner.id, look);
         }
     }
 }
@@ -266,6 +259,64 @@ mod tests {
     fn cake_guid(placer: &[Vec<u8>]) -> u64 {
         let spawned = about_cake(placer);
         guid_at(&spawned.iter().find(|(sub, _)| *sub == 2).unwrap().1, 4)
+    }
+
+    #[test]
+    fn frx123_a_pet_trial_follows_without_adoption_or_a_second_active_pet() {
+        for (item, model) in [(4828, 2151), (9114, 1018)] {
+            let Some(mut rig) = Rig::with_files("trial", item, &FILES) else { return };
+            rig.scene.world.cakes = load(&rig.options).unwrap();
+            let before = rig.scene.session.gateway.gameplay().unwrap().pets_document();
+            let guid = cake_guid(&rig.press(3_000));
+            let spawned = rig.exchange(&click(guid), 4_000);
+            let trial = rig.scene.session.gateway.pet_view().unwrap();
+            assert_eq!(trial.model_id, model);
+            assert!(inners(&spawned).contains(&trial.spawn_packet().unwrap().as_slice()));
+            assert_eq!(count_of(&spawned, 38, 16), 0);
+            assert_eq!(rig.scene.session.gateway.gameplay().unwrap().pets_document(), before);
+            let live = rig.scene.world.cakes.live.clone();
+            let again = rig.exchange(&click(guid), 9_000);
+            assert_eq!(count_of(&again, 35, 2), 0);
+            assert_eq!(rig.scene.world.cakes.live, live, "a refusal must not close the window");
+            rig.scene.tick(&rig.options, 303_999);
+            assert!(rig.scene.session.gateway.pet_view().is_some());
+            rig.drain_owner(303_999);
+            rig.scene.tick(&rig.options, 304_000);
+            let ended = rig.drain_owner(304_000);
+            let remove = osfr_tools::pets::pet_removal_packet(trial.actor_guid);
+            assert!(inners(&ended).contains(&remove.as_slice()));
+            assert!(rig.scene.session.gateway.pet_view().is_none());
+            assert_eq!(rig.count(item), Some(1));
+            assert_eq!(rig.scene.session.gateway.gameplay().unwrap().pets_document(), before);
+        }
+    }
+
+    #[test]
+    fn frx123_dispenser_retries_a_failed_save_and_grants_just_one_per_window() {
+        let files = [
+            FILES[0], FILES[1], "../release/item-table.json", "../release/item-table-supplement.json",
+        ];
+        let Some(mut rig) = Rig::with_files("snow-machine", 76643, &files) else { return };
+        rig.scene.world.cakes = load(&rig.options).unwrap();
+        let guid = cake_guid(&rig.press(3_000));
+        let before = rig.saved();
+        let live = rig.scene.world.cakes.live.clone();
+        rig.scene.break_next_save(&rig.options.state);
+        let err = rig.scene.send(&rig.options, &click(guid), 4_000).unwrap_err();
+        assert!(err.contains("os error"), "{err}");
+        assert!(rig.drain_owner(4_000).is_empty());
+        assert_eq!(rig.saved(), before);
+        assert_eq!(rig.scene.world.cakes.live, live);
+        rig.scene.repair_save(&rig.options.state);
+        let total = |rig: &Rig| rig.count(76628).unwrap_or(0) + rig.count(76629).unwrap_or(0);
+        let got = rig.exchange(&click(guid), 4_001);
+        assert_eq!(count_of(&got, 38, 2), 1);
+        assert_eq!(total(&rig), 1);
+        assert_eq!(rig.count(76643), Some(1));
+        rig.exchange(&click(guid), 9_000);
+        assert_eq!(total(&rig), 1);
+        rig.exchange(&click(guid), 9_001);
+        assert_eq!(total(&rig), 2);
     }
 
     #[test]

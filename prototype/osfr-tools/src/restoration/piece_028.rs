@@ -267,6 +267,7 @@ pub fn migrate(
                 count,
                 build_areas,
                 fixtures: lot.fixtures,
+                surfaces: Default::default(),
                 permissions: lot.permissions,
                 locked: lot.locked,
             });

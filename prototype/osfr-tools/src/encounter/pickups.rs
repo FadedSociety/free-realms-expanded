@@ -296,14 +296,9 @@ impl EncounterEngine {
             }
         }
         if let Some(energy) = kind.energy {
-            self.energy = self
-                .energy
-                .saturating_add(energy as i32)
-                .min(self.rules.energy.max);
-            out.replies.push(crate::abilities::build_energy(
-                self.energy,
-                self.rules.energy.max,
-            ));
+            let max = self.energy_max();
+            self.energy = self.energy.saturating_add(energy as i32).min(max);
+            out.replies.push(crate::abilities::build_energy(self.energy, max));
         }
         // A40: a coin pile pays its tier's coins through the reward path (wallet, booster, 38/19).
         let coins = (kind.coins_by_tier.as_ref()).and_then(|t| t.get(self.battle_tier() - 1));

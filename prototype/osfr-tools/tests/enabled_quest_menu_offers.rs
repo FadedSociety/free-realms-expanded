@@ -294,6 +294,9 @@ impl Shipped {
             // and it ran once per giver, which made this the gate's slowest test (890 s at 759 live
             // quests). Each giver gets a clone, the same fresh client a reload gave.
             let mut layer_game = fixture.game(Some(state));
+            // A calendar override opens a season but does not skip its daily unlocks.
+            // December 25 at noon UTC is Trina's catch-up day, even in a dated season.
+            layer_game.set_event_clock(Some(1_798_200_000_000));
             layer_game.set_world_dir(Some(live.clone())).unwrap();
             for (giver, targets) in givers {
                 let Some((at, actor)) = self.giver(CHARACTER, giver) else {

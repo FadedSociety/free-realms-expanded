@@ -574,6 +574,7 @@ impl Gameplay {
         if inner.starts_with(&[49, 0, 2, 0]) {
             let (quest_id, accept) = npc_interaction::decode_quest_reply_49_2(inner)
                 .map_err(|_| invalid("invalid quest accept/decline reply"))?;
+            let accept = accept && self.present_quest_available(quest_id);
             let Some(engine) = self.npc_quests.as_mut() else {
                 npc_event(serde_json::json!({
                     "event": "quest_reply",
@@ -610,6 +611,7 @@ impl Gameplay {
             // T361: an accept can complete a job-level goal the character already
             // meets. A refused or withdrawn accept starts no quest.
             if accepted {
+                self.start_present_quest(quest_id, &mut out);
                 self.switch_to_quest_job(quest_id, guid, &mut out)?;
                 self.sync_job_level_objectives(&mut out)?;
                 self.teach_quest_recipes(&mut out)?;
@@ -652,7 +654,10 @@ impl Gameplay {
                     .with_boost(self.consumable_effects.boost())
                     .with_gender(self.gender);
             let mut staged_engine = engine.clone();
-            let (quest, next_state) = staged_engine.finish_turnin(quest_id, &reward_state)?;
+            let Ok(bow) = self.present_turnin(quest_id) else {
+                return Ok(Some(Outcome::default()));
+            };
+            let (quest, next_state) = staged_engine.finish_turnin_with_bonus(quest_id, &reward_state, bow)?;
             let next_profiles = if self.profiles.is_some() {
                 if next_state.profiles == profile_state {
                     None
@@ -693,6 +698,7 @@ impl Gameplay {
                     crate::station_cash::EarnSource::Quest { id: quest_id },
                     &mut out,
                 )?;
+                self.finish_present_quest(quest_id, &mut out);
                 // A Mystery Gift the reward paid opens at once (`mystery_chests.json` gifts).
                 self.open_gifts(player_guid, &mut out);
                 // L1241: a recipe the reward teaches (`RewardGrant::recipe_ids`).
@@ -1592,6 +1598,7 @@ impl Gameplay {
         zone_id: u32,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        self.open_big_present(key, out);
         if self.direct_quests
             && let Some(engine) = &mut self.npc_quests
         {

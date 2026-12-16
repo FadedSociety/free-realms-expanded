@@ -1210,6 +1210,26 @@ fn a_heal_row_needs_health_tracking_and_a_visual_row_does_not() {
 }
 
 #[test]
+fn frx123_banked_and_applied_units_cannot_be_used_on_either_route() {
+    let fixture = Fixture::new();
+    fixture.write_schema2();
+    let (mut inventory, mut bar) = (fixture.inventory(), fixture.bar());
+    run(&mut bar, &mut inventory, &assign(0, 16), &ALIVE, 0).unwrap();
+    let mut state = inventory.state().clone();
+    let stack = state.items.iter_mut().find(|item| item.id == 16).unwrap();
+    stack.stored_count = 1;
+    stack.consumed_count = 1;
+    inventory.adopt_state(state.clone()).unwrap();
+    let denied = run(&mut bar, &mut inventory, &cast(0), &ALIVE, 1).unwrap();
+    assert!(is_ability_failure(&denied) && denied.effect.is_none());
+    let check = run(&mut bar, &mut inventory, &check(16), &ALIVE, 2).unwrap();
+    assert!(!check.replies.iter().any(|packet| packet.starts_with(&[38, 0, 30, 0])));
+    let forced = run(&mut bar, &mut inventory, &use_item(16), &ALIVE, 3).unwrap();
+    assert!(forced.effect.is_none());
+    assert_eq!(inventory.state(), &state);
+}
+
+#[test]
 fn a_rental_item_with_a_row_stays_unusable() {
     let fixture = Fixture::new();
     fixture.write_schema2();

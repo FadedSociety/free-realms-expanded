@@ -32,6 +32,7 @@ def any_of_findings(count, alternatives):
 collect = lambda item: {"kind": "collect_item", "item_id": item}
 talk = lambda npc: {"kind": "talk_to_npc", "npc_id": npc}
 gather = lambda resource: {"kind": "gather_resource", "resource_id": resource}
+dungeon = lambda fight: {"kind": "complete_dungeon", "encounter_id": fight}
 prefix = "records[0].objectives[0]"
 
 # Same-family alternatives at both count bounds are accepted.
@@ -39,6 +40,9 @@ assert any_of_findings(1, [collect(500), collect(501)]) == []
 assert any_of_findings(1_000_000, [collect(500), collect(501)]) == []
 assert any_of_findings(1, [talk(5), talk(6)]) == []
 assert any_of_findings(1, [gather(1), gather(2)]) == []
+assert any_of_findings(1, [dungeon(14013), dungeon(14045)]) == []
+assert any_of_findings(1, [dungeon(14013), dungeon(0)]) == [prefix + ".alternatives[1].encounter_id"]
+assert any_of_findings(1, [dungeon(14013), gather(14045)]) == [prefix + ".alternatives"]
 # One or nine alternatives, a mixed family, an unknown leaf, a repeated or non-positive
 # target, and a count outside 1..=1000000 are refused with their field path.
 assert any_of_findings(1, [collect(500)]) == [prefix + ".alternatives"]

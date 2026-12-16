@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "id": 14028,
+  "kind": "battle",
+  "title_id": 422969,
+  "description_id": 422970,
+  "icon_id": 882,
+  "difficulty": 1,
+  "entry": {
+    "starter": {
+      "definition": "crafty_robgoblin",
+      "at": [
+        29.22,
+        22.59,
+        354.77
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1240,
+    "arena": "sh_random_encounter_01",
+    "arrive": [
+      139.56,
+      0.65,
+      141.72
+    ],
+    "exit_door": [
+      131.53,
+      1.63,
+      151.78
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "crafty_robgoblin": {
+      "definition_id": 1402801,
+      "name": "Crafty Robgoblin",
+      "name_id": 420583,
+      "model_id": 1935,
+      "rank": "normal"
+    },
+    "evil_snowman": {
+      "definition_id": 1402802,
+      "name": "Evil Snowman",
+      "name_id": 422981,
+      "model_id": 140,
+      "rank": "normal"
+    }
+  },
+  "actors": {},
+  "points": {
+    "builders": [
+      [
+        129.46,
+        1.05,
+        112.22
+      ],
+      [
+        113.9,
+        1.88,
+        137.14
+      ],
+      [
+        124.17,
+        2.4,
+        117.88
+      ]
+    ],
+    "guards": [
+      [
+        116.21,
+        0.07,
+        174.44
+      ],
+      [
+        142.39,
+        -0.3,
+        173.95
+      ]
+    ],
+    "snowmen": [
+      [
+        120.46,
+        -0.73,
+        179.87
+      ],
+      [
+        98.52,
+        1.46,
+        152.97
+      ]
+    ],
+    "last": [
+      [
+        145.4,
+        -1.22,
+        180.07
+      ],
+      [
+        162.51,
+        0.01,
+        169.12
+      ],
+      [
+        165.98,
+        0.67,
+        168.33
+      ]
+    ]
+  },
+  "waves": [
+    {
+      "id": "w1",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "spawn": [
+        {
+          "definition": "crafty_robgoblin",
+          "count": 3,
+          "at": "builders"
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "when": {
+        "wave_left": {
+          "wave": "w1",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "crafty_robgoblin",
+          "count": 2,
+          "at": "guards"
+        },
+        {
+          "definition": "evil_snowman",
+          "count": 2,
+          "at": "snowmen"
+        }
+      ]
+    },
+    {
+      "id": "w3",
+      "when": {
+        "wave_left": {
+          "wave": "w2",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "evil_snowman",
+          "count": 3,
+          "at": "last"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "waves",
+      "kind": "defeat",
+      "text_id": 422975,
+      "target": {
+        "all_waves": true
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 76620,
+        "name_id": 134449,
+        "icon_id": 5570
+      },
+      {
+        "item_id": 76622,
+        "name_id": 134454,
+        "icon_id": 5576
+      },
+      {
+        "item_id": 76625,
+        "name_id": 134447,
+        "icon_id": 5849
+      },
+      {
+        "item_id": 76626,
+        "name_id": 134448,
+        "icon_id": 5850
+      }
+    ],
+    "drops": []
+  },
+  "source": [
+    {
+      "kind": "client",
+      "evidence": "Global.Text 422969, 422970 and 422975: Crafty Robgoblins, defeat the Robgoblins and Evil Snowmen; names 420583 and 422981. Day 3 objective 441139."
+    },
+    {
+      "kind": "capture",
+      "evidence": "Starter 13063 in entrances.json: Snowhill battle starter from p12.pcap, t=546051.7, model 1935."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Snow Days battle 14028. Arena and spawn sites, icon, scoring and base rewards by the same clearing as Cable Guy. Three waves of five builders and five snowmen in total; model 140 as in Ambushed. The four documented Crafty Robgoblins cookie prizes share one wheel across jobs."
+    }
+  ]
+}

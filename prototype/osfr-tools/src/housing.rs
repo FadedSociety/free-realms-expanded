@@ -278,6 +278,21 @@ impl PropertyDefinition {
     }
 }
 
+/// The two independent material slots offered by the house editor.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize, Deserialize)]
+pub enum Surface {
+    Wall,
+    Floor,
+}
+
+/// A reusable selection, not a removed inventory unit or a placed fixture.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SurfaceFinish {
+    pub definition_id: i32,
+    pub tint_id: i32,
+}
+
 /// Local lot snapshot projected from the Legacy `PlayerHousingInstanceData` reference shape.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -296,6 +311,8 @@ pub struct LotSnapshot {
     pub build_areas: Vec<[f32; 6]>,
     /// Sorted by fixture guid, exactly as the restored lot stores them.
     pub fixtures: Vec<SavedFixture>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub surfaces: BTreeMap<Surface, SurfaceFinish>,
     #[serde(default)]
     pub permissions: Vec<LotPermission>,
     #[serde(default)]
@@ -605,6 +622,7 @@ struct Lot {
     locked: bool,
     build_areas: Vec<[f32; 6]>,
     fixtures: BTreeMap<u64, SavedFixture>,
+    surfaces: BTreeMap<Surface, SurfaceFinish>,
     permissions: BTreeMap<u64, i32>,
 }
 
@@ -621,6 +639,7 @@ impl Lot {
             count: self.fixtures.len() as u32,
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.values().cloned().collect(),
+            surfaces: self.surfaces.clone(),
             permissions: self
                 .permissions
                 .iter()
@@ -744,6 +763,7 @@ impl Housing {
                 locked: false,
                 build_areas,
                 fixtures: BTreeMap::new(),
+                surfaces: BTreeMap::new(),
                 permissions: BTreeMap::new(),
             },
         );
@@ -815,6 +835,7 @@ impl Housing {
             .map(|permission| (permission.guid, permission.level))
             .collect();
         lot.locked = snapshot.locked;
+        lot.surfaces = snapshot.surfaces;
         self.properties.insert(property.property_id, property);
         Ok(())
     }
@@ -923,6 +944,19 @@ impl Housing {
             Some(level) if *level >= PERMISSION_CAN_EDIT => Ok(()),
             _ => Err(HousingError::NotPropertyOwner),
         }
+    }
+
+    /// The owner's finishes are independent of furniture editing permissions.
+    pub(crate) fn owner_surfaces(
+        &mut self,
+        actor: u64,
+        house: u64,
+    ) -> Result<(i32, &mut BTreeMap<Surface, SurfaceFinish>), HousingError> {
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        if actor == 0 || lot.owner_guid != actor {
+            return Err(HousingError::NotPropertyOwner);
+        }
+        Ok((lot.property_id, &mut lot.surfaces))
     }
 
     /// Reconstructed edit gate: owner or explicit level-3 editor. Client permission semantics beyond
@@ -1399,6 +1433,7 @@ impl Housing {
                 locked: snapshot.locked,
                 build_areas: snapshot.build_areas,
                 fixtures,
+                surfaces: snapshot.surfaces,
                 permissions: snapshot
                     .permissions
                     .into_iter()
@@ -1427,6 +1462,7 @@ impl Clone for Lot {
             locked: self.locked,
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.clone(),
+            surfaces: self.surfaces.clone(),
             permissions: self.permissions.clone(),
         }
     }
