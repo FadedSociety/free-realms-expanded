@@ -80,7 +80,11 @@ fn all_jobs_have_weapon_pairs_an_awakened_skill_and_four_traits() {
     let t = table();
     for job in JOBS {
         let of = |kind: Kind| t.abilities().filter(|a| a.job == job && a.kind == kind).count();
-        assert_eq!(of(Kind::Basic), of(Kind::Super), "job {job}");
+        // A basic can be shared by versions with different supers. Check each actual pair.
+        for kit in t.kits().filter(|k| k.job == job) {
+            assert_eq!(kit.slot(0).unwrap().kind, Kind::Basic, "{}", kit.id);
+            assert_eq!(kit.slot(1).unwrap().kind, Kind::Super, "{}", kit.id);
+        }
         assert_eq!(of(Kind::Third), 1, "job {job}");
         assert_eq!(t.traits(job, 20).count(), 4, "job {job} has four traits");
         for (level, count) in [(4, 0), (5, 1), (10, 2), (15, 3), (20, 4)] {
@@ -251,9 +255,50 @@ fn same_label_three_eras_and_seasonal_gear_resolve_by_definition() {
         assert_eq!((skill.name_id, skill.icon_id), (name_id, icon), "item {item_id}");
     }
     let shop = |id| t.kit_for(35, &WeaponFacts { item_id: id, ..Default::default() }).unwrap();
-    assert_ne!(shop(16340).id, shop(77444).id, "unverified gift version");
+    // The wheel bow shares Anniversary Arrow, but Party Crasher is stronger than the shop version.
+    assert_eq!(shop(16340).slot(1).unwrap().damage[4], 7685);
+    assert_eq!(shop(77444).slot(1).unwrap().damage[4], 8453);
     assert_eq!(shop(13656).slot(1).unwrap().damage, [889, 1554, 2716, 4750, 8302]);
     assert!(shop(13656).slot(3).is_none(), "New School sniper is a super, not the Awakened third");
+}
+
+#[test]
+fn wheel_sword_uses_the_captured_actions_and_storm_breakers_keep_their_own_eras() {
+    let t = table();
+    let sword = WeaponFacts { item_id: 77447, ..Default::default() };
+    let bar = t.bar(2, 16, &sword);
+    let pair = |i: usize| bar.slots[i].as_ref().map(|s| (s.ability_id, s.icon_id));
+    assert_eq!(pair(0), Some((5220, 31010)));
+    assert_eq!(pair(1), Some((5216, 3744)));
+    let shop = t.kit_for(2, &WeaponFacts { item_id: 16355, ..Default::default() }).unwrap();
+    assert_eq!(shop.slot(0).unwrap().damage[4], 2372);
+    assert_eq!(shop.slot(1).unwrap().damage[4], 7685);
+    for (item_id, name) in [(55360, 419930), (9031, 419521), (13669, 429219)] {
+        let bar = t.bar(2, 20, &WeaponFacts { item_id, ..Default::default() });
+        assert_eq!(bar.slots[1].as_ref().unwrap().name_id, name, "Storm Breaker {item_id}");
+    }
+}
+
+#[test]
+fn forged_weapons_use_their_level_16_pairs_instead_of_the_recipe_donors() {
+    let t = table();
+    let supplement: Value = serde_json::from_slice(
+        &std::fs::read(shipped("../release/item-table-supplement.json")).unwrap(),
+    ).unwrap();
+    let rows = supplement["rows"].as_array().unwrap();
+    for (item_id, job, basic, image) in [
+        (910200, 35, 439518, 39646), (910201, 43, 439519, 39658), (910210, 11, 439520, 39730),
+        (910219, 2, 439521, 39724), (910225, 32, 439522, 39640), (910226, 12, 439523, 39766),
+    ] {
+        let fields = &rows.iter().find(|r| r[0] == item_id).unwrap()[1];
+        assert_eq!(fields[1], basic - 6, "Red Stonehammer description for {item_id}");
+        assert_eq!(fields[13], 5, "Power for {item_id}");
+        assert_eq!(fields[14], 16, "rank for {item_id}");
+        let bar = t.bar(job, 16, &WeaponFacts { item_id, ..Default::default() });
+        let first = bar.slots[0].as_ref().unwrap();
+        assert_eq!((first.name_id, first.icon_id), (basic, image));
+        assert_eq!(bar.slots[1].as_ref().unwrap().name_id, basic + 6);
+    }
 }
 
 #[test]
@@ -514,11 +559,23 @@ fn riders_heals_and_buffs_land_where_the_tooltip_says() {
     let forged = kit("ninja/burning_slash+ninja_s_purge");
     let slash = resolve(forged, 0, &caster(2, 16, 5, 5), &targets).unwrap();
     assert_eq!((slash.hits[0].1, slash.dots[0].damage, slash.dots[0].every_ms, slash.dots[0].ms), (1304, 711, 3000, 6000));
+    // Promise helps the group in range, not just its caster; the attack hits both opponents.
+    let promise = kit("medic/revitalizing_slice+medic_s_promise");
+    let aid = resolve(promise, 1, &caster(11, 16, 5, 5), &targets).unwrap();
+    assert_eq!(aid.heals, [(1, 3083), (2, 3083)]);
+    assert_eq!(aid.hits, [(100, 3083), (101, 3083)]);
+    assert_eq!(aid.group_heal, 3083);
+    // Concussive Blast splashes around the selected opponent, not the Wizard.
+    let line = [body(100, 0.0, 1.0), body(101, 0.0, 9.0), body(102, 0.0, 11.0)];
+    let far = Targets { selected: Some(101), enemies: &line, allies: &[] };
+    let wand = kit("wizard/concussive_blast+wizard_s_cunning");
+    let blast = resolve(wand, 0, &caster(12, 16, 5, 5), &far).unwrap();
+    assert_eq!(blast.hits, [(101, 1779), (102, 1779)]);
     let purge = resolve(forged, 1, &caster(2, 16, 5, 5), &targets).unwrap();
-    assert_eq!(purge.conditional, [(100, "burn".into(), 7471)]);
+    assert_eq!(purge.conditional, [(100, "burn".into(), 7471), (101, "burn".into(), 7471)]);
     // Perfect Shot adds 1186 against a lone target only.
     let perfect = kit("archer/perfect_shot+archer_s_advantage");
-    assert_eq!(resolve(perfect, 0, &caster(35, 16, 5, 5), &targets).unwrap().hits, [(100, 2372)]);
+    assert_eq!(resolve(perfect, 0, &caster(35, 16, 5, 5), &targets).unwrap().hits, [(100, 2372), (101, 2372)]);
     let lone = Targets { selected: None, enemies: &enemies[..1], allies: &allies };
     assert_eq!(resolve(perfect, 0, &caster(35, 16, 5, 5), &lone).unwrap().hits, [(100, 2372), (100, 1186)]);
 }

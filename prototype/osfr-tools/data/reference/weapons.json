@@ -2306,6 +2306,12 @@
      "name_locale_id": 439518,
      "damage": 2372,
      "heal": null
+    },
+    {
+     "name": "Archer's Advantage",
+     "name_locale_id": 439524,
+     "damage": 8302,
+     "heal": null
     }
    ],
    "client_items": [],
@@ -9157,6 +9163,12 @@
      "name_locale_id": 437177,
      "damage": 4744,
      "heal": null
+    },
+    {
+     "name": "Brawler's Challenge",
+     "name_locale_id": 439525,
+     "damage": 8302,
+     "heal": 4750
     }
    ],
    "client_items": [],
@@ -28588,6 +28600,12 @@
      "name_locale_id": 439520,
      "damage": 2372,
      "heal": null
+    },
+    {
+     "name": "Medic's Promise",
+     "name_locale_id": 439526,
+     "damage": 3083,
+     "heal": 3083
     }
    ],
    "client_items": [],
@@ -31763,6 +31781,12 @@
      "name": "Burning Slash",
      "name_locale_id": 439521,
      "damage": 1304,
+     "heal": null
+    },
+    {
+     "name": "Ninja's Purge",
+     "name_locale_id": 439527,
+     "damage": 7471,
      "heal": null
     }
    ],
@@ -49783,6 +49807,12 @@
      "name_locale_id": 439522,
      "damage": 2372,
      "heal": null
+    },
+    {
+     "name": "Warrior's Boon",
+     "name_locale_id": 439528,
+     "damage": 8302,
+     "heal": null
     }
    ],
    "client_items": [],
@@ -51219,6 +51249,12 @@
      "name": "Concussive Blast",
      "name_locale_id": 439523,
      "damage": 1779,
+     "heal": null
+    },
+    {
+     "name": "Wizard's Cunning",
+     "name_locale_id": 439529,
+     "damage": 8218,
      "heal": null
     }
    ],

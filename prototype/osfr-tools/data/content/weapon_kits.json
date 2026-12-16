@@ -701,21 +701,35 @@
    "kind": "basic",
    "job": 43,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 4744,
    "recast_ms": 1300,
-   "icon_id": 14290,
+   "icon_id": 39658,
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, brawler row 11: Power Smash 4744 at Power 5, single"
+     "evidence": "evidence-abilities section 4, brawler row 11: Power Smash 4744 at Power 5"
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) recast (wiki: longer than usual); reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) recast (wiki: longer than usual); reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910201: Dwarftech image set 7938, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439531: A heavy smash that damages opponents in front of you. Takes longer than usual to reuse."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1001; front arc and cap."
     }
-   ]
+   ],
+   "animation": 1001,
+   "description_id": 439531
   },
   "brawler_s_challenge": {
    "name": "Brawler's Challenge",
@@ -750,8 +764,19 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of taunt; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439537: The brawler unleashes the power of the forge to damage and taunt all nearby opponents. The brawler is then healed if the challenge is survived for several seconds."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1015; WFX_dwarftech_weapon_aoe_hammer-fire-cone at the caster. No retail cast capture. Heal is immediate here, not delayed until survival."
     }
-   ]
+   ],
+   "animation": 1015,
+   "description_id": 439537,
+   "effect": 16923
   },
   "brawler_s_smash": {
    "name": "Brawler's Smash",
@@ -1464,24 +1489,38 @@
    "kind": "basic",
    "job": 35,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "front",
    "range": 15.0,
    "power5": 2372,
    "bonus": {
     "when": "lone",
     "power5": 1186
    },
-   "icon_id": 14134,
+   "icon_id": 39646,
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, archer row 11: Perfect Shot 2372 at Power 5, single"
+     "evidence": "evidence-abilities section 4, archer row 11: Perfect Shot 2372 at Power 5"
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910200: Dwarftech image set 7936, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439530: A highly accurate shot that damages opponents in front of you. Inflicts bonus damage against a single target."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1101; front arc and cap."
     }
-   ]
+   ],
+   "animation": 1101,
+   "description_id": 439530
   },
   "archer_s_advantage": {
    "name": "Archer's Advantage",
@@ -1521,9 +1560,20 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439536: The archer unleashes the power of the forge to temper nearby allies with increased movement speed. Nearby opponents are damaged and have reduced movement speed."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1106; WFX_dwarftech_weapon_aoe_bow-fire-circle-land at the caster. No retail cast capture."
     }
    ],
-   "legacy_ids": [62019]
+   "legacy_ids": [62019],
+   "animation": 1106,
+   "description_id": 439536,
+   "effect": 16925
   },
   "archer_s_shot": {
    "name": "Archer's Shot",
@@ -2215,24 +2265,38 @@
    "kind": "basic",
    "job": 11,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2372,
    "energy_gain": {
     "amount": 1,
     "chance": 0.1
    },
-   "icon_id": 14771,
+   "icon_id": 39730,
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, medic row 11: Revitalizing Slice 2372 at Power 5, single"
+     "evidence": "evidence-abilities section 4, medic row 11: Revitalizing Slice 2372 at Power 5"
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) energy amount; reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) energy amount; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910210: Dwarftech image set 7950, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439532: A surgical slice that damages opponents in front of you. Has a chance to gain 1 energy on hit."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1021; front arc and cap."
     }
-   ]
+   ],
+   "animation": 1021,
+   "description_id": 439532
   },
   "medic_s_promise": {
    "name": "Medic's Promise",
@@ -2241,11 +2305,11 @@
    "kind": "super",
    "job": 11,
    "class": "super_standard",
-   "shape": "single",
+   "shape": "near",
    "range": 15.0,
    "power5": 3083,
    "heal": {
-    "who": "self",
+    "who": "group",
     "power5": 3083,
     "class": "super_standard"
    },
@@ -2254,7 +2318,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, medic row 11: Medic's Promise 3083 at Power 5, single"
+     "evidence": "evidence-abilities section 4, medic row 11: Medic's Promise 3083 at Power 5"
     },
     {
      "kind": "client",
@@ -2263,8 +2327,19 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439538: The medic unleashes the power of the forge to heal nearby allies and damage nearby opponents. The power cost on this ability is reduced."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1113; WFX_dwarftech_weapon_aoe_fire-ring at the caster. No retail cast capture."
     }
-   ]
+   ],
+   "animation": 1113,
+   "description_id": 439538,
+   "effect": 16922
   },
   "medic_s_slice": {
    "name": "Medic's Slice",
@@ -2928,7 +3003,7 @@
    "kind": "basic",
    "job": 2,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 1304,
    "dot": {
@@ -2937,17 +3012,31 @@
     "ms": 6000,
     "status": "burn"
    },
-   "icon_id": 14813,
+   "icon_id": 39724,
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, ninja row 11: Burning Slash 1304 at Power 5, single"
+     "evidence": "evidence-abilities section 4, ninja row 11: Burning Slash 1304 at Power 5"
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910219: Dwarftech image set 7949, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439533: A fiery slash that damages opponents in front of you over time."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1021; front arc and cap."
     }
-   ]
+   ],
+   "animation": 1021,
+   "description_id": 439533
   },
   "ninja_s_purge": {
    "name": "Ninja's Purge",
@@ -2956,7 +3045,7 @@
    "kind": "super",
    "job": 2,
    "class": "super_standard",
-   "shape": "single",
+   "shape": "near",
    "range": 15.0,
    "power5": 7471,
    "bonus": {
@@ -2967,7 +3056,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, ninja row 11: Ninja's Purge 7471 at Power 5, single"
+     "evidence": "evidence-abilities section 4, ninja row 11: Ninja's Purge 7471 at Power 5"
     },
     {
      "kind": "client",
@@ -2976,8 +3065,19 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439539: The ninja unleashes the power of the forge to damage nearby opponents. This inflicts additional damage to targets burning from Burning Slash."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1035; WFX_dwarftech_weapon_aoe_fire-ring at the caster. No retail cast capture."
     }
-   ]
+   ],
+   "animation": 1035,
+   "description_id": 439539,
+   "effect": 16922
   },
   "ninja_s_slash": {
    "name": "Ninja's Slash",
@@ -3642,7 +3742,7 @@
    "kind": "basic",
    "job": 32,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2372,
    "riders": [
@@ -3650,17 +3750,31 @@
      "status": "crit_vulnerable"
     }
    ],
-   "icon_id": 14104,
+   "icon_id": 39640,
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, warrior row 11: Wrathful Strike 2372 at Power 5, single"
+     "evidence": "evidence-abilities section 4, warrior row 11: Wrathful Strike 2372 at Power 5"
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) duration of crit_vulnerable; reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) duration of crit_vulnerable; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910225: Dwarftech image set 7935, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439534: A disarming strike that damages opponents in front of you and leaves them more vulnerable to critical damage for a few seconds."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1021; front arc and cap."
     }
-   ]
+   ],
+   "animation": 1021,
+   "description_id": 439534
   },
   "warrior_s_boon": {
    "name": "Warrior's Boon",
@@ -3696,8 +3810,19 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of taunt; size and duration of heal_on_damage; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439540: The warrior unleashes the power of the forge to taunt and damage nearby opponents. For several seconds, each hit received will also heal the warrior."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1038; WFX_dwarftech_weapon_aoe_fire-ring at the caster. No retail cast capture."
     }
-   ]
+   ],
+   "animation": 1038,
+   "description_id": 439540,
+   "effect": 16922
   },
   "warrior_s_chop": {
    "name": "Warrior's Chop",
@@ -4347,10 +4472,10 @@
    "kind": "basic",
    "job": 12,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "at_target",
    "range": 10.0,
    "power5": 1779,
-   "icon_id": 14434,
+   "icon_id": 39766,
    "source": [
     {
      "kind": "wiki",
@@ -4358,9 +4483,23 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+     "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Forged item 910226: Dwarftech image set 7956, type 5 (32 px)."
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439535: An explosive blast that damages a single opponent in front of you and all opponents near that target."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1113; target radius around the opponent."
     }
-   ]
+   ],
+   "animation": 1113,
+   "description_id": 439535
   },
   "wizard_s_cunning": {
    "name": "Wizard's Cunning",
@@ -4391,8 +4530,19 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) size and duration of energy_regen; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.439541: The wizard unleashes the power of the forge to damage nearby opponents and empower nearby allies with energy over time."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Job motion 1138; WFX_dwarftech_weapon_aoe_fire-ring at the caster. No retail cast capture."
     }
-   ]
+   ],
+   "animation": 1138,
+   "description_id": 439541,
+   "effect": 16922
   },
   "wizard_s_blast": {
    "name": "Wizard's Blast",
@@ -5562,7 +5712,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Bow, rev 47736. Coin Shop membership version, not the gift. Tooltip 7b0a3dff29314c040c6779164052511f2974661c. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Balloon Bow rev 47736: 2372 on both the shop and wheel item. Not the gift."
     },
     {
      "kind": "reconstructed",
@@ -5628,7 +5778,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Hammer, rev 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+     "evidence": "Balloon Hammer, rev 47737. Shop and combat reward, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
     },
     {
      "kind": "reconstructed",
@@ -5659,7 +5809,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Hammer, rev 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+     "evidence": "Balloon Hammer, rev 47737. Shop and combat reward, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
     },
     {
      "kind": "reconstructed",
@@ -5698,7 +5848,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Saw, rev 47738. Coin Shop membership version, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Balloon Saw, rev 47738. Shop and combat reward, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
     },
     {
      "kind": "reconstructed",
@@ -5729,7 +5879,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Saw, rev 47738. Coin Shop membership version, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Balloon Saw, rev 47738. Shop and combat reward, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
     },
     {
      "kind": "reconstructed",
@@ -5738,6 +5888,10 @@
     {
      "kind": "client",
      "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Both the reward and shop item cards show 7685, not the general article value."
     }
    ],
    "impact_effect": 16515
@@ -5747,8 +5901,8 @@
    "name_id": 438300,
    "description_id": 428382,
    "icon_id": 31009,
-   "class": "basic_plain",
-   "power5": 2609,
+   "class": "basic_rider",
+   "power5": 2372,
    "shape": "front",
    "riders": [
     {
@@ -5764,7 +5918,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Sword, rev 47739. Coin Shop membership version, not the gift. Tooltip 9bbf0b1590383876dc5734eb863bcc3e0c05bc7b. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Coin Shop Balloon Sword, rev 47739, members-only tooltip 9bbf0b1590383876dc5734eb863bcc3e0c05bc7b shows 2372, not the 2609 reward value."
     },
     {
      "kind": "reconstructed",
@@ -5830,7 +5984,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Axe, rev 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+     "evidence": "Balloon Axe, rev 47735. Shop and combat reward, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
     },
     {
      "kind": "reconstructed",
@@ -5861,7 +6015,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Axe, rev 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+     "evidence": "Balloon Axe, rev 47735. Shop and combat reward, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
     },
     {
      "kind": "reconstructed",
@@ -5900,7 +6054,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Wand, rev 47740. Coin Shop membership version, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Balloon Wand, rev 47740. Shop and combat reward, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
     },
     {
      "kind": "reconstructed",
@@ -5931,7 +6085,7 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "Balloon Wand, rev 47740. Coin Shop membership version, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
+     "evidence": "Balloon Wand, rev 47740. Shop and combat reward, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
     },
     {
      "kind": "reconstructed",
@@ -5940,6 +6094,10 @@
     {
      "kind": "client",
      "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Both the reward and shop item cards show 7685, not the general article value."
     }
    ],
    "impact_effect": 16515
@@ -6895,6 +7053,108 @@
      "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
     }
    ]
+  },
+  "wheel_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 8453,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62740,
+   "range": 15.0,
+   "animation": 1106,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Bow rev 47736; battle wheel tooltip in 0feIhpgdWOc at 126s: 8453 damage. The members-only bow has 7685."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID and shared animation, effect and timing from the shop attack."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "wheel_surprise": {
+   "name": "Surprise!",
+   "name_id": 438300,
+   "description_id": 428382,
+   "icon_id": 31010,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 5220,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "capture",
+     "evidence": "Inventory and startup definition 77447, slots 0 and 1: 5220 with image 31010, 5216 with image 3744."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Sword rev 47739: reward Surprise! and Party Crasher. The Gifting Pinata item has no effects."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) 2609 and 8453 from the reward section and c4ac89177b2b642611b4f3b03d70d3d84876f466; the picture has a different tint. Timing and visuals shared with shop attacks."
+    }
+   ]
+  },
+  "wheel_ninja_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3744,
+   "class": "super_standard",
+   "power5": 8453,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 5216,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "capture",
+     "evidence": "Inventory and startup definition 77447, slots 0 and 1: 5220 with image 31010, 5216 with image 3744."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Sword rev 47739: reward Surprise! and Party Crasher. The Gifting Pinata item has no effects."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) 2609 and 8453 from the reward section and c4ac89177b2b642611b4f3b03d70d3d84876f466; the picture has a different tint. Timing and visuals shared with shop attacks."
+    }
+   ],
+   "impact_effect": 16515
   }
  },
  "kits": {
@@ -6911,15 +7171,23 @@
     },
     {
      "kind": "wiki",
-     "evidence": "Feisty Fighter Hammer 26276, Power 2 rank 1 only. Excludes the Power 1 rank 3 version."
+     "evidence": "Feisty Fighter Hammer rev 26276 (Power 2). Fanbyte fr_item:Feisty_Fighter_Hammer (2009-12-22) confirms Glancing Blow and Leg Sweep for the distinct Power 1 rank 3 item."
+    },
+    {
+     "kind": "client",
+     "evidence": "37424: the only rank 3 Power 1 Feisty Fighter Hammer. Keep the nine rank 1 Power 2 versions separate."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Buff Bruiser Hammer rev 22230, Power 5 rank 16 only. Butterfly Log Hammer rev 26253: client 48161 spells it Buttferfly; rank 1, Power 5 and the Brawler log hammer match."
     }
    ],
    "items": {
-    "1": [7604, 7977, 7978, 7979, 7981, 7984, 7985, 7991, 7992, 7994, 7996, 7997, 7999, 8000, 8005, 8006, 8008, 8009, 8010, 8011, 8012, 8013, 8014, 8016, 8019, 8020, 8026, 8027, 8029, 8031, 8034, 8035, 8040, 8041, 8043, 8044, 8045, 8046, 8047, 8048, 8049, 8051, 8054, 8055, 8061, 8062, 8064, 8066, 8067, 8069, 8070, 8075, 8076, 8078, 8079, 8080, 8081, 8082, 8083, 8084, 8086, 8089, 8090, 8096, 8097, 8099, 8101, 8102, 8104, 8105, 8110, 8111, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 8120, 8121, 8124, 8125, 8126, 8127, 8128, 8129, 8130, 8131, 8132, 8133, 8134, 8135, 8136, 8137, 8138, 8139, 8140, 8141, 8142, 8143, 8144, 8145, 8146, 8147, 8148, 8149, 8150, 8151, 29980, 29981, 29982, 29983, 29984, 29985, 29986, 29987, 29988, 29989, 30280, 30281, 30282, 30283, 30284, 30285, 30286, 30287, 30288, 30289, 37409, 37411, 37413, 37414, 37417, 37419, 37421, 37422, 37425, 37426, 37429, 37432, 37434, 37435, 37438, 37439, 37442, 37444, 37446, 37448, 37449, 37451, 37454, 37456, 37457, 37460, 75030],
+    "1": [7604, 7977, 7978, 7979, 7981, 7984, 7985, 7991, 7992, 7994, 7996, 7997, 7999, 8000, 8005, 8006, 8008, 8009, 8010, 8011, 8012, 8013, 8014, 8016, 8019, 8020, 8026, 8027, 8029, 8031, 8034, 8035, 8040, 8041, 8043, 8044, 8045, 8046, 8047, 8048, 8049, 8051, 8054, 8055, 8061, 8062, 8064, 8066, 8067, 8069, 8070, 8075, 8076, 8078, 8079, 8080, 8081, 8082, 8083, 8084, 8086, 8089, 8090, 8096, 8097, 8099, 8101, 8102, 8104, 8105, 8110, 8111, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 8120, 8121, 8124, 8125, 8126, 8127, 8128, 8129, 8130, 8131, 8132, 8133, 8134, 8135, 8136, 8137, 8138, 8139, 8140, 8141, 8142, 8143, 8144, 8145, 8146, 8147, 8148, 8149, 8150, 8151, 29980, 29981, 29982, 29983, 29984, 29985, 29986, 29987, 29988, 29989, 30280, 30281, 30282, 30283, 30284, 30285, 30286, 30287, 30288, 30289, 37409, 37411, 37413, 37414, 37417, 37419, 37421, 37422, 37424, 37425, 37426, 37429, 37432, 37434, 37435, 37438, 37439, 37442, 37444, 37446, 37448, 37449, 37451, 37454, 37456, 37457, 37460, 75030],
     "2": [8032, 8050, 8085, 8091, 8092, 8093, 8094, 8095, 8098, 8100, 8103, 8106, 8107, 8108, 8109, 8112, 22111, 30040, 30041, 30042, 30043, 30044, 30045, 30046, 30047, 30048, 30049, 30340, 30341, 30342, 30343, 30344, 30345, 30346, 30347, 30348, 30349, 37416, 37420, 37428, 37430, 37433, 37437, 37443, 37447, 37453, 37459, 37461, 37462, 37463, 37464, 37466, 37467, 37469, 37470, 37471, 37472, 37473, 37475, 37476, 37478, 37479, 37481, 37482, 37483, 37485, 37486, 37488, 37489, 37490, 37492, 37494, 37495, 37497, 75032],
     "3": [7980, 7986, 7987, 7988, 7989, 7990, 7993, 7995, 7998, 8001, 8002, 8003, 8004, 8007, 22110, 30100, 30101, 30102, 30103, 30104, 30105, 30106, 30107, 30108, 30109, 30402, 37465, 37468, 37474, 37477, 37480, 37484, 37487, 37491, 37493, 37496, 48173, 48179, 48185, 48197, 75036],
     "4": [8052, 8053, 8056, 8057, 8058, 8059, 8060, 8063, 8065, 8068, 8071, 8072, 8073, 8074, 8077, 22212, 30160, 30161, 30162, 30163, 30164, 30165, 30166, 30167, 30168, 30169, 30400, 30401, 30403, 30404, 30405, 30406, 30407, 30408, 30409, 30462, 37498, 37499, 37500, 37501, 37502, 37503, 37504, 37505, 37506, 37507, 37508, 37509, 37511, 37512, 37513, 37514, 37515, 37516, 37517, 37518, 37519, 37520, 37521, 37522, 37523, 37524, 37525, 37526, 37527, 37529, 37530, 37531, 37532, 37533, 37534, 37535, 75042],
-    "5": [8015, 8021, 8022, 8023, 8024, 8025, 8028, 8030, 8033, 8036, 8037, 8038, 8039, 8042, 22214, 22215, 23023, 27933, 27939, 29934, 30220, 30221, 30222, 30223, 30224, 30225, 30226, 30227, 30228, 30229, 30460, 30461, 30463, 30464, 30465, 30466, 30467, 30468, 30469, 30520, 30521, 30522, 30523, 30524, 30525, 30526, 30527, 30528, 30529, 37528, 37537, 37540, 37543, 37546, 37549, 37552, 37555, 37559, 37563, 37567, 37571, 37574, 37575, 37576, 37577, 37578, 37579, 37580, 37581, 37582, 37583, 37584, 37585, 37586, 37587, 37588, 37589, 37590, 37591, 37592, 37593, 37594, 37595, 37596, 37597, 37598, 37599, 37600, 37601, 37602, 37603, 37604, 37605, 37606, 37607, 37608, 37609, 48118, 48119, 48120, 48121, 48123, 48167, 48227, 48320, 49376, 49596, 49606, 55820, 75050]
+    "5": [8015, 8021, 8022, 8023, 8024, 8025, 8028, 8030, 8033, 8036, 8037, 8038, 8039, 8042, 22214, 22215, 23023, 27933, 27939, 29934, 30220, 30221, 30222, 30223, 30224, 30225, 30226, 30227, 30228, 30229, 30460, 30461, 30463, 30464, 30465, 30466, 30467, 30468, 30469, 30520, 30521, 30522, 30523, 30524, 30525, 30526, 30527, 30528, 30529, 37528, 37537, 37540, 37541, 37543, 37544, 37546, 37549, 37550, 37552, 37553, 37555, 37556, 37559, 37560, 37563, 37564, 37567, 37568, 37571, 37572, 37574, 37575, 37576, 37577, 37578, 37579, 37580, 37581, 37582, 37583, 37584, 37585, 37586, 37587, 37588, 37589, 37590, 37591, 37592, 37593, 37594, 37595, 37596, 37597, 37598, 37599, 37600, 37601, 37602, 37603, 37604, 37605, 37606, 37607, 37608, 37609, 48118, 48119, 48120, 48121, 48123, 48161, 48167, 48227, 48320, 49376, 49596, 49606, 55820, 75050]
    }
   },
   "brawler/wallop+ready_to_rumble": {
@@ -7035,7 +7303,15 @@
    "super": "brawler_s_challenge",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910201]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Brawler's Forged Hammer of Challenge rev 26661, original item tooltip: level 16, Power 5. Reconstructed recipe output 910201, client name 439507."
+    }
+   ]
   },
   "brawler/brawler_s_smash+leg_sweep_awakened": {
    "job": 43,
@@ -7176,7 +7452,15 @@
    "super": "archer_s_advantage",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910200]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Archer's Forged Bow of Advantage rev 34530, original item tooltip: level 16, Power 5. Reconstructed recipe output 910200, client name 439506."
+    }
+   ]
   },
   "archer/archer_s_shot+focused_volley": {
    "job": 35,
@@ -7200,8 +7484,14 @@
     "2": [1431, 4619, 4620, 4621, 4623, 4626, 4628, 4631, 4634, 4635, 4636, 4637, 4640, 22117, 30030, 30031, 30032, 30033, 30034, 30035, 30036, 30037, 30038, 30039, 30330, 30331, 30332, 30333, 30334, 30335, 30336, 30337, 30338, 30339, 37824, 37827, 37833, 37835, 37837, 37840, 37844, 37847, 37851, 37855, 37857, 37858, 37859, 37860, 37862, 37863, 37865, 37866, 37867, 37868, 37869, 37871, 37872, 37874, 37875, 37877, 37878, 37879, 37881, 37882, 37884, 37885, 37886, 37888, 37890, 37891, 37893, 75062],
     "3": [4689, 4691, 4692, 4695, 4696, 4697, 4698, 4699, 4702, 4704, 4707, 4710, 4711, 4712, 4713, 4716, 7122, 22116, 30090, 30091, 30092, 30093, 30094, 30095, 30096, 30097, 30098, 30099, 30391, 37861, 37864, 37870, 37873, 37876, 37880, 37883, 37887, 37889, 37892, 48174, 48180, 48186, 48192, 48198, 48204, 48216, 75066],
     "4": [7108, 7114, 7115, 7116, 7117, 7118, 7121, 7123, 7126, 7129, 7130, 7131, 7132, 7135, 22221, 22222, 30150, 30151, 30152, 30153, 30154, 30155, 30156, 30157, 30158, 30159, 30390, 30392, 30393, 30394, 30395, 30396, 30397, 30398, 30399, 30452, 37894, 37895, 37896, 37897, 37898, 37899, 37900, 37901, 37902, 37903, 37904, 37905, 37907, 37908, 37909, 37910, 37911, 37912, 37913, 37914, 37915, 37916, 37917, 37918, 37919, 37920, 37921, 37922, 37923, 37925, 37926, 37927, 37928, 37929, 37930, 37931, 48127, 75072],
-    "5": [7038, 7044, 7045, 7046, 7047, 7048, 7051, 7053, 7056, 7059, 7060, 7061, 7062, 7065, 22223, 23025, 27935, 29936, 30210, 30211, 30212, 30213, 30214, 30215, 30216, 30217, 30218, 30219, 30450, 30451, 30453, 30454, 30455, 30456, 30457, 30458, 30459, 30510, 30511, 30512, 30513, 30514, 30515, 30516, 30517, 30518, 30519, 37906, 37924, 37932, 37933, 37934, 37935, 37936, 37937, 37938, 37939, 37940, 37941, 37942, 37943, 37944, 37945, 37946, 37947, 37948, 37949, 37950, 37951, 37952, 37953, 37954, 37955, 37956, 37957, 37958, 37959, 37960, 37961, 37962, 37963, 37964, 37965, 37966, 37967, 37968, 37969, 37970, 37971, 37972, 37973, 37974, 37975, 37976, 37977, 37978, 37979, 37980, 37981, 37982, 37983, 37985, 37986, 37987, 37988, 37989, 37990, 37991, 37992, 37993, 37994, 37995, 37996, 37997, 37998, 37999, 38000, 38001, 38002, 38003, 38004, 38005, 48128, 48129, 48131, 48162, 48168, 48222, 48228, 48234, 48240, 48323, 49379, 49599, 49609, 55816, 75080]
-   }
+    "5": [7038, 7044, 7045, 7046, 7047, 7048, 7051, 7053, 7056, 7059, 7060, 7061, 7062, 7065, 22223, 23025, 27935, 27941, 29936, 30210, 30211, 30212, 30213, 30214, 30215, 30216, 30217, 30218, 30219, 30450, 30451, 30453, 30454, 30455, 30456, 30457, 30458, 30459, 30510, 30511, 30512, 30513, 30514, 30515, 30516, 30517, 30518, 30519, 37906, 37924, 37932, 37933, 37934, 37935, 37936, 37937, 37938, 37939, 37940, 37941, 37942, 37943, 37944, 37945, 37946, 37947, 37948, 37949, 37950, 37951, 37952, 37953, 37954, 37955, 37956, 37957, 37958, 37959, 37960, 37961, 37962, 37963, 37964, 37965, 37966, 37967, 37968, 37969, 37970, 37971, 37972, 37973, 37974, 37975, 37976, 37977, 37978, 37979, 37980, 37981, 37982, 37983, 37985, 37986, 37987, 37988, 37989, 37990, 37991, 37992, 37993, 37994, 37995, 37996, 37997, 37998, 37999, 38000, 38001, 38002, 38003, 38004, 38005, 48125, 48128, 48129, 48131, 48162, 48168, 48222, 48228, 48234, 48240, 48323, 49379, 49599, 49609, 55816, 75080]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Frostflame Saw: Fanbyte fr_item:Frostflame_Saw (2009-12-22), Power 5 Incision and Triage. Both client versions and Blue Text Weapons rev 21850 use rank 12, not the earlier rank 16."
+    }
+   ]
   },
   "medic/injure+target_vitals": {
    "job": 11,
@@ -7316,7 +7606,15 @@
    "super": "medic_s_promise",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910210]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Medic's Forged Saw of Promise rev 26692, original item tooltip: level 16, Power 5. Reconstructed recipe output 910210, client name 439508."
+    }
+   ]
   },
   "medic/medic_s_slice+mend": {
    "job": 11,
@@ -7458,7 +7756,15 @@
    "super": "ninja_s_purge",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910219]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Ninja's Forged Sword of Purge rev 34391, original item tooltip: level 16, Power 5. Reconstructed recipe output 910219, client name 439509."
+    }
+   ]
   },
   "ninja/ninja_s_slash+shuriken_toss": {
    "job": 2,
@@ -7599,7 +7905,15 @@
    "super": "warrior_s_boon",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910225]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Warrior's Forged Axe of Boon rev 26733, original item tooltip: level 16, Power 5. Reconstructed recipe output 910225, client name 439510."
+    }
+   ]
   },
   "warrior/warrior_s_chop+whirlwind_strike": {
    "job": 32,
@@ -7740,7 +8054,15 @@
    "super": "wizard_s_cunning",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [910226]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Wizard's Forged Wand of Cunning rev 34531, original item tooltip: level 16, Power 5. Reconstructed recipe output 910226, client name 439511."
+    }
+   ]
   },
   "wizard/wizard_s_blast+fireball": {
    "job": 12,
@@ -8200,7 +8522,7 @@
    "from_power": 5,
    "min_level": 16,
    "items": {
-    "5": [16345, 16346, 16347, 16348, 16349]
+    "5": [16345, 16346, 16347, 16348, 16349, 77445]
    },
    "source": [
     {
@@ -8210,6 +8532,10 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Hammer rev 47737: rank 16 Power 5 wheel pair. 77445 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata."
     }
    ]
   },
@@ -8220,7 +8546,7 @@
    "from_power": 5,
    "min_level": 16,
    "items": {
-    "5": [16350, 16351, 16352, 16353, 16354]
+    "5": [16350, 16351, 16352, 16353, 16354, 77446]
    },
    "source": [
     {
@@ -8230,6 +8556,10 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47738. Coin Shop membership version, not the gift. Tooltip 4fb0035b0c65c551d7f90eef8161a81b6aa9c831."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Saw rev 47738: rank 16 Power 5 wheel pair. 77446 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata."
     }
    ]
   },
@@ -8260,7 +8590,7 @@
    "from_power": 5,
    "min_level": 16,
    "items": {
-    "5": [16360, 16361, 16362, 16363, 16364]
+    "5": [16360, 16361, 16362, 16363, 16364, 77448]
    },
    "source": [
     {
@@ -8270,6 +8600,10 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Axe rev 47735: rank 16 Power 5 wheel pair. 77448 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata. (R) Damage follows the reward section, not verified independently for the blue axe."
     }
    ]
   },
@@ -8280,7 +8614,7 @@
    "from_power": 5,
    "min_level": 16,
    "items": {
-    "5": [16365, 16366, 16367, 16368, 16369]
+    "5": [16365, 16366, 16367, 16368, 16369, 77449]
    },
    "source": [
     {
@@ -8290,6 +8624,10 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47740. Coin Shop membership version, not the gift. Tooltip ae773ef43a4d2b8ea2521c1c8fe6c968fe83d825."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Wand rev 47740: rank 16 Power 5 wheel pair. 77449 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata."
     }
    ]
   },
@@ -8540,7 +8878,7 @@
    "from_power": 5,
    "min_level": 1,
    "items": {
-    "5": [38110, 55311, 55312, 55337, 55338, 55368]
+    "5": [38110, 55311, 55312, 55337, 55338, 55360, 55368]
    },
    "source": [
     {
@@ -8550,6 +8888,10 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47344, 47351, 47357, 47363, 47367, 47369. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Storm Breaker 55360: Fanbyte fr_item:Storm_Breaker (2009-12-22), matching description 386307, no trade/sale, Ninja rank 1 Power 5. Old School effects rev 47349, not the level 16 Trader or scaling 6749."
     }
    ]
   },
@@ -8650,6 +8992,38 @@
     {
      "kind": "wiki",
      "evidence": "Item revisions 47342, 47373. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
+  },
+  "archer/anniversary_arrow+wheel_party_crasher": {
+   "job": 35,
+   "basic": "anniversary_arrow",
+   "super": "wheel_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [77444]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Bow rev 47736: rank 16 Power 5 wheel pair. 77444 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata."
+    }
+   ]
+  },
+  "ninja/wheel_surprise+wheel_ninja_party_crasher": {
+   "job": 2,
+   "basic": "wheel_surprise",
+   "super": "wheel_ninja_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [77447]
+   },
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Sword rev 47739: rank 16 Power 5 wheel pair. 77447 is the battle colour excluded from the five Coin Shop tints, description 17878, cost 7000. Not the no-effect Gifting Pinata."
     }
    ]
   }

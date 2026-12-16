@@ -116,14 +116,17 @@ def weapon_rows(wiki, items, non_weapons):
         # Apostrophes in bold wiki text (Hack 'n' Slash) can leave a description
         # instead of an attack name. Only use a single matching, localized tooltip.
         attacks = weapon["abilities"]
-        if any(a["name"].startswith(":") or "\n" in a["name"] for a in attacks):
+        # A possessive in bold text can also drop the second attack entirely.
+        malformed = any(a["name"].startswith(":") or "\n" in a["name"] for a in attacks)
+        if malformed or len(attacks) == 1:
             matches = [t["abilities"] for t in weapon["tooltips"] if t["power"] == weapon["power"]
                        and t["required_level"] == weapon["level"] and t["required_job"] in weapon["jobs"]]
             if len(matches) == 1 and matches[0] and all(
                 a["name_locale_id"] and locale_text(a["name_locale_id"]) == a["name"] for a in matches[0]
             ):
-                attacks = matches[0]
-            else:
+                if malformed or (len(matches[0]) == 2 and matches[0][0]["name"] == attacks[0]["name"]):
+                    attacks = matches[0]
+            elif malformed:
                 attacks = revision_attacks(weapon["rev_id"])
         matched = sorted(items.get(norm(weapon["name"]), []), key=lambda item: item["id"])
         if not matched:
