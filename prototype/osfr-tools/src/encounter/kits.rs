@@ -18,6 +18,8 @@ pub use self::table::{Ability, Kind, KitTable, Shape};
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WeaponFacts {
     pub item_id: i32,
+    /// Name and description locale IDs from the server's item definition, never player text.
+    pub item_text: [i32; 2],
     /// The equipped weapon supplies the basic icon, not the super or third skill.
     pub icon_id: i32,
     /// The item's name, for the "of X" suffix rule.

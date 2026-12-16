@@ -92,7 +92,7 @@ impl Gameplay {
 
     /// Tell the encounter engine which weapon the active job holds (`equip_weapon`). Called at
     /// every job sync and after an inventory request; cheap enough to run unconditionally.
-    /// Combat resolves the kit and Power by item ID; art is only needed when sending the bar.
+    /// Combat uses the same weapon identity as the bar, without looking up the art.
     pub(crate) fn sync_weapon(&mut self) {
         let Some(profile) = self.profiles.as_ref().map(Profiles::active) else {
             return;
@@ -105,11 +105,7 @@ impl Gameplay {
             .find(|item| item.id == instance && item.count > 0)
             .map_or(0, |item| item.definition_id);
         if let Some(encounter) = self.encounter.as_mut() {
-            let weapon = crate::encounter::kits::WeaponFacts {
-                item_id,
-                ..Default::default()
-            };
-            encounter.equip_weapon(profile, weapon);
+            encounter.equip_weapon(profile, self.inventory.weapon_identity(item_id));
         }
     }
 

@@ -1911,44 +1911,6 @@ impl EncounterEngine {
         Ok(out)
     }
 
-    /// Heal `percent` of max health and show the "+N" number. Says nothing when
-    /// nothing was healed (full health, or knocked out: healing never revives).
-    fn heal_with_number(&mut self, percent: u32, out: &mut EncounterOutcome) {
-        let before = self.state.player_health;
-        let replies = self.heal_player_percent(percent);
-        let healed = self.state.player_health.saturating_sub(before) as i32;
-        if healed > 0 {
-            out.replies.extend(replies);
-            let player = self.me();
-            let (max, current) = (self.max_health as i32, self.state.player_health as i32);
-            out.replies.push(wire::hitpoints(
-                player, player, true, max, current, healed, false,
-            ));
-            out.changed = true;
-        }
-    }
-
-    /// Another player's big heart: heal this player by the same percent.
-    pub fn receive_group_heal(&mut self, percent: u32) -> EncounterOutcome {
-        let mut out = EncounterOutcome::default();
-        self.heal_with_number(percent.min(100), &mut out);
-        out
-    }
-
-    /// The player is in `zone` now. Pickups left in another zone are gone from
-    /// the client already, so forget them (no removal packets).
-    pub fn enter_zone(&mut self, zone: u32) {
-        if self.pickup_zone.is_some_and(|previous| previous != zone) {
-            self.pickups.clear();
-        }
-        self.pickup_zone = Some(zone);
-    }
-
-    /// How many ground pickups this session still holds (tests and diagnostics).
-    pub fn pickup_count(&self) -> usize {
-        self.pickups.len()
-    }
-
     pub fn tick(
         &mut self,
         position: [f32; 3],

@@ -451,18 +451,21 @@ pub fn use_ability(
     if validate_definition(ability).is_err() {
         return AbilityOutcome::failed(AbilityFailure::InvalidDefinition);
     }
-    let target_view = match &target {
-        AbilityTarget::SelfTarget => Some(&*caster),
-        AbilityTarget::Actor(actor) => Some(&**actor),
-        AbilityTarget::Missing => None,
+    if let Some(failure) = validate_caster(caster, ability) {
+        return AbilityOutcome::failed(failure);
+    }
+    let actor = match target {
+        AbilityTarget::SelfTarget => None,
+        AbilityTarget::Actor(actor) => Some(actor),
+        AbilityTarget::Missing => return AbilityOutcome::failed(AbilityFailure::MissingTarget),
     };
-    let self_target = matches!(&target, AbilityTarget::SelfTarget);
-    if let Some(failure) = validate_use(caster, target_view, self_target, ability, now_ms) {
+    let target_view = actor.as_deref().unwrap_or(caster);
+    if let Some(failure) = validate_use(caster, target_view, actor.is_none(), ability, now_ms) {
         return AbilityOutcome::failed(failure);
     }
 
     let caster_guid = caster.guid;
-    let target_guid = target_view.map_or(caster.guid, |actor| actor.guid);
+    let target_guid = target_view.guid;
     let mut packets = Vec::new();
     if ability.cast_time_ms.value > 0 {
         packets.push(build_cast_start(caster.guid, target_guid, ability));
@@ -478,10 +481,9 @@ pub fn use_ability(
     caster.casting_until_ms =
         (ability.cast_time_ms.value > 0).then(|| now_ms.saturating_add(ability.cast_time_ms.value));
 
-    let (results, effect_adds) = match target {
-        AbilityTarget::SelfTarget => apply_effects_to_one(caster, caster_guid, ability, now_ms),
-        AbilityTarget::Actor(actor) => apply_effects_to_pair(caster, actor, ability, now_ms),
-        AbilityTarget::Missing => unreachable!("validated target"),
+    let (results, effect_adds) = match actor {
+        None => apply_effects_to_one(caster, caster_guid, ability, now_ms),
+        Some(actor) => apply_effects_to_pair(caster, actor, ability, now_ms),
     };
     packets.extend(results);
     if ability.cost.value > 0 {
@@ -491,13 +493,7 @@ pub fn use_ability(
     AbilityOutcome::succeeded(packets)
 }
 
-fn validate_use(
-    caster: &CombatState,
-    target: Option<&CombatState>,
-    self_target: bool,
-    ability: &AbilityDefinition,
-    now_ms: u64,
-) -> Option<AbilityFailure> {
+fn validate_caster(caster: &CombatState, ability: &AbilityDefinition) -> Option<AbilityFailure> {
     // (R) The client guide requires these checks, but the original server validation order is absent.
     if !caster.owned_abilities.contains(&ability.id.value) {
         return Some(AbilityFailure::NotOwned);
@@ -511,9 +507,16 @@ fn validate_use(
     if caster.health <= 0 {
         return Some(AbilityFailure::CasterKnockedOut);
     }
-    let Some(target) = target else {
-        return Some(AbilityFailure::MissingTarget);
-    };
+    None
+}
+
+fn validate_use(
+    caster: &CombatState,
+    target: &CombatState,
+    self_target: bool,
+    ability: &AbilityDefinition,
+    now_ms: u64,
+) -> Option<AbilityFailure> {
     if target.health <= 0
         || target.guid == 0
         || (!self_target && target.guid == caster.guid)

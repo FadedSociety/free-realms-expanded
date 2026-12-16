@@ -221,6 +221,9 @@ struct RawKit {
     /// Item definition ids that carry this kit, by the item's Power rating.
     #[serde(default)]
     items: BTreeMap<String, Vec<i32>>,
+    /// A verified item identity when the original numeric definition ID is unknown.
+    #[serde(default)]
+    item_text: Option<[i32; 2]>,
     #[serde(default)]
     #[allow(dead_code)]
     source: serde_json::Value,
@@ -431,6 +434,7 @@ pub struct KitTable {
     kits: BTreeMap<String, KitRow>,
     /// Item definition id to (kit, Power rating).
     by_item: BTreeMap<i32, (String, u8)>,
+    by_text: BTreeMap<[i32; 2], String>,
     by_suffix: BTreeMap<u32, Vec<(String, String)>>,
     default: BTreeMap<u32, String>,
     traits: BTreeMap<u32, Vec<Trait>>,
@@ -720,6 +724,7 @@ impl KitTable {
         }
         let mut kits = BTreeMap::new();
         let mut by_item = BTreeMap::new();
+        let mut by_text = BTreeMap::new();
         for (id, k) in raw.kits {
             let find = |key: &str, kind: Kind| -> io::Result<Arc<Ability>> {
                 abilities
@@ -736,6 +741,11 @@ impl KitTable {
             }
             if !(1..=5).contains(&k.from_power) || !(1..=20).contains(&k.min_level) {
                 return Err(bad(format!("weapon_kits.json: kit {id} power or level out of range")));
+            }
+            if let Some(text) = k.item_text {
+                if text.iter().any(|&n| n <= 0) || by_text.insert(text, id.clone()).is_some() {
+                    return Err(bad(format!("weapon_kits.json: kit {id} invalid or duplicate item text")));
+                }
             }
             for (power, items) in &k.items {
                 let power: u8 = power.parse().map_err(|_| bad(format!("weapon_kits.json: kit {id} items")))?;
@@ -821,6 +831,7 @@ impl KitTable {
             abilities,
             kits,
             by_item,
+            by_text,
             by_suffix,
             default,
             traits,
@@ -862,13 +873,14 @@ impl KitTable {
             .filter(move |t| t.level <= level)
     }
 
-    /// The kit `weapon` gives `profile`: by item id, then by the "of X" name suffix, then the
-    /// job's default. A kit of another job never applies.
+    /// Prefer an explicit definition ID, then the exact item text pair, a suffix or the job default.
+    /// A kit of another job never applies.
     pub fn kit_for(&self, profile: u32, weapon: &WeaponFacts) -> Option<&Kit> {
         let own = |id: &String| self.kits.get(id).filter(|row| row.kit.job == profile);
         self.by_item
             .get(&weapon.item_id)
             .and_then(|(id, _)| own(id))
+            .or_else(|| self.by_text.get(&weapon.item_text).and_then(own))
             .or_else(|| {
                 self.by_suffix
                     .get(&profile)

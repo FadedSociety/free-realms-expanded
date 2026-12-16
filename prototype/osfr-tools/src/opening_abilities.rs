@@ -436,12 +436,12 @@ impl OpeningAbilities {
     /// `(1, super id, 0, icon)`, the icons of the kit it gives the job whose weapon family `family`
     /// says it belongs to, the ids `ITEM_ABILITY_BASE + 2 * definition` and the next (R). `None`
     /// for a weapon no combat job wields or a kit without both slots.
-    pub fn weapon_entries(&self, definition: i32, family: impl Fn(i32) -> bool) -> Option<[[i32; 4]; 2]> {
+    pub fn weapon_entries(&self, weapon: &WeaponFacts, family: impl Fn(i32) -> bool) -> Option<[[i32; 4]; 2]> {
         let table = self.kits.as_ref()?;
         let job = u32::try_from(self.job_of_family(family)?).ok()?;
-        let kit = table.kit_for(job, &WeaponFacts { item_id: definition, ..Default::default() })?;
+        let kit = table.kit_for(job, weapon)?;
         let icon = |slot: u8| kit.slot(slot).map(|ability| ability.icon_id);
-        let id = definition.checked_mul(2)?.checked_add(crate::inventory::ITEM_ABILITY_BASE)?;
+        let id = weapon.item_id.checked_mul(2)?.checked_add(crate::inventory::ITEM_ABILITY_BASE)?;
         Some([[0, id, 0, icon(0)?], [1, id.checked_add(1)?, 0, icon(1)?]])
     }
 

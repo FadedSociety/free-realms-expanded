@@ -1000,19 +1000,21 @@ impl Inventory {
             .or_else(|| self.content.captured_definition_ids.iter().find_map(|&id| named(id)))
     }
 
-    /// The live bar and the unequipped preview must use the same item art.
+    /// Combat and preview must use the same definition, including its original text keys.
+    pub(crate) fn weapon_identity(&self, item_id: i32) -> crate::encounter::kits::WeaponFacts {
+        weapon_identity(item_id, self.definition_record(item_id).unwrap_or_default())
+    }
+
     pub(crate) fn weapon_facts(&self, item_id: i32) -> crate::encounter::kits::WeaponFacts {
-        crate::encounter::kits::WeaponFacts {
-            item_id,
-            icon_id: self.definition_record(item_id).and_then(|record| {
-                // Prefer the weapon's own basic entry, including captured per-item overrides.
-                ability_entries(record)
-                    .and_then(|mut rows| rows.find(|row| row[0] == 0 && row[3] > 0))
-                    .map(|row| row[3])
-                    .or_else(|| weapon_image(read(record, 12).ok()?))
-            }).unwrap_or(0),
-            ..Default::default()
-        }
+        let record = self.definition_record(item_id).unwrap_or_default();
+        let mut facts = weapon_identity(item_id, record);
+        // Prefer the weapon's own basic entry, including captured per-item overrides.
+        facts.icon_id = ability_entries(record)
+            .and_then(|mut rows| rows.find(|row| row[0] == 0 && row[3] > 0))
+            .map(|row| row[3])
+            .or_else(|| weapon_image(read(record, 12).ok()?))
+            .unwrap_or(0);
+        facts
     }
 
     /// `profile`'s slot-7 weapon's own ability entries `(slot, ability id)`; empty when no weapon
@@ -1944,7 +1946,8 @@ fn add_weapon_abilities(
             continue;
         }
         let class = definition.class_id;
-        let Some(mut entries) = abilities.weapon_entries(definition.id, |required| same_family(wield, class, required)) else {
+        let weapon = weapon_identity(definition.id, &definition.bytes);
+        let Some(mut entries) = abilities.weapon_entries(&weapon, |required| same_family(wield, class, required)) else {
             continue;
         };
         if let Some(icon) = read(&definition.bytes, 12).ok().and_then(weapon_image) {
@@ -1953,6 +1956,14 @@ fn add_weapon_abilities(
         definition.bytes.truncate(definition.bytes.len() - 4);
         put(&mut definition.bytes, entries.len() as i32);
         entries.iter().flatten().for_each(|word| put(&mut definition.bytes, *word));
+    }
+}
+
+fn weapon_identity(item_id: i32, record: &[u8]) -> crate::encounter::kits::WeaponFacts {
+    crate::encounter::kits::WeaponFacts {
+        item_id,
+        item_text: [read(record, 4).unwrap_or(0), read(record, 8).unwrap_or(0)],
+        ..Default::default()
     }
 }
 
@@ -1977,7 +1988,8 @@ fn weapon_image(set: i32) -> Option<i32> {
         (5873, 28451), (5874, 28457), (5876, 28469), (5877, 28475), (5884, 28517),
         (6235, 30192), (6236, 30195), (6251, 30204), (6256, 30201), (6257, 30198),
         (6258, 30207), (6387, 30982), (6388, 30988), (6390, 30997), (6391, 31003),
-        (6392, 31009), (6394, 31021),
+        (6392, 31009), (6394, 31021), (8427, 44864), (8428, 44870), (8429, 44876),
+        (8430, 44882), (8431, 44888), (8432, 44894),
     ];
     IMAGES.binary_search_by_key(&set, |&(id, _)| id).ok().map(|i| IMAGES[i].1)
 }

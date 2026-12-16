@@ -261,18 +261,42 @@ fn the_tier_is_the_weapons_power_capped_by_the_level() {
 
 #[test]
 fn the_third_ability_needs_the_weapon_and_level_twenty() {
-    // No Awakened weapon's item id is in the item table yet: give the kit one here.
-    let mut content: Value = serde_json::from_slice(&std::fs::read(shipped("weapon_kits.json")).unwrap()).unwrap();
-    content["kits"]["brawler/brawler_s_smash+leg_sweep_awakened"]["items"] = serde_json::json!({"5": [999_001]});
-    let t = KitTable::parse(&serde_json::to_vec(&content).unwrap(), StatusTable::builtin()).unwrap();
-    let weapon = WeaponFacts { item_id: 999_001, ..Default::default() };
+    let t = table();
     let third = usize::from(t.slots.third);
     assert_eq!(third, 3);
-    assert!(t.bar(43, 19, &weapon).slots[third].is_none());
-    let bar = t.bar(43, 20, &weapon);
-    assert_eq!(bar.slots[third].as_ref().map(|s| s.name_id), Some(5101085), "Reckless");
-    assert_eq!(bar.slots[1].as_ref().map(|s| s.name_id), Some(5101083), "the Awakened Leg Sweep");
-    assert!(t.bar(43, 20, &default_weapon()).slots[third].is_none());
+    let f = Fixture::new(100_000, 0, false);
+    for (job, name, skill) in [
+        (35, 442436, 5101079), (43, 442437, 5101085), (11, 442438, 5101089),
+        (2, 442439, 5101093), (32, 442440, 5101097), (12, 442441, 5101105),
+    ] {
+        let mut weapon = WeaponFacts { item_text: [name, name + 6], ..Default::default() };
+        assert!(t.bar(job, 19, &weapon).slots[third].is_none());
+        let bar = t.bar(job, 20, &weapon);
+        assert_eq!(bar.slots[third].as_ref().map(|s| s.name_id), Some(skill));
+        assert!(bar.slots[2].is_none(), "power-up slot");
+        for level in [19, 20] {
+            let mut e = f.load(job as i32, level);
+            e.equip_weapon(job as i32, weapon.clone());
+            let out = e.cast_slot(third as u8, 101, [0.0; 3], job as i32, 1000).unwrap();
+            if level == 19 {
+                assert_eq!(refusal(&out), Some(286));
+            } else {
+                let id = bar.slots[third].as_ref().unwrap().ability_id;
+                assert_eq!(out.replies[0], wire::cast(1, 1, id), "job {job}");
+            }
+        }
+        if job == 43 {
+            assert_eq!(bar.slots[1].as_ref().map(|s| s.name_id), Some(5101083), "Awakened Leg Sweep");
+            weapon.item_id = 75059;
+            assert!(t.bar(job, 20, &weapon).slots[third].is_none(), "explicit Atlas Hammer wins");
+            weapon.item_id = 0;
+        }
+        let other = if job == 43 { 35 } else { 43 };
+        assert!(t.bar(other, 20, &weapon).slots[third].is_none());
+        weapon.item_text[1] = 0;
+        assert!(t.bar(job, 20, &weapon).slots[third].is_none(), "a name alone cannot unlock it");
+        assert!(t.bar(job, 20, &default_weapon()).slots[third].is_none());
+    }
 }
 
 #[test]
@@ -579,7 +603,7 @@ fn dragonstrike_launch_needs_four_distinct_victims_in_aim_order() {
     let mut e = f.load(2, 20);
     let out = e.cast_slot(1, 102, [0.0; 3], 2, 1000).unwrap();
     assert_eq!(out.replies[0], wire::cast(1, 1, 4899));
-    assert_eq!(out.replies[1], wire::animation(1, 1033, false));
+    assert_eq!(out.replies[1], wire::animation(1, 1035, false));
     assert!(!out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])));
 
     f.patch("field_enemies.json", |v| {

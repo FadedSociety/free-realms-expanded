@@ -699,7 +699,7 @@
     "power5": 4750,
     "class": "super_standard"
    },
-   "icon_id": 39864,
+   "icon_id": 39863,
    "source": [
     {
      "kind": "wiki",
@@ -707,7 +707,7 @@
     },
     {
      "kind": "client",
-     "evidence": "Images.txt icon_abil_brawler_challenge_64"
+     "evidence": "Images.txt icon_abil_brawler_challenge_32: packed 32 px variant; 64 px absent from the client packs"
     },
     {
      "kind": "reconstructed",
@@ -786,15 +786,19 @@
      "who": "self"
     }
    ],
-   "icon_id": 1030,
+   "icon_id": 11634,
    "source": [
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, brawler row 12: Reckless, self"
     },
     {
+     "kind": "client",
+     "evidence": "Images.txt icon_abil_brawler_fight_enrage_64, matches the Awakened item tooltip (wiki image c719b84508f372799d964e911fbfd4c36b3a60ed)"
+    },
+    {
      "kind": "reconstructed",
-     "evidence": "(R) size and duration of reckless; reach, radius and target cap of the shape; icon 1030, the one live used for Dragonstrike; ability id in our own range"
+     "evidence": "(R) size and duration of reckless; reach, radius and target cap of the shape; ability id in our own range"
     }
    ]
   },
@@ -841,7 +845,7 @@
    "tier_ids": {
     "5": 5061
    },
-   "animation": 1106,
+   "animation": 1051111,
    "effect": 16204,
    "icon_id": 22802,
    "source": [
@@ -851,7 +855,7 @@
     },
     {
      "kind": "capture",
-     "evidence": "p12 36/5 and 36/13: ability ids {'5': 5061} by weapon tier"
+     "evidence": "p12 36/5 and 36/13: ability ids {'5': 5061} by weapon tier; p12 36/13 animation 1051111 at byte 42"
     },
     {
      "kind": "client",
@@ -1536,7 +1540,7 @@
    "description_id": 5101080,
    "power5": 11741,
    "animation": 1107,
-   "icon_id": 22576,
+   "icon_id": 22575,
    "source": [
     {
      "kind": "wiki",
@@ -1544,7 +1548,7 @@
     },
     {
      "kind": "client",
-     "evidence": "Images.txt icon_abil_archer_sniper_shot_64"
+     "evidence": "Images.txt icon_abil_archer_sniper_shot_32: packed 32 px variant; 64 px absent from the client packs"
     },
     {
      "kind": "reconstructed",
@@ -2062,6 +2066,7 @@
    "tier_ids": {
     "5": 4645
    },
+   "animation": 1061141,
    "effect": 16179,
    "icon_id": 22951,
    "source": [
@@ -2071,7 +2076,7 @@
     },
     {
      "kind": "capture",
-     "evidence": "p12 36/5 and 36/13: ability ids {'5': 4645} by weapon tier"
+     "evidence": "p12 36/5 and 36/13: ability ids {'5': 4645} by weapon tier; p12 36/13 animation 1061141 at byte 42"
     },
     {
      "kind": "client",
@@ -2324,7 +2329,7 @@
     "4": 4898,
     "5": 4899
    },
-   "animation": 1033,
+   "animation": 1035,
    "effect": 16014,
    "icon_id": 22966,
    "source": [
@@ -2334,7 +2339,7 @@
     },
     {
      "kind": "capture",
-     "evidence": "p12 36/5 and 36/13: ability ids {'4': 4898, '5': 4899} by weapon tier"
+     "evidence": "p12 36/5 and 36/13: ability ids {'4': 4898, '5': 4899} by weapon tier; p12 36/13 animation 1035 at byte 42"
     },
     {
      "kind": "client",
@@ -2438,6 +2443,7 @@
    "tier_ids": {
     "4": 4918
    },
+   "animation": 1036,
    "effect": 16140,
    "icon_id": 22975,
    "source": [
@@ -2447,7 +2453,7 @@
     },
     {
      "kind": "capture",
-     "evidence": "p12 36/5 and 36/13: ability ids {'4': 4918} by weapon tier"
+     "evidence": "p12 36/5 and 36/13: ability ids {'4': 4918} by weapon tier; p12 36/13 animation 1036 at byte 42"
     },
     {
      "kind": "client",
@@ -2960,7 +2966,7 @@
      "who": "self"
     }
    ],
-   "icon_id": 22600,
+   "icon_id": 22599,
    "source": [
     {
      "kind": "wiki",
@@ -2968,7 +2974,7 @@
     },
     {
      "kind": "client",
-     "evidence": "Images.txt icon_abil_ninja_shadow_blade_64"
+     "evidence": "Images.txt icon_abil_ninja_shadow_blade_32: packed 32 px variant; 64 px absent from the client packs"
     },
     {
      "kind": "reconstructed",
@@ -4359,15 +4365,19 @@
      "status": "freeze_long"
     }
    ],
-   "icon_id": 1030,
+   "icon_id": 284,
    "source": [
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, wizard row 12: Frost Snap, at_target"
     },
     {
+     "kind": "client",
+     "evidence": "Images.txt icon_abil_wizard_icenova_64, matches the Awakened item tooltip (wiki image fe87ad379daa1c30a09e9c523e12ae0fa851aa85)"
+    },
+    {
      "kind": "reconstructed",
-     "evidence": "(R) duration of freeze_long; reach, radius and target cap of the shape; icon 1030, the one live used for Dragonstrike; ability id in our own range"
+     "evidence": "(R) duration of freeze_long; reach, radius and target cap of the shape; ability id in our own range"
     }
    ]
   }
@@ -4508,6 +4518,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442437, 442443],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48382, level 20, Power 5"}],
    "third": "reckless"
   },
   "archer/barrage+volley": {
@@ -4645,6 +4657,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442436, 442442],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48380, level 20, Power 5"}],
    "third": "sniper_shot"
   },
   "medic/incision+triage": {
@@ -4782,6 +4796,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442438, 442444],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48377, level 20, Power 5"}],
    "third": "vita_booster"
   },
   "ninja/flame_flash+dragonstrike": {
@@ -4919,6 +4935,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442439, 442445],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48378, level 20, Power 5"}],
    "third": "poisoned_blades"
   },
   "warrior/sweeping_slash+spinning_attack": {
@@ -5053,6 +5071,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442440, 442446],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48379, level 20, Power 5"}],
    "third": "into_the_fray"
   },
   "wizard/zap+lightning_blast": {
@@ -5190,6 +5210,8 @@
    "from_power": 5,
    "min_level": 20,
    "items": {},
+   "item_text": [442441, 442447],
+   "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48381, level 20, Power 5"}],
    "third": "frost_snap"
   }
  },
