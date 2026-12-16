@@ -172,6 +172,106 @@ fn roll(caster: &Caster, ability: i32, salt: u64) -> f32 {
     (x >> 40) as f32 / (1u64 << 24) as f32
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct GroupSkill {
+    ability: Arc<Ability>,
+    amount: u32,
+    origin: [f32; 3],
+}
+
+impl GroupHeal {
+    pub fn reaches(&self, position: [f32; 3]) -> bool {
+        self.skill.as_ref().is_none_or(|s| flat(s.origin, position) <= s.ability.group_radius)
+    }
+}
+
+impl EncounterEngine {
+    pub(crate) fn receive_party_effect(&mut self, effect: &GroupHeal) -> EncounterOutcome {
+        let mut out = EncounterOutcome::default();
+        if self.state.player_health == 0 {
+            return out;
+        }
+        let Some(skill) = &effect.skill else {
+            return self.receive_group_heal(effect.percent);
+        };
+        let (_, now_ms) = effect.kill;
+        if self.state.player_health < self.max_health {
+            self.kit_heal_self(skill.amount, now_ms, &mut out);
+        }
+        for (id, group, ms) in &skill.ability.buffs {
+            if *group {
+                self.apply_status(status::ME, id, *ms, now_ms, &mut out);
+            }
+        }
+        if effect.percent > 0 {
+            let heal = self.receive_group_heal(effect.percent);
+            out.changed |= heal.changed;
+            out.replies.extend(heal.replies);
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod party_tests {
+    use super::*;
+
+    fn engine() -> EncounterEngine {
+        let (dir, mut engine) = super::super::shared::tests::engine();
+        fs::remove_dir_all(dir).unwrap();
+        engine.skills.kit.table = KitTable::builtin().cloned();
+        engine.skills.kit.statuses = Arc::new(StatusTable::builtin().clone());
+        engine
+    }
+
+    #[test]
+    fn triage_keeps_flat_power_healing_and_can_also_proc_combat_medicine() {
+        let mut medic = engine();
+        medic.set_player_job(11, 4);
+        let mut ally = medic.clone();
+        ally.set_player_job(32, 20);
+        ally.state.player_health = 100;
+        let origin = [100.0, 0.0, 100.0];
+        let mut effect = medic.cast_slot(1, 0, origin, 11, 1000).unwrap().group_heal.unwrap();
+        let radius = effect.skill.as_ref().unwrap().ability.group_radius;
+        assert!(effect.reaches([100.0 + radius, 4.0, 100.0]));
+        assert!(!effect.reaches([100.0 + radius, 0.0, 101.0]));
+        // Power 2 Triage heals 444, not a fraction of the level-20 recipient's health.
+        let result = ally.receive_party_effect(&effect);
+        assert!(result.changed && result.group_heal.is_none());
+        assert_eq!(ally.state.player_health, 544);
+        effect.percent = 2;
+        ally.state.player_health = 100;
+        ally.receive_party_effect(&effect);
+        assert_eq!(ally.state.player_health, 544 + ally.max_health * 2 / 100);
+        ally.state.player_health = ally.max_health - 1;
+        ally.receive_party_effect(&effect);
+        assert_eq!(ally.state.player_health, ally.max_health);
+        ally.state.player_health = 0;
+        assert!(!ally.receive_party_effect(&effect).changed);
+        assert_eq!(ally.state.player_health, 0);
+    }
+
+    #[test]
+    fn protective_barrier_reaches_living_allies_at_full_health_but_not_knocked_out_allies() {
+        let mut wizard = engine();
+        wizard.set_player_job(12, 20);
+        wizard.equip_weapon(12, WeaponFacts { item_id: 75177, ..Default::default() });
+        let mut ally = wizard.clone();
+        let effect = wizard.cast_slot(1, 0, [100.0; 3], 12, 1000).unwrap().group_heal.unwrap();
+        assert!(!effect.reaches([200.0; 3]));
+        ally.state.player_health = 0;
+        assert!(!ally.receive_party_effect(&effect).changed);
+        assert!(!ally.has_status(0, "damage_reduction", 1000));
+        ally.state.player_health = ally.max_health;
+        assert!(ally.receive_party_effect(&effect).changed);
+        assert!(ally.skills.mitigation() < 1.0);
+        assert!(ally.has_status(0, "damage_reduction", 1000));
+        let duration = effect.skill.as_ref().unwrap().ability.buffs[0].2;
+        assert!(!ally.has_status(0, "damage_reduction", 1000 + u64::from(duration)));
+    }
+}
+
 fn flat(a: [f32; 3], b: [f32; 3]) -> f32 {
     ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
@@ -228,6 +328,12 @@ fn resolve_with_radius<'a>(
             .ok_or(288)
     };
     let mut primary = None;
+    let in_cone = |b: &Body, facing: [f32; 3], limit: f32| {
+        let to = [b.position[0] - caster.position[0], 0.0, b.position[2] - caster.position[2]];
+        let d = flat(to, [0.0; 3]);
+        let length = flat(facing, [0.0; 3]);
+        d < 0.01 || length < 0.001 || (to[0] * facing[0] + to[2] * facing[2]) / (d * length) >= limit - 1e-4
+    };
     let hit: Vec<&Body> = match ability.shape {
         Shape::Own => Vec::new(),
         Shape::Single => {
@@ -250,20 +356,12 @@ fn resolve_with_radius<'a>(
                 primary = Some(b.guid);
                 [b.position[0] - caster.position[0], 0.0, b.position[2] - caster.position[2]]
             };
-            let length = flat(facing, [0.0; 3]);
             let limit = (cone_deg.to_radians() / 2.0).cos();
             let mut hit: Vec<&Body> = alive
                 .iter()
                 .copied()
                 .filter(|b| within(b, ability.range))
-                .filter(|b| {
-                    let to = [b.position[0] - caster.position[0], 0.0, b.position[2] - caster.position[2]];
-                    let d = flat(to, [0.0; 3]);
-                    // Standing on the caster counts as in front; so does a zero-length facing.
-                    d < 0.01
-                        || length < 0.001
-                        || (to[0] * facing[0] + to[2] * facing[2]) / (d * length) >= limit - 1e-4
-                })
+                .filter(|b| in_cone(b, facing, limit))
                 .collect();
             lead_with(&mut hit, primary);
             hit.truncate(cap);
@@ -315,7 +413,7 @@ fn resolve_with_radius<'a>(
         recast_ms: ability.recast_ms,
         primary,
         animation: ability.animation,
-        effect: ability.effect,
+        effect: ability.tier_effects.map_or(ability.effect, |fx| fx[tier]),
         wire: ability.wire.clone(),
         credit_ids: std::iter::once(id)
             .chain(ability.legacy_ids.iter().copied())
@@ -347,6 +445,17 @@ fn resolve_with_radius<'a>(
             None => {}
         }
         for (n, rider) in ability.riders.iter().enumerate() {
+            // Party Crasher hits the full circle, but stuns only those in front.
+            if rider.front_only {
+                let mut facing = caster.heading;
+                if flat(facing, [0.0; 3]) <= 0.001 {
+                    let first = hit[0];
+                    facing = [first.position[0] - caster.position[0], 0.0, first.position[2] - caster.position[2]];
+                }
+                if !in_cone(b, facing, 0.5) {
+                    continue;
+                }
+            }
             if roll(caster, id, salt | (2 + n as u64)) < rider.chance {
                 strike.statuses.push((b.guid, rider.status.clone(), rider.ms));
             }
@@ -417,7 +526,6 @@ pub(super) struct KitRun {
     pub(super) passive: cast::Passives,
     pub(super) taunt_threat: u32,
     pub(super) helpers: Option<cast::Helpers>,
-    pub(super) last_health: Option<u32>,
     /// Where the player last cast from: the centre for helpers and trait effects.
     pub(super) position: Option<[f32; 3]>,
 }
@@ -429,7 +537,6 @@ impl KitRun {
         self.focus = None;
         self.crit_against = 0;
         self.helpers = None;
-        self.last_health = None;
         self.position = None;
     }
 }

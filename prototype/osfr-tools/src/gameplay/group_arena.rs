@@ -53,7 +53,8 @@ impl Gameplay {
     pub fn receive_arena_damage(&mut self, damage: u32, now_ms: u64) -> io::Result<Outcome> {
         let mut out = Outcome::default();
         if let Some(engine) = &mut self.encounter {
-            let result = engine.receive_arena_damage(damage, now_ms);
+            let mut result = engine.receive_arena_damage(damage, now_ms);
+            engine.react_to_arena_hits(now_ms, &mut result)?;
             self.apply_encounter(result, &mut out)?;
         }
         Ok(out)

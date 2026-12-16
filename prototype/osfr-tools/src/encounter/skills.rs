@@ -562,17 +562,10 @@ impl EncounterEngine {
                 .filter(|id| *id > 0)
                 .map(|ability| kits::Cast { ability, effect: None });
             while dot.next_ms <= now_ms && dot.next_ms <= dot.until_ms {
-                let Some(at) = self
-                    .enemy(guid)
-                    .filter(|(_, s)| s.health > 0)
-                    .map(|(_, s)| s.position)
-                else {
+                if self.enemy(guid).is_none_or(|(_, s)| s.health == 0) {
                     break;
-                };
-                merge_skill_outcome(
-                    out,
-                    self.strike_damage(guid, at, f32::MAX, dot.damage, now_ms, false)?,
-                );
+                }
+                self.periodic_hit(guid, dot.damage, now_ms, out)?;
                 let Some(next) = dot.next_ms.checked_add(dot.interval_ms) else {
                     dot.until_ms = 0; // no repeat forever at a saturated deadline
                     break;
@@ -644,7 +637,7 @@ impl EncounterEngine {
         {
             return;
         }
-        let step = ((max as f32 * percent / 100.0).round() as u32).max(1);
+        let step = ((max as f32 * percent * self.skills.kit.passive.regen / 100.0).round() as u32).max(1);
         let health = health.saturating_add(step).min(max);
         (regen.seen, regen.next_at) = (health, now_ms.saturating_add(1_000));
         // No save of its own, as a heal over time: the next change saves the health with it.

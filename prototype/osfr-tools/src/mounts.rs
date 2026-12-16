@@ -357,9 +357,9 @@ impl MountCatalog {
 
     /// (R) What a ride's end restores: on-foot speed, glide off and no jump bonus. Both community
     /// servers send exactly these three; the captured snapshot holds only the speed.
-    fn on_foot_stats(&self) -> Vec<CharacterStat> {
+    fn on_foot_stats(&self, run_factor: f32) -> Vec<CharacterStat> {
         vec![
-            float_stat(MAX_MOVEMENT_SPEED, self.on_foot_speed),
+            float_stat(MAX_MOVEMENT_SPEED, self.on_foot_speed * run_factor),
             int_stat(GLIDE_ENABLED, 0),
             float_stat(JUMP_HEIGHT, 0.0),
         ]
@@ -565,6 +565,8 @@ pub struct MountOutcome {
 #[derive(Clone, Debug)]
 pub struct MountService {
     catalog: Arc<MountCatalog>,
+    /// The current job's passive applies on foot only, including after a dismount.
+    run_factor: f32,
     state: MountState,
     last_spawn_ms: Option<u64>,
     /// Session-only: what the last roster (168/5) sent. `list_packet` records it, `roster_sync`
@@ -591,6 +593,7 @@ impl MountService {
     pub fn new(catalog: MountCatalog) -> Self {
         Self {
             catalog: Arc::new(catalog),
+            run_factor: 1.0,
             state: MountState::Empty,
             last_spawn_ms: None,
             last_sent: None,
@@ -657,12 +660,27 @@ impl MountService {
         Some(mount.max_movement_speed.max(glide.glide_max_forward_speed))
     }
 
+    pub(crate) fn sync_run_speed(
+        &mut self,
+        guid: u64,
+        factor: f32,
+        bonus: f32,
+        zoned: bool,
+    ) -> Option<Vec<u8>> {
+        let changed = self.run_factor != factor;
+        self.run_factor = factor;
+        if !self.is_mounted() && (changed || zoned && factor != 1.0) {
+            return self.speed_stat(guid, bonus);
+        }
+        None
+    }
+
     /// T532: the character speed stat the client's own motion reads (38/7, stat id 2), as the
     /// unframed inner packet a session reply carries. `bonus` is a live happy pet's speed (R);
     /// with 0 it is the on-foot value a ride end restores. `None` for an unusable speed, so a bad
     /// data value never reaches the client's stat reader (which rejects NaN).
     pub fn speed_stat(&self, rider_guid: u64, bonus: f32) -> Option<Vec<u8>> {
-        let speed = self.catalog.on_foot_speed + bonus;
+        let speed = self.catalog.on_foot_speed * self.run_factor + bonus;
         if !speed.is_finite() || speed <= 0.0 {
             return None;
         }
@@ -1041,7 +1059,7 @@ impl MountService {
         if was_mounted {
             outcome
                 .effects
-                .push(rider_stats(owner_guid, self.catalog.on_foot_stats()));
+                .push(rider_stats(owner_guid, self.catalog.on_foot_stats(self.run_factor)));
         }
         Ok(outcome)
     }
@@ -1145,7 +1163,7 @@ impl MountService {
         });
         effects.push(packet(vec![owner_guid], self.list_packet(inventory)));
         if was_mounted {
-            effects.push(rider_stats(owner_guid, self.catalog.on_foot_stats()));
+            effects.push(rider_stats(owner_guid, self.catalog.on_foot_stats(self.run_factor)));
         }
         MountOutcome {
             changed: true,

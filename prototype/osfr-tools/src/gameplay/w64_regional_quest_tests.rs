@@ -2298,29 +2298,26 @@ fn refused_reload_all_keeps_behaviour_and_shared_field_state() {
 fn group_heal_reaches_the_outcome_and_heals_a_hurt_member() {
     let reference = reference();
     let mut game = Gameplay::load(&reference, None).unwrap();
-    let heal = crate::encounter::GroupHeal {
-        percent: 50,
-        kill: (7, 9),
-    };
+    let heal = crate::encounter::GroupHeal::percent(50, (7, 9));
     let mut out = Outcome::default();
     game.apply_encounter(
         EncounterOutcome {
-            group_heal: Some(heal),
+            group_heal: Some(heal.clone()),
             ..Default::default()
         },
         &mut out,
     )
     .unwrap();
-    assert_eq!(out.group_heal, Some(heal));
+    assert_eq!(out.group_heal.as_ref(), Some(&heal));
     game.receive_field_damage(400, 1_000, false).unwrap();
     let before = game.encounter.as_ref().unwrap().player_health().0;
-    let healed = game.receive_group_heal(50).unwrap();
+    let healed = game.receive_group_heal(&heal).unwrap();
     let (now, max) = game.encounter.as_ref().unwrap().player_health();
     assert!(now > before && now <= max, "{before} -> {now} of {max}");
     assert!(healed.changed && !healed.replies.is_empty());
     // At full health a group heal says nothing and changes nothing.
     game.encounter.as_mut().unwrap().heal_full();
-    let quiet = game.receive_group_heal(50).unwrap();
+    let quiet = game.receive_group_heal(&heal).unwrap();
     assert!(!quiet.changed && quiet.replies.is_empty());
 }
 

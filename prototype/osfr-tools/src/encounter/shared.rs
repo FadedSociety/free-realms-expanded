@@ -16,6 +16,9 @@ pub(super) struct FieldSim {
     /// Enemy GUID to its last attack time. `tick_encounter` and `tick_field`
     /// read and write it; `reset_session` clears it selectively on exit.
     pub(super) attacks: BTreeMap<u64, u64>,
+    /// The next member effects pass consumes each landed hit once, before the next motion.
+    pub(super) incoming: BTreeMap<u64, Vec<(u64, u32)>>,
+    pub(super) statuses: kits::status::StatusSet,
     /// Enemy GUIDs whose walk animation is active. `tick_encounter`,
     /// `tick_field` and `tick_wanderers_for` write it, late-join initialisation
     /// reads it, and only `reset_session` clears it: never reset the whole
@@ -225,6 +228,7 @@ impl SharedFieldState {
     pub fn retain_casters(&mut self, ready: &BTreeSet<u64>, now_ms: u64) {
         self.dots
             .retain(|caster, dots| ready.contains(caster) && !dots.is_empty());
+        self.field_sim.incoming.retain(|victim, _| ready.contains(victim));
         // Players who left the field neither share future kills nor keep drops.
         for (player, credits) in &mut self.field_sim.kills.credits {
             let present = ready.contains(player);
@@ -557,7 +561,9 @@ impl EncounterEngine {
             &mut self.skills.target_buffs,
             std::mem::take(&mut runtime.target_buffs),
         );
+        std::mem::swap(&mut self.skills.kit.book.enemies, &mut self.field_sim.statuses);
         let result = action(self);
+        std::mem::swap(&mut self.skills.kit.book.enemies, &mut self.field_sim.statuses);
         runtime.dots.insert(
             sender,
             std::mem::replace(&mut self.skills.dots, personal_dots),
@@ -630,6 +636,13 @@ impl EncounterEngine {
         self.with_shared_fields(runtime, sender, |engine| {
             let mut out = EncounterOutcome::default();
             engine.tick_job_effects(now_ms, &mut out)?;
+            if let Some(hits) = engine.field_sim.incoming.remove(&sender) {
+                if let Some(at) = engine.field_sim.seen.get(&sender).copied() {
+                    for (attacker, damage) in hits {
+                        engine.react_to_hit(attacker, damage, at, now_ms, &mut out)?;
+                    }
+                }
+            }
             engine.claim_kill_credits(sender, now_ms, &mut out);
             Ok(out)
         })
@@ -646,6 +659,7 @@ impl EncounterEngine {
             let mut out = EncounterOutcome::default();
             let mut damage = 0;
             let mut hits = Vec::new();
+            engine.field_sim.incoming.clear();
             engine.tick_field(
                 [0.; 3],
                 now_ms,

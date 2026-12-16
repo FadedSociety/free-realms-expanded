@@ -2261,8 +2261,14 @@
    },
    "abilities": [
     {
-     "name": "Launches several arrows at once, damaging all opponents in front of you.\n:Deals 610 damage.",
-     "name_locale_id": null,
+     "name": "Archer's Shot",
+     "name_locale_id": 442448,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Volley",
+     "name_locale_id": 442454,
      "damage": 1181,
      "heal": null
     }
@@ -3500,8 +3506,14 @@
    },
    "abilities": [
     {
-     "name": "Launches several arrows at once, damaging all opponents in front of you.\n:Deals 610 damage.",
-     "name_locale_id": null,
+     "name": "Archer's Shot",
+     "name_locale_id": 442448,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Volley",
+     "name_locale_id": 442454,
      "damage": 1181,
      "heal": null
     }
@@ -3535,8 +3547,14 @@
    },
    "abilities": [
     {
-     "name": "Launches several arrows at once, damaging all opponents in front of you.\n:Deals 349 damage.",
-     "name_locale_id": null,
+     "name": "Archer's Shot",
+     "name_locale_id": 442448,
+     "damage": 349,
+     "heal": null
+    },
+    {
+     "name": "Volley",
+     "name_locale_id": 442454,
      "damage": 675,
      "heal": null
     }
@@ -9010,8 +9028,14 @@
    },
    "abilities": [
     {
-     "name": "Delivers a quick smash, damaging all opponents in front of you.\n:Deals 610 damage.",
-     "name_locale_id": null,
+     "name": "Brawler's Smash",
+     "name_locale_id": 442449,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Leg Sweep",
+     "name_locale_id": 442455,
      "damage": 2136,
      "heal": null
     }
@@ -9526,8 +9550,14 @@
    },
    "abilities": [
     {
-     "name": "Delivers a quick smash, damaging all opponents in front of you.\n:Deals 610 damage.",
-     "name_locale_id": null,
+     "name": "Brawler's Smash",
+     "name_locale_id": 442449,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Leg Sweep",
+     "name_locale_id": 442455,
      "damage": 2136,
      "heal": null
     }
@@ -9602,8 +9632,14 @@
    },
    "abilities": [
     {
-     "name": "Delivers a quick smash, damaging all opponents in front of you.\n:Deals 349 damage.",
-     "name_locale_id": null,
+     "name": "Brawler's Smash",
+     "name_locale_id": 442449,
+     "damage": 349,
+     "heal": null
+    },
+    {
+     "name": "Leg Sweep",
+     "name_locale_id": 442455,
      "damage": 1222,
      "heal": null
     }
@@ -10589,8 +10625,14 @@
    },
    "abilities": [
     {
-     "name": ": Spreads holiday cheer with the power of your fists! Damages all enemies in front of you.\n:Deals 279 damage at Level 1.\n:Deals 444 damage at Level 4.\n:Deals 776 damage at Level 8.\n:Deals 1357 damage at Level 12.\n:Deals 2372 damage at Level 16.",
-     "name_locale_id": null,
+     "name": "Season's Beatings",
+     "name_locale_id": 426398,
+     "damage": 279,
+     "heal": null
+    },
+    {
+     "name": "Candy Hurricane",
+     "name_locale_id": 426408,
      "damage": 977,
      "heal": null
     }
@@ -14148,7 +14190,13 @@
    },
    "abilities": [
     {
-     "name": ": Slash at opponents in front of you with the might of a dragon.\n:Deals 254 damage at Level 1.\n:Deals 444 damage at Level 4.\n:Deals 776 damage at Level 8.\n:Deals 1357 damage at Level 12.\n:Deals 2372 damage at Level 16.",
+     "name": "Dragon's Talon",
+     "name_locale_id": null,
+     "damage": 254,
+     "heal": null
+    },
+    {
+     "name": "Dragon's Rage",
      "name_locale_id": null,
      "damage": null,
      "heal": null
@@ -28069,7 +28117,13 @@
    },
    "abilities": [
     {
-     "name": ": Strikes with practiced precision, damaging all opponents in front of you.\n:Deals 2609 damage.",
+     "name": "Medic's Slice",
+     "name_locale_id": null,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Mend",
      "name_locale_id": null,
      "damage": null,
      "heal": 2609
@@ -29855,8 +29909,14 @@
    },
    "abilities": [
     {
-     "name": "Strikes with practiced precision, damaging all opponents in front of you.\n:Deals 610 damage.",
-     "name_locale_id": null,
+     "name": "Medic's Slice",
+     "name_locale_id": 442450,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Triage",
+     "name_locale_id": 442456,
      "damage": 2136,
      "heal": 610
     }
@@ -31391,7 +31451,13 @@
    },
    "abilities": [
     {
-     "name": ": Strikes in a flash of blinding fury. Damages all opponents in front of you.\n:Deals 2609 damage.",
+     "name": "Ninja's Slash",
+     "name_locale_id": null,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Shuriken Toss",
      "name_locale_id": null,
      "damage": null,
      "heal": null
@@ -33024,7 +33090,13 @@
    },
    "abilities": [
     {
-     "name": "Strikes in a flash of blinding fury. Damages all opponents in front of you.\n:Deals 654 damage.",
+     "name": "Ninja's Slash",
+     "name_locale_id": null,
+     "damage": 654,
+     "heal": null
+    },
+    {
+     "name": "Dragonstrike",
      "name_locale_id": null,
      "damage": 2581,
      "heal": null
@@ -33163,8 +33235,14 @@
    },
    "abilities": [
     {
-     "name": "Strikes in a flash of blinding fury. Damages all opponents in front of you.\n:Deals 374 damage.",
-     "name_locale_id": null,
+     "name": "Ninja's Slash",
+     "name_locale_id": 442451,
+     "damage": 374,
+     "heal": null
+    },
+    {
+     "name": "Dragonstrike",
+     "name_locale_id": 442457,
      "damage": 1476,
      "heal": null
     }
@@ -48586,7 +48664,13 @@
    },
    "abilities": [
     {
-     "name": ": Chops with furious swings, damaging all nearby opponents.\n:Deals 2609 damage.",
+     "name": "Warrior's Chop",
+     "name_locale_id": null,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Whirlwind Strike",
      "name_locale_id": null,
      "damage": null,
      "heal": null
@@ -49779,7 +49863,13 @@
    },
    "abilities": [
     {
-     "name": "Chops with furious swings, damaging all nearby opponents.\n:Deals 610 damage.",
+     "name": "Warrior's Chop",
+     "name_locale_id": null,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Spinning Attack",
      "name_locale_id": null,
      "damage": 1181,
      "heal": null
@@ -52248,7 +52338,13 @@
    },
    "abilities": [
     {
-     "name": "Blasts opponents with lightning, damaging all opponents in front of you.\n:Deals 610 damage.",
+     "name": "Wizard's Blast",
+     "name_locale_id": null,
+     "damage": 610,
+     "heal": null
+    },
+    {
+     "name": "Lightning Blast",
      "name_locale_id": null,
      "damage": 2947,
      "heal": null

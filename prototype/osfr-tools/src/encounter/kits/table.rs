@@ -84,6 +84,8 @@ pub struct RiderDefaults {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawRider {
+    #[serde(default)]
+    front_only: bool,
     status: String,
     #[serde(default)]
     sometimes: bool,
@@ -201,6 +203,16 @@ struct RawAbility {
     #[serde(default)]
     effect: i32,
     #[serde(default)]
+    tier_effects: Option<[i32; 5]>,
+    #[serde(default)]
+    caster_effect: i32,
+    #[serde(default)]
+    impact_effect: i32,
+    #[serde(default)]
+    crit_bonus: u32,
+    #[serde(default)]
+    heal_pct: u32,
+    #[serde(default)]
     wire: String,
     #[serde(default)]
     legacy_ids: Vec<i32>,
@@ -253,7 +265,10 @@ pub struct Passive {
     pub crit_damage: f32,
     #[serde(default)]
     pub energy_per_tick: i32,
-    /// Not applied yet: movement and dodge belong to the stat block.
+    #[serde(default)]
+    pub health: Option<f32>,
+    #[serde(default)]
+    pub regen: Option<f32>,
     #[serde(default)]
     pub speed: Option<f32>,
     #[serde(default)]
@@ -277,6 +292,9 @@ pub struct TraitStrike {
     pub radius: f32,
     #[serde(default)]
     pub factor: Option<f32>,
+    /// Fraction retained by each successive bounce.
+    #[serde(default)]
+    pub falloff: Option<f32>,
 }
 
 /// One passive trait of a job, granted at `level`.
@@ -295,6 +313,9 @@ pub struct Trait {
     pub chance: f32,
     #[serde(default)]
     pub energy: i32,
+    /// When present, grant energy per nearby opponent instead of per event.
+    #[serde(default)]
+    pub energy_radius: Option<f32>,
     #[serde(default)]
     pub heal_pct: u32,
     #[serde(default)]
@@ -350,6 +371,7 @@ pub enum Kind {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rider {
+    pub front_only: bool,
     pub status: String,
     pub chance: f32,
     pub ms: u32,
@@ -407,6 +429,11 @@ pub struct Ability {
     pub summon: Option<Summon>,
     pub animation: i32,
     pub effect: i32,
+    pub(super) tier_effects: Option<[i32; 5]>,
+    pub(super) caster_effect: i32,
+    pub(super) impact_effect: i32,
+    pub(super) crit_bonus: u32,
+    pub(super) heal_pct: u32,
     pub wire: String,
     pub legacy_ids: Vec<i32>,
     pub group_radius: f32,
@@ -612,6 +639,11 @@ impl KitTable {
                 || !(100..=600_000).contains(&recast_ms)
                 || a.animation < 0
                 || a.effect < 0
+                || a.tier_effects.is_some_and(|fx| fx.iter().any(|&id| id <= 0))
+                || a.caster_effect < 0
+                || a.impact_effect < 0
+                || a.crit_bonus > 100
+                || a.heal_pct > 100
                 || a.riders.len() > 4
                 || a.buffs.len() > 4
                 || a.legacy_ids.iter().any(|id| *id <= 0)
@@ -621,6 +653,7 @@ impl KitTable {
             let mut riders = Vec::new();
             for r in &a.riders {
                 riders.push(Rider {
+                    front_only: r.front_only,
                     chance: chance(r.sometimes, r.chance, raw.rider_defaults.sometimes_chance, &key)?,
                     ms: status_ms(&r.status, r.ms, &key)?,
                     status: r.status.clone(),
@@ -728,6 +761,11 @@ impl KitTable {
                     summon,
                     animation: a.animation,
                     effect: a.effect,
+                    tier_effects: a.tier_effects,
+                    caster_effect: a.caster_effect,
+                    impact_effect: a.impact_effect,
+                    crit_bonus: a.crit_bonus,
+                    heal_pct: a.heal_pct,
                     wire: a.wire,
                     legacy_ids: a.legacy_ids,
                     group_radius: raw.rider_defaults.group_radius,
@@ -805,6 +843,10 @@ impl KitTable {
                         && p.crit <= 100
                         && (-1.0..=5.0).contains(&p.crit_damage)
                         && (0..=100).contains(&p.energy_per_tick)
+                        && p.health.is_none_or(|v| (0.1..=10.0).contains(&v))
+                        && p.regen.is_none_or(|v| (0.1..=10.0).contains(&v))
+                        && p.speed.is_none_or(|v| (1.0..=10.0).contains(&v))
+                        && p.dodge <= 100
                 });
                 let status_ok = match &t.status {
                     Some(s) => {
@@ -817,6 +859,8 @@ impl KitTable {
                     Some(s) => {
                         class_of(&s.class, &t.id)?;
                         (1..=16).contains(&s.targets) && (0.5..=50.0).contains(&s.radius)
+                            && s.factor.is_none_or(|v| v > 0.0 && v <= 10.0)
+                            && s.falloff.is_none_or(|v| v > 0.0 && v <= 1.0)
                     }
                     None => true,
                 };
@@ -825,6 +869,7 @@ impl KitTable {
                     || !matches!(t.on.as_str(), "" | "hit" | "crit" | "kill" | "struck")
                     || !(0.0..=1.0).contains(&t.chance)
                     || !(0..=100).contains(&t.energy)
+                    || t.energy_radius.is_some_and(|v| !(0.5..=50.0).contains(&v))
                     || t.heal_pct > 100
                     || !passive_ok
                     || !status_ok

@@ -86,8 +86,15 @@ impl Gameplay {
         let Some(gameplay) = gameplay else {
             return crate::movement::SpeedModifiers::riding(None);
         };
-        crate::movement::SpeedModifiers::riding(gameplay.mounted_speed())
-            .with_speed_bonus(gameplay.happy_pet_speed_bonus())
+        let ride = gameplay.mounted_speed();
+        let base = crate::movement::SpeedModifiers::riding(ride);
+        let run = if ride.is_none() { gameplay.run_factor() } else { 1.0 };
+        let bonus = base.base_speed_per_second * (run - 1.0) + gameplay.happy_pet_speed_bonus();
+        base.with_speed_bonus(bonus)
+    }
+
+    fn run_factor(&self) -> f32 {
+        self.encounter.as_ref().map_or(1.0, |engine| engine.run_speed_factor())
     }
 
     /// T532: the live happy-pet bonus for the movement allowance; 0 without the buff.
@@ -284,6 +291,8 @@ impl Gameplay {
     /// change. The gateway calls this after every handled message, shared-field action and tick.
     pub fn settle_mounts(&mut self, character: &CharacterState, zoned: bool) -> Outcome {
         let restrictions = self.ride_restrictions();
+        let run = self.run_factor();
+        let bonus = self.happy_pet_speed_bonus();
         let Some(mounts) = self.mounts.as_mut() else {
             return Outcome::default();
         };
@@ -296,7 +305,9 @@ impl Gameplay {
             position: character.position,
             heading: 0.0,
         };
-        Self::ride_outcome(mounts.wire(&ended, pose))
+        let mut out = Self::ride_outcome(mounts.wire(&ended, pose));
+        out.replies.extend(mounts.sync_run_speed(character.guid, run, bonus, zoned));
+        out
     }
 
     /// S17: the saved roster comes from the character document (`Snapshot::pets`) before

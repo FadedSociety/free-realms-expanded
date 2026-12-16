@@ -292,10 +292,7 @@ impl EncounterEngine {
         if let Some(percent) = kind.heal_pct_max {
             self.heal_with_number(percent, out);
             if kind.group {
-                out.group_heal = Some(GroupHeal {
-                    percent: percent.min(100),
-                    kill: drop.kill,
-                });
+                out.group_heal = Some(GroupHeal::percent(percent.min(100), drop.kill));
             }
         }
         if let Some(energy) = kind.energy {

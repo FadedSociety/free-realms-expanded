@@ -433,7 +433,7 @@ pub struct Outcome {
     /// A developer relocation to apply to the staged character state. The
     /// gateway owns the packet so bytes and saved position cannot diverge.
     pub relocation: Option<dev_teleport::Relocation>,
-    /// W158: a big heart was picked up; the gateway heals the rest of the group.
+    /// Effects to relay to eligible party members after commit.
     pub group_heal: Option<crate::encounter::GroupHeal>,
     /// Inner packets that nearby players must also receive: W162's ride actor, the rider's
     /// attachment and their removal, and T027's live 35/6 equip change / 35/7 job switch. The
@@ -663,11 +663,10 @@ impl Gameplay {
             .map_or(0, crate::encounter::EncounterEngine::pickup_count)
     }
 
-    /// W158: another group member picked up a big heart; heal this player too.
-    pub fn receive_group_heal(&mut self, percent: u32) -> io::Result<Outcome> {
+    pub fn receive_group_heal(&mut self, effect: &crate::encounter::GroupHeal) -> io::Result<Outcome> {
         let mut out = Outcome::default();
         if let Some(engine) = &mut self.encounter {
-            let result = engine.receive_group_heal(percent);
+            let result = engine.receive_party_effect(effect);
             self.apply_encounter(result, &mut out)?;
         }
         Ok(out)
@@ -4360,7 +4359,7 @@ impl Gameplay {
 
     fn apply_encounter(&mut self, result: EncounterOutcome, out: &mut Outcome) -> io::Result<()> {
         out.changed |= result.changed;
-        out.group_heal = result.group_heal.or(out.group_heal);
+        out.group_heal = result.group_heal.or(out.group_heal.take());
         out.replies.extend(result.replies);
         if let Some(feedback) = result.feedback {
             out.replies.push(chat::system(&feedback));

@@ -27,7 +27,11 @@
   },
   {
    "kind": "reconstructed",
-   "evidence": "(R) shapes' reach, radius, cone and caps; rider_defaults; super recast; slot of the third ability; every trait number; legacy_ids"
+   "evidence": "(R) shapes' reach, radius, cone and caps; rider_defaults; super recast; slot of the third ability; trait parameters without client values; legacy_ids"
+  },
+  {
+   "kind": "wiki",
+   "evidence": "All 21 New School rows use the scaling description 6749; item action art from original screenshots checked against the installed Images table. Old School uses the retired description and the recorded rank, not a shared name. Snow Days client items here are Power 1."
   }
  ],
  "energy": {
@@ -64,6 +68,31 @@
   },
   "super_heavy": {
    "tier_damage": [1143, 1998, 3492, 6107, 10674],
+   "cost": 100,
+   "recast_ms": 1000
+  },
+  "super_triple": {
+   "tier_damage": [506, 885, 1548, 2707, 4732],
+   "cost": 100,
+   "recast_ms": 1000
+  },
+  "super_flail": {
+   "tier_damage": [377, 659, 1152, 2015, 3522],
+   "cost": 100,
+   "recast_ms": 1000
+  },
+  "super_chaotic": {
+   "tier_damage": [977, 1709, 2987, 5225, 9132],
+   "cost": 100,
+   "recast_ms": 1000
+  },
+  "basic_twice": {
+   "tier_damage": [127, 222, 388, 678, 1186],
+   "cost": 0,
+   "recast_ms": 650
+  },
+  "super_utility_low": {
+   "tier_damage": [640, 1118, 1955, 3419, 5977],
    "cost": 100,
    "recast_ms": 1000
   }
@@ -160,8 +189,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of knock_down; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
     }
-   ]
+   ],
+   "tier_effects": [15402, 15404, 15405, 15406, 15407]
   },
   "wallop": {
    "name": "Wallop",
@@ -412,7 +446,7 @@
    "ability_id": 62511,
    "kind": "super",
    "job": 43,
-   "class": "super_utility",
+   "class": "super_utility_low",
    "shape": "front",
    "range": 15.0,
    "power5": 5977,
@@ -435,6 +469,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of attack_down; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Original tooltip bc5ac1ae58cdcca0a246ac3ae6387c5114b6c263 shows 3419 at Power 4."
     }
    ]
   },
@@ -722,7 +760,7 @@
    "kind": "basic",
    "job": 43,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2609,
    "icon_id": 14290,
@@ -734,8 +772,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442461: Delivers a quick smash, damaging all opponents in front of you."
     }
-   ]
+   ],
+   "description_id": 442461
   },
   "leg_sweep_awakened": {
    "name": "Leg Sweep",
@@ -767,8 +810,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of knock_down; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
     }
-   ]
+   ],
+   "tier_effects": [15402, 15404, 15405, 15406, 15407]
   },
   "reckless": {
    "name": "Reckless",
@@ -809,7 +857,7 @@
    "kind": "basic",
    "job": 35,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 15.0,
    "power5": 2609,
    "tier_ids": {
@@ -837,7 +885,7 @@
    "ability_id": 62526,
    "kind": "super",
    "job": 35,
-   "class": "super_standard",
+   "class": "super_triple",
    "shape": "near",
    "range": 15.0,
    "power5": 4732,
@@ -868,6 +916,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Repeated 3x hit ladder in original tooltips including 4df173cb7ded3ab62edeb6d65a506651fd893444 and 05f8781c1aca1ed69c506934c8e3126ec5b5d697; Firestorm P2 851eb2fa4cfe367dc25f38570ac4c9afeba31bf1."
     }
    ],
    "legacy_ids": [62019]
@@ -1480,7 +1532,7 @@
    "kind": "basic",
    "job": 35,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 15.0,
    "power5": 2609,
    "icon_id": 14134,
@@ -1492,8 +1544,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442460: Launches several arrows at once, damaging all opponents in front of you."
     }
-   ]
+   ],
+   "description_id": 442460
   },
   "focused_volley": {
    "name": "Focused Volley",
@@ -1643,7 +1700,7 @@
    "ability_id": 62553,
    "kind": "super",
    "job": 11,
-   "class": "super_utility",
+   "class": "super_utility_low",
    "shape": "front",
    "range": 15.0,
    "power5": 5977,
@@ -1665,6 +1722,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) duration of defense_down; reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Original tooltip 39500422f9ab39750aad3057bfa84300f9fe5302 shows 3419 at Power 4."
     }
    ]
   },
@@ -1795,7 +1856,7 @@
    "kind": "basic",
    "job": 11,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "near",
    "range": 5.0,
    "power5": 2372,
    "riders": [
@@ -2212,7 +2273,7 @@
    "kind": "basic",
    "job": 11,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2609,
    "icon_id": 14771,
@@ -2224,8 +2285,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442462: Strikes with practiced precision, damaging all opponents in front of you."
     }
-   ]
+   ],
+   "description_id": 442462
   },
   "mend": {
    "name": "Mend",
@@ -2290,7 +2356,7 @@
    "kind": "basic",
    "job": 2,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2609,
    "riders": [
@@ -2316,6 +2382,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) chance and duration of stun; reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read"
+    },
+    {
+     "kind": "capture",
+     "evidence": "4895 with two distinct victims; use the documented forward area."
     }
    ]
   },
@@ -2352,8 +2422,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape"
+    },
+    {
+     "kind": "client",
+     "evidence": "16014 launch and 16186 landing at the victims. Leave the projectile to complete captured launches."
     }
-   ]
+   ],
+   "impact_effect": 16186
   },
   "lightning_strike": {
    "name": "Lightning Strike",
@@ -2911,7 +2986,7 @@
    "kind": "basic",
    "job": 2,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2609,
    "icon_id": 14813,
@@ -2923,8 +2998,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442463: Strikes in a flash of blinding fury. Damages all opponents in front of you."
     }
-   ]
+   ],
+   "description_id": 442463
   },
   "shuriken_toss": {
    "name": "Shuriken Toss",
@@ -3014,7 +3094,7 @@
    "ability_id": 62601,
    "kind": "super",
    "job": 32,
-   "class": "super_standard",
+   "class": "super_triple",
    "shape": "near",
    "range": 15.0,
    "power5": 4732,
@@ -3033,6 +3113,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Repeated 3x hit ladder in original tooltips including 4df173cb7ded3ab62edeb6d65a506651fd893444 and 05f8781c1aca1ed69c506934c8e3126ec5b5d697; Firestorm P2 851eb2fa4cfe367dc25f38570ac4c9afeba31bf1."
     }
    ]
   },
@@ -3622,7 +3706,7 @@
    "kind": "basic",
    "job": 32,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "near",
    "range": 5.0,
    "power5": 2609,
    "icon_id": 14104,
@@ -3634,8 +3718,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442464: Chops with furious swings, damaging all nearby opponents."
     }
-   ]
+   ],
+   "description_id": 442464
   },
   "whirlwind_strike": {
    "name": "Whirlwind Strike",
@@ -3837,7 +3926,7 @@
    "ability_id": 62630,
    "kind": "super",
    "job": 12,
-   "class": "super_standard",
+   "class": "super_triple",
    "shape": "around",
    "range": 15.0,
    "power5": 4732,
@@ -3855,6 +3944,10 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Repeated 3x hit ladder in original tooltips including 4df173cb7ded3ab62edeb6d65a506651fd893444 and 05f8781c1aca1ed69c506934c8e3126ec5b5d697; Firestorm P2 851eb2fa4cfe367dc25f38570ac4c9afeba31bf1."
     }
    ]
   },
@@ -4053,7 +4146,6 @@
    "shape": "chain",
    "range": 15.0,
    "power5": 10674,
-   "effect": 16036,
    "icon_id": 22609,
    "source": [
     {
@@ -4067,8 +4159,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "16036 is the hand cast, not a victim impact."
     }
-   ]
+   ],
+   "caster_effect": 16036
   },
   "freeze": {
    "name": "Freeze",
@@ -4304,7 +4401,7 @@
    "kind": "basic",
    "job": 12,
    "class": "basic_plain",
-   "shape": "single",
+   "shape": "front",
    "range": 10.0,
    "power5": 2609,
    "icon_id": 14434,
@@ -4316,8 +4413,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; icon is the starter weapon's until the equipped weapon's icon is read; ability id in our own range"
+    },
+    {
+     "kind": "client",
+     "evidence": "Global.Text.442465: Blasts opponents with lightning, damaging all opponents in front of you."
     }
-   ]
+   ],
+   "description_id": 442465
   },
   "fireball": {
    "name": "Fireball",
@@ -4389,6 +4491,2410 @@
      "evidence": "(R) duration of freeze_long; reach, radius and target cap of the shape; ability id in our own range"
     }
    ]
+  },
+  "magma_shot": {
+   "name": "Magma Shot",
+   "name_id": 428967,
+   "description_id": 428968,
+   "icon_id": 4149,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 35,
+   "kind": "basic",
+   "ability_id": 62650,
+   "range": 15.0,
+   "animation": 1101,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Molten Bow, rev 47342. New School (scaling description 6749), not the retired or Trader version. Tooltip 99930bda376b4520ee8fa7e3ddc92472ee6e72f4."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "volcanic_rain": {
+   "name": "Volcanic Rain",
+   "name_id": 428969,
+   "description_id": 428970,
+   "icon_id": 22903,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "animation": 1051111,
+   "effect": 16204,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62651,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Molten Bow, rev 47342. New School (scaling description 6749), not the retired or Trader version. Tooltip 99930bda376b4520ee8fa7e3ddc92472ee6e72f4."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "precise_shot": {
+   "name": "Precise Shot",
+   "name_id": 428971,
+   "description_id": 428972,
+   "icon_id": 14165,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 35,
+   "kind": "basic",
+   "ability_id": 62652,
+   "range": 15.0,
+   "animation": 1101,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Scoped Stalker Bow, rev 47373. New School (scaling description 6749), not the retired or Trader version. Tooltip 396458f813c2531c841642a2a935ee73d34c3cca."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "scoped_sniper_shot": {
+   "name": "Sniper Shot",
+   "name_id": 5101079,
+   "description_id": 428974,
+   "icon_id": 22575,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "front",
+   "crit_bonus": 10,
+   "animation": 1107,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62653,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Scoped Stalker Bow, rev 47373. New School (scaling description 6749), not the retired or Trader version. Tooltip 396458f813c2531c841642a2a935ee73d34c3cca."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Higher critical chance: +10 points as for a vulnerable victim; original amount unknown."
+    }
+   ]
+  },
+  "explosive_smash": {
+   "name": "Explosive Smash",
+   "name_id": 429154,
+   "description_id": 429155,
+   "icon_id": 14302,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62654,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Exploding Hammer, rev 47340. New School (scaling description 6749), not the retired or Trader version. Tooltip 023cd7c8c096000b193c2c4ab1ee0496d771b1e9."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "detonate": {
+   "name": "Detonate",
+   "name_id": 429160,
+   "description_id": 429161,
+   "icon_id": 11637,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62655,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Exploding Hammer, rev 47340. New School (scaling description 6749), not the retired or Trader version. Tooltip 023cd7c8c096000b193c2c4ab1ee0496d771b1e9."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "brilliant_smash": {
+   "name": "Brilliant Smash",
+   "name_id": 429156,
+   "description_id": 429157,
+   "icon_id": 14303,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62656,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Golden Hammer, rev 47506. New School (scaling description 6749), not the retired or Trader version. Tooltip 6885633cbeb916af3d106d7b2ee55c29818a0590."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "supernova": {
+   "name": "Supernova",
+   "name_id": 429162,
+   "description_id": 429163,
+   "icon_id": 11637,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62657,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Golden Hammer, rev 47506. New School (scaling description 6749), not the retired or Trader version. Tooltip 6885633cbeb916af3d106d7b2ee55c29818a0590."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "turbo_smash": {
+   "name": "Turbo Smash",
+   "name_id": 429158,
+   "description_id": 429159,
+   "icon_id": 14237,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62658,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Torque Trasher, rev 47376. New School (scaling description 6749), not the retired or Trader version. Tooltip 6af85458cc3270ed36e00233dc6eb387fb5de37f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "overdrive": {
+   "name": "Overdrive",
+   "name_id": 429164,
+   "description_id": 429165,
+   "icon_id": 11637,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62659,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Torque Trasher, rev 47376. New School (scaling description 6749), not the retired or Trader version. Tooltip 6af85458cc3270ed36e00233dc6eb387fb5de37f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "bonk": {
+   "name": "Bonk",
+   "name_id": 429130,
+   "description_id": 429131,
+   "icon_id": 14219,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62660,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "EKG Crutch, rev 47353. New School (scaling description 6749), not the retired or Trader version. Tooltip cede91c778944ad98924d7448664195f5a1bc05c."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "flail": {
+   "name": "Flail",
+   "name_id": 429136,
+   "description_id": 429137,
+   "icon_id": 22927,
+   "class": "super_flail",
+   "power5": 3522,
+   "shape": "front",
+   "hits": 4,
+   "animation": 1011042,
+   "effect": 16084,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62661,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "EKG Crutch, rev 47353. New School (scaling description 6749), not the retired or Trader version. Tooltip cede91c778944ad98924d7448664195f5a1bc05c."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "elemental_slice": {
+   "name": "Elemental Slice",
+   "name_id": 429132,
+   "description_id": 429133,
+   "icon_id": 4317,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62662,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Elemental Procedure, rev 47336. New School (scaling description 6749), not the retired or Trader version. Tooltip 3c54dd54fda2379c855c39dd2617b2987cbff344. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "elemental_overload": {
+   "name": "Elemental Overload",
+   "name_id": 429138,
+   "description_id": 429139,
+   "icon_id": 296,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16154,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62663,
+   "range": 15.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Elemental Procedure, rev 47336. New School (scaling description 6749), not the retired or Trader version. Tooltip 3c54dd54fda2379c855c39dd2617b2987cbff344. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "precise_strikes": {
+   "name": "Precise Strikes",
+   "name_id": 429134,
+   "description_id": 429135,
+   "icon_id": 14395,
+   "class": "basic_twice",
+   "power5": 1186,
+   "shape": "front",
+   "hits": 2,
+   "crit_bonus": 10,
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62664,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Split Saw, rev 47374. New School (scaling description 6749), not the retired or Trader version. Tooltip 641b46bac92b02eb31934ff937ef38086311b717."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Same critical bonus as Vital Strike."
+    }
+   ]
+  },
+  "vital_strike": {
+   "name": "Vital Strike",
+   "name_id": 429140,
+   "description_id": 429141,
+   "icon_id": 2236,
+   "class": "super_heavy",
+   "power5": 10674,
+   "shape": "front",
+   "crit_bonus": 10,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62665,
+   "range": 15.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Split Saw, rev 47374. New School (scaling description 6749), not the retired or Trader version. Tooltip 641b46bac92b02eb31934ff937ef38086311b717."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Higher critical chance: +10 points as for a vulnerable victim; original amount unknown."
+    }
+   ]
+  },
+  "dragon_s_talon": {
+   "name": "Dragon's Talon",
+   "name_id": 429185,
+   "description_id": 429186,
+   "icon_id": 14372,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62666,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Dragon Blade, rev 47351. New School (scaling description 6749), not the retired or Trader version. Tooltip e25f7b1d6c9793e4e18d7f22df5221d34dcd248d."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "dragon_s_rage": {
+   "name": "Dragon's Rage",
+   "name_id": 429207,
+   "description_id": 429208,
+   "icon_id": 1030,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "animation": 1035,
+   "effect": 16014,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62667,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Dragon Blade, rev 47351. New School (scaling description 6749), not the retired or Trader version. Tooltip e25f7b1d6c9793e4e18d7f22df5221d34dcd248d."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "emerald_slash": {
+   "name": "Emerald Slash",
+   "name_id": 429191,
+   "description_id": 429192,
+   "icon_id": 15000,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62668,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Flowing Emerald Blade, rev 47357. New School (scaling description 6749), not the retired or Trader version. Tooltip 84685aba7152f4ba3b897a6cb4a1e899c49056b6."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "noxious_cloud": {
+   "name": "Noxious Cloud",
+   "name_id": 429209,
+   "description_id": 429210,
+   "icon_id": 2956,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62669,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Flowing Emerald Blade, rev 47357. New School (scaling description 6749), not the retired or Trader version. Tooltip 84685aba7152f4ba3b897a6cb4a1e899c49056b6."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "tiger_claw": {
+   "name": "Tiger Claw",
+   "name_id": 429193,
+   "description_id": 429194,
+   "icon_id": 17867,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62670,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Ignis, rev 47363. New School (scaling description 6749), not the retired or Trader version. Tooltip d31fba024be27e27bc04e35178900573747cb32e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "heat_wave": {
+   "name": "Heat Wave",
+   "name_id": 429211,
+   "description_id": 429212,
+   "icon_id": 22612,
+   "class": "super_heavy",
+   "power5": 10674,
+   "shape": "front",
+   "animation": 1036,
+   "effect": 16026,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62671,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Ignis, rev 47363. New School (scaling description 6749), not the retired or Trader version. Tooltip d31fba024be27e27bc04e35178900573747cb32e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "prismatic_slash": {
+   "name": "Prismatic Slash",
+   "name_id": 429195,
+   "description_id": 429196,
+   "icon_id": 15006,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62672,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Prismatic Beam Saber, rev 47367. New School (scaling description 6749), not the retired or Trader version. Tooltip d728dd2c091a4422be3755e3f85fd7cecb0801c8."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "kaleidoscope": {
+   "name": "Kaleidoscope",
+   "name_id": 429213,
+   "description_id": 429214,
+   "icon_id": 22969,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62673,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Prismatic Beam Saber, rev 47367. New School (scaling description 6749), not the retired or Trader version. Tooltip d728dd2c091a4422be3755e3f85fd7cecb0801c8."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "radiation_slash": {
+   "name": "Radiation Slash",
+   "name_id": 429201,
+   "description_id": 429202,
+   "icon_id": 15003,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62674,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Radioactive Beam Blade, rev 47369. New School (scaling description 6749), not the retired or Trader version. Tooltip cd3e5620529fd8be18495775c3a9fd9a2bde4139."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "radioactive_aura": {
+   "name": "Radioactive Aura",
+   "name_id": 429215,
+   "description_id": 429216,
+   "icon_id": 23008,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62675,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Radioactive Beam Blade, rev 47369. New School (scaling description 6749), not the retired or Trader version. Tooltip cd3e5620529fd8be18495775c3a9fd9a2bde4139."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "rainbow_slash": {
+   "name": "Rainbow Slash",
+   "name_id": 429203,
+   "description_id": 429204,
+   "icon_id": 15004,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62676,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Rainbow Coil Cutter, rev 47344. New School (scaling description 6749), not the retired or Trader version. Tooltip ca4ead21ad4d9c9b4f235cdd0af81160bf60078e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "rainbow_cutter": {
+   "name": "Rainbow Cutter",
+   "name_id": 429217,
+   "description_id": 429218,
+   "icon_id": 22969,
+   "class": "super_heavy",
+   "power5": 10674,
+   "shape": "front",
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62677,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Rainbow Coil Cutter, rev 47344. New School (scaling description 6749), not the retired or Trader version. Tooltip ca4ead21ad4d9c9b4f235cdd0af81160bf60078e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "tidal_slash": {
+   "name": "Tidal Slash",
+   "name_id": 429205,
+   "description_id": 429206,
+   "icon_id": 14378,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62678,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Storm Breaker, rev 47349. New School (scaling description 6749), not the retired or Trader version. Tooltip 772943c6dd5480730a31202441070ccd671ea6bb."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "thunderstorm": {
+   "name": "Thunderstorm",
+   "name_id": 429219,
+   "description_id": 429220,
+   "icon_id": 296,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "animation": 1033,
+   "effect": 16088,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62679,
+   "range": 15.0,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Storm Breaker, rev 47349. New School (scaling description 6749), not the retired or Trader version. Tooltip 772943c6dd5480730a31202441070ccd671ea6bb."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "angro_chop": {
+   "name": "Angro Chop",
+   "name_id": 428955,
+   "description_id": 428956,
+   "icon_id": 4125,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62680,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Angro's Vanquisher, rev 47332. New School (scaling description 6749), not the retired or Trader version. Tooltip 70eb25c321d440b154ea127ba51fd17d6ef08fcd."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "vanquish": {
+   "name": "Vanquish",
+   "name_id": 6751,
+   "description_id": 428958,
+   "icon_id": 23008,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 5378,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62681,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Angro's Vanquisher, rev 47332. New School (scaling description 6749), not the retired or Trader version. Tooltip 70eb25c321d440b154ea127ba51fd17d6ef08fcd."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "twilight_strike": {
+   "name": "Twilight Strike",
+   "name_id": 428923,
+   "description_id": 428924,
+   "icon_id": 14123,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "range": 6.0,
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62682,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Exploding Axe, rev 47355. New School (scaling description 6749), not the retired or Trader version. Tooltip 67cbf90fd8cd683f8380e8978f2047f12ad039d6. Last damage step missing; extrapolate the other four on the standard ladder."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Slightly longer reach: +1."
+    }
+   ]
+  },
+  "vampiric_wrath": {
+   "name": "Vampiric Wrath",
+   "name_id": 428925,
+   "description_id": 428926,
+   "icon_id": 23008,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "heal_pct": 11,
+   "effect": 5378,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62683,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Exploding Axe, rev 47355. New School (scaling description 6749), not the retired or Trader version. Tooltip 67cbf90fd8cd683f8380e8978f2047f12ad039d6. Last damage step missing; extrapolate the other four on the standard ladder."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "ember_strike": {
+   "name": "Ember Strike",
+   "name_id": 428921,
+   "description_id": 428922,
+   "icon_id": 14754,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62684,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Twin Crescent Axe, rev 47378. New School (scaling description 6749), not the retired or Trader version. Tooltip d0b2839ee8c4d04a63380d91022157eb6964189f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "ignite": {
+   "name": "Ignite",
+   "name_id": 428917,
+   "description_id": 428918,
+   "icon_id": 23008,
+   "class": "super_triple",
+   "power5": 4732,
+   "shape": "near",
+   "hits": 3,
+   "effect": 5378,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62685,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Twin Crescent Axe, rev 47378. New School (scaling description 6749), not the retired or Trader version. Tooltip d0b2839ee8c4d04a63380d91022157eb6964189f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "pulse": {
+   "name": "Pulse",
+   "name_id": 428942,
+   "description_id": 428943,
+   "icon_id": 14459,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "near",
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62686,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Forked Wand, rev 47359. New School (scaling description 6749), not the retired or Trader version. Tooltip 33a9b9433211bed35dc3cf53ddb1446c2660bfbd."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "purge": {
+   "name": "Purge",
+   "name_id": 428944,
+   "description_id": 428945,
+   "icon_id": 23026,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16151,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62687,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Forked Wand, rev 47359. New School (scaling description 6749), not the retired or Trader version. Tooltip 33a9b9433211bed35dc3cf53ddb1446c2660bfbd."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "starshower": {
+   "name": "Starshower",
+   "name_id": 428946,
+   "description_id": 428947,
+   "icon_id": 14446,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "near",
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62688,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Orbital Wand, rev 47365. New School (scaling description 6749), not the retired or Trader version. Tooltip 2a985b926b6d6501adfad75bd041786e66c91719."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "orbital_strike": {
+   "name": "Orbital Strike",
+   "name_id": 428948,
+   "description_id": 428949,
+   "icon_id": 296,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16305,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62689,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Orbital Wand, rev 47365. New School (scaling description 6749), not the retired or Trader version. Tooltip 2a985b926b6d6501adfad75bd041786e66c91719."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "magical_missile": {
+   "name": "Magical Missile",
+   "name_id": 428950,
+   "description_id": 428951,
+   "icon_id": 14447,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "near",
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62690,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Shard Wand, rev 47347. New School (scaling description 6749), not the retired or Trader version. Tooltip 2eee3aeff41b5a6d1e31018b19c951e2930c36ca."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "chaotic_flux": {
+   "name": "Chaotic Flux",
+   "name_id": 428952,
+   "description_id": 428953,
+   "icon_id": 23023,
+   "class": "super_chaotic",
+   "power5": 9132,
+   "shape": "near",
+   "effect": 16125,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62691,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Shard Wand, rev 47347. New School (scaling description 6749), not the retired or Trader version. Tooltip 2eee3aeff41b5a6d1e31018b19c951e2930c36ca."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "anniversary_arrow": {
+   "name": "Anniversary Arrow",
+   "name_id": 428375,
+   "description_id": 428376,
+   "icon_id": 30988,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 35,
+   "kind": "basic",
+   "ability_id": 62692,
+   "range": 15.0,
+   "animation": 1101,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Bow, rev 47736. Coin Shop membership version, not the gift. Tooltip 7b0a3dff29314c040c6779164052511f2974661c. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "archer_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 7685,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62693,
+   "range": 15.0,
+   "animation": 1106,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Bow, rev 47736. Coin Shop membership version, not the gift. Tooltip 7b0a3dff29314c040c6779164052511f2974661c. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "birthday_bash": {
+   "name": "Birthday Bash",
+   "name_id": 428377,
+   "description_id": 428378,
+   "icon_id": 30997,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62694,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Hammer, rev 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "brawler_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 8453,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62695,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Hammer, rev 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Shop text says 8453; specific shop screenshot not recovered. Other jobs have 7685 on shop versions."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "annual_checkup": {
+   "name": "Annual Checkup",
+   "name_id": 428379,
+   "description_id": 428380,
+   "icon_id": 31003,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62696,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Saw, rev 47738. Coin Shop membership version, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "medic_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 7685,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62697,
+   "range": 15.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Saw, rev 47738. Coin Shop membership version, not the gift. Tooltip 1517d3030ea53986c403c0c948b158c161cf971c. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "surprise": {
+   "name": "Surprise!",
+   "name_id": 438300,
+   "description_id": 428382,
+   "icon_id": 31009,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62698,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Sword, rev 47739. Coin Shop membership version, not the gift. Tooltip 9bbf0b1590383876dc5734eb863bcc3e0c05bc7b. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "ninja_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 7685,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62699,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Sword, rev 47739. Coin Shop membership version, not the gift. Tooltip 9bbf0b1590383876dc5734eb863bcc3e0c05bc7b. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "cake_cutter": {
+   "name": "Cake Cutter",
+   "name_id": 428383,
+   "description_id": 428384,
+   "icon_id": 30982,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62700,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Axe, rev 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "warrior_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 8453,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62701,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Axe, rev 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Shop text says 8453; specific shop screenshot not recovered. Other jobs have 7685 on shop versions."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "party_tricks": {
+   "name": "Party Tricks",
+   "name_id": 428385,
+   "description_id": 428386,
+   "icon_id": 31021,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62702,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Wand, rev 47740. Coin Shop membership version, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "wizard_party_crasher": {
+   "name": "Party Crasher",
+   "name_id": 45406,
+   "description_id": 428369,
+   "icon_id": 3733,
+   "class": "super_standard",
+   "power5": 7685,
+   "shape": "near",
+   "riders": [
+    {
+     "status": "stun",
+     "front_only": true
+    }
+   ],
+   "effect": 16511,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62703,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Balloon Wand, rev 47740. Coin Shop membership version, not the gift. Tooltip d0c9d9ea17f4edba71b136b306d28e14f1752baa. Use shop tooltip 7685 over the general text 8453."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 3733; composite 16511 WFX_balloons-confetti_blue-orange_skel_balloon-weapon-ultra-launch."
+    }
+   ],
+   "impact_effect": 16515
+  },
+  "tough_love": {
+   "name": "Tough Love",
+   "name_id": 426968,
+   "description_id": 426969,
+   "icon_id": 30195,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62704,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Match-Maker Mallet, rev 47259. Festival of Hearts, level 16. Tooltip 49bfb465836e63416077e5622c7d7a1736ea3dc6."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "brawler_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 6575,
+   "shape": "near",
+   "effect": 16479,
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62705,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Match-Maker Mallet, rev 47259. Festival of Hearts, level 16. Tooltip 49bfb465836e63416077e5622c7d7a1736ea3dc6."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "missile_toe": {
+   "name": "Missile-Toe",
+   "name_id": 426395,
+   "description_id": 426396,
+   "icon_id": 28451,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 35,
+   "kind": "basic",
+   "ability_id": 62706,
+   "range": 15.0,
+   "animation": 1101,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Barber Pole Bow, rev 47731. Snow Days. Client Power 1 limits this version to the first step. Tooltip edf4f11a06ee324c907fc307d50e866cae5e414b."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "archer_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_chaotic",
+   "power5": 9132,
+   "shape": "near",
+   "effect": 16419,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62707,
+   "range": 15.0,
+   "animation": 1106,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Barber Pole Bow, rev 47731. Snow Days. Client Power 1 limits this version to the first step. Tooltip edf4f11a06ee324c907fc307d50e866cae5e414b."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "season_s_beatings": {
+   "name": "Season's Beatings",
+   "name_id": 426398,
+   "description_id": 426399,
+   "icon_id": 28457,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 43,
+   "kind": "basic",
+   "ability_id": 62708,
+   "range": 5.0,
+   "animation": 1001,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Cane Hammer, rev 47732. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5f889e0dfc677c695264d0bb49162084c7e4cf33."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "brawler_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_chaotic",
+   "power5": 9132,
+   "shape": "near",
+   "effect": 16419,
+   "job": 43,
+   "kind": "super",
+   "ability_id": 62709,
+   "range": 15.0,
+   "animation": 1015,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Cane Hammer, rev 47732. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5f889e0dfc677c695264d0bb49162084c7e4cf33."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "holiday_fever": {
+   "name": "Holiday Fever",
+   "name_id": 426400,
+   "description_id": 426401,
+   "icon_id": 28469,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62710,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Cinnamon Saw, rev 47727. Snow Days. Client Power 1 limits this version to the first step. Tooltip 49e096fdb9c4ad4d3117623e9ab999d641722cf4."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "medic_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16419,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62711,
+   "range": 15.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Cinnamon Saw, rev 47727. Snow Days. Client Power 1 limits this version to the first step. Tooltip 49e096fdb9c4ad4d3117623e9ab999d641722cf4."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "stalking_stuffer": {
+   "name": "Stalking Stuffer",
+   "name_id": 426402,
+   "description_id": 426403,
+   "icon_id": 28475,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62712,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Stick Sword, rev 47730. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5506f6a4d949ee9ba500ae453086f11d7f272d2d."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "ninja_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16419,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62713,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Stick Sword, rev 47730. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5506f6a4d949ee9ba500ae453086f11d7f272d2d."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "deck_the_halls": {
+   "name": "Deck the Halls",
+   "name_id": 426404,
+   "description_id": 426405,
+   "icon_id": 28445,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62714,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Striped Axe, rev 47733. Snow Days. Client Power 1 limits this version to the first step."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "warrior_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16419,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62715,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Candy Striped Axe, rev 47733. Snow Days. Client Power 1 limits this version to the first step."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "jingle_spells": {
+   "name": "Jingle Spells",
+   "name_id": 426406,
+   "description_id": 426407,
+   "icon_id": 28517,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62716,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Red Ryder Rod, rev 47729. Snow Days. Client Power 1 limits this version to the first step. Tooltip 8f79b4291bf3cc9afb11128d5233ee70575b686e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "wizard_candy_hurricane": {
+   "name": "Candy Hurricane",
+   "name_id": 426408,
+   "description_id": 426409,
+   "icon_id": 27727,
+   "class": "super_standard",
+   "power5": 8302,
+   "shape": "near",
+   "effect": 16419,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62717,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Red Ryder Rod, rev 47729. Snow Days. Client Power 1 limits this version to the first step. Tooltip 8f79b4291bf3cc9afb11128d5233ee70575b686e."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 27727; composite 16419 PFX_candycane_red-white_explosion."
+    }
+   ]
+  },
+  "shot_to_the_heart": {
+   "name": "Shot to the Heart",
+   "name_id": 426959,
+   "description_id": 426960,
+   "icon_id": 30192,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 35,
+   "kind": "basic",
+   "ability_id": 62718,
+   "range": 15.0,
+   "animation": 1101,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Beloved Bow, rev 47255. Festival of Hearts, level 16. Tooltip 6ccdee3cbab1870aa57f079849643402110ac369."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "archer_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 6575,
+   "shape": "near",
+   "effect": 16479,
+   "job": 35,
+   "kind": "super",
+   "ability_id": 62719,
+   "range": 15.0,
+   "animation": 1106,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Beloved Bow, rev 47255. Festival of Hearts, level 16. Tooltip 6ccdee3cbab1870aa57f079849643402110ac369."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "love_struck": {
+   "name": "Love Struck",
+   "name_id": 427013,
+   "description_id": 427014,
+   "icon_id": 30204,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 32,
+   "kind": "basic",
+   "ability_id": 62720,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Heartthrob Hammer, rev 49629. Festival of Hearts, level 16. Tooltip 625f04efe6cf557c38e450c546daf14be383828f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "warrior_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 6575,
+   "shape": "near",
+   "effect": 16479,
+   "job": 32,
+   "kind": "super",
+   "ability_id": 62721,
+   "range": 15.0,
+   "animation": 1038,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Heartthrob Hammer, rev 49629. Festival of Hearts, level 16. Tooltip 625f04efe6cf557c38e450c546daf14be383828f."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "heart_attack": {
+   "name": "Heart Attack",
+   "name_id": 426972,
+   "description_id": 426973,
+   "icon_id": 30198,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 11,
+   "kind": "basic",
+   "ability_id": 62722,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Sweetheart Saw, rev 47260. Festival of Hearts, level 16. Tooltip 76405937fd51b6e1eb8ddc5ca9bcba6a62e6cbf6. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "medic_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 5977,
+   "shape": "near",
+   "effect": 16479,
+   "job": 11,
+   "kind": "super",
+   "ability_id": 62723,
+   "range": 15.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Sweetheart Saw, rev 47260. Festival of Hearts, level 16. Tooltip 76405937fd51b6e1eb8ddc5ca9bcba6a62e6cbf6. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "secret_admirer": {
+   "name": "Secret Admirer",
+   "name_id": 427010,
+   "description_id": 427011,
+   "icon_id": 30201,
+   "class": "basic_plain",
+   "power5": 2609,
+   "shape": "front",
+   "job": 2,
+   "kind": "basic",
+   "ability_id": 62724,
+   "range": 5.0,
+   "animation": 1021,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Everloving Edge, rev 47257. Festival of Hearts, level 16. Tooltip 36c5f8bf2f174c21a1876ec50793d013028e8842."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "ninja_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 6575,
+   "shape": "near",
+   "effect": 16479,
+   "job": 2,
+   "kind": "super",
+   "ability_id": 62725,
+   "range": 15.0,
+   "animation": 1035,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Everloving Edge, rev 47257. Festival of Hearts, level 16. Tooltip 36c5f8bf2f174c21a1876ec50793d013028e8842."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "charm": {
+   "name": "Charm",
+   "name_id": 427016,
+   "description_id": 427017,
+   "icon_id": 30207,
+   "class": "basic_rider",
+   "power5": 2372,
+   "shape": "front",
+   "job": 12,
+   "kind": "basic",
+   "ability_id": 62726,
+   "range": 10.0,
+   "animation": 1113,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Wooing Wand, rev 47261. Festival of Hearts, level 16. Tooltip 54daec67075010b4eabb5a6ffd74c736522b8d31. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "wizard_heart_breaker": {
+   "name": "Heart Breaker",
+   "name_id": 427021,
+   "description_id": 427022,
+   "icon_id": 30188,
+   "class": "super_utility",
+   "power5": 5977,
+   "shape": "near",
+   "effect": 16479,
+   "job": 12,
+   "kind": "super",
+   "ability_id": 62727,
+   "range": 15.0,
+   "animation": 1138,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Wooing Wand, rev 47261. Festival of Hearts, level 16. Tooltip 54daec67075010b4eabb5a6ffd74c736522b8d31. Use the screenshot over conflicting transcribed damage."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Images 30188; composite 16479 PFX_hearts-broken_red_explosion_sphere."
+    }
+   ]
+  },
+  "old_school_flame_flash": {
+   "name": "Flame Flash",
+   "name_id": 419883,
+   "ability_id": 62728,
+   "kind": "basic",
+   "job": 2,
+   "class": "basic_rider",
+   "shape": "front",
+   "range": 5.0,
+   "power5": 3083,
+   "riders": [
+    {
+     "status": "stun",
+     "sometimes": true
+    }
+   ],
+   "icon_id": 17866,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Ignis, rev 47344, 47351, 47357, 47363, 47367, 47369. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1021
+  },
+  "old_school_dragonstrike": {
+   "name": "Dragonstrike",
+   "name_id": 419930,
+   "ability_id": 62729,
+   "kind": "super",
+   "job": 2,
+   "class": "super_heavy",
+   "shape": "front",
+   "range": 15.0,
+   "power5": 13876,
+   "animation": 1035,
+   "effect": 16014,
+   "icon_id": 22966,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Ignis, rev 47344, 47351, 47357, 47363, 47367, 47369. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "16014 launch and 16186 landing at the victims. Leave the projectile to complete captured launches."
+    }
+   ],
+   "impact_effect": 16186
+  },
+  "old_school_sweeping_slash": {
+   "name": "Sweeping Slash",
+   "name_id": 420252,
+   "ability_id": 62730,
+   "kind": "basic",
+   "job": 32,
+   "class": "basic_plain",
+   "shape": "near",
+   "range": 5.0,
+   "power5": 3391,
+   "icon_id": 14759,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Angro's Vanquisher, rev 47332, 47355, 47378. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1021
+  },
+  "old_school_spinning_attack": {
+   "name": "Spinning Attack",
+   "name_id": 442458,
+   "ability_id": 62731,
+   "kind": "super",
+   "job": 32,
+   "class": "super_triple",
+   "shape": "near",
+   "range": 15.0,
+   "power5": 6143,
+   "hits": 3,
+   "effect": 5378,
+   "icon_id": 23008,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Angro's Vanquisher, rev 47332, 47355, 47378. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1038
+  },
+  "old_school_zap": {
+   "name": "Zap",
+   "name_id": 17071,
+   "ability_id": 62732,
+   "kind": "basic",
+   "job": 12,
+   "class": "basic_plain",
+   "shape": "front",
+   "range": 10.0,
+   "power5": 3391,
+   "effect": 5333,
+   "icon_id": 14458,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Forked Wand, rev 47347, 47359, 47365. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1113
+  },
+  "old_school_lightning_blast": {
+   "name": "Lightning Blast",
+   "name_id": 442459,
+   "ability_id": 62733,
+   "kind": "super",
+   "job": 12,
+   "class": "super_heavy",
+   "shape": "front",
+   "range": 15.0,
+   "power5": 13876,
+   "animation": 1138,
+   "effect": 16305,
+   "icon_id": 296,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Forked Wand, rev 47347, 47359, 47365. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "old_school_glancing_blow": {
+   "name": "Glancing Blow",
+   "name_id": 420172,
+   "ability_id": 62734,
+   "kind": "basic",
+   "job": 43,
+   "class": "basic_rider",
+   "shape": "front",
+   "range": 5.0,
+   "power5": 3083,
+   "riders": [
+    {
+     "status": "knock_down",
+     "sometimes": true
+    }
+   ],
+   "icon_id": 14236,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Torque Trasher, rev 47340, 47376, 47506. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1001
+  },
+  "old_school_leg_sweep": {
+   "name": "Leg Sweep",
+   "name_id": 442455,
+   "ability_id": 62735,
+   "kind": "super",
+   "job": 43,
+   "class": "super_standard",
+   "shape": "around",
+   "range": 15.0,
+   "power5": 10792,
+   "riders": [
+    {
+     "status": "knock_down"
+    }
+   ],
+   "animation": 1001023,
+   "icon_id": 11637,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Torque Trasher, rev 47340, 47376, 47506. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    },
+    {
+     "kind": "client",
+     "evidence": "Leg Sweep foot trails for levels 1\u20135 in the client composite table. Captured packets take precedence."
+    }
+   ],
+   "tier_effects": [15402, 15404, 15405, 15406, 15407]
+  },
+  "old_school_incision": {
+   "name": "Incision",
+   "name_id": 420174,
+   "ability_id": 62736,
+   "kind": "basic",
+   "job": 11,
+   "class": "basic_plain",
+   "shape": "front",
+   "range": 5.0,
+   "power5": 3391,
+   "icon_id": 14224,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "EKG Crutch, rev 47336, 47353, 47374. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill. The original Elemental Procedure screenshot eac10559bf74d05c57500a844017495268fc938b shows Incision and Triage; Clear! belongs to the Trader screenshot."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1021
+  },
+  "old_school_triage": {
+   "name": "Triage",
+   "name_id": 420186,
+   "ability_id": 62737,
+   "kind": "super",
+   "job": 11,
+   "class": "super_standard",
+   "shape": "near",
+   "range": 15.0,
+   "power5": 10792,
+   "heal": {
+    "who": "group",
+    "power5": 3083,
+    "class": "basic_rider"
+   },
+   "animation": 1113,
+   "effect": 16161,
+   "icon_id": 22591,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "EKG Crutch, rev 47336, 47353, 47374. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill. The original Elemental Procedure screenshot eac10559bf74d05c57500a844017495268fc938b shows Incision and Triage; Clear! belongs to the Trader screenshot."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
+  },
+  "old_school_barrage": {
+   "name": "Barrage",
+   "name_id": 420256,
+   "ability_id": 62738,
+   "kind": "basic",
+   "job": 35,
+   "class": "basic_plain",
+   "shape": "front",
+   "range": 15.0,
+   "power5": 3391,
+   "icon_id": 14152,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Molten Bow, rev 47342, 47373. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ],
+   "animation": 1101
+  },
+  "old_school_volley": {
+   "name": "Volley",
+   "name_id": 420258,
+   "ability_id": 62739,
+   "kind": "super",
+   "job": 35,
+   "class": "super_triple",
+   "shape": "near",
+   "range": 15.0,
+   "power5": 6143,
+   "hits": 3,
+   "animation": 1051111,
+   "effect": 16204,
+   "icon_id": 22802,
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Molten Bow, rev 47342, 47373. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Assigned wire ID, recast, range and area limits, job motion and non-event effect timing per kit conventions; unlisted tiers scale to the job level cap."
+    }
+   ]
   }
  },
  "kits": {
@@ -4398,10 +6904,19 @@
    "super": "leg_sweep",
    "from_power": 1,
    "min_level": 1,
-   "source": [{"kind": "wiki", "evidence": "Item table: 75030, 75032, 75036, 75042; weapon skill pairs in wiki revisions 34487, 34523, 47111, 47191."}],
+   "source": [
+    {
+     "kind": "wiki",
+     "evidence": "Item table: 75030, 75032, 75036, 75042; weapon skill pairs in wiki revisions 34487, 34523, 47111, 47191."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Feisty Fighter Hammer 26276, Power 2 rank 1 only. Excludes the Power 1 rank 3 version."
+    }
+   ],
    "items": {
     "1": [7604, 7977, 7978, 7979, 7981, 7984, 7985, 7991, 7992, 7994, 7996, 7997, 7999, 8000, 8005, 8006, 8008, 8009, 8010, 8011, 8012, 8013, 8014, 8016, 8019, 8020, 8026, 8027, 8029, 8031, 8034, 8035, 8040, 8041, 8043, 8044, 8045, 8046, 8047, 8048, 8049, 8051, 8054, 8055, 8061, 8062, 8064, 8066, 8067, 8069, 8070, 8075, 8076, 8078, 8079, 8080, 8081, 8082, 8083, 8084, 8086, 8089, 8090, 8096, 8097, 8099, 8101, 8102, 8104, 8105, 8110, 8111, 8113, 8114, 8115, 8116, 8117, 8118, 8119, 8120, 8121, 8124, 8125, 8126, 8127, 8128, 8129, 8130, 8131, 8132, 8133, 8134, 8135, 8136, 8137, 8138, 8139, 8140, 8141, 8142, 8143, 8144, 8145, 8146, 8147, 8148, 8149, 8150, 8151, 29980, 29981, 29982, 29983, 29984, 29985, 29986, 29987, 29988, 29989, 30280, 30281, 30282, 30283, 30284, 30285, 30286, 30287, 30288, 30289, 37409, 37411, 37413, 37414, 37417, 37419, 37421, 37422, 37425, 37426, 37429, 37432, 37434, 37435, 37438, 37439, 37442, 37444, 37446, 37448, 37449, 37451, 37454, 37456, 37457, 37460, 75030],
-    "2": [8032, 8050, 8085, 8091, 8092, 8093, 8094, 8095, 8098, 8100, 8103, 8106, 8107, 8108, 8109, 8112, 22111, 30040, 30041, 30042, 30043, 30044, 30045, 30046, 30047, 30048, 30049, 30340, 30341, 30342, 30343, 30344, 30345, 30346, 30347, 30348, 30349, 37430, 37461, 37462, 37463, 37464, 37466, 37467, 37469, 37470, 37471, 37472, 37473, 37475, 37476, 37478, 37479, 37481, 37482, 37483, 37485, 37486, 37488, 37489, 37490, 37492, 37494, 37495, 37497, 75032],
+    "2": [8032, 8050, 8085, 8091, 8092, 8093, 8094, 8095, 8098, 8100, 8103, 8106, 8107, 8108, 8109, 8112, 22111, 30040, 30041, 30042, 30043, 30044, 30045, 30046, 30047, 30048, 30049, 30340, 30341, 30342, 30343, 30344, 30345, 30346, 30347, 30348, 30349, 37416, 37420, 37428, 37430, 37433, 37437, 37443, 37447, 37453, 37459, 37461, 37462, 37463, 37464, 37466, 37467, 37469, 37470, 37471, 37472, 37473, 37475, 37476, 37478, 37479, 37481, 37482, 37483, 37485, 37486, 37488, 37489, 37490, 37492, 37494, 37495, 37497, 75032],
     "3": [7980, 7986, 7987, 7988, 7989, 7990, 7993, 7995, 7998, 8001, 8002, 8003, 8004, 8007, 22110, 30100, 30101, 30102, 30103, 30104, 30105, 30106, 30107, 30108, 30109, 30402, 37465, 37468, 37474, 37477, 37480, 37484, 37487, 37491, 37493, 37496, 48173, 48179, 48185, 48197, 75036],
     "4": [8052, 8053, 8056, 8057, 8058, 8059, 8060, 8063, 8065, 8068, 8071, 8072, 8073, 8074, 8077, 22212, 30160, 30161, 30162, 30163, 30164, 30165, 30166, 30167, 30168, 30169, 30400, 30401, 30403, 30404, 30405, 30406, 30407, 30408, 30409, 30462, 37498, 37499, 37500, 37501, 37502, 37503, 37504, 37505, 37506, 37507, 37508, 37509, 37511, 37512, 37513, 37514, 37515, 37516, 37517, 37518, 37519, 37520, 37521, 37522, 37523, 37524, 37525, 37526, 37527, 37529, 37530, 37531, 37532, 37533, 37534, 37535, 75042],
     "5": [8015, 8021, 8022, 8023, 8024, 8025, 8028, 8030, 8033, 8036, 8037, 8038, 8039, 8042, 22214, 22215, 23023, 27933, 27939, 29934, 30220, 30221, 30222, 30223, 30224, 30225, 30226, 30227, 30228, 30229, 30460, 30461, 30463, 30464, 30465, 30466, 30467, 30468, 30469, 30520, 30521, 30522, 30523, 30524, 30525, 30526, 30527, 30528, 30529, 37528, 37537, 37540, 37543, 37546, 37549, 37552, 37555, 37559, 37563, 37567, 37571, 37574, 37575, 37576, 37577, 37578, 37579, 37580, 37581, 37582, 37583, 37584, 37585, 37586, 37587, 37588, 37589, 37590, 37591, 37592, 37593, 37594, 37595, 37596, 37597, 37598, 37599, 37600, 37601, 37602, 37603, 37604, 37605, 37606, 37607, 37608, 37609, 48118, 48119, 48120, 48121, 48123, 48167, 48227, 48320, 49376, 49596, 49606, 55820, 75050]
@@ -5237,6 +7752,906 @@
    "item_text": [442441, 442447],
    "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48381, level 20, Power 5"}],
    "third": "frost_snap"
+  },
+  "archer/magma_shot+volcanic_rain": {
+   "job": 35,
+   "basic": "magma_shot",
+   "super": "volcanic_rain",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13655]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47342. New School (scaling description 6749), not the retired or Trader version. Tooltip 99930bda376b4520ee8fa7e3ddc92472ee6e72f4."
+    }
+   ]
+  },
+  "archer/precise_shot+scoped_sniper_shot": {
+   "job": 35,
+   "basic": "precise_shot",
+   "super": "scoped_sniper_shot",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13656]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47373. New School (scaling description 6749), not the retired or Trader version. Tooltip 396458f813c2531c841642a2a935ee73d34c3cca."
+    }
+   ]
+  },
+  "brawler/explosive_smash+detonate": {
+   "job": 43,
+   "basic": "explosive_smash",
+   "super": "detonate",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13657]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47340. New School (scaling description 6749), not the retired or Trader version. Tooltip 023cd7c8c096000b193c2c4ab1ee0496d771b1e9."
+    }
+   ]
+  },
+  "brawler/brilliant_smash+supernova": {
+   "job": 43,
+   "basic": "brilliant_smash",
+   "super": "supernova",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13658]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47506. New School (scaling description 6749), not the retired or Trader version. Tooltip 6885633cbeb916af3d106d7b2ee55c29818a0590."
+    }
+   ]
+  },
+  "brawler/turbo_smash+overdrive": {
+   "job": 43,
+   "basic": "turbo_smash",
+   "super": "overdrive",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13659]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47376. New School (scaling description 6749), not the retired or Trader version. Tooltip 6af85458cc3270ed36e00233dc6eb387fb5de37f."
+    }
+   ]
+  },
+  "medic/bonk+flail": {
+   "job": 11,
+   "basic": "bonk",
+   "super": "flail",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13660]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47353. New School (scaling description 6749), not the retired or Trader version. Tooltip cede91c778944ad98924d7448664195f5a1bc05c."
+    }
+   ]
+  },
+  "medic/elemental_slice+elemental_overload": {
+   "job": 11,
+   "basic": "elemental_slice",
+   "super": "elemental_overload",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13661]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47336. New School (scaling description 6749), not the retired or Trader version. Tooltip 3c54dd54fda2379c855c39dd2617b2987cbff344. Use the screenshot over conflicting transcribed damage."
+    }
+   ]
+  },
+  "medic/precise_strikes+vital_strike": {
+   "job": 11,
+   "basic": "precise_strikes",
+   "super": "vital_strike",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13662]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47374. New School (scaling description 6749), not the retired or Trader version. Tooltip 641b46bac92b02eb31934ff937ef38086311b717."
+    }
+   ]
+  },
+  "ninja/dragon_s_talon+dragon_s_rage": {
+   "job": 2,
+   "basic": "dragon_s_talon",
+   "super": "dragon_s_rage",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13663]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47351. New School (scaling description 6749), not the retired or Trader version. Tooltip e25f7b1d6c9793e4e18d7f22df5221d34dcd248d."
+    }
+   ]
+  },
+  "ninja/emerald_slash+noxious_cloud": {
+   "job": 2,
+   "basic": "emerald_slash",
+   "super": "noxious_cloud",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13664]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47357. New School (scaling description 6749), not the retired or Trader version. Tooltip 84685aba7152f4ba3b897a6cb4a1e899c49056b6."
+    }
+   ]
+  },
+  "ninja/tiger_claw+heat_wave": {
+   "job": 2,
+   "basic": "tiger_claw",
+   "super": "heat_wave",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13665]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47363. New School (scaling description 6749), not the retired or Trader version. Tooltip d31fba024be27e27bc04e35178900573747cb32e."
+    }
+   ]
+  },
+  "ninja/prismatic_slash+kaleidoscope": {
+   "job": 2,
+   "basic": "prismatic_slash",
+   "super": "kaleidoscope",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13666]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47367. New School (scaling description 6749), not the retired or Trader version. Tooltip d728dd2c091a4422be3755e3f85fd7cecb0801c8."
+    }
+   ]
+  },
+  "ninja/radiation_slash+radioactive_aura": {
+   "job": 2,
+   "basic": "radiation_slash",
+   "super": "radioactive_aura",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13667]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47369. New School (scaling description 6749), not the retired or Trader version. Tooltip cd3e5620529fd8be18495775c3a9fd9a2bde4139."
+    }
+   ]
+  },
+  "ninja/rainbow_slash+rainbow_cutter": {
+   "job": 2,
+   "basic": "rainbow_slash",
+   "super": "rainbow_cutter",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13668]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47344. New School (scaling description 6749), not the retired or Trader version. Tooltip ca4ead21ad4d9c9b4f235cdd0af81160bf60078e."
+    }
+   ]
+  },
+  "ninja/tidal_slash+thunderstorm": {
+   "job": 2,
+   "basic": "tidal_slash",
+   "super": "thunderstorm",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13669]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47349. New School (scaling description 6749), not the retired or Trader version. Tooltip 772943c6dd5480730a31202441070ccd671ea6bb."
+    }
+   ]
+  },
+  "warrior/angro_chop+vanquish": {
+   "job": 32,
+   "basic": "angro_chop",
+   "super": "vanquish",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13670]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47332. New School (scaling description 6749), not the retired or Trader version. Tooltip 70eb25c321d440b154ea127ba51fd17d6ef08fcd."
+    }
+   ]
+  },
+  "warrior/twilight_strike+vampiric_wrath": {
+   "job": 32,
+   "basic": "twilight_strike",
+   "super": "vampiric_wrath",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13671]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47355. New School (scaling description 6749), not the retired or Trader version. Tooltip 67cbf90fd8cd683f8380e8978f2047f12ad039d6. Last damage step missing; extrapolate the other four on the standard ladder."
+    }
+   ]
+  },
+  "warrior/ember_strike+ignite": {
+   "job": 32,
+   "basic": "ember_strike",
+   "super": "ignite",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13672]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47378. New School (scaling description 6749), not the retired or Trader version. Tooltip d0b2839ee8c4d04a63380d91022157eb6964189f."
+    }
+   ]
+  },
+  "wizard/pulse+purge": {
+   "job": 12,
+   "basic": "pulse",
+   "super": "purge",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13673]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47359. New School (scaling description 6749), not the retired or Trader version. Tooltip 33a9b9433211bed35dc3cf53ddb1446c2660bfbd."
+    }
+   ]
+  },
+  "wizard/starshower+orbital_strike": {
+   "job": 12,
+   "basic": "starshower",
+   "super": "orbital_strike",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13674]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47365. New School (scaling description 6749), not the retired or Trader version. Tooltip 2a985b926b6d6501adfad75bd041786e66c91719."
+    }
+   ]
+  },
+  "wizard/magical_missile+chaotic_flux": {
+   "job": 12,
+   "basic": "magical_missile",
+   "super": "chaotic_flux",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [13675]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 1, Power 5; description IDs 6749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47347. New School (scaling description 6749), not the retired or Trader version. Tooltip 2eee3aeff41b5a6d1e31018b19c951e2930c36ca."
+    }
+   ]
+  },
+  "archer/anniversary_arrow+archer_party_crasher": {
+   "job": 35,
+   "basic": "anniversary_arrow",
+   "super": "archer_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16340, 16341, 16342, 16343, 16344]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 16, Power 5; description IDs 6792."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47736. Coin Shop membership version, not the gift. Tooltip 6bae82c288b873c89279aa1e4eb2571213046dca."
+    }
+   ]
+  },
+  "brawler/birthday_bash+brawler_party_crasher": {
+   "job": 43,
+   "basic": "birthday_bash",
+   "super": "brawler_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16345, 16346, 16347, 16348, 16349]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 16, Power 5; description IDs 6793."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47737. Coin Shop membership version, not the gift. Tooltip 77ca78ab07875ce153a3f10ccfd9296e3ba14944."
+    }
+   ]
+  },
+  "medic/annual_checkup+medic_party_crasher": {
+   "job": 11,
+   "basic": "annual_checkup",
+   "super": "medic_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16350, 16351, 16352, 16353, 16354]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 16, Power 5; description IDs 6794."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47738. Coin Shop membership version, not the gift. Tooltip 4fb0035b0c65c551d7f90eef8161a81b6aa9c831."
+    }
+   ]
+  },
+  "ninja/surprise+ninja_party_crasher": {
+   "job": 2,
+   "basic": "surprise",
+   "super": "ninja_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16355, 16356, 16357, 16358, 16359]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 16, Power 5; description IDs 6795."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47739. Coin Shop membership version, not the gift. Tooltip c4ac89177b2b642611b4f3b03d70d3d84876f466."
+    }
+   ]
+  },
+  "warrior/cake_cutter+warrior_party_crasher": {
+   "job": 32,
+   "basic": "cake_cutter",
+   "super": "warrior_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16360, 16361, 16362, 16363, 16364]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 16, Power 5; description IDs 6796."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47735. Coin Shop membership version, not the gift. Tooltip d8ede793216812e097eb30c53b599b332e68e23c."
+    }
+   ]
+  },
+  "wizard/party_tricks+wizard_party_crasher": {
+   "job": 12,
+   "basic": "party_tricks",
+   "super": "wizard_party_crasher",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [16365, 16366, 16367, 16368, 16369]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 16, Power 5; description IDs 6797."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47740. Coin Shop membership version, not the gift. Tooltip ae773ef43a4d2b8ea2521c1c8fe6c968fe83d825."
+    }
+   ]
+  },
+  "brawler/tough_love+brawler_heart_breaker": {
+   "job": 43,
+   "basic": "tough_love",
+   "super": "brawler_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76471]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 16, Power 5; description IDs 4778."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47259. Festival of Hearts, level 16. Tooltip 49bfb465836e63416077e5622c7d7a1736ea3dc6."
+    }
+   ]
+  },
+  "archer/missile_toe+archer_candy_hurricane": {
+   "job": 35,
+   "basic": "missile_toe",
+   "super": "archer_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76557]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 1, Power 1; description IDs 118797."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47731. Snow Days. Client Power 1 limits this version to the first step. Tooltip edf4f11a06ee324c907fc307d50e866cae5e414b."
+    }
+   ]
+  },
+  "brawler/season_s_beatings+brawler_candy_hurricane": {
+   "job": 43,
+   "basic": "season_s_beatings",
+   "super": "brawler_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76558]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 1, Power 1; description IDs 118798."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47732. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5f889e0dfc677c695264d0bb49162084c7e4cf33."
+    }
+   ]
+  },
+  "medic/holiday_fever+medic_candy_hurricane": {
+   "job": 11,
+   "basic": "holiday_fever",
+   "super": "medic_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76559]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 1, Power 1; description IDs 118796."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47727. Snow Days. Client Power 1 limits this version to the first step. Tooltip 49e096fdb9c4ad4d3117623e9ab999d641722cf4."
+    }
+   ]
+  },
+  "ninja/stalking_stuffer+ninja_candy_hurricane": {
+   "job": 2,
+   "basic": "stalking_stuffer",
+   "super": "ninja_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76560]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 1; description IDs 118799."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47730. Snow Days. Client Power 1 limits this version to the first step. Tooltip 5506f6a4d949ee9ba500ae453086f11d7f272d2d."
+    }
+   ]
+  },
+  "warrior/deck_the_halls+warrior_candy_hurricane": {
+   "job": 32,
+   "basic": "deck_the_halls",
+   "super": "warrior_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76561]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 1, Power 1; description IDs 118795."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47733. Snow Days. Client Power 1 limits this version to the first step."
+    }
+   ]
+  },
+  "wizard/jingle_spells+wizard_candy_hurricane": {
+   "job": 12,
+   "basic": "jingle_spells",
+   "super": "wizard_candy_hurricane",
+   "from_power": 1,
+   "min_level": 1,
+   "items": {
+    "1": [76562]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 1, Power 1; description IDs 134642."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47729. Snow Days. Client Power 1 limits this version to the first step. Tooltip 8f79b4291bf3cc9afb11128d5233ee70575b686e."
+    }
+   ]
+  },
+  "archer/shot_to_the_heart+archer_heart_breaker": {
+   "job": 35,
+   "basic": "shot_to_the_heart",
+   "super": "archer_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76707]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 16, Power 5; description IDs 7353."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47255. Festival of Hearts, level 16. Tooltip 6ccdee3cbab1870aa57f079849643402110ac369."
+    }
+   ]
+  },
+  "warrior/love_struck+warrior_heart_breaker": {
+   "job": 32,
+   "basic": "love_struck",
+   "super": "warrior_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76708]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 16, Power 5; description IDs 4778."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 49629. Festival of Hearts, level 16. Tooltip 625f04efe6cf557c38e450c546daf14be383828f."
+    }
+   ]
+  },
+  "medic/heart_attack+medic_heart_breaker": {
+   "job": 11,
+   "basic": "heart_attack",
+   "super": "medic_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76809]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 16, Power 5; description IDs 4778."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47260. Festival of Hearts, level 16. Tooltip 76405937fd51b6e1eb8ddc5ca9bcba6a62e6cbf6. Use the screenshot over conflicting transcribed damage."
+    }
+   ]
+  },
+  "ninja/secret_admirer+ninja_heart_breaker": {
+   "job": 2,
+   "basic": "secret_admirer",
+   "super": "ninja_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76810]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 16, Power 5; description IDs 4778."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47257. Festival of Hearts, level 16. Tooltip 36c5f8bf2f174c21a1876ec50793d013028e8842."
+    }
+   ]
+  },
+  "wizard/charm+wizard_heart_breaker": {
+   "job": 12,
+   "basic": "charm",
+   "super": "wizard_heart_breaker",
+   "from_power": 5,
+   "min_level": 16,
+   "items": {
+    "5": [76811]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 16, Power 5; description IDs 7353."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47261. Festival of Hearts, level 16. Tooltip 54daec67075010b4eabb5a6ffd74c736522b8d31. Use the screenshot over conflicting transcribed damage."
+    }
+   ]
+  },
+  "ninja/old_school_flame_flash+old_school_dragonstrike": {
+   "job": 2,
+   "basic": "old_school_flame_flash",
+   "super": "old_school_dragonstrike",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [38110, 55311, 55312, 55337, 55338, 55368]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 2, minimum rank 1, Power 5; description IDs 113825, 150538, 382740, 382759, 382763, 382765."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47344, 47351, 47357, 47363, 47367, 47369. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
+  },
+  "warrior/old_school_sweeping_slash+old_school_spinning_attack": {
+   "job": 32,
+   "basic": "old_school_sweeping_slash",
+   "super": "old_school_spinning_attack",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [30564, 55333, 55363]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 32, minimum rank 1, Power 5; description IDs 150535, 382747, 398633."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47332, 47355, 47378. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
+  },
+  "wizard/old_school_zap+old_school_lightning_blast": {
+   "job": 12,
+   "basic": "old_school_zap",
+   "super": "old_school_lightning_blast",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [55332, 55339, 55366]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 12, minimum rank 1, Power 5; description IDs 150534, 382735, 382749."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47347, 47359, 47365. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
+  },
+  "brawler/old_school_glancing_blow+old_school_leg_sweep": {
+   "job": 43,
+   "basic": "old_school_glancing_blow",
+   "super": "old_school_leg_sweep",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [55335, 55364, 55365]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 43, minimum rank 1, Power 5; description IDs 150536, 382748, 382767."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47340, 47376, 47506. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
+  },
+  "medic/old_school_incision+old_school_triage": {
+   "job": 11,
+   "basic": "old_school_incision",
+   "super": "old_school_triage",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [55336, 55361, 55367]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 11, minimum rank 1, Power 5; description IDs 150537, 382750, 382766."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47336, 47353, 47374. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill. The original Elemental Procedure screenshot eac10559bf74d05c57500a844017495268fc938b shows Incision and Triage; Clear! belongs to the Trader screenshot."
+    }
+   ]
+  },
+  "archer/old_school_barrage+old_school_volley": {
+   "job": 35,
+   "basic": "old_school_barrage",
+   "super": "old_school_volley",
+   "from_power": 5,
+   "min_level": 1,
+   "items": {
+    "5": [7655, 55362]
+   },
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Release slot 7, job 35, minimum rank 1, Power 5; description IDs 150533, 382762."
+    },
+    {
+     "kind": "wiki",
+     "evidence": "Item revisions 47342, 47373. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
+    }
+   ]
   }
  },
  "weapons": {
@@ -5257,7 +8672,7 @@
     "id": "bruising_strikes",
     "name_id": 420938,
     "on": "hit",
-    "chance": 0.25,
+    "chance": 1.0,
     "status": {
      "id": "crit_vulnerable",
      "to": "target",
@@ -5269,8 +8684,12 @@
       "evidence": "enemies you hit are more likely to be crit"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.3990: Each opponent a brawler attacks is weakend (all players have a 10% higher chance of scoring a critical on that target)."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) four-second duration"
      }
     ]
    },
@@ -5279,7 +8698,7 @@
     "id": "savvy",
     "name_id": 420939,
     "passive": {
-     "crit_damage": 0.25
+     "crit_damage": 0.5
     },
     "source": [
      {
@@ -5287,8 +8706,8 @@
       "evidence": "crits do additional damage"
      },
      {
-      "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "kind": "client",
+      "evidence": "Global.Text.420963: Your critical strikes cause double damage."
      }
     ]
    },
@@ -5315,17 +8734,16 @@
     "id": "resilience",
     "name_id": 420941,
     "on": "struck",
-    "chance": 0.25,
-    "heal_pct": 2,
-    "energy": 2,
+    "chance": 1.0,
+    "heal_pct": 1,
     "source": [
      {
-      "kind": "wiki",
-      "evidence": "gain health and energy after being hit"
+      "kind": "client",
+      "evidence": "Global.Text.3994: Everytime the brawler is hit, he gains 1% @ T5 health"
      },
      {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) same percentage at each qualifying level; client 420965 says health, not energy"
      }
     ]
    }
@@ -5421,8 +8839,12 @@
       "evidence": "crits heal allies a little"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.4031: When the Medic scores a critical hit, he heals those around him for 2% of their health"
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) radius per group default"
      }
     ]
    },
@@ -5432,7 +8854,7 @@
     "name_id": 420943,
     "passive": {
      "dealt": 1.05,
-     "taken": 0.95
+     "health": 1.05
     },
     "source": [
      {
@@ -5440,8 +8862,12 @@
       "evidence": "more health and attack power"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.420967: Your careful preparation grants increased health and attack power."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) 5% health and attack modifiers"
      }
     ]
    },
@@ -5469,15 +8895,15 @@
     "name_id": 420945,
     "on": "kill",
     "chance": 1.0,
-    "energy": 10,
+    "energy": 2,
     "source": [
      {
       "kind": "wiki",
       "evidence": "energy per knockout"
      },
      {
-      "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "kind": "client",
+      "evidence": "Global.Text.4035: When the medic knocks out an opponent they gain 2 energy."
      }
     ]
    }
@@ -5525,7 +8951,8 @@
     "name_id": 420948,
     "passive": {
      "dealt": 1.05,
-     "speed": 1.1
+     "speed": 1.1,
+     "regen": 1.05
     },
     "source": [
      {
@@ -5533,8 +8960,12 @@
       "evidence": "run speed, health regen, attack"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.420972: The way of the ninja grants improved run speed, faster health regeneration, and attack power."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) 5% damage and regeneration, 10% speed"
      }
     ]
    },
@@ -5543,11 +8974,12 @@
     "id": "dragons_boon",
     "name_id": 420949,
     "on": "struck",
-    "chance": 0.1,
+    "chance": 0.2,
     "strike": {
      "class": "basic_rider",
      "targets": 3,
-     "radius": 8.0
+     "radius": 8.0,
+     "falloff": 0.9
     },
     "source": [
      {
@@ -5555,8 +8987,12 @@
       "evidence": "on being hit, a chance of lightning that chains to 3"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.4055: Grants a 20% chance when the ninja is hit that he responds with a lightning dragon attack. This attack hits a random target and bounces 3 times, each time the damage is reduced slightly."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) 8-unit radius, tier ladder, 10% less per bounce, three targets per 420973"
      }
     ]
    }
@@ -5571,7 +9007,7 @@
     "status": {
      "id": "taunt",
      "to": "near",
-     "ms": 4000
+     "ms": 3000
     },
     "source": [
      {
@@ -5579,8 +9015,12 @@
       "evidence": "a crit makes nearby enemies focus you"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.4041: When the warrior scores a critical hit, everyone around him attacks him for 3 seconds."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) radius per nearby target default"
      }
     ]
    },
@@ -5638,8 +9078,12 @@
       "evidence": "damages the attacker each time you are hit"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.4044: When the warrior is hit, he deals 10% @ T5 damage to the attacker"
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) tier-relative base damage and reach"
      }
     ]
    }
@@ -5662,8 +9106,8 @@
       "evidence": "attackers sometimes frozen 3 s"
      },
      {
-      "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "kind": "client",
+      "evidence": "Global.Text.4047: The wizard gains Ice Armor. Everytime the wizard is hit, there is a 15% chance to freeze the target for 3 seconds."
      }
     ]
    },
@@ -5709,17 +9153,22 @@
     "name_id": 420957,
     "on": "crit",
     "chance": 1.0,
-    "energy": 3,
+    "energy": 2,
     "source": [
      {
       "kind": "wiki",
       "evidence": "crits absorb energy from nearby enemies"
      },
      {
+      "kind": "client",
+      "evidence": "Global.Text.4052: When the wizard scores a critical hit, he releases arcane energy around him, draining 2 energy per target."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) 8-unit radius"
      }
-    ]
+    ],
+    "energy_radius": 8.0
    }
   ]
  }

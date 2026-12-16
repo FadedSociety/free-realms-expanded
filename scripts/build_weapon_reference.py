@@ -13,6 +13,9 @@ Wiki numbers are content evidence (R); the client catalogue wins where they disa
 import collections
 import importlib.util
 import json
+import re
+import sqlite3
+from contextlib import closing
 import sys
 from pathlib import Path
 
@@ -79,6 +82,29 @@ def locale_text(text_id):
     return LOCALE_TEXT.get(checker.jenkins_lookup2(f"Global.Text.{text_id}"))
 
 
+def revision_attacks(revision):
+    # A possessive in bold markup can turn the entire description into the
+    # attack name. Keep only the first version's Effects section, just as
+    # the harvest does, and don't infer damage that isn't transcribed.
+    archive = HARVEST.parent / "harvest.sqlite"
+    with closing(sqlite3.connect(archive.as_uri() + "?mode=ro", uri=True)) as db:
+        text, = db.execute("SELECT wikitext FROM pages WHERE rev_id = ?", (revision,)).fetchone()
+    section = re.search(r"(?ims)^=+ *Effects *=+[^\n]*\n(.*?)(?=^==|^\[\[Category:|\Z)", text)
+    if not section:
+        raise ValueError(f"no Effects section in revision {revision}")
+    text = re.sub(r"<ref>.*?</ref>", "", section[1], flags=re.S)
+    parts = re.split(r"(?m)^'''([^\n]+?)'''", text)
+    attacks = []
+    for name, details in zip(parts[1::2], parts[2::2]):
+        damage = re.search(r"Deals (\d+) damage", details)
+        heal = re.search(r"Heals (\d+) damage", details)
+        attacks.append({"name": name.rstrip(":"), "damage": int(damage[1]) if damage else None,
+                        "heal": int(heal[1]) if heal else None})
+    if not attacks:
+        raise ValueError(f"no named abilities in revision {revision}")
+    return attacks
+
+
 def weapon_rows(wiki, items, non_weapons):
     rows, unmatched = [], []
     for weapon in wiki:
@@ -90,13 +116,15 @@ def weapon_rows(wiki, items, non_weapons):
         # Apostrophes in bold wiki text (Hack 'n' Slash) can leave a description
         # instead of an attack name. Only use a single matching, localized tooltip.
         attacks = weapon["abilities"]
-        if any(a["name"].startswith(":") for a in attacks):
+        if any(a["name"].startswith(":") or "\n" in a["name"] for a in attacks):
             matches = [t["abilities"] for t in weapon["tooltips"] if t["power"] == weapon["power"]
                        and t["required_level"] == weapon["level"] and t["required_job"] in weapon["jobs"]]
             if len(matches) == 1 and matches[0] and all(
                 a["name_locale_id"] and locale_text(a["name_locale_id"]) == a["name"] for a in matches[0]
             ):
                 attacks = matches[0]
+            else:
+                attacks = revision_attacks(weapon["rev_id"])
         matched = sorted(items.get(norm(weapon["name"]), []), key=lambda item: item["id"])
         if not matched:
             reason = ("the client has this name only on non-weapon items" if norm(weapon["name"]) in non_weapons

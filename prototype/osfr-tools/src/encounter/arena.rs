@@ -19,6 +19,7 @@ pub struct SharedArena {
     stuns: BTreeMap<u64, u64>,
     holds: BTreeMap<u64, super::skills::Hold>,
     target_buffs: BTreeMap<(u64, i32), SkillBuff>,
+    statuses: kits::status::StatusSet,
     /// The director's run, one for the whole group.
     run: director::RunSlot,
     /// The arena's own tick clock: one driver tick per interval, whoever drives it.
@@ -102,6 +103,7 @@ impl EncounterEngine {
             stuns: self.skills.stuns.clone(),
             holds: self.skills.holds.clone(),
             target_buffs: self.skills.target_buffs.clone(),
+            statuses: self.skills.kit.book.enemies.clone(),
             run: self.run.clone(),
             last_tick: None,
             won: false,
@@ -130,6 +132,7 @@ impl EncounterEngine {
         self.skills.stuns.clone_from(&arena.stuns);
         self.skills.holds.clone_from(&arena.holds);
         self.skills.target_buffs.clone_from(&arena.target_buffs);
+        self.skills.kit.book.enemies.clone_from(&arena.statuses);
         self.run.clone_from(&arena.run);
         true
     }
@@ -149,6 +152,7 @@ impl EncounterEngine {
         arena.stuns.clone_from(&self.skills.stuns);
         arena.holds.clone_from(&self.skills.holds);
         arena.target_buffs.clone_from(&self.skills.target_buffs);
+        arena.statuses.clone_from(&self.skills.kit.book.enemies);
         arena.run.clone_from(&self.run);
         // A fight file's run that was won is won for the whole group.
         arena.won |= (arena.run.run.as_ref()).is_some_and(|run| run.outcome() == Some(true));
@@ -174,6 +178,23 @@ impl EncounterEngine {
     /// The phase of this player's own run.
     pub fn run_phase(&self) -> Option<EncounterPhase> {
         self.state.active.as_ref().map(|a| a.phase.clone())
+    }
+
+    /// Drain only this member's hits. Others are consumed during their own shared arena loan.
+    pub(crate) fn react_to_arena_hits(&mut self, now_ms: u64, out: &mut EncounterOutcome) -> io::Result<()> {
+        let victim = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+        let Some(position) = self.arena.seen.get(&victim).copied() else {
+            return Ok(());
+        };
+        let mut hits = std::mem::take(&mut self.arena.incoming);
+        for &(target, attacker, damage) in &hits {
+            if target == victim && now_ms >= self.fight_state.guarded_until {
+                self.react_to_hit(attacker, damage, position, now_ms, out)?;
+            }
+        }
+        hits.retain(|(target, _, _)| *target != victim);
+        self.arena.incoming = hits;
+        Ok(())
     }
 
     /// Enemy damage the shared run dealt this member (its own health, knockout and results).

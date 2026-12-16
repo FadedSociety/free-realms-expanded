@@ -1820,7 +1820,14 @@ impl Session {
                 .filter(|_| staged_gateway.is_world_loaded())
             {
                 let target = action.target();
-                if target == self.character_guid || target == 0 || self.known_npcs.contains(&target)
+                // A kit group heal can be aimed at a party member, not just an NPC.
+                // The kit still judges the slot; membership never grants NPC visibility.
+                let ally = matches!(action, osfr_tools::encounter::SharedFieldAction::Ability { slot, .. } if slot > 0)
+                    && world.social.group_of(self.character_guid).is_some_and(|group| {
+                        world.social.group_of(target) == Some(group)
+                            && membership.player_location(target).is_some_and(|p| p.ready && p.instance_id == instance)
+                    });
+                if target == self.character_guid || target == 0 || self.known_npcs.contains(&target) || ally
                 {
                     // ponytail: at most 64 rows in one instance; no World clone.
                     let mut field = field.clone();
@@ -2426,7 +2433,7 @@ impl Session {
         Ok(())
     }
 
-    /// W158: a big heart heals the rest of the picker's group, once per kill (R).
+    /// Relay a heart once per kill, or a weapon effect once per cast.
     /// Members must be in the same zone and instance and not knocked out (the
     /// engine never revives). Each member's state is saved before the heal shows.
     fn heal_group(
@@ -2444,12 +2451,8 @@ impl Session {
         let Some(instance) = membership.claim_group_heal(self.character_guid, heal.kill) else {
             return Ok(());
         };
-        let members = world
-            .social
-            .group_members(group)
-            .map(<[u64]>::to_vec)
-            .unwrap_or_default();
-        for guid in members.into_iter().filter(|g| *g != self.character_guid) {
+        let members = world.social.group_members(group).unwrap_or_default();
+        for &guid in members.iter().filter(|&&g| g != self.character_guid) {
             let Some(session) = world
                 .active_sessions
                 .get(&guid)
@@ -2459,12 +2462,12 @@ impl Session {
                 continue;
             };
             let same_place = session.gateway.state().zone_id == zone
-                && membership.player_location(guid).map(|l| l.instance_id) == Some(instance);
-            if !same_place {
+                && membership.player_location(guid).is_some_and(|l| l.ready && l.instance_id == instance);
+            if !same_place || !heal.reaches(session.gateway.state().position) {
                 continue;
             }
             let mut staged = session.gateway.clone();
-            let healed = staged.receive_group_heal(heal.percent)?;
+            let healed = staged.receive_group_heal(&heal)?;
             if healed.changed {
                 save(&session.state_path, &staged.snapshot())?;
                 session.gateway = staged;

@@ -524,17 +524,23 @@ pub struct EncounterOutcome {
     /// What happened in the fight other than kills.
     pub facts: Vec<FightFact>,
     pub feedback: Option<String>,
-    /// A group heal power-up was picked up (the engine heals only its own
-    /// player; the gateway heals the rest of the group, once per kill).
+    /// Party effects for the gateway; the caster already received their share.
     pub group_heal: Option<GroupHeal>,
 }
 
-/// Percent of max health for the rest of the picker's group, and the kill whose
-/// drop it was: the gateway applies at most one group heal per kill (R).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A percentage restore (heart, potion or proc) can coincide with a flat
+/// weapon heal or party buff, e.g. a critical Triage with Combat Medicine.
+#[derive(Clone, Debug, PartialEq)]
 pub struct GroupHeal {
     pub percent: u32,
     pub kill: (u64, u64),
+    skill: Option<kits::GroupSkill>,
+}
+
+impl GroupHeal {
+    pub fn percent(percent: u32, kill: (u64, u64)) -> Self {
+        Self { percent, kill, skill: None }
+    }
 }
 
 #[derive(Clone)]
@@ -658,6 +664,7 @@ pub struct FieldParticipant {
     pub health: u32,
     pub max_health: u32,
     pub mitigation: f32,
+    pub dodge: u32,
     pub grace_until: u64,
     pub combat: bool,
     /// (R) Live shared aggro requires an observed NPC. Solo/unit callers use
@@ -741,6 +748,7 @@ impl EncounterEngine {
             } else {
                 self.skills.mitigation()
             },
+            dodge: self.skills.kit.passive.dodge,
             grace_until: self.field_grace_until,
             combat: combat && !self.active(),
             known_npcs: None,
@@ -1057,9 +1065,10 @@ impl EncounterEngine {
         }
         self.player_profile = profile;
         self.job_level = level.clamp(1, 20);
+        self.refresh_passives();
         let (health, crit) = self.rules.job_identity(profile);
         self.crit_percent = crit;
-        let max = (self.scale.level_health(level) as f32 * health).round() as u32;
+        let max = (self.scale.level_health(level) as f32 * health * self.skills.kit.passive.health).round() as u32;
         self.damage_scale = self.scale.tier_factor(level);
         if max == self.max_health && self.state.player_health <= max {
             return Vec::new();
@@ -1723,9 +1732,21 @@ impl EncounterEngine {
         now_ms: u64,
         swing: bool,
     ) -> io::Result<EncounterOutcome> {
+        self.strike_landed(guid, position, range, damage, now_ms, swing).map(|(out, _)| out)
+    }
+
+    fn strike_landed(
+        &mut self,
+        guid: u64,
+        position: [f32; 3],
+        range: f32,
+        damage: u32,
+        now_ms: u64,
+        swing: bool,
+    ) -> io::Result<(EncounterOutcome, bool)> {
         self.skills.expire(now_ms);
         if self.state.player_health == 0 {
-            return Ok(EncounterOutcome::default());
+            return Ok((EncounterOutcome::default(), false));
         }
         // (R) Evading field actors cannot be damaged or re-aggroed by attacks
         // (including an old DoT); return-home healing must finish first.
@@ -1735,10 +1756,10 @@ impl EncounterEngine {
             .iter()
             .any(|f| f.actor.guid == guid && f.motion == FieldMotion::Returning)
         {
-            return Ok(EncounterOutcome::default());
+            return Ok((EncounterOutcome::default(), false));
         }
         let Some((a, s)) = self.enemy(guid) else {
-            return Ok(EncounterOutcome::default());
+            return Ok((EncounterOutcome::default(), false));
         };
         if s.health == 0
             || distance(position, s.position) > range
@@ -1747,7 +1768,7 @@ impl EncounterEngine {
                     .last_attack
                     .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
         {
-            return Ok(EncounterOutcome::default());
+            return Ok((EncounterOutcome::default(), false));
         }
         let (definition, max_health, boss) = (a.definition_id, a.max_health, a.boss);
         let level = a.level;
@@ -1908,7 +1929,7 @@ impl EncounterEngine {
             }
         }
         self.present_results(now_ms, &mut out);
-        Ok(out)
+        Ok((out, dealt > 0))
     }
 
     pub fn tick(
@@ -1975,13 +1996,7 @@ impl EncounterEngine {
         }
         self.regenerate_energy(now_ms, &mut energy);
         self.regenerate_health(now_ms, &mut energy);
-        let mut out = EncounterOutcome::default();
-        out.changed = energy.changed;
-        out.rewards.append(&mut energy.rewards);
-        out.defeated.append(&mut energy.defeated);
-        out.kills.append(&mut energy.kills);
-        out.facts.append(&mut energy.facts);
-        out.replies.append(&mut energy.replies);
+        let mut out = energy;
         let mut total_damage = self.tick_solo_arena(position, now_ms, elapsed, &mut out);
         if !self.active() && self.shared_fields.is_none() {
             self.tick_field(
@@ -2001,6 +2016,9 @@ impl EncounterEngine {
             );
         }
         self.take_enemy_damage(total_damage, now_ms, &mut out);
+        if self.arena.acting.is_none() {
+            self.react_to_arena_hits(now_ms, &mut out)?;
+        }
         self.present_results(now_ms, &mut out);
         Ok(out)
     }

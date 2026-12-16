@@ -1519,6 +1519,7 @@ pub fn tick_shared_field(
         health: 1_000,
         max_health: 1_000,
         mitigation: 1.0,
+        dodge: 0,
         grace_until: 0,
         combat: true,
         known_npcs: Some(known.clone()),

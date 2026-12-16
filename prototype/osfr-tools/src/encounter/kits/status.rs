@@ -177,11 +177,18 @@ pub(in crate::encounter) struct Applied {
     pub tag: i32,
     /// This entry also holds the enemy in the shared stun table.
     stuns: bool,
+    taunter: Option<u64>,
 }
 
-/// Who has which status, and who is immune for now. Session only.
+/// Player effects stay with the character. Enemy effects travel with the simulation.
 #[derive(Clone, Default)]
 pub(in crate::encounter) struct Book {
+    player: StatusSet,
+    pub(in crate::encounter) enemies: StatusSet,
+}
+
+#[derive(Clone, Default)]
+pub(in crate::encounter) struct StatusSet {
     active: BTreeMap<(u64, String), Applied>,
     immune: BTreeMap<(u64, String), u64>,
     /// Ended outside a tick (broken by damage): their packets go out on the next tick.
@@ -195,19 +202,27 @@ impl Book {
     }
 
     pub fn forget(&mut self, guid: u64) {
-        self.active.retain(|(target, _), _| *target != guid);
-        self.immune.retain(|(target, _), _| *target != guid);
+        self.enemies.active.retain(|(target, _), _| *target != guid);
+        self.enemies.immune.retain(|(target, _), _| *target != guid);
+    }
+
+    fn statuses(&self, guid: u64) -> &StatusSet {
+        if guid == ME { &self.player } else { &self.enemies }
+    }
+
+    pub fn taunter(&self, guid: u64, now_ms: u64) -> Option<u64> {
+        self.of(guid).filter(|a| now_ms < a.until).find_map(|a| a.taunter)
     }
 
     fn of(&self, guid: u64) -> impl Iterator<Item = &Applied> {
-        self.active
+        self.statuses(guid).active
             .range((guid, String::new())..)
             .take_while(move |((target, _), _)| *target == guid)
             .map(|(_, applied)| applied)
     }
 
     pub fn has(&self, guid: u64, id: &str, now_ms: u64) -> bool {
-        self.active
+        self.statuses(guid).active
             .get(&(guid, id.to_string()))
             .is_some_and(|a| now_ms < a.until)
     }
@@ -270,7 +285,7 @@ impl Book {
     /// A damaging hit ends every status on `guid` that breaks on damage. Returns whether one
     /// of them held the enemy in the stun table.
     pub fn broken_by_damage(&mut self, guid: u64) -> bool {
-        let keys: Vec<_> = self
+        let keys: Vec<_> = self.enemies
             .active
             .range((guid, String::new())..)
             .take_while(|((target, _), _)| *target == guid)
@@ -279,9 +294,9 @@ impl Book {
             .collect();
         let mut stuns = false;
         for key in keys {
-            if let Some(applied) = self.active.remove(&key) {
+            if let Some(applied) = self.enemies.active.remove(&key) {
                 stuns |= applied.stuns;
-                self.ended.push((guid, applied));
+                self.enemies.ended.push((guid, applied));
             }
         }
         stuns && !self.of(guid).any(|a| a.stuns)
@@ -351,6 +366,7 @@ impl EncounterEngine {
             .skills
             .kit
             .book
+            .statuses(key)
             .immune
             .get(&book_key)
             .is_some_and(|until| now_ms < *until)
@@ -362,7 +378,9 @@ impl EncounterEngine {
         let stuns = key != ME && row.blocks("act");
         let wire_guid = self.status_wire_guid(key);
         let wire = self.skills.kit.statuses.wire.clone();
+        let taunter = (key != ME && id == "taunt").then(|| self.me());
         let book = &mut self.skills.kit.book;
+        let book = if key == ME { &mut book.player } else { &mut book.enemies };
         // A second application while it runs refreshes it and keeps the longer end.
         let running = book.active.get(&book_key).filter(|a| now_ms < a.until);
         let until = running.map_or(until, |a| a.until.max(until));
@@ -371,7 +389,7 @@ impl EncounterEngine {
             book.next_tag = book.next_tag.wrapping_add(1).rem_euclid(1_000_000);
             wire.first_tag.saturating_add(book.next_tag)
         });
-        book.active.insert(book_key, Applied { until, row: row.clone(), tag, stuns });
+        book.active.insert(book_key, Applied { until, row: row.clone(), tag, stuns, taunter });
         if stuns {
             // The shared stun table is what both enemy ticks read, and what a shared field
             // carries between players.
@@ -432,7 +450,13 @@ impl EncounterEngine {
 
     /// End what has run out, and send the end of everything that ended since the last tick.
     pub(in crate::encounter) fn expire_statuses(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
+        self.expire_status_set(true, now_ms, out);
+        self.expire_status_set(false, now_ms, out);
+    }
+
+    fn expire_status_set(&mut self, player: bool, now_ms: u64, out: &mut EncounterOutcome) {
         let book = &mut self.skills.kit.book;
+        let book = if player { &mut book.player } else { &mut book.enemies };
         book.immune.retain(|_, until| now_ms < *until);
         let over: Vec<_> = book
             .active
@@ -449,6 +473,9 @@ impl EncounterEngine {
                 }
                 ended.push((key.0, applied));
             }
+        }
+        if ended.is_empty() {
+            return;
         }
         let wire = self.skills.kit.statuses.wire.clone();
         for (key, applied) in ended {

@@ -212,10 +212,7 @@ mod tests {
                 position: [1.0, 2.0, 3.0],
                 rotation: [0.0; 3],
             }),
-            group_heal: Some(crate::encounter::GroupHeal {
-                percent: 50,
-                kill: (7, 9),
-            }),
+            group_heal: Some(crate::encounter::GroupHeal::percent(50, (7, 9))),
             nearby: vec![vec![4]],
             broadcast: Some("staged notice".into()),
             admin_move: Some(AdminMove {
@@ -284,13 +281,7 @@ mod tests {
         assert_eq!(live.zoning.as_ref().unwrap().zone_id, 7);
         assert_eq!(live.scene_zoning.as_ref().unwrap().scene, "Seven");
         assert_eq!(live.relocation.as_ref().unwrap().position, [1.0, 2.0, 3.0]);
-        assert_eq!(
-            live.group_heal,
-            Some(crate::encounter::GroupHeal {
-                percent: 50,
-                kill: (7, 9)
-            })
-        );
+        assert_eq!(live.group_heal, Some(crate::encounter::GroupHeal::percent(50, (7, 9))));
         assert_eq!(live.nearby, vec![vec![2], vec![4]]);
         assert_eq!(live.broadcast.as_deref(), Some("staged notice"));
         assert_eq!(live.admin_move.as_ref().unwrap().position, [4.0, 5.0, 6.0]);

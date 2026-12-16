@@ -679,8 +679,9 @@ impl EncounterEngine {
                             && horizontal_distance(p.position, f.state.position) <= leash)
             };
             let targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
-            let player = threat
-                .pick(targets.iter().map(|p| p.guid), f.target)
+            let player = self.skills.kit.book.taunter(guid, now_ms)
+                .filter(|id| targets.iter().any(|p| p.guid == *id))
+                .or_else(|| threat.pick(targets.iter().map(|p| p.guid), f.target))
                 .and_then(|most| targets.iter().copied().find(|p| p.guid == most))
                 .or_else(|| targets.iter().copied().find(|p| Some(p.guid) == f.target))
                 .or_else(|| {
@@ -850,7 +851,7 @@ impl EncounterEngine {
                 let speed = if f.motion == FieldMotion::Returning {
                     field_rules.as_ref().map_or(b.run_speed, |r| r.home_speed)
                 } else {
-                    pace.unwrap_or(b.move_speed)
+                    pace.unwrap_or(b.move_speed) * self.skills.kit.book.speed(guid)
                 };
                 let stop = if f.motion == FieldMotion::Chasing && !backing {
                     (hold_at - 0.1).max(0.0)
@@ -962,8 +963,18 @@ impl EncounterEngine {
                     *total_damage
                 };
                 let left = victim.health.saturating_sub(prior);
-                let attack_damage = f.attack_damage(hit, mitigation);
+                if victim.dodge > 0 && f.random() * 100.0 < victim.dodge as f32 {
+                    continue;
+                }
+                let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation);
                 let damage = attack_damage.min(left);
+                if damage > 0 && self.skills.kit.table.is_some() {
+                    if shared {
+                        self.field_sim.incoming.entry(victim.guid).or_default().push((guid, damage));
+                    } else {
+                        self.arena.incoming.push((victim.guid, guid, damage));
+                    }
+                }
                 out.replies.push(wire::enemy_hit(&wire::EnemyHit {
                     attacker: guid,
                     target: victim.guid,

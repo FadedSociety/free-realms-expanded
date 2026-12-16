@@ -22,6 +22,8 @@ use super::*;
 pub(super) struct ArenaSim {
     /// Enemy GUID to its last attack time.
     pub(super) attacks: BTreeMap<u64, u64>,
+    /// Positive hits in this simulation step (victim, attacker, actual HP lost).
+    pub(super) incoming: Vec<(u64, u64, u32)>,
     /// Per victim, when each occupied attack slot is available again.
     pub(super) swing_slots: BTreeMap<u64, Vec<u64>>,
     /// Enemy GUIDs whose walk animation is active.
@@ -86,6 +88,7 @@ pub(super) struct ArenaTick<'a> {
     pub(super) skills: &'a SkillEffects,
     pub(super) hit_effects: &'a wire::HitEffects,
     pub(super) mitigation: f32,
+    pub(super) dodge: u32,
     pub(super) player_health: u32,
     pub(super) max_health: u32,
     pub(super) now_ms: u64,
@@ -220,7 +223,7 @@ impl ArenaSim {
             // L092: a scared enemy runs straight away from its scarer and strikes nobody.
             if let Some(from) = t.skills.fleeing_from(guid, now_ms) {
                 let s = &mut states[i];
-                let step = b.move_speed * elapsed.min(250) as f32 / 1000.0;
+                let step = b.move_speed * t.skills.kit.book.speed(guid) * elapsed.min(250) as f32 / 1000.0;
                 let unit = super::battle_items::away_from(s.position, from, 1.0);
                 let away = [unit[0] - s.position[0], 0.0, unit[2] - s.position[2]];
                 let mut next = super::battle_items::away_from(s.position, from, step);
@@ -287,7 +290,7 @@ impl ArenaSim {
             }
             let stance = memory.stance(&program).clone();
             let ordered = memory.ordered.take();
-            let speed = memory.flags.speed.unwrap_or(b.move_speed);
+            let speed = memory.flags.speed.unwrap_or(b.move_speed) * t.skills.kit.book.speed(guid);
             let attack = ordered
                 .as_deref()
                 .or(stance.attack.as_deref())
@@ -510,9 +513,15 @@ impl ArenaSim {
             _ => None,
         };
         let hit = special.map_or(attack.hit, |s| s.hit);
-        let attack_damage = (base as f32 * hit * t.mitigation).round() as u32;
+        if t.dodge > 0 && self.roll() * 100.0 < t.dodge as f32 {
+            return 0;
+        }
+        let attack_damage = (base as f32 * hit * t.mitigation * t.skills.kit.book.dealt(guid)).round() as u32;
         let left = t.player_health.saturating_sub(taken);
         let damage = attack_damage.min(left);
+        if damage > 0 && t.skills.kit.table.is_some() {
+            self.incoming.push((t.target, guid, damage));
+        }
         out.replies.push(wire::enemy_hit(&wire::EnemyHit {
             attacker: guid,
             target: t.target,
@@ -668,7 +677,7 @@ impl ArenaSim {
                 }
             }
             Kite::Run(_) => {
-                let step = run_speed * elapsed.min(250) as f32 / 1000.0;
+                let step = run_speed * t.skills.kit.book.speed(actor.guid) * elapsed.min(250) as f32 / 1000.0;
                 self.run_from(actor, s, t, b.leash, step, out);
             }
         }
@@ -774,7 +783,7 @@ pub(super) fn target_by(
             .iter()
             .min_by_key(|p| (p.health, p.guid))
             .map(|p| p.guid),
-        // (R) No taunt exists yet: a taunter rule falls back to the attacker.
+        // No active taunt: fall back to the last attacker.
         _ => last_hit
             .get(&guid)
             .filter(|hitter| players.iter().any(|p| p.guid == **hitter))
@@ -802,6 +811,7 @@ impl EncounterEngine {
         let Some(actors) = self.dungeon().map(|d| d.enemies.clone()) else {
             return Vec::new();
         };
+        self.arena.incoming.clear();
         let mut upkeep = EncounterOutcome::default();
         self.arena_upkeep(now_ms, &mut upkeep);
         let ground = self.ground();
@@ -821,7 +831,9 @@ impl EncounterEngine {
                     return None;
                 }
                 let rule = self.arena.brains.get(&a.guid).and_then(|m| m.target_rule);
-                let target = target_by(&self.arena.last_hit, rule, a.guid, s.position, players)?;
+                let target = self.skills.kit.book.taunter(a.guid, now_ms)
+                    .filter(|guid| players.iter().any(|p| p.guid == *guid))
+                    .or_else(|| target_by(&self.arena.last_hit, rule, a.guid, s.position, players))?;
                 Some((a.guid, target))
             })
             .collect();
@@ -843,6 +855,7 @@ impl EncounterEngine {
                 behaviours: &self.behaviour_of,
                 skills: &self.skills,
                 mitigation: p.mitigation,
+                dodge: p.dodge,
                 player_health: p.health,
                 max_health: p.max_health,
                 now_ms,
@@ -918,6 +931,7 @@ impl EncounterEngine {
             behaviours: &self.behaviour_of,
             skills: &self.skills,
             mitigation,
+            dodge: self.skills.kit.passive.dodge,
             player_health: self.state.player_health,
             max_health: self.max_health,
             now_ms,

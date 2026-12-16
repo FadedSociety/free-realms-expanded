@@ -266,6 +266,7 @@ pub(super) fn stage_field_replies(
 ) {
     outcome.state_changed |= result.changed;
     outcome.gameplay_changed |= result.changed;
+    outcome.group_heal = result.group_heal.or(outcome.group_heal.take());
     // Field visuals are also in replies. Queue them once, with actor visibility.
     outcome.nearby.extend(result.nearby.into_iter().filter(|p| !field_packet(p)));
     for reply in result.replies {

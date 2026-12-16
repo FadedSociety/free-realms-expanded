@@ -1225,7 +1225,7 @@ fn group_heal(server: &mut Server, picker: SessionKey, kill: (u64, u64)) {
     let session = server.sessions.remove(&picker).unwrap();
     session
         .heal_group(
-            osfr_tools::encounter::GroupHeal { percent: 50, kill },
+            osfr_tools::encounter::GroupHeal::percent(50, kill),
             &server.world,
             &mut server.membership,
             &mut server.sessions,

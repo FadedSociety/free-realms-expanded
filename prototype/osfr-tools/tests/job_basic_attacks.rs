@@ -459,8 +459,8 @@ fn weapon_kits_cast_the_basic_and_the_super_for_each_job() {
         (2, 254, 889, 1),   // 75091: Lightning Strike, 1000 Storms (piece_034)
         (11, 279, 889, 1),  // Incision, Triage
         (12, 279, 1143, 1), // Zap, Lightning Blast
-        (32, 279, 507, 3),  // Sweeping Slash, Spinning Attack 3 x (4732 at Power 5)
-        (35, 279, 507, 3),  // Barrage, Volley 3 x
+        (32, 279, 506, 3),  // Sweeping Slash, Spinning Attack 3 x (4732 at Power 5)
+        (35, 279, 506, 3),  // Barrage, Volley 3 x
         (43, 254, 889, 1),  // Glancing Blow, Leg Sweep
     ];
     for (job, basic, super_hit, super_hits) in expected {

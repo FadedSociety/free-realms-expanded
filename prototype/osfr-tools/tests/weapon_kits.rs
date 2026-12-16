@@ -1,4 +1,4 @@
-//! P2 combat-kits: the 2014 weapon-driven action bar, the 150 abilities and the 24 traits
+//! Weapon-driven action bars, attack families and job traits
 //! (`data/content/weapon_kits.json`). Damage numbers are the wiki tooltips' ladder by weapon
 //! Power tier; the bar shape and the six captured ability-id pairs are the March 2014 capture's.
 use osfr_tools::encounter::{
@@ -14,13 +14,18 @@ use kit_fixture::{Fixture, dealt, energy, refusal, shipped};
 
 /// Profile ids of the six combat jobs.
 const JOBS: [u32; 6] = [2, 11, 12, 32, 35, 43];
-/// The wiki's damage by weapon Power tier (evidence-abilities 4.1).
-const LADDERS: [(&str, [u32; 5]); 5] = [
+/// Per-hit damage read from the original tooltips by Power tier.
+const LADDERS: &[(&str, [u32; 5])] = &[
     ("basic_rider", [254, 444, 776, 1357, 2372]),
     ("basic_plain", [279, 488, 853, 1492, 2609]),
     ("super_utility", [640, 1118, 1955, 3420, 5977]),
     ("super_standard", [889, 1554, 2716, 4750, 8302]),
     ("super_heavy", [1143, 1998, 3492, 6107, 10674]),
+    ("super_triple", [506, 885, 1548, 2707, 4732]),
+    ("super_flail", [377, 659, 1152, 2015, 3522]),
+    ("super_chaotic", [977, 1709, 2987, 5225, 9132]),
+    ("basic_twice", [127, 222, 388, 678, 1186]),
+    ("super_utility_low", [640, 1118, 1955, 3419, 5977]),
 ];
 
 fn table() -> &'static Arc<KitTable> {
@@ -71,19 +76,19 @@ fn item_of(kit_id: &str) -> (i32, u8) {
 }
 
 #[test]
-fn the_roster_is_150_abilities_and_24_traits() {
+fn all_jobs_have_weapon_pairs_an_awakened_skill_and_four_traits() {
     let t = table();
-    assert_eq!(t.abilities().count(), 150);
     for job in JOBS {
         let of = |kind: Kind| t.abilities().filter(|a| a.job == job && a.kind == kind).count();
-        assert_eq!((of(Kind::Basic), of(Kind::Super), of(Kind::Third)), (12, 12, 1), "job {job}");
+        assert_eq!(of(Kind::Basic), of(Kind::Super), "job {job}");
+        assert_eq!(of(Kind::Third), 1, "job {job}");
         assert_eq!(t.traits(job, 20).count(), 4, "job {job} has four traits");
         for (level, count) in [(4, 0), (5, 1), (10, 2), (15, 3), (20, 4)] {
             assert_eq!(t.traits(job, level).count(), count, "job {job} traits at level {level}");
         }
         assert!(t.kits().filter(|k| k.job == job).count() >= 12, "job {job} has its twelve weapon families");
     }
-    for (class, steps) in LADDERS {
+    for &(class, steps) in LADDERS {
         assert_eq!(t.class(class), Some(steps), "class {class} is the wiki ladder");
     }
 }
@@ -94,7 +99,7 @@ fn the_roster_is_150_abilities_and_24_traits() {
 fn every_ability_resolves_at_every_tier_on_the_ladder() {
     let enemies: Vec<Body> = (0..6).map(|i| body(100 + i, (i as f32 - 2.5) * 0.6, 3.0)).collect();
     let allies = [body(1, 0.0, 0.0), body(2, 1.0, 0.0)];
-    let mut swept = 0;
+    let mut swept = std::collections::BTreeSet::new();
     for k in table().kits() {
         for slot in 0..8u8 {
             let Some(ability) = k.slot(slot) else { continue };
@@ -123,11 +128,11 @@ fn every_ability_resolves_at_every_tier_on_the_ladder() {
                     );
                 }
                 assert_eq!(strike.energy_cost, ability.cost);
-                swept += 1;
+                swept.insert((ability.ability_id, tier));
             }
         }
     }
-    assert!(swept >= 150 * 5, "swept {swept} casts");
+    assert_eq!(swept.len(), table().abilities().count() * 5, "every listed attack is reachable");
 }
 
 #[test]
@@ -227,6 +232,53 @@ fn atlas_hammer_has_its_own_basic_icon_and_knockout_keeps_its_skill_icon() {
     assert_eq!(pair(0), Some((62518, 4212)));
     assert_eq!(pair(1), Some((62519, 22924)));
     assert!(bar.slots[2..].iter().all(Option::is_none));
+}
+
+#[test]
+fn same_label_three_eras_and_seasonal_gear_resolve_by_definition() {
+    let t = table();
+    for (job, item_id, name_id, icon) in [
+        (43, 13657, 429160, 11637), // New School Exploding Hammer: Detonate
+        (43, 55364, 442455, 11637), // Old School: Leg Sweep
+        (43, 9034, 21374, 11634),   // Treasure Trader: Enrage
+        (35, 16340, 45406, 3733),
+        (12, 76562, 426408, 27727),
+        (12, 76811, 427021, 30188),
+    ] {
+        let weapon = WeaponFacts { item_id, ..Default::default() };
+        let bar = t.bar(job, 20, &weapon);
+        let skill = bar.slots[1].as_ref().unwrap();
+        assert_eq!((skill.name_id, skill.icon_id), (name_id, icon), "item {item_id}");
+    }
+    let shop = |id| t.kit_for(35, &WeaponFacts { item_id: id, ..Default::default() }).unwrap();
+    assert_ne!(shop(16340).id, shop(77444).id, "unverified gift version");
+    assert_eq!(shop(13656).slot(1).unwrap().damage, [889, 1554, 2716, 4750, 8302]);
+    assert!(shop(13656).slot(3).is_none(), "New School sniper is a super, not the Awakened third");
+}
+
+#[test]
+fn balloon_blast_hits_behind_but_only_stuns_ahead() {
+    let enemies = [body(100, 0.0, 3.0), body(101, 0.0, -3.0), body(102, 10.0, 0.0)];
+    let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
+    let archer = caster(35, 16, 5, 1000);
+    let k = kit("archer/anniversary_arrow+archer_party_crasher");
+    let hit = resolve(k, 1, &archer, &targets).unwrap();
+    assert_eq!(hit.hits, [(100, 7685), (101, 7685)]);
+    assert_eq!(hit.statuses.iter().map(|s| (s.0, s.1.as_str())).collect::<Vec<_>>(), [(100, "stun")]);
+    assert_eq!(hit.effect, 16511);
+}
+
+#[test]
+fn awakened_basics_follow_their_tooltip_and_flame_flash_hits_two_distinct_targets() {
+    let enemies = [body(100, 0.0, 2.0), body(101, 1.0, 2.0), body(102, 0.0, -2.0)];
+    let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
+    for k in table().kits().filter(|k| k.slot(3).is_some() || k.id == "ninja/flame_flash+dragonstrike") {
+        let result = resolve(k, 0, &caster(k.job, 20, 5, 50), &targets).unwrap();
+        let expected: &[u64] = if k.job == 32 { &[100, 101, 102] } else { &[100, 101] };
+        let mut victims: Vec<_> = result.hits.iter().map(|h| h.0).collect();
+        victims.sort_unstable();
+        assert_eq!(victims, expected, "{}", k.id);
+    }
 }
 
 #[test]
@@ -436,7 +488,7 @@ fn riders_heals_and_buffs_land_where_the_tooltip_says() {
     let stuns: usize = (0..2000)
         .map(|t| resolve(ninja, 0, &caster(2, 1, 1, t * 650), &targets).unwrap().statuses.len())
         .sum();
-    assert!((220..=380).contains(&stuns), "about 15 % of 2000 rolls, got {stuns}");
+    assert!((480..=720).contains(&stuns), "about 15 % of 4000 victim rolls, got {stuns}");
     let again = |t| resolve(ninja, 0, &caster(2, 1, 1, t), &targets).unwrap();
     assert_eq!(again(777), again(777), "the same cast resolves the same way");
     // Leg Sweep always knocks down everyone it hits.
@@ -501,13 +553,14 @@ fn the_loader_refuses_broken_tables() {
 #[test]
 fn self_addressed_basic_honours_a_click_over_a_nearer_enemy_until_defeat() {
     let f = Fixture::new(1, 0, false);
-    let mut e = f.load(2, 1);
+    // Incision is single-target; Flame Flash now hits all enemies in its cone.
+    let mut e = f.load(11, 1);
     let at = [0.0; 3];
     let click = [vec![26, 0, 8, 0], 102_u64.to_le_bytes().to_vec(), vec![0]].concat();
-    e.handle(&click, 1, at, 2, 900).unwrap();
+    e.handle(&click, 1, at, 11, 900).unwrap();
     // In 234635Z the client named the Tunnel on click, but sent the avatar on key 1.
     for (now, target, expected) in [(1000, 100, 100), (1700, 1, 102), (2400, 1, 101)] {
-        let out = e.cast_slot(0, target, at, 2, now).unwrap();
+        let out = e.cast_slot(0, target, at, 11, now).unwrap();
         let hits = kit_fixture::hits(&out);
         assert_eq!(hits.len(), 1);
         assert_eq!(hits[0].1, expected);
@@ -524,7 +577,10 @@ fn the_basic_lands_the_ladder_once_per_650_ms() {
         assert!(e.kits_live());
         let out = e.attack(101, [0.0; 3], job, 0, 1000).unwrap();
         let landed = dealt(&out);
-        assert_eq!(landed.len(), 1, "job {job}: only the selected enemy");
+        let expected = if matches!(job, 2 | 35) { 3 } else { 1 };
+        assert_eq!(landed.len(), expected, "job {job}: one hit per victim");
+        let unique: std::collections::BTreeSet<_> = kit_fixture::hits(&out).iter().map(|h| h.1).collect();
+        assert_eq!(unique.len(), expected, "job {job}: no duplicate victims");
         for damage in landed {
             assert!(damage == hit || damage == hit * 3 / 2, "job {job} level {level}: {damage} is {hit} or its critical");
         }
@@ -693,8 +749,10 @@ fn traits_come_with_the_job_level() {
     let weak = Fixture::new(1, 0, false);
     let mut e = weak.load(11, 20);
     let out = e.cast_slot(1, 101, [0.0; 3], 11, 1000).unwrap();
-    assert!(!out.kills.is_empty());
-    assert_eq!(energy(&out), Some(10), "100 spent, 10 back for the knockout");
+    assert!(out.kills.len() > 1, "Triage should knock out multiple opponents");
+    let reward = table().traits(11, 20).find(|t| t.on == "kill").unwrap().energy;
+    assert!(reward > 0);
+    assert_eq!(energy(&out), Some((reward * out.kills.len() as i32).min(100)), "Recovery per knockout");
     let mut e = weak.load(11, 19);
     assert_eq!(energy(&e.cast_slot(1, 101, [0.0; 3], 11, 1000).unwrap()), Some(0));
     // Archer 5, Precision: 5 % more damage.

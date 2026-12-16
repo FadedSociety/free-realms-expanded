@@ -136,10 +136,10 @@ impl Gameplay {
             }
         }
         if restore.shared && health > 0 {
-            out.group_heal = Some(crate::encounter::GroupHeal {
-                percent: health,
-                kill: (SHARED_POTION | character.guid, now_ms),
-            });
+            out.group_heal = Some(crate::encounter::GroupHeal::percent(
+                health,
+                (SHARED_POTION | character.guid, now_ms),
+            ));
         }
     }
 
