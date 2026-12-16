@@ -1830,17 +1830,12 @@ impl Session {
                         &self.known_npcs,
                         now_ms,
                     )?;
-                    outcome.state_changed |= result.changed;
-                    outcome.gameplay_changed |= result.changed;
-                    for reply in result.replies {
-                        if field_packet(&reply) {
-                            field_packets.push(reply);
-                        } else {
-                            outcome.replies.push(wrap_application(&reply));
-                        }
-                    }
+                    delivery::stage_field_replies(&mut outcome, &mut field_packets, result);
                     staged_field = Some((instance, field));
                 }
+            }
+            if staged_field.is_none() && matches!(action, osfr_tools::encounter::SharedFieldAction::Item { .. }) {
+                outcome.replies.push(wrap_application(&osfr_tools::abilities::unsupported_cast_failure()));
             }
         }
         // W162: rides end with zoning, a fight or minigame, or a knockout (R).

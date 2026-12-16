@@ -312,10 +312,7 @@ impl OpeningAbilities {
     ) -> Option<WeaponFacts> {
         let class = self.basics.get(&profile)?.weapon_class?;
         let item_id = inventory.equipped_weapon_for_class(profile, class)?;
-        Some(WeaponFacts {
-            item_id,
-            ..Default::default()
-        })
+        Some(inventory.weapon_facts(item_id))
     }
 
     /// Load the full roster independently of a campaign's basic-attack subset.

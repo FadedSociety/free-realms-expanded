@@ -676,9 +676,16 @@ fn c3_a_frost_grenade_and_a_cocoon_orb_hold_the_wolf_they_are_thrown_at() {
             p.starts_with(&[35, 0, 8, 0]) && guid(p, 4) == WOLF && word(p, 12) == 1401
         })
     };
-    let thrown = press_at(&mut table, 0, WOLF, 2_000);
+    let key = table.keys[0];
+    assert!(table.server.sessions.get_mut(&key).unwrap().known_npcs.remove(&WOLF));
+    let stale = press_at(&mut table, 0, WOLF, 1_700);
+    assert_eq!(stale.iter().filter(|p| p.starts_with(&[36, 0, 1, 0])).count(), 1, "a vanished target is refused");
+    table.server.sessions.get_mut(&key).unwrap().known_npcs.insert(WOLF);
+    // The client's item template can aim at the owner. The field picks the nearby wolf.
+    let thrown = press_at(&mut table, 0, 1, 2_000);
     table.tick(2_050);
     assert!(stunned(&table.seen[0]), "the grenade holds the wolf: {thrown:?}");
+    assert!(stunned(&table.seen[1]), "the nearby player also sees the stun");
     let count = |table: &Table, item: i32| {
         let state = table.server.sessions[&table.keys[0]].gateway.snapshot().gameplay.unwrap();
         let held = state.inventory.items.iter().filter(|i| i.definition_id == item);

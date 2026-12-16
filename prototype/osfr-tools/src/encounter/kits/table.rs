@@ -926,7 +926,11 @@ impl KitTable {
             bar.slots[index] = Some(BarSlot {
                 ability_id: ability.wire_id(tier),
                 energy_cost: ability.cost,
-                icon_id: ability.icon_id,
+                icon_id: if ability.kind == Kind::Basic && weapon.icon_id > 0 {
+                    weapon.icon_id
+                } else {
+                    ability.icon_id
+                },
                 name_id: ability.name_id,
                 range: ability.range,
             });

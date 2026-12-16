@@ -1,5 +1,7 @@
 //! W146/T510: the item bar through the real `Gameplay` route: assign, 38/25, use, heal, recast,
 //! reload, and the schema-2 food auras and transformation treats.
+#[path = "common/field_reward_fixture.rs"]
+mod field_reward_fixture;
 #[path = "../src/restoration/piece_056.rs"]
 #[allow(dead_code)]
 mod piece_056;
@@ -321,6 +323,81 @@ fn a_bound_potion_heals_once_per_recast_and_the_bar_survives_a_reload() {
     assert_eq!(potions(&game), 2);
     let again = game.handle_in_world(&cast(2, 0, 1), &who(), 0).unwrap();
     assert!(again.changed && potions(&game) == 1);
+}
+
+/// The captured bar forces a self GUID. Only the field loan can resolve the nearest wolf;
+/// a stale explicit GUID is not permission to throw at that wolf instead.
+#[test]
+fn self_targeted_orbs_use_the_shared_field_but_potions_stay_personal() {
+    use field_reward_fixture::{RewardFixture, character_at, player_state, shipped_field_actor};
+    use std::collections::BTreeSet;
+
+    const WOLF: u64 = 131_000_102_001;
+    const BLAST: i32 = 3072;
+    let (wolf, mut at) = shipped_field_actor(WOLF);
+    let fixture = RewardFixture::new(vec![wolf, shipped_field_actor(WOLF + 1).0]);
+    let table = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table.json");
+    std::fs::copy(table, fixture.dir().join("item-table.json")).unwrap();
+    at[0] += 1.0;
+    let me = character_at(101, at);
+    let mut state = player_state(&fixture.base_state(), 43, 0, None);
+    let first = state.inventory.items.iter().map(|i| i.id).max().unwrap_or(0) + 1000;
+    state.inventory.items.extend([
+        item(BLAST, first, 2),
+        item(POTION, first + 1, 2),
+        item(2173, first + 2, 1),
+    ]);
+    let mut game = Gameplay::load(fixture.dir(), Some(state)).unwrap();
+    game.initialize_world(&me, 0).unwrap();
+    let mut field = game.take_shared_fields().unwrap();
+    for slot in 0..3 {
+        game.handle_in_world(&msg(42, 6, &[slot, first + slot]), &me, 500)
+            .unwrap();
+    }
+
+    let known = BTreeSet::from([WOLF]);
+    let before = count(&game, BLAST);
+    for (guid, accepted) in [(WOLF + 1, false), (me.guid, true), (0, false)] {
+        let request = game.handle_in_world(&cast(2, 0, guid), &me, 1_000).unwrap();
+        let action = request
+            .shared_field
+            .expect("the host resolves field targets");
+        let out = game
+            .handle_shared_field(&action, &mut field, &known, &me, 1_000)
+            .unwrap();
+        if !accepted {
+            assert!(out.replies.iter().any(|p| p.starts_with(&[36, 0, 1, 0])));
+            assert!(!out.changed);
+            assert!(!out.replies.iter().any(|p| p.starts_with(&[35, 0, 8, 0])));
+            continue;
+        }
+        let clips: Vec<_> = out
+            .replies
+            .iter()
+            .filter(|p| p.starts_with(&[35, 0, 8, 0]) && p[20] == 0)
+            .map(|p| {
+                (
+                    u64::from_le_bytes(p[4..12].try_into().unwrap()),
+                    i32::from_le_bytes(p[12..16].try_into().unwrap()),
+                )
+            })
+            .collect();
+        assert_eq!(clips, [(WOLF, 1402)], "knock-down, not stun then knock-down");
+    }
+    assert_eq!(count(&game, BLAST), before - 1);
+
+    // The 4696 potion shares its visual with 65820, not the same-named 267 potion.
+    let cast_packet = piece_056::encode_play_composite_effect(me.guid, 16324, me.position);
+    for (slot, accepted, casts) in [(1, true, 1), (1, false, 0), (2, true, 0)] {
+        let out = game
+            .handle_in_world(&cast(2, slot, me.guid), &me, 2_000)
+            .unwrap();
+        assert!(out.shared_field.is_none());
+        assert_eq!(out.changed, accepted);
+        for packets in [&out.replies, &out.nearby] {
+            assert_eq!(packets.iter().filter(|p| **p == cast_packet).count(), casts);
+        }
+    }
 }
 
 #[test]

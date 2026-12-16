@@ -17,11 +17,33 @@ const KNOCKBACK_MS: u64 = 2_000;
 impl EncounterEngine {
     /// The enemy a battle item thrown from `position` lands on, if any.
     pub fn battle_item_target(&self, position: [f32; 3], aimed: Option<u64>) -> Option<u64> {
-        let in_reach = self.area_targets(position, BATTLE_ITEM_REACH, usize::MAX, aimed);
-        match aimed {
-            Some(guid) if self.enemy(guid).is_some() => in_reach.contains(&guid).then_some(guid),
-            _ => in_reach.first().copied(),
-        }
+        let Some(guid) = aimed else {
+            return self.nearest_battle_item_target(position, BATTLE_ITEM_REACH);
+        };
+        // A stale click (including one outside the sender's interest) is not an untargeted
+        // throw. Never spend the item against a different enemy.
+        let (_, enemy) = self.enemy(guid)?;
+        (enemy.health > 0
+            && !enemy.dormant
+            && distance(position, enemy.position) <= BATTLE_ITEM_REACH
+            && !self.battle_item_evading(guid))
+            .then_some(guid)
+    }
+
+    pub(crate) fn nearest_battle_item_target(&self, position: [f32; 3], radius: f32) -> Option<u64> {
+        self.area_targets(position, radius, usize::MAX, None)
+            .into_iter()
+            .find(|&guid| !self.battle_item_evading(guid))
+    }
+
+    // strike_damage ignores returning enemies even on a private field.
+    fn battle_item_evading(&self, guid: u64) -> bool {
+        self.shared_sender.is_none()
+            && self
+                .field_sim
+                .enemies
+                .iter()
+                .any(|f| f.actor.guid == guid && f.motion == FieldMotion::Returning)
     }
 
     /// Throw a battle item: its damage (the tier-1 value, scaled by the job level's tier like every
@@ -42,7 +64,9 @@ impl EncounterEngine {
             return Ok(out);
         };
         let targets = if strike.radius > 0.0 {
-            self.area_targets(at, strike.radius, MAX_BLAST_TARGETS, Some(primary))
+            let mut targets = self.area_targets(at, strike.radius, MAX_BLAST_TARGETS, Some(primary));
+            targets.retain(|&guid| !self.battle_item_evading(guid));
+            targets
         } else {
             vec![primary]
         };
@@ -84,7 +108,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let ground = self.ground();
-        let mut pushed = Vec::new();
+        let until = now_ms.saturating_add(KNOCKBACK_MS);
         for &guid in targets {
             let Some(at) = self
                 .enemy(guid)
@@ -110,10 +134,13 @@ impl EncounterEngine {
             };
             self.set_enemy_position(guid, to);
             out.replies.push(movement(guid, to, [-ux, 0.0, -uz]));
-            pushed.push(guid);
-        }
-        self.apply_stun(&pushed, KNOCKBACK_MS, now_ms, out);
-        for &guid in &pushed {
+            // Keep the same stun deadline, but don't queue com_stunned in front of the
+            // knock-down. These are distinct one-shot clips on the same actor.
+            let deadline = self.skills.stuns.entry(guid).or_default();
+            *deadline = (*deadline).max(until);
+            self.arena.moving.remove(&guid);
+            self.field_sim.moving.remove(&guid);
+            out.replies.push(animation(guid, 1, true));
             out.replies.push(animation(guid, 1402, false)); // client com_knock_down
         }
     }
@@ -130,7 +157,7 @@ impl EncounterEngine {
         let mut out = EncounterOutcome::default();
         let until = now_ms.saturating_add(flee_ms);
         for guid in self.area_targets(position, radius, MAX_BLAST_TARGETS, None) {
-            if self.shielded(guid) {
+            if self.battle_item_evading(guid) || self.shielded(guid) {
                 continue;
             }
             self.skills.holds.insert(

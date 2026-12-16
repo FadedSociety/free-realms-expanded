@@ -166,6 +166,26 @@ impl EncounterEngine {
         }
     }
 
+    /// A captured launch already contains the animation and composites. Never replay
+    /// another tier's packet or repeat the primary in a multi-target capture.
+    fn kit_launch(&self, id: i32, name: &str, targets: &[&Body]) -> Option<Vec<u8>> {
+        let launches = &self.wire_state.data.launches;
+        let matches = |t: &wire::templates::Template| {
+            t.ability == id && t.targets as usize == targets.len() && t.target_at.len() == targets.len()
+        };
+        let template = if name.is_empty() {
+            launches.values().find(|t| matches(t))?
+        } else {
+            launches.get(name).filter(|t| matches(t))?
+        };
+        let me = self.me();
+        let mut launch = template.patched(me, targets.first().map_or(me, |b| b.guid));
+        for (&offset, body) in template.target_at.iter().zip(targets).skip(1) {
+            launch.get_mut(offset..offset + 8)?.copy_from_slice(&body.guid.to_le_bytes());
+        }
+        Some(launch)
+    }
+
     /// A press of bar 1 slot `slot` through the weapon kits, for callers that hold no bar
     /// row (tools, the simulator, tests). Refused with 286 when the kits are not live for the job.
     pub fn cast_slot(
@@ -182,8 +202,8 @@ impl EncounterEngine {
         self.kit_cast(slot, target, position, profile, now_ms)
     }
 
-    /// A press of bar 1 slot `slot` on `target` (the player's own guid, or anything that is not
-    /// an enemy, lets the server pick). Slot 0 fails silently, as the live server did; the
+    /// A press of bar 1 slot `slot` on `target` (zero or the player's own guid lets the
+    /// server pick). Slot 0 fails silently, as the live server did; the
     /// others answer with the client's failure strings.
     pub(in crate::encounter) fn kit_cast(
         &mut self,
@@ -276,7 +296,7 @@ impl EncounterEngine {
         };
         // A shielded summoner is the last choice: put the unshielded in reach first.
         let open: Vec<Body> = enemies.iter().filter(|b| !self.shielded(b.guid)).cloned().collect();
-        let cast = |enemies: &[Body]| {
+        let cast = |enemies| {
             let targets = Targets { selected, enemies, allies: &allies };
             resolve_with_radius(&kit, slot, &caster, &targets, |guid| self.target_radius(guid))
         };
@@ -284,8 +304,8 @@ impl EncounterEngine {
             Err(288) if open.len() < enemies.len() => cast(&enemies),
             other => other,
         };
-        let strike = match strike {
-            Ok(strike) => strike,
+        let (strike, targets) = match strike {
+            Ok(resolved) => resolved,
             Err(id) => return refuse(id),
         };
         let mut out = EncounterOutcome::default();
@@ -306,20 +326,41 @@ impl EncounterEngine {
         if ability.kind == Kind::Basic {
             self.last_attack = Some(now_ms);
         }
-        out.replies.push(animation(
-            me,
-            if strike.animation > 0 { strike.animation } else { 1099 },
-            false,
-        ));
-        if strike.effect > 0 {
-            out.replies.push(composite_effect(me, strike.effect, position));
-        }
-        if let Some(launch) = wire::launch(&strike.wire, me, strike.primary.unwrap_or(me)) {
-            out.replies.push(wire::cast(me, strike.primary.unwrap_or(me), ability.wire_id(tier)));
+        // 36/3 names the same definition as the equipped bar. The caster occupies
+        // both GUIDs on a player cast; the actual victims belong to 36/4 and 32/7.
+        let wire_id = ability.wire_id(tier);
+        out.replies.push(wire::cast(me, me, wire_id));
+        let mut impact = None;
+        if let Some(launch) = self.kit_launch(wire_id, &strike.wire, &targets) {
             out.replies.push(launch);
+        } else {
+            let swing = if strike.animation > 0 { strike.animation } else { 1099 };
+            out.replies.push(animation(me, swing, false));
+            if strike.effect > 0 {
+                // (R) Anchor a volume once at its origin. Direct and chained
+                // impacts follow each victim, including on the 35/35-only hit path.
+                match ability.shape {
+                    Shape::Own | Shape::Circle { .. } | Shape::Front { .. } => {
+                        out.replies.push(composite_effect(me, strike.effect, position));
+                    }
+                    Shape::AtTarget { .. } => {
+                        if let Some(first) = targets.first() {
+                            out.replies.push(composite_effect(first.guid, strike.effect, first.position));
+                        }
+                    }
+                    Shape::Single | Shape::Chain { .. } if !self.rules.player_hit_wire && !strike.hits.is_empty() => {
+                        impact = Some(strike.effect);
+                    }
+                    Shape::Single | Shape::Chain { .. } => {
+                        for body in targets {
+                            out.replies.push(composite_effect(body.guid, strike.effect, body.position));
+                        }
+                    }
+                }
+            }
         }
         let (crits, kills) = (self.skills.kit.crits, 0usize);
-        self.kit_state.cast = Some(Cast { ability: strike.ability_id, effect: None });
+        self.kit_state.cast = Some(Cast { ability: strike.ability_id, effect: impact });
         let flat_add = {
             let add = self.skills.kit.book.dealt_add_power5(ME);
             let ladder = self.skills.kit.table.as_ref().map_or([0; 5], |t| t.plain_basic);

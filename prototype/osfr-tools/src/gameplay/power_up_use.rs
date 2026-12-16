@@ -53,7 +53,7 @@ impl Gameplay {
         let Some(job) = abilities.job_of_weapon(&self.inventory, weapon) else {
             return Ok(None);
         };
-        let facts = crate::encounter::kits::WeaponFacts { item_id: weapon, ..Default::default() };
+        let facts = self.inventory.weapon_facts(weapon);
         let bar = abilities.activation_equipped(
             job,
             self.job_level(job),
@@ -92,7 +92,7 @@ impl Gameplay {
 
     /// Tell the encounter engine which weapon the active job holds (`equip_weapon`). Called at
     /// every job sync and after an inventory request; cheap enough to run unconditionally.
-    /// Combat seam: only the item definition id is filled; the name and Power are P2's to read.
+    /// Combat resolves the kit and Power by item ID; art is only needed when sending the bar.
     pub(crate) fn sync_weapon(&mut self) {
         let Some(profile) = self.profiles.as_ref().map(Profiles::active) else {
             return;

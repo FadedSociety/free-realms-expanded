@@ -18,6 +18,8 @@ pub use self::table::{Ability, Kind, KitTable, Shape};
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WeaponFacts {
     pub item_id: i32,
+    /// The equipped weapon supplies the basic icon, not the super or third skill.
+    pub icon_id: i32,
     /// The item's name, for the "of X" suffix rule.
     pub name: String,
     /// The weapon's Power rating; the tier follows it, capped by the job level.
@@ -192,16 +194,18 @@ fn lead_with(hit: &mut Vec<&Body>, first: Option<u64>) {
 /// 286 cannot be used, 288 no target in reach. (287, not ready, is the engine's: it owns the
 /// clock.)
 pub fn resolve(kit: &Kit, slot: u8, caster: &Caster, targets: &Targets) -> Result<Strike, i32> {
-    resolve_with_radius(kit, slot, caster, targets, |_| 0.0)
+    resolve_with_radius(kit, slot, caster, targets, |_| 0.0).map(|(strike, _)| strike)
 }
 
-fn resolve_with_radius(
+// Keep the resolved bodies for launch packets: a multi-hit attack has one target per
+// body, not per damage roll, and a status or DoT may have no immediate hit at all.
+fn resolve_with_radius<'a>(
     kit: &Kit,
     slot: u8,
     caster: &Caster,
-    targets: &Targets,
+    targets: &Targets<'a>,
     target_radius: impl Fn(u64) -> f32,
-) -> Result<Strike, i32> {
+) -> Result<(Strike, Vec<&'a Body>), i32> {
     let ability = kit.slot(slot).ok_or(286)?;
     if caster.energy < ability.cost {
         return Err(285);
@@ -215,14 +219,11 @@ fn resolve_with_radius(
     // The aimed-at enemy: the selected one if it is in reach (a selected enemy out of reach
     // fails instead of silently hitting another), else the nearest in reach.
     let aimed = |reach: f32| -> Result<&Body, i32> {
-        let selected = targets
-            .selected
-            .and_then(|guid| alive.iter().copied().find(|b| b.guid == guid));
-        match selected {
-            Some(b) if within(b, reach) => Ok(b),
-            Some(_) => Err(288),
-            None => alive.iter().copied().find(|b| within(b, reach)).ok_or(288),
-        }
+        alive
+            .iter()
+            .copied()
+            .find(|b| targets.selected.is_none_or(|guid| b.guid == guid) && within(b, reach))
+            .ok_or(288)
     };
     let mut primary = None;
     let hit: Vec<&Body> = match ability.shape {
@@ -394,7 +395,7 @@ fn resolve_with_radius(
     if let Some(summon) = &ability.summon {
         strike.summon = Some((summon.count, summon.ms, summon.damage[tier], summon.every_ms));
     }
-    Ok(strike)
+    Ok((strike, hit))
 }
 
 /// The engine's kit data and per-session kit state; it lives in `SkillEffects`. (The equipped

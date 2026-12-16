@@ -987,8 +987,8 @@ impl Inventory {
     /// Equipment tab tile, a tooltip), before any equip, and never asks again.
     pub fn weapon_ability(&self, profile: i32, ability_id: i32) -> Option<(i32, i32)> {
         let named = |definition: i32| {
-            let entries = ability_entries(self.definition_record(definition)?)?;
-            (entries.into_iter()).find_map(|[slot, ability, _, _]| (ability == ability_id).then_some((definition, slot)))
+            let mut entries = ability_entries(self.definition_record(definition)?)?;
+            entries.find_map(|[slot, ability, _, _]| (ability == ability_id).then_some((definition, slot)))
         };
         let item_id = self.state.equipped_weapon_item(profile);
         let equipped = (self.state.items.iter()).find(|i| i.id == item_id && i.count > 0);
@@ -1000,6 +1000,21 @@ impl Inventory {
             .or_else(|| self.content.captured_definition_ids.iter().find_map(|&id| named(id)))
     }
 
+    /// The live bar and the unequipped preview must use the same item art.
+    pub(crate) fn weapon_facts(&self, item_id: i32) -> crate::encounter::kits::WeaponFacts {
+        crate::encounter::kits::WeaponFacts {
+            item_id,
+            icon_id: self.definition_record(item_id).and_then(|record| {
+                // Prefer the weapon's own basic entry, including captured per-item overrides.
+                ability_entries(record)
+                    .and_then(|mut rows| rows.find(|row| row[0] == 0 && row[3] > 0))
+                    .map(|row| row[3])
+                    .or_else(|| weapon_image(read(record, 12).ok()?))
+            }).unwrap_or(0),
+            ..Default::default()
+        }
+    }
+
     /// `profile`'s slot-7 weapon's own ability entries `(slot, ability id)`; empty when no weapon
     /// is equipped or its row names none.
     pub fn equipped_weapon_abilities(&self, profile: i32) -> Vec<(i32, i32)> {
@@ -1007,7 +1022,7 @@ impl Inventory {
         (self.state.items.iter())
             .find(|i| i.id == item_id && i.count > 0)
             .and_then(|item| ability_entries(self.definition_record(item.definition_id)?))
-            .map_or_else(Vec::new, |entries| entries.into_iter().map(|[slot, ability, _, _]| (slot, ability)).collect())
+            .map_or_else(Vec::new, |entries| entries.map(|[slot, ability, _, _]| (slot, ability)).collect())
     }
 
     /// Whether `definition` is a slot-7 weapon of `required_class`'s wield family (L1243).
@@ -1925,24 +1940,53 @@ fn add_weapon_abilities(
         return;
     };
     for definition in (definitions.values_mut()).filter(|d| d.slot == 7 && !captured.contains(&d.id)) {
-        if !ability_entries(&definition.bytes).is_some_and(|entries| entries.is_empty()) {
+        if !ability_entries(&definition.bytes).is_some_and(|entries| entries.len() == 0) {
             continue;
         }
         let class = definition.class_id;
-        let Some(entries) = abilities.weapon_entries(definition.id, |required| same_family(wield, class, required)) else {
+        let Some(mut entries) = abilities.weapon_entries(definition.id, |required| same_family(wield, class, required)) else {
             continue;
         };
+        if let Some(icon) = read(&definition.bytes, 12).ok().and_then(weapon_image) {
+            entries[0][3] = icon;
+        }
         definition.bytes.truncate(definition.bytes.len() - 4);
         put(&mut definition.bytes, entries.len() as i32);
         entries.iter().flatten().for_each(|word| put(&mut definition.bytes, *word));
     }
 }
 
+/// Item icons name image sets; 36/5 and 36/13 require individual image IDs.
+/// Slot-7 combat sets in item-table.json joined to Resources/Images/ImageSetMappings.txt
+/// type 5 (32 px), the same size as the kit defaults. Never send a set as an image.
+fn weapon_image(set: i32) -> Option<i32> {
+    const IMAGES: &[(i32, i32)] = &[
+        (763, 3963), (767, 3954), (796, 4118), (3099, 14104), (3100, 14110),
+        (3102, 14122), (3103, 14128), (3104, 14134), (3105, 14140), (3106, 14146),
+        (3107, 14152), (3109, 14164), (3110, 14170), (3111, 14176), (3112, 14182),
+        (3114, 14194), (3115, 14200), (3116, 14206), (3117, 14212), (3118, 14224),
+        (3120, 14230), (3121, 14236), (3122, 14242), (3123, 14248), (3125, 14260),
+        (3126, 14266), (3127, 14272), (3128, 14278), (3129, 14284), (3130, 14290),
+        (3131, 14296), (3132, 14302), (3133, 14308), (3134, 14314), (3145, 14365),
+        (3146, 14371), (3147, 14377), (3149, 14389), (3150, 14395), (3151, 14401),
+        (3152, 14407), (3153, 14413), (3157, 14434), (3158, 14440), (3159, 14446),
+        (3160, 14452), (3161, 14458), (3162, 14464), (3217, 14747), (3218, 14753),
+        (3219, 14759), (3220, 14765), (3221, 14771), (3229, 14813), (3253, 14957),
+        (3256, 14975), (3260, 14996), (3261, 14999), (3262, 15002), (3263, 15005),
+        (3577, 16871), (3738, 17866), (3739, 17872), (4044, 19284), (5872, 28445),
+        (5873, 28451), (5874, 28457), (5876, 28469), (5877, 28475), (5884, 28517),
+        (6235, 30192), (6236, 30195), (6251, 30204), (6256, 30201), (6257, 30198),
+        (6258, 30207), (6387, 30982), (6388, 30988), (6390, 30997), (6391, 31003),
+        (6392, 31009), (6394, 31021),
+    ];
+    IMAGES.binary_search_by_key(&set, |&(id, _)| id).ok().map(|i| IMAGES[i].1)
+}
+
 /// A definition row's ability list (`piece_096` `decode_abilities`; the client copies it with
 /// `00a7ea40`): after ResellValue come three dwords, the stat list (a count, then 17 bytes each)
 /// and the ability list (a count, then four dwords each), which ends the row. `None` unless the
 /// walk ends exactly at the row's end (all 1,696 captured rows do).
-fn ability_entries(bytes: &[u8]) -> Option<Vec<[i32; 4]>> {
+fn ability_entries(bytes: &[u8]) -> Option<impl ExactSizeIterator<Item = [i32; 4]> + '_> {
     const MAX_ENTRIES: usize = 16;
     let stats = resell_value_offset(bytes)?.checked_add(16)?;
     let count = |at: usize| usize::try_from(read(bytes, at).ok()?).ok().filter(|n| *n <= MAX_ENTRIES);
@@ -1951,13 +1995,12 @@ fn ability_entries(bytes: &[u8]) -> Option<Vec<[i32; 4]>> {
     if list + 4 + 16 * entries != bytes.len() {
         return None;
     }
-    let word = |at: usize| read(bytes, at).ok();
-    (0..entries)
-        .map(|k| {
-            let at = list + 4 + 16 * k;
-            Some([word(at)?, word(at + 4)?, word(at + 8)?, word(at + 12)?])
+    Some(bytes[list + 4..].chunks_exact(16).map(|entry| {
+        std::array::from_fn(|i| {
+            let at = i * 4;
+            i32::from_le_bytes([entry[at], entry[at + 1], entry[at + 2], entry[at + 3]])
         })
-        .collect()
+    }))
 }
 
 /// Write `worth` as a serialized definition row's ResellValue (the Sell tab's Worth), leaving

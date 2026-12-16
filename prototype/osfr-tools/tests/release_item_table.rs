@@ -323,6 +323,10 @@ fn release_table_weapons_gain_their_two_abilities_beside_the_kits() {
         .map(|row| row[0].as_i64().unwrap() as i32)
         .expect("a release-table Brawler hammer");
     assert_eq!(inventory.weapon_ability(0, ITEM_ABILITY_BASE + 2 * hammer), Some((hammer, 0)));
+    // The basic entry of a generated Tomahawk uses the image, not its image-set ID.
+    let axe = inventory.definition_record(7592).unwrap();
+    assert_eq!(&axe[12..16], &3103_i32.to_le_bytes());
+    assert_eq!(&axe[axe.len() - 20..axe.len() - 16], &14128_i32.to_le_bytes());
     for row in release["definitions"].as_array().unwrap() {
         let id = row["id"].as_i64().unwrap() as i32;
         let hex: String = inventory.definition_record(id).unwrap().iter().map(|b| format!("{b:02x}")).collect();

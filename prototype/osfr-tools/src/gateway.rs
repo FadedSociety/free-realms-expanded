@@ -1719,7 +1719,7 @@ impl Gateway {
                                 continue;
                             }
                         }
-                        outcome.shared_field = result.shared_field;
+                        outcome.shared_field = result.shared_field.or(outcome.shared_field.take());
                         // T199: a later non-broadcast child in the same bundle must not
                         // clear an earlier notice; two broadcasts keep the last.
                         outcome.broadcast = result.broadcast.or(outcome.broadcast.take());

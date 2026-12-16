@@ -6,6 +6,7 @@
 //! `Outcome.nearby`; the gateway fans those out through the interest set.
 use super::*;
 use crate::consumable_effects::{self, Emit, Refusal, Spec};
+use crate::item_bar::{EffectKind, use_wire};
 
 /// C3: the high word of a shared potion's group-heal key ('POTI'); kill keys carry enemy guids.
 const SHARED_POTION: u64 = 0x504f_5449_0000_0000;
@@ -62,23 +63,11 @@ impl Gameplay {
 
     /// C3: a lure item pressed, checked or used while the player is not fishing is refused with a
     /// reason, before the bar spends it: the lure goes on a fishing session's line.
-    fn lure_refusal(&self, inner: &[u8]) -> Option<Outcome> {
+    fn lure_refusal(&self, definition: i32, pressed: bool) -> Option<Outcome> {
         if !self.fishing.is_empty() {
             return None;
         }
-        let pressed = inner.starts_with(&[36, 0, 10, 0]);
-        let instance = if pressed {
-            if inner.get(4..8) != Some(&2_i32.to_le_bytes()[..]) {
-                return None;
-            }
-            let slot = i32::from_le_bytes(inner.get(8..12)?.try_into().ok()?);
-            let bound = self.item_bar.bindings().iter().find(|b| b.slot == slot)?;
-            bound.item_instance_id
-        } else {
-            crate::item_bar::use_wire::decode_immediate_activation(inner)?.1
-        };
-        let item = self.inventory.state().items.iter().find(|i| i.id == instance)?;
-        crate::fishing_service::FishingService::lure_key_for_item(item.definition_id)?;
+        crate::fishing_service::FishingService::lure_key_for_item(definition)?;
         let mut replies = vec![crate::chat::system("Use a lure while you are fishing.")];
         if pressed {
             replies.insert(0, crate::abilities::unsupported_cast_failure());
@@ -107,8 +96,8 @@ impl Gameplay {
         Ok(Some(outcome_of(emit)))
     }
 
-    /// C3: a restore row: its cast on the user (seen by neighbours too), its health and energy at
-    /// once or over time through the encounter engine, and, shared, the gateway's group-heal route
+    /// C3: a restore row gives health and energy at once or over time through the encounter
+    /// engine. A shared potion also uses the gateway's group-heal route
     /// for the health part (the user's group in the same place). The key is this use's own, so
     /// every shared potion heals once. The energy half is the user's alone (R): the group route
     /// carries health only.
@@ -119,15 +108,6 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) {
-        if restore.cast_effect_id > 0 {
-            let cast = crate::abilities::effect_packets::encode_play_composite_effect(
-                character.guid,
-                restore.cast_effect_id,
-                character.position,
-            );
-            out.nearby.push(cast.clone());
-            out.replies.push(cast);
-        }
         let Some(engine) = self.encounter.as_mut() else {
             return;
         };
@@ -215,7 +195,7 @@ impl Gameplay {
     ///
     /// L088: a battle item flies at the clicked enemy, else the nearest in reach; with none in reach
     /// (or the clicked one out of it) the bar refuses it and nothing is spent. `field` is the shared
-    /// field when the press was aimed at one of its enemies.
+    /// field for an aimed press or a self-targeted throw without a personal enemy in reach.
     pub(super) fn handle_item_bar(
         &mut self,
         inner: &[u8],
@@ -228,37 +208,71 @@ impl Gameplay {
         if let Some(out) = self.use_upgrade_item(inner)? {
             return Ok(Some(out));
         }
-        if let Some(refused) = self.lure_refusal(inner) {
+        let press = use_wire::decode_client_request_start_ability(inner)
+            .filter(|request| request.bar == use_wire::ITEM_ACTION_BAR_ID);
+        let instance = match press {
+            Some(request) => self
+                .item_bar
+                .bindings()
+                .iter()
+                .find(|b| b.slot == request.slot)
+                .map(|b| b.item_instance_id),
+            None => use_wire::decode_immediate_activation(inner).map(|(_, id)| id),
+        };
+        let definition = instance.and_then(|id| {
+            self.inventory
+                .state()
+                .items
+                .iter()
+                .find(|i| i.id == id)
+                .map(|i| i.definition_id)
+        });
+        if let Some(refused) = definition.and_then(|id| self.lure_refusal(id, press.is_some())) {
             return Ok(Some(refused));
         }
-        let aimed = inner
-            .starts_with(&[36, 0, 10, 0])
-            .then(|| crate::item_bar::use_wire::decode_client_request_start_ability(inner))
-            .flatten()
-            .and_then(|request| match request.target {
-                crate::item_bar::use_wire::Target::Guid(guid)
-                    if guid != 0 && guid != character.guid =>
-                {
-                    Some(guid)
-                }
-                _ => None,
-            });
+        let aimed = press.and_then(|request| match request.target {
+            use_wire::Target::Guid(guid) if guid != 0 && guid != character.guid => Some(guid),
+            _ => None,
+        });
         let position = character.position;
-        // Only an item-bar press, check or use can spend a battle item: nothing else pays the scan.
-        let item_request = inner.starts_with(&[36, 0, 10, 0])
-            && inner.get(4..8) == Some(&2_i32.to_le_bytes()[..])
-            || inner.starts_with(&[42, 0, 15, 0])
-            || inner.starts_with(&[42, 0, 16, 0]);
-        let can_strike = match (self.encounter.as_mut(), field.as_deref_mut()) {
-            _ if !item_request => false,
-            (Some(engine), Some(field)) => engine
-                .with_shared_fields(field, character.guid, |engine| {
+        let row = definition.and_then(|id| self.item_bar.effect(id));
+        let strike = row.is_some_and(|row| matches!(row.effect, EffectKind::Strike { .. }));
+        let target = match (self.encounter.as_mut(), field.as_deref_mut()) {
+            _ if !strike => None,
+            (Some(engine), Some(field)) => {
+                engine.with_shared_fields(field, character.guid, |engine| {
                     Ok(engine.battle_item_target(position, aimed))
                 })?
-                .is_some(),
-            (Some(engine), None) => engine.battle_item_target(position, aimed).is_some(),
-            (None, _) => false,
+            }
+            (Some(engine), None) => engine.battle_item_target(position, aimed),
+            (None, _) => None,
         };
+        // The 38/25 item template forces self (00a35600). After take_shared_fields the
+        // player engine cannot see nearby field enemies. Defer to the host before spending,
+        // but keep personal story fights and non-combat items on their own route.
+        if field.is_none()
+            && let Some(use_wire::ActivateRequest {
+                slot,
+                target: use_wire::Target::Guid(guid),
+                ..
+            }) = press
+            && aimed.is_none()
+            && let Some(engine) = &self.encounter
+            && !engine.active()
+            && character.zone_id == engine.world().zone_id
+            && engine.shared_field_guids().next().is_some()
+            && ((strike && target.is_none())
+                || row.and_then(|row| row.scare).is_some_and(|scare| {
+                    engine
+                        .nearest_battle_item_target(position, scare.radius)
+                        .is_none()
+                }))
+        {
+            return Ok(Some(Outcome {
+                shared_field: Some(crate::encounter::SharedFieldAction::Item { slot, target: guid }),
+                ..Outcome::default()
+            }));
+        }
         let player = crate::item_bar::Player {
             guid: character.guid,
             alive: self
@@ -270,7 +284,7 @@ impl Gameplay {
                 && !self.blocks(|gates| gates.start),
             can_heal: self.encounter.is_some(),
             transformed: self.consumable_effects.has_transform(),
-            can_strike,
+            can_strike: target.is_some(),
         };
         let Some(reply) = self
             .item_bar
@@ -278,12 +292,22 @@ impl Gameplay {
         else {
             return Ok(None);
         };
+        let cast_effect_id = self.item_bar.cast_effect_id(&reply);
         let mut out = Outcome {
             replies: reply.replies,
             changed: reply.changed,
             boombox: reply.boombox,
             ..Outcome::default()
         };
+        if let Some(id) = cast_effect_id {
+            let cast = crate::abilities::effect_packets::encode_play_composite_effect(
+                character.guid,
+                id,
+                position,
+            );
+            out.nearby.push(cast.clone());
+            out.replies.push(cast);
+        }
         if reply.heal_percent > 0 {
             if let Some(encounter) = self.encounter.as_mut() {
                 out.replies
@@ -318,7 +342,7 @@ impl Gameplay {
         }
         if let Some(strike) = reply.strike {
             let throw = move |engine: &mut crate::encounter::EncounterEngine| {
-                engine.use_battle_item(strike, aimed, position, now_ms)
+                engine.use_battle_item(strike, target, position, now_ms)
             };
             let result = match (self.encounter.as_mut(), field.as_deref_mut()) {
                 (Some(engine), Some(field)) => {
@@ -331,8 +355,7 @@ impl Gameplay {
                 self.apply_encounter(result, &mut out)?;
             }
         }
-        // L092: a scare sends the enemies around the player running (the shared field's when the
-        // press was aimed at one of them).
+        // L092: a scare sends the enemies around the player running.
         if let Some(scare) = reply.scare {
             let run = move |engine: &mut crate::encounter::EncounterEngine| {
                 Ok(engine.scare(scare.radius, scare.flee_ms, position, now_ms))

@@ -103,20 +103,20 @@ fn unproven_packets_stay_off_until_switched_on() {
 #[test]
 fn a_stunned_enemy_neither_walks_nor_strikes_until_it_ends() {
     let f = Fixture::new(100_000, 10, false);
-    let mut e = f.load(32, 1);
-    // Sweeping Slash pulls all three; then stun them.
-    assert_eq!(dealt(&e.attack(100, ORIGIN, 32, 0, 0).unwrap()).len(), 3);
+    let mut e = f.load(11, 1);
+    // Triage pulls all three with one hit each. Basic attacks pull just the selected enemy.
+    assert_eq!(dealt(&e.cast_slot(1, 100, ORIGIN, 11, 0).unwrap()).len(), 3);
     let mut out = EncounterOutcome::default();
     for guid in 100..103 {
         assert!(e.apply_status(guid, "stun", 4000, 0, &mut out));
     }
     let mut hurt = Vec::new();
     for t in (250..4000).step_by(250) {
-        hurt.extend(taken(&e.tick(ORIGIN, 32, t).unwrap()));
+        hurt.extend(taken(&e.tick(ORIGIN, 11, t).unwrap()));
     }
     assert!(hurt.is_empty(), "no enemy struck while stunned: {hurt:?}");
     for t in (4000..9000).step_by(250) {
-        hurt.extend(taken(&e.tick(ORIGIN, 32, t).unwrap()));
+        hurt.extend(taken(&e.tick(ORIGIN, 11, t).unwrap()));
     }
     assert!(!hurt.is_empty(), "they strike again once it ends");
 }
@@ -152,14 +152,14 @@ fn immunity_follows_a_stun_and_bosses_shrug_off_charm() {
 #[test]
 fn damage_breaks_sleep_and_nothing_else() {
     let f = Fixture::new(100_000, 0, false);
-    let mut e = f.load(35, 1);
+    let mut e = f.load(11, 1);
     let mut out = EncounterOutcome::default();
     assert!(e.apply_status(100, "sleep", 0, 0, &mut out));
     assert!(e.apply_status(101, "stun", 5000, 0, &mut out));
     assert!(e.apply_status(102, "root", 5000, 0, &mut out));
     assert!(e.has_status(100, "sleep", 9999));
-    // Barrage hits all three.
-    assert_eq!(dealt(&e.attack(101, ORIGIN, 35, 0, 1000).unwrap()).len(), 3);
+    // Triage also hits the two neighbours of the selected target.
+    assert_eq!(dealt(&e.cast_slot(1, 101, ORIGIN, 11, 1000).unwrap()).len(), 3);
     assert!(!e.has_status(100, "sleep", 1001), "a hit wakes the sleeper");
     assert!(e.has_status(101, "stun", 1001) && e.has_status(102, "root", 1001));
 }

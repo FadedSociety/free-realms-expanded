@@ -456,7 +456,7 @@ fn a_character_that_is_not_guid_1_lands_its_self_aimed_basic() {
 fn weapon_kits_cast_the_basic_and_the_super_for_each_job() {
     // (job, basic, super per hit, hits of the super) at Power 1, from the wiki ladder.
     let expected = [
-        (2, 279, 1143, 1),  // Flame Flash, Dragonstrike
+        (2, 254, 889, 1),   // 75091: Lightning Strike, 1000 Storms (piece_034)
         (11, 279, 889, 1),  // Incision, Triage
         (12, 279, 1143, 1), // Zap, Lightning Blast
         (32, 279, 507, 3),  // Sweeping Slash, Spinning Attack 3 x (4732 at Power 5)

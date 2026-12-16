@@ -254,9 +254,48 @@ pub(super) fn field_packet(packet: &[u8]) -> bool {
         || packet.get(..4).is_some_and(|h| {
             matches!(
                 h,
-                [35, 0, 5, 0] | [35, 0, 8, 0] | [35, 0, 16, 0] | [32, 0, 7, 0]
+                [35, 0, 5 | 8 | 16 | 41 | 42, 0] | [32, 0, 7, 0] | [36, 0, 3 | 4 | 14, 0]
             )
         })
+}
+
+pub(super) fn stage_field_replies(
+    outcome: &mut GatewayOutcome,
+    field_packets: &mut Vec<Vec<u8>>,
+    result: osfr_tools::gameplay::Outcome,
+) {
+    outcome.state_changed |= result.changed;
+    outcome.gameplay_changed |= result.changed;
+    // Field visuals are also in replies. Queue them once, with actor visibility.
+    outcome.nearby.extend(result.nearby.into_iter().filter(|p| !field_packet(p)));
+    for reply in result.replies {
+        if field_packet(&reply) {
+            field_packets.push(reply);
+        } else {
+            outcome.replies.push(wrap_application(&reply));
+        }
+    }
+}
+
+/// A cast may mention several actors. Only show it to a client that knows all of them.
+fn field_packet_visible(packet: &[u8], known: impl Fn(u64) -> bool) -> bool {
+    let actor = |at: usize| {
+        packet.get(at..at + 8).and_then(|b| b.try_into().ok()).map(u64::from_le_bytes).is_some_and(&known)
+    };
+    match packet {
+        [125, 0, ..] => actor(2),
+        [32, 0, 7, 0, ..] | [35, 0, 41, 0, ..] => actor(4) && actor(20),
+        [36, 0, 3, 0, ..] => packet.len() == 37 && actor(4) && actor(12),
+        [36, 0, 4, 0, ..] => {
+            // LaunchAndLand: 32 bytes per target, then capture-specific effect data.
+            // Even the shortest shipped zero-target launch has 244 fixed bytes.
+            let Some(extra) = packet.len().checked_sub(244) else { return false };
+            let Ok(count) = packet[12..16].try_into() else { return false };
+            let count = u32::from_le_bytes(count) as usize;
+            count <= extra / 32 && actor(4) && (0..count).all(|i| actor(36 + i * 32))
+        }
+        _ => actor(4),
+    }
 }
 
 /// The field packets `recipient` may see: only in its own ready instance, and only about
@@ -285,30 +324,7 @@ pub(super) fn field_packets_for(
     };
     packets
         .iter()
-        .filter(|packet| {
-            let offset = if packet.starts_with(&[125, 0]) { 2 } else { 4 };
-            let Some(guid) = packet
-                .get(offset..offset + 8)
-                .and_then(|b| b.try_into().ok())
-                .map(u64::from_le_bytes)
-            else {
-                return false;
-            };
-            if !known(guid) {
-                return false;
-            }
-            if packet.starts_with(&[32, 0, 7, 0]) {
-                let Some(target) = packet
-                    .get(20..28)
-                    .and_then(|b| b.try_into().ok())
-                    .map(u64::from_le_bytes)
-                else {
-                    return false;
-                };
-                return known(target);
-            }
-            true
-        })
+        .filter(|packet| field_packet_visible(packet, known))
         .map(|packet| Delivery {
             recipient: recipient.id,
             bytes: wrap_application(packet),
@@ -394,5 +410,34 @@ impl SharedWorld {
             }
         }
         deliveries
+    }
+}
+
+#[cfg(test)]
+mod field_visual_tests {
+    use super::{field_packet, field_packet_visible};
+    use osfr_tools::encounter::wire;
+
+    #[test]
+    fn observers_must_know_each_cast_and_launch_actor() {
+        let cast = wire::cast(1, 2, 4899);
+        assert!(field_packet(&cast) && field_packet_visible(&cast, |id| id <= 2));
+        assert!(!field_packet_visible(&cast, |id| id == 1));
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let data = wire::WireData::load(&content).unwrap();
+        let mut launch = data.launch("4899/4", 1, 2).unwrap();
+        launch[132..140].copy_from_slice(&3_u64.to_le_bytes());
+        assert!(field_packet(&launch) && field_packet_visible(&launch, |id| id <= 3));
+        assert!(!field_packet_visible(&launch, |id| id != 3));
+        assert!(!field_packet_visible(&launch, |id| id != 1));
+        assert!(!field_packet_visible(&launch[..139], |_| true));
+        launch[12..16].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert!(!field_packet_visible(&launch, |_| true));
+        let mut burst = [0; 36];
+        burst[..4].copy_from_slice(&[35, 0, 41, 0]);
+        burst[4..12].copy_from_slice(&2_u64.to_le_bytes());
+        burst[20..28].copy_from_slice(&1_u64.to_le_bytes());
+        assert!(field_packet(&burst) && field_packet_visible(&burst, |id| id <= 2));
+        assert!(!field_packet_visible(&burst, |id| id == 2));
     }
 }

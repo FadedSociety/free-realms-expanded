@@ -2,7 +2,7 @@
 //! (`data/content/weapon_kits.json`). Damage numbers are the wiki tooltips' ladder by weapon
 //! Power tier; the bar shape and the six captured ability-id pairs are the March 2014 capture's.
 use osfr_tools::encounter::{
-    FightFact,
+    FightFact, wire,
     kits::{Bar, Body, Caster, Kind, Kit, KitTable, Shape, StatusTable, Targets, WeaponFacts, bar_for, resolve},
 };
 use serde_json::Value;
@@ -193,6 +193,16 @@ fn each_job_shows_the_captured_bar() {
 }
 
 #[test]
+fn atlas_hammer_has_its_own_basic_icon_and_knockout_keeps_its_skill_icon() {
+    let atlas = WeaponFacts { item_id: 75059, icon_id: 4212, ..Default::default() };
+    let bar = table().bar(43, 16, &atlas);
+    let pair = |i: usize| bar.slots[i].as_ref().map(|s| (s.ability_id, s.icon_id));
+    assert_eq!(pair(0), Some((62518, 4212)));
+    assert_eq!(pair(1), Some((62519, 22924)));
+    assert!(bar.slots[2..].iter().all(Option::is_none));
+}
+
+#[test]
 fn another_weapon_changes_both_abilities() {
     let content: Value = serde_json::from_slice(&std::fs::read(shipped("weapon_kits.json")).unwrap()).unwrap();
     for job in JOBS {
@@ -227,10 +237,10 @@ fn the_suffix_rule_and_the_default_follow_item_ids() {
     let mut content: Value = serde_json::from_slice(&std::fs::read(shipped("weapon_kits.json")).unwrap()).unwrap();
     content["weapons"]["by_suffix"] = serde_json::json!({"2": {"of Storms": "ninja/lightning_strike+1000_storms"}});
     let t = KitTable::parse(&serde_json::to_vec(&content).unwrap(), StatusTable::builtin()).unwrap();
-    let named = WeaponFacts { item_id: 999_999, name: "Katana of Storms".into(), power: 3 };
+    let named = WeaponFacts { item_id: 999_999, name: "Katana of Storms".into(), power: 3, ..Default::default() };
     assert_eq!(t.kit_for(2, &named).unwrap().id, "ninja/lightning_strike+1000_storms");
     assert_eq!(t.tier(2, 20, &named), 3, "its own Power");
-    let unknown = WeaponFacts { item_id: 999_999, name: "Katana".into(), power: 0 };
+    let unknown = WeaponFacts { item_id: 999_999, name: "Katana".into(), power: 0, ..Default::default() };
     assert_eq!(t.kit_for(2, &unknown).unwrap().id, "ninja/flame_flash+dragonstrike");
     assert!(t.kit_for(1, &unknown).is_none(), "a job without a kit has none");
 }
@@ -245,7 +255,7 @@ fn the_tier_is_the_weapons_power_capped_by_the_level() {
         assert_eq!(t.tier(2, level, &strong), tier, "a Power 5 weapon at level {level}");
         assert_eq!(t.tier(2, level, &default_weapon()), tier, "the starter weapon follows the level");
     }
-    let weak = WeaponFacts { item_id: 1, name: String::new(), power: 1 };
+    let weak = WeaponFacts { item_id: 1, name: String::new(), power: 1, ..Default::default() };
     assert_eq!(t.tier(2, 20, &weak), 1, "a Power 1 weapon stays tier 1 at level 20");
 }
 
@@ -360,7 +370,7 @@ fn refusals_use_the_clients_strings() {
     let far = [body(100, 0.0, 3.0), body(101, 0.0, 40.0)];
     let chosen = Targets { selected: Some(101), enemies: &far, allies: &[] };
     assert_eq!(resolve(k, 0, &caster(2, 1, 1, 5), &chosen).unwrap_err(), 288, "a chosen enemy out of reach");
-    let dead = [Body { health: 0, ..body(100, 0.0, 3.0) }];
+    let dead = [Body { health: 0, ..body(100, 0.0, 3.0) }, body(101, 0.0, 1.0)];
     let dead = Targets { selected: Some(100), enemies: &dead, allies: &[] };
     assert_eq!(resolve(k, 0, &caster(2, 1, 1, 5), &dead).unwrap_err(), 288);
 }
@@ -521,9 +531,8 @@ fn the_engine_casts_the_equipped_weapons_kit() {
     let f = Fixture::new(100_000, 0, false);
     let mut e = f.load(2, 20);
     assert_eq!(e.kit_of(2).unwrap().0.id, "ninja/flame_flash+dragonstrike");
-    let (item, power) = item_of("ninja/lightning_strike+1000_storms");
-    assert_eq!(power, 2);
-    e.equip_weapon(2, WeaponFacts { item_id: item, ..Default::default() });
+    // The Blade of 1000 Storms, not the lower-tier Training Sword from the same family.
+    e.equip_weapon(2, WeaponFacts { item_id: 75093, ..Default::default() });
     let (k, tier) = e.kit_of(2).unwrap();
     assert_eq!((k.id.as_str(), tier), ("ninja/lightning_strike+1000_storms", 2), "a Power 2 weapon at level 20");
     let out = e.attack(100, [0.0; 3], 2, 0, 1000).unwrap();
@@ -534,6 +543,81 @@ fn the_engine_casts_the_equipped_weapons_kit() {
     // Another job's weapon record does not leak across a job switch.
     e.set_player_job(43, 20);
     assert_eq!(e.kit_of(43).unwrap().0.id, "brawler/glancing_blow+leg_sweep");
+}
+
+#[test]
+fn captured_cast_uses_the_bar_tier_once_not_once_per_damage_roll() {
+    let f = Fixture::new(100_000, 0, false);
+    std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    f.patch("field_enemies.json", |v| v["enemies"].as_array_mut().unwrap().truncate(1));
+    let mut e = f.load(35, 20);
+    let bar = table().bar(35, 20, &default_weapon());
+    let out = e.cast_slot(1, 100, [0.0; 3], 35, 1000).unwrap();
+    let id = bar.slots[1].as_ref().unwrap().ability_id;
+    assert_eq!(out.replies[0], wire::cast(1, 1, id));
+    assert_eq!(out.replies[1], e.wire_data().launch("5061", 1, 100).unwrap());
+    assert_eq!(dealt(&out).len(), 3);
+    assert!(out.replies[2..].iter().all(|p| !matches!(
+        p.get(..4),
+        Some([36, 0, 3 | 4, 0] | [35, 0, 8, 0])
+    )));
+    assert_eq!(out.abilities_used[0].0, table().ability("volley").unwrap().ability_id);
+    let refused = e.cast_slot(1, 100, [0.0; 3], 35, 1100).unwrap();
+    assert_eq!(refusal(&refused), Some(287));
+    assert_eq!(refused.replies.len(), 1);
+
+    let mut lower = f.load(2, 12);
+    let out = lower.cast_slot(0, 100, [0.0; 3], 2, 1000).unwrap();
+    assert_eq!(out.replies[0], wire::cast(1, 1, 4894));
+    assert!(!out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])), "no tier-five launch");
+}
+
+#[test]
+fn dragonstrike_launch_needs_four_distinct_victims_in_aim_order() {
+    let f = Fixture::new(100_000, 0, false);
+    std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    let mut e = f.load(2, 20);
+    let out = e.cast_slot(1, 102, [0.0; 3], 2, 1000).unwrap();
+    assert_eq!(out.replies[0], wire::cast(1, 1, 4899));
+    assert_eq!(out.replies[1], wire::animation(1, 1033, false));
+    assert!(!out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])));
+
+    f.patch("field_enemies.json", |v| {
+        let enemies = v["enemies"].as_array_mut().unwrap();
+        let mut fourth = enemies[1].clone();
+        fourth["guid"] = 103.into();
+        fourth["position"][2] = 4.into();
+        enemies.push(fourth);
+    });
+    let mut e = f.load(2, 20);
+    let out = e.cast_slot(1, 102, [0.0; 3], 2, 1000).unwrap();
+    let launch = &out.replies[1];
+    assert_eq!(&launch[..4], &[36, 0, 4, 0]);
+    let targets: Vec<_> = e.wire_data().launches["4899/4"].target_at.iter()
+        .map(|&i| u64::from_le_bytes(launch[i..i + 8].try_into().unwrap()))
+        .collect();
+    assert_eq!(targets, [102, 101, 100, 103]);
+    assert_eq!(targets, kit_fixture::hits(&out).iter().map(|h| h.1).collect::<Vec<_>>());
+}
+
+#[test]
+fn equipped_chain_impacts_follow_the_victims_not_the_wizard() {
+    let f = Fixture::new(100_000, 0, false);
+    let mut e = f.load(12, 20);
+    let (item_id, _) = item_of("wizard/shock+chain_lightning");
+    let weapon = WeaponFacts { item_id, ..Default::default() };
+    let bar = table().bar(12, 20, &weapon);
+    e.equip_weapon(12, weapon);
+    let out = e.cast_slot(1, 102, [0.0; 3], 12, 1000).unwrap();
+    assert_eq!(out.replies[0], wire::cast(1, 1, bar.slots[1].as_ref().unwrap().ability_id));
+    let targets: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[32, 0, 7, 0]))
+        .map(|p| {
+            assert_eq!(p[36..40], 16291_i32.to_le_bytes());
+            u64::from_le_bytes(p[20..28].try_into().unwrap())
+        })
+        .collect();
+    assert_eq!(targets, [102, 101, 100]);
+    assert!(!out.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 16291_i32.to_le_bytes()));
 }
 
 #[test]

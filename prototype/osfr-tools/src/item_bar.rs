@@ -829,6 +829,24 @@ impl ItemBar {
         self.effects.get(definition)
     }
 
+    /// The cast of an accepted potion use. Older heal rows have no cast field. Only borrow a
+    /// restore row's visual when the recovered item table gives both the same ability (11002
+    /// and 65820 use 4696; the identically named 2173 uses 267). Keep the heal's own timing.
+    pub(crate) fn cast_effect_id(&self, reply: &Reply) -> Option<i32> {
+        if let Some(restore) = reply.restore {
+            return (restore.cast_effect_id > 0).then_some(restore.cast_effect_id);
+        }
+        if reply.heal_percent == 0 && reply.heal_over.is_none() {
+            return None;
+        }
+        let item = use_wire::consumable(reply.used_definition?)?;
+        let peer = use_wire::CONSUMABLE_ITEMS
+            .iter()
+            .find(|peer| peer.id != item.id && peer.ability_id == item.ability_id)?;
+        let cast = self.effect(peer.id)?.restore()?.cast_effect_id;
+        (cast > 0).then_some(cast)
+    }
+
     /// Start `definition`'s recast for such a use, as an accepted bar use does.
     pub fn stamp_use(&mut self, definition: i32, now_ms: u64) {
         self.last_used.insert(definition, now_ms);

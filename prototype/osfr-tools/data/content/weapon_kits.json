@@ -22,6 +22,10 @@
    "evidence": "data/reference/weapons.json (wiki weapon pages joined to client item ids): which item carries which pair"
   },
   {
+   "kind": "reference",
+   "evidence": "data/reference/weapons.json and client item table: wield class, slot 7, Power and exact singular locale name (strip {n} and {pl=...} markup); match both named abilities. Item:wiki revision 75001:32745, 75003:47122, 75004:32593, 75007:32747, 75008:32748, 75013:32765, 75014:32767, 75021:32756, 75022:32758, 75026:37784, 75059:34490, 75061:32835, 75063:42725, 75067:32823, 75070:32824, 75073:32831, 75076:32832, 75078:32827, 75081:32846, 75084:32847, 75086:32842, 75088:32839, 75089:32841, 75091:32898, 75097:34379, 75100:32885, 75103:32873, 75106:34382, 75111:32888, 75114:34380, 75151:34741, 75153:34776, 75157:32948, 75171:32966. Raptor Bow of Lightning 37784 names Archer in Required. Item equip ranks stay as shipped."
+  },
+  {
    "kind": "reconstructed",
    "evidence": "(R) shapes' reach, radius, cone and caps; rider_defaults; super recast; slot of the third ability; every trait number; legacy_ids"
   }
@@ -4485,7 +4489,9 @@
    "super": "knockout",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [75059]
+   }
   },
   "brawler/power_smash+brawler_s_challenge": {
    "job": 43,
@@ -4524,7 +4530,13 @@
    "super": "blizzard_blast",
    "from_power": 1,
    "min_level": 1,
-   "items": {}
+   "items": {
+    "1": [75001],
+    "2": [75003],
+    "3": [75007],
+    "4": [75013],
+    "5": [75021]
+   }
   },
   "archer/charged_shot+explosive_shot": {
    "job": 35,
@@ -4532,7 +4544,12 @@
    "super": "explosive_shot",
    "from_power": 2,
    "min_level": 4,
-   "items": {}
+   "items": {
+    "2": [75004],
+    "3": [75008],
+    "4": [75014],
+    "5": [75022]
+   }
   },
   "archer/multi_shot+splitting_arrow": {
    "job": 35,
@@ -4589,7 +4606,8 @@
    "from_power": 4,
    "min_level": 12,
    "items": {
-    "4": [75018]
+    "4": [75018],
+    "5": [75026]
    }
   },
   "archer/ember_arrow+firebomb": {
@@ -4649,7 +4667,13 @@
    "super": "target_vitals",
    "from_power": 1,
    "min_level": 1,
-   "items": {}
+   "items": {
+    "1": [75061],
+    "2": [75063],
+    "3": [75067],
+    "4": [75073],
+    "5": [75081]
+   }
   },
   "medic/assist+nurse": {
    "job": 11,
@@ -4695,7 +4719,11 @@
    "super": "vitamins",
    "from_power": 3,
    "min_level": 8,
-   "items": {}
+   "items": {
+    "3": [75070],
+    "4": [75076],
+    "5": [75084]
+   }
   },
   "medic/sedate+blood_cell": {
    "job": 11,
@@ -4714,7 +4742,10 @@
    "super": "reflex_test",
    "from_power": 4,
    "min_level": 12,
-   "items": {}
+   "items": {
+    "4": [75078],
+    "5": [75086]
+   }
   },
   "medic/cauterize+laser_surgery": {
    "job": 11,
@@ -4722,7 +4753,9 @@
    "super": "laser_surgery",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [75089]
+   }
   },
   "medic/heartbreak+antibodies": {
    "job": 11,
@@ -4730,7 +4763,9 @@
    "super": "antibodies",
    "from_power": 5,
    "min_level": 16,
-   "items": {}
+   "items": {
+    "5": [75088]
+   }
   },
   "medic/revitalizing_slice+medic_s_promise": {
    "job": 11,
@@ -4770,7 +4805,11 @@
    "from_power": 1,
    "min_level": 1,
    "items": {
-    "2": [75093]
+    "1": [75091],
+    "2": [75093],
+    "3": [75097],
+    "4": [75103],
+    "5": [75111]
    }
   },
   "ninja/cinder_slash+flame_wave": {
@@ -4817,7 +4856,11 @@
    "super": "shadow_army",
    "from_power": 3,
    "min_level": 8,
-   "items": {}
+   "items": {
+    "3": [75100],
+    "4": [75106],
+    "5": [75114]
+   }
   },
   "ninja/fiery_slice+flame_breath": {
    "job": 2,
@@ -5033,7 +5076,11 @@
    "from_power": 1,
    "min_level": 1,
    "items": {
-    "4": [75163]
+    "1": [75151],
+    "2": [75153],
+    "3": [75157],
+    "4": [75163],
+    "5": [75171]
    }
   },
   "wizard/burn+firestorm": {
