@@ -1,9 +1,6 @@
-//! Where a challenge's things go around its giver.
-//!
-//! Adapted from the Sanctuary community server fork (BubbaJoeX),
-//! `Sanctuary.Game/Challenges/ChallengeLayout.cs`, AGPL-3.0 (credited in NOTICE; the fork's
-//! scatter, race-loop and nearest-point rules, rewritten for this crate's heightmap instead of a
-//! navmesh and for a seeded generator).
+//! Seeded challenge layouts on the local height grid. The original implementation
+//! adapted the Sanctuary fork's ChallengeLayout.cs (BubbaJoeX, AGPL-3.0; see NOTICE).
+//! Races now visit a ring of reachable cells and finish near the course origin.
 
 use super::Tuning;
 use std::collections::{HashMap, VecDeque};
@@ -195,63 +192,53 @@ pub(super) fn flat_distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     (a[0] - b[0]).hypot(a[2] - b[2])
 }
 
-/// Up to `count` points scattered within `radius` of the giver, apart from each other and from it.
 pub(super) fn scatter(field: &Field, radius: f32, count: u32, rng: &mut Rng) -> Vec<[f32; 3]> {
-    let tuning = field.tuning;
-    let mut points: Vec<[f32; 3]> = Vec::new();
-    let attempts = count.saturating_mul(tuning.attempts_per_point);
-    for _ in 0..attempts {
-        if points.len() >= count as usize {
-            break;
-        }
-        let Some(point) = field.sample([field.center[0], field.center[2]], radius, rng) else {
-            continue;
-        };
-        if flat_distance(point, field.center) < tuning.min_center_distance
-            || points
-                .iter()
-                .any(|other| flat_distance(*other, point) < tuning.min_spacing)
-        {
-            continue;
-        }
-        points.push(point);
-    }
+    let mut points = Vec::with_capacity(count as usize);
+    fill(field, radius, count, rng, &mut points);
     points
 }
 
-/// A race's flags: a loop out round the giver and back to it, the last one by the giver.
-pub(super) fn race_loop(field: &Field, radius: f32, count: u32, rng: &mut Rng) -> Vec<[f32; 3]> {
-    let tuning = field.tuning;
-    let start = rng.unit() * std::f32::consts::TAU;
-    let legs = count.saturating_sub(1);
-    let mut flags = Vec::new();
-    for i in 0..legs {
-        let angle = start + std::f32::consts::TAU * i as f32 / legs as f32;
-        // Out to the edge and back, so the loop is not a plain circle.
-        let distance =
-            radius * (0.6 + 0.4 * (std::f32::consts::PI * (i + 1) as f32 / count as f32).sin());
-        let spot = [
-            field.center[0] + angle.sin() * distance,
-            field.center[2] + angle.cos() * distance,
-        ];
-        // Rough ground refuses most tries, so a flag gets as many as a scattered thing.
-        let flag = (0..tuning.attempts_per_point).find_map(|_| {
-            field
-                .sample(spot, radius * 0.3, rng)
-                .filter(|flag| flat_distance(*flag, field.center) >= tuning.min_center_distance)
-        });
-        flags.extend(flag);
+/// Keep clearance from any reserved points while spending a shared search budget.
+fn fill(field: &Field, radius: f32, count: u32, rng: &mut Rng, points: &mut Vec<[f32; 3]>) {
+    let [x, _, z] = field.center;
+    let t = field.tuning;
+    let mut candidates = (0..count.saturating_mul(t.attempts_per_point))
+        .filter_map(|_| field.sample([x, z], radius, rng))
+        .filter(|p| flat_distance(*p, field.center) >= t.min_center_distance);
+    while points.len() < count as usize {
+        let Some(next) = candidates.find(|p| {
+            points.iter().all(|&q| flat_distance(*p, q) >= t.min_spacing)
+        }) else {
+            break;
+        };
+        points.push(next);
     }
-    // The finish, beside the giver.
-    let finish = [
-        field.center[0],
-        field.center[2] + tuning.min_center_distance,
-    ];
-    flags.extend((0..tuning.attempts_per_point).find_map(|_| field.sample(finish, 4.0, rng)));
+}
+
+/// (R) Reserve a reachable finish first. Pick the other flags from a single
+/// terrain-aware scatter and sweep around the giver starting at the finish bearing.
+pub(super) fn race_loop(field: &Field, radius: f32, count: u32, rng: &mut Rng) -> Vec<[f32; 3]> {
+    let [x, _, z] = field.center;
+    let t = field.tuning;
+    let finish_radius = (t.min_center_distance + t.flag_range).min(radius);
+    let Some(finish) = (0..t.attempts_per_point)
+        .filter_map(|_| field.sample([x, z], finish_radius, rng))
+        .find(|p| flat_distance(*p, field.center) >= t.min_center_distance)
+    else {
+        return Vec::new();
+    };
+    let mut flags = Vec::with_capacity(count as usize);
+    flags.push(finish);
+    fill(field, radius, count, rng, &mut flags);
+    let bearing = |p: [f32; 3]| (p[2] - z).atan2(p[0] - x);
+    let start = bearing(finish);
+    let angle = |p| (bearing(p) - start).rem_euclid(std::f32::consts::TAU);
+    flags[1..].sort_unstable_by(|&a, &b| angle(a).total_cmp(&angle(b)));
+    flags.rotate_left(1);
     flags
 }
 
-/// The index of the point nearest to `from` that `open` keeps, or `None`.
+/// Closest eligible waypoint in the horizontal plane.
 pub(super) fn nearest(
     from: [f32; 3],
     points: &[[f32; 3]],

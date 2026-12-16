@@ -29,7 +29,7 @@ impl Threat {
         self.0.clear();
     }
 
-    /// The candidate on the table with the most threat; the current target keeps a tie, then the lower guid.
+    /// Rank by damage, then prefer the existing target, then the lowest GUID.
     pub(super) fn pick(
         &self,
         candidates: impl IntoIterator<Item = u64>,

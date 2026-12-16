@@ -20,8 +20,8 @@ use crate::{
 const UNAVAILABLE: &str = "That challenge is not available right now.";
 const BUSY: &str = "Finish what you are doing before you start a challenge.";
 const JOB: &str = "You can't play this minigame because you don't have the required job.";
-const FAR: &str = "Go back to whoever offered you the challenge to start it.";
-const NO_ROOM: &str = "There's no room for that challenge here right now.";
+const FAR: &str = "Move closer to the challenge giver, then try again.";
+const NO_ROOM: &str = "Not enough open ground. Try starting this challenge again.";
 const UNPAID: &str = "Your reward could not be paid.";
 
 /// The offer on the start screen, or the run after it.

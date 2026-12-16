@@ -60,19 +60,16 @@ const MAX_DISTANCE: f32 = 1_000.0;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
-    /// Pick everything scattered about up, by clicking it or walking over it.
     Collect,
-    /// Pick things up one at a time and bring each back to the giver.
+    /// The hand-in, not the pickup, scores a point.
     Carry,
-    /// Go back to the giver.
     Return,
-    /// Run through the flags in order to the last, beside the giver.
+    /// Only the next checkpoint accepts contact.
     Race,
-    /// Catch the animals (or whoever) standing about, by clicking or running into them.
     Catch,
-    /// Click each of the things put out; they stay where they are.
+    /// Explicit clicks only. The actor survives until stage cleanup.
     Use,
-    /// Go to each of the named people, in any order.
+    /// Existing NPCs, not temporary actors.
     Deliver,
 }
 
@@ -142,9 +139,9 @@ impl Tuning {
 #[serde(deny_unknown_fields)]
 pub struct Stage {
     pub kind: Kind,
-    /// Things to take, flags to run, or people to visit; 1 for `Return`.
+    /// Requested goal size before terrain and recipient checks.
     pub count: u32,
-    /// How far from the giver the things go. Unused by `Deliver` and `Return`.
+    /// Search radius for generated actors.
     #[serde(default)]
     pub radius: f32,
     /// The client model of what is taken, caught or used (a race uses the flags).
@@ -544,7 +541,7 @@ impl Session {
             {
                 return None;
             }
-            // Someone at the far end of town is still part of the delivery.
+            // Include distant recipients in the bounds used by the abandonment check.
             reach = (positions.iter())
                 .map(|(_, p)| flat_distance(setup.giver, *p))
                 .fold(reach.max(stage.radius), f32::max);
@@ -821,30 +818,22 @@ impl Session {
                     return self.touch(next, position);
                 }
             }
-            Kind::Deliver => {
-                let reached = (0..self.things.len())
-                    .find(|i| !self.taken.contains(i) && near(&self.things[*i], t.deliver_range));
-                if let Some(index) = reached {
-                    self.taken.insert(index);
-                    return self.progress(position);
-                }
-            }
-            Kind::Return => {
-                if flat_distance(position, self.giver) <= t.return_range {
-                    return self.progress(position);
-                }
-            }
-            Kind::Carry if self.carrying => {
+            Kind::Use => {}
+            kind if kind == Kind::Return || self.carrying => {
                 if flat_distance(position, self.giver) <= t.return_range {
                     self.carrying = false;
-                    return self.progress(position);
+                    return self.progress(position, Step::default());
                 }
             }
-            Kind::Use => {}
-            _ => {
-                let reached = (0..self.things.len())
-                    .find(|i| !self.taken.contains(i) && near(&self.things[*i], t.touch_range));
-                if let Some(index) = reached {
+            kind => {
+                let range = if kind == Kind::Deliver {
+                    t.deliver_range
+                } else {
+                    t.touch_range
+                };
+                if let Some(index) = (0..self.things.len())
+                    .find(|i| !self.taken.contains(i) && near(&self.things[*i], range))
+                {
                     return self.touch(index, position);
                 }
             }
@@ -882,56 +871,50 @@ impl Session {
         if now_ms >= self.ends_ms {
             return Some(Step::ended(End::TimedOut));
         }
-        if self.taken.contains(&index)
-            || flat_distance(position, self.things[index].position) > self.tuning.click_range
-        {
+        if flat_distance(position, self.things[index].position) > self.tuning.click_range {
             return Some(Step::default());
-        }
-        let kind = self.current().kind;
-        if kind == Kind::Race && index != self.done as usize {
-            return Some(Step::default());
-        }
-        if kind == Kind::Carry && self.carrying {
-            return Some(Step::say("Bring back the one you have first."));
         }
         Some(self.touch(index, position))
     }
 
+    /// Both motion and clicks enter here. An invalid contact must not consume a waypoint.
     fn touch(&mut self, index: usize, position: [f32; 3]) -> Step {
-        self.taken.insert(index);
         let mut step = Step::default();
-        let kind = self.current().kind;
-        // A target stays where it is and cannot be used twice; everything else is taken.
-        let thing = &self.things[index];
-        if kind == Kind::Use {
-            if self.current().effect_id != 0 {
-                step.packets.push(wire::play_effect(
-                    thing.guid,
-                    self.current().effect_id,
-                    thing.position,
-                ));
-            }
-        } else {
-            step.packets.push(wire::remove_with_sparkle(thing.guid));
-        }
-        if kind == Kind::Carry {
-            self.carrying = true;
-            step.packets.extend(self.pin_next(position));
+        let stage = self.current();
+        let kind = stage.kind;
+        let effect = stage.effect_id;
+        if self.taken.contains(&index) || (kind == Kind::Race && self.done as usize != index) {
             return step;
         }
-        let next = self.progress(position);
-        step.packets.extend(next.packets);
-        step.end = next.end;
-        step
+        let thing = &self.things[index];
+        match kind {
+            Kind::Carry if self.carrying => {
+                return Step::say("Deliver your current pickup before collecting another.");
+            }
+            Kind::Use if effect != 0 => {
+                step.packets.push(wire::play_effect(thing.guid, effect, thing.position));
+            }
+            Kind::Use | Kind::Deliver => {}
+            Kind::Return => unreachable!("return stages have no actors"),
+            Kind::Collect | Kind::Catch | Kind::Carry | Kind::Race => {
+                step.packets.push(wire::remove_with_sparkle(thing.guid));
+            }
+        }
+        self.taken.insert(index);
+        self.carrying = kind == Kind::Carry;
+        if self.carrying {
+            step.packets.extend(self.pin_next(position));
+            step
+        } else {
+            self.progress(position, step)
+        }
     }
 
-    /// One more done: the tracker, the goal, the star counter, the arrow to the next; the stage's
-    /// end opens the next stage, and the last stage's end is the win.
-    fn progress(&mut self, from: [f32; 3]) -> Step {
+    /// Append HUD updates after any actor effects, then advance the stage or end the run.
+    fn progress(&mut self, from: [f32; 3], mut step: Step) -> Step {
         self.done += 1;
         self.score += 1;
         let goal = self.goal_id();
-        let mut step = Step::default();
         step.packets.push(wire::task_update(goal, self.done as i32));
         step.packets
             .push(wire::objective_update(goal, self.done as i32));
@@ -1362,6 +1345,21 @@ mod tests {
         modelless["collect"] =
             serde_json::json!({ "count": 2, "radius": 20.0, "model_id": 0 });
         assert!(refuse(modelless), "no model to spawn");
+    }
+
+    #[test]
+    fn race_reserves_a_reachable_finish_and_keeps_the_full_course_on_open_ground() {
+        let tune = tuning();
+        let field = Field::new(GIVER, &|_, _| None, &|_, _| false, &|_, _, _| None, true, &tune, 75.0);
+        for seed in 0..32 {
+            let flags = layout::race_loop(&field, 75.0, 12, &mut Rng::new(seed));
+            assert_eq!(flags.len(), 12);
+            assert!(flat_distance(flags[11], GIVER) <= tune.min_center_distance + tune.flag_range);
+            for (i, flag) in flags.iter().enumerate() {
+                assert!(flat_distance(*flag, GIVER) >= tune.min_center_distance);
+                assert!(flags[..i].iter().all(|p| flat_distance(*flag, *p) >= tune.min_spacing));
+            }
+        }
     }
 
     #[test]
