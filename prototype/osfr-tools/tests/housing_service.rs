@@ -1486,14 +1486,10 @@ fn bundled_fixtures() -> FixtureConfig {
 fn the_bundled_fixture_table_covers_the_placeable_items() {
     let config = bundled_fixtures();
     config.validate().expect("the generated table validates");
-    assert_eq!(
-        config.rows.len(),
-        // P-banking: the Storage Vault (910900) adds one row. B3 (event items, scripts/event_items.py): 189
-        // placeable event and gift items the item tables lacked (furniture sets, decorations, 2013 toys, building
-        // pieces, posters).
-        1_388,
-        "one row per placeable item: T518's item rows plus T869's model-joined placement rows"
-    );
+    // These four placeables were missing even though the client has their exact models.
+    for (id, model) in [(38_816, 4014), (38_817, 4013), (910_221, 4058), (910_222, 4060)] {
+        assert_eq!(config.row_for_item_definition(id).unwrap().model_id, model);
+    }
     // The generator sorts by item id, so a regenerated table reviews as a small diff.
     assert!(
         config

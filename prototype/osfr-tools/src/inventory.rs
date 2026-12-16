@@ -409,6 +409,9 @@ struct Manifest {
     profiles: Vec<Profile>,
     spans: Vec<Span>,
     definitions: Vec<Definition>,
+    /// Target item -> item lending its model and texture, not its effects or stats.
+    #[serde(default)]
+    weapon_appearance_sources: BTreeMap<i32, i32>,
 }
 
 struct Content {
@@ -627,7 +630,13 @@ impl Inventory {
         for definition in definitions.values().filter(|d| d.slot == 7 && d.wield_type > 0) {
             weapon_wield.entry(definition.class_id).or_insert(definition.wield_type);
         }
-        add_weapon_abilities(directory, &mut definitions, &captured_definition_ids, &weapon_wield);
+        prepare_weapons(
+            directory,
+            &mut definitions,
+            &captured_definition_ids,
+            &weapon_wield,
+            &manifest.weapon_appearance_sources,
+        )?;
         let content = Arc::new(Content {
             player_guid: manifest.player_guid,
             default_state: manifest.default_state,
@@ -809,6 +818,23 @@ impl Inventory {
             .definitions
             .get(&definition_id)
             .map(|definition| definition.bytes.as_slice())
+    }
+
+    /// Type 5 cards carry the recipe id in Param1 (`Unknown36`, the word after ResellValue
+    /// in `00919e10`). Only a permanent, unapplied unit in the bag can teach a recipe.
+    pub(crate) fn held_recipe_id(&self, definition_id: i32) -> Option<u32> {
+        if !self.state.items.iter().any(|item| {
+            item.definition_id == definition_id
+                && item.rental.is_none()
+                && item.spendable() > item.consumed_count
+        }) {
+            return None;
+        }
+        let bytes = self.definition_record(definition_id)?;
+        if le::i32(bytes, past_model_strings(bytes)? + 4)? != 5 {
+            return None;
+        }
+        le::u32(bytes, resell_value_offset(bytes)? + 4)
     }
 
     /// The definition's coin purchase price, which the merchant stock list displays. `None`
@@ -1932,15 +1958,35 @@ pub const ITEM_ABILITY_BASE: i32 = 1_000_000_000;
 /// under ids `ITEM_ABILITY_BASE` maps back to it (R). Captured rows stay as live sent them. Needs
 /// `opening-abilities.json` and `weapon_kits.json` beside the catalogue; without them (the item
 /// table's wire pin folder) rows stay as encoded.
-fn add_weapon_abilities(
+fn prepare_weapons(
     directory: &Path,
     definitions: &mut BTreeMap<i32, Definition>,
     captured: &BTreeSet<i32>,
     wield: &BTreeMap<i32, i32>,
-) {
+    appearance_sources: &BTreeMap<i32, i32>,
+) -> io::Result<()> {
     let Ok(abilities) = osfr_tools::opening_abilities::OpeningAbilities::load(directory) else {
-        return;
+        return Ok(());
     };
+    // The owner's definition and observers' attachments must describe the same prop.
+    // Never borrow the donor's dye, effects, abilities or identity.
+    for (&id, &source) in appearance_sources {
+        if !definitions.contains_key(&id) || captured.contains(&id) {
+            continue;
+        }
+        let donor = definitions.get(&source)
+            .filter(|d| d.slot == 7 && !d.model.is_empty() && !appearance_sources.contains_key(&source))
+            .ok_or_else(|| invalid("invalid weapon appearance source"))?;
+        let model = donor.model.clone();
+        let texture = donor.texture.clone();
+        let target = definitions.get_mut(&id).filter(|d| d.slot == 7)
+            .ok_or_else(|| invalid("invalid weapon appearance target"))?;
+        let end = past_model_strings(&target.bytes).ok_or_else(|| invalid("invalid weapon model strings"))?;
+        target.bytes.splice(46..end, (model.len() as i32).to_le_bytes().into_iter()
+            .chain(model.bytes()).chain((texture.len() as i32).to_le_bytes()).chain(texture.bytes()));
+        target.model = model;
+        target.texture = texture;
+    }
     for definition in (definitions.values_mut()).filter(|d| d.slot == 7 && !captured.contains(&d.id)) {
         if !ability_entries(&definition.bytes).is_some_and(|entries| entries.len() == 0) {
             continue;
@@ -1957,6 +2003,7 @@ fn add_weapon_abilities(
         put(&mut definition.bytes, entries.len() as i32);
         entries.iter().flatten().for_each(|word| put(&mut definition.bytes, *word));
     }
+    Ok(())
 }
 
 fn weapon_identity(item_id: i32, record: &[u8]) -> crate::encounter::kits::WeaponFacts {

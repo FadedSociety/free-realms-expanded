@@ -193,10 +193,12 @@ impl Gameplay {
             return;
         };
         let calendar = areas.calendar();
-        shop.follow_events(|key| {
+        if shop.follow_events(|key| {
             (calendar.is_running(key, areas, unix_ms))
                 .then(|| calendar.running_until(key, areas, unix_ms).unwrap_or(0))
-        });
+        }) {
+            self.pets.follow_earn_seasons(|item| shop.in_season(item));
+        }
     }
 
     /// FRX-7: whether calendar event `key` runs now for this session — the one shared gate

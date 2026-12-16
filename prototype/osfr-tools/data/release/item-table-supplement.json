@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "source": {
+    "movement": "(R) ItemClasses.txt WIELD_TYPE matched to client AnimationGroups.xml: Precursor and Molten hover boots, Sci-Fighter outfit and ice skates. See NOTICE for Sanctuary data.",
     "farm_supplies": "Basic Topsoil lots 78660-78662, seeds (category 302) and supplies (307) missing from inventory.json: FreeRealms-Legacy@9e08202 ClientItemDefinitions, identical in Sanctuary-main@10f129e, with Param1 in Unknown36. Wug sells supplies and Basic Topsoil (client 436188); assortment inferred from Vending Machine wiki rev 46940 (R).",
     "chests": "Ids 910100-910104 are reconstructed (no catalogue holds a Type 28 chest). Each row is the chest opened in the real client on 2026-10-09 (lab report mystery-chest-intake-20261009T192906Z: Type 28, category 408, rarity 3, no trade, no sale, single use), with the series' client text (locale) and icon (Resources/Images/ImageSets.txt mysterychest, mysterychest_scifi, mysterychest_sunstone, mysterychest_seasonal, mysterychest_genie).",
     "prizes": "Prize definitions the shipped inventory and item table lack, from the FreeRealms-Legacy@9e08202 ClientItemDefinitions (AGPL-3.0), each identical in Sanctuary-main@10f129e; the base tint variant of each set piece.",
@@ -455,8 +456,12 @@
   "wield_by_class": {
     "10": 10,
     "144": 15,
+    "147": 22,
+    "148": 23,
     "149": 20,
+    "150": 24,
     "158": 27,
+    "160": 29,
     "17": 12,
     "18": 11,
     "181": 8,

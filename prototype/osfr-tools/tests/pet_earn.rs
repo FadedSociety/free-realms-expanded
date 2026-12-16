@@ -367,6 +367,116 @@ fn do_trick(game: &mut Gameplay, at: u64) -> Vec<Vec<u8>> {
     replies
 }
 
+/// A closed season holds the payout, not the counter or a later year-round reward.
+#[test]
+fn seasonal_pets_wait_for_their_event_and_join_once_without_another_kill() {
+    let rows = json!([
+        row("spider", "kill", 1, 17_536),
+        row("hog", "kill", 2, 17_557),
+        row("cupcake", "kill", 3, 77_461),
+        row("year-round", "kill", 4, CHAR),
+    ]);
+    let fixture = Fixture::for_character(CHARACTER);
+    std::fs::write(
+        fixture.path().join(EARN_FILE),
+        json!({"schema_version": 1, "enabled": true, "rows": rows}).to_string(),
+    )
+    .unwrap();
+    let mut pets = PetService::new(content())
+        .unwrap()
+        .with_earn_rules_in(fixture.path());
+    pets.earn_bump("kill", 4);
+    let mut game = Gameplay::load(fixture.path(), None).unwrap();
+    game.set_event_clock(Some(1_784_116_800_000)); // July
+    game.set_world_dir(Some(fixture.open_live_events([]))).unwrap();
+    game.adopt_pets(pets.document_value()).unwrap();
+    game.initialize_world(&who(), START).unwrap();
+
+    let mut now = START;
+    let mut expected = Vec::new();
+    for (clock, item) in [
+        (1_784_116_800_000, CHAR),   // July
+        (1_792_065_600_000, 17_536), // Halloween
+        (1_796_904_000_000, 17_557), // Snow Days
+        (1_809_950_400_000, 77_461), // Birthday Bash
+    ] {
+        now += 1_100;
+        game.set_event_clock(Some(clock));
+        game.tick_with_pets(&who(), now).unwrap();
+        game.pet_tick(&who(), now + 100);
+        expected.push(i64::from(item));
+        let saved = game.pets_document().unwrap();
+        let owned: Vec<_> = saved["pets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|pet| pet["adoption_item_definition_id"].as_i64().unwrap())
+            .collect();
+        assert_eq!(owned, expected);
+        assert_eq!(saved["earn"]["counts"]["kill"], 4);
+    }
+}
+
+#[test]
+fn a_shared_field_kill_earns_the_pet_once_per_credited_player() {
+    const TARGET: u64 = 1_790_001;
+    let fixture = Fixture::for_character(CHARACTER).with_field_enemies(&[json!({
+        "guid": TARGET, "definition_id": 940_203, "model_id": 3, "name_id": 100,
+        "name": "Synthetic target", "texture_alias": "", "position": [0, 0, 0],
+        "max_health": 1, "damage": 1, "boss": false, "level": 1,
+        "respawn_seconds": 60, "aggro_range": 8.0, "leash_radius": 12.0,
+        "behaviour": {"mode":"stationary","reach":2.5,"attack_ms":1000}
+    })]);
+    fixture.copy_content(EARN_FILE);
+    let mut pets = PetService::new(content())
+        .unwrap()
+        .with_earn_rules_in(fixture.path());
+    let first = pets
+        .earn_rules()
+        .rows()
+        .iter()
+        .find(|r| r.counter == "kill")
+        .unwrap();
+    let (goal, item) = (first.at, first.item_id);
+    pets.earn_bump("kill", goal - 1);
+
+    let player = |guid| {
+        let at = npc_quest_chain::character_at_for(guid, 0, [0.; 3]);
+        let mut game = npc_quest_chain::zone_player(&fixture, guid, 43);
+        game.adopt_pets(pets.document_value()).unwrap();
+        game.initialize_world(&at, START).unwrap();
+        (game, at)
+    };
+    let (mut killer, a) = player(CHARACTER);
+    let (mut member, b) = player(702);
+    let mut field = killer.take_shared_fields().unwrap();
+    member.take_shared_fields();
+    field.set_parties(
+        [(a.guid, (1, a.position)), (b.guid, (1, b.position))].into(),
+        60.0,
+    );
+    let (_, now) = npc_quest_chain::kill_shared_target(
+        &mut killer,
+        &mut field,
+        &BTreeSet::from([TARGET]),
+        &a,
+        TARGET,
+        START + 1_000,
+    );
+    for (game, at) in [(&mut killer, &a), (&mut member, &b)] {
+        game.tick_shared_effects(&mut field, at, now).unwrap();
+        game.tick_shared_effects(&mut field, at, now + 100).unwrap();
+        assert!(game.take_group_credits().is_empty(), "no second group credit");
+        assert!(game.pet_tick(at, now + 200).unwrap().changed);
+        game.pet_tick(at, now + 300);
+        let saved = game.pets_document().unwrap();
+        assert_eq!(saved["earn"]["counts"]["kill"], goal, "player {}", at.guid);
+        let roster = saved["pets"].as_array().unwrap();
+        assert_eq!(roster.len(), 1);
+        assert_eq!(roster[0]["adoption_item_definition_id"], item);
+    }
+}
+
 /// The real entry path: a content directory with the shipped table, a summoned dog, and the
 /// client's 53/7 trick requests through `Gameplay::handle_in_world`. The goal of the first
 /// trick-ladder row is read from the table, so tuning it does not move this test.

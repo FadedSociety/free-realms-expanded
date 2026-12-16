@@ -75,7 +75,11 @@ impl Gameplay {
                     .and_then(|p| u32::try_from(p).ok())
                     .unwrap_or(0);
                 (fact.ability, fact.item) = (None, None);
-                self.credit_kill(fact, &mut out)
+                // The host discards an unchanged staged member before the next pet tick.
+                let before = self.pets.earn_count("kill");
+                let result = self.credit_kill(fact, &mut out);
+                out.changed |= self.pets.earn_count("kill") != before;
+                result
             }
             other => self.npc_quest_event(other, &mut out),
         };
@@ -169,6 +173,17 @@ mod tests {
             .npc_quest_event(kill(Some(12_520)), &mut out)
             .unwrap();
         assert_eq!(member.take_group_credits().len(), 1);
+    }
+
+    #[test]
+    fn a_shared_arena_kill_marks_pet_progress_for_save_without_a_quest() {
+        let mut member = game();
+        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        member.pets = member.pets.with_earn_rules_in(&directory);
+        let out = member.receive_group_credit(kill(Some(12_520))).unwrap();
+        assert!(out.changed, "the host must keep the staged member");
+        assert_eq!(member.pets.earn_count("kill"), 1);
+        assert!(member.take_group_credits().is_empty());
     }
 
     #[test]

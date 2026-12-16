@@ -122,7 +122,7 @@ GIFTS = [
                     {"item": 69558, "gender": 1}, {"item": 69553, "gender": 2}, {"item": 69555, "gender": 1},
                     {"item": 69552, "gender": 2}, {"item": 36043, "gender": 1}, {"item": 69554, "gender": 2},
                     69818, 69845, 69847, 69848, 69846],
-        "source": f"Super Spooktacular's Mystery Gift (2013), {SPOOK}: 'can be anything from candy to a nifty costume'. 12 costumes (Bixie, Changeling Ninja, Chatty, Chugawug, Darkthorne, Floren, Man-Eating Plant, Robgoblin, Shambler, Tree Soldier, Valerian, Yeti), 12 face paint cards (Bandit, Flower, Gothic Rag Doll, Kitty, Phantom, Saber-toothed, Sea Monster, Starry Moons, The Monster, Tiger, Troll, Witch; each a boys' or girls' row in the item table) and 5 candies (Pumpkin, Skeleton, Tarantula, Widow, Wraith). Item 9099 is the client's 'Mystery Gift' (type 6, icon 6412; 9100-9111 are copies of it and quests pay the lowest). (R) Phantom and Troll Face Paint Card have two rows each; the lowest id is used. (R) Equal odds.",
+        "source": f"Super Spooktacular's Mystery Gift (2013), {SPOOK}: 'can be anything from candy to a nifty costume'. 12 costumes (Bixie, Changeling Ninja, Chatty, Chugawug, Darkthorne, Floren, Man-Eating Plant, Robgoblin, Shambler, Tree Soldier, Valerian, Yeti), 12 face paint cards (Bandit, Flower, Gothic Rag Doll, Kitty, Phantom, Saber-toothed, Sea Monster, Starry Moons, The Monster, Tiger, Troll, Witch; each a boys' or girls' row in the item table) and 5 candies (Pumpkin, Skeleton, Tarantula, Widow, Wraith). Keep the original 9099 pool for previously issued gifts. New Halloween quests use 10434 (item_halloween_mystery_gift, icon 4759). (R) Phantom and Troll Face Paint Card have two rows each; the lowest id is used. (R) Equal odds.",
     },
     {
         "definition_id": 7892,
@@ -131,6 +131,32 @@ GIFTS = [
         "source": "Festival of Hearts Mystery Gift (fanbyte Category:Festival_of_Hearts, Mystery Gifts; audit lab/autopilot/opus/audits/events/festival_of_hearts.md): its 10 named prizes, Be-Mine Small Floral Arrangement, Candy Hearts, Cupid Cut-Out Cookie, Cupid's Arrow, Heart-Shaped Sucker, Hearts Wall Sticker, Large Heart Wall Sticker, Small Heart Wall Sticker, Teddy Bear and Valentine Party Popper. Item 7892 is the client's 'Festival of Hearts Mystery Gift' (type 6, icon 6098; 7893-7905 are copies of it and quests pay the lowest). (R) Equal odds.",
     },
 ]
+
+# Variants share a name but not an event. Do not reinterpret 9099 on old saves.
+GIFTS.append({**GIFTS[0], "definition_id": 10434})
+BIRTHDAY_PRIZES = [9092, 9093, 9094, 9095, 9096, 9097, 9098, 77435, 77436, 77438, 77439,
+                   77440, 77442, 77451, 77453, 77455, 77456, 77457]
+GIFTS.extend([
+    {
+        "definition_id": 9100,
+        "name": "Mystery Gift",
+        "rewards": BIRTHDAY_PRIZES,
+        "source": "Fanbyte Category:Birthday_Bash, Mystery Gifts. (R) Birthday icon 6412; equal odds among shared rewards, excluding the two A Piece of Cake cupcakes.",
+    },
+    {
+        "definition_id": 9101,
+        "name": "Mystery Gift",
+        "rewards": BIRTHDAY_PRIZES + [{"item": 77437, "count": 3}, 77443],
+        "source": "Fanbyte Category:Birthday_Bash, A Piece of Cake only. Vanilla Cupcakes x3 (jCgyPxVDJD8 0:48). (R) Include shared prizes, one Chocolate Cupcake, equal odds.",
+    },
+    {
+        "definition_id": 11019,
+        "name": "Mystery Gift",
+        "rewards": [9116, 9117, {"item": 10328, "members": True}, {"item": 10329, "members": True},
+                    14299, 14300, 14309, 14310, 15896, 16039, 16040, 16041, 16042, 16043, 16044],
+        "source": "Fanbyte Category:Summer_Camp, Known gifts; member restriction from both Flair Shard pages. (R) Summer icon 6454, equal odds among eligible rewards.",
+    },
+])
 
 # Event NPCs the client gives a body named after them (Models.txt, the community client's
 # Assets_manifest.txt), the wiki line that puts them in costume, and the season (the event's
@@ -232,14 +258,19 @@ QF_CLOSE = {
 
 
 def reward_cells(row, names, qr):
-    """The page's PC item cells as ({name, count, ids, picks, close}, ...) and the cells no item
-    row matches, each with its reason. A cell "A or B" is two cells, and so is "A, B" (L1246:
-    the SG Tour 400 pages list two prizes in one cell); single-gender cells that together cover
-    boys and girls each pay their own wearer."""
+    """The page's PC item cells as ({name, count, ids, picks, close}, ...) and the unmatched
+    or conditional cells, each with its reason. A cell "A or B" is two cells, and so is "A, B"
+    (L1246: the SG Tour 400 pages list two prizes in one cell); single-gender cells that
+    together cover boys and girls each pay their own wearer."""
     rewards, unresolved = [], []
     cells = []
     for cell in (c for c in qr.pc_cells(row.get("rewards_wiki") or []) if c.get("type") == "item"):
         name = cell.get("name") or ""
+        # A leading number can be part of the name, not a stack size ("12 Days Present").
+        raw = cell.get("raw") or ""
+        if raw[:1].isdigit() and raw != name and qr.norm(raw) in names:
+            cells.append(dict(cell, name=raw, count=1))
+            continue
         parts = re.split(r"\s+or\s+|,\s+", name)
         if len(parts) > 1 and not qr.resolve(name, names) and all(qr.resolve(p, names) for p in parts):
             cells += [dict(cell, name=p) for p in parts]
@@ -261,11 +292,19 @@ def reward_cells(row, names, qr):
                 reason = "no item row has this name"
             unresolved.append({"name": name, "reason": reason})
             continue
+        item_ids = sorted({i for i, _ in ids})
+        if TWELVE_DAYS.match(row["title"]) and name.startswith("12 Days Bow - Day "):
+            unresolved.append({
+                "name": name,
+                "reason": "free only on the first day offered; later completions require a purchased bow (client 441441, 441450)",
+                "ids": item_ids,
+            })
+            continue
         many = re.match(r"x(\d+)\s", name)
         rewards.append({
             "name": name,
             "count": int(many.group(1)) if many else int(cell.get("count") or 1),
-            "ids": sorted({i for i, _ in ids}),
+            "ids": item_ids,
             "genders": sorted({g for _, g in ids}),
             "picks": qr.picks(ids),
             "close": close[1] if close else None,

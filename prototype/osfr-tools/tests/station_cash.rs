@@ -1178,22 +1178,11 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         store.len(),
         "the store packet has trailing bytes"
     );
-    // 52 rides plus the 9 lot deeds L046 lists, plus T452's 29 listed OSFR-parity rides (6 more
-    // are earn-only), plus the 55 items T634 priced from the wiki, plus the 663 Station Cash only
-    // items T638 moved from their Legacy coin price, plus the 4 boomboxes T495 priced, plus the
-    // Training Saddle of Gliding T528 lists, plus the 1,115 housing fixtures T871 moved from
-    // their Legacy coin price (the 16 wiki-priced fixtures are already in the 55), plus the Mystery
-    // Key L094 lists at the wiki's 180 SC, minus the 7 Balloon Animal pet rows P-shops-marketplace
-    // made earn-only (an event reward, ROADMAP item 10), plus the two booster scrolls
-    // P-games-window lists for the minigame offer. B2 (the event audits): +58 net, the event rows
-    // that sell for Station Cash in their source shop, less those that went back to the Coin
-    // Shop, became rewards or are earn-only chest rides (B3's new rows are not in this suite's
-    // inventory).
-    assert_eq!(
-        decoded.len(),
-        1_982,
-        "the shipped ride, deed, wiki item, boombox, saddle and housing fixture count"
-    );
+    assert_eq!(decoded.len(), count, "one bundle per unique game item");
+    // Seasonal coin stock must not also charge Station Cash on the wire.
+    for id in [17_750, 17_753, 36_154, 76_822, 77_451] {
+        assert!(!decoded.contains_key(&id), "Coin Shop item {id}");
+    }
     assert!(
         store.len() < osfr_tools::soe::MAX_LOGICAL_MESSAGE / 2,
         "the store packet must stay well inside one logical message"

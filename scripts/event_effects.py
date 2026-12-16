@@ -234,9 +234,13 @@ ROWS = [
 
 # Placed props: the item puts a clickable prop down (placed_cakes.json, T557) and each click gives
 # the clicker one outcome. (key, event, prop model, [(outcome effect, ms)], evidence)
+TURKLETON = ("festival_of_hearts", 2061, [({"transform": {"model_id": 2033, "poof_effect_id": POOF}}, 10 * MIN)])
+TURKLETON_SOURCE = ("fanbyte Turkleton_Treats 'you and your friends will turn into a chocolate bear', "
+                    "'When clicked on, you will turn into a small chocolate bear for 10 minutes'; "
+                    "prop 2061 evnt_valentines_treat_basket_01.adr; bear 2033 teddybear_m_basic.adr (R)")
 PLACED = [
-    (77330, "festival_of_hearts", 2061, [({"transform": {"model_id": 2033, "poof_effect_id": POOF}}, 10 * MIN)],
-     "fanbyte Turkleton_Treats 'you and your friends will turn into a chocolate bear', 'When clicked on, you will turn into a small chocolate bear for 10 minutes'; prop 2061 evnt_valentines_treat_basket_01.adr; bear 2033 teddybear_m_basic.adr (R)"),
+    (17904, *TURKLETON, "inventory.json matches 77330 on text, icon, ability and SingleUse; " + TURKLETON_SOURCE),
+    (77330, *TURKLETON, TURKLETON_SOURCE),
     (77459, "birthday_bash", 407, [({"transform": {"model_id": 152, "poof_effect_id": POOF}}, 30 * MIN)],
      "item text 'It's made out of real cakelings...'; prop 407 mkt_cakes_glerga_01.adr; outcome cakeling 152 cakeling_m_basic.adr and 30 minutes (R, as the regional birthday cakes)"),
     ("Toxic Barrel", "halloween", 4592, [({"aura": {"composite_effect_id": 15974}}, 30 * MIN)],
@@ -359,6 +363,8 @@ C3_ROWS = [
      "item text 'A huge potion that heals lots of health.'; fandom wiki Ginormous Health Potion 'Heals you for 25% health/second for 3 seconds.': 75% over 3 s; cast 16324 and recast 30 s (" + FORK + " ability 4698, R)"),
     (11005, C3, restore(energy=20, instant=2, over_ms=5_000, cast=16325), 30000,
      "item text 'A potion that restores some of your energy over 5 seconds.'; no wiki page: 20, 2 at once (R: one step below the Medium Energy Potion's wiki 35, as the Large is one above at 50), over our client's 5 s; cast 16325 and recast 30 s (" + FORK + " ability 4693, R)"),
+    (11644, C3, boost("stars", 50, 30 * MIN), 5000,
+     "inventory.json matches Super Star Booster 78 on text, icon, ability and SingleUse; fanbyte '+50% Stars'; 30 minutes (R, " + FORK + " ability 203)"),
     (16033, C3, burst(15656, 10_000), 10000,
      "item text 'This firework launches golden sparkles into the air.'; effect 15656 for 10 s (" + FORK + " ability 4066)"),
     (16034, C3, burst(15658, 10_000), 10000,
@@ -678,7 +684,6 @@ LEFT = {
     78137: "Mystery Key is spent by opening a Mystery Chest ('Click Use from the Mystery Chest you want to unlock'), mystery_chest.rs; it has no use of its own.",
     21824: "Royal Stew Du Jour: the wiki gives 'increases movement speed by 50%'; there is no consumable speed buff yet (the ride owns stat 2, mounts.rs).",
     21813: "Crispy Choychoy Delight: no wiki page; its sibling Royal Stew Du Jour (ability 2654 next to its 2653) raises movement speed by 50% (R), and there is no consumable speed buff yet.",
-    76641: "Jingle Bell Boombox 76641 is a Class 9 twin of 878 (same name and ability 5087): the boombox catalogue is pinned to the client's Class 171 items (tests/boombox_catalogue.rs), its owner's call.",
 }
 
 

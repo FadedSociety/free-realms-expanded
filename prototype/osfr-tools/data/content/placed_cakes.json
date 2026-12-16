@@ -478,6 +478,34 @@
       "source": "C3 item_behaviour: item text 'Dazzle your friends and wake your neighbors with this box of explosive fun!'; prop 1836 hsg_crate_01.adr; Sanctuary-BubbaJoeX Consumables.json Cakes ItemId 15915 sets off 15656, 15657, 15658, 15661, 15664, 15717, 15727, 15729 and 15731; a click sets one of the first eight off on the clicker for 10 s (R: eight outcomes is the table's cap); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
     },
     {
+      "item_id": 17904,
+      "name_id": 134703,
+      "model_id": 2061,
+      "cursor_id": 5,
+      "animation_id": 1,
+      "spawn_effect_ids": [
+        21
+      ],
+      "lifetime_ms": 60000,
+      "item_cooldown_ms": 60000,
+      "click_window_ms": 5000,
+      "click_range_m": 5.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 3843,
+      "outcomes": [
+        {
+          "effect": {
+            "transform": {
+              "model_id": 2033,
+              "poof_effect_id": 21
+            }
+          },
+          "duration_ms": 600000
+        }
+      ],
+      "source": "B1 festival_of_hearts: inventory.json matches 77330 on text, icon, ability and SingleUse; fanbyte Turkleton_Treats 'you and your friends will turn into a chocolate bear', 'When clicked on, you will turn into a small chocolate bear for 10 minutes'; prop 2061 evnt_valentines_treat_basket_01.adr; bear 2033 teddybear_m_basic.adr (R); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
+    },
+    {
       "item_id": 48100,
       "name_id": 139461,
       "model_id": 897,

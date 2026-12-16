@@ -734,6 +734,46 @@
       ]
     },
     {
+      "item_id": 76641,
+      "model_id": 1936,
+      "kind": "synchronized",
+      "dance_sequence": [3531, 3532, 3533, 3534],
+      "clip_ms": {
+        "1": [4834, 4434, 6667, 10667],
+        "2": [4834, 4434, 6667, 10667],
+        "60": [4834, 2967, 6667, 11000],
+        "61": [4834, 4434, 6667, 10667]
+      },
+      "blend_ms": 600,
+      "tints": [
+          {"alias": "", "song_effect_id": 0}
+      ],
+      "standing_animation_id": 0,
+      "priority": 0,
+      "transform_model_id": 0,
+      "transform_reapply_ms": 0,
+      "duration_ms": 180000,
+      "range_m": 15,
+      "spawn_offset_m": 2,
+      "recast_ms": 180000,
+      "texture_alias": "",
+      "tint_id": 0,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Release item-table.json: Jingle Bell Boombox 76641 and 878 share Class 9, Type 1, NameId 134440, DescriptionId 134547, icon 5867, TintAlias dyetint, ActivatableAbilityId 5087 and SingleUse false."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt:1910 1936^mkt_boombox_xmas_01.adr; AnimationTypes.xml:1041-1044 emo_dance_xmas_01 through emo_dance_xmas_04."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Same use as 878: Legacy@9e08202 ClientItemDefinitions.json names mkt_boombox_xmas_01.adr and boombox-xmas-M for 878; the actor has no texture or tint aliases. Sanctuary-main@10f129e Consumables.json:3 supplies the synchronized sequence, clip lengths and blend. Duration, range, offset and recast follow 878."
+        }
+      ]
+    },
+    {
       "item_id": 76927,
       "model_id": 1062,
       "kind": "synchronized",

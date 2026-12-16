@@ -218,6 +218,43 @@ fn the_session_calendar_gates_the_marketplace_screen() {
 }
 
 #[test]
+fn seasonal_shelves_grant_the_right_items_only_while_open() {
+    let mut shop = shop_from(&stores(), 10_000, 500);
+    for (event, item, price, exclusive) in [
+        ("halloween", 17_753, 2_500, Some(69_442)),
+        ("festival_of_hearts", 76_822, 2_000, Some(17_893)),
+        ("snow_days", 36_154, 200, None),
+        ("birthday_bash", 77_451, 100, None),
+    ] {
+        shop.follow_events(|key| (key == event).then_some(1));
+        assert!(shop.window_lists(item));
+        assert!(shop.sc_catalogue().listing(item as u32).is_none());
+        if let Some(exclusive) = exclusive {
+            assert!(shop.sc_catalogue().listing(exclusive).is_some());
+        }
+        for surface in [22_946, 22_948] {
+            assert!(shop.sc_catalogue().listing(surface).is_none());
+        }
+        let balance = shop.inventory().state().coins;
+        let bought = shop.handle(&coin_buy(item, 1)).unwrap();
+        assert_eq!(bought.result_code, coin_shop::RESULT_SUCCESS, "{item}");
+        assert!(shop.inventory().state().items.iter().any(|row| row.definition_id == item));
+        assert_eq!(shop.inventory().state().coins, balance - price);
+        shop.follow_events(|_| None);
+        assert!(!shop.handle(&coin_buy(item, 1)).unwrap().changed);
+        assert_eq!(shop.inventory().state().coins, balance - price);
+        if let Some(exclusive) = exclusive {
+            assert!(shop.sc_catalogue().listing(exclusive).is_none());
+        }
+    }
+    for (item, price) in [(53, 12), (54, 12), (57, 12), (865, 540), (867, 540)] {
+        let balance = shop.inventory().state().coins;
+        assert_eq!(shop.handle(&coin_buy(item, 1)).unwrap().result_code, coin_shop::RESULT_SUCCESS);
+        assert_eq!(shop.inventory().state().coins, balance - price);
+    }
+}
+
+#[test]
 fn currency_and_price_come_from_the_audited_rows() {
     let rows = rows();
     let coins = |id: i64| rows[&id]["purchase_price_coins"].as_u64();
@@ -230,6 +267,11 @@ fn currency_and_price_come_from_the_audited_rows() {
     // Coin Shop rows back on coins at the Coin Shop price, not Station Cash.
     for (id, price) in [
         (16_840, 50),
+        (17_750, 100),
+        (17_753, 2_500),
+        (76_822, 2_000),
+        (36_154, 200),
+        (77_451, 100),
         (16_858, 5_000),
         (16_039, 750),
         (14_299, 50),
@@ -241,14 +283,7 @@ fn currency_and_price_come_from_the_audited_rows() {
             "{id} is a Coin Shop row"
         );
     }
-    // A Coin Shop row no coin window can show (not in the client's captured Coin Shop list, no
-    // vendor) stays on the Marketplace, so it stays buyable, and says why.
-    for id in [76_822, 36_154, 77_451] {
-        assert_eq!(coins(id), None, "{id}");
-        assert!(sc(id).is_some(), "{id} keeps its Marketplace price");
-        let basis = rows[&id]["price_provenance"]["basis"].as_str().unwrap();
-        assert!(basis.contains("kept on the Marketplace"), "{id}: {basis}");
-    }
+
     // Wiki Coin Shop prices: the Halloween and Snow Days pet pals, the Lovely T-Shirt.
     for (id, price) in [
         (17_520, 45_000),

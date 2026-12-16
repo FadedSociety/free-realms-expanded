@@ -183,7 +183,7 @@
         69848,
         69846
       ],
-      "source": "Super Spooktacular's Mystery Gift (2013), fanbyte Category:Super_Spooktacular, 2013 quest series (lab/references/fanbyte-events-20261111/super_spooktacular.html): 'can be anything from candy to a nifty costume'. 12 costumes (Bixie, Changeling Ninja, Chatty, Chugawug, Darkthorne, Floren, Man-Eating Plant, Robgoblin, Shambler, Tree Soldier, Valerian, Yeti), 12 face paint cards (Bandit, Flower, Gothic Rag Doll, Kitty, Phantom, Saber-toothed, Sea Monster, Starry Moons, The Monster, Tiger, Troll, Witch; each a boys' or girls' row in the item table) and 5 candies (Pumpkin, Skeleton, Tarantula, Widow, Wraith). Item 9099 is the client's 'Mystery Gift' (type 6, icon 6412; 9100-9111 are copies of it and quests pay the lowest). (R) Phantom and Troll Face Paint Card have two rows each; the lowest id is used. (R) Equal odds."
+      "source": "Super Spooktacular's Mystery Gift (2013), fanbyte Category:Super_Spooktacular, 2013 quest series (lab/references/fanbyte-events-20261111/super_spooktacular.html): 'can be anything from candy to a nifty costume'. 12 costumes (Bixie, Changeling Ninja, Chatty, Chugawug, Darkthorne, Floren, Man-Eating Plant, Robgoblin, Shambler, Tree Soldier, Valerian, Yeti), 12 face paint cards (Bandit, Flower, Gothic Rag Doll, Kitty, Phantom, Saber-toothed, Sea Monster, Starry Moons, The Monster, Tiger, Troll, Witch; each a boys' or girls' row in the item table) and 5 candies (Pumpkin, Skeleton, Tarantula, Widow, Wraith). Keep the original 9099 pool for previously issued gifts. New Halloween quests use 10434 (item_halloween_mystery_gift, icon 4759). (R) Phantom and Troll Face Paint Card have two rows each; the lowest id is used. (R) Equal odds."
     },
     {
       "definition_id": 7892,
@@ -201,6 +201,161 @@
         76804
       ],
       "source": "Festival of Hearts Mystery Gift (fanbyte Category:Festival_of_Hearts, Mystery Gifts; audit lab/autopilot/opus/audits/events/festival_of_hearts.md): its 10 named prizes, Be-Mine Small Floral Arrangement, Candy Hearts, Cupid Cut-Out Cookie, Cupid's Arrow, Heart-Shaped Sucker, Hearts Wall Sticker, Large Heart Wall Sticker, Small Heart Wall Sticker, Teddy Bear and Valentine Party Popper. Item 7892 is the client's 'Festival of Hearts Mystery Gift' (type 6, icon 6098; 7893-7905 are copies of it and quests pay the lowest). (R) Equal odds."
+    },
+    {
+      "definition_id": 10434,
+      "name": "Mystery Gift",
+      "rewards": [
+        69107,
+        69108,
+        69109,
+        69110,
+        69111,
+        69112,
+        69113,
+        69115,
+        69116,
+        69117,
+        69114,
+        69118,
+        {
+          "item": 69560,
+          "gender": 1
+        },
+        {
+          "item": 69551,
+          "gender": 2
+        },
+        {
+          "item": 69549,
+          "gender": 2
+        },
+        {
+          "item": 69550,
+          "gender": 2
+        },
+        {
+          "item": 36042,
+          "gender": 1
+        },
+        {
+          "item": 69559,
+          "gender": 1
+        },
+        {
+          "item": 69558,
+          "gender": 1
+        },
+        {
+          "item": 69553,
+          "gender": 2
+        },
+        {
+          "item": 69555,
+          "gender": 1
+        },
+        {
+          "item": 69552,
+          "gender": 2
+        },
+        {
+          "item": 36043,
+          "gender": 1
+        },
+        {
+          "item": 69554,
+          "gender": 2
+        },
+        69818,
+        69845,
+        69847,
+        69848,
+        69846
+      ],
+      "source": "Super Spooktacular's Mystery Gift (2013), fanbyte Category:Super_Spooktacular, 2013 quest series (lab/references/fanbyte-events-20261111/super_spooktacular.html): 'can be anything from candy to a nifty costume'. 12 costumes (Bixie, Changeling Ninja, Chatty, Chugawug, Darkthorne, Floren, Man-Eating Plant, Robgoblin, Shambler, Tree Soldier, Valerian, Yeti), 12 face paint cards (Bandit, Flower, Gothic Rag Doll, Kitty, Phantom, Saber-toothed, Sea Monster, Starry Moons, The Monster, Tiger, Troll, Witch; each a boys' or girls' row in the item table) and 5 candies (Pumpkin, Skeleton, Tarantula, Widow, Wraith). Keep the original 9099 pool for previously issued gifts. New Halloween quests use 10434 (item_halloween_mystery_gift, icon 4759). (R) Phantom and Troll Face Paint Card have two rows each; the lowest id is used. (R) Equal odds."
+    },
+    {
+      "definition_id": 9100,
+      "name": "Mystery Gift",
+      "rewards": [
+        9092,
+        9093,
+        9094,
+        9095,
+        9096,
+        9097,
+        9098,
+        77435,
+        77436,
+        77438,
+        77439,
+        77440,
+        77442,
+        77451,
+        77453,
+        77455,
+        77456,
+        77457
+      ],
+      "source": "Fanbyte Category:Birthday_Bash, Mystery Gifts. (R) Birthday icon 6412; equal odds among shared rewards, excluding the two A Piece of Cake cupcakes."
+    },
+    {
+      "definition_id": 9101,
+      "name": "Mystery Gift",
+      "rewards": [
+        9092,
+        9093,
+        9094,
+        9095,
+        9096,
+        9097,
+        9098,
+        77435,
+        77436,
+        77438,
+        77439,
+        77440,
+        77442,
+        77451,
+        77453,
+        77455,
+        77456,
+        77457,
+        {
+          "item": 77437,
+          "count": 3
+        },
+        77443
+      ],
+      "source": "Fanbyte Category:Birthday_Bash, A Piece of Cake only. Vanilla Cupcakes x3 (jCgyPxVDJD8 0:48). (R) Include shared prizes, one Chocolate Cupcake, equal odds."
+    },
+    {
+      "definition_id": 11019,
+      "name": "Mystery Gift",
+      "rewards": [
+        9116,
+        9117,
+        {
+          "item": 10328,
+          "members": true
+        },
+        {
+          "item": 10329,
+          "members": true
+        },
+        14299,
+        14300,
+        14309,
+        14310,
+        15896,
+        16039,
+        16040,
+        16041,
+        16042,
+        16043,
+        16044
+      ],
+      "source": "Fanbyte Category:Summer_Camp, Known gifts; member restriction from both Flair Shard pages. (R) Summer icon 6454, equal odds among eligible rewards."
     }
   ]
 }

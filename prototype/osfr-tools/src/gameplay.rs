@@ -1645,34 +1645,6 @@ impl Gameplay {
         available.into_iter().collect()
     }
 
-    fn learn_consumed_patterns(&mut self, before: &InventoryState) -> io::Result<Vec<Vec<u8>>> {
-        let count = |items: &[crate::inventory::InventoryItem], definition_id: i32| {
-            items
-                .iter()
-                .filter(|item| item.definition_id == definition_id)
-                .map(|item| item.count)
-                .fold(0u32, u32::saturating_add)
-        };
-        let mut packets = Vec::new();
-        let candidates: Vec<u32> = self
-            .recipe_catalog
-            .records
-            .iter()
-            .filter_map(|recipe| {
-                let id = recipe.recipe_id?;
-                let pattern = recipe.recipe_item_definition_id?;
-                (count(&before.items, pattern) > count(&self.inventory.state().items, pattern))
-                    .then_some(id)
-            })
-            .collect();
-        for id in candidates {
-            if let Some(packet) = self.learn_recipe(id)? {
-                packets.push(packet);
-            }
-        }
-        Ok(packets)
-    }
-
     pub fn reset_session(&mut self) {
         self.pending_chest = None;
         self.forging_tick_ms = None;
@@ -4698,7 +4670,6 @@ impl Gameplay {
             );
             out.nearby.extend(broadcast);
             self.npc_inventory_events(&before, &mut out)?;
-            out.replies.extend(self.learn_consumed_patterns(&before)?);
             self.resend_bar_after_weapon_change(&before, &mut out)?;
             self.sync_weapon();
         }

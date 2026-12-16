@@ -525,7 +525,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 911110,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "12 Days Present - Day 9 (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_9_snowhill_soccer_a49743)."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441521 names the present; Trina promises one present even for a missed day, but the bow is free only on the first day (441441, 441450)."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -1174,7 +1189,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -1183,7 +1198,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -1994,7 +2009,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -2003,7 +2018,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -4134,7 +4149,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -4143,7 +4158,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -4957,7 +4972,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 9100,
               "count": 1,
               "source": [
                 {
@@ -4966,7 +4981,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) birthday_bash Mystery Gift: client icon 6412, representative item 9100; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -7732,7 +7747,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -7741,7 +7756,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -8361,7 +8376,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 911112,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "12 Days Present - Day 11 (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_11_snowhill_derby_97de36)."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441523 names the present; Trina promises one present even for a missed day, but the bow is free only on the first day (441441, 441450)."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -8578,7 +8608,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -8587,7 +8617,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -8703,7 +8733,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -8712,7 +8742,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -9036,7 +9066,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -9045,7 +9075,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -11476,7 +11506,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -11485,7 +11515,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -13564,7 +13594,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -13573,7 +13603,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -14336,7 +14366,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 9100,
               "count": 1,
               "source": [
                 {
@@ -14345,7 +14375,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) birthday_bash Mystery Gift: client icon 6412, representative item 9100; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -14849,7 +14879,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -14858,7 +14888,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -16507,7 +16537,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -16516,7 +16546,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -18483,7 +18513,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -18492,7 +18522,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -27739,7 +27769,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -27748,7 +27778,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -27836,7 +27866,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 9101,
               "count": 1,
               "source": [
                 {
@@ -27845,7 +27875,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) birthday_bash Mystery Gift: client icon 6412, representative item 9101; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -28050,7 +28080,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -28059,7 +28089,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -28217,7 +28247,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 9100,
               "count": 1,
               "source": [
                 {
@@ -28226,7 +28256,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) birthday_bash Mystery Gift: client icon 6412, representative item 9100; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -28512,7 +28542,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -28521,7 +28551,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -28905,7 +28935,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -28914,7 +28944,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -30105,7 +30135,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 10434,
               "count": 1,
               "source": [
                 {
@@ -30114,7 +30144,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) halloween Mystery Gift: client icon 4759, representative item 10434; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -30188,7 +30218,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 9100,
               "count": 1,
               "source": [
                 {
@@ -30197,7 +30227,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours); the lowest id is used."
+                  "evidence": "(R) birthday_bash Mystery Gift: client icon 6412, representative item 9100; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -31028,7 +31058,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 9099,
+              "definition_id": 11019,
               "count": 1,
               "source": [
                 {
@@ -31037,7 +31067,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 34 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) summer_camp Mystery Gift: client icon 6454, representative item 11019; see mystery_chests.json for prize sources."
                 }
               ]
             }
@@ -32939,7 +32969,22 @@
       "rewards": [
         {
           "coins": 5,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 911108,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "12 Days Present - Day 7 (lab/references/quest-table-20261102/quests.json wiki:fr_quest_day_7_snowhill_racing_17d57d)."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 441519 names the present; Trina promises one present even for a missed day, but the bow is free only on the first day (441441, 441450)."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -32948,7 +32993,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) 5 coins: the wiki's 12 Days Bow - Day 7 and 12 Days Present - Day 7 have no item row; Trina Turtledove's live Day 9: Snowhill Soccer (3950114) and Day 11: Snowhill Derby (3953095) pay 5 coins."
+              "evidence": "(R) 5 coins, matching Trina Turtledove's Day 9: Snowhill Soccer (3950114) and Day 11: Snowhill Derby (3953095)."
             }
           ]
         }

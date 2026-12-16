@@ -17,9 +17,8 @@ run again after other builders add item rows (B3 adds the event items that have 
 * limited stock (owner 2026-11-11): `stock_per_event` (one shared counter per event run, kept by
   the server beside the account store), `stock_group` (rows sharing that counter) and
   `per_player`.
-* `name`: an entry for an item that has no row yet names the client NameId; every item-table or
-  supplement row with that NameId gets the entry once it exists. Until then it is reported as
-  waiting, not invented.
+* `name`: apply the client NameId to table, supplement and captured-only inventory rows.
+  An item without any definition is reported as waiting, not invented.
 
 Every touched row gets source tag B2S and a `price_provenance` with the audit unit and the source
 or the (R) reasoning. `stores.json` is patched by line (one compact row per line), the rest of the
@@ -30,6 +29,7 @@ Run from the repository root:
 `--check` writes nothing and exits 1 when the data differs from what the table says.
 """
 import json
+import runpy
 import sys
 from collections import Counter, OrderedDict
 from pathlib import Path
@@ -39,17 +39,7 @@ ROOT = Path(__file__).resolve().parents[1] / "prototype/osfr-tools/data"
 STORES = ROOT / "content/stores.json"
 VENDORS = ROOT / "content/vendors.json"
 CALENDAR = ROOT / "content/event_calendar.json"
-SNAPSHOT = ROOT / "content/startup/snapshot.json"
-# The client's Coin Shop window lists the login 165/1 lists (the captured startup snapshot) and
-# vendor windows list their stock. A Coin Shop row neither shows is bought nowhere, so a row the
-# audit moves from the Marketplace to coins stays on the Marketplace until this is True (a
-# season-aware Coin Shop list, B2 follow-up); rows that were not sold at all move to coins.
-COIN_SHOP_SHOWS_ANY_ROW = False
-KEPT_ON_MARKETPLACE = (
-    "; (R) kept on the Marketplace at its price: the client's captured Coin Shop list (login "
-    "165/1) does not hold it and no vendor stocks it, so a coin row would be shown nowhere; it "
-    "moves to coins once the Coin Shop lists event stock"
-)
+# CoinShop::window_event_rows supplies seasonal coin stock absent from the login lists.
 ITEM_TABLES = (ROOT / "release/item-table.json", ROOT / "release/item-table-supplement.json")
 TAG = "B2S"
 LEGEND = (
@@ -99,6 +89,29 @@ LEGACY_ROWS = {
 }
 
 TABLE = [
+    # Seasonal availability from the item pages; retain the existing prices and tint rows.
+    e(H, "Buff Superhero Outfit", [69442, 69443, 69444], event=H, keep=True,
+      basis="Fandom rev 33939: Marketplace during Super Spooktacular"),
+    e(H, "Buff Viking Outfit", [69477], event=H, keep=True,
+      basis="Fandom rev 33207: Marketplace during Super Spooktacular"),
+    e(H, "Candy Corn Outfit", [69833], event=H, keep=True,
+      basis="Fandom rev 33174: Marketplace during Super Spooktacular"),
+    e(H, "Caveman Outfit", [69478], event=H, keep=True,
+      basis="Fandom rev 33738: Marketplace during Super Spooktacular"),
+    e(H, "Ghost Diver Outfit", [69120, 69121, 69122], event=H, keep=True,
+      basis="Fandom rev 33013: Marketplace during Super Spooktacular"),
+    e(H, "Ghost Outfit", [69838], event=H, keep=True,
+      basis="Fandom rev 33205: Marketplace during Super Spooktacular"),
+    e(H, "Grim Reaper Outfit", [69837], event=H, keep=True,
+      basis="Fandom rev 33133: Marketplace during Super Spooktacular"),
+    e(F, "Gummy Bear", [17893], event=F, keep=True,
+      basis="Fandom rev 43316: Marketplace during Festival of Hearts"),
+    e(H, "Mummy Outfit", [69123, 69124, 69125], event=H, keep=True,
+      basis="Fandom rev 33890: Marketplace during Super Spooktacular"),
+    e(H, "The Monster Outfit", [69407, 69408, 69409], event=H, keep=True,
+      basis="Fandom rev 34316: Marketplace during Super Spooktacular"),
+    e(H, "Vampire Count Outfit", [69479, 69480, 69481], event=H, keep=True,
+      basis="Fandom rev 33297: Marketplace during Super Spooktacular"),
     # ---- Halloween (Super Spooktacular) -------------------------------------------------------
     *[e(H, n, [i], event=H, coins="cost", basis=f"{FB_HW} and fanbyte FR_Item_{n.replace(' ', '_')}: "
         "only in the Coin Shop; price is the Legacy Coin Shop Cost (L2); (R) themed event stock")
@@ -505,7 +518,18 @@ def load_items():
     items = {}
     for path in ITEM_TABLES:
         for row in json.loads(path.read_text(encoding="utf-8"))["rows"]:
-            items[int(row[0])] = row
+            items.setdefault(int(row[0]), row)
+    # Use the same wire decoder as the catalogue builder for definitions held only in
+    # inventory.json. Keep the shop's existing Legacy Cost basis for overlapping IDs.
+    catalogue = runpy.run_path(str(Path(__file__).with_name("build_item_catalogue.py")))
+    inventory = json.loads((ROOT / "release/inventory.json").read_text(encoding="utf-8"))
+    for definition in inventory["definitions"]:
+        item_id = definition["id"]
+        if item_id in items:
+            continue
+        row = catalogue["flat"](catalogue["decode"](bytes.fromhex(definition["serialized_hex"])))
+        flags = sum(int(row[key]) << bit for bit, key in enumerate(catalogue["RELEASE_FLAGS"]))
+        items[item_id] = [item_id, [row[key] for key in catalogue["RELEASE_INTS"]] + [flags]]
     return items
 
 
@@ -568,7 +592,7 @@ def apply(row, entry, item):
                           audit=entry["audit"], element=entry["element"], currency=currency)
         if value is not None:
             provenance["price"] = value
-            if currency == "station_cash" and not entry.get("kept_sc"):
+            if currency == "station_cash":
                 provenance["sc_price"] = value
                 provenance["sc_basis"] = "W" if "(R)" not in entry["basis"] else "E"
         else:
@@ -613,12 +637,11 @@ def main():
     for item_id, row in items.items():
         by_name.setdefault(row[1][0], []).append(item_id)
     events = {ev["key"] for ev in json.loads(CALENDAR.read_text(encoding="utf-8"))["events"]}
-    coin_store = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["catalogues"]["coin_store"]
-    shown = {row["id"] for row in coin_store["static_items"] + coin_store["dynamic_items"]}
-    shown |= {item_id for vendor in json.loads(VENDORS.read_text(encoding="utf-8"))["vendors"]
-              for item_id in vendor.get("item_ids", [])}
 
-    text = STORES.read_bytes().decode("utf-8")
+
+    raw = STORES.read_bytes()
+    newline = "\r\n" if b"\r\n" in raw else "\n"
+    text = raw.decode("utf-8").replace("\r\n", "\n")
     lines = text.split("\n")
     row_at = {}
     for index, line in enumerate(lines):
@@ -658,17 +681,18 @@ def main():
         elif entry["reward"] or (entry["keep"] and entry["sc"] is None and entry["coins"] is None):
             continue  # nothing to sell, nothing to gate
         else:
+            # Type 17 needs surface application, not fixture placement. Retain the
+            # catalog evidence, but never start charging for an unusable surface.
+            if item[1][9] == 17:
+                waiting.append(dict(entry, ids=[item_id]))
+                continue
             before = new_row(item_id, item)
         unit = entry["audit"]
         use = entry
         if entry["keep"] and item_id in rows:
             # a kept row keeps its price; the entry's price is only for a row it creates
             use = dict(entry, coins=None, sc=None)
-        elif (entry["coins"] is not None and not COIN_SHOP_SHOWS_ANY_ROW and item_id not in shown
-              and before.get("sc_price") is not None and not before.get("earn_only")):
-            use = dict(entry, coins=None, sc=before["sc_price"], kept_sc=True,
-                       basis=entry["basis"] + KEPT_ON_MARKETPLACE)
-            stats[(unit, "kept on SC")] += 1
+
         after = apply(before, use, item)
         if item_id not in rows:
             added[item_id] = after
@@ -782,8 +806,7 @@ def main():
 
     vendor_text = VENDORS.read_bytes().decode("utf-8")
     vendors = json.loads(vendor_text)
-    if json.dumps(vendors, indent=2, ensure_ascii=True).replace("\n", "\r\n") + "\r\n" != vendor_text:
-        raise SystemExit("vendors.json does not round-trip; patch by hand")
+    vendor_newline = "\r\n" if "\r\n" in vendor_text else "\n"
     dropped = 0
     for npc_id, item_id, _reason in VENDOR_DROPS:
         for vendor in vendors["vendors"]:
@@ -800,16 +823,24 @@ def main():
                 if it.get("stock_source", {}).get("kind") == "reconstructed":
                     coverage["reconstructed_stock_rows"] -= 1
             dropped += 1
-    new_vendor_text = json.dumps(vendors, indent=2, ensure_ascii=True).replace("\n", "\r\n") + "\r\n"
+    # A no-op must not rewrite unrelated vendor formatting. Keep the round-trip
+    # guard when a stock removal really would require rewriting the file.
+    new_vendor_text = vendor_text
+    if dropped:
+        def render(doc):
+            return (json.dumps(doc, indent=2, ensure_ascii=True) + "\n").replace("\n", vendor_newline)
+
+        if render(json.loads(vendor_text)) != vendor_text:
+            raise SystemExit("vendors.json does not round-trip; patch by hand")
+        new_vendor_text = render(vendors)
 
     units = sorted({unit for unit, kind in stats if kind != "family"})
     for unit in units:
         print(unit + ": " + ", ".join(f"{kind} {stats[(unit, kind)]}" for kind in
-                                      ("currency", "price", "added", "removed", "gated", "limited",
-                                       "kept on SC")))
+                                      ("currency", "price", "added", "removed", "gated", "limited")))
     print(f"ride families: {len(families_config)} ({sum(1 for _ in family_rows)} rows); "
           f"rows whose family changed: {stats[('rides', 'family')]}")
-    print(f"vendor rows dropped: {dropped}; entries waiting for an item row: {len(waiting)}")
+    print(f"vendor rows dropped: {dropped}; entries waiting for an item row or surface support: {len(waiting)}")
     for unit in sorted({entry["audit"] for entry in waiting}):
         names = [entry["element"] for entry in waiting if entry["audit"] == unit]
         print(f"  waiting ({unit}, {len(names)}): " + "; ".join(names))
@@ -822,7 +853,7 @@ def main():
         print("event shops: data matches the table")
         return 0
     if new_text != text:
-        STORES.write_bytes(new_text.encode("utf-8"))
+        STORES.write_bytes(new_text.replace("\n", newline).encode("utf-8"))
     if new_vendor_text != vendor_text:
         VENDORS.write_bytes(new_vendor_text.encode("utf-8"))
     print(f"wrote: {len(changed)} rows changed, {len(added)} rows added, {dropped} vendor rows dropped")

@@ -41,6 +41,8 @@ use std::{
     },
 };
 
+const JINGLE: i32 = 878;
+const JINGLE_ALT: i32 = 76641; // in the release table, not the Legacy catalogue
 const TOTEM: i32 = 8185; // owned outright in the tests below
 const REALMS_ROLL: i32 = 1180; // a rental in the captured inventory
 const CLOCKWORK: i32 = 35759;
@@ -420,18 +422,21 @@ fn the_catalogue_is_exactly_the_client_boombox_items_with_their_model_and_item_p
         .filter(|i| i.class == 171)
         .map(|i| i.id)
         .collect();
+    boxes.push(JINGLE_ALT);
     boxes.sort_unstable();
     let rows = rows();
     let mut listed: Vec<_> = rows.iter().map(|row| int(&row["item_id"])).collect();
     listed.sort_unstable();
     assert_eq!(
         listed, boxes,
-        "every Class 171 client item, and nothing else"
+        "the Legacy Class 171 items and the release Jingle Bell variant"
     );
     assert!(SANCTUARY_ONLY.iter().all(|id| !listed.contains(id)));
     let models = models::read_models();
     for row in &rows {
-        let item = items.iter().find(|i| i.id == int(&row["item_id"])).unwrap();
+        let id = int(&row["item_id"]);
+        let legacy_id = if id == JINGLE_ALT { JINGLE } else { id };
+        let item = items.iter().find(|i| i.id == legacy_id).unwrap();
         // Client evidence wins: the model is the client item's own model file, where it has one.
         if !item.model.is_empty() {
             let shown = &models[&row["model_id"].as_i64().unwrap()];
@@ -797,14 +802,18 @@ fn picker_fields(row: &ItemDefinition) -> (i32, bool, i32, i32) {
 /// usage (`+0x68`) fits (`00bae6a0`) and a unit is left; the equipment window's Consumables tab
 /// reads the same ability as column 10, named `isConsumable` (`00cb1500` case 10), and its row
 /// click sends 42/6. Pin those fields on the definition the server sends for every catalogue
-/// boombox, including the ten rows only the merged item catalogue carries.
+/// boombox, using the release table for the variant absent from the merged catalogue.
 #[test]
 fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
-    let mut inventory = Inventory::load(&round70_content::source(), None).unwrap();
-    let boxes = rows();
-    assert_eq!(boxes.len(), 15);
-    for row in &boxes {
+    let mut merged = Inventory::load(&round70_content::source(), None).unwrap();
+    let mut release = Inventory::load(&crate_root().join("data/release"), None).unwrap();
+    for row in rows() {
         let id = int(&row["item_id"]);
+        let inventory = if id == JINGLE_ALT {
+            &mut release
+        } else {
+            &mut merged
+        };
         let granted = inventory.grant(0, id, 1).unwrap();
         // The 38/2 ItemAdd carries the definition record itself, so the typed row below is the
         // definition the client reads for the new instance.
@@ -816,7 +825,7 @@ fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
         // Lead decision: keep slot 0. It leaves the Stuff pane's equip state at 0, so that pane
         // shows no action; the Consumables tab is the binding route.
         assert!(
-            picker_fields(&typed_row(&inventory, id)) == (1, true, 0, 0),
+            picker_fields(&typed_row(inventory, id)) == (1, true, 0, 0),
             "{id}: type 1, ability > 0, gender any, slot 0"
         );
         // The picker's fourth gate: a unit must be left (`00c31de0`).
@@ -832,6 +841,46 @@ fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
             "{id}: count - stored - consumed"
         );
     }
+}
+
+#[test]
+fn release_jingle_bell_variant_places_its_own_box_with_the_same_dance() {
+    let mut inventory = Inventory::load(&crate_root().join("data/release"), None).unwrap();
+    let identity = |id| {
+        let item = typed_row(&inventory, id);
+        (
+            item.name_id,
+            item.description_id,
+            item.icon_id,
+            item.class,
+            picker_fields(&item),
+            item.activatable_ability_id,
+            item.single_use,
+        )
+    };
+    assert_eq!(identity(JINGLE_ALT), identity(JINGLE));
+
+    let boxes = Catalogue::load(&content()).unwrap();
+    let original = boxes.get(JINGLE).unwrap();
+    let alternate = boxes.get(JINGLE_ALT).unwrap();
+    assert_eq!(alternate.model_id, original.model_id);
+    assert_eq!(alternate.kind, original.kind);
+    assert_eq!(alternate.dance_sequence, original.dance_sequence);
+    assert_eq!(alternate.clip_ms, original.clip_ms);
+    assert_eq!(alternate.blend_ms, original.blend_ms);
+    assert_eq!(alternate.tints, original.tints);
+
+    let mut bar = ItemBar::load(&content(), Arc::new(boxes), None).unwrap();
+    let instance = inventory.grant(0, JINGLE_ALT, 1).unwrap().granted[0].0;
+    bar.handle(&assign(0, instance), &mut inventory, &ME, 0)
+        .unwrap();
+    let used = bar
+        .handle(&cast(0), &mut inventory, &ME, 1_000)
+        .unwrap()
+        .unwrap();
+    assert_eq!(used.boombox, Some(JINGLE_ALT));
+    assert!(!used.changed);
+    assert_eq!(slots(&used.replies)[0].quantity, 1);
 }
 
 /// T702: the granted instance binds through 42/6, its 38/25 shows it, and 36/10 on that slot

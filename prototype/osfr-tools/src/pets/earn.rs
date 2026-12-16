@@ -180,6 +180,8 @@ pub(super) struct EarnSession {
     /// A counter moved since the last save mark, and the first tick that saw it (session ms).
     unsaved: bool,
     unsaved_since: Option<u64>,
+    /// Seasonal payouts held until the shop calendar reopens them; not part of the save.
+    closed: Arc<BTreeSet<i32>>,
     /// The full-roster notice was already given this session.
     full_told: bool,
     /// The last second the bag was searched for unadopted pet items.
@@ -197,6 +199,7 @@ impl EarnSession {
             check: true,
             unsaved: false,
             unsaved_since: None,
+            closed: Arc::default(),
             full_told: false,
             swept_at: None,
             day: 0,
@@ -248,6 +251,22 @@ impl PetService {
     /// Keep `other`'s earn table: a roster reloaded from its document stays on the session's table.
     pub fn keep_earn_rules_of(&mut self, other: &Self) {
         self.earn.rules = Arc::clone(&other.earn.rules);
+        self.earn.closed = Arc::clone(&other.earn.closed);
+    }
+
+    /// Hold only the payout, not progress. Recheck due pets when an event opens even if
+    /// the player has not advanced the counter since it closed.
+    pub(crate) fn follow_earn_seasons(&mut self, in_season: impl Fn(i32) -> bool) {
+        self.earn.closed = Arc::new(
+            self.earn
+                .rules
+                .rows()
+                .iter()
+                .map(|row| row.item_id)
+                .filter(|&item| !in_season(item))
+                .collect(),
+        );
+        self.earn.check = true;
     }
 
     pub fn earn_rules(&self) -> &EarnRules {
@@ -353,7 +372,10 @@ impl PetService {
         }
         let rules = Arc::clone(&self.earn.rules);
         for row in rules.rows() {
-            if self.has_earned(&row.key) || self.earn_count(&row.counter) < row.at {
+            if self.has_earned(&row.key)
+                || self.earn_count(&row.counter) < row.at
+                || self.earn.closed.contains(&row.item_id)
+            {
                 continue;
             }
             if self.room() == 0 {
@@ -408,7 +430,12 @@ impl PetService {
         rules
             .rows()
             .iter()
-            .find(|row| row.counter == counter && !self.has_earned(&row.key) && row.at > have)
+            .find(|row| {
+                row.counter == counter
+                    && row.at > have
+                    && !self.has_earned(&row.key)
+                    && !self.earn.closed.contains(&row.item_id)
+            })
             .map(|row| (row.name.clone(), row.goal.clone(), have, row.at))
     }
 

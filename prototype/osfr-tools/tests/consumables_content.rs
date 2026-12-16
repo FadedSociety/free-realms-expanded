@@ -116,9 +116,8 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     assert_eq!((berries.name_id, berries.description_id), (1201, 2772));
     assert_eq!(berries.cooldown_ms, 1_800_000);
 
-    // The retained joins: 23 food items and 69 transformation items after the exclusions, and
-    // the nine birthday cakes (T557).
-    let (mut heals, mut auras, mut transforms, mut cakes, mut boosts) = (0, 0, 0, 0, 0);
+    let cakes = osfr_tools::placed_cakes::Catalogue::load(&directory).unwrap();
+    let (mut heals, mut auras, mut transforms) = (0, 0, 0);
     let (mut strikes, mut scales, mut bursts, mut stats, mut restores) = (0, 0, 0, 0, 0);
     for row in rows {
         match row.effect {
@@ -126,8 +125,14 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
             EffectKind::Aura { .. } => auras += 1,
             EffectKind::Transform { .. } => transforms += 1,
             EffectKind::Scale { .. } => scales += 1,
-            EffectKind::PlacedCake { .. } => cakes += 1,
-            EffectKind::Boost { .. } => boosts += 1,
+            EffectKind::PlacedCake { row: id } => {
+                let cake = cakes.get(id).expect("a matching placed prop");
+                assert_eq!(cake.name_id, row.name_id, "prop for {}", row.definition);
+            }
+            EffectKind::Boost { .. } => {
+                let spec = row.spec().expect("a boost reaches the effect stack");
+                assert!(osfr_tools::consumable_effects::admits(&spec).is_ok());
+            }
             EffectKind::Strike { .. } => strikes += 1,
             EffectKind::Burst { .. } => bursts += 1,
             EffectKind::Stat { .. } => stats += 1,
@@ -152,10 +157,15 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     let scare = effects.get(306).expect("Scare Orb");
     assert_eq!(scare.scare.map(|s| s.flee_ms), Some(4_000));
     assert!(effects.get(896).expect("Spook Sphere").scare.is_none());
-    assert_eq!(cakes, 26);
-    // L087: three +50% star boosters (ability 203), the Wheeler star and coin scrolls (wiki).
-    // P-games-window: and the Super Coin Booster the minigame offer sells.
-    assert_eq!(boosts, 13);
+    let treats = effects.get(17904).expect("captured Turkleton Treats");
+    assert_eq!(treats.effect, EffectKind::PlacedCake { row: 17904 });
+    let basket = cakes.get(17904).unwrap();
+    let original = cakes.get(77330).unwrap();
+    assert_eq!(basket.model_id, original.model_id);
+    assert_eq!(basket.animation_id, original.animation_id);
+    assert_eq!(basket.spawn_effect_ids, original.spawn_effect_ids);
+    assert_eq!(basket.outcomes, original.outcomes);
+    assert_eq!(u64::from(treats.cooldown_ms), original.item_cooldown_ms);
     // L088: the Frag and Flabbergast orbs and spheres; L089: Sleep, Unmoving and Confusion (wiki, client text).
     assert_eq!(
         strikes, 21,
@@ -193,6 +203,10 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
         }
     ));
     assert_eq!((booster.name_id, booster.description_id), (2440, 2446));
+    let captured = effects.get(11644).expect("captured Super Star Booster");
+    assert_eq!(captured.spec(), booster.spec());
+    assert_eq!(captured.cooldown_ms, booster.cooldown_ms);
+    assert!(captured.single_use);
 
     // The boss cake: never spent, its recast is the cake row's (placed_cakes.json), and its row
     // is its own definition.

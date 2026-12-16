@@ -19,7 +19,7 @@ use osfr_tools::{
     activity_portal, game_store,
     gameplay::{Gameplay, GameplayState},
     gateway::{Gateway, GatewayOutcome},
-    inventory::InventoryItem,
+    inventory::{InventoryItem, RentalState},
     recipes::CraftingJob,
     smelting, startup_world,
 };
@@ -595,8 +595,57 @@ fn interacting_with_each_world_station_opens_its_recipe_window() {
 }
 
 #[test]
+fn a_station_teaches_only_held_cards_for_its_job_once_before_the_window() {
+    // Savory Spiralmint Soup is in the bag. Three other Chef cards are unavailable;
+    // the Tin Bar card is usable, but belongs to the forge, not the cooking table.
+    let case = &Case {
+        inputs: &[(844, 1), (860, 1), (861, 1), (55825, 1), (382, 1)],
+        ..CASES[0]
+    };
+    let (gateway, content, reference) = gateway_at(case, case.station);
+    let (mut game, _) = reload(&gateway, &content, &reference, |saved| {
+        for item in &mut saved.gameplay.as_mut().unwrap().inventory.items {
+            match item.definition_id {
+                860 => item.stored_count = 1,
+                861 => item.consumed_count = 1,
+                55825 => item.rental = Some(RentalState {
+                    expiration: 1_000_000,
+                    upsells: 0,
+                    bundle_id: 0,
+                }),
+                _ => {}
+            }
+        }
+    });
+    let before = game.snapshot().gameplay.unwrap();
+    let mut expected = before.learned_recipes;
+    assert!(expected.insert(34), "holding the card at login did not teach it");
+    let outcome = interact(&mut game, case.station_guid);
+    assert!(outcome.gameplay_changed);
+    let packets = sent(&outcome);
+    let mut book = packets.iter().filter(|packet| {
+        packet.starts_with(&[63, 0, 1]) || packet.starts_with(&[26, 0, 25, 0])
+    });
+    assert!(book.next().unwrap().starts_with(&[63, 0, 1, 34, 0, 0, 0]));
+    assert_eq!(book.next(), Some(&window(case.filter)));
+    assert!(book.next().is_none());
+    let after = game.snapshot().gameplay.unwrap();
+    assert_eq!(after.learned_recipes, expected);
+    assert_eq!(after.inventory, before.inventory, "cards and wallet are retained");
+
+    let (mut restored, _) = reload(&game, &content, &reference, |_| {});
+    assert_eq!(restored.snapshot().gameplay.unwrap().learned_recipes, expected);
+    let again = interact(&mut restored, case.station_guid);
+    assert_eq!(sent(&again), [window(case.filter)]);
+    assert!(!again.gameplay_changed);
+}
+
+#[test]
 fn a_station_of_another_job_or_out_of_reach_answers_the_refusal_line() {
-    let case = &CASES[0];
+    let case = &Case {
+        inputs: &[(844, 1)], // An unlearned card must not turn a refusal into a learn.
+        ..CASES[0]
+    };
     let (gateway, content, reference) = gateway_at(case, case.station);
     let (mut miner, _) = reload(&gateway, &content, &reference, |saved| {
         let profiles = saved.gameplay.as_mut().unwrap().profiles.as_mut().unwrap();

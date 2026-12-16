@@ -84,7 +84,8 @@ const CONSUMERS: [(&str, &[&str], usize, usize, usize); 4] = [
     // captured inventory).
     // Wug adds 21 farming goods to both sets: six captured and fifteen from the supplement.
     // Tuck adds the Necklace of Vitality II price; the two Archer shelves add 12 distinct IDs.
-    ("stores.json", &["item_id"], 18_200, 868, 17_577),
+    // Three crafting supplies and two unlocked pattern cards now have prices.
+    ("stores.json", &["item_id"], 18_205, 868, 17_582),
     // P-kart-garage: the two mechanics' 280 kart ids (the same 13 captured), none shared with
     // the other vendors' stock. P-vendor-stock: 435 more ids across 67 reconstructed shops (41
     // captured), all table rows.
@@ -292,6 +293,21 @@ fn release_table_weapons_gain_their_two_abilities_beside_the_kits() {
         fs::copy(content_dir().join(file), scratch.path().join(file)).unwrap();
     }
     let inventory = Inventory::load(scratch.path(), None).unwrap();
+    // The local definition and observer outfit must agree, without losing the target dye.
+    for (id, expected, texture, tint) in [
+        (55_018, "weapon_ar_ag_sword_curledhandles.adr", "sdesign", 261),
+        (55_334, "axe_ar_ag_weapon_jeweledaxe.adr", "warrior-twistedhandle-P", 0),
+    ] {
+        let record = inventory.definition_record(id).unwrap();
+        let look = inventory.look(id).unwrap();
+        let outfit = inventory.outfit_attachments(&[19_197, 19_787, id]).unwrap();
+        assert!(outfit.windows(expected.len()).any(|w| w == expected.as_bytes()));
+        assert_eq!(look.texture, texture);
+        assert_eq!(look.default_tint, tint);
+        assert_eq!(&record[46..50], &(expected.len() as u32).to_le_bytes());
+        assert_eq!(&record[50..50 + expected.len()], expected.as_bytes());
+        assert_eq!(&record[54 + expected.len()..54 + expected.len() + texture.len()], texture.as_bytes());
+    }
     let release = read(&data("release/inventory.json"));
     let captured: BTreeSet<i64> = (release["definitions"].as_array().unwrap().iter())
         .map(|row| row["id"].as_i64().unwrap())

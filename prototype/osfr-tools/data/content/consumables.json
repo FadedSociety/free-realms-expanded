@@ -2891,6 +2891,22 @@
       "source": "Wiki: the Flabbergast Orb page and tooltip read 'Stuns your target for 5 seconds.' (Sanctuary-main@10f129e and Legacy@9e08202 ClientItemDefinitions agree, and so does our client item table: Id 11017 NameId 20460 DescriptionId 20459 Icon 1898 ActivatableAbilityId 1653 SingleUse true). (R): the 20 m throw (the Wizard's reach), the 10 s recast (the BubbaJoeX fork's orb cooldown). L088."
     },
     {
+      "definition": 11644,
+      "name_id": 2440,
+      "description_id": 2446,
+      "cooldown_ms": 5000,
+      "single_use": true,
+      "effect": {
+        "boost": {
+          "raises": "stars",
+          "percent": 50,
+          "duration_ms": 1800000,
+          "icon_id": 1157
+        }
+      },
+      "source": "C3 item_behaviour: inventory.json matches Super Star Booster 78 on text, icon, ability and SingleUse; fanbyte '+50% Stars'; 30 minutes (R, BubbaJoeX fork ItemAbilities.json ability 203). Client item table: Id 11644 NameId 2440 DescriptionId 2446 ActivatableAbilityId 203 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 5000 ms (R)."
+    },
+    {
       "definition": 15896,
       "name_id": 5353,
       "description_id": 5354,
@@ -3054,6 +3070,19 @@
         }
       },
       "source": "B1 halloween: fanbyte Werewolf_Cake_Slice 'Illusion: Black Wolf - 5 minutes' (client locale 7338); model 177 wolf_evil.adr, the client's dark wolf (R: no model is named black wolf). Client item table: Id 16537 NameId 7336 DescriptionId 7337 ActivatableAbilityId 370 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 300000 ms, the effect length (R)."
+    },
+    {
+      "definition": 17904,
+      "name_id": 134703,
+      "description_id": 134756,
+      "cooldown_ms": 60000,
+      "single_use": false,
+      "effect": {
+        "placed_cake": {
+          "row": 17904
+        }
+      },
+      "source": "B1 festival_of_hearts: inventory.json matches 77330 on text, icon, ability and SingleUse; fanbyte Turkleton_Treats 'you and your friends will turn into a chocolate bear', 'When clicked on, you will turn into a small chocolate bear for 10 minutes'; prop 2061 evnt_valentines_treat_basket_01.adr; bear 2033 teddybear_m_basic.adr (R). Client item table: Id 17904 NameId 134703 DescriptionId 134756 ActivatableAbilityId 271 SingleUse false; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 60000 ms (R)."
     },
     {
       "definition": 21807,

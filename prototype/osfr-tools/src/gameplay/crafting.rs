@@ -463,10 +463,6 @@ impl Gameplay {
         })
     }
 
-    /// Client 26/8 on a crafting station opens the recipe window for its job, or
-    /// answers the 26/24 wrong-job / no-station line (`recipe_book::open_window`).
-    /// Read-only, so a refusal changes nothing. Other targets and busy players
-    /// fall through to the NPC, opening and movie paths.
     /// The recipe-book start: client 26/24 at a station, and (L098) Play on the recipe's Games
     /// window row with `anywhere`. `recipe_book::start` checks learned recipe, active job, idle
     /// services, a server-known station in range unless `anywhere`, rank and exact inputs before
@@ -612,8 +608,11 @@ impl Gameplay {
         Ok(started)
     }
 
+    /// (R) Station teaching follows BubbaJoeX/Sanctuary's CraftingManager.OpenStation:
+    /// keep the card and announce the learn. Only this station's job is considered here;
+    /// no login learn or inventory Use (the client offers Use for type 28, not type 5).
     pub(super) fn station_interaction_26_8(
-        &self,
+        &mut self,
         inner: &[u8],
         character: &CharacterState,
     ) -> io::Result<Option<Outcome>> {
@@ -640,10 +639,24 @@ impl Gameplay {
         } else {
             missing_job_alert()
         };
-        Ok(Some(Outcome {
-            replies: vec![reply],
-            ..Outcome::default()
-        }))
+        let mut out = Outcome::default();
+        // Only the successful ShowRecipeWindow reply, never a range or job refusal.
+        // Send each Add first: 00c8d170 inserts the row and raises RecipeLearned.
+        if reply.starts_with(&[26, 0, 25, 0]) {
+            let due: Vec<u32> = self.recipe_catalog.by_job(job).filter_map(|recipe| {
+                let id = recipe.recipe_id?;
+                let card = recipe.recipe_item_definition_id?;
+                (!self.learned_recipes.contains(&id)
+                    && self.inventory.held_recipe_id(card) == Some(id))
+                    .then_some(id)
+            }).collect();
+            for id in due {
+                out.replies.extend(self.learn_recipe(id)?);
+            }
+            out.changed = !out.replies.is_empty();
+        }
+        out.replies.push(reply);
+        Ok(Some(out))
     }
 
     /// (R) The job of a station actor: a world model `crafting_stations.json`

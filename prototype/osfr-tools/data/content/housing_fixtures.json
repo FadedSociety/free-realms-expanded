@@ -9650,6 +9650,28 @@
       "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=36933; client Models.txt id 3404"
     },
     {
+      "fixture_definition_id": 38816,
+      "item_definition_id": 38816,
+      "model_id": 4014,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "tent-skullz-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "(R) Item 38816 model hsg_tents_skullz_01.adr matches client Models.txt id 4014"
+    },
+    {
+      "fixture_definition_id": 38817,
+      "item_definition_id": 38817,
+      "model_id": 4013,
+      "category": "56",
+      "lua_call": "",
+      "texture_alias": "lamp-bikerstreet-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "(R) Item 38817 model hsg_sunstone_street_lamp_01.adr matches client Models.txt id 4013"
+    },
+    {
       "fixture_definition_id": 38901,
       "item_definition_id": 38901,
       "model_id": 4154,
@@ -13256,6 +13278,28 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 79032; client Models.txt id 4609 (R)"
+    },
+    {
+      "fixture_definition_id": 910221,
+      "item_definition_id": 910221,
+      "model_id": 4058,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "decorative-junkyardentry-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "(R) Item 910221 model hsg_sv_junkpile_04.adr matches client Models.txt id 4058"
+    },
+    {
+      "fixture_definition_id": 910222,
+      "item_definition_id": 910222,
+      "model_id": 4060,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "fun-hsg_wallhanging_skullz_01-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 261,
+      "provenance": "(R) Item 910222 model hsg_painting_skullz_01.adr matches client Models.txt id 4060"
     },
     {
       "fixture_definition_id": 910900,

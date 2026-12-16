@@ -1,4 +1,8 @@
 {
+  "weapon_appearance_sources": {
+    "55018": 4721,
+    "55334": 49608
+  },
   "default_state": {
     "coins": 0,
     "equipment": [
@@ -25248,6 +25252,7 @@
     }
   ],
   "provenance": {
+    "weapon_appearance_sources": "(R) Slot 7 model and texture only. 55018 has an effect carrier without a composite: all 51 other swords with icon set 767 use Katana 4721's curled handles and sdesign. 55334 lacks a model: Coin Flow Chopper 49608 shares class 17, trail 5485 and composite 15195 and matches the jeweled axe icon art.",
     "character_json_sha256": "e471ab7fd98532328fada3e759bdcb073f2baf626a4650f7334a540718358777",
     "cooking_supplement": {
       "appended_ids": [

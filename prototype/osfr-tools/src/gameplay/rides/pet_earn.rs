@@ -18,6 +18,7 @@ impl Gameplay {
                 pets.earn_bump("dungeon", 1);
                 pets.earn_bump(&format!("dungeon:{encounter_id}"), 1);
             }
+            QuestEvent::Kill { .. } => pets.earn_bump("kill", 1),
             QuestEvent::KillActorKind { count, .. } => pets.earn_bump("kill", count),
             QuestEvent::GatherResource { quantity, .. } => pets.earn_bump("gather", quantity),
             QuestEvent::CraftRecipe { quantity, .. } => pets.earn_bump("craft", quantity),
