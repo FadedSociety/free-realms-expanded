@@ -370,6 +370,55 @@ fn the_suffix_rule_and_the_default_follow_item_ids() {
 }
 
 #[test]
+fn ordinary_variants_keep_their_power_at_high_level_without_changing_unknown_gear() {
+    let t = table();
+    for (job, item_id, power) in [
+        (35, 4259, 1), (35, 4260, 1), // Both Elite Shortbow colors
+        (2, 4078, 3), (12, 7180, 2),  // Elite Scythe and Bolt Wand
+        (43, 4365, 1), (43, 7592, 1), // Baseball Bat and Tomahawk Hammer
+        (12, 55231, 1), (12, 55302, 5), // Two Ice Cream Scoopers, different Power
+        (35, 48208, 3), (35, 22112, 4), // Rocky and Juiced bows
+        (12, 48245, 2), (12, 55779, 1), // Supernova and non-scaling Forked wands
+    ] {
+        let weapon = WeaponFacts { item_id, ..Default::default() };
+        assert_eq!(t.tier(job, 20, &weapon), power, "item {item_id}");
+        assert_eq!(t.tier(job, 1, &weapon), 1, "level cap for item {item_id}");
+    }
+    let unknown = WeaponFacts { item_id: 999_999, ..Default::default() };
+    assert_eq!(t.tier(35, 20, &unknown), 5);
+}
+
+#[test]
+fn restricted_bows_use_their_own_volley_and_do_not_convert_other_tints_or_jobs() {
+    let t = table();
+    let skill = |job, item_id| {
+        t.kit_for(job, &WeaponFacts { item_id, ..Default::default() }).unwrap().slot(1).unwrap()
+    };
+    for item in [7628, 7655, 55309] {
+        assert_eq!(skill(35, item).damage[4], 6143, "item {item}");
+    }
+    for item in [7627, 6900, 6901, 37314, 37316] {
+        assert_eq!(skill(35, item).damage[4], 4732, "item {item}");
+    }
+    assert_eq!(skill(35, 13656).name_id, 5101079, "the scaling bow keeps Sniper Shot");
+    assert_eq!(skill(2, 55310).damage[4], 13876, "Torque Burst Blade");
+    assert_eq!(skill(11, 55570).name_id, 420186, "Medic Torque Trasher keeps Triage");
+}
+
+#[test]
+fn forged_scalpel_uses_vitals_and_injure_hits_nearby_opponents_on_both_sides() {
+    let t = table();
+    let weapon = WeaponFacts { item_id: 910211, ..Default::default() };
+    let kit = t.kit_for(11, &weapon).unwrap();
+    assert_eq!(kit.slot(1).unwrap().name_id, 3810, "Target Vitals, not Triage");
+    let enemies = [body(100, 0.0, 2.0), body(101, 0.0, -3.0), body(102, 0.0, 9.0)];
+    let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
+    let tier = t.tier(11, 20, &weapon);
+    let strike = resolve(kit, 0, &caster(11, 20, tier, 1000), &targets).unwrap();
+    assert_eq!(strike.hits, [(100, 254), (101, 254)]);
+}
+
+#[test]
 fn the_tier_is_the_weapons_power_capped_by_the_level() {
     let t = table();
     let (strong, power) = item_of("ninja/hidden_strike+fan_of_blades");
