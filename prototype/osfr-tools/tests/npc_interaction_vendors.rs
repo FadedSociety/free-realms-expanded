@@ -4,7 +4,7 @@
 mod npc_interaction;
 
 use npc_interaction::NpcInteraction;
-use osfr_tools::inventory::Inventory;
+use osfr_tools::{inventory::Inventory, world_challenge};
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},

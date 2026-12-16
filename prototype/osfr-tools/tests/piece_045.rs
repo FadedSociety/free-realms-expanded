@@ -31,6 +31,8 @@ mod startup_world;
 mod piece_045;
 
 use osfr_inventory::{EquippedItem, Inventory, InventoryItem, InventoryState};
+// The path-included inventory decodes equipment into the library's weapon facts.
+use osfr_tools::encounter;
 use piece_045::{
     Appearance, COSMETIC_SLOTS, CosmeticError, assert_profiles_identical, capture_profiles,
     cosmetic_slot, inspect, parse_equip_reply, parse_profile_attachments, replay_equip,
