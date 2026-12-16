@@ -271,7 +271,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 82 ('Petty Yetis! (the live random encounter: yeti thieves; the Frosty Yetis in Snowh'): scene sh_random_encounter_01, 0 groups standing at the start, 3 coming later, no boss; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 82: scene sh_random_encounter_01, 0 groups standing at the start, 3 coming later, no boss; every spot is the fork's."
     },
     {
       "kind": "client",

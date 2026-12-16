@@ -453,7 +453,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 19 ('Howling Hills (the live dungeon: ice trolls and their snow wolves from the cave mouth past the troll standards'): scene sh_howling_hills, entry, exit, 8 waves, 24 spawns ({'Ice Troll': 7, 'Snow Wolf': 8, 'Ice Wolf Trainer': 8, 'Snognosh': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 19: scene sh_howling_hills, entry, exit, 8 waves, 24 spawns ({'Ice Troll': 7, 'Snow Wolf': 8, 'Ice Wolf Trainer': 8, 'Snognosh': 1})."
     },
     {
       "kind": "reconstructed",

@@ -245,7 +245,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 67 ('Frostfang Snarlers! (the live random encounter: the Frostfang Snarlers' dens in Snowhill)'): scene sg_random_encounter_clearing, entry, exit, 3 waves, 9 spawns ({'Frostfang Wolf': 9})."
+      "evidence": "BJX fork Resources/Battles.json Id 67: scene sg_random_encounter_clearing, entry, exit, 3 waves, 9 spawns ({'Frostfang Wolf': 9})."
     },
     {
       "kind": "reconstructed",

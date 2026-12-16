@@ -471,7 +471,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 50 ('Treasure of the Bone Shaman! (the live random encounter: the trolls' bone shaman at their fort)'): scene sg_random_encounter_treefort, entry, exit, 3 waves, 9 spawns ({'Forest Troll': 6, 'Troll Guard': 2, 'Troll Bone Shaman': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 50: scene sg_random_encounter_treefort, entry, exit, 3 waves, 9 spawns ({'Forest Troll': 6, 'Troll Guard': 2, 'Troll Bone Shaman': 1})."
     },
     {
       "kind": "reconstructed",

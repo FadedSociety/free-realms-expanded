@@ -262,7 +262,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 41 ('Cable Guy (the live random encounter: the yetis stealing cable; Victor the cable guy offers it)'): scene sh_random_encounter_01, entry, exit, 3 waves, 11 spawns ({'Yeti': 8, 'Cave Yeti': 2, 'Yeti Bouncer': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 41: scene sh_random_encounter_01, entry, exit, 3 waves, 11 spawns ({'Yeti': 8, 'Cave Yeti': 2, 'Yeti Bouncer': 1})."
     },
     {
       "kind": "reconstructed",

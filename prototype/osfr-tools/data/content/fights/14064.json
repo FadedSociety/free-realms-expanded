@@ -415,7 +415,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 10 ('Cray Caves (the live dungeon: cray from the beached boats up through the caves, '): scene ss_cray_caves, 6 groups standing at the start, 1 coming later, the boss Tideweaver Oceana last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 10: scene ss_cray_caves, 6 groups standing at the start, 1 coming later, the boss Tideweaver Oceana last; every spot is the fork's."
     },
     {
       "kind": "client",

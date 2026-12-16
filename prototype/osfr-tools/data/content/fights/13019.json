@@ -324,7 +324,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 35 ('Forgotten Caves (the live dungeon: changelings through the caves' magic fires, A'): scene sg_changeling_caverns_return, 4 groups standing at the start, 1 coming later, the boss Amoranth last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 35: scene sg_changeling_caverns_return, 4 groups standing at the start, 1 coming later, the boss Amoranth last; every spot is the fork's."
     },
     {
       "kind": "client",

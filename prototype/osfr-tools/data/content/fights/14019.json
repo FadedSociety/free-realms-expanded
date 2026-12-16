@@ -483,7 +483,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 1 ('Frostfang Growler! (the live battle: Frostfang Growlers in Snowhill start it)'): scene sg_random_encounter_clearing, entry, exit, 5 waves, 37 spawns ({'Frostfang Howler': 1, 'Frostfang Growler': 27, 'Frostfang Prowler': 8, 'Frostfang Alpha': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 1: scene sg_random_encounter_clearing, entry, exit, 5 waves, 37 spawns ({'Frostfang Howler': 1, 'Frostfang Growler': 27, 'Frostfang Prowler': 8, 'Frostfang Alpha': 1})."
     },
     {
       "kind": "reconstructed",

@@ -150,7 +150,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 66 ('Medic: Shock Paddles and You (the live random encounter: Docaloc's shock paddle lesson on robgoblin pondblaste'): scene sg_random_encounter_creek, entry, exit, 2 waves, 5 spawns ({'Robgoblin Pondblaster': 5})."
+      "evidence": "BJX fork Resources/Battles.json Id 66: scene sg_random_encounter_creek, entry, exit, 2 waves, 5 spawns ({'Robgoblin Pondblaster': 5})."
     },
     {
       "kind": "reconstructed",

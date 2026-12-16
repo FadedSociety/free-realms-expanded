@@ -1,6 +1,6 @@
 //! L085 (Sanctuary port P4a): a potion's heal over time. Sanctuary's item abilities carry a restore spread
 //! over a duration (BubbaJoeX fork of Open-Source-Free-Realms/Sanctuary @1ff876a,
-//! `src/Sanctuary.Game/Resources/Definitions/ItemAbilityDefinition.cs` `Health`, AGPL-3.0-or-later); the
+//! `src/Sanctuary.Game/Resources/Definitions/ItemAbilityDefinition.cs` `Health`, AGPL-3.0); the
 //! amounts are ours. Our client's Small Health Potion text reads "restores some of your health over 5
 //! seconds", and the wiki tooltip of another era reads "Instantly heals you for 2% health" plus "11%
 //! health/second for 3 seconds" (35% in all). The engine heals the rest once a second; a new potion

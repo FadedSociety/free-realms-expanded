@@ -293,7 +293,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 57 ('Stealthy Despoilers (the live random encounter: ghost ninjas attacking tourists)'): scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Ghost Ninja': 5, 'Stealthy Despoiler': 5, 'Ghost Ninja Striker': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 57: scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Ghost Ninja': 5, 'Stealthy Despoiler': 5, 'Ghost Ninja Striker': 1})."
     },
     {
       "kind": "reconstructed",

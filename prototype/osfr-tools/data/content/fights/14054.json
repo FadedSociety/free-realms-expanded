@@ -450,7 +450,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 46 ('Robgoblin Camp! (the live random encounter: thieving robgoblins' camp)'): scene sg_random_encounter_skullcamp, entry, exit, 3 waves, 11 spawns ({'Robgoblin Thief': 9, 'Robgoblin Knuckle Head': 2})."
+      "evidence": "BJX fork Resources/Battles.json Id 46: scene sg_random_encounter_skullcamp, entry, exit, 3 waves, 11 spawns ({'Robgoblin Thief': 9, 'Robgoblin Knuckle Head': 2})."
     },
     {
       "kind": "wiki",

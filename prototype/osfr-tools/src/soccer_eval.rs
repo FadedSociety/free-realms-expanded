@@ -3,6 +3,7 @@
 //! shot inside 14 m and passed only when an opponent was within 5 m (owner: a goal every few
 //! seconds, no football).
 //!
+//! Copyright 2019 Google LLC & Bastiaan Konings
 //! Adapted from League-Soccer (github.com/awest813/League-Soccer, src/onthepitch/AIsupport/
 //! AIfunctions.cpp `AI_CalculatePassingOdds`, `AI_GetSituationRating`, `AI_GetPassRatings`, and
 //! gamedefines.hpp `PassRating::CalculateRating`), Apache-2.0, of the GameplayFootball / Google

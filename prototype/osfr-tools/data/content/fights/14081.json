@@ -426,7 +426,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 75 ('Chugawump! (the live random encounter: Chugawump's test of strength)'): scene bw_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Tanglewood Soldier': 5, 'Tanglewood Guard': 3, 'Chugawump': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 75: scene bw_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Tanglewood Soldier': 5, 'Tanglewood Guard': 3, 'Chugawump': 1})."
     },
     {
       "kind": "reconstructed",

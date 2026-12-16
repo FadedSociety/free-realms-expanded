@@ -1,4 +1,6 @@
 //! L932: the server's soccer players (owner 2026-11-02: "Soccer needs enemy ai").
+//! Reduced formation and marking rules adapted to this Rust simulation from League-Soccer
+//! (`teamAIcontroller.cpp`, Apache-2.0). Copyright 2019 Google LLC & Bastiaan Konings.
 //!
 //! Built to the live server's recorded match (packets_soccer_minigame.pcapng, 1,191 76/1 updates):
 //! three field players and a keeper a side; field players roam the whole pitch at about 6.5 units/s,

@@ -259,7 +259,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 83 ('Ice Troll Scout! (the live random encounter: an ice troll scout's hut in Snowhill)'): scene sh_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Yeti': 6, 'Ice Troll': 3})."
+      "evidence": "BJX fork Resources/Battles.json Id 83: scene sh_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Yeti': 6, 'Ice Troll': 3})."
     },
     {
       "kind": "reconstructed",

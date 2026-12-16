@@ -340,7 +340,7 @@ class Mapper:
             fight["actors"]["boss"] = boss
         standing = sum(1 for start, _ in groups if start)
         fight["source"] += [
-            source("reference", f"BJX fork Resources/Battles.json Id {battle['Id']} ('{battle['Comment'][:80]}'): "
+            source("reference", f"BJX fork Resources/Battles.json Id {battle['Id']}: "
                    f"scene {scene['scene']}, {standing} groups standing at the start, "
                    f"{len(groups) - standing} coming later, "
                    f"{f'the boss {boss_name} last' if boss else 'no boss'}; every spot is the fork's."),

@@ -240,7 +240,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 98 ('Village in distress! (the live random encounter: the Shadowtalon attacking the village)'): scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Shadowtalon Guard': 6, 'Ninja Apprentice': 1, 'Shadowtalon Enforcer': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 98: scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Shadowtalon Guard': 6, 'Ninja Apprentice': 1, 'Shadowtalon Enforcer': 1})."
     },
     {
       "kind": "reconstructed",

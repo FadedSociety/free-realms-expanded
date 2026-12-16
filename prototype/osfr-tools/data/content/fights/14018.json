@@ -254,7 +254,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 86 ('Cursed Graveyard! (the live random encounter: the graveyard's ominous presence; its gate in Blackspore starts '): scene bs_random_encounter_01, entry, exit, 3 waves, 8 spawns ({'Lesser Grave Elemental': 3, 'Tormented Spirit': 4, 'Graveyard Wraith': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 86: scene bs_random_encounter_01, entry, exit, 3 waves, 8 spawns ({'Lesser Grave Elemental': 3, 'Tormented Spirit': 4, 'Graveyard Wraith': 1})."
     },
     {
       "kind": "reconstructed",

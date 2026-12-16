@@ -3,7 +3,7 @@
 //! the AddNpc disposition. One row per name string id, applied when `world.rs` loads an NPC row
 //! or an extra spawn; a value the NPC row sets itself wins.
 //!
-//! Adapted from Sanctuary (AGPL-3.0-or-later), `src/Resources/Npcs.json` at main 3b3aec3
+//! Adapted from Sanctuary (AGPL-3.0), `src/Resources/Npcs.json` at main 3b3aec3
 //! (`CursorId`, `RelevanceUnknown2`, `SubTextNameId`, `Disposition`, `Notifications`) and the
 //! entry layout of its `PlayerUpdatePacketNpcRelevance`. The rows are data; this file is our
 //! loader and encoder.

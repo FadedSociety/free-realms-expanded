@@ -481,7 +481,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 81 ('Oasis of Peril! (the live random encounter: Surfmonger Arthur's counterfeit surfboard stand)'): scene ss_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Hooligan': 6, 'Hooligan Archer': 2, 'Surfmonger Arthur': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 81: scene ss_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Hooligan': 6, 'Hooligan Archer': 2, 'Surfmonger Arthur': 1})."
     },
     {
       "kind": "reconstructed",

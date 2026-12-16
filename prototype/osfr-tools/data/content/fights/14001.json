@@ -378,7 +378,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 36 ('Danger Peaks (the live dungeon: Shadow Talon ninjas and their trained eagles from the south camp round the pea'): scene sg_cliffs_of_insanity, entry, exit, 6 waves, 18 spawns ({'Shadow Talon Ninja': 5, 'Shadow Talon Blade': 6, 'Trained Eagle': 6, 'Shadow Talon Master': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 36: scene sg_cliffs_of_insanity, entry, exit, 6 waves, 18 spawns ({'Shadow Talon Ninja': 5, 'Shadow Talon Blade': 6, 'Trained Eagle': 6, 'Shadow Talon Master': 1})."
     },
     {
       "kind": "reconstructed",

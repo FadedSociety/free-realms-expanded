@@ -293,7 +293,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 58 ('Hooligan Bullies! (the live random encounter: hooligan bullies)'): scene sg_random_encounter_01, entry, exit, 3 waves, 10 spawns ({'Hooligan': 7, 'Hooligan Archer': 2, 'Hooligan Scrapper': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 58: scene sg_random_encounter_01, entry, exit, 3 waves, 10 spawns ({'Hooligan': 7, 'Hooligan Archer': 2, 'Hooligan Scrapper': 1})."
     },
     {
       "kind": "reconstructed",

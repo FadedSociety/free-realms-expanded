@@ -425,7 +425,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 74 ('Eight-Legged Monstrosities! (the live random encounter: Bristlewood spiders)'): scene bw_random_encounter_bristlewood_01, entry, exit, 3 waves, 12 spawns ({'Bristlewood Arachnid': 6, 'Roaming Briarwood Arachnid': 2, 'Spiderling': 3, 'Black Widow': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 74: scene bw_random_encounter_bristlewood_01, entry, exit, 3 waves, 12 spawns ({'Bristlewood Arachnid': 6, 'Roaming Briarwood Arachnid': 2, 'Spiderling': 3, 'Black Widow': 1})."
     },
     {
       "kind": "reconstructed",

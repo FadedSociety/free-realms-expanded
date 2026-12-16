@@ -457,7 +457,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 21 ('Treeleaf's Retreat (the live dungeon: Treeleaf's animated tree soldiers through '): scene bw_treeleaf_retreat, 6 groups standing at the start, 1 coming later, the boss Treeleaf Hedge last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 21: scene bw_treeleaf_retreat, 6 groups standing at the start, 1 coming later, the boss Treeleaf Hedge last; every spot is the fork's."
     },
     {
       "kind": "client",

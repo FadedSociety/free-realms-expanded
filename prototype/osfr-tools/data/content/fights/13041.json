@@ -316,7 +316,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 39 ('Sheep Watch (the live dungeon: wolves come for the sheep in the pen at Farnum Fa'): scene sg_sheep_watch, 0 groups standing at the start, 4 coming later, the boss Female Alpha Wolf last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 39: scene sg_sheep_watch, 0 groups standing at the start, 4 coming later, the boss Female Alpha Wolf last; every spot is the fork's."
     },
     {
       "kind": "client",

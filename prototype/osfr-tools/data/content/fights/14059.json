@@ -230,7 +230,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 73 ('Vulture Watch! (the live random encounter: aggressive vultures in Bristlewood)'): scene bw_random_encounter_bristlewood_01, entry, exit, 3 waves, 12 spawns ({'Corrupted Vulture': 12})."
+      "evidence": "BJX fork Resources/Battles.json Id 73: scene bw_random_encounter_bristlewood_01, entry, exit, 3 waves, 12 spawns ({'Corrupted Vulture': 12})."
     },
     {
       "kind": "reconstructed",

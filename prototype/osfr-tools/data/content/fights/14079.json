@@ -593,7 +593,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 14 ('Darvon's Descent (the live dungeon: Darvon's changelings across the root caverns, Darvon at the wing shrine at'): scene sg_changeling_caverns, entry, exit, 8 waves, 31 spawns ({'Changeling Defiler': 11, 'Changeling Bruiser': 10, 'Changeling Thief': 9, 'Darvon': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 14: scene sg_changeling_caverns, entry, exit, 8 waves, 31 spawns ({'Changeling Defiler': 11, 'Changeling Bruiser': 10, 'Changeling Thief': 9, 'Darvon': 1})."
     },
     {
       "kind": "reconstructed",

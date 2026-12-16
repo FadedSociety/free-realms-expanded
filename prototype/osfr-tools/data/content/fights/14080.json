@@ -566,7 +566,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 60 ('Thugawug Thug! (the live random encounter: a band of thugawug thugs)'): starter Npc 4115, scene sg_random_encounter_02 (zone 1242), difficulty 2, 30 coins, no boss. Waves: 3x Npc 3460 Bandit Patrolman; 3x 3491 (the fork's Npcs.json names it Thugawug Stomper, name 440717); 3x 46144 Thugawug Ambusher (name 100883, model 199) and 1x 3460. Every spot here is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 60: starter Npc 4115, scene sg_random_encounter_02 (zone 1242), difficulty 2, 30 coins, no boss. Waves: 3x Npc 3460 Bandit Patrolman; 3x 3491 (the fork's Npcs.json names it Thugawug Stomper, name 440717); 3x 46144 Thugawug Ambusher (name 100883, model 199) and 1x 3460. Every spot here is the fork's."
     },
     {
       "kind": "legacy-data",

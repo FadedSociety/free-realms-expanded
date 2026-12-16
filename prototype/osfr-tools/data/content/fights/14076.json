@@ -367,7 +367,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 55 ('Thugawug Bumbler! (the live random encounter: a thieving thugawug bumbler)'): scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 2, 'Thugawug Bumbler': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 55: scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 2, 'Thugawug Bumbler': 1})."
     },
     {
       "kind": "reconstructed",

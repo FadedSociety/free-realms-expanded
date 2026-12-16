@@ -370,7 +370,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 70 ('Snatching Snappers! (the live random encounter: cray snappers stealing from beachgoers)'): scene ss_random_encounter_01, entry, exit, 3 waves, 12 spawns ({'Cray Snapper': 10, 'Cray': 2})."
+      "evidence": "BJX fork Resources/Battles.json Id 70: scene ss_random_encounter_01, entry, exit, 3 waves, 12 spawns ({'Cray Snapper': 10, 'Cray': 2})."
     },
     {
       "kind": "reconstructed",

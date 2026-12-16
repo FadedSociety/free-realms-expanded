@@ -286,7 +286,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 84 ('Robgoblin Pondblasters! (the live random encounter: robgoblins fishing with dynamite)'): scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Pondblaster': 9, 'Robgoblin Boomer': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 84: scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Pondblaster': 9, 'Robgoblin Boomer': 1})."
     },
     {
       "kind": "reconstructed",

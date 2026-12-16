@@ -396,7 +396,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 78 ('Robgoblin Troublemakers! (the live random encounter: robgoblin troublemakers and pranksters)'): scene sg_random_encounter_skullcamp, entry, exit, 3 waves, 10 spawns ({'Robgoblin Troublemaker': 5, 'Robgoblin Prankster': 5})."
+      "evidence": "BJX fork Resources/Battles.json Id 78: scene sg_random_encounter_skullcamp, entry, exit, 3 waves, 10 spawns ({'Robgoblin Troublemaker': 5, 'Robgoblin Prankster': 5})."
     },
     {
       "kind": "reconstructed",

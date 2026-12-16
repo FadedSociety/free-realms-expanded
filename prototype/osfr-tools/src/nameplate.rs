@@ -11,7 +11,7 @@
 //! lets the player hover and use the actor (native check owed).
 //!
 //! The rules are `data/content/nameplate_rules.json`, compiled in and written by
-//! `scripts/build_nameplate_rules.py`. Adapted from Sanctuary (AGPL-3.0-or-later),
+//! `scripts/build_nameplate_rules.py`. Adapted from Sanctuary (AGPL-3.0),
 //! `src/Resources/Npcs.json` at 10f129e: which names and models its `HideNamePlate` always or
 //! never hides (names and ids only). Critter and prop models come from the client's own
 //! `Models.txt` RACE_ID, the races client-rs `fr-client` `names.rs` treats as things (R).

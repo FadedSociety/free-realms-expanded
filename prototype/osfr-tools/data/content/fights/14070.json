@@ -319,7 +319,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 52 ('Moldy Shamblers! (the live random encounter: moldy shamblers and the fungaloids they make)'): scene bw_random_encounter_02, entry, exit, 4 waves, 15 spawns ({'Moldy Shambler': 12, 'Moldering Fungaloid': 2, 'Spore Shambler': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 52: scene bw_random_encounter_02, entry, exit, 4 waves, 15 spawns ({'Moldy Shambler': 12, 'Moldering Fungaloid': 2, 'Spore Shambler': 1})."
     },
     {
       "kind": "reconstructed",

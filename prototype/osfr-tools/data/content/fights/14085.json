@@ -913,7 +913,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 94 ('Pixie Hunters! (the live random encounter: fairy cultists out of the Den of Secrets)'): scene sg_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Cultist Initiate': 3, 'Fairy Cultist': 5, 'Cultist Leader': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 94: scene sg_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Cultist Initiate': 3, 'Fairy Cultist': 5, 'Cultist Leader': 1})."
     },
     {
       "kind": "reconstructed",

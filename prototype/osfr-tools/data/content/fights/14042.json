@@ -472,7 +472,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 18 ('The Snarling Hedges (the live dungeon: maze vipers and hedge guardians up the walled lane from the thorn gate,'): scene bw_snarling_hedges, entry, exit, 8 waves, 24 spawns ({'Maze Viper': 8, 'Hedge Guardian': 7, 'Hedge Knight': 8, 'Nogg the Cruel': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 18: scene bw_snarling_hedges, entry, exit, 8 waves, 24 spawns ({'Maze Viper': 8, 'Hedge Guardian': 7, 'Hedge Knight': 8, 'Nogg the Cruel': 1})."
     },
     {
       "kind": "reconstructed",

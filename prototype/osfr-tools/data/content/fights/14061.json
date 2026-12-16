@@ -323,7 +323,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 43 ('Robgoblin Adept Trouble! (the live random encounter: a robgoblin adept and her friends)'): scene sg_random_encounter_02, entry, exit, 3 waves, 10 spawns ({'Robgoblin Wiz-ord': 5, 'Robgoblin Knuckle Head': 4, 'Robgoblin Adept': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 43: scene sg_random_encounter_02, entry, exit, 3 waves, 10 spawns ({'Robgoblin Wiz-ord': 5, 'Robgoblin Knuckle Head': 4, 'Robgoblin Adept': 1})."
     },
     {
       "kind": "reconstructed",

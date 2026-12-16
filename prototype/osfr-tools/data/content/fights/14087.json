@@ -417,7 +417,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 48 ('Robgoblin Creek! (the live random encounter: robgoblins running amok at the fishing creek)'): scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Knuckle Head': 3, 'Robgoblin Pondblaster': 5, 'Robgoblin Bruiser': 2})."
+      "evidence": "BJX fork Resources/Battles.json Id 48: scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Knuckle Head': 3, 'Robgoblin Pondblaster': 5, 'Robgoblin Bruiser': 2})."
     },
     {
       "kind": "reconstructed",

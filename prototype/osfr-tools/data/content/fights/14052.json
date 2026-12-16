@@ -536,7 +536,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 91 ('Brugo's Fishing Spot (the live random encounter: selfish Brugo's fishing hole)'): scene sg_random_encounter_creek, entry, exit, 3 waves, 9 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 3, 'Brugo': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 91: scene sg_random_encounter_creek, entry, exit, 3 waves, 9 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 3, 'Brugo': 1})."
     },
     {
       "kind": "reconstructed",

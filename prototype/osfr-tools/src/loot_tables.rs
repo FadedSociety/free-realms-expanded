@@ -1,6 +1,6 @@
 //! L084 (Sanctuary port P3): keyed loot tables of weighted entries. Adapted from Sanctuary's reward tables
 //! (BubbaJoeX fork of Open-Source-Free-Realms/Sanctuary @1ff876a, `src/Sanctuary.Game/Resources/Definitions/
-//! Rewards/*.cs` and the drop rolls in `src/Sanctuary.Game/RewardManager.cs`, AGPL-3.0-or-later).
+//! Rewards/*.cs` and the drop rolls in `src/Sanctuary.Game/RewardManager.cs`, AGPL-3.0).
 //!
 //! A table rolls one entry by weight. An entry is an item with a quantity, coins, active-job XP, another
 //! table (rolled in turn), or nothing. Content lives in `data/content/loot_tables.json`, so new tables, bags

@@ -463,7 +463,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 37 ('Vale of the Ancients (the live dungeon: corrupted wolves and gloam hounds throug'): scene bw_corrupted_vale, 6 groups standing at the start, 1 coming later, the boss Mysterious Stranger last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 37: scene bw_corrupted_vale, 6 groups standing at the start, 1 coming later, the boss Mysterious Stranger last; every spot is the fork's."
     },
     {
       "kind": "client",

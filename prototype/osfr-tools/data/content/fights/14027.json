@@ -536,7 +536,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 13 ('Frostfang Caverns (the live dungeon: wolves and rock crawlers from the fenced ledge to the north cave, Chillbl'): scene sh_frostfang_cavern, entry, exit, 8 waves, 31 spawns ({'Frostfang Wolf': 12, 'Rock Crawler': 9, 'Elder Rock Crawler': 9, 'Chillblaine': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 13: scene sh_frostfang_cavern, entry, exit, 8 waves, 31 spawns ({'Frostfang Wolf': 12, 'Rock Crawler': 9, 'Elder Rock Crawler': 9, 'Chillblaine': 1})."
     },
     {
       "kind": "reconstructed",

@@ -1,7 +1,7 @@
 //! L088 (Sanctuary port P4c): battle items, the orbs and spheres thrown from the item bar. Adapted
 //! from Sanctuary's item-ability attack (BubbaJoeX fork of Open-Source-Free-Realms/Sanctuary,
 //! `src/Sanctuary.Gateway/Helpers/Abilities/ItemAbility.cs` `FindMobs`/`AttackMobs`,
-//! AGPL-3.0-or-later); the numbers are the wiki's, in `consumables.json`. An orb lands on the clicked
+//! AGPL-3.0); the numbers are the wiki's, in `consumables.json`. An orb lands on the clicked
 //! enemy, or on the nearest one in reach when none is clicked; a clicked enemy out of reach is no
 //! target, like a job ability's. A sphere's blast also takes every enemy within its radius of that one.
 use super::skills::{Hold, merge_skill_outcome};

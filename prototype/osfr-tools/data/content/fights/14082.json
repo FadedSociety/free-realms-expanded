@@ -1161,7 +1161,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 95 ('Feisty Floren! (the live random encounter: corrupted floren draining the land)'): scene bw_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Corrupted Floren': 9, 'Floren Leafling': 2})."
+      "evidence": "BJX fork Resources/Battles.json Id 95: scene bw_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Corrupted Floren': 9, 'Floren Leafling': 2})."
     },
     {
       "kind": "reconstructed",

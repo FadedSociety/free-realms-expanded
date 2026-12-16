@@ -305,7 +305,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 90 ('Spawn of Necrosis! (the live random encounter: toxic spiders out of the Haunted Mines)'): scene bs_random_encounter_01, entry, exit, 4 waves, 17 spawns ({'Spiderling': 7, 'Spawn of Necrosis': 9, 'Black Widow': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 90: scene bs_random_encounter_01, entry, exit, 4 waves, 17 spawns ({'Spiderling': 7, 'Spawn of Necrosis': 9, 'Black Widow': 1})."
     },
     {
       "kind": "reconstructed",

@@ -476,7 +476,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 47 ('Robgoblin Geomancer! (the live random encounter: a robgoblin geomancer)'): scene sg_random_encounter_02, entry, exit, 3 waves, 9 spawns ({'Robgoblin Knuckle Head': 5, 'Robgoblin Wiz-ord': 3, 'Robgoblin Geomancer': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 47: scene sg_random_encounter_02, entry, exit, 3 waves, 9 spawns ({'Robgoblin Knuckle Head': 5, 'Robgoblin Wiz-ord': 3, 'Robgoblin Geomancer': 1})."
     },
     {
       "kind": "reconstructed",

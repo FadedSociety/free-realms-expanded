@@ -486,7 +486,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 20 ('Briar Patch (the live dungeon: Azure's mutated wolves and tree soldiers from the'): scene bw_briar_patch, 6 groups standing at the start, 1 coming later, the boss Azure last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 20: scene bw_briar_patch, 6 groups standing at the start, 1 coming later, the boss Azure last; every spot is the fork's."
     },
     {
       "kind": "client",

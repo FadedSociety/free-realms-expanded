@@ -291,7 +291,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 59 ('Thugawug Sneak! (the live random encounter: thugawug sneaks who kidnapped a rock star)'): scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Thugawug Sneak': 9, 'Bandit Patrolman': 2})."
+      "evidence": "BJX fork Resources/Battles.json Id 59: scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Thugawug Sneak': 9, 'Bandit Patrolman': 2})."
     },
     {
       "kind": "reconstructed",

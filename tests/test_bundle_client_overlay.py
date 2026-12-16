@@ -52,6 +52,8 @@ class BundleClientOverlayTest(unittest.TestCase):
         self.assertEqual(set(bundle_manifest), {"version", "files"})  # W121 rejects extra keys
         recorded = {entry["path"]: entry["sha256"] for entry in bundle_manifest["files"]}
         self.assertEqual(recorded["client-overlay/manifest.json"], pin)
+        for notice in ("NOTICE", "LICENSE", "LICENSE-Apache-2.0.txt"):
+            self.assertEqual(recorded[notice], sha256(ROOT / notice))
 
     def test_login_resources_carry_the_allow_list_inputs(self):
         self.build()

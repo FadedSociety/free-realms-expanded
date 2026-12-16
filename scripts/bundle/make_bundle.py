@@ -227,6 +227,9 @@ def copy_reference(target: Path) -> int:
 
 
 def copy_fixed_inputs(target: Path) -> tuple[int, int, int]:
+    for name in ("LICENSE", "LICENSE-Apache-2.0.txt", "NOTICE"):
+        copy_file(PROJECT / name, PROJECT, target / name)
+
     for relative in LOGIN_RESOURCE_FILES:
         source = CLIENT_RESOURCES / Path(relative)
         copy_file(source, CLIENT_RESOURCES, target / "login-resources" / Path(relative))
@@ -306,7 +309,9 @@ pinned creator tables that make it refuse the looks they hide.
 
 `client-overlay/` is a W121 patch folder: the 22 pinned community files a stock
 client needs for its character creator (`scripts/bundle/client_overlay.py`) and
-their own `manifest.json`. Serve only this folder at the private patch URL, never
+their own `manifest.json`. The server licence does not cover these files. Check
+permission before sharing them; the manifest verifies integrity, not rights.
+Serve only this folder at the private patch URL, never
 the whole bundle. The pin friends enter in the launcher is the SHA-256 of
 `client-overlay/manifest.json`: the builder prints it, and this bundle's
 `manifest.json` records it. Give it to friends out of band.

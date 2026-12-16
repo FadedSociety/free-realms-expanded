@@ -1,6 +1,6 @@
 //! L083 (Sanctuary port P2): a field enemy's threat table. Adapted from Sanctuary's `MobBrain`
 //! (BubbaJoeX fork of Open-Source-Free-Realms/Sanctuary @1ff876a, `src/Sanctuary.Game/Entities/MobBrain.cs`,
-//! AGPL-3.0-or-later). Who hurt the enemy and by how much: the one that hurt it most is its target, the current
+//! AGPL-3.0). Who hurt the enemy and by how much: the one that hurt it most is its target, the current
 //! target keeping a tie, so a player who attacks from beyond the aggro range is fought instead of ignored. A
 //! landed hit adds the attacker; `field.rs` drops a player who is no longer a valid target or is beyond the
 //! leash, and clears the table when the enemy evades home, dies or respawns. Plain data: no packets here.

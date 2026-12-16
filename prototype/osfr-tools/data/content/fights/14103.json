@@ -406,7 +406,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 89 ('Call of the Wildest! (the live random encounter: a savage wolf out of Frostfang Caverns)'): scene sg_random_encounter_clearing, entry, exit, 3 waves, 11 spawns ({'Frostfang Wolf': 10, 'Cursed Wolf': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 89: scene sg_random_encounter_clearing, entry, exit, 3 waves, 11 spawns ({'Frostfang Wolf': 10, 'Cursed Wolf': 1})."
     },
     {
       "kind": "reconstructed",

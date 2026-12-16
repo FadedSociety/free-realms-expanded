@@ -551,7 +551,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 32 ('Snowy Canyon (the live dungeon: ice trolls and yetis fighting over the canyon from the west end, Unga Frostcla'): scene sh_canyon_combat, entry, exit, 7 waves, 27 spawns ({'Ice Troll': 9, 'Yeti Sentry': 9, 'Yeti': 8, 'Unga Frostclaw': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 32: scene sh_canyon_combat, entry, exit, 7 waves, 27 spawns ({'Ice Troll': 9, 'Yeti Sentry': 9, 'Yeti': 8, 'Unga Frostclaw': 1})."
     },
     {
       "kind": "reconstructed",

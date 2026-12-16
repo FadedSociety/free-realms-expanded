@@ -436,7 +436,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 22 ('Bristlewood Glade (the live dungeon: the floren Amaranthus set on guard along th'): scene bw_bristlewood_glade, 7 groups standing at the start, 1 coming later, the boss Grumpy Amaranthus last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 22: scene bw_bristlewood_glade, 7 groups standing at the start, 1 coming later, the boss Grumpy Amaranthus last; every spot is the fork's."
     },
     {
       "kind": "client",

@@ -574,7 +574,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 63 ('Ambushed! (the live random encounter: a yeti's trap)'): scene sh_random_encounter_01, entry, exit, 4 waves, 19 spawns ({'Yeti': 10, 'Cave Yeti': 3, 'Yeti Bouncer': 5, 'Yeti Trapper': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 63: scene sh_random_encounter_01, entry, exit, 4 waves, 19 spawns ({'Yeti': 10, 'Cave Yeti': 3, 'Yeti Bouncer': 5, 'Yeti Trapper': 1})."
     },
     {
       "kind": "reconstructed",

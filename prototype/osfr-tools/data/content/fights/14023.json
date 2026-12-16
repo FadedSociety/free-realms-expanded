@@ -543,7 +543,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 23 ('Mugwort's Hollow (the live dungeon: the glade's ghostly warthogs, ravens and snakes along the river, Mugwort b'): scene sg_mugworts_hollow, entry, exit, 8 waves, 31 spawns ({'Warthog Spirit': 11, 'Ghostly Raven': 10, 'Ghostly Snake': 9, 'Elder Druid Mugwort': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 23: scene sg_mugworts_hollow, entry, exit, 8 waves, 31 spawns ({'Warthog Spirit': 11, 'Ghostly Raven': 10, 'Ghostly Snake': 9, 'Elder Druid Mugwort': 1})."
     },
     {
       "kind": "reconstructed",

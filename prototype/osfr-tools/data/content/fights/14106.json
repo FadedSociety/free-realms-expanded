@@ -242,7 +242,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 97 ('Venomous Frogs! (the live random encounter: poisonous swamp frogs)'): scene bw_random_encounter_03, entry, exit, 3 waves, 11 spawns ({'Black Swamp Frog': 10, 'Black Squirm Toad': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 97: scene bw_random_encounter_03, entry, exit, 3 waves, 11 spawns ({'Black Swamp Frog': 10, 'Black Squirm Toad': 1})."
     },
     {
       "kind": "reconstructed",

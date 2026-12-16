@@ -443,7 +443,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 61 ('Fleetfoot Ninja! (the live random encounter: Niobe and her Fleetfoot Ninjas)'): scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Fleetfoot Ninja': 8, 'Ninja Ambusher': 2, 'Niobe': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 61: scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Fleetfoot Ninja': 8, 'Ninja Ambusher': 2, 'Niobe': 1})."
     },
     {
       "kind": "reconstructed",

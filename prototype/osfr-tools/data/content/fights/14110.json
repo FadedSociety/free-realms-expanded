@@ -210,7 +210,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 62 ('Bixies Gone Wild! (the live random encounter: pollen-deprived bixies in the clearing)'): scene sg_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Bixie Soldier': 4, 'Bixie Battlemage': 2, 'Unruly Bixie Warrior': 3})."
+      "evidence": "BJX fork Resources/Battles.json Id 62: scene sg_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Bixie Soldier': 4, 'Bixie Battlemage': 2, 'Unruly Bixie Warrior': 3})."
     },
     {
       "kind": "reconstructed",

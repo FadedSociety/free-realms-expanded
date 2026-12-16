@@ -453,7 +453,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 16 ('Briarheart Caverns (the live dungeon: Hailstorm's changelings from the shrine through the caverns, Geomancer H'): scene bw_briarheart_caverns, entry, exit, 6 waves, 23 spawns ({'Changeling Hacker': 7, 'Changeling Marauder': 8, 'Changeling Berserker': 7, 'Geomancer Hailstorm': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 16: scene bw_briarheart_caverns, entry, exit, 6 waves, 23 spawns ({'Changeling Hacker': 7, 'Changeling Marauder': 8, 'Changeling Berserker': 7, 'Geomancer Hailstorm': 1})."
     },
     {
       "kind": "reconstructed",

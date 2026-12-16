@@ -2,7 +2,7 @@
 //! gets 104 `PacketPOIChangeMessage` (the banner) and then 15/2 `ChatPacketEnterArea`
 //! ("Now entering ...").
 //!
-//! Adapted from Sanctuary (AGPL-3.0, GroaxyVRC/Sanctuary, main 3b3aec3), `Player.cs`
+//! Adapted from Open-Source-Free-Realms/Sanctuary (AGPL-3.0, main 3b3aec3), `Player.cs`
 //! `QueuePointOfInterest`, `UpdatePendingPointOfInterest` and `UpdatePointOfInterest`: queue
 //! the area under the player, restart the wait when it changes, drop it when the player is
 //! back in the announced area, announce after the settle time. Here the area comes from

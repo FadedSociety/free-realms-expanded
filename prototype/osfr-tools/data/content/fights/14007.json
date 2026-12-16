@@ -307,7 +307,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 5 ('Cracked Claw Caverns (the live dungeon: swamp cray up the cavern, Cracked Claw among the bones at the top)'): scene bs_cracked_claw_caverns, entry, exit, 4 waves, 12 spawns ({'Swamp Cray': 6, 'Elder Swamp Cray': 5, 'Cracked Claw': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 5: scene bs_cracked_claw_caverns, entry, exit, 4 waves, 12 spawns ({'Swamp Cray': 6, 'Elder Swamp Cray': 5, 'Cracked Claw': 1})."
     },
     {
       "kind": "reconstructed",

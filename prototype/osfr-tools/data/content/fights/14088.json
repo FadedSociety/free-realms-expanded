@@ -392,7 +392,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 71 ('Seaside Swoopers (the live random encounter: agitated swoopers on the beach)'): scene ss_random_encounter_01, entry, exit, 3 waves, 12 spawns ({'Seaside Swooper': 12})."
+      "evidence": "BJX fork Resources/Battles.json Id 71: scene ss_random_encounter_01, entry, exit, 3 waves, 12 spawns ({'Seaside Swooper': 12})."
     },
     {
       "kind": "reconstructed",

@@ -569,7 +569,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 9 ('Robgoblin Treasure Trove (the live dungeon: robgoblin bruisers and wiz-ords through the trove, Wizard Hildegar'): scene sg_robgoblin_trove, entry, exit, 7 waves, 21 spawns ({'Robgoblin Bruiser': 10, 'Robgoblin Wiz-ord': 10, 'Wizard Hildegarde': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 9: scene sg_robgoblin_trove, entry, exit, 7 waves, 21 spawns ({'Robgoblin Bruiser': 10, 'Robgoblin Wiz-ord': 10, 'Wizard Hildegarde': 1})."
     },
     {
       "kind": "reconstructed",

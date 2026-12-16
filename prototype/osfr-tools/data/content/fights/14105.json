@@ -491,7 +491,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 93 ('Wraiths of Wrath! (the live random encounter: vengeful wraiths on a rampage)'): scene bs_random_encounter_01, entry, exit, 4 waves, 18 spawns ({'Vengeful Wraith': 15, 'Tormented Spirit': 3})."
+      "evidence": "BJX fork Resources/Battles.json Id 93: scene bs_random_encounter_01, entry, exit, 4 waves, 18 spawns ({'Vengeful Wraith': 15, 'Tormented Spirit': 3})."
     },
     {
       "kind": "reconstructed",

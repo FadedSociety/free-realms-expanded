@@ -404,7 +404,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 69 ('Mudshell (the live random encounter: Mudshell, an elder cray, outside Cray Caves)'): scene ss_random_encounter_01, entry, exit, 4 waves, 17 spawns ({'Cray Snapper': 6, 'Cray': 6, 'Cray Marauder': 4, 'Mudshell': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 69: scene ss_random_encounter_01, entry, exit, 4 waves, 17 spawns ({'Cray Snapper': 6, 'Cray': 6, 'Cray Marauder': 4, 'Mudshell': 1})."
     },
     {
       "kind": "reconstructed",

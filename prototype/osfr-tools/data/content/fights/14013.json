@@ -510,7 +510,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 7 ('Hot Springs Haven (the live dungeon: yetis lounging through the resort, Umari in the far lounge)'): scene sh_yeti_cave, entry, exit, 8 waves, 24 spawns ({'Yeti': 7, 'Cave Yeti': 8, 'Yeti Bouncer': 8, 'Umari': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 7: scene sh_yeti_cave, entry, exit, 8 waves, 24 spawns ({'Yeti': 7, 'Cave Yeti': 8, 'Yeti Bouncer': 8, 'Umari': 1})."
     },
     {
       "kind": "reconstructed",

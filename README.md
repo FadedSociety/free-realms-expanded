@@ -178,7 +178,7 @@ A few things to know:
 - **Reconstructions are marked.** No original server code survives, so every server rule we had to invent (balance, drop tables, enemy behaviour, prices) is tagged **(R)** in code, data and notes.
 - **Native acceptance.** A feature is done only when it works in the original client. "Tests pass" is not enough, which is why this page says which features have been seen in the real client.
 - **Numbers are data.** Gameplay values live in data tables that can be changed and reloaded while the server runs. Tests check sane bounds rather than pinning exact values.
-- **Community projects are references.** The server code is our own. We read community projects to understand the game, and where we took data rows from them, the row says so.
+- **Community sources.** The Rust server includes independent implementations, adaptations of community code and imported game tables. [NOTICE](NOTICE) identifies the upstream projects and terms.
 
 ## Documentation
 
@@ -192,7 +192,7 @@ A few things to know:
 
 Free Realms Expanded stands on the work of the Free Realms community.
 
-- **Sanctuary**, the community Free Realms server project. We read it as a reference, and some data rows derive from it.
+- **Sanctuary** and **BubbaJoeX's fork**, for reference material, adapted server logic and reconstructed data, including the Tower Defense tables.
 - **FreeRealms-Legacy**, the community Free Realms server project. We read it as a reference and adapt code and data from it with credit. (Sanctuary and FreeRealms-Legacy are AGPL-licensed, like this project.)
 - **FreeRealmsLocaleTools**, community tools for the client's locale files, which we use unchanged to build text packs.
 - **fr-adr-toolkit**, community tools for the client's actor and model files, used to check our asset reading.
@@ -202,7 +202,7 @@ Thank you to everyone who kept the game alive after 2014.
 
 ## Licence
 
-Our code, tools and notes are licensed under the [GNU AGPL v3 or later](LICENSE). Use, change and share them freely; anything built from them, including a modified server people play on, must stay open under the same licence with its source. Game text and data from the original client, data rows derived from community projects, and wiki text keep their own terms; [NOTICE](NOTICE) lists what those are.
+Our contributions are licensed under the [GNU AGPL v3 or later](LICENSE). Third-party code, game data and wiki text retain their own terms; see [NOTICE](NOTICE) and the [Apache 2.0 license](LICENSE-Apache-2.0.txt). For official builds, select the [source tag](https://github.com/FadedSociety/free-realms-expanded/tags) matching the server version. Operators of modified network versions must prominently offer their users the corresponding source of the version running, including local changes, at no charge.
 
 ## Legal
 

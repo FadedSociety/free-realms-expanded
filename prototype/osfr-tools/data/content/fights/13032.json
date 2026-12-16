@@ -440,7 +440,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 11 ('Mushroom Cavern (the live dungeon: fungal beasts and bats across the caverns, Ma'): scene bw_mushroom_cave, 7 groups standing at the start, 1 coming later, the boss Marasmius last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 11: scene bw_mushroom_cave, 7 groups standing at the start, 1 coming later, the boss Marasmius last; every spot is the fork's."
     },
     {
       "kind": "client",

@@ -321,7 +321,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 96 ('Return to Sender! (the live random encounter: the Postal Chaos Alliance by Wugachug's post office)'): scene sg_random_encounter_01, entry, exit, 4 waves, 14 spawns ({'PCA Trickster': 8, 'PCA Operative': 6})."
+      "evidence": "BJX fork Resources/Battles.json Id 96: scene sg_random_encounter_01, entry, exit, 4 waves, 14 spawns ({'PCA Trickster': 8, 'PCA Operative': 6})."
     },
     {
       "kind": "reconstructed",

@@ -560,7 +560,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 17 ('Arachnia's Lair (the live dungeon: spiders along the webbed trail from the gate up to the plateau, Queen Arach'): scene bw_spider_lair, entry, exit, 11 waves, 33 spawns ({'Bristlewood Arachnid': 10, 'Black Widow': 12, 'Spiderling': 10, 'Queen Arachnia': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 17: scene bw_spider_lair, entry, exit, 11 waves, 33 spawns ({'Bristlewood Arachnid': 10, 'Black Widow': 12, 'Spiderling': 10, 'Queen Arachnia': 1})."
     },
     {
       "kind": "reconstructed",

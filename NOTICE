@@ -2,10 +2,14 @@ Free Realms Expanded
 Copyright (c) 2026 FadedSociety and the Free Realms Expanded contributors
 
 Our code, tools, scripts, tests and notes are licensed under the GNU Affero General Public License, version 3
-or (at your option) any later version (AGPL-3.0-or-later; full text in LICENSE). You may use, change and share
-them; anything you build from them, including a modified server that players connect to, must be offered to its
-users under the same licence with its source. Until 2026-10-29 the project was MIT OR Apache-2.0; it moved to
-AGPL so it can build on the community server projects below with credit.
+or (at your option) any later version (AGPL-3.0-or-later; full text in LICENSE). This grant concerns our own
+contributions. It does not extend the terms of third-party material. Until 2026-10-29 the project was
+MIT OR Apache-2.0. Earlier grants are not withdrawn.
+
+When distributing covered binaries, provide the Corresponding Source for that build as required by section 6.
+If you modify the covered program and users interact with it remotely over a network, section 13 requires a
+prominent offer to those users of the Corresponding Source for your version, at no charge. A link to an
+unmodified upstream release is not a substitute for the source of your changes.
 
 Not covered by our licence (it stays under its own terms):
 
@@ -13,26 +17,35 @@ Not covered by our licence (it stays under its own terms):
   some notes quote item names, dialog and quest text taken from the client's data files so the original client
   can talk to this server. That material belongs to its owners (Daybreak Game Company / Sony Online
   Entertainment). Free Realms is their trademark. This project is unofficial and non-commercial.
-- Code and data adapted from the community server projects Sanctuary and FreeRealms-Legacy (AGPL-3.0). Their
-  copyright stays with their contributors; files and rows that adapt them say so in a header or provenance field
-  and are distributed under AGPL-3.0 with the rest of this project.
+- Community code and data from Sanctuary, its BubbaJoeX fork and FreeRealms-Legacy: GNU AGPL version 3.
+  Upstream notice: Copyright (C) 2026 Open Source Free Realms.
+  We do not claim a later-version option on their behalf. See the source headers and data provenance
+  fields for our modifications. The copyright of the GNU license document itself belongs to the FSF.
+- The community character creator overlay (three tables and nineteen dressing-room files) and loose client
+  movies have no verified redistribution grant in the reviewed manifests. They are not licensed by this notice.
 - Text and facts collected from the Free Realms Wiki on Fandom, available under CC BY-SA 3.0. Rows that use it
   cite the wiki page.
-- Soccer ball physics (and, as it lands, soccer AI) adapted from League-Soccer (github.com/awest813/League-Soccer),
-  of the GameplayFootball / Google Research Football lineage, under the Apache License 2.0. Adapted files say so
-  in a header; the Apache-2.0 terms apply to that adapted material.
+- Soccer ball physics, evaluation and bot positioning adapted in Rust from awest813/League-Soccer
+  (087414c), of the GameplayFootball / Google Research Football lineage. The adapted material retains
+  its Apache License 2.0 terms (LICENSE-Apache-2.0.txt).
+  Copyright 2019 Google LLC & Bastiaan Konings
 
 Credits
 
 - Sanctuary (Open-Source-Free-Realms) and FreeRealms-Legacy, the community Free Realms server projects: read as
   references, and code adapted from them with credit (AGPL-3.0).
-- The Sanctuary fork by BubbaJoeX (AGPL-3.0): prototype/osfr-tools/src/world_challenge.rs, src/gameplay/world_challenge.rs,
-  its
-  layout.rs and wire.rs, and data/content/world_challenges.json adapt its in-world challenge
-  code (Challenges/ChallengeManager.cs, ChallengeLayout.cs, the HUD packets) and rows
-  (Resources/Challenges.json). data/content/entrances.json takes its scene rows from the fork's zone
+- Open-Source-Free-Realms/Sanctuary (3b3aec3, 10f129e): area banners, portraits, NPC presentation and
+  nameplates, and item definitions. The Rust GM interface follows the protocol of PR 163 (e9242e60).
+  FreeRealms-Legacy (raisingkaines, 9e08202) also supplied item definitions.
+- BubbaJoeX/Sanctuary (1ff876a, AGPL-3.0): threat selection, rewards, combat items and restoration,
+  challenge rules, HUD packets and Resources/Challenges.json. We changed the challenge contact handling
+  and replaced the race curve with terrain sampling. Under prototype/osfr-tools/data/content,
+  tower_defense.json uses the six authored tables under src/Resources/Minigames/TowerDefense: 80 tower
+  ranks, 21 enemies, map settings and ordered assignments for 36 games and eight derived variants.
+  These are community reconstructions, not original server tables. fights/ credits Resources/Battles.json
+  by record ID for encounter layouts and rosters. entrances.json takes its scene rows from the fork's zone
   table and battle layouts (Resources/Zones/*.json: zone ids, sky names, arrival points;
-  Resources/Battles.json: exit points and first-wave positions). data/content/achievements.json takes
+  Resources/Battles.json: exit points and first-wave positions). achievements.json takes
   each achievement's name, description, icon, category and trophy ids from its live 2014 catalogue
   (Resources/Achievements.json).
 - FreeRealmsLocaleTools, used to build the client's text packs.

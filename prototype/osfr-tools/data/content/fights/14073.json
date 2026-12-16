@@ -378,7 +378,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 68 ('Bergram Stumpfinger's Ghost (the live random encounter: Bergram Stumpfinger's ghost outside the Haunted Mines)'): scene bs_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Ghost Miner': 8, 'Ghost Pirate': 6, 'Bergram Stumpfinger': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 68: scene bs_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Ghost Miner': 8, 'Ghost Pirate': 6, 'Bergram Stumpfinger': 1})."
     },
     {
       "kind": "reconstructed",

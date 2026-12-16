@@ -513,7 +513,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 44 ('Explosive Robgoblins! (the live random encounter: robgoblin boomers tossing dynamite)'): scene sg_random_encounter_skullcamp, entry, exit, 4 waves, 19 spawns ({'Robgoblin Boomer': 16, 'Robgoblin Bruiser': 2, 'Robgoblin Kaboomer': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 44: scene sg_random_encounter_skullcamp, entry, exit, 4 waves, 19 spawns ({'Robgoblin Boomer': 16, 'Robgoblin Bruiser': 2, 'Robgoblin Kaboomer': 1})."
     },
     {
       "kind": "reconstructed",

@@ -501,7 +501,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 2 ('Bandit Hideout (the live dungeon: thugawug bandits along the tunnels, Muggenstom'): scene sg_bandit_hideout, 6 groups standing at the start, 1 coming later, the boss Muggenstomp last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 2: scene sg_bandit_hideout, 6 groups standing at the start, 1 coming later, the boss Muggenstomp last; every spot is the fork's."
     },
     {
       "kind": "client",

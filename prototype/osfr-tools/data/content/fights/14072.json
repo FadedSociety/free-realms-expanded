@@ -568,7 +568,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 15 ('Haunted Mines (the live dungeon: ghost miners and shamblers down the shafts, Foreman Ironfist at the end of th'): scene sg_haunted_mines_150, entry, exit, 8 waves, 31 spawns ({'Ghost Miner': 11, 'Enraged Shambler': 9, 'Hulking Shambler': 10, 'Foreman Ironfist': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 15: scene sg_haunted_mines_150, entry, exit, 8 waves, 31 spawns ({'Ghost Miner': 11, 'Enraged Shambler': 9, 'Hulking Shambler': 10, 'Foreman Ironfist': 1})."
     },
     {
       "kind": "reconstructed",

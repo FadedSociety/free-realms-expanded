@@ -323,7 +323,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 54 ('Cray Marauders (the live random encounter: cray marauders on the beach)'): scene ss_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Cray Marauder': 12, 'Cray Snapper': 2, 'Cray Marauder Captain': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 54: scene ss_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Cray Marauder': 12, 'Cray Snapper': 2, 'Cray Marauder Captain': 1})."
     },
     {
       "kind": "reconstructed",

@@ -398,7 +398,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 28 ('Tanglewood Fort (the live dungeon: the commander's chugawug soldiers up through the fort, Commander Kluggenkru'): scene bw_tanglewood_fort, entry, exit, 5 waves, 19 spawns ({'Tanglewood Soldier': 9, 'Tanglewood Guard': 9, 'Commander Kluggenkrush': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 28: scene bw_tanglewood_fort, entry, exit, 5 waves, 19 spawns ({'Tanglewood Soldier': 9, 'Tanglewood Guard': 9, 'Commander Kluggenkrush': 1})."
     },
     {
       "kind": "reconstructed",

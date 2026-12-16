@@ -598,7 +598,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 85 ('Thugamug (the live random encounter: Thugamug's toll bridge)'): scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Thugamug Henchman': 5, 'Bandit Patrolman': 2, 'Thugamug': 1, \"Thugamug's Right Hand\": 1, \"Thugamug's Left Hand\": 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 85: scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Thugamug Henchman': 5, 'Bandit Patrolman': 2, 'Thugamug': 1, \"Thugamug's Right Hand\": 1, \"Thugamug's Left Hand\": 1})."
     },
     {
       "kind": "reconstructed",

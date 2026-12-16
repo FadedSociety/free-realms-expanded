@@ -547,7 +547,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 88 ('Brutus the Brute! (the live random encounter: Wizard Hildegarde's enforcer out of Robgoblin Treasure Trove)'): scene sg_random_encounter_skullcamp, entry, exit, 4 waves, 18 spawns ({'Robgoblin Bruiser': 11, 'Robgoblin Wiz-ord': 3, 'Robgoblin Kaboomer': 3, 'Brutus the Brute': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 88: scene sg_random_encounter_skullcamp, entry, exit, 4 waves, 18 spawns ({'Robgoblin Bruiser': 11, 'Robgoblin Wiz-ord': 3, 'Robgoblin Kaboomer': 3, 'Brutus the Brute': 1})."
     },
     {
       "kind": "reconstructed",

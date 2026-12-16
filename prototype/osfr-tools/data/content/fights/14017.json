@@ -502,7 +502,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 49 ('Hooligan Brawling Club! (the live random encounter: the hooligans' brawling club)'): starter Npc 4156, scene sg_random_encounter_01 (zone 1239), the same entry and exit as Id 58 (our 14021), difficulty 1, 15 coins. Waves: 3x Npc 4154 Hooligan; 2x 4160 Hooligan (female body, model 518) and 2x 46002 Hooligan Brawler; the 46079 Hooligan Scrapper boss and 3x 4154. Every spot here is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 49: starter Npc 4156, scene sg_random_encounter_01 (zone 1239), the same entry and exit as Id 58 (our 14021), difficulty 1, 15 coins. Waves: 3x Npc 4154 Hooligan; 2x 4160 Hooligan (female body, model 518) and 2x 46002 Hooligan Brawler; the 46079 Hooligan Scrapper boss and 3x 4154. Every spot here is the fork's."
     },
     {
       "kind": "legacy-data",

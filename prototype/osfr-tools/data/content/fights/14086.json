@@ -474,7 +474,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 87 ('Prince of Low Tide! (the live random encounter: the Cray Prince out of Cray Caves)'): scene ss_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Cray': 5, 'Cray Snapper': 3, 'Prince of Low Tide': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 87: scene ss_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Cray': 5, 'Cray Snapper': 3, 'Prince of Low Tide': 1})."
     },
     {
       "kind": "reconstructed",

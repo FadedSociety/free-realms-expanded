@@ -495,7 +495,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 34 ('Grexan's Camp (the live dungeon: the trolls' spiders and their handlers down the valley, General Grexan at the'): scene bw_hidden_valley, entry, exit, 7 waves, 27 spawns ({'Forest Troll Handler': 9, \"Grexan's Wood Spider\": 8, \"Grexan's Noxious Spider\": 9, 'General Grexan': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 34: scene bw_hidden_valley, entry, exit, 7 waves, 27 spawns ({'Forest Troll Handler': 9, \"Grexan's Wood Spider\": 8, \"Grexan's Noxious Spider\": 9, 'General Grexan': 1})."
     },
     {
       "kind": "reconstructed",

@@ -435,7 +435,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 3 ('Tavern Cellar (the live dungeon: hooligans down the cellar's passages, Cal in th'): scene sg_tavern_cellar, 4 groups standing at the start, 1 coming later, the boss Cal last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 3: scene sg_tavern_cellar, 4 groups standing at the start, 1 coming later, the boss Cal last; every spot is the fork's."
     },
     {
       "kind": "client",

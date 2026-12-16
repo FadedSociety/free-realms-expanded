@@ -406,7 +406,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 29 ('Misty Mountain (the live dungeon: the oracle's enslaved elemental guardians up t'): scene gl_misty_mountain, 6 groups standing at the start, 1 coming later, the boss Snowface last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 29: scene gl_misty_mountain, 6 groups standing at the start, 1 coming later, the boss Snowface last; every spot is the fork's."
     },
     {
       "kind": "client",

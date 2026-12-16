@@ -399,7 +399,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 6 ('Den of Secrets (the live dungeon: fairy cultists past the prisoners' cages, Illu'): scene mv_den_of_secrets, 6 groups standing at the start, 1 coming later, the boss Illusionist Liana last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 6: scene mv_den_of_secrets, 6 groups standing at the start, 1 coming later, the boss Illusionist Liana last; every spot is the fork's."
     },
     {
       "kind": "client",

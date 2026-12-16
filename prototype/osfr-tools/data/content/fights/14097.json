@@ -171,7 +171,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 65 ('Medic: Surgical Precision (the live random encounter: the medic's wandering bixie warriors west of Queensfield'): scene sg_random_encounter_01, entry, exit, 2 waves, 5 spawns ({'Bixie Soldier': 4, 'Bixie Battlemage': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 65: scene sg_random_encounter_01, entry, exit, 2 waves, 5 spawns ({'Bixie Soldier': 4, 'Bixie Battlemage': 1})."
     },
     {
       "kind": "reconstructed",

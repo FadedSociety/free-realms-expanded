@@ -481,7 +481,7 @@
   "source": [
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 26 ('Forest Troll Fort (the live dungeon: forest trolls and their seerdoctors from th'): scene sg_troll_fort, 6 groups standing at the start, 1 coming later, the boss Queen Verda last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 26: scene sg_troll_fort, 6 groups standing at the start, 1 coming later, the boss Queen Verda last; every spot is the fork's."
     },
     {
       "kind": "client",

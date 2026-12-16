@@ -12,7 +12,7 @@ Evidence order per row (every inferred field is marked (R) in the report):
   1. the client: locale text for the name and description, `ImageSets.txt` for the icon (its name spells the
      model and texture alias), `Models.txt` and the asset catalogue for the model, StoreBundles MarketingItemId
      for the item id;
-  2. FreeRealms-Legacy@9e08202 and Sanctuary-main@10f129e ClientItemDefinitions (AGPL-3.0-or-later data, no
+  2. FreeRealms-Legacy@9e08202 and Sanctuary-main@10f129e ClientItemDefinitions (AGPL-3.0 data, no
      code): rows copied whole; where the two differ Sanctuary-main's value is used, as the rides piece did;
      Legacy `Param1`/`Param2` land in Unknown36/Unknown37; `Comment` (a label), `ResellValue`,
      `ClientEquipReqSetId` and `Stats.*` have no table column and are dropped (the release table has none);
@@ -634,7 +634,7 @@ def main():
     supplement["source"]["event_items"] = (
         f"B3 (2026-11-11): {len(rows)} event items the event audits found with no item row, built by "
         "scripts/event_items.py: rows copied whole from the FreeRealms-Legacy@9e08202 and Sanctuary-main@10f129e "
-        "ClientItemDefinitions (AGPL-3.0-or-later data), or rebuilt from the client's own name text, icon, model "
+        "ClientItemDefinitions (AGPL-3.0 data), or rebuilt from the client's own name text, icon, model "
         "and StoreBundles id with every other column from a sibling item of the same family (R). New ids are "
         f"in the B3 band {BAND[0]}-{BAND[1]}.")
     supplement["source"]["event_item_ids"] = sorted(rows)

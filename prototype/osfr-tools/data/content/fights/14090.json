@@ -438,7 +438,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 53 ('The Mushroom Gigas! (the live random encounter: Azure's mushroom gigas near Mushroom Cavern)'): scene bw_random_encounter_03, entry, exit, 3 waves, 10 spawns ({'Mushroom Gigas': 7, 'Mushroom Shambler': 2, 'Azure': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 53: scene bw_random_encounter_03, entry, exit, 3 waves, 10 spawns ({'Mushroom Gigas': 7, 'Mushroom Shambler': 2, 'Azure': 1})."
     },
     {
       "kind": "reconstructed",

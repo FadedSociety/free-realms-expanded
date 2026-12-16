@@ -1396,7 +1396,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 4 ('Bixie Hive (the live dungeon: Drone Fauzz's bixie soldiers and battlemages throu'): scene sg_bixie_hive, 6 groups standing at the start, 1 coming later, the boss Drone Fauzz last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 4: scene sg_bixie_hive, 6 groups standing at the start, 1 coming later, the boss Drone Fauzz last; every spot is the fork's."
     },
     {
       "kind": "client",

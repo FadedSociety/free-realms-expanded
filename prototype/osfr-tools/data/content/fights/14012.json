@@ -541,7 +541,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 38 ('Croaking Vale (the live dungeon: smugglers and the vale's belching toads along t'): scene bw_vale_of_thorns, 7 groups standing at the start, 1 coming later, the boss Smuggler Hannah last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 38: scene bw_vale_of_thorns, 7 groups standing at the start, 1 coming later, the boss Smuggler Hannah last; every spot is the fork's."
     },
     {
       "kind": "client",

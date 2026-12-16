@@ -320,7 +320,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 72 ('Shady Smugglers (the live random encounter: the smugglers' camp)'): scene bs_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Smuggler': 12, 'Shady Smuggler': 2, 'Smuggler Boss': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 72: scene bs_random_encounter_01, entry, exit, 4 waves, 15 spawns ({'Smuggler': 12, 'Shady Smuggler': 2, 'Smuggler Boss': 1})."
     },
     {
       "kind": "reconstructed",

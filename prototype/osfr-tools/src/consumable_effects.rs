@@ -170,7 +170,7 @@ pub enum Boosted {
 }
 
 /// L087: the live booster percents (0 is none). Sanctuary's `Player.ApplyPercentBoost` (BubbaJoeX fork,
-/// AGPL-3.0-or-later) rounds half away from zero; so does this.
+/// AGPL-3.0) rounds half away from zero; so does this.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Boost {
     pub stars: u32,
