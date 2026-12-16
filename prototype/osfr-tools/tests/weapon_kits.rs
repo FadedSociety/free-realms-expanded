@@ -182,14 +182,41 @@ fn each_job_shows_the_captured_bar() {
     // The tier-4 definitions in the same capture carry 4894 and 4898.
     let (basic, sup) = ids(table().bar(2, 12, &default_weapon()));
     assert_eq!((basic.ability_id, sup.ability_id), (4894, 4898));
-    // Medic and Warrior were captured with Power 5 weapons of other families (no item of
-    // those two families is in the item table, so read the kits themselves).
+    // p12 also includes Medic's Laser Surgery and Warrior's Warlord Axe of Berserking.
     let medic = kit("medic/cauterize+laser_surgery");
     let (basic, sup) = (medic.slot(0).unwrap(), medic.slot(1).unwrap());
     assert_eq!((basic.wire_id(5), sup.wire_id(5), sup.icon_id), (4646, 4645, 22951));
-    let warrior = kit("warrior/hack_n_slash+berserk");
-    let (basic, sup) = (warrior.slot(0).unwrap(), warrior.slot(1).unwrap());
-    assert_eq!((basic.wire_id(5), basic.name_id, sup.wire_id(5), sup.name_id), (4974, 35612, 4975, 7933));
+    let axe = WeaponFacts { item_id: 75146, ..Default::default() };
+    let (basic, sup) = ids(table().bar(32, 20, &axe));
+    assert_eq!((basic.ability_id, basic.name_id, sup.ability_id, sup.name_id), (4974, 35612, 4975, 7933));
+    assert_eq!(sup.icon_id, 22999);
+}
+
+#[test]
+fn treasure_trader_gear_is_not_the_same_named_shop_gear() {
+    let t = table();
+    for (job, trader, shop, skill) in [
+        (32, 9027, 13670, 7933), (11, 9032, 13661, 3800), (12, 9035, 13675, 421256),
+    ] {
+        let super_name = |item_id| {
+            let weapon = WeaponFacts { item_id, ..Default::default() };
+            t.bar(job, 20, &weapon).slots[1].as_ref().unwrap().name_id
+        };
+        assert_eq!(super_name(trader), skill);
+        assert_ne!(super_name(shop), skill);
+    }
+}
+
+#[test]
+fn equipped_skills_use_the_weapons_art_even_at_the_same_power() {
+    for (job, item_id, name, image) in [
+        (12, 4962, 442459, 2236), (12, 75170, 442459, 296), (35, 75027, 421273, 22900),
+    ] {
+        let weapon = WeaponFacts { item_id, ..Default::default() };
+        let bar = table().bar(job, 20, &weapon);
+        let skill = bar.slots[1].as_ref().unwrap();
+        assert_eq!((skill.name_id, skill.icon_id), (name, image));
+    }
 }
 
 #[test]

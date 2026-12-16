@@ -45,7 +45,9 @@ def load(path):
 
 def norm(name):
     # The harvest keeps a few apostrophes as U+FFFD or curly quotes.
-    return name.replace("�", "'").replace("’", "'").replace("‘", "'").strip().casefold()
+    # Some locale entries wrap the singular in {n}...{pl="..."}.
+    singular = name.removeprefix("{n}").partition("{pl=")[0]
+    return " ".join(singular.replace("�", "'").replace("’", "'").replace("‘", "'").casefold().split())
 
 
 def agree(client_values, wiki_values):
@@ -85,6 +87,16 @@ def weapon_rows(wiki, items, non_weapons):
             for ability in tooltip["abilities"]:
                 if ability["name_locale_id"]:
                     tooltip_ids.setdefault(ability["name"], ability["name_locale_id"])
+        # Apostrophes in bold wiki text (Hack 'n' Slash) can leave a description
+        # instead of an attack name. Only use a single matching, localized tooltip.
+        attacks = weapon["abilities"]
+        if any(a["name"].startswith(":") for a in attacks):
+            matches = [t["abilities"] for t in weapon["tooltips"] if t["power"] == weapon["power"]
+                       and t["required_level"] == weapon["level"] and t["required_job"] in weapon["jobs"]]
+            if len(matches) == 1 and matches[0] and all(
+                a["name_locale_id"] and locale_text(a["name_locale_id"]) == a["name"] for a in matches[0]
+            ):
+                attacks = matches[0]
         matched = sorted(items.get(norm(weapon["name"]), []), key=lambda item: item["id"])
         if not matched:
             reason = ("the client has this name only on non-weapon items" if norm(weapon["name"]) in non_weapons
@@ -97,7 +109,7 @@ def weapon_rows(wiki, items, non_weapons):
             "wiki": {"power": weapon["power"], "level": weapon["level"], "jobs": weapon["jobs"],
                      "coins": coins, "station_cash": weapon["prices"]["station_cash"], "resell_value": resell},
             "abilities": [{"name": a["name"], "name_locale_id": tooltip_ids.get(a["name"]),
-                           "damage": a["damage"], "heal": a["heal"]} for a in weapon["abilities"]],
+                           "damage": a["damage"], "heal": a["heal"]} for a in attacks],
             "client_items": matched,
             "agree": {"power": agree([i["power_rating"] for i in matched], [weapon["power"]]),
                       "level": agree([i["min_profile_rank"] for i in matched], [weapon["level"]]),

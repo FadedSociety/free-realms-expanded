@@ -165,6 +165,8 @@ struct RawAbility {
     #[serde(default)]
     tier_ids: BTreeMap<String, i32>,
     icon_id: i32,
+    #[serde(default)]
+    item_icons: BTreeMap<i32, i32>,
     kind: String,
     job: u32,
     class: String,
@@ -380,6 +382,7 @@ pub struct Ability {
     /// The live server's id per weapon tier, where a capture has it; the bar shows it.
     pub tier_ids: BTreeMap<u8, i32>,
     pub icon_id: i32,
+    item_icons: BTreeMap<i32, i32>,
     pub kind: Kind,
     pub job: u32,
     pub class: String,
@@ -410,6 +413,14 @@ pub struct Ability {
 }
 
 impl Ability {
+    /// The same skill can have different artwork on two weapons of the same Power.
+    pub(crate) fn icon_for(&self, weapon: &WeaponFacts) -> i32 {
+        if self.kind == Kind::Basic && weapon.icon_id > 0 {
+            return weapon.icon_id;
+        }
+        self.item_icons.get(&weapon.item_id).copied().unwrap_or(self.icon_id)
+    }
+
     /// The id the client's bar and definitions carry at `tier`.
     pub fn wire_id(&self, tier: u8) -> i32 {
         self.tier_ids.get(&tier).copied().unwrap_or(self.ability_id)
@@ -593,6 +604,7 @@ impl KitTable {
                 || a.ability_id <= 0
                 || !ids.insert(a.ability_id)
                 || a.icon_id <= 0
+                || a.item_icons.iter().any(|(&item, &icon)| item <= 0 || icon <= 0)
                 || !(0.0..=30.0).contains(&a.range)
                 || a.power5 > 1_000_000
                 || !(1..=8).contains(&hits)
@@ -696,6 +708,7 @@ impl KitTable {
                     ability_id: a.ability_id,
                     tier_ids,
                     icon_id: a.icon_id,
+                    item_icons: a.item_icons,
                     kind,
                     job: a.job,
                     damage: if a.power5 == 0 { [0; 5] } else { ladder(&class, a.power5) },
@@ -938,11 +951,7 @@ impl KitTable {
             bar.slots[index] = Some(BarSlot {
                 ability_id: ability.wire_id(tier),
                 energy_cost: ability.cost,
-                icon_id: if ability.kind == Kind::Basic && weapon.icon_id > 0 {
-                    weapon.icon_id
-                } else {
-                    ability.icon_id
-                },
+                icon_id: ability.icon_for(weapon),
                 name_id: ability.name_id,
                 range: ability.range,
             });

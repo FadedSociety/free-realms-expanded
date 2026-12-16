@@ -271,7 +271,8 @@
    "url": "https://freerealms.fandom.com/wiki/All-Star_Wizard_Wand",
    "rev_id": 26523,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -299,12 +300,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 4962,
+     "power_rating": 5,
+     "min_profile_rank": 12,
+     "cost": 1431,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
+    "power": "all",
+    "level": "all",
     "cost": null,
-    "resell_value": null
+    "resell_value": "none"
    }
   },
   {
@@ -1785,8 +1794,14 @@
    },
    "abilities": [
     {
-     "name": ": Launches several arrows at once, damaging all opponents in front of you.\n:Deals 2609 damage.",
-     "name_locale_id": null,
+     "name": "Archer's Shot",
+     "name_locale_id": 442448,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Focused Volley",
+     "name_locale_id": 5101077,
      "damage": 9132,
      "heal": null
     },
@@ -1810,7 +1825,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Bow_of_Blizzards",
    "rev_id": 32745,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -1840,12 +1856,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75001,
+     "power_rating": 1,
+     "min_profile_rank": 0,
+     "cost": 75,
+     "resell_value": 7
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -1853,7 +1877,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Bow_of_Volleys",
    "rev_id": 32746,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -1884,12 +1909,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75000,
+     "power_rating": 1,
+     "min_profile_rank": 1,
+     "cost": 750,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -1897,7 +1930,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Blizzards",
    "rev_id": 32747,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -1927,12 +1961,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75007,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 106,
+     "resell_value": 10
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -1940,7 +1982,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Explosions",
    "rev_id": 32748,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -1970,12 +2013,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75008,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -2141,7 +2192,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Volleys",
    "rev_id": 32752,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -2172,12 +2224,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75006,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 106,
+     "resell_value": 10
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -2255,7 +2315,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Blizzards",
    "rev_id": 47122,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -2285,12 +2346,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75003,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -2298,7 +2367,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Explosions",
    "rev_id": 32593,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -2329,12 +2399,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75004,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -2395,7 +2473,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Volleys",
    "rev_id": 32536,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -2426,12 +2505,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75002,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -2487,7 +2574,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Blizzards",
    "rev_id": 32756,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -2515,11 +2603,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75021,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 2152,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "all",
     "resell_value": null
    }
   },
@@ -2578,7 +2674,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Explosions",
    "rev_id": 32758,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -2606,11 +2703,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75022,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "none",
     "resell_value": null
    }
   },
@@ -2923,7 +3028,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Volleys",
    "rev_id": 32764,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -2951,11 +3057,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75020,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "none",
     "resell_value": null
    }
   },
@@ -2964,7 +3078,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Blizzards",
    "rev_id": 32765,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -2992,11 +3107,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75013,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "all",
     "resell_value": null
    }
   },
@@ -3055,7 +3178,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Explosions",
    "rev_id": 32767,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -3083,11 +3207,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75014,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 151,
+     "resell_value": 15
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "none",
     "resell_value": null
    }
   },
@@ -3300,7 +3432,8 @@
    "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Volleys",
    "rev_id": 32772,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -3330,12 +3463,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75012,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -7818,7 +7959,8 @@
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Anvil_Hammer_of_Sweeps",
    "rev_id": 34487,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -7848,12 +7990,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75036,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -8277,7 +8427,8 @@
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Atlas_Hammer_of_Stars",
    "rev_id": 34490,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -8307,12 +8458,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75059,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -8388,8 +8547,14 @@
    },
    "abilities": [
     {
-     "name": ": Delivers a quick smash, damaging all opponents in front of you.\n:Deals 2609 damage.",
-     "name_locale_id": null,
+     "name": "Brawler's Smash",
+     "name_locale_id": 442449,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Leg Sweep",
+     "name_locale_id": 442455,
      "damage": 9132,
      "heal": null
     },
@@ -8777,7 +8942,8 @@
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Drill_Hammer_of_Sweeps",
    "rev_id": 34523,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -8807,12 +8973,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75042,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 151,
+     "resell_value": 15
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -9130,7 +9304,8 @@
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Hammer_of_Sweeps",
    "rev_id": 47111,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -9160,12 +9335,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75032,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -9225,7 +9408,8 @@
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Mallet_of_Sweeps",
    "rev_id": 47191,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -9255,12 +9439,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75030,
+     "power_rating": 1,
+     "min_profile_rank": 0,
+     "cost": 75,
+     "resell_value": 7
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -28110,7 +28302,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Bonesaw_of_Vitals",
    "rev_id": 32823,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -28140,12 +28333,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75067,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -28153,7 +28354,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Bonesaw_of_Vitamins",
    "rev_id": 32824,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -28183,12 +28385,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75070,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -28443,7 +28653,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Reflexes",
    "rev_id": 32827,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -28471,11 +28682,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75078,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "all",
     "resell_value": null
    }
   },
@@ -28640,7 +28859,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Vitals",
    "rev_id": 32831,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -28670,12 +28890,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75073,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -28683,7 +28911,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Vitamins",
    "rev_id": 32832,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -28713,12 +28942,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75076,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -28826,7 +29063,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Reflex_Hammer_of_Vitals",
    "rev_id": 32835,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -28854,11 +29092,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75061,
+     "power_rating": 1,
+     "min_profile_rank": 0,
+     "cost": 75,
+     "resell_value": 7
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "none",
+    "cost": "none",
     "resell_value": null
    }
   },
@@ -29023,7 +29269,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Scalpel_of_Vitals",
    "rev_id": 42725,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -29051,11 +29298,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75063,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "none",
+    "cost": "none",
     "resell_value": null
    }
   },
@@ -29116,7 +29371,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Antibodies",
    "rev_id": 32839,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -29146,12 +29402,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75088,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -29211,7 +29475,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Lasers",
    "rev_id": 32841,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -29241,12 +29506,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75089,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -29254,7 +29527,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Reflexes",
    "rev_id": 32842,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -29284,12 +29558,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75086,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -29453,7 +29735,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Vitals",
    "rev_id": 32846,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -29483,12 +29766,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75081,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 2152,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -29496,7 +29787,8 @@
    "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Vitamins",
    "rev_id": 32847,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -29526,12 +29818,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75084,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -31168,7 +31468,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Blade_of_Dragonstrike",
    "rev_id": 32870,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -31198,12 +31499,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75092,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -31404,7 +31713,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Jagged_Scythe_of_1000_Storms",
    "rev_id": 32873,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -31434,12 +31744,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75103,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 1504,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -31655,7 +31973,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Jagged_Scythe_of_Shadow_Armies",
    "rev_id": 34382,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 4,
@@ -31685,12 +32004,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75106,
+     "power_rating": 4,
+     "min_profile_rank": 12,
+     "cost": 151,
+     "resell_value": 15
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -31850,7 +32177,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Scythe_of_1000_Storms",
    "rev_id": 34379,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -31880,12 +32208,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75097,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 106,
+     "resell_value": 10
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -31998,7 +32334,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Scythe_of_Shadow_Armies",
    "rev_id": 32885,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -32028,12 +32365,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75100,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -32145,7 +32490,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Shadow_Blade_of_1000_Storms",
    "rev_id": 32888,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -32175,12 +32521,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75111,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -32448,7 +32802,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Shadow_Blade_of_Shadow_Armies",
    "rev_id": 34380,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -32478,12 +32833,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75114,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 216,
+     "resell_value": 21
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -32680,7 +33043,8 @@
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Training_Sword_of_1000_Storms",
    "rev_id": 32898,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -32710,12 +33074,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75091,
+     "power_rating": 1,
+     "min_profile_rank": 0,
+     "cost": 75,
+     "resell_value": 7
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -41991,7 +42363,8 @@
    "url": "https://freerealms.fandom.com/wiki/Spirited_Protector_Axe",
    "rev_id": 26394,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -42019,12 +42392,83 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 30320,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30321,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30322,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30323,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30324,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30325,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 640,
+     "resell_value": 0
+    },
+    {
+     "id": 30326,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30327,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30328,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    },
+    {
+     "id": 30329,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 715,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
+    "power": "all",
+    "level": "all",
     "cost": null,
-    "resell_value": null
+    "resell_value": "none"
    }
   },
   {
@@ -44416,8 +44860,14 @@
    },
    "abilities": [
     {
-     "name": ": A fierce swipe of the Sword of Omens will damage nearby opponents in front of you.\n:Deals 254 damage at Level 1.\n:Deals 444 damage at Level 4.\n:Deals 776 damage at Level 8.\n:Deals 1357 damage at Level 12.\n:Deals 2372 damage at Level 16.",
-     "name_locale_id": null,
+     "name": "Lion's Claw",
+     "name_locale_id": 435941,
+     "damage": 254,
+     "heal": null
+    },
+    {
+     "name": "Omen's Light",
+     "name_locale_id": 435943,
      "damage": 889,
      "heal": null
     }
@@ -48804,8 +49254,14 @@
    },
    "abilities": [
     {
-     "name": ": Wildly swings at anything within range. Damages all nearby opponents multiple times.\n:Deals 679 damage.\n:Deals 679 damage.",
-     "name_locale_id": null,
+     "name": "Hack 'n' Slash",
+     "name_locale_id": 35612,
+     "damage": 679,
+     "heal": null
+    },
+    {
+     "name": "Berserk",
+     "name_locale_id": 7933,
      "damage": 6107,
      "heal": null
     }
@@ -49361,8 +49817,14 @@
    },
    "abilities": [
     {
-     "name": ": Wildly swings at anything within range. Damages all nearby opponents multiple times.\n:Deals 1186 damage.\n:Deals 1186 damage.",
-     "name_locale_id": null,
+     "name": "Hack 'n' Slash",
+     "name_locale_id": 35612,
+     "damage": 1186,
+     "heal": null
+    },
+    {
+     "name": "Berserk",
+     "name_locale_id": 7933,
      "damage": 10674,
      "heal": null
     }
@@ -50255,8 +50717,14 @@
    },
    "abilities": [
     {
-     "name": ": Blasts opponents with lightning, damaging all opponents in front of you.\n:Deals 2609 damage.",
-     "name_locale_id": null,
+     "name": "Wizard's Blast",
+     "name_locale_id": 5101074,
+     "damage": 2609,
+     "heal": null
+    },
+    {
+     "name": "Fireball",
+     "name_locale_id": 5101101,
      "damage": 2609,
      "heal": null
     },
@@ -50332,7 +50800,8 @@
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Bone_Wand_of_Glaciers",
    "rev_id": 32948,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 3,
@@ -50360,11 +50829,19 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75157,
+     "power_rating": 3,
+     "min_profile_rank": 8,
+     "cost": 1055,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
+    "power": "all",
+    "level": "all",
+    "cost": "all",
     "resell_value": null
    }
   },
@@ -51342,7 +51819,8 @@
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Ornate_Wand_of_Glaciers",
    "rev_id": 32966,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 5,
@@ -51372,12 +51850,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75171,
+     "power_rating": 5,
+     "min_profile_rank": 16,
+     "cost": 2152,
+     "resell_value": 0
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "all",
+    "resell_value": "none"
    }
   },
   {
@@ -51643,7 +52129,8 @@
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Sparkle_Twig_of_Glaciers",
    "rev_id": 34741,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 1,
@@ -51673,12 +52160,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75151,
+     "power_rating": 1,
+     "min_profile_rank": 0,
+     "cost": 75,
+     "resell_value": 7
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "none",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -51824,7 +52319,8 @@
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Wand_of_Glaciers",
    "rev_id": 34776,
    "source": [
-    "wiki"
+    "wiki",
+    "client"
    ],
    "wiki": {
     "power": 2,
@@ -51854,12 +52350,20 @@
      "heal": null
     }
    ],
-   "client_items": [],
+   "client_items": [
+    {
+     "id": 75153,
+     "power_rating": 2,
+     "min_profile_rank": 4,
+     "cost": 85,
+     "resell_value": 8
+    }
+   ],
    "agree": {
-    "power": null,
-    "level": null,
-    "cost": null,
-    "resell_value": null
+    "power": "all",
+    "level": "all",
+    "cost": "none",
+    "resell_value": "none"
    }
   },
   {
@@ -52157,11 +52661,6 @@
  ],
  "unmatched": [
   {
-   "name": "All-Star Wizard Wand",
-   "url": "https://freerealms.fandom.com/wiki/All-Star_Wizard_Wand",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Amplifier Tempered Circle Shard",
    "url": "https://freerealms.fandom.com/wiki/Amplifier_Tempered_Circle_Shard",
    "reason": "the client has this name only on non-weapon items"
@@ -52187,31 +52686,6 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Archer's Bow of Blizzards",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Bow_of_Blizzards",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Bow of Volleys",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Bow_of_Volleys",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Composite Bow of Blizzards",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Blizzards",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Composite Bow of Explosions",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Explosions",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Composite Bow of Volleys",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Composite_Bow_of_Volleys",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Archer's Feathered Bow of Ragnarok",
    "url": "https://freerealms.fandom.com/wiki/Archer's_Feathered_Bow_of_Ragnarok",
    "reason": "no client item has this name"
@@ -52219,51 +52693,6 @@
   {
    "name": "Archer's Forged Bow of Advantage",
    "url": "https://freerealms.fandom.com/wiki/Archer's_Forged_Bow_of_Advantage",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Horse Bow of Blizzards",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Blizzards",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Horse Bow of Explosions",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Explosions",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Horse Bow of Volleys",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Horse_Bow_of_Volleys",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Raptor Bow of Blizzards",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Blizzards",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Raptor Bow of Explosions",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Explosions",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Raptor Bow of Volleys",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Raptor_Bow_of_Volleys",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Recurve Bow of Blizzards",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Blizzards",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Recurve Bow of Explosions",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Explosions",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Archer's Recurve Bow of Volleys",
-   "url": "https://freerealms.fandom.com/wiki/Archer's_Recurve_Bow_of_Volleys",
    "reason": "no client item has this name"
   },
   {
@@ -52317,23 +52746,8 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Brawler's Anvil Hammer of Sweeps",
-   "url": "https://freerealms.fandom.com/wiki/Brawler's_Anvil_Hammer_of_Sweeps",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Brawler's Atlas Hammer of Stars",
-   "url": "https://freerealms.fandom.com/wiki/Brawler's_Atlas_Hammer_of_Stars",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Brawler's Awakened Hammer of Forbidden Magic",
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Awakened_Hammer_of_Forbidden_Magic",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Brawler's Drill Hammer of Sweeps",
-   "url": "https://freerealms.fandom.com/wiki/Brawler's_Drill_Hammer_of_Sweeps",
    "reason": "no client item has this name"
   },
   {
@@ -52362,16 +52776,6 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Brawler's Hammer of Sweeps",
-   "url": "https://freerealms.fandom.com/wiki/Brawler's_Hammer_of_Sweeps",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Brawler's Mallet of Sweeps",
-   "url": "https://freerealms.fandom.com/wiki/Brawler's_Mallet_of_Sweeps",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Brawler's Tentacle Hammer of Riptide",
    "url": "https://freerealms.fandom.com/wiki/Brawler's_Tentacle_Hammer_of_Riptide",
    "reason": "no client item has this name"
@@ -52394,12 +52798,12 @@
   {
    "name": "Bull's-Eye Archer Leggings",
    "url": "https://freerealms.fandom.com/wiki/Bull's-Eye_Archer_Leggings",
-   "reason": "no client item has this name"
+   "reason": "the client has this name only on non-weapon items"
   },
   {
    "name": "Bull's-Eye Archer Wristguards",
    "url": "https://freerealms.fandom.com/wiki/Bull's-Eye_Archer_Wristguards",
-   "reason": "no client item has this name"
+   "reason": "the client has this name only on non-weapon items"
   },
   {
    "name": "Burning Orange Flair Shard",
@@ -52567,19 +52971,9 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Medic's Bonesaw of Vitals",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Bonesaw_of_Vitals",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Bonesaw of Vitamins",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Bonesaw_of_Vitamins",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Medic's Flair Shard of Miracles",
    "url": "https://freerealms.fandom.com/wiki/Medic's_Flair_Shard_of_Miracles",
-   "reason": "no client item has this name"
+   "reason": "the client has this name only on non-weapon items"
   },
   {
    "name": "Medic's Flair Shard of the Forest",
@@ -52589,7 +52983,7 @@
   {
    "name": "Medic's Flair Shard of Valentines",
    "url": "https://freerealms.fandom.com/wiki/Medic's_Flair_Shard_of_Valentines",
-   "reason": "no client item has this name"
+   "reason": "the client has this name only on non-weapon items"
   },
   {
    "name": "Medic's Flair Shard of Vital Vitae",
@@ -52599,56 +52993,6 @@
   {
    "name": "Medic's Forged Saw of Promise",
    "url": "https://freerealms.fandom.com/wiki/Medic's_Forged_Saw_of_Promise",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Megasaw of Reflexes",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Reflexes",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Megasaw of Vitals",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Vitals",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Megasaw of Vitamins",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Megasaw_of_Vitamins",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Reflex Hammer of Vitals",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Reflex_Hammer_of_Vitals",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Scalpel of Vitals",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Scalpel_of_Vitals",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Shockrod of Antibodies",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Antibodies",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Shockrod of Lasers",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Lasers",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Shockrod of Reflexes",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Reflexes",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Shockrod of Vitals",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Vitals",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Medic's Shockrod of Vitamins",
-   "url": "https://freerealms.fandom.com/wiki/Medic's_Shockrod_of_Vitamins",
    "reason": "no client item has this name"
   },
   {
@@ -52692,11 +53036,6 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Ninja's Blade of Dragonstrike",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Blade_of_Dragonstrike",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Ninja's Flair Shard of Prosperity",
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Flair_Shard_of_Prosperity",
    "reason": "the client has this name only on non-weapon items"
@@ -52712,43 +53051,8 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Ninja's Jagged Scythe of 1000 Storms",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Jagged_Scythe_of_1000_Storms",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Jagged Scythe of Shadow Armies",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Jagged_Scythe_of_Shadow_Armies",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Scythe of 1000 Storms",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Scythe_of_1000_Storms",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Scythe of Shadow Armies",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Scythe_of_Shadow_Armies",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Shadow Blade of 1000 Storms",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Shadow_Blade_of_1000_Storms",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Shadow Blade of Shadow Armies",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Shadow_Blade_of_Shadow_Armies",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Ninja's Tentacle Sword of Riptide",
    "url": "https://freerealms.fandom.com/wiki/Ninja's_Tentacle_Sword_of_Riptide",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Ninja's Training Sword of 1000 Storms",
-   "url": "https://freerealms.fandom.com/wiki/Ninja's_Training_Sword_of_1000_Storms",
    "reason": "no client item has this name"
   },
   {
@@ -52779,11 +53083,6 @@
   {
    "name": "Spider Sprayer",
    "url": "https://freerealms.fandom.com/wiki/Spider_Sprayer",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Spirited Protector Axe",
-   "url": "https://freerealms.fandom.com/wiki/Spirited_Protector_Axe",
    "reason": "no client item has this name"
   },
   {
@@ -52877,11 +53176,6 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Wizard's Bone Wand of Glaciers",
-   "url": "https://freerealms.fandom.com/wiki/Wizard's_Bone_Wand_of_Glaciers",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Wizard's Flair Shard of Smoldering",
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Flair_Shard_of_Smoldering",
    "reason": "the client has this name only on non-weapon items"
@@ -52897,23 +53191,8 @@
    "reason": "no client item has this name"
   },
   {
-   "name": "Wizard's Ornate Wand of Glaciers",
-   "url": "https://freerealms.fandom.com/wiki/Wizard's_Ornate_Wand_of_Glaciers",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Wizard's Sparkle Twig of Glaciers",
-   "url": "https://freerealms.fandom.com/wiki/Wizard's_Sparkle_Twig_of_Glaciers",
-   "reason": "no client item has this name"
-  },
-  {
    "name": "Wizard's Tentacle Wand of Riptide",
    "url": "https://freerealms.fandom.com/wiki/Wizard's_Tentacle_Wand_of_Riptide",
-   "reason": "no client item has this name"
-  },
-  {
-   "name": "Wizard's Wand of Glaciers",
-   "url": "https://freerealms.fandom.com/wiki/Wizard's_Wand_of_Glaciers",
    "reason": "no client item has this name"
   },
   {

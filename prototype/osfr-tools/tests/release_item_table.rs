@@ -327,6 +327,11 @@ fn release_table_weapons_gain_their_two_abilities_beside_the_kits() {
     let axe = inventory.definition_record(7592).unwrap();
     assert_eq!(&axe[12..16], &3103_i32.to_le_bytes());
     assert_eq!(&axe[axe.len() - 20..axe.len() - 16], &14128_i32.to_le_bytes());
+    // Both wands have Lightning Blast, but their inventory tooltips show different bolts.
+    for (id, image) in [(4962, 2236_i32), (75170, 296)] {
+        let wand = inventory.definition_record(id).unwrap();
+        assert_eq!(&wand[wand.len() - 4..], &image.to_le_bytes());
+    }
     for row in release["definitions"].as_array().unwrap() {
         let id = row["id"].as_i64().unwrap() as i32;
         let hex: String = inventory.definition_record(id).unwrap().iter().map(|b| format!("{b:02x}")).collect();

@@ -440,7 +440,7 @@ impl OpeningAbilities {
         let table = self.kits.as_ref()?;
         let job = u32::try_from(self.job_of_family(family)?).ok()?;
         let kit = table.kit_for(job, weapon)?;
-        let icon = |slot: u8| kit.slot(slot).map(|ability| ability.icon_id);
+        let icon = |slot: u8| kit.slot(slot).map(|ability| ability.icon_for(weapon));
         let id = weapon.item_id.checked_mul(2)?.checked_add(crate::inventory::ITEM_ABILITY_BASE)?;
         Some([[0, id, 0, icon(0)?], [1, id.checked_add(1)?, 0, icon(1)?]])
     }
