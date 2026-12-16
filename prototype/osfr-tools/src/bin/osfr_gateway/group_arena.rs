@@ -103,6 +103,22 @@ fn private_hit(inner: &[u8]) -> bool {
     inner.starts_with(&[32, 0, 7, 0])
 }
 
+// A counterattack can change shared enemies. The public queue already includes the defender.
+fn route_damage_replies(
+    replies: &[Vec<u8>],
+    private: &mut Vec<Vec<u8>>,
+    public: &mut Vec<Vec<u8>>,
+) {
+    for reply in replies {
+        let packet = wrap_application(reply);
+        if public_reply(reply) {
+            public.push(packet);
+        } else {
+            private.push(packet);
+        }
+    }
+}
+
 fn queue_all(session: &mut Session, replies: &[Vec<u8>]) {
     for reply in replies {
         if let Err(error) = session.queue_shared_message(reply) {
@@ -303,10 +319,11 @@ fn tick_arena(
                         Ok(out.changed)
                     });
                     if done.is_some() {
-                        private
-                            .entry(*key)
-                            .or_default()
-                            .extend(received.iter().map(|reply| wrap_application(reply)));
+                        route_damage_replies(
+                            &received,
+                            private.entry(*key).or_default(),
+                            &mut public,
+                        );
                     }
                 }
             }
@@ -401,6 +418,20 @@ mod public_reply_tests {
         bytes.extend(vec![0; pad]);
         bytes.extend(guid.to_le_bytes());
         bytes
+    }
+
+    #[test]
+    fn counterattack_shares_enemy_updates_once_but_not_defender_feedback() {
+        let enemy = 0x4f50_454e_0000_0007;
+        let hit = packet([32, 0, 7, 0], 0, 1);
+        let health = packet([32, 0, 9, 0], 0, enemy);
+        let remove = packet([35, 0, 3, 0], 2, enemy);
+        let expected_private = [wrap_application(&hit)];
+        let expected_public = [wrap_application(&health), wrap_application(&remove)];
+        let (mut private, mut public) = (Vec::new(), Vec::new());
+        route_damage_replies(&[hit, health, remove], &mut private, &mut public);
+        assert_eq!(private, expected_private);
+        assert_eq!(public, expected_public);
     }
 
     #[test]

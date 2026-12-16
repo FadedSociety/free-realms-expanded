@@ -642,7 +642,11 @@ impl Gameplay {
     ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
         if let Some(engine) = &mut self.encounter {
-            let result = engine.shared_effects(field, character.guid, now_ms)?;
+            let mut result = engine.shared_effects(field, character.guid, now_ms)?;
+            // A helper may crit after its caster has moved away from the cast position.
+            if let Some(heal) = &mut result.group_heal {
+                heal.center_on(character.position);
+            }
             self.apply_encounter(result, &mut out)?;
         }
         self.sync_tracked_target(character, &mut out);

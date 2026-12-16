@@ -383,6 +383,51 @@ impl Server {
 }
 
 impl SharedWorld {
+    /// Relay a heart once per kill, or a weapon effect once per cast or periodic tick.
+    /// The caster already received their share. Save each member before the heal shows.
+    pub(super) fn heal_group(
+        &self,
+        caster: u64,
+        zone: u32,
+        heal: osfr_tools::encounter::GroupHeal,
+        membership: &mut World,
+        sessions: &mut SessionMap,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let Some(group) = self.social.group_of(caster) else {
+            return Ok(());
+        };
+        // (R) One heal per kill per instance: a seeded field reuses kill ids.
+        let Some(instance) = membership.claim_group_heal(caster, heal.kill) else {
+            return Ok(());
+        };
+        let members = self.social.group_members(group).unwrap_or_default();
+        for &guid in members.iter().filter(|&&g| g != caster) {
+            let Some(session) = self
+                .active_sessions
+                .get(&guid)
+                .and_then(|id| self.session_keys.get(id))
+                .and_then(|key| sessions.get_mut(key))
+            else {
+                continue;
+            };
+            let same_place = session.gateway.state().zone_id == zone
+                && membership.player_location(guid).is_some_and(|l| l.ready && l.instance_id == instance);
+            if !same_place || !heal.reaches(session.gateway.state().position) {
+                continue;
+            }
+            let mut staged = session.gateway.clone();
+            let healed = staged.receive_group_heal(&heal)?;
+            if healed.changed {
+                save(&session.state_path, &staged.snapshot())?;
+                session.gateway = staged;
+            }
+            for reply in healed.replies {
+                session.queue_shared_message(&wrap_application(&reply))?;
+            }
+        }
+        Ok(())
+    }
+
     /// W162: `packets` for other players in interest range of `session`. Live appearance updates
     /// also require the recipient's directed view to contain the actor. The registry position is
     /// read before a zone transfer removes the player.

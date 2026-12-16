@@ -181,6 +181,25 @@ fn all_twelve_earned_days_open_at_trina_once_even_after_trade_and_relog() {
 }
 
 #[test]
+fn legacy_pending_present_survives_upgrade_but_only_settlement_earns_credit() {
+    let mut game = load(OPEN, None);
+    start(&mut game, 7);
+    let id = QUESTS[6];
+    let engine = game.npc_quests.as_mut().unwrap();
+    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 641 }).unwrap();
+    assert!(engine.begin_turnin(id, TRINA).changed);
+    let mut legacy = game.state();
+    legacy.twelve_days = None;
+    let mut upgraded = load(OPEN, Some(legacy));
+    assert_eq!(upgraded.npc_quests.as_ref().unwrap().state().pending_turnin, Some(id));
+    assert_eq!(upgraded.twelve_days.unwrap().earned, 0);
+    reply(&mut upgraded, id, 14);
+    reply(&mut upgraded, id, 14);
+    assert_eq!(upgraded.twelve_days.unwrap().earned, 1 << 6);
+    assert_eq!(count(&upgraded, 911_108), 1);
+}
+
+#[test]
 fn late_last_day_awards_only_after_turnin_and_a_new_run_cannot_mix_receipts() {
     let mut game = load(OPEN, None);
     for n in 1..12 {

@@ -2151,7 +2151,7 @@ impl Session {
             event(json!({"event":"world_ready","state":self.gateway.state()}));
         }
         if let Some(heal) = outcome.group_heal {
-            self.heal_group(heal, world, membership, sessions)?;
+            world.heal_group(self.character_guid, self.gateway.state().zone_id, heal, membership, sessions)?;
         }
         Ok(true)
     }
@@ -2430,52 +2430,6 @@ impl Session {
             self.note_packet("out", message);
         }
         self.sender.queue_message(message)?;
-        Ok(())
-    }
-
-    /// Relay a heart once per kill, or a weapon effect once per cast.
-    /// Members must be in the same zone and instance and not knocked out (the
-    /// engine never revives). Each member's state is saved before the heal shows.
-    fn heal_group(
-        &self,
-        heal: osfr_tools::encounter::GroupHeal,
-        world: &SharedWorld,
-        membership: &mut World,
-        sessions: &mut SessionMap,
-    ) -> Result<(), Box<dyn std::error::Error>> {
-        let Some(group) = world.social.group_of(self.character_guid) else {
-            return Ok(());
-        };
-        let zone = self.gateway.state().zone_id;
-        // (R) One heal per kill per instance: a seeded field reuses kill ids.
-        let Some(instance) = membership.claim_group_heal(self.character_guid, heal.kill) else {
-            return Ok(());
-        };
-        let members = world.social.group_members(group).unwrap_or_default();
-        for &guid in members.iter().filter(|&&g| g != self.character_guid) {
-            let Some(session) = world
-                .active_sessions
-                .get(&guid)
-                .and_then(|id| world.session_keys.get(id))
-                .and_then(|key| sessions.get_mut(key))
-            else {
-                continue;
-            };
-            let same_place = session.gateway.state().zone_id == zone
-                && membership.player_location(guid).is_some_and(|l| l.ready && l.instance_id == instance);
-            if !same_place || !heal.reaches(session.gateway.state().position) {
-                continue;
-            }
-            let mut staged = session.gateway.clone();
-            let healed = staged.receive_group_heal(&heal)?;
-            if healed.changed {
-                save(&session.state_path, &staged.snapshot())?;
-                session.gateway = staged;
-            }
-            for reply in healed.replies {
-                session.queue_shared_message(&wrap_application(&reply))?;
-            }
-        }
         Ok(())
     }
 
@@ -3056,9 +3010,13 @@ impl Server {
         let mut changed = BTreeSet::new();
         let mut private = BTreeMap::<SessionKey, Vec<Vec<u8>>>::new();
         let mut packets = Vec::new();
-        for (key, _) in &active {
+        let mut heals = Vec::new();
+        for (key, player) in &active {
             let mut gateway = self.sessions[key].gateway.clone();
             let out = gateway.tick_shared_effects(&mut field, now_ms)?;
+            if let Some(heal) = out.group_heal {
+                heals.push((player.guid, gateway.state().zone_id, heal));
+            }
             resync |= out.changed;
             if out.changed {
                 changed.insert(*key);
@@ -3133,6 +3091,12 @@ impl Server {
         self.queue_field_deliveries(deliveries);
         if resync {
             self.sync_field_views(instance, &field, false, now_ms)?;
+        }
+        // Relay only after the tick commits, so staged gateways cannot overwrite a heal.
+        for (caster, zone, heal) in heals {
+            if let Err(error) = self.world.heal_group(caster, zone, heal, &mut self.membership, &mut self.sessions) {
+                event(json!({"event":"group_heal_refused","caster":caster,"reason":error.to_string()}));
+            }
         }
         Ok(())
     }

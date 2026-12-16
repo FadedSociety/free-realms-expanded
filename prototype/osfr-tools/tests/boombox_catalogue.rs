@@ -982,13 +982,8 @@ fn an_owned_boombox_binds_and_a_press_spends_nothing() {
     let mut game = Gameplay::load(&reference(), Some(saved)).unwrap();
     game.initialize_world(&who(), 0).unwrap();
 
-    // A rented box, a used-up box and a Class 171 item that is no boombox are refused, and the
-    // bar stays byte-identical.
-    for (why, id) in [
-        ("rental", ids[1]),
-        ("none left", ids[2]),
-        ("not a boombox", ids[3]),
-    ] {
+    // A rented or used-up box is refused, and the bar stays byte-identical.
+    for (why, id) in [("rental", ids[1]), ("none left", ids[2])] {
         let before = game.state().item_bar;
         let out = game.handle_in_world(&assign(0, id), &who(), 500).unwrap();
         assert!(!out.changed, "{why}");
@@ -1004,6 +999,11 @@ fn an_owned_boombox_binds_and_a_press_spends_nothing() {
             serde_json::to_vec(&before).unwrap()
         );
     }
+
+    // The Class 171 campfire now binds as a pet trial, not a music box.
+    let camp = game.handle_in_world(&assign(0, ids[3]), &who(), 750).unwrap();
+    assert!(camp.changed && slots(&camp.replies)[0].server_enabled);
+    assert!(game.boombox_row(CAMPFIRE).is_none());
 
     // The owned box binds, shown enabled with its count and no recast yet.
     let bound = game

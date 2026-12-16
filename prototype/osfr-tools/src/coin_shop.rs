@@ -95,6 +95,9 @@ pub struct StoreCatalogue {
     /// B2: item -> the `live_event` that alone sells it, built by `load`.
     #[serde(skip)]
     seasonal: BTreeMap<i32, String>,
+    /// Seasonal coin prices that differ from the client's item records.
+    #[serde(skip)]
+    event_quotes: BTreeMap<i32, u32>,
     /// B2: item -> its limited-stock counters (`shop_stock`), built by `load`.
     #[serde(skip)]
     limits: BTreeMap<i32, shop_stock::Limit>,
@@ -420,6 +423,12 @@ impl CoinShop {
                 })
             }),
         )?;
+        catalogue.event_quotes = catalogue.items.iter().filter_map(|item| {
+            item.live_event.as_ref()?;
+            let price = item.purchase_price_coins?;
+            (inventory.definition_coin_price(item.item_id) != Some(price)
+                && inventory.has_definition(item.item_id)).then_some((item.item_id, price))
+        }).collect();
         let sc_wallet = Wallet::restore(Some(wallet), sc_catalogue.config());
         let sc_all = Arc::new(sc_catalogue);
         Ok(Self {
@@ -720,6 +729,17 @@ impl CoinShop {
         reply
     }
 
+    /// The native window reads prices from item definitions, not the 165/9 rows.
+    /// Send corrected 35/37 records before the list triggers its redraw.
+    pub(crate) fn window_replies(&self, own: &[(i32, [u32; 3], [u8; 3])]) -> io::Result<Vec<Vec<u8>>> {
+        let quotes = self.catalogue.event_quotes.keys()
+            .filter(|&&id| self.open_events.is_some() && self.in_season(id))
+            .filter_map(|&id| Some((id, self.inventory.definition_record(id)?)));
+        let mut replies = self.definition_batches(quotes)?;
+        replies.push(self.dynamic_list_update(own));
+        Ok(replies)
+    }
+
     /// C1: in-season event stock (`live_event`) with a coin price that the login lists lack, as
     /// window rows: words (item, category, 0) like the shipped 165/1 rows, every flag clear. The
     /// gamedock Coin Shop asks for the dynamic list when it opens (`CoinStoreHandler:Init` ->
@@ -931,7 +951,7 @@ impl CoinShop {
             // F3: the client clears and refills its dynamic list from 165/9; the open merchant's
             // stock goes in, or its Buy stays grey (`dynamic_list_update`).
             8 if inner.len() == 4 => Ok(CoinShopOutcome {
-                replies: vec![self.dynamic_list_update(&[])],
+                replies: self.window_replies(&[])?,
                 result_code: RESULT_SUCCESS,
                 ..CoinShopOutcome::default()
             }),
@@ -1238,7 +1258,7 @@ impl CoinShop {
                 known.push(id);
                 if !self.inventory.definition_was_captured(definition_id) {
                     deliver_bytes = deliver_bytes.saturating_add(record.len());
-                    pending.push(record);
+                    pending.push((definition_id, record));
                 }
             }
         }
@@ -1246,10 +1266,16 @@ impl CoinShop {
         if deliver_bytes > MAX_DEFINITION_REPLY_BYTES {
             return Ok(definition_outcome(false, &[]));
         }
+        let mut outcome = definition_outcome(complete, &known);
+        outcome.replies.splice(0..0, self.definition_batches(pending)?);
+        Ok(outcome)
+    }
+
+    fn definition_batches<'a>(&self, pending: impl IntoIterator<Item = (i32, &'a [u8])>) -> io::Result<Vec<Vec<u8>>> {
         let mut batches = Vec::new();
         let mut batch = Vec::new();
         let mut batch_bytes = 0usize;
-        for record in pending {
+        for (id, record) in pending {
             if !batch.is_empty()
                 && batch_bytes.saturating_add(record.len()) > MAX_DEFINITION_BATCH_BYTES
             {
@@ -1261,7 +1287,12 @@ impl CoinShop {
                 batch_bytes = 0;
             }
             batch_bytes += record.len();
-            batch.push(record.to_vec());
+            let row = match self.catalogue.event_quotes.get(&id) {
+                Some(&price) => self.inventory.definition_record_with_coin_price(id, price)
+                    .ok_or_else(|| invalid("invalid seasonal coin price record"))?,
+                None => record.to_vec(),
+            };
+            batch.push(row);
         }
         if !batch.is_empty() {
             batches.push(
@@ -1269,9 +1300,7 @@ impl CoinShop {
                     .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?,
             );
         }
-        let mut outcome = definition_outcome(complete, &known);
-        outcome.replies.splice(0..0, batches);
-        Ok(outcome)
+        Ok(batches)
     }
 
     /// Client-readable 165/13 refusal for a 165/12 the NPC layer rejected before the shop saw it

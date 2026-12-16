@@ -256,6 +256,23 @@ fn retired_cosmetics_and_holiday_supplies_follow_only_their_own_event() {
 }
 
 #[test]
+fn seasonal_definition_prices_arrive_before_the_list_and_match_the_debit() {
+    let mut shop = shop_from(&stores(), 100_000, 0);
+    for (event, id) in [("halloween", 17_753), ("festival_of_hearts", 76_617)] {
+        shop.follow_events(|key| (key == event).then_some(1));
+        let replies = shop.handle(&[165, 0, 8, 0]).unwrap().replies;
+        let (list, definitions) = replies.split_last().unwrap();
+        assert!(list.starts_with(&[165, 0, 9, 0]));
+        let balance = shop.inventory().state().coins;
+        assert!(shop.handle(&coin_buy(id, 1)).unwrap().changed);
+        let paid = balance - shop.inventory().state().coins;
+        let row = shop.inventory().definition_record_with_coin_price(id, paid).unwrap();
+        assert!(definitions.iter().any(|p| p.starts_with(&[35, 0, 37, 0])
+            && p.windows(row.len()).any(|bytes| bytes == row)), "{id}: missing quote for {paid}");
+    }
+}
+
+#[test]
 fn seasonal_shelves_grant_the_right_items_only_while_open() {
     let mut shop = shop_from(&stores(), 10_000, 500);
     for (event, item, price, exclusive) in [
@@ -648,7 +665,7 @@ fn unlisted_event_stock_is_a_window_row_only_in_season() {
         dynamic: Vec::new(),
     });
     let listed = |shop: &mut CoinShop| {
-        let update = shop.handle(&[165, 0, 8, 0]).unwrap().replies.remove(0);
+        let update = shop.handle(&[165, 0, 8, 0]).unwrap().replies.pop().unwrap();
         assert_eq!(&update[..4], &[165, 0, 9, 0]);
         let count = u32::from_le_bytes(update[4..8].try_into().unwrap()) as usize;
         (0..count).any(|index| {

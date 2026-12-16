@@ -43,7 +43,13 @@ impl Gameplay {
             (26, 44) => Some(reply(bank.usage_packet(self.inventory.state()))),
             (42, 17) => Some(self.bank_move(&bank, inner)),
             (0xa5, 4) => self.bank_upgrade_buy(&bank, inner),
-            _ => Some(reply(self.coin_store_list(&bank))),
+            _ => Some(match &self.npc_coin_shop {
+                Some(shop) => Outcome {
+                    replies: shop.window_replies(&bank.coin_store_records(self.inventory.state()))?,
+                    ..Outcome::default()
+                },
+                None => reply(bank.coin_store_rows(self.inventory.state())),
+            }),
         })
     }
 

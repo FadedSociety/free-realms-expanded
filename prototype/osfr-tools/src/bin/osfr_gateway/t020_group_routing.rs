@@ -1052,7 +1052,7 @@ fn forged_body_identities_do_not_select_another_character_or_invite() {
 
 /// F182: the big-heart claim is keyed by the picker's committed instance, so
 /// the same authored kill id in another instance is a new kill, and a picker
-/// with no committed place claims nothing. Drives the real `Session::heal_group`.
+/// with no committed place claims nothing. Drives the real `SharedWorld::heal_group`.
 #[test]
 fn f182_a_big_heart_group_heal_claims_the_pickers_instance() {
     if !super::tests::test_support::bin_test_target("t020") {
@@ -1222,16 +1222,16 @@ fn member_health(server: &Server, key: SessionKey) -> u32 {
 }
 
 fn group_heal(server: &mut Server, picker: SessionKey, kill: (u64, u64)) {
-    let session = server.sessions.remove(&picker).unwrap();
-    session
+    let session = &server.sessions[&picker];
+    server.world
         .heal_group(
+            session.character_guid,
+            session.gateway.state().zone_id,
             osfr_tools::encounter::GroupHeal::percent(50, kill),
-            &server.world,
             &mut server.membership,
             &mut server.sessions,
         )
         .unwrap();
-    server.sessions.insert(picker, session);
 }
 
 /// Family 101 through the session: one player opens a game from the list, another takes the

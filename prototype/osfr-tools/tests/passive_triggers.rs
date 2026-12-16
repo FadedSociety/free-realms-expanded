@@ -2,7 +2,7 @@
 #[path = "common/kit_fixture.rs"]
 mod kit_fixture;
 use kit_fixture::{Fixture, dealt, energy, hits};
-use osfr_tools::encounter::EncounterOutcome;
+use osfr_tools::encounter::{EncounterOutcome, GroupHeal, kits::WeaponFacts};
 use serde_json::{Value, json};
 
 const HERE: [f32; 3] = [0.0; 3];
@@ -102,6 +102,42 @@ fn combat_medicine_accumulates_without_displacing_triage() {
     assert_eq!(group.percent, 9);
     assert!(group.reaches([10.0, 0.0, 0.0]));
     assert!(!group.reaches([20.0, 0.0, 0.0]), "the mixed heal retains Triage's radius");
+}
+
+#[test]
+fn combat_medicine_limits_basic_and_helper_crits_to_the_configured_radius() {
+    let f = Fixture::new(100_000, 0, false);
+    configure(&f, "11", "combat_medicine", |t| {
+        t["passive"] = json!({"crit": 100});
+        t["heal_pct"] = json!(3);
+    });
+    f.patch("weapon_kits.json", |data| {
+        data["rider_defaults"]["group_radius"] = json!(4.0);
+        let summon = &mut data["abilities"]["nurse"]["summon"];
+        summon["every_ms"] = json!(1000);
+        summon["count"] = json!(2);
+    });
+    let mut medic = f.load(11, 5);
+    medic.set_player_guid(8);
+    medic.equip_weapon(11, WeaponFacts { item_id: 75064, ..Default::default() });
+    let origin = [2.0, 0.0, 2.0];
+    let in_range = [6.0, 4.0, 2.0];
+    let outside = [6.0, 0.0, 3.0];
+    let basic = medic.cast_slot(0, 101, origin, 11, 1000).unwrap().group_heal.unwrap();
+    assert_eq!(basic.percent, 3);
+    assert!(basic.reaches(in_range));
+    assert!(!basic.reaches(outside));
+    assert!(GroupHeal::percent(10, (100, 1000)).reaches(outside), "hearts are not local");
+
+    let mut field = medic.take_shared_fields().unwrap();
+    assert!(medic.cast_slot(1, 8, origin, 11, 2000).unwrap().group_heal.is_none());
+    let tick = medic.shared_effects(&mut field, 8, 3000).unwrap();
+    let heal = tick.group_heal.unwrap();
+    assert_eq!(heal.kill, (8, 3000));
+    assert_eq!(heal.percent, 6, "both helpers contribute to one group heal");
+    assert!(heal.reaches(in_range));
+    assert!(!heal.reaches(outside));
+    assert!(medic.shared_effects(&mut field, 8, 3100).unwrap().group_heal.is_none());
 }
 
 #[test]

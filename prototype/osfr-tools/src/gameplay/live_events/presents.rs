@@ -51,14 +51,23 @@ impl Gameplay {
             return;
         }
         let Some(engine) = &mut self.npc_quests else { return };
-        out.changed |= self.twelve_days.take().is_some();
+        let legacy = self.twelve_days.take().is_none();
+        out.changed |= !legacy;
         let mut dropped = Vec::new();
         for id in QUESTS {
             if engine.giver_npc_id(id) != Some(TRINA) {
                 continue;
             }
             if engine.progress(id).is_some_and(|p| p.status == QuestStatus::Active) {
-                dropped.push(engine.abandon(id));
+                if legacy {
+                    // Pre-receipt saves can have a live objective or a pending 49/14.
+                    // Keep that progress, never infer a paid day from it. The calendar
+                    // still closes any quest that isn't currently available.
+                    self.twelve_days = Some(Presents { run, earned: 0 });
+                    out.changed = true;
+                } else {
+                    dropped.push(engine.abandon(id));
+                }
             } else {
                 out.changed |= engine.forget_completed(id);
             }
