@@ -3109,6 +3109,7 @@ impl Server {
         now_ms: u64,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let candidates = field.interest_candidates(hold_deaths);
+        let dead = hold_deaths.then(|| field.held_deaths()).unwrap_or_default();
         let Some(row) = self.membership.instance(instance) else {
             return Ok(());
         };
@@ -3144,15 +3145,13 @@ impl Server {
             if valid && hold_deaths {
                 ambient::queue_due(session, ambient_world, ambient_from, now_ms);
             }
-            let fields: Vec<_> = candidates
-                .iter()
-                .copied()
-                .filter(|npc| {
-                    nearby.contains(&session.id)
-                        && (field.health(npc.guid) != Some(0)
-                            || session.known_npcs.contains(&npc.guid))
-                })
-                .collect();
+            let fields = if nearby.contains(&session.id) {
+                candidates.iter().copied().filter(|npc| {
+                    !dead.contains(&npc.guid) || session.known_npcs.contains(&npc.guid)
+                }).collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
             let revision = session
                 .gateway
                 .gameplay()

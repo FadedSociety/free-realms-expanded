@@ -215,7 +215,7 @@ pub struct OpeningJournalEntry {
 
 #[derive(Clone, Debug)]
 pub struct OpeningEngine {
-    content: OpeningContent,
+    content: std::sync::Arc<OpeningContent>,
     state: OpeningState,
     location: Option<(u32, [f32; 3])>,
     selected_profile: Option<i32>,
@@ -309,7 +309,7 @@ impl OpeningEngine {
             return Err(invalid("opening save contains an unknown discovery"));
         }
         Ok(Self {
-            content,
+            content: std::sync::Arc::new(content),
             state,
             location: None,
             selected_profile: None,
@@ -434,11 +434,12 @@ impl OpeningEngine {
                 swap(actor_guid);
             }
         };
-        for actor in &mut self.content.actors {
+        let content = std::sync::Arc::make_mut(&mut self.content);
+        for actor in &mut content.actors {
             swap(&mut actor.guid);
             actor.action.as_mut().map(swap_trigger);
         }
-        for stage in &mut self.content.stages {
+        for stage in &mut content.stages {
             swap(&mut stage.giver_guid);
             swap(&mut stage.turnin_guid);
             for goal in &mut stage.objectives {

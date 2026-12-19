@@ -133,7 +133,7 @@ pub type SmeltingOutcome = crate::recipe_book::CraftOutcome;
 pub struct Smelting {
     content: Arc<Content>,
     offers: Arc<BTreeMap<i32, OfferText>>,
-    recipes: HashMap<String, Recipe>,
+    recipes: Arc<HashMap<String, Recipe>>,
     state: SmeltingState,
     results_presented: bool,
     /// `minigame_rewards.json` from the content directory; empty without it (C4, C9).
@@ -170,7 +170,7 @@ impl Smelting {
         Ok(Self {
             content: Arc::new(content),
             offers: Arc::new(crate::activity_portal::offer_texts(directory)?),
-            recipes,
+            recipes: Arc::new(recipes),
             state,
             results_presented: false,
             rewards: Arc::new(crate::minigame::MinigameRewards::load(directory)?),

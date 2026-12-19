@@ -395,7 +395,7 @@ struct FieldContent {
 
 #[derive(Clone, Debug)]
 struct FieldEnemy {
-    actor: Actor,
+    actor: Arc<Actor>,
     respawn_ms: u64,
     aggro_range: f32,
     quest_ids: Vec<u32>,
@@ -558,7 +558,7 @@ pub struct EncounterEngine {
     /// L085: a potion's heal still to come (session only, like energy).
     heal_over_time: Option<restore::HealOverTime>,
     /// Damage, health and tier levels from `combat_scale.json`.
-    scale: CombatScale,
+    scale: Arc<CombatScale>,
     /// Timing and chance rules from `combat_rules.json`.
     rules: Arc<CombatRules>,
     /// The fight run in progress (`director`).
@@ -602,7 +602,7 @@ pub struct EncounterEngine {
     // encounter until the player closes it; the client's 39/7 is only an ack.
     results_presented: bool,
     // (R) Metadata only after World takes ownership. No local HP copy remains.
-    shared_fields: Option<BTreeSet<u64>>,
+    shared_fields: Option<Arc<BTreeSet<u64>>>,
     shared_sender: Option<u64>,
     // Combat rules are on while a field enemy is engaged.
     field_combat: bool,
@@ -612,7 +612,7 @@ pub struct EncounterEngine {
     knocked_out_at: Option<u64>,
     /// Coins a paid revive costs (`field_enemies.json` `paid_revive`).
     paid_revive_cost: u32,
-    battles: Vec<FieldBattle>,
+    battles: Arc<Vec<FieldBattle>>,
     /// Start screen shown for (battle id, instance id); Go (41/108) starts it.
     /// Session-local: cleared by a successful `begin`, by a close/leave
     /// packet, and by Go once the player has left the marker; never saved.
@@ -622,7 +622,7 @@ pub struct EncounterEngine {
     terrain: Option<Arc<Terrain>>,
     // Named behaviour presets and every enemy's resolved behaviour by GUID
     // (rebuilt whenever content or presets load; shared, as the engine is cloned every tick).
-    behaviour_presets: BTreeMap<String, Behaviour>,
+    behaviour_presets: Arc<BTreeMap<String, Behaviour>>,
     behaviour_of: Arc<BTreeMap<u64, Behaviour>>,
     // Combat power-ups (session only, never saved: a pickup lasts seconds and
     // the held kind is not a bag item, so it cannot be traded or duplicated).
@@ -961,7 +961,7 @@ impl EncounterEngine {
             energy_regen_at: 0,
             heal_over_time: None,
             max_health: scale.player_base_health(),
-            scale,
+            scale: Arc::new(scale),
             damage_scale: 1.0,
             crit_percent: 0,
             crit_seed: 0x5eed_c417_0000_0001,
@@ -980,10 +980,10 @@ impl EncounterEngine {
             field_grace_until: 0,
             knocked_out_at: None,
             paid_revive_cost: revive::RETAIL_REVIVE_COST,
-            battles: Vec::new(),
+            battles: Arc::default(),
             pending_battle: None,
             terrain: None,
-            behaviour_presets: BTreeMap::new(),
+            behaviour_presets: Arc::default(),
             behaviour_of: Arc::default(),
             power_ups: None,
             power_up_rng: None,
@@ -1652,7 +1652,7 @@ impl EncounterEngine {
                 .enemies
                 .iter()
                 .find(|f| f.present && f.actor.guid == guid && f.motion != FieldMotion::Returning)
-                .map(|f| (&f.actor, &f.state));
+                .map(|f| (f.actor.as_ref(), &f.state));
         }
         if let Some(active) = &self.state.active {
             if active.phase != EncounterPhase::Fighting {
@@ -1674,7 +1674,7 @@ impl EncounterEngine {
                         .enemies
                         .iter()
                         .find(|f| f.present && f.actor.guid == guid)
-                        .map(|f| (&f.actor, &f.state))
+                        .map(|f| (f.actor.as_ref(), &f.state))
                 })
         }
     }

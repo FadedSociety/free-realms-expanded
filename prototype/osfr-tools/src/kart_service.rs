@@ -969,7 +969,7 @@ impl ServiceSnapshot {
 /// clone of an enabled service stays enabled).
 #[derive(Clone)]
 pub struct KartService {
-    content: KartServiceContent,
+    content: std::sync::Arc<KartServiceContent>,
     layout: TrackLayout,
     band: Option<BandVolume>,
     curtains: Option<CurtainVolume>,
@@ -1474,7 +1474,7 @@ impl KartService {
         let pickups = PickupSet::with_respawn(content.pickups.clone(), content.pickup_respawn)
             .map_err(ServiceError::Pickup)?;
         Ok(Self {
-            content,
+            content: std::sync::Arc::new(content),
             layout,
             band,
             curtains,
@@ -2476,7 +2476,7 @@ impl KartService {
             return Err(ServiceError::CorruptSnapshot { field: "covered" });
         }
         Ok(Self {
-            content,
+            content: std::sync::Arc::new(content),
             layout,
             band,
             curtains,

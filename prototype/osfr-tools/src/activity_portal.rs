@@ -404,11 +404,11 @@ pub enum Request {
 /// admission and category rules.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Catalogue {
-    rows: Vec<Activity>,
+    rows: Arc<Vec<Activity>>,
     /// The card-game rows' own wire values (`Kind::CardGame` rows read them by id).
     cards: Option<Arc<card_game::Content>>,
     /// L095: the live Games window rows and what starts each one.
-    live: Vec<(LiveRow, Runner)>,
+    live: Arc<[(LiveRow, Runner)]>,
     /// Whether the Treasure War row starts a game (`treasure_war.json` `open`).
     treasure_war: bool,
 }
@@ -418,7 +418,7 @@ impl Catalogue {
     pub fn new(rows: Vec<Activity>) -> io::Result<Self> {
         validate_rows(&rows)?;
         Ok(Self {
-            rows,
+            rows: Arc::new(rows),
             ..Self::default()
         })
     }
@@ -540,7 +540,7 @@ impl Catalogue {
 
     /// Rows after the current ones. Ids share one namespace, so a collision is refused.
     pub fn append(mut self, rows: impl IntoIterator<Item = Activity>) -> io::Result<Self> {
-        self.rows.extend(rows);
+        Arc::make_mut(&mut self.rows).extend(rows);
         validate_rows(&self.rows)?;
         Ok(self)
     }
