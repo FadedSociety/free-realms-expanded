@@ -736,10 +736,41 @@ fn world_stage_gates_targets_and_persists_individual_defeats() {
 }
 
 #[test]
+fn pre_icon_save_resumes_the_same_fight_and_survives_another_login() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut e = EncounterEngine::load(&directory, None).unwrap();
+    e.begin(411, location(), 1).unwrap();
+    e.on_zone_ready(1, 0).unwrap();
+    let mut expected = e.state().clone();
+    expected.player_health = 37;
+    expected.rewarded.insert(411);
+    let mut saved = expected.clone();
+    saved.content_sha256 =
+        "2d465c7e70edcd725345f512c26883fb0d31124e2af89d1b103e432927b5d9a4".into();
+
+    // The old fingerprint does not authorize arbitrary new content or an invalid save.
+    let other = Fixture::new();
+    let mut unrelated = other.load().state().clone();
+    unrelated.content_sha256.clone_from(&saved.content_sha256);
+    assert!(EncounterEngine::load(&other.0, Some(unrelated)).is_err());
+    let mut invalid = saved.clone();
+    invalid.next_instance_id = 0;
+    assert!(EncounterEngine::load(&directory, Some(invalid)).is_err());
+
+    let resumed = EncounterEngine::load(&directory, Some(saved)).unwrap();
+    assert_eq!(resumed.state(), &expected);
+    let again = EncounterEngine::load(&directory, Some(resumed.state().clone())).unwrap();
+    assert_eq!(again.state(), &expected);
+}
+
+#[test]
 fn corrupt_content_and_inconsistent_saves_fail_closed() {
     let f = Fixture::new();
     let mut e = f.load();
     e.begin(411, location(), 1).unwrap();
+    let mut s = e.state().clone();
+    s.content_sha256 = "0".repeat(64);
+    assert!(EncounterEngine::load(&f.0, Some(s)).is_err());
     let mut s = e.state().clone();
     s.active.as_mut().unwrap().phase = EncounterPhase::Won;
     assert!(EncounterEngine::load(&f.0, Some(s)).is_err());

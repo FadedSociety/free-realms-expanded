@@ -1,5 +1,10 @@
 use super::*;
 
+// These two published encounters.json files differ only by dungeon 411's card icon.
+// Pin both ends: a different roster or ruleset still needs its own compatibility review.
+const BEFORE_CARD_ICON: &str = "2d465c7e70edcd725345f512c26883fb0d31124e2af89d1b103e432927b5d9a4";
+const WITH_CARD_ICON: &str = "0208f1f8e1d9ff61a342393e061f0d8d3ddd0fb85e99f280430c94948bdb3791";
+
 impl EncounterEngine {
     pub fn load(directory: impl AsRef<Path>, state: Option<EncounterState>) -> io::Result<Self> {
         let directory = directory.as_ref();
@@ -80,6 +85,9 @@ impl EncounterEngine {
         }
         let mut state = state;
         if let Some(state) = state.as_mut() {
+            if state.content_sha256 == BEFORE_CARD_ICON && content_hash == WITH_CARD_ICON {
+                state.content_sha256.clone_from(&content_hash);
+            }
             // Saves from before battles were kept out of `rewarded` can hold
             // an overworld battle id (field_battles.json loads later). The
             // content hash below still pins the opening content, so an unknown
