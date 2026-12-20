@@ -22,9 +22,9 @@
     "zone": 1240,
     "arena": "sh_random_encounter_01",
     "arrive": [
-      139.56,
-      0.65,
-      141.72
+      127.55,
+      0.31,
+      142.14
     ],
     "exit_door": [
       131.53,
@@ -64,7 +64,7 @@
   },
   "actors": {
     "boss": {
-      "definition": "ice_troll",
+      "definition": "ice_troll_scout",
       "at": [
         149.74,
         -1.63,
@@ -136,7 +136,7 @@
       },
       "spawn": [
         {
-          "definition": "ice_troll_scout",
+          "definition": "ice_troll",
           "count": 3,
           "at": "w1_yeti"
         }
@@ -157,7 +157,7 @@
           "at": "w2_ice_troll"
         },
         {
-          "definition": "ice_troll_scout",
+          "definition": "ice_troll",
           "count": 1,
           "at": "w2_yeti"
         }
@@ -173,7 +173,7 @@
       },
       "spawn": [
         {
-          "definition": "ice_troll_scout",
+          "definition": "ice_troll",
           "count": 2,
           "at": "w3_yeti"
         }
@@ -399,11 +399,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1240 is the fork's; ours must be assigned and the scene sh_random_encounter_01 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 30 coins / 140 stars."
+      "evidence": "(R) Reconstructed sh_random_encounter_01 positions and wave triggers. Score and knockouts use local defaults; coins and XP follow the shipped battles."
     },
     {
       "kind": "wiki",
-      "evidence": "The quest step and the wiki put 'Ice Troll Scout' in this fight; the fork's layout had 'yeti' there. (R) 'Ice Troll Scout' takes those spots (wiki over the fork's roster)."
+      "evidence": "Global.Text 116830 and the Ice Troll Scout guide identify a single Scout as the objective. (R) Ordinary Ice Trolls guard him; only the final Scout counts toward Contract: Colder Weather."
     },
     {
       "kind": "reconstructed",
@@ -419,7 +419,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) rc-0136 (2026-11-11): the Ice Troll Scout that fights wears model 100 troll_ice.adr, the body of the fork battle's Ice Trolls (BJX Battles.json Id 83; its Npcs.json 46053 'Ice Troll'); 4546 sg_troll_hut_02_snow.adr is the scout's hut with no skeleton, the starter's look (entrance ice_troll_scout)."
+      "evidence": "(R) Use model 100 troll_ice.adr for both the wandering starter and the fighting Scout. The legacy model 4546 is a static hut, not a troll. Global.Text 116820 names the Scout's weaker Ice Clap."
     },
     {
       "kind": "reconstructed",

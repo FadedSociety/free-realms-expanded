@@ -168,6 +168,36 @@ pub struct ItemPresentation {
 /// step 6) and the merchant stock list displays it (`00cff140` case 27).
 const DEFINITION_COIN_PRICE: std::ops::Range<usize> = 28..32;
 
+/// The native member quote is calculated from both fields in the cached row.
+#[derive(Clone, Copy)]
+pub(crate) struct CoinQuote {
+    pub cost: u32,
+    pub discount: Option<u32>,
+}
+
+impl CoinQuote {
+    pub fn differs(self, record: &[u8]) -> bool {
+        le::u32(record, DEFINITION_COIN_PRICE.start).is_some_and(|cost| cost != self.cost)
+            || self.discount.is_some_and(|discount| {
+                member_discount_offset(record).and_then(|at| le::u32(record, at))
+                    .is_some_and(|stored| stored != discount)
+            })
+    }
+
+    // Short legacy definitions are still served by id. Patch only fields
+    // they carry; sale_block independently refuses unreadable stock.
+    pub fn write(self, record: &mut [u8]) {
+        if let Some(field) = record.get_mut(DEFINITION_COIN_PRICE) {
+            field.copy_from_slice(&self.cost.to_le_bytes());
+        }
+        if let Some(discount) = self.discount
+            && let Some(at) = member_discount_offset(record)
+        {
+            record[at..at + 4].copy_from_slice(&discount.to_le_bytes());
+        }
+    }
+}
+
 /// Equip restrictions read from a definition's wire row. Recovered layout:
 /// gender usage `+0x68`, members-only `+0x74`, minimum profile rank `+0x84`
 /// (Items and Inventory guide, definition table; `00baec20`, `00a142c0`).
@@ -471,7 +501,7 @@ pub struct Inventory {
 /// or per purchase cost seconds and ~50 MiB each. The key includes each file's
 /// size and modification time, so edited content is parsed again.
 fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
-    type Key = (PathBuf, Option<[u8; 32]>, [Option<(u64, SystemTime)>; 5]);
+    type Key = (PathBuf, Option<[u8; 32]>, Option<[u8; 32]>, [Option<(u64, SystemTime)>; 6]);
     static CACHE: OnceLock<Mutex<HashMap<Key, Arc<Content>>>> = OnceLock::new();
     // inventory.json (~2 MB) is keyed by its content: a same-size rewrite inside
     // one timestamp tick must not return the old definitions. The ~50 MB
@@ -483,14 +513,24 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
         .filter(|m| m.len() <= MAX_HASHED)
         .and_then(|_| fs::read(&inventory).ok())
         .map(|bytes| <[u8; 32]>::from(Sha256::digest(&bytes)));
+    // A policy edit can change one ID without changing file size or mtime. Hash
+    // exactly the bytes used on a miss, not a second read after looking up the key.
+    let locks = match File::open(directory.join("trade_locks.json")) {
+        Ok(file) => Some(read_catalogue_file(file)?),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
     let stamp = |name| {
         fs::metadata(directory.join(name))
             .ok()
             .and_then(|m| Some((m.len(), m.modified().ok()?)))
     };
+    // Standalone item imports must not inherit an unrelated bundled shop.
+    let shop_enabled = crate::content::npc_shop_enabled(directory);
     let key = (
         directory.to_path_buf(),
         digest,
+        locks.as_deref().map(|bytes| Sha256::digest(bytes).into()),
         [
             stamp("item-catalogue.json"),
             stamp("item-table.json"),
@@ -498,13 +538,14 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
             // L1250: the weapon entries come from the job roster and the kits.
             stamp("opening-abilities.json"),
             stamp("weapon_kits.json"),
+            if shop_enabled { stamp("stores.json") } else { None },
         ],
     );
     let cache = CACHE.get_or_init(Default::default);
     if let Some(content) = cache.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
         return Ok(content.clone());
     }
-    let content = Inventory::parse_content(directory)?;
+    let content = Inventory::parse_content(directory, locks.as_deref(), shop_enabled)?;
     let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
     if cache.len() >= 8 {
         cache.clear(); // a handful of content folders per process; never unbounded
@@ -536,7 +577,11 @@ impl Inventory {
         }
     }
 
-    fn parse_content(directory: &Path) -> io::Result<Arc<Content>> {
+    fn parse_content(
+        directory: &Path,
+        locks: Option<&[u8]>,
+        shop_enabled: bool,
+    ) -> io::Result<Arc<Content>> {
         let file = File::open(directory.join("inventory.json"))?;
         if !file.metadata()?.is_file() {
             return Err(invalid("inventory content must be a regular file"));
@@ -601,6 +646,34 @@ impl Inventory {
             };
             for (id, definition) in rows {
                 definitions.entry(id).or_insert(definition);
+            }
+            // Apply PC art to the lab catalogue or the supplemented release, never
+            // to a capture, a populated icon, or the standalone original table.
+            if name != "item-table.json" {
+                for &(id, expected_name, image) in crate::pets::PC_PET_IMAGES {
+                    if let Some(row) = definitions.get_mut(&id)
+                        && !captured_definition_ids.contains(&id)
+                        && le::i32(&row.bytes, 4) == Some(expected_name)
+                        && le::i32(&row.bytes, 12) == Some(0)
+                        && let Some(offset) = past_model_strings(&row.bytes)
+                        && le::i32(&row.bytes, offset + 4) == Some(2)
+                    {
+                        row.bytes[12..16].copy_from_slice(&image.to_le_bytes());
+                    }
+                }
+            }
+        }
+        if let Some(bytes) = locks {
+            item_table::apply_trade_locks(bytes, &mut definitions)?;
+        }
+        // FRX-21: captured rows outrank the item table, but can carry stale costs.
+        // Correct the validated bytes once for login, requests and later grants.
+        if shop_enabled {
+            let catalogue = crate::coin_shop::StoreCatalogue::load(&directory.join("stores.json"))?;
+            for (id, quote) in catalogue.permanent_coin_prices() {
+                if let Some(row) = definitions.get_mut(&id) {
+                    quote.write(&mut row.bytes);
+                }
             }
         }
         let mut profiles = BTreeMap::new();
@@ -700,12 +773,12 @@ impl Inventory {
         }
     }
 
-    /// L081: every item definition as `(id, serialized ClientItemDefinition hex)`, for the GM panel.
-    pub fn definition_rows(&self) -> impl Iterator<Item = (i32, &str)> + '_ {
-        self.content
-            .definitions
-            .values()
-            .map(|d| (d.id, d.serialized_hex.as_str()))
+    /// Sorted, unique (item, name, image set) from the final client records. The
+    /// source hex is discarded on decode and never contains PC corrections.
+    pub(crate) fn definition_rows(&self) -> impl Iterator<Item = (i32, i32, i32)> + '_ {
+        self.content.definitions.values().filter_map(|d| {
+            Some((d.id, le::i32(&d.bytes, 4)?, le::i32(&d.bytes, 12)?))
+        })
     }
 
     pub fn state(&self) -> &InventoryState {
@@ -721,6 +794,29 @@ impl Inventory {
     /// The item Class, which says what a vehicle part fits; `None` when it is not defined.
     pub fn definition_class(&self, definition_id: i32) -> Option<i32> {
         Some(self.content.definitions.get(&definition_id)?.class_id)
+    }
+
+    /// (R) Only slotted player gear has a verified vendor job requirement. A matching
+    /// attachment default and icon identify the dye; an icon alone is not a grant color.
+    pub(crate) fn vendor_gear(&self, id: i32) -> Option<(i32, i32)> {
+        let row = self.content.definitions.get(&id)?;
+        let presentation = self.presentation(id).ok()?;
+        if row.slot <= 0 || presentation.item_type != 1 {
+            return None;
+        }
+        let tint = if row.default_tint == presentation.icon_tint {
+            row.default_tint.max(0)
+        } else {
+            0
+        };
+        Some((row.requirement.min_rank, tint))
+    }
+
+    /// Buying checks the job's class list, not the slots in its captured outfit.
+    pub(crate) fn vendor_class_allowed(&self, id: i32, profile: i32) -> bool {
+        self.content.profiles.get(&profile).is_some_and(|job| {
+            self.content.definitions.get(&id).is_some_and(|row| job.allows(row))
+        })
     }
 
     /// L933: the equipment slot the catalogue puts this item in; `None` when it is not defined.
@@ -847,9 +943,21 @@ impl Inventory {
     /// The definition's coin purchase price, which the merchant stock list displays. `None`
     /// when the record is too short or the stored price is negative.
     pub fn definition_coin_price(&self, definition_id: i32) -> Option<u32> {
+        self.definition_purchase_price(definition_id, false)
+    }
+
+    /// For purchases priced by the definition rather than stores.json. Match
+    /// the client's float32 multiplier and truncation (`piece_083`).
+    pub(crate) fn definition_purchase_price(&self, definition_id: i32, member: bool) -> Option<u32> {
         let bytes = self.definition_record(definition_id)?;
-        let stored = i32::from_le_bytes(bytes.get(DEFINITION_COIN_PRICE)?.try_into().ok()?);
-        u32::try_from(stored).ok()
+        let cost = u32::try_from(le::i32(bytes, DEFINITION_COIN_PRICE.start)?).ok()?;
+        if member
+            && let Some(at) = member_discount_offset(bytes)
+            && let Some(discount @ 1..=100) = le::u32(bytes, at)
+        {
+            return Some((cost as f32 * (1.0 - discount as f32 * 0.01)) as u32);
+        }
+        Some(cost)
     }
 
     /// The same serialized row with its coin purchase price replaced, so a merchant can
@@ -892,6 +1000,23 @@ impl Inventory {
         Some((*bytes.get(45)? != 0, worth))
     }
 
+    /// Ordinary reusable equipment only for the rotating Marketplace feature. Offsets in
+    /// the block after the model strings follow `inventory_item_table::Row::wire`.
+    pub(crate) fn marketplace_equipment(&self, id: i32) -> bool {
+        let Some(row) = self.content.definitions.get(&id) else {
+            return false;
+        };
+        let Some(at) = past_model_strings(&row.bytes) else {
+            return false;
+        };
+        (1..=20).contains(&row.slot)
+            && !row.requirement.members_only
+            && row.max_stack != 0
+            && le::i32(&row.bytes, at + 4) == Some(1)
+            && le::i32(&row.bytes, at + 34) == Some(0)
+            && row.bytes.get(at + 42) == Some(&0)
+    }
+
     pub fn presentation(&self, definition_id: i32) -> io::Result<ItemPresentation> {
         let definition = self
             .content
@@ -923,6 +1048,44 @@ impl Inventory {
         let class = read(&definition.bytes, 32).ok()?;
         let slot = read(&definition.bytes, 40).ok()?;
         Some((item_type, slot, class))
+    }
+
+    /// Read-only catalogue fields for staff search. Same layout as `piece_096::decode_items`
+    /// and the same profile/slot rules as equip; a short record supplies no invented fields.
+    pub(crate) fn admin_item_details(
+        &self,
+        id: i32,
+        job: Option<i32>,
+    ) -> Option<osfr_tools::character_admin::ItemDetails> {
+        let row = self.content.definitions.get(&id)?;
+        if let Some(job) = job
+            && !self.content.profiles.get(&job)?.fits(row, row.slot)
+        {
+            return None;
+        }
+        let bytes = &row.bytes;
+        let at = past_model_strings(bytes)?;
+        let item_type = le::i32(bytes, at + 4)?;
+        Some(osfr_tools::character_admin::ItemDetails {
+            item_type,
+            category: le::i32(bytes, at + 8)?,
+            rarity: le::i32(bytes, at + 30)?,
+            ability: le::i32(bytes, at + 34)?,
+            recipe: if item_type == 5 {
+                resell_value_offset(bytes).and_then(|pos| le::u32(bytes, pos + 4))
+            } else {
+                None
+            },
+            class: row.class_id,
+            slot: row.slot,
+            level: row.requirement.min_rank.max(slot_min_rank(row.slot)),
+            gender: row.requirement.gender,
+            members: row.requirement.members_only,
+            tint: row.default_tint,
+            icon: le::i32(bytes, 12)?,
+            icon_tint: le::i32(bytes, 16)?,
+            max_stack: row.max_stack,
+        })
     }
 
     pub fn profile_equipment(&self, profile_id: i32) -> Vec<u8> {
@@ -1448,15 +1611,44 @@ impl Inventory {
         quantity: u32,
         tint: i32,
     ) -> io::Result<InventoryOutcome> {
+        self.grant_with_record(coins, definition_id, quantity, tint, None, None)
+    }
+
+    // A merchant can override the displayed prices, never the item rules or saved data.
+    pub(crate) fn grant_with_record(
+        &mut self,
+        coins: u32,
+        definition_id: i32,
+        quantity: u32,
+        tint: i32,
+        record: Option<Vec<u8>>,
+        buy_back_instance: Option<i32>,
+    ) -> io::Result<InventoryOutcome> {
+        let mut staged = self.clone();
+        let mut outcome = staged.grant_coins(coins)?;
+        staged.add_to_bundle(definition_id, quantity, tint, record, buy_back_instance, &mut outcome)?;
+        staged.validate_content_state()?;
+        *self = staged;
+        Ok(outcome)
+    }
+
+    /// Mutates only a staged bag; callers discard it on any error.
+    fn add_to_bundle(
+        &mut self,
+        definition_id: i32,
+        quantity: u32,
+        tint: i32,
+        record: Option<Vec<u8>>,
+        buy_back_instance: Option<i32>,
+        outcome: &mut InventoryOutcome,
+    ) -> io::Result<()> {
         if tint < 0 {
             return Err(invalid("invalid item tint"));
         }
         if quantity == 0 || quantity > i32::MAX as u32 {
             return Err(invalid("invalid reward quantity"));
         }
-        let mut staged = self.clone();
-        let mut outcome = staged.grant_coins(coins)?;
-        let definition = staged
+        let definition = self
             .content
             .definitions
             .get(&definition_id)
@@ -1464,19 +1656,15 @@ impl Inventory {
         if !definition.fits_one_stack(quantity) {
             return Err(invalid("reward exceeds maximum stack"));
         }
-        if !staged
-            .content
-            .captured_definition_ids
-            .contains(&definition_id)
-        {
-            // (R) Re-send this small batch even for a stack update. No per-client
-            // cache bookkeeping: the definition always precedes its inventory use.
+        let bytes = record.as_ref().unwrap_or(&definition.bytes);
+        if record.is_some() || !self.content.captured_definition_ids.contains(&definition_id) {
+            // The same definition must precede a stack update and accompany a new item.
             outcome.replies.push(
-                v2_fixes::encode_definition_batch_v2(&[definition.bytes.clone()], &[definition_id])
+                v2_fixes::encode_definition_batch_v2(std::slice::from_ref(bytes), &[definition_id])
                     .map_err(invalid)?,
             );
         }
-        if let Some(item) = staged.state.items.iter_mut().find(|item| {
+        let can_stack = |item: &InventoryItem| {
             item.definition_id == definition_id
                 && item.tint == tint
                 && item.rental.is_none()
@@ -1484,19 +1672,33 @@ impl Inventory {
                     .count
                     .checked_add(quantity)
                     .is_some_and(|count| definition.fits_one_stack(count))
-        }) {
+        };
+        let stack = if let Some(id) = buy_back_instance {
+            // Return to the surviving stack, not an earlier copy of the same color. A
+            // removed stack gets a fresh ID below, so an old sell packet cannot spend it.
+            let held = self.state.items.iter_mut().find(|item| item.id == id);
+            if held.as_deref().is_some_and(|item| !can_stack(item))
+                || self.state.equipment.iter().any(|entry| entry.item_id == id)
+            {
+                return Err(invalid("buy-back stack is no longer available"));
+            }
+            held
+        } else {
+            self.state.items.iter_mut().find(|item| can_stack(item))
+        };
+        if let Some(item) = stack {
             item.count += quantity;
             outcome.granted.push((item.id, quantity));
             outcome.replies.push(item_update(item));
         } else {
-            if staged.state.items.len() >= MAX_ITEMS {
+            if self.state.items.len() >= MAX_ITEMS {
                 return Err(invalid("inventory is full"));
             }
-            let live_ids: Vec<_> = staged.state.items.iter().map(|item| item.id).collect();
+            let live_ids: Vec<_> = self.state.items.iter().map(|item| item.id).collect();
             let (id, next) =
-                instance_ids::allocate_from_snapshot(staged.state.next_instance_id, &live_ids)
+                instance_ids::allocate_from_snapshot(self.state.next_instance_id, &live_ids)
                     .map_err(|error| invalid(format!("item ID allocation: {error:?}")))?;
-            staged.state.next_instance_id = Some(next);
+            self.state.next_instance_id = Some(next);
             let item = InventoryItem {
                 definition_id,
                 tint,
@@ -1512,17 +1714,15 @@ impl Inventory {
             outcome.granted.push((id, quantity));
             let mut payload = Vec::new();
             write_item(&mut payload, &item)?;
-            payload.extend_from_slice(&definition.bytes);
+            payload.extend_from_slice(bytes);
             let mut reply = header(38, 2);
             put(&mut reply, payload.len() as i32);
             reply.extend(payload);
             outcome.replies.push(reply);
-            staged.state.items.push(item);
+            self.state.items.push(item);
         }
         outcome.changed = true;
-        staged.validate_content_state()?;
-        *self = staged;
-        Ok(outcome)
+        Ok(())
     }
 
     /// Commit an entire reward bundle, including its allocation metadata, or nothing.
@@ -1531,16 +1731,25 @@ impl Inventory {
         coins: u32,
         items: &[(i32, u32)],
     ) -> io::Result<InventoryOutcome> {
+        let (next, outcome) = self.staged_bundle(coins, items.iter().copied())?;
+        *self = next;
+        Ok(outcome)
+    }
+
+    pub(crate) fn staged_bundle(
+        &self,
+        coins: u32,
+        items: impl Iterator<Item = (i32, u32)>,
+    ) -> io::Result<(Self, InventoryOutcome)> {
         let mut staged = self.clone();
         let mut outcome = staged.grant_coins(coins)?;
-        for &(definition, quantity) in items {
-            let item = staged.grant(0, definition, quantity)?;
-            outcome.changed |= item.changed;
-            outcome.granted.extend(item.granted);
-            outcome.replies.extend(item.replies);
+        for (definition, quantity) in items {
+            staged.add_to_bundle(definition, quantity, 0, None, None, &mut outcome)?;
         }
-        *self = staged;
-        Ok(outcome)
+        if !outcome.granted.is_empty() {
+            staged.validate_content_state()?;
+        }
+        Ok((staged, outcome))
     }
 
     /// Server-authorized consumption; no unverified client delete opcode is invented.
@@ -1955,15 +2164,20 @@ fn past_model_strings(bytes: &[u8]) -> Option<usize> {
     skip_text(bytes, skip_text(bytes, 46)?)
 }
 
+fn member_discount_offset(bytes: &[u8]) -> Option<usize> {
+    let alias = past_model_strings(bytes)?.checked_add(48)?;
+    let at = skip_text(bytes, alias)?.checked_add(1)?;
+    (at.checked_add(4)? <= bytes.len()).then_some(at)
+}
+
 /// Offset of ResellValue (T434). After the model strings come GenderUsage, Type, Category,
 /// MembersOnly, NonMinigame, seven effect words, SingleUse, MaxStack and IsTintable (48 bytes),
 /// the tint alias, ForceDisablePreview, then MemberDiscount, VipRankRequired, RaceSetId and
 /// ClientEquipReqSetId. The client agrees: `008e3760` ends with the alias (`008e2600` into
 /// `+0x58`), the flag (`+0x9d`) and those four dwords (`+0xa0`..`+0xac`), and its caller
 /// `00919e10` reads the next dword into `+0xf0`, the field `CanSellItem` (`00cf08d0`) tests.
-fn resell_value_offset(bytes: &[u8]) -> Option<usize> {
-    let alias = past_model_strings(bytes)?.checked_add(48)?;
-    let at = skip_text(bytes, alias)?.checked_add(17)?;
+pub(crate) fn resell_value_offset(bytes: &[u8]) -> Option<usize> {
+    let at = member_discount_offset(bytes)?.checked_add(16)?;
     (at.checked_add(4)? <= bytes.len()).then_some(at)
 }
 
@@ -2086,6 +2300,14 @@ fn ability_entries(bytes: &[u8]) -> Option<impl ExactSizeIterator<Item = [i32; 4
             i32::from_le_bytes([entry[at], entry[at + 1], entry[at + 2], entry[at + 3]])
         })
     }))
+}
+
+/// `008e3760`: MemberDiscount precedes the three requirement words and
+/// ResellValue. A fixed-price merchant quote must not show a second discount.
+pub(crate) fn clear_member_discount(record: &mut [u8]) -> Option<()> {
+    let at = resell_value_offset(record)?.checked_sub(16)?;
+    record[at..at + 4].fill(0);
+    Some(())
 }
 
 /// Write `worth` as a serialized definition row's ResellValue (the Sell tab's Worth), leaving

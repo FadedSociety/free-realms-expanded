@@ -653,6 +653,7 @@ impl Authority {
         if self.players.remove(&player).is_none() {
             return Err(invalid("soccer player is not registered"));
         }
+        self.reach.remove(&player);
         if self.possession == Some(player) {
             self.possession = None;
         }
@@ -870,6 +871,15 @@ impl Authority {
     /// ball moves through `soccer_ball::advance`, touches count along its path, and the pitch is
     /// walled.
     pub fn advance(&mut self, dt: f32) -> io::Result<()> {
+        self.advance_with(dt, |_, _| true)
+    }
+
+    /// The service also knows which field players are still knocked down.
+    pub(crate) fn advance_with(
+        &mut self,
+        dt: f32,
+        available: impl Fn(u64, u32) -> bool,
+    ) -> io::Result<()> {
         if self.phase != MatchPhase::Running {
             return Err(invalid("soccer advance requires a running match"));
         }
@@ -877,7 +887,8 @@ impl Authority {
             return Err(invalid("soccer advance step out of range"));
         }
 
-        // Match clock first: a half cannot end with a ball still in flight.
+        // A tick straddling the whistle spends only the time left in this half.
+        let dt = dt.min(self.remaining);
         self.remaining -= dt;
         self.elapsed += dt;
         self.server_time += dt as f64;
@@ -942,23 +953,28 @@ impl Authority {
             self.live_pass = None;
             self.toucher_clear = true;
         }
-        // L955: the first player the ball reaches on this step's path. A live pass is the target's
-        // alone; a loose ball is anyone's once the kicker is clear (nearest first on a still ball).
-        let touch = if let Some(target) = self.live_pass {
-            self.reach_along(target, previous, next)
-                .map(|(at, _)| (target, at))
-        } else if self.possession.is_none() && self.toucher_clear {
-            self.players
-                .keys()
-                .filter_map(|&player| {
-                    let (at, gap) = self.reach_along(player, previous, next)?;
-                    Some((player, at, gap))
-                })
-                .min_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2)))
-                .map(|(player, at, _)| (player, at))
-        } else {
-            None
-        };
+        // A pass reserves the receiving role on its own side, not a path through opponents.
+        // The first reachable contact wins, even when both players are passed in one tick.
+        let receiver = self.live_pass.and_then(|id| self.players.get(&id));
+        let touch = self.players
+            .iter()
+            .filter_map(|(&player, state)| {
+                if let Some(target) = receiver {
+                    if state.team == target.team && Some(player) != self.live_pass {
+                        return None;
+                    }
+                } else if !self.toucher_clear {
+                    return None;
+                }
+                let position = state.position?;
+                if !available(player, state.slot) {
+                    return None;
+                }
+                let (at, gap) = self.reach_along(player, position, previous, next)?;
+                Some((player, at, gap))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2)))
+            .map(|(player, at, _)| (player, at));
 
         // A touch before the line keeps the ball in play: a keeper's save beats the goal.
         let goal = self
@@ -981,6 +997,7 @@ impl Authority {
                 self.ball_position = position;
                 self.ball_velocity = [0.0; 3];
                 self.live_pass = None;
+                self.toucher_clear = true;
             }
         } else if !self.config.bounds.inside(next) {
             // L955: the pitch is walled, as live (the client has a bbe_inviswall_hit effect and the
@@ -994,7 +1011,7 @@ impl Authority {
         Ok(())
     }
 
-    /// L955: the player a pass in flight is for (the ball is theirs alone until it dies).
+    /// The intended receiver until the pass is taken, intercepted or comes to rest.
     pub fn live_pass(&self) -> Option<u64> {
         self.live_pass
     }
@@ -1005,13 +1022,18 @@ impl Authority {
     }
 
     /// L955: where along this step's ball path (0..1) `player` first has the ball in reach, and how
-    /// near it passes: the closest approach of the path, so a fast ball cannot step through a
+    /// near it passes. Use entry into reach, not closest approach, so a fast ball cannot skip a
     /// player between ticks (a 20 m/s shot moves 5 m a 0.25 s tick, past a keeper's 2 m reach).
     /// A player already in reach where the step starts (the kicker, or a defender on its heels)
     /// keeps the end-point test: a kick leaves the kicker's feet before anyone there can take it,
     /// and the kicker cannot re-take it until it is clear (`toucher_clear`).
-    fn reach_along(&self, player: u64, previous: [f32; 3], next: [f32; 3]) -> Option<(f32, f32)> {
-        let position = self.players.get(&player)?.position?;
+    fn reach_along(
+        &self,
+        player: u64,
+        position: [f32; 3],
+        previous: [f32; 3],
+        next: [f32; 3],
+    ) -> Option<(f32, f32)> {
         let control = self.config.physics.control_radius;
         let radius = match self.reach.get(&player) {
             Some(&(reach, until)) if self.server_time < until => control.max(reach),
@@ -1032,18 +1054,23 @@ impl Authority {
             position[2] - previous[2],
         ];
         let squared = path[0] * path[0] + path[1] * path[1] + path[2] * path[2];
-        let at = if squared > 0.0 {
-            ((to[0] * path[0] + to[1] * path[1] + to[2] * path[2]) / squared).clamp(0.0, 1.0)
-        } else {
-            0.0
-        };
+        if squared == 0.0 {
+            let gap = distance(position, previous);
+            return (gap <= radius).then_some((1.0, gap));
+        }
+        let at = (to[0] * path[0] + to[1] * path[1] + to[2] * path[2]) / squared;
         let closest = [
             previous[0] + path[0] * at,
             previous[1] + path[1] * at,
             previous[2] + path[2] * at,
         ];
         let gap = distance(position, closest);
-        (gap <= radius).then_some((at, gap))
+        if gap > radius {
+            return None;
+        }
+        let half_span = ((radius * radius - gap * gap) / squared).sqrt();
+        let entry = (at - half_span).max(0.0);
+        (entry <= 1.0 && at + half_span >= 0.0).then_some((entry, gap))
     }
 
     /// Reconnect save: an exact clone of the authority state.
@@ -1132,6 +1159,7 @@ impl Authority {
     }
 
     fn reset_ball(&mut self) {
+        self.reach.clear();
         self.ball_position = self.config.kickoff_spawn;
         self.ball_velocity = [0.0; 3];
         self.possession = None;

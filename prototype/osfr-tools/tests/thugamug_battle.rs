@@ -46,6 +46,8 @@ use std::{
 
 #[path = "common/field_battle_fixture.rs"]
 mod field_battle_fixture;
+#[path = "support/encounter_card.rs"]
+mod encounter_card;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
 #[path = "support/sc_earn.rs"]
@@ -134,7 +136,7 @@ fn the_battle_loads_and_is_published_with_the_expected_values() {
     assert_eq!(u32_field(row, "difficulty"), DIFFICULTY);
     assert_eq!(u32_field(row, "required_combat_level"), REQUIRED_LEVEL);
     assert_eq!(u32_field(row, "reward_coins"), REWARD_COINS);
-    assert_eq!(i32_field(row, "icon_id"), -1);
+    assert_eq!(i32_field(row, "icon_id"), 660);
     assert_eq!(row["spawner"]["boss"], false);
     assert_eq!(u32_field(&row["spawner"], "max_health"), 1);
 
@@ -410,9 +412,19 @@ fn a_level_five_character_can_start_and_win_it_once() {
 
     let before = economy(&gateway, &prizes);
     let screen = open_battle(&mut gateway, MARKER_GUID, row, 500);
+    let card = encounter_card::read_card(&screen);
+    assert_eq!(card.goals.len(), 1);
+    assert_eq!(card.goals[0].counters[2], 1, "no 0/3 on the start card");
     let enemy_guids = enter_battle(&mut gateway, &screen, row, 1_000);
     let mut now = 2_000;
-    fight_to_win(&mut gateway, &mut now, row);
+    let replies = fight_to_win(&mut gateway, &mut now, row);
+    for family in [45, 47] {
+        let counts: Vec<_> = replies.iter().map(|p| unframe(p))
+            .filter(|p| p.starts_with(&[family, 0, 2]) && u32_at(p, 3) == OBJECTIVE)
+            .map(|p| u32_at(p, 7))
+            .collect();
+        assert_eq!(counts, [1], "no Hand credit or resets between rounds");
+    }
 
     let paid = economy(&gateway, &prizes);
     assert_payout(&before, &paid, row, &prizes, BATTLE_JOB_XP);
@@ -831,7 +843,7 @@ fn a_second_player_can_run_its_own_instance() {
 // The chapter record lives in `data/content/quests/adventurer.json`; the battle
 // is T282's `field_battles.json` row. These tests drive the production sessions:
 // the gateway's 26/8 -> 26/10 -> 26/6 -> 49/1 -> 49/2 offer/accept path, the
-// shared-field attack path for T279's wolves, the 41/108 Go and 36/10 arena
+// shared-field selectors for T279's wolves, the 41/108 Go and 36/10 arena
 // path, and the 49/13 -> 49/14 turn-in. A `QuestSession` also mirrors the one
 // server-owned side table the bare gateway does not carry: `commit_outcome`
 // (bin/osfr-gateway.rs) dispatches an accepted `shared_field` action through
@@ -870,7 +882,6 @@ const MINER: i32 = 14;
 const TALK_LABEL: u32 = 3_300;
 const QUEST_CHOICE: i32 = 301;
 const WOLF_DEFINITION: i32 = 3_156;
-const WOLF_GROUP: &str = "starting_farnum_wolves";
 const WOLF_CENTRE: [f32; 3] = [-1899.204, -50.59, 307.902];
 
 fn npc_position(file: &str, npc_id: u64) -> [f32; 3] {
@@ -916,41 +927,12 @@ fn geoffrey_position() -> [f32; 3] {
     npc_position("sanctuary.json", GEOFFREY)
 }
 
-/// The three live `starting_farnum_wolves` actors (definition 3156), in GUID order.
-fn starting_wolves() -> Vec<(u64, [f32; 3])> {
+fn search_party_wolf() -> u64 {
     let document = read_json(&content_dir().join("field_enemies.json"));
-    let group = document["spawn_groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == WOLF_GROUP)
-        .expect("the starting_farnum_wolves group");
-    let members: BTreeSet<u64> = group["members"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|id| id.as_u64().unwrap())
-        .collect();
-    let mut wolves: Vec<(u64, [f32; 3])> = document["enemies"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|enemy| members.contains(&enemy["guid"].as_u64().unwrap()))
-        .map(|enemy| {
-            assert_eq!(
-                enemy["definition_id"].as_u64(),
-                Some(WOLF_DEFINITION as u64)
-            );
-            (u64_field(enemy, "guid"), position(&enemy["position"]))
-        })
-        .collect();
-    wolves.sort_by_key(|(guid, _)| *guid);
-    assert_eq!(
-        wolves.len(),
-        3,
-        "the group has exactly three starter wolves"
-    );
-    wolves
+    let wolf = document["enemies"].as_array().unwrap().iter()
+        .find(|row| row["definition_id"] == WOLF_DEFINITION && position(&row["position"]) == WOLF_CENTRE)
+        .expect("wolf selector at the search party");
+    u64_field(wolf, "guid")
 }
 
 /// Every actor the server delivers through the shared field: field enemies and
@@ -1212,26 +1194,26 @@ impl QuestSession {
         }
     }
 
-    /// One basic attack on a shared-field actor, walking into reach first.
-    fn attack(&mut self, target: u64) {
-        for _ in 0..16 {
-            let position = self
-                .field
-                .position(target)
-                .unwrap_or_else(|| panic!("shared target {target} exists"));
-            self.walk([position[0] + 1.0, position[1], position[2]]);
-            self.now += 700;
-            let hit = self.send_at(&melee(target), self.now);
-            assert!(hit.state_changed, "the shared-field attack commits");
-            if self.field.health(target) == Some(0) {
-                return;
-            }
-        }
-        panic!("shared target {target} did not die");
+    fn hunt_wolves(&mut self) {
+        let offer = self.send(&interact(search_party_wolf()));
+        let card = details(&offer).expect("the wolf opens its battle card");
+        assert_eq!(self.counts(MISSING_SISTERS), [1, 0, 0]);
+        assert!(self.send(&go(card)).began_zoning);
+        self.send(&13_u16.to_le_bytes());
+        assert!(self.send(&10_u16.to_le_bytes()).entered_world);
+        assert_eq!(self.counts(MISSING_SISTERS), [1, 0, 0], "entry is not a kill");
+
+        let hits = fight_to_win(&mut self.gateway, &mut self.now, &battles()["skirmishes"]);
+        let progress: Vec<_> = hits.iter().map(|p| unframe(p))
+            .filter(|p| packet_family(p, 49, 9) && u32_at(p, 6) == MISSING_SISTERS && u32_at(p, 10) == 2)
+            .map(|p| u32_at(p, 14))
+            .collect();
+        assert_eq!(progress, [1, 2, 3], "only the three required kills advance the objective");
+        self.close_results();
     }
 
     /// T279's chapter through the real path: accept at Geoffrey, visit the
-    /// search-party spot, kill the three starter wolves, return and turn in.
+    /// search-party spot, clear the wolf encounter, return and turn in.
     fn accept_missing_sisters(&mut self) {
         self.offer(GEOFFREY, MISSING_SISTERS);
         self.accept(MISSING_SISTERS);
@@ -1246,9 +1228,7 @@ impl QuestSession {
             [1, 0, 0],
             "the movement visit advances the search-party step"
         );
-        for (guid, _) in starting_wolves() {
-            self.attack(guid);
-        }
+        self.hunt_wolves();
         assert_eq!(self.counts(MISSING_SISTERS), [1, 3, 0]);
         self.walk(geoffrey_position());
         let end = self.open_end_screen(MISSING_SISTERS, MISSING_SISTERS_END_TEXT);

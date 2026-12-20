@@ -19,7 +19,12 @@ local function record(name, value)
   calls[#calls + 1] = tostring(name) .. "\t" .. tostring(value)
 end
 
+HotKeyEvents = { enableAtlas = false, enableAll = true }
+HUD = { inMiniGame = false }
+
 Ui = {
+  IsInCombat = function() return false end,
+  IsInInstance = function() return true end,
   GetAtlasName = function()
     return "Cobblestone"
   end,
@@ -143,6 +148,27 @@ else
     HousingRadialMenu:setButton(0, 10, "Up", 1001)
     HousingRadialMenu:setButton(1, 11, "Rotate", 1002)
     HousingRadialMenu:onPopup()
+  elseif scenario == "merchant" or scenario == "selling" then
+    NpcMerchantV2 = { visible = true, mode = scenario == "merchant" and "CoinStore" or "PlayerSell" }
+    MerchantSell_DS = {
+      IconID = 1, Name = 2, Description = 3, MembersOnly = 5, ItemID = 23,
+      Price = 27, MemberPurchasePrice = 30,
+      GetDS = function()
+        return {
+          GetRowCount = function() return 33 end,
+          GetData = function(_, row, col)
+            assert(row >= 0 and row < 33)
+            local fields = {
+              [1] = "95", [2] = "Recipe", [5] = "0", [23] = tostring(2500 + row),
+              [27] = "75", [30] = "60",
+            }
+            if row == 0 then fields[3] = "" end
+            if row == 32 then fields[3] = "Make a hammer." end
+            return fields[col]
+          end,
+        }
+      end,
+    }
   elseif scenario == "dialog" then
     DialogHandler:SetDialogText("Samantha greets you.")
     DialogHandler:SetChoiceText(0, "Cooking: Strong Arm Stew", 18, 0)

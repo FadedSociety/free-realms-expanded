@@ -108,12 +108,14 @@ pub struct PublicItem {
 }
 
 /// Everything a stranger may see. There is deliberately no field for coins,
-/// quests, collections, stats or titles: those go out as zero (R).
+/// quests, collections, stats or the book of earned titles (R).
 #[derive(Clone, Debug, PartialEq)]
 pub struct PublicLook {
     /// (job id, rank)
     pub profiles: Vec<(i32, i32)>,
     pub active_profile: i32,
+    /// Only the title the target chose to display; zero means none.
+    pub active_title: u32,
     pub items: Vec<PublicItem>,
 }
 
@@ -224,7 +226,7 @@ impl PlayerRadial {
             return Err(RadialError::Malformed);
         }
         // inner[4..12] is the client's own guid: ignored on purpose.
-        let target = u64::from_le_bytes(inner[12..20].try_into().unwrap());
+        let target = crate::le::u64(inner, 12).ok_or(RadialError::Malformed)?;
         let name = self.visible_name(registry, viewer, target)?;
         // Only offer an action that can work: no public look, no Inspect entry.
         let offer = offer(target);
@@ -267,14 +269,14 @@ impl PlayerRadial {
         if inner.len() != 16 || inner[..4] != [26, 0, 10, 0] {
             return Ok(None);
         }
-        let guid = u64::from_le_bytes(inner[4..12].try_into().unwrap());
+        let guid = crate::le::u64(inner, 4).ok_or(RadialError::Malformed)?;
         if self.menu_target != Some(guid) {
             return Ok(None);
         }
         self.menu_target = None;
         let offered = std::mem::take(&mut self.menu_offer);
         let page = self.menu_page.take();
-        let id = i32::from_le_bytes(inner[12..16].try_into().unwrap());
+        let id = crate::le::i32(inner, 12).ok_or(RadialError::Malformed)?;
         let allowed = match (page, id) {
             (None, INSPECT_ENTRY_ID) => offered.inspect,
             (None, TRADE_ENTRY_ID) => offered.trade,
@@ -479,7 +481,7 @@ fn start_inspect_packet(guid: u64, look: &PublicLook) -> Result<Vec<u8>, RadialE
     put_i32(&mut payload, 0); // VIP rank, f32 0.0 (R)
     put_i32(&mut payload, 0); // VIP icon
     put_i32(&mut payload, 0); // VIP title
-    put_i32(&mut payload, 0); // active title
+    payload.extend_from_slice(&look.active_title.to_le_bytes());
     put_i32(&mut payload, 0); // coins (R: private)
     put_i32(&mut payload, levels);
     put_i32(&mut payload, 0); // collections (R: private)

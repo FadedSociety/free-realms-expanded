@@ -1,5 +1,5 @@
-//! L071: the portrait upload listener. TCP on the gateway's own address and port number (UDP and
-//! TCP share it, so a hosted realm forwards nothing new); the launcher writes
+//! L071: the optional portrait upload listener. `--portrait-uploads` opts a loopback gateway
+//! into TCP on its own address and port number; the launcher writes
 //! `http://<gateway>/image` into the client's `[Portrait] UploadUrl`. The request is parsed and
 //! its PNGs rebuilt by `osfr_tools::portrait_upload`; this file decides who may upload.
 //!
@@ -9,7 +9,7 @@
 use super::*;
 use osfr_tools::{fotomat, portrait_upload};
 use std::io::{ErrorKind, Read, Write};
-use std::net::{IpAddr, TcpStream};
+use std::net::TcpStream;
 
 /// (R) The gateway's own ceilings: a stranger cannot hold more sockets than a few players.
 const MAX_CONNECTIONS: usize = 8;
@@ -34,7 +34,7 @@ struct Connection {
 
 /// Bind beside the UDP socket; images live in `portraits/` beside the state file. A port already
 /// taken leaves uploads off, never the server.
-pub(super) fn open(options: &Options, udp: SocketAddr) -> Option<PortraitHttp> {
+fn open(options: &Options, udp: SocketAddr) -> Option<PortraitHttp> {
     let root: Arc<Path> = Arc::from(
         options
             .state
@@ -70,12 +70,8 @@ pub(super) fn open(options: &Options, udp: SocketAddr) -> Option<PortraitHttp> {
 }
 
 impl PortraitHttp {
-    pub(super) fn root(&self) -> Arc<Path> {
-        self.root.clone()
-    }
-
     /// Accept and read what has arrived; return each complete request with its peer.
-    fn poll(&mut self, now_ms: u64, allow: impl Fn(IpAddr) -> bool) -> Vec<(Connection, Vec<u8>)> {
+    fn poll(&mut self, now_ms: u64) -> Vec<(Connection, Vec<u8>)> {
         for _ in 0..4 {
             let Ok((stream, peer)) = self.listener.accept() else {
                 break;
@@ -85,7 +81,7 @@ impl PortraitHttp {
                 .iter()
                 .filter(|c| c.peer.ip() == peer.ip())
                 .count();
-            if !allow(peer.ip())
+            if !peer.ip().is_loopback()
                 || self.connections.len() >= MAX_CONNECTIONS
                 || same >= MAX_PER_ADDRESS
                 || stream.set_nonblocking(true).is_err()
@@ -158,26 +154,38 @@ fn answer(mut connection: Connection, status: u16, reason: &str) {
         .set_write_timeout(Some(Duration::from_millis(500)));
     let _ = write!(
         connection.stream,
-        "HTTP/1.1 {status} {text}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        "HTTP/1.1 {status} {text}\r\nCache-Control: no-store\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
     );
     println!(
         "{}",
-        json!({"event":"portrait_upload","status":status,"reason":reason,
-        "peer":connection.peer.ip().to_string()})
+        json!({"event":"portrait_upload","status":status,"reason":reason})
     );
 }
 
 impl Server {
+    /// This bridge uses native HTTP, not an authenticated remote launcher. Without an
+    /// explicit local opt-in or a working listener, neither Fotomat nor cards read images.
+    pub(super) fn enable_portraits(&mut self) -> io::Result<()> {
+        let addr = self.local_addr()?;
+        if !self.options.bind.ip().is_loopback() || !addr.ip().is_loopback() {
+            return Err(io::Error::new(
+                ErrorKind::InvalidInput,
+                "--portrait-uploads requires a loopback gateway",
+            ));
+        }
+        if self.portraits.is_none() {
+            self.portraits = open(&self.options, addr);
+            self.world.portraits = self.portraits.as_ref().map(|http| Arc::clone(&http.root));
+        }
+        Ok(())
+    }
+
     /// L071: serve portrait uploads once per step.
     pub(super) fn poll_portraits(&mut self, now_ms: u64) {
         let Some(mut http) = self.portraits.take() else {
             return;
         };
-        let (bind, allow_lan) = (self.options.bind.ip(), self.options.allow_lan);
-        let requests = http.poll(now_ms, |ip| {
-            osfr_tools::net_policy::admits(bind, ip, allow_lan)
-        });
-        for (connection, input) in requests {
+        for (connection, input) in http.poll(now_ms) {
             let upload = match portrait_upload::parse_request(&input) {
                 Ok(upload) => upload,
                 Err(reason) => {
@@ -220,40 +228,43 @@ impl Server {
                 session.portrait_crc = None; // one 115 admits one upload
             }
             answer(connection, 200, "stored");
-            self.show_portrait(owner, guid, &http.root);
+            self.show_portrait(owner, upload);
         }
         self.portraits = Some(http);
     }
 
     /// The fresh images to their owner and to every nearby session that knows the character.
-    fn show_portrait(&mut self, owner: SessionId, guid: u64, root: &Path) {
-        let Some(player) = self.world.players.get(owner) else {
+    fn show_portrait(&mut self, owner: SessionId, upload: portrait_upload::Upload) {
+        let guid = upload.character_guid;
+        let players = &self.world.players;
+        let Some(player) = players.get(owner) else {
             return;
         };
-        let mut recipients = vec![owner];
-        recipients.extend(
-            self.world
-                .players
-                .nearby_sessions(player.zone, player.position)
-                .into_iter()
-                .filter(|other| *other != owner),
-        );
-        for recipient in recipients {
-            for provider in ["Headshot", "Portrait"] {
-                let body = fotomat::request_body(guid, provider);
-                let Some(reply) =
-                    fotomat::request_with(&body, recipient, &self.world.players, Some(root))
-                else {
-                    continue;
-                };
+        // The record is identical for everyone permitted to see it. Filter by the same
+        // directed AddPc rule as 156/2, then encode the already rebuilt PNGs only once.
+        let mut recipients = players.nearby_sessions(player.zone, player.position);
+        recipients.insert(owner);
+        recipients.retain(|viewer| players.presentation_of(*viewer, guid).is_some());
+        for (provider, image) in [
+            ("Headshot", upload.headshot),
+            ("Portrait", upload.portrait.map(|(image, _)| image)),
+        ] {
+            let body = fotomat::request_body(guid, provider);
+            let Some(reply) = fotomat::handle_with(
+                &body,
+                |_| Some(&player.presentation),
+                |_, _| image.unwrap_or_default(),
+            ) else {
+                continue;
+            };
+            let message = delivery::wrap_application(&reply);
+            for recipient in &recipients {
                 if let Some(session) = self
                     .world
                     .session_keys
-                    .get(&recipient)
+                    .get(recipient)
                     .and_then(|key| self.sessions.get_mut(key))
-                    && let Err(error) = session
-                        .sender
-                        .queue_message(&delivery::wrap_application(&reply))
+                    && let Err(error) = session.sender.queue_message(&message)
                 {
                     eprintln!("portrait delivery: {error}");
                 }
@@ -263,10 +274,29 @@ impl Server {
 }
 
 #[cfg(test)]
+#[path = "../../../tests/common/gateway_reference.rs"]
+mod gateway_reference;
+#[cfg(test)]
+#[path = "../../../tests/common/style_card_fixture.rs"]
+#[allow(dead_code)]
+mod style_card_fixture;
+
+#[cfg(test)]
 mod tests {
     use super::super::f120_fishing_hour_reconnect::drain_replies;
+    use super::super::t199_world_notice::login;
     use super::super::tests::test_support::{self, Scene, Scratch};
     use super::*;
+
+    fn options(scratch: &Scratch, reference: &gateway_reference::Reference) -> Options {
+        let mut options = test_support::options(scratch.state());
+        options.reference.clone_from(&reference.directory);
+        options.content = None;
+        let identity = scratch.path().join("identity.json");
+        osfr_tools::identity::save(&identity, &style_card_fixture::boy()).unwrap();
+        options.identity = Some(identity);
+        options
+    }
 
     /// A 70x70 RGB headshot, the smallest upload the client makes.
     fn headshot() -> Vec<u8> {
@@ -353,6 +383,74 @@ mod tests {
             .unwrap_or(0)
     }
 
+    #[test]
+    fn portraits_require_local_opt_in_and_reconnect_uses_the_current_image_or_appearance() {
+        if !test_support::bin_test_target("portrait") {
+            return;
+        }
+        let scratch = Scratch::new("frx284-portrait");
+        let reference = gateway_reference::Reference::new("1.910.1.530630", None);
+        let mut server = Server::new(options(&scratch, &reference)).unwrap();
+        let root = scratch.path().join("portraits");
+        let saved = portrait_upload::parse_request(&upload(1)).unwrap();
+        portrait_upload::store(&root, &saved).unwrap();
+        let headshot = saved.headshot.unwrap();
+        let request = fotomat::request_body(1, "Headshot");
+        let mut notice = fotomat::CRC_OPCODE.to_le_bytes().to_vec();
+        notice.extend(portrait_upload::crc32(&portrait()).to_le_bytes());
+
+        assert!(server.portraits.is_none());
+        assert!(server.world.portraits.is_none());
+        let local = server.options.bind;
+        server.options.bind = "0.0.0.0:0".parse().unwrap();
+        assert_eq!(
+            server.enable_portraits().unwrap_err().kind(),
+            ErrorKind::InvalidInput
+        );
+        server.options.bind = local;
+
+        // A new session receives the login ad once, even when Ready repeats. Before
+        // Loaded, the native client expects an appearance even if a saved PNG exists.
+        for id in 1..=3 {
+            if id == 2 {
+                server.enable_portraits().unwrap();
+                assert!(server.portraits.is_some());
+            } else if id == 3 {
+                fs::write(root.join("1/headshot.png"), b"broken").unwrap();
+            }
+            let mut scene = Scene::unentered(&server.options, id, 23_000 + id, 512);
+            scene.world.portraits.clone_from(&server.world.portraits);
+            let login = login(1);
+            let startup = scene.session.gateway.handle(&login).unwrap().replies;
+            let ads = |packets: &[Vec<u8>]| {
+                packets
+                    .iter()
+                    .filter(|packet| packet.get(7..10) == Some(&[193, 0, 2]))
+                    .count()
+            };
+            assert_eq!(ads(&startup), 1);
+            assert_eq!(ads(&scene.session.gateway.handle(&login).unwrap().replies), 0);
+            let fallback = scene.exchange(&server.options, &request, 50);
+            assert_eq!(fallback.len(), 1);
+            assert_eq!(fallback[0].get(7..11), Some(&[156, 0, 3, 0][..]));
+            assert!(fallback[0].ends_with(&[0; 4]));
+            for now in [100, 150] {
+                assert_eq!(ads(&scene.exchange(&server.options, &[13, 0], now)), 0);
+            }
+            scene.exchange(&server.options, &[10, 0], 200);
+            assert!(scene.session.portrait_crc.is_none());
+            let replies = scene.exchange(&server.options, &request, 300);
+            if id == 2 {
+                assert_eq!(replies.len(), 1);
+                assert!(replies[0].ends_with(&headshot));
+            } else {
+                assert_eq!(replies, fallback, "no image, same appearance");
+            }
+            assert!(scene.exchange(&server.options, &notice, 400).is_empty());
+            assert_eq!(scene.session.portrait_crc.is_some(), id != 1);
+        }
+    }
+
     /// L071: only the address that plays a character may upload its portrait, once a minute; the
     /// rebuilt image is stored by guid and reaches the player at once as a 156/3.
     #[test]
@@ -361,17 +459,14 @@ mod tests {
             return;
         }
         let scratch = Scratch::new("l071-portrait");
-        let options = test_support::options(scratch.state());
-        if !test_support::fixtures_present(&options) {
-            return;
-        }
-        let mut server = Server::new(options).unwrap();
+        let reference = gateway_reference::Reference::new("1.910.1.530630", None);
+        let mut server = Server::new(options(&scratch, &reference)).unwrap();
+        server.enable_portraits().unwrap();
         let root = server
+            .world
             .portraits
-            .as_ref()
-            .expect("listening on the gateway port")
-            .root();
-        assert_eq!(server.world.portraits.as_deref(), Some(&*root));
+            .clone()
+            .expect("listening on the gateway port");
         let mut scene = Scene::new(&server.options, 71);
         test_support::enter_world(&mut scene, &server.options);
         let _ = scene.drain(300);
@@ -450,6 +545,12 @@ mod tests {
         arm(&mut server);
         assert_eq!(post(&mut server, &upload(guid), 130_000), 403, "not selected");
         server.sessions.get_mut(&key).unwrap().selected_character = true;
+        assert_eq!(
+            post(&mut server, &upload(guid), 130_000),
+            403,
+            "a notice before selection cannot authorize a later upload"
+        );
+        arm(&mut server);
         assert_eq!(post(&mut server, &upload(guid), 130_000), 200);
     }
 
@@ -461,11 +562,9 @@ mod tests {
             return;
         }
         let scratch = Scratch::new("l1177-portrait-deadline");
-        let options = test_support::options(scratch.state());
-        if !test_support::fixtures_present(&options) {
-            return;
-        }
-        let mut server = Server::new(options).unwrap();
+        let reference = gateway_reference::Reference::new("1.910.1.530630", None);
+        let mut server = Server::new(options(&scratch, &reference)).unwrap();
+        server.enable_portraits().unwrap();
         let address = server.local_addr().unwrap();
         let mut client = TcpStream::connect(address).unwrap();
         client.write_all(b"POST /image HTTP/1.1\r\n").unwrap();

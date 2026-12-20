@@ -245,6 +245,109 @@ fn completing_a_set_records_completion_once() {
     assert!(replay.replies.is_empty() && !replay.changed);
 }
 
+#[test]
+fn snowhill_pickups_credit_the_filmed_locations_and_complete_both_sets() {
+    let fixture = Fixture::new("snowhill-coins");
+    let mut game = fixture.load(None);
+    for (collection, route) in [
+        (265, &[(4439, 1935), (95452, 1947), (4435, 1948), (4443, 1949), (4436, 1950)][..]),
+        (284, &[(95453, 2012), (4442, 2013), (4441, 2014), (4444, 2015),
+                (4438, 2016), (4437, 2017), (4434, 2018), (4440, 2019)][..]),
+    ] {
+        let actors = coins_of(collection);
+        for (index, &(actor, entry)) in route.iter().enumerate() {
+            let guid = 100_000_000_000 + actor;
+            let (_, spot) = actors.iter().find(|r| r.0 == guid).unwrap();
+            let who = at(*spot);
+            game.update_npc_visibility(&who).unwrap();
+            let out = click(&mut game, guid, &who);
+            assert!(out.changed && ledger_holds(&game, entry), "{guid} should grant {entry}");
+            let ledger = game.state().progression_extras.unwrap().collections;
+            assert_eq!(ledger.is_completed(collection), index + 1 == route.len());
+            assert!(!click(&mut game, guid, &who).changed);
+        }
+    }
+}
+
+#[test]
+fn corrected_sites_credit_the_named_album_slot_once_and_stay_hidden_on_reconnect() {
+    // Existing legacy actors grouped by album, not by spawn order. The three additional
+    // sites use the original players' positions, not the actor centres, for the click.
+    let sites: &[(i32, &[(u64, i32)])] = &[
+        (266, &[(2483, 1936), (2473, 1955)]),
+        (268, &[(2114, 1938), (2111, 1961)]), // Keep the guide-checked Blackspore pair.
+        (270, &[(2106, 1968), (2104, 1969)]),
+        (271, &[(2304, 1941), (2306, 1970), (2303, 1971)]),
+        (273, &[(4477, 1943), (4480, 1974), (4474, 1975), (4479, 1976), (4478, 1977)]),
+        (274, &[(4473, 1944), (4467, 1978), (4465, 1979), (4471, 1980), (4470, 1981)]),
+        (275, &[(4492, 1945), (4491, 1982), (4489, 1983), (4490, 1984), (4488, 1985)]),
+        (276, &[(4481, 1946), (4485, 1987), (4482, 1988), (4484, 1989)]),
+        (285, &[(2108, 2020), (2105, 2022)]),
+        (289, &[(2096, 2046), (2101, 2047), (2090, 2048), (2091, 2049),
+                (2093, 2050), (2094, 2052), (2092, 2053)]),
+        (290, &[(2309, 2054), (2307, 2055), (2302, 2056), (2305, 2057), (2308, 2058)]),
+        (291, &[(2475, 2059), (2474, 2060), (2479, 2061), (2476, 2062),
+                (2477, 2063), (2478, 2064)]),
+        (311, &[(4446, 2188), (4445, 2189), (4463, 2190), (4448, 2191),
+                (4451, 2192), (4453, 2193), (4461, 2194)]),
+        (312, &[(4450, 2196), (4452, 2197), (36199, 2198), (4455, 2199),
+                (4462, 2200), (4449, 2201), (4447, 2202), (4454, 2203)]),
+    ];
+    let spawns = json(&bundled().join("npc_spawns_extra.json"));
+    let mut route = vec![
+        (9_700_004_496_u64, 266_i32, 1953_i32, [-1248.0, -38.58, 544.0]),
+        (9_700_004_497, 266, 1954, [-1335.0, -38.58, 310.0]),
+        (9_700_004_498, 276, 1986, [-135.0, 32.3, -485.0]),
+    ];
+    let mut targets = std::collections::BTreeMap::new();
+    for &(collection, entries) in sites {
+        for &(actor, entry) in entries {
+            targets.insert(100_000_000_000 + actor, (collection, entry));
+        }
+    }
+    for row in spawns["records"].as_array().unwrap() {
+        let guid = row["spawn_guid"].as_u64().unwrap();
+        if let Some((collection, entry)) = targets.remove(&guid) {
+            let spot = [0, 1, 2].map(|axis| row["position"][axis].as_f64().unwrap() as f32);
+            route.push((guid, collection, entry, spot));
+        }
+    }
+    assert!(targets.is_empty(), "missing coin actors: {targets:?}");
+    let fixture = Fixture::new("coin-landmarks");
+    let mut game = fixture.load(None);
+    // The bridge deck must not collect the coin in the water below it.
+    let deck = at([-1337.0, -22.3, 309.0]);
+    game.update_npc_visibility(&deck).unwrap();
+    assert!(!click(&mut game, 9_700_004_497, &deck).changed);
+    for &(guid, collection, entry, position) in &route {
+        let who = at(position);
+        game.update_npc_visibility(&who).unwrap();
+        let out = click(&mut game, guid, &who);
+        assert!(out.changed, "missed coin {guid}");
+        let update = &out.replies[0];
+        assert!(update.starts_with(&[38, 0, 10, 0]));
+        assert_eq!(update[4..8], entry.to_le_bytes(), "wrong entry for {guid}");
+        assert_eq!(update[20..24], collection.to_le_bytes(), "wrong set for {guid}");
+        assert_eq!(update[32], 1);
+        assert!(removed(&game.update_npc_visibility(&who).unwrap(), guid));
+        assert!(!click(&mut game, guid, &who).changed);
+    }
+
+    let saved = serde_json::to_vec(&game.state()).unwrap();
+    let mut relog = fixture.load(Some(serde_json::from_slice(&saved).unwrap()));
+    let ledger = relog.state().progression_extras.unwrap().collections;
+    for collection in [273, 274, 275, 276, 290, 312] {
+        assert!(ledger.is_completed(collection), "incomplete set {collection}");
+    }
+    for (guid, _, entry, position) in route {
+        let who = at(position);
+        assert!(ledger.is_collected(entry));
+        assert!(!added(&relog.update_npc_visibility(&who).unwrap(), guid));
+        let replay = click(&mut relog, guid, &who);
+        assert!(!replay.changed && replay.replies.is_empty(), "replayed {guid}");
+    }
+}
+
 /// T479's coins, each standing on its own spot, record their entry through the same route.
 #[test]
 fn the_three_added_coins_record_their_entries() {
@@ -252,7 +355,7 @@ fn the_three_added_coins_record_their_entries() {
     for (guid, entry) in [
         (9_700_004_493_u64, 2038), // Oberyn's Broken Home (Blackspore Elite)
         (100_000_036_196, 2195),   // Sunstone Valley Rare
-        (100_000_036_199, 2203),   // Sunstone Valley Elite
+        (100_000_036_199, 2198),   // Sunstone Valley Elite: Drake Boneyard
     ] {
         let row = spawns["records"]
             .as_array()

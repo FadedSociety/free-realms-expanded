@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "id": 14119,
+  "kind": "duel",
+  "title_id": 93266,
+  "description_id": 102116,
+  "icon_id": 11411,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 20,
+    "interact": {
+      "npc_guid": 9600000003
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [
+      188,
+      1.2,
+      170
+    ],
+    "exit_door": [
+      190,
+      1.05,
+      169
+    ],
+    "heading": [
+      -1,
+      0,
+      0
+    ]
+  },
+  "rules": {
+    "knockouts": 0,
+    "group_max": 1,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    },
+    "solo": true
+  },
+  "kinds": {
+    "bullseye": {
+      "name": "Bullseye",
+      "name_id": 434619,
+      "model_id": 425,
+      "rank": "boss",
+      "max_health": 212000,
+      "boss": true,
+      "definition_id": 1411901,
+      "overhead_effect_id": 5486,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 20,
+        "attack_ms": 2300,
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "shots",
+            "when": {
+              "every": {
+                "ms": 12500,
+                "first_ms": 6500
+              }
+            },
+            "if": [
+              {
+                "phase": 1
+              }
+            ],
+            "do": [
+              {
+                "stance": {
+                  "move": "keep_away",
+                  "min": 8,
+                  "max": 14,
+                  "attack": "bullseye_explosive",
+                  "wait_ms": 0
+                }
+              },
+              {
+                "stance": {
+                  "move": "keep_away",
+                  "min": 8,
+                  "max": 14,
+                  "attack": "bullseye_multi",
+                  "wait_ms": 2500
+                }
+              },
+              {
+                "stance": {
+                  "move": "keep_away",
+                  "min": 8,
+                  "max": 14,
+                  "attack": "bullseye_stun",
+                  "wait_ms": 2500
+                }
+              },
+              {
+                "stance": {
+                  "move": "keep_away",
+                  "min": 8,
+                  "max": 14,
+                  "attack": "sniper_shot",
+                  "wait_ms": 2500
+                }
+              },
+              {
+                "stance": {
+                  "move": "keep_away",
+                  "min": 8,
+                  "max": 14,
+                  "attack": "bullseye_bow",
+                  "wait_ms": 2500
+                }
+              }
+            ]
+          },
+          {
+            "id": "challenge_75",
+            "when": {
+              "health_below": {
+                "pct": 75
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 102111,
+                  "how": "red"
+                }
+              }
+            ]
+          },
+          {
+            "id": "challenge_50",
+            "when": {
+              "health_below": {
+                "pct": 50
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 102112,
+                  "how": "red"
+                }
+              }
+            ]
+          },
+          {
+            "id": "challenge_25",
+            "when": {
+              "health_below": {
+                "pct": 25
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 102113,
+                  "how": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "damage": 145
+    }
+  },
+  "points": {
+    "challenge": [
+      [
+        136,
+        -0.7,
+        170
+      ]
+    ]
+  },
+  "actors": {
+    "boss": {
+      "definition": "bullseye",
+      "boss": true,
+      "at": [
+        136,
+        -0.7,
+        170
+      ],
+      "heading": 1.571
+    }
+  },
+  "waves": [],
+  "script": [
+    {
+      "id": "wait",
+      "when": {
+        "fight_started": {}
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:boss",
+          "set": {
+            "invulnerable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "challenge",
+      "when": {
+        "player_within": {
+          "point": "challenge",
+          "m": 20
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 102114,
+            "how": "red"
+          }
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 102107,
+            "how": "red"
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 102108,
+            "how": "red"
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 102109,
+            "how": "red"
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 102110,
+            "how": "red"
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:boss",
+          "set": {
+            "invulnerable": false
+          }
+        },
+        {
+          "on": "actor:boss",
+          "phase": {
+            "n": 1
+          }
+        },
+        {
+          "on": "actor:boss",
+          "stance": {
+            "move": {
+              "keep_away": {
+                "min": 8,
+                "max": 14
+              }
+            },
+            "attack": "bullseye_bow"
+          }
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 102119,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "rewards": {
+    "coins": 0,
+    "job_xp": 0,
+    "wheel": [],
+    "drops": [],
+    "wheel_coins": 0
+  },
+  "source": [
+    {
+      "kind": "wiki",
+      "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 93266/102116, 102119–125 and 116761: defeat Bullseye alone as an Archer; return to him. 102123: return alone. 102124–125: defeat on knockout."
+    },
+    {
+      "kind": "client",
+      "evidence": "Models.txt 425 fairy_m_bullseye.agr ActorSet includes branch bow, quiver and magma wings. Images.txt 11411 panelgraphic_bullseye. AnimationTypes 1102 fairy_m_com_range_02; combat_wire 5060 plays arrow_projectile.adr."
+    },
+    {
+      "kind": "client",
+      "evidence": "fr-2011-client/_compare/tables-locale-only-2011-keys.csv:28388–28399,28431,28443 and locale/en_us_data.dat:101842/3 Explosive Arrow, 101855/6 Stunning Shot, 101867/8 Multi Arrow, 101874/5 Sniper Shot, 101903/4 Bow Shot paired with Bullseye. 102115 follows lines 102106–114."
+    },
+    {
+      "kind": "video",
+      "evidence": "vokALCeGZqY 6–20s shows the Sampson duel only: swords on the same actor and a Pixie opposite the clearing entrance. No direct Bullseye duel film located."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Clearing on the Crossroads side rather than the swamp. Arena binding, one-second countdown spacing, protection before Mark, taunts, standoff, ability order, timings, balance, effects and gloves-era applicability not verified on film."
+    }
+  ]
+}

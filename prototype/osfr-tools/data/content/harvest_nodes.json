@@ -8,6 +8,7 @@
     "client_models": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt; all 2 ModelId values verified",
     "client_items": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; all 8 distinct loot ItemDefinitionId values verified",
     "spawns_and_pool_rules": "Legacy reference data; no client/native packet or runtime verification",
+    "mushroom_activity": "(R) FRX-151: only the Chef sites carry the Harvesting category, client locale 31023 and Resources/NotificationImages.txt 160 -> Images.txt 7555. The job-free collection sites are Mushroom Ring, locale 17080.",
     "legacy_table_sha256": "CollectionNodeTypes.json=0a58e58696414ff5649567d4bc1121b0825dc5bbb5cee648b5c84089469e3dee; CollectionNodePools.json=4162ed2330967ffeacca1ec6d1e41ca26b4105564d8f32e3460c7b34db4351f8; briarwood-mushrooms-rare.json=8f0c7123eab19adea7608522b7eb74b20e221fd40dc14c44f5baefae7607c7f0; briarwood-mushrooms.json=66795417e698aad350af206a5a07f42d29530f7672f7d468d10e55bc86deafef",
     "client_models_sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
     "client_item_definitions_sha256": "40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025"
@@ -16,6 +17,16 @@
     {
       "key": "mushrooms",
       "name": "Mushrooms",
+      "name_id": 31023,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 160,
+          "state": 160,
+          "name_id": 31023,
+          "subtext_id": -1
+        }
+      ],
       "model_id": 249,
       "scale": 1.0,
       "composite_effect_id": 5742,
@@ -86,6 +97,16 @@
     {
       "key": "rare-mushrooms",
       "name": "Rare Mushrooms",
+      "name_id": 31023,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 160,
+          "state": 160,
+          "name_id": 31023,
+          "subtext_id": -1
+        }
+      ],
       "model_id": 674,
       "scale": 1.0,
       "composite_effect_id": 5740,

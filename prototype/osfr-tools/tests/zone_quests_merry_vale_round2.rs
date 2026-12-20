@@ -40,8 +40,9 @@ const CHEF_10: u32 = 3_050_023;
 const CHUGAWHAT: u32 = 3_050_024;
 const DISTRACTED: u32 = 3_150_008;
 /// Each quest's prerequisite: the last enabled quest before it in its line.
-const CHEF_5: u32 = 3_050_020;
+const ROAST: u32 = 3_050_022;
 const WARRIOR_5: u32 = 3_150_005;
+const WEAPONS: u32 = 3_150_007;
 /// Jarvie, Tumbolina and Braldan live in `merry_vale.json`, Cook Yumtumlot in `wugachug.json`.
 const MAP: ZoneQuests = ZoneQuests {
     default_file: "merry_vale.json",
@@ -90,7 +91,7 @@ fn jarvie_chef_level_ten_is_offered_walked_and_paid_once() {
     assert!(quest.coins > 0, "the reward is authored, not empty");
 
     let fixture = Fixture::new();
-    let mut game = chef(&fixture, &[(CHEF_5, &[1, 1])]);
+    let mut game = chef(&fixture, &[(ROAST, &[3, 1])]);
     let jarvie = MAP.at(CHARACTER, JARVIE);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
@@ -139,7 +140,7 @@ fn chugawhat_follows_level_ten_and_cook_yumtumlot_takes_it_in() {
     assert!(quest.coins > 0 && quest.xp > 0, "the reward is authored");
 
     let fixture = Fixture::new();
-    let mut game = chef(&fixture, &[(CHEF_5, &[1, 1])]);
+    let mut game = chef(&fixture, &[(ROAST, &[3, 1])]);
     let (jarvie, cook) = (MAP.at(CHARACTER, JARVIE), MAP.at(CHARACTER, YUMTUMLOT));
     let mut now = 1_000;
 
@@ -202,7 +203,7 @@ fn tumbolina_distracted_runs_through_braldan_and_survives_a_reconnect() {
     assert!(quest.coins > 0 && quest.xp > 0, "the reward is authored");
 
     let fixture = Fixture::new();
-    let mut game = warrior(&fixture, &[(WARRIOR_5, &[1])]);
+    let mut game = warrior(&fixture, &[(WEAPONS, &[1, 3, 1])]);
     let tumbolina = MAP.at(CHARACTER, TUMBOLINA);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
@@ -245,28 +246,28 @@ fn the_wrong_job_and_a_missing_prerequisite_change_nothing() {
     let adventurer = |done: &[(u32, &[u32])]| {
         zone_player_with_quests(&fixture, CHARACTER, ADVENTURER, &[], done)
     };
-    // A Chef who has not done Reach Level 5, a Warrior who has not done
-    // Achieve Level 5, and each quest's giver for another job: nothing is offered and a forged
+    // A Chef who has not done Roasted Mysteries, a Warrior who has not done
+    // You Deserve Better, and each quest's giver for another job: nothing is offered and a forged
     // accept adds nothing.
     let cases = [
         (
             CHEF_10,
             JARVIE,
             "another job",
-            adventurer(&[(CHEF_5, &[1, 1])]),
+            adventurer(&[(ROAST, &[3, 1])]),
         ),
-        (CHEF_10, JARVIE, "no Reach Level 5", chef(&fixture, &[])),
+        (CHEF_10, JARVIE, "no Roasted Mysteries", chef(&fixture, &[])),
         (
             DISTRACTED,
             TUMBOLINA,
             "another job",
-            adventurer(&[(WARRIOR_5, &[1])]),
+            adventurer(&[(WEAPONS, &[1, 3, 1])]),
         ),
         (
             DISTRACTED,
             TUMBOLINA,
-            "no Achieve Level 5",
-            warrior(&fixture, &[]),
+            "level 5 without the weapons",
+            warrior(&fixture, &[(WARRIOR_5, &[1])]),
         ),
     ];
     for (id, giver, label, mut game) in cases {

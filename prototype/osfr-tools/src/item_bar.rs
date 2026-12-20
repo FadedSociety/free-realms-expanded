@@ -34,11 +34,11 @@
 //!   shared by every slot and by 42/15. Both are tunable in `consumables.json` (see [`Effects`]).
 //! * (R) OSFR MinCooldownMs: an accepted use always stamps at least 3 s, for every row and every
 //!   38/25 refresh.
-//! * T557: a `placed_cake` row is never spent: a press stamps the cake row's own recast
+//! * T557: a `placed_cake` press stamps the prop's own recast
 //!   (`placed_cakes.json` `item_cooldown_ms`, which wins over the row's `cooldown_ms`) and hands the
 //!   cake back in [`Reply::place`] for the host to put in the world, under the same open-world,
-//!   not-mounted, not-busy gate as a boombox. The host may still refuse (the registry is full);
-//!   it then calls [`ItemBar::cancel_use`] to take the recast back.
+//!   not-mounted, not-busy gate as a boombox. Clickable props are reusable. For a single-use
+//!   display the host stages placement before committing the inventory change.
 //! * A use consumes exactly one item when the row is single-use. A refusal changes nothing and
 //!   sends 36/1 (bar use) or a chat line. Using at full health is allowed. A bound stack that
 //!   empties unbinds its slot. A transform row is refused while a transform is live.
@@ -159,7 +159,7 @@ pub enum EffectKind {
         radius: f32,
     },
     /// The cake row of `placed_cakes.json` this item places; it must be the item's own definition
-    /// (the host refunds a refused place by definition). Never single-use.
+    /// (the host refunds a refused place by definition).
     PlacedCake { row: i32 },
     /// B1: a firework, party popper or spray: `composite_effect_id` plays for `duration_ms` on the
     /// user, or with `at_target` on the actor the bar press aimed at (the user when it named none).
@@ -240,7 +240,7 @@ impl Effect {
                             instant_percent < percent
                         })
                 }
-                EffectKind::PlacedCake { row } => row == self.definition && !self.single_use,
+                EffectKind::PlacedCake { row } => row == self.definition,
                 EffectKind::Restore {
                     health_percent,
                     energy_percent,
@@ -616,6 +616,9 @@ impl Effects {
                 let cake = cakes
                     .get(cake)
                     .ok_or_else(|| invalid("placed_cake names a cake row that does not exist"))?;
+                if row.single_use != cake.outcomes.is_empty() {
+                    return Err(invalid("only self-playing displays are single-use placements"));
+                }
                 row.cooldown_ms = u32::try_from(cake.item_cooldown_ms)
                     .map_err(|_| invalid("cake recast out of range"))?;
             }
@@ -704,8 +707,7 @@ pub struct Reply {
     pub scare: Option<Scare>,
     pub boombox: Option<i32>,
     pub effect: Option<consumable_effects::Spec>,
-    /// T557: the cake row (a `placed_cakes.json` `item_id`) the host must now place. The item is
-    /// not spent and the recast is stamped; a host that cannot place calls [`ItemBar::cancel_use`].
+    /// T557: a `placed_cakes.json` item_id to place. `used_definition` marks a spent display.
     pub place: Option<i32>,
     /// T789: the definition of a single-use item actually spent, for a `use_item` objective.
     /// It is the same `Use.spent` flag that sets `changed`; a boombox press and every refusal
@@ -1068,19 +1070,19 @@ impl ItemBar {
             replies: vec![abilities::unsupported_cast_failure()],
             ..Reply::default()
         };
-        // Self-target only: a forged guid can't redirect the heal (R). 0 is "no target". L088: a
-        // battle item is thrown at the clicked actor; the caller's engine decides what it hits.
-        let binding = self.bar.bound(request.slot);
-        let thrown = binding.is_some_and(|b| self.strikes(b.item_instance_id, inventory));
-        let on_self = matches!(request.target,
-            use_wire::Target::Guid(g) if thrown || g == player.guid || g == 0);
-        let (true, Some(binding)) = (on_self, binding) else {
+        // A press can precede the first refresh. Never let a stale binding target or spend
+        // a different item that now has the same instance id.
+        let Some(binding) = self.bar.bound(request.slot).filter(|binding| {
+            inventory.state().items.iter().any(|item| {
+                item.id == binding.item_instance_id && item.definition_id == binding.definition_id
+            })
+        }) else {
             return Ok(refused());
         };
-        // B1: an aimed burst plays on the named actor; any other press names nobody.
         let aimed = match request.target {
-            use_wire::Target::Guid(g) if thrown && g != player.guid => g,
-            _ => 0,
+            use_wire::Target::Guid(g) if g == player.guid || g == 0 => 0,
+            use_wire::Target::Guid(g) if self.strikes(binding.definition_id) => g,
+            _ => return Ok(refused()),
         };
         if let Some(definition) = self.boombox_of(binding.item_instance_id, inventory) {
             // Every check first; the box is never spent, so only the recast changes.
@@ -1171,21 +1173,14 @@ impl ItemBar {
         })
     }
 
-    /// L088: whether instance `id` may be aimed at an enemy: a battle item, or (L092) a scare; B1:
-    /// or at anyone, an `at_target` burst.
-    fn strikes(&self, id: i32, inventory: &Inventory) -> bool {
-        inventory
-            .state()
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| self.effects.get(i.definition_id))
-            .is_some_and(|row| {
-                matches!(
-                    row.effect,
-                    EffectKind::Strike { .. } | EffectKind::Burst { at_target: true, .. }
-                ) || row.scare.is_some()
-            })
+    /// Only battle items, scares and targeted bursts may name another actor.
+    fn strikes(&self, definition: i32) -> bool {
+        self.effects.get(definition).is_some_and(|row| {
+            matches!(
+                row.effect,
+                EffectKind::Strike { .. } | EffectKind::Burst { at_target: true, .. }
+            ) || row.scare.is_some()
+        })
     }
 
     fn usable(

@@ -3399,46 +3399,6 @@
       ],
       "quests_given": [
         {
-          "quest_id": 3070039,
-          "title": "Fisherman: Partner Up",
-          "title_string_id": 412144,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 35; name 'Fisherman: Partner Up'; title id cell 672407544 / 2964345589"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3070039 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 34; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 672407544 to Global.Text id 412144 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        },
-        {
           "quest_id": 3070007,
           "title": "Fisherman: Find Your Own Spot!",
           "title_string_id": 409213,
@@ -3524,7 +3484,6 @@
         }
       ],
       "quest_ids_given": [
-        3070039,
         3070007,
         3070011
       ],
@@ -3748,11 +3707,11 @@
         "quest_ids_given": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 35; name 'Fisherman: Partner Up'; title id cell 672407544 / 2964345589"
+            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster A - Sacred Grove Shallows beginners (Anna Mudskipper, Muggup, Guppie), row 3; name 'Fisherman: Find Your Own Spot!'; title id cell 277440424 / 2174454942"
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) quest id 3070039 is a stable batch key; the guide does not provide a numeric server quest id"
+            "evidence": "(R) quest id 3070007 is a stable batch key; the guide does not provide a numeric server quest id"
           },
           {
             "kind": "reconstructed",
@@ -3768,11 +3727,51 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 34; mapped that page label to the preceding batch content key"
+            "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
           },
           {
             "kind": "reconstructed",
             "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          },
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster B - Jonah Relicreel's bait (Sacred Grove Shallows), row 7; name 'Fisherman: Bigger is Better'; title id cell 3611566187 / 1268993754"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) quest id 3070011 is a stable batch key; the guide does not provide a numeric server quest id"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) source explicitly says after row 5; mapped that page label to the preceding batch content key"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
           }
         ],
         "quests_given_text": [
@@ -5103,6 +5102,76 @@
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
+      "npc_id": 9600000100,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Akari the Ghost",
+      "name_string_id": 417318,
+      "name_string_ids": [{"table": "client_locale", "id": 417318}],
+      "zone": "Lakeshore",
+      "zone_id": 8,
+      "region_pages": ["Lakeshore"],
+      "presence": "listed",
+      "title_or_role": ["Flying Dragon ninja"],
+      "roles": ["ambient"],
+      "location_evidence": ["Kazuo's training post in Lakeshore (416998, 418888); Akari looks after him (417309) and advises the player on the first shard (419125–9)."],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_accepted": [],
+      "vendor_stock": null,
+      "services": [],
+      "position": [-792.0, -4.8, 701.0],
+      "position_w": null,
+      "rotation": [0.0, -0.6051864, 0.0, 0.7960838],
+      "heading": -1.3,
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "low",
+      "placement_candidates": [{"poi_id": 9, "poi_name": "Lakeshore", "match_score": 9}],
+      "capture_match": null,
+      "position_reason": "(R) On the house side of Ty's campfire near Kazuo, away from the log and Yoko; the camp is documented, Akari's exact position is not.",
+      "model_id": 354,
+      "model_file_name": "human_f_ninja_01.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "source": [
+        {"kind": "client", "evidence": "Global.Text 417316–8, 417309, 419125–9, 419134 and 419143. Akari gives the report on the dagger lost in Arachnia's hide."},
+        {"kind": "reconstructed", "evidence": "(R) Local NPC key. Use the female Ninja costume at the Lakeshore trainer camp, not a male Shadow Talon ghost. No retail body or transform confirmed."}
+      ],
+      "field_sources": {
+        "npc_id": [{"kind": "reconstructed", "evidence": "(R) Local key for the First Shard contact."}],
+        "id_kind": [{"kind": "reconstructed", "evidence": "(R) No captured actor ID."}],
+        "reference_ids": [{"kind": "reconstructed", "evidence": "(R) No associated numeric alias."}],
+        "name": [{"kind": "client", "evidence": "Global.Text 417318 Akari the Ghost."}],
+        "name_string_id": [{"kind": "client", "evidence": "Global.Text 417318."}],
+        "name_string_ids": [{"kind": "client", "evidence": "Global.Text 417318."}],
+        "zone": [{"kind": "reconstructed", "evidence": "(R) 417309 places her with Kazuo, whom 416998 locates in Lakeshore."}],
+        "zone_id": [{"kind": "reconstructed", "evidence": "(R) Lakeshore region 8, matching Kazuo."}],
+        "region_pages": [{"kind": "reconstructed", "evidence": "(R) Lakeshore, with Kazuo."}],
+        "presence": [{"kind": "reconstructed", "evidence": "(R) Listed contact for 419134."}],
+        "title_or_role": [{"kind": "client", "evidence": "Global.Text 417314 and 417328 entrust training to Akari."}],
+        "roles": [{"kind": "reconstructed", "evidence": "(R) Talk contact, not the giver of 419126."}],
+        "location_evidence": [{"kind": "client", "evidence": "Global.Text 416998, 417309, 418888, 419125."}],
+        "quests_given": [{"kind": "reconstructed", "evidence": "(R) Kazuo gives the quest."}],
+        "quest_ids_given": [{"kind": "reconstructed", "evidence": "(R) No separate offer."}],
+        "quests_accepted": [{"kind": "reconstructed", "evidence": "(R) Report only; not the turn-in."}],
+        "vendor_stock": [{"kind": "reconstructed", "evidence": "(R) No vendor evidence."}],
+        "services": [{"kind": "reconstructed", "evidence": "(R) No separate service."}],
+        "position": [{"kind": "client", "evidence": "FabledRealms_8_-16.gcnk campfire at -793.42/706.46; zone_0.hgt ground at -792/701, clear of zone_0.obs walls."}, {"kind": "reconstructed", "evidence": "(R) Place beside the Lakeshore training camp; exact position unconfirmed."}],
+        "position_w": [{"kind": "reconstructed", "evidence": "(R) No captured W."}],
+        "rotation": [{"kind": "reconstructed", "evidence": "(R) Face into camp."}],
+        "heading": [{"kind": "reconstructed", "evidence": "(R) Face into camp."}],
+        "placement": [{"kind": "reconstructed", "evidence": "(R) Lakeshore POI refined to Ty's camp."}],
+        "placement_source": [{"kind": "reconstructed", "evidence": "(R) Lakeshore from 416998, near Kazuo by 417309."}],
+        "placement_confidence": [{"kind": "reconstructed", "evidence": "(R) No observed Akari position."}],
+        "placement_candidates": [{"kind": "reconstructed", "evidence": "(R) Lakeshore POI 9."}],
+        "capture_match": [{"kind": "reconstructed", "evidence": "(R) No confirmed capture."}],
+        "position_reason": [{"kind": "reconstructed", "evidence": "(R) Position inferred from Kazuo, campfire and terrain."}],
+        "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 354 female Ninja, matching 419125's pronoun and Flying Dragon affiliation, not a confirmed costume."}],
+        "model_file_name": [{"kind": "client", "evidence": "Models.txt 354 human_f_ninja_01.agr."}],
+        "greeting_reason": [{"kind": "reconstructed", "evidence": "(R) No standalone greeting identified; Akari's First Shard report uses 419129."}]
+      }
+    },
+    {
       "npc_id": 9000000129,
       "id_kind": "reconstructed_from_job_reference",
       "reference_ids": [
@@ -5140,32 +5209,40 @@
       "location_evidence": [
         "\"Speak to Kazuo in Lakeshore\" (1194402325). Elsewhere \"the Ninja Job Center\" (2603227872). No video."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "Not mapped to titles; see the Kazuo story on the Ninja page and the Ninja lines in Darvon's Descent, Forgotten Caves, Highroad Hijinx, Misty Mountain, Mugwort's Hollow, Sweetwater Climb."
+      "quests_given": [
+        {"quest_id": 3958610, "title": "Search for the Sergeant", "title_string_id": 418958, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 418957 continues Kazuo's report of discovering the defense in 418943."}]},
+        {"quest_id": 3958601, "title": "The First Shard", "title_string_id": 419126, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 419125–7 explicitly names Kazuo."}]},
+        {"quest_id": 3958602, "title": "The Second Shard", "title_string_id": 419172, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419171–4."}]},
+        {"quest_id": 3958603, "title": "The Third Shard", "title_string_id": 419184, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419183–6."}]},
+        {"quest_id": 3958604, "title": "The Fourth Shard", "title_string_id": 419196, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 419195–8: the speaker was weakened by Mari's attack."}]},
+        {"quest_id": 3958605, "title": "The Fifth Shard", "title_string_id": 419240, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419239–42."}]},
+        {"quest_id": 3958606, "title": "The Sixth Shard", "title_string_id": 419278, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419277–80."}]},
+        {"quest_id": 3958607, "title": "The Seventh Shard", "title_string_id": 419290, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) Continue Kazuo's series at 419289–92."}]},
+        {"quest_id": 3958608, "title": "The Final Shard", "title_string_id": 419304, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 419303–6: the master who knows the incantation (419242) reforges Arumune."}]}
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [3958610, 3958601, 3958602, 3958603, 3958604, 3958605, 3958606, 3958607, 3958608],
+      "quests_given_text": [
+        "Search for the Sergeant (418958) and the eight shards of Arumune (419125–419366)."
+      ],
+      "quests_accepted": [
+        {"quest_id": 3958618, "title": "Foul Foes", "title_string_id": 418941, "source": [{"kind": "reconstructed", "evidence": "(R) 418943 is Kazuo's answer after Chloe's farewell in 418954."}]},
+        {"quest_id": 3958617, "title": "End the Experiments", "title_string_id": 419108, "source": [{"kind": "reconstructed", "evidence": "(R) 419110 is Kazuo's introduction to Arumune after Cargug's farewell in 419121."}]}
+      ],
+      "quests_accepted_reason": "The final conversations shift back to Kazuo after Chloe and Cargug say farewell (R).",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
-      "position": [
-        -735.61108,
-        9.09,
-        947.492853
-      ],
+      "position": [-802.0, -4.75, 699.0],
       "position_w": null,
-      "rotation": [
-        0.0,
-        -0.9726779459158872,
-        0.0,
-        0.2321585956385215
-      ],
+      "rotation": [0.0, 0.2667314, 0.0, 0.9637709],
+      "heading": 0.54,
+      "model_id": 390,
+      "model_file_name": "human_m_ninja_flyingdragon_01.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
+      "placement_confidence": "low",
       "placement_candidates": [
         {
           "poi_id": 9,
@@ -5174,8 +5251,10 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Lakeshore 416998, Ninja Job Center 418888. Use the clear side of Ty's training camp next to the sacks, not the center of Lakeshore. The exact position of Kazuo is not recorded.",
       "source": [
+        {"kind": "video", "evidence": "DwTl_QYhLLw 120–132s shows Ty by the stairs at the Lakeshore house; it does not establish Kazuo's position."},
+        {"kind": "reconstructed", "evidence": "(R) Flying Dragon male Ninja costume and location near Ty are inferred from 419125–7, 416998 and 418888, not observed."},
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 40; source cell: [client]"
@@ -5321,35 +5400,18 @@
           }
         ],
         "quests_given": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 40; source cell: [client]"
-          }
+          {"kind": "client", "evidence": "Global.Text 418943, 418957–61, 419110, 419125–8, 419198 and 419306; the Ninja master sends the player to Cargug and directs the shard search."}
         ],
         "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
+          {"kind": "reconstructed", "evidence": "(R) Local keys for Search for the Sergeant and the eight shards, ordered by the defense handoff and shard numbering."}
         ],
-        "quests_given_text": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 40; source cell: [client]"
-          }
-        ],
-        "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
-        "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
+        "model_id": [{"kind": "reconstructed", "evidence": "(R) Models.txt 390, male Flying Dragon Ninja; 419127 identifies Kazuo's clan, not an exact costume."}],
+        "model_file_name": [{"kind": "client", "evidence": "Models.txt 390 human_m_ninja_flyingdragon_01.agr."}],
+        "heading": [{"kind": "reconstructed", "evidence": "(R) Face into camp toward Ty."}],
+        "greeting_reason": [{"kind": "reconstructed", "evidence": "(R) No standalone greeting identified; his quest lines provide the conversations."}],
+        "quests_given_text": [{"kind": "client", "evidence": "Global.Text 418958, 419126, 419172, 419184, 419196, 419240, 419278, 419290 and 419304."}],
+        "quests_accepted": [{"kind": "reconstructed", "evidence": "(R) Foul Foes and End the Experiments close with 418943 and 419110; both set up Kazuo's next order."}],
+        "quests_accepted_reason": [{"kind": "reconstructed", "evidence": "(R) Dialogue speaker changes after the two farewells."}],
         "vendor_stock": [
           {
             "kind": "reconstructed",
@@ -5375,55 +5437,15 @@
           }
         ],
         "position": [
-          {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          }
+          {"kind": "client", "evidence": "Global.Text 416998 and 418888; FabledRealms_8_-16.gcnk has the sacks at -801.77/702.60. zone_0.hgt ground at -802/699, clear of zone_0.obs walls."},
+          {"kind": "reconstructed", "evidence": "(R) At Ty's training camp below the house; the client identifies the hub, not Kazuo's exact position."}
         ],
-        "position_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
-          }
-        ],
-        "position_w": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
-          }
-        ],
-        "rotation": [
-          {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
-          }
-        ],
-        "placement": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
-          }
-        ],
-        "placement_source": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
-          }
-        ],
-        "placement_confidence": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
-          }
-        ],
+        "position_reason": [{"kind": "reconstructed", "evidence": "(R) Inferred from the named Lakeshore job center, ground and camp props."}],
+        "position_w": [{"kind": "reconstructed", "evidence": "(R) No captured W."}],
+        "rotation": [{"kind": "reconstructed", "evidence": "(R) Face toward Ty, using heading 0.54."}],
+        "placement": [{"kind": "reconstructed", "evidence": "(R) Lakeshore POI refined to Ty's training camp."}],
+        "placement_source": [{"kind": "reconstructed", "evidence": "(R) Lakeshore from 416998, Ninja Job Center from 418888."}],
+        "placement_confidence": [{"kind": "reconstructed", "evidence": "(R) Exact position not observed."}],
         "placement_candidates": [
           {
             "kind": "reconstructed",
@@ -11277,6 +11299,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3160031,
+          "title": "Contract: Life and Death Magic",
+          "title_string_id": 388296,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Repeatable member contract after Wizard: Reach Level 20. As a Wizard defeat 40 Forest Snakes, 15 Battle Warthogs and two Grave Elementals."
+            }
+          ]
+        },
+        {
           "quest_id": 3160011,
           "title": "Contract: Troll Magic",
           "title_string_id": 388284,
@@ -11323,10 +11357,37 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3160018,
+          "title": "Contract: Robgoblin Magic",
+          "title_string_id": 388288,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_contract_robgoblin_magic_9c260f (archived Fanbyte, 2013-05-13): Defeat Elder Deep Bats - 0/10; Defeat Swarming Shriekers - 0/30; Defeat Robgoblin Wizards - 0/4; Return to Natali."
+            }
+          ]
+        },
+        {
+          "quest_id": 3160025,
+          "title": "Contract: Secret Magic",
+          "title_string_id": 388292,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Contract_Secret_Magic_416bd140.html (2012-10-23; wiki:fr_quest_contract_secret_magic_f8804d): repeatable member Wizard contract from Natali after Wizard: Reach Level 15. Goals: 30 Poisondart Polliwogs, 30 Elemental Guardians, Return to Natali. Tips name Venomous Frogs! and Misty Mountain."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3160011
+        3160011,
+        3160018,
+        3160025,
+        3160031
       ],
       "quests_given_text": [
         "Four repeatable Wizard contracts: Contract: Troll Magic, Contract: Robgoblin Magic, Contract: Secret Magic, Contract: Life and Death Magic (1093631623, 1918275545, 2241882459, 1216743102). News: \"This studious wizard at Lakeshore really knows how to pick her targets\" (2008469677)."
@@ -12885,6 +12946,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3958573,
+          "title": "Brawler: Prized Brawlers",
+          "title_string_id": 72992,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_brawler_prized_brawlers_e8d89a.html: After Paying Your Dues, Rourke Ironfist sends members after three bosses as a Brawler. Return to Rourke."
+            }
+          ]
+        },
+        {
           "quest_id": 3030040,
           "title": "(members only, wiki)",
           "title_string_id": 72966,
@@ -12934,89 +13007,25 @@
         },
         {
           "quest_id": 3030041,
-          "title": "(members only, wiki)",
+          "title": "Brawler: Achieve Level 20",
           "title_string_id": 387407,
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M22; name '(members only, wiki)'; title id cell ucdt 2768426379 / ugdt 1407922908"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M22; name '(members only, wiki)'; title id cell ucdt 2768426379 / ugdt 1407922908"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3030041 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2768426379 to Global.Text id 387407 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "FR Quest: Brawler: Achieve Level 20 (e71d1aab): members, reach level 20, speak to Fernando Flexsteel in Stillwater Crossing and return to Rourke. 5 coins."
             }
           ]
         },
         {
           "quest_id": 3030043,
-          "title": "(members only, wiki)",
+          "title": "Brawler: Paying your Dues",
           "title_string_id": 76265,
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M24; name '(members only, wiki)'; title id cell ucdt 4000587074 / ugdt 1582345642"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M24; name '(members only, wiki)'; title id cell ucdt 4000587074 / ugdt 1582345642"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3030043 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row M22; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 4000587074 to Global.Text id 76265 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "FR Quest: Brawler: Paying Your Dues (2c61fcb2): members, after Achieve Level 20. Ten Iridium Chunks, ten Dark Essences as a Brawler, purchase a 12,000-coin Polished Handle from Smitty and return to Rourke for The Rumbler."
             }
           ]
         }
@@ -13024,7 +13033,8 @@
       "quest_ids_given": [
         3030040,
         3030041,
-        3030043
+        3030043,
+        3958573
       ],
       "quests_given_text": [
         "Brawler: Fight for Your Right, Brawler: Achieve Level 20, Brawler: Paying your Dues. Holds an overdue book in Tilda's errand (435128711, 1613887895; see NPCs - Snowhill)."
@@ -15062,14 +15072,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob%3ASunni portrait https://zam.zamimg.com/images/5/0/501f8fc4dc033d63c5ce833472650cf3.th96.png: Side-swept brown hair and pale V-neck with a pink inset."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob%3ASunni"
+            "evidence": "(R) Portrait match to Ronnie Britesmile (9500000420), Resources/Models.txt 9 humanchild_m_tshirtwithbeltbig.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob%3ASunni portrait https://zam.zamimg.com/images/5/0/501f8fc4dc033d63c5ce833472650cf3.th96.png: Side-swept brown hair and pale V-neck with a pink inset."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob%3ASunni"
+            "evidence": "(R) Portrait match to Ronnie Britesmile (9500000420), Resources/Models.txt 9 humanchild_m_tshirtwithbeltbig.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -15079,8 +15097,8 @@
           }
         ]
       },
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr",
+      "model_id": 9,
+      "model_file_name": "humanchild_m_tshirtwithbeltbig.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -15433,9 +15451,18 @@
               "evidence": "(R) T107 returns the chapter to giver Ty after Brendan, Kosha and Chloe; bind the normal turn-in to the existing Ty content key."
             }
           ]
+        },
+        {
+          "quest_id": 3110012,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78872–78875, 90526, 90542 and 92145–92154: Frostpetal sends the Ninja back to Ty. He asks the player to continue against the Shadow Talon."
+            }
+          ]
         }
       ],
-      "quests_accepted_reason": "E4 client text names the three mentor stops; T107 reconstructs the return to Ty as the normal giver turn-in.",
+      "quests_accepted_reason": "E4 client text names the three mentor stops; T107 reconstructs the return to Ty as the normal giver turn-in. Return to the Mentor ends with Ty after the Bat Cave rescue.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -15995,12 +16022,20 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) T107 returns Ninja: Silence is Golden... and Deadly to giver Ty after the three mentor visits"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78872–78875, 90526, 90542 and 92145–92154: Frostpetal sends the Ninja back to Ty. He asks the player to continue against the Shadow Talon."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
             "evidence": "(R) T107 returns Ninja: Silence is Golden... and Deadly to giver Ty after the three mentor visits"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78872–78875, 90526, 90542 and 92145–92154: Frostpetal sends the Ninja back to Ty. He asks the player to continue against the Shadow Talon."
           }
         ],
         "vendor_stock": [
@@ -17072,8 +17107,8 @@
       "capture_match": null,
       "position_reason": null,
       "heading": 0.0,
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "model_id": 241,
+      "model_file_name": "fairychild_f_pigtailsdress.adr",
       "source": [
         {
           "kind": "wiki",
@@ -17311,14 +17346,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AGinger portrait https://zam.zamimg.com/images/3/4/34e14fabdaa45f0e5f28efad4c8daaad.th96.png: Paired pigtails, swept fringe, purple top and short flared blue skirt."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Portrait match to Posey (9500000513), Resources/Models.txt 241 fairychild_f_pigtailsdress.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AGinger portrait https://zam.zamimg.com/images/3/4/34e14fabdaa45f0e5f28efad4c8daaad.th96.png: Paired pigtails, swept fringe, purple top and short flared blue skirt."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Portrait match to Posey (9500000513), Resources/Models.txt 241 fairychild_f_pigtailsdress.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [

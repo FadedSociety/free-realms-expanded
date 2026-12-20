@@ -121,7 +121,7 @@ impl EncounterEngine {
         let Some(active) = &mut self.state.active else {
             return false;
         };
-        if active.encounter_id != arena.encounter_id {
+        if active.encounter_id != arena.encounter_id || self.fight_state.rehearsal.is_some() {
             return false;
         }
         active.enemies.clone_from(&arena.enemies);
@@ -187,12 +187,24 @@ impl EncounterEngine {
             return Ok(());
         };
         let mut hits = std::mem::take(&mut self.arena.incoming);
-        for &(target, attacker, damage) in &hits {
-            if target == victim && now_ms >= self.fight_state.guarded_until {
-                self.react_to_hit(attacker, damage, position, now_ms, out)?;
+        if !self.god && self.state.player_health > 0 && now_ms >= self.fight_state.guarded_until {
+            for hit in hits.iter().filter(|h| h.victim == victim) {
+                for rider in &hit.riders {
+                    let push = (rider.knockback > 0.).then_some(Knockback {
+                        attacker: hit.attacker, position, metres: rider.knockback,
+                    });
+                    if self.apply_status_with_push(victim, &rider.status, rider.ms, now_ms, out, push)
+                        && rider.tick_ms > 0 && hit.damage > 0
+                    {
+                        self.skills.kit.book.start_poison(rider, hit.damage, now_ms);
+                    }
+                }
+                if hit.damage > 0 {
+                    self.react_to_hit(hit.attacker, hit.damage, position, now_ms, out)?;
+                }
             }
         }
-        hits.retain(|(target, _, _)| *target != victim);
+        hits.retain(|h| h.victim != victim);
         self.arena.incoming = hits;
         Ok(())
     }
@@ -220,7 +232,7 @@ impl EncounterEngine {
         let Some(d) = self.dungeon() else {
             return out;
         };
-        if self.fight_run().is_none() {
+        if self.fight_run().is_none() && !d.completion_only {
             let (count, _) = goal_progress(d, active);
             out.replies.extend(card::goal_counted(d.objective_id, count));
         }
@@ -234,7 +246,7 @@ impl EncounterEngine {
     /// wheel pick, the member's own reward and quest credit, results and rules off. The solo
     /// hit path and a shared run's other members both end here.
     pub(super) fn win_run(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
-        let pay = self.fight_pay();
+        let pay = self.fight_pay(now_ms);
         // Both callers hold an active run of a content dungeon.
         let (Some(active), Some(d)) = (self.state.active.as_ref(), self.dungeon()) else {
             return;
@@ -258,6 +270,7 @@ impl EncounterEngine {
             active.instance_id,
             d.objective_id,
             EncounterReward {
+                victory_wheel_coins: Some(wheel_coins),
                 // (R) 50 job XP per battle win (half a rank on the
                 // local 100-XP curve); the cave's XP stays with the
                 // opening's own rewards.
@@ -281,24 +294,27 @@ impl EncounterEngine {
                 ..Default::default()
             },
         );
+        if pay.is_none() && d.completion_only {
+            out.replies.extend(card::goal_counted(objective_id, 1));
+        }
         let repeatable = d.guide.is_none();
-        reward.bonus_items = self.roll_battle_drops(id);
         if let Some(active) = self.state.active.as_mut() {
             active.phase = EncounterPhase::Won;
         }
-        // An entrance's run counts as the battle it opens.
-        let fight = self.fight_state.doors.fight(id);
-        out.win_completed = Some(fight);
-        out.facts.push(FightFact::Won { fight });
-        // The cave rewards once; overworld battles every win (R).
-        // Repeatable battles are never recorded: their ids are not in the
-        // opening content that validates `rewarded` at load.
-        if repeatable || self.state.rewarded.insert(id) {
-            out.rewards.push(reward);
+        if !self.in_rehearsal() {
+            // An entrance's run counts as the battle it opens.
+            let fight = self.fight_state.doors.fight(id);
+            out.win_completed = Some(fight);
+            out.facts.push(FightFact::Won { fight });
+            // Only the opening cave is recorded in the once-only reward ledger.
+            if repeatable || self.state.rewarded.insert(id) {
+                reward.bonus_items = self.roll_battle_drops(id);
+                out.rewards.push(reward);
+            }
         }
         if pay.is_none() {
             // A fight file's goals completed as they were done.
-            out.replies.extend(card::goal_met(objective_id));
+            out.replies.extend(card::goal_met(objective_id, OBJECTIVE_AWARD_SCORE));
         }
         out.replies.push(game_over(true, instance, id));
         if let Some(landing) = &landing {
@@ -369,6 +385,9 @@ impl EncounterEngine {
             out.replies
                 .push(player_hp(self.state.player_health, self.max_health));
             if self.state.player_health == 0 {
+                let victim = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+                self.arena.forget_targets(|guid| guid == victim, out);
+                self.release_player_statuses(&mut out.replies);
                 if self.arena.acting.is_some() {
                     self.skills.dots.clear();
                     self.skills.caster_buffs.clear();
@@ -562,6 +581,148 @@ mod tests {
         let result = action(engine);
         engine.leave_arena(arena);
         result
+    }
+
+    fn shot_at(target: u64, due: u64) -> Landing {
+        Landing {
+            due, guid: SUMMONER, target, point: NEAR, base: 10,
+            attack: brain::Attack {
+                kind: brain::AttackKind::Lob, radius: 2., range: 14., travel_ms: 600,
+                ..Default::default()
+            },
+        }
+    }
+
+    #[test]
+    fn a_departing_target_cancels_a_channeled_swing_for_the_remaining_party() {
+        let (dir, mut driver, other, mut arena) = run_of_two();
+        let mut attack = brain::Attack::melee(3., 2300);
+        attack.windup_ms = 2000;
+        attack.windup_effect = Some(15946);
+        arena.sim.landings.push(Landing {
+            due: 4000, guid: SUMMONER, target: 2, point: NEAR, attack, base: 10,
+        });
+        arena.sim.landings.push(shot_at(2, 4000));
+        let players = [driver.field_participant(1, NEAR, false), other.field_participant(2, NEAR, false)];
+        let tick = |driver: &mut EncounterEngine, arena: &mut SharedArena, n, now| {
+            act(driver, arena, 1, |e| e.tick_arena_enemies(&players[..n], now, 100))
+        };
+        let stopped = |p: &Vec<u8>| p.starts_with(&[35, 0, 42, 0]) && p[4..12] == SUMMONER.to_le_bytes();
+        let left = tick(&mut driver, &mut arena, 1, 2500);
+        assert!(left.iter().any(|(_, _, packets)| packets.iter().any(stopped)));
+        let back = tick(&mut driver, &mut arena, 2, 4000);
+        assert!(!back.iter().any(|(target, amount, _)| *target == 2 && *amount > 0));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_knockout_retires_only_that_members_pending_projectile_and_aggro() {
+        let (dir, mut driver, mut other, mut arena) = run_of_two();
+        arena.stuns.insert(SUMMONER, u64::MAX);
+        arena.sim.last_hit.insert(SUMMONER, 2);
+        let players = [
+            driver.field_participant(1, NEAR, false),
+            other.field_participant(2, NEAR, false),
+        ];
+        arena.sim.landings.extend([shot_at(1, 3000), shot_at(2, 3000)]);
+        act(&mut other, &mut arena, 2, |e| e.receive_arena_damage(u32::MAX, 2500));
+        assert!(!arena.sim.last_hit.contains_key(&SUMMONER));
+        // Even if the same GUID is standing again before another driver tick,
+        // only the shot committed to the other member can land.
+        let hits = act(&mut driver, &mut arena, 1, |e| e.tick_arena_enemies(&players, 3000, 100));
+        let damage = |guid| hits.iter().find(|h| h.0 == guid).map_or(0, |h| h.1);
+        assert_eq!((damage(1), damage(2)), (10, 0));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn shared_pursuit_passes_over_an_out_of_range_or_guarded_attacker() {
+        let (dir, mut driver) = fighting();
+        let near = driver.field_participant(1, [0.; 3], false);
+        let mut attacker = driver.field_participant(2, [100., 0., 0.], false);
+        driver.arena.last_hit.insert(300, 2);
+        for (now, expected) in [(2000, 1), (5000, 1), (8000, 2)] {
+            let hits = driver.tick_arena_enemies(&[near.clone(), attacker.clone()], now, 100);
+            assert!(hits.iter().any(|(member, _, packets)| *member == expected
+                && packets.iter().any(|p| p.starts_with(&[32, 0, 7, 0]))), "{now}: {hits:?}");
+            attacker.position = [1., 0., 0.];
+            attacker.grace_until = 8000;
+        }
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_boomer_notices_a_nearer_member_and_lands_after_the_flight() {
+        let (dir, mut driver) = fighting();
+        let (mut presets, _) = super::super::behaviour::read_presets(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/behaviours.json"),
+        ).unwrap();
+        let boomer = presets.remove("robgoblin_boomer").unwrap();
+        let flight = boomer.program().attack("boomer_bomb").unwrap().travel_ms;
+        std::sync::Arc::make_mut(&mut driver.behaviour_of).insert(300, boomer);
+        driver.arena.last_hit.insert(300, 2);
+        driver.arena.brains.entry(300).or_default().alert = true;
+        let players = [
+            driver.field_participant(1, [10., 0., 0.], false),
+            driver.field_participant(2, [30., 0., 0.], false),
+        ];
+        // The last attacker is inside pursuit but outside throwing range.
+        // The nearby member trips the Boomer's own `player_within` rule.
+        let mut impacts = |now| {
+            driver.tick_arena_enemies(&players, now, 100).into_iter()
+                .filter(|(_, _, packets)| packets.iter().any(|p| p.starts_with(&[32, 0, 7, 0])))
+                .map(|(victim, _, _)| victim)
+                .collect::<Vec<_>>()
+        };
+        assert!(impacts(2000).is_empty());
+        assert!(impacts(2100).is_empty());
+        assert!(impacts(2100 + flight - 1).is_empty());
+        assert_eq!(impacts(2100 + flight), [1]);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_wound_up_slam_stays_with_its_victim_after_aggro_changes() {
+        let (dir, mut driver, mut other, mut arena) = run_of_two();
+        other.set_player_guid(2);
+        other.skills.kit.statuses = std::sync::Arc::new(kits::StatusTable::builtin().clone());
+        let mut slam = brain::Attack::melee(3., 2300);
+        slam.kind = brain::AttackKind::Burst;
+        slam.radius = 6.;
+        slam.riders.push(brain::Rider {
+            status: "knock_down".into(),
+            ms: 2000,
+            tick_hit: 0.,
+            tick_ms: 0,
+            knockback: 0.,
+        });
+        arena.sim.landings.push(Landing {
+            due: 2000,
+            guid: SUMMONER,
+            target: 2,
+            point: NEAR,
+            attack: slam,
+            base: 10,
+        });
+        arena.sim.last_hit.insert(SUMMONER, 1);
+        let players = [
+            driver.field_participant(1, NEAR, false),
+            other.field_participant(2, NEAR, false),
+        ];
+        let hits = act(&mut driver, &mut arena, 1, |e| e.tick_arena_enemies(&players, 2000, 100));
+        let damage = hits.iter().find(|h| h.0 == 2).unwrap().1;
+        assert!(damage > 0);
+        assert!(!driver.has_status(1, "knock_down", 2000));
+        let out = act(&mut other, &mut arena, 2, |e| {
+            let mut out = e.receive_arena_damage(damage, 2000);
+            e.react_to_arena_hits(2000, &mut out).unwrap();
+            out
+        });
+        assert!(out.replies.contains(&animation(2, 1402, false)));
+        assert!(other.has_status(2, "knock_down", 3999));
+        assert!(!other.has_status(2, "knock_down", 4000));
+        assert!(arena.sim.incoming.iter().all(|h| h.victim != 2));
+        let _ = fs::remove_dir_all(dir);
     }
 
     /// Two members hit one summoner: one canonical health drops by both hits, the first (70%)

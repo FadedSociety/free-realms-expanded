@@ -10,12 +10,26 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 13078,
+                "goal": "main",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/13078.json goal 'main' (scripts/dungeon_fights.py)"
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/13078.json (scripts/dungeon_fights.py). The Rumbledome PvE champion, not a TCG duel or PvP."
               }
             ]
           }
@@ -792,7 +806,7 @@
             "value": [
               {
                 "label": "Coins",
-                "value": "\"You receive 22 coins\" appears at the end of a Medic 20 run. A Warrior 20 run shows \"You receive ? coins\" after Bronzeknuckles (amount unreadable). Whether 22 is a flat fee, a share or a scaled value is unknown. | [video PQwyCEP7uWM/00072, 00074, MGbXhwbWFV4/00062]",
+                "value": "The Warrior receives 4 coins after Bronzeknuckles. The Medic receives 22 coins at the end. No fixed rate or scaling rule is established. | [video MGbXhwbWFV4/00060, PQwyCEP7uWM/00072]",
                 "reason": null,
                 "source": [
                   {
@@ -836,12 +850,12 @@
               },
               {
                 "label": "Results screen",
-                "value": "Not captured. The Warrior run fades out on the goal tick and the Medic run goes to a blurred transition, so no \"YOU WIN!\" screen, score table or wheel was seen. | [video MGbXhwbWFV4/00196, PQwyCEP7uWM/00074]",
+                "value": "The Archer receives a Strapped Skull Shirt, uses a glowing exit inside the gate and sees “YOU WIN!” with The Rumbledome title. The outdoor scene follows. This is not evidence of a guaranteed shirt or wheel. | [video olPW8aULhW0/00098–00106, 00122]",
                 "reason": null,
                 "source": [
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/The Rumbledome.md > Rewards > Results screen; cited [video MGbXhwbWFV4/00196, PQwyCEP7uWM/00074]"
+                    "evidence": "notes/Build Guides/Content/Dungeons/The Rumbledome.md > Rewards > Results screen; cited [video olPW8aULhW0/00098–00106, 00122]"
                   }
                 ]
               },

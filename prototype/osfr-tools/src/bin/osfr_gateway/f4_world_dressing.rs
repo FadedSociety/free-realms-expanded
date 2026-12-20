@@ -2,6 +2,8 @@
 //! the shipped `data/content` with `data/release` laid over it, as a release runs). A wild
 //! Bumbleberry Plant (an extra spawn with no content NPC row, `unknown_runtime_guid` before)
 //! gives its harvest once per regrow time; the Halloween Pumpkin Prince figure says its line.
+#[path = "../../../tests/common/content_copy.rs"]
+mod content_copy;
 #[path = "fishing_fixtures.rs"]
 #[allow(dead_code)] // the shared fixtures module also ships builders this test does not use
 mod fixtures;
@@ -30,14 +32,6 @@ const PRINCE_LINE: i32 = 432_082;
 /// 2026-10-31 12:00 UTC, inside Halloween.
 const HALLOWEEN_MS: u64 = 1_793_448_000_000;
 
-fn content(scratch: &Scratch) -> PathBuf {
-    let content = scratch.path().join("content");
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    fixtures::copy_tree(&root.join("data/content"), &content);
-    fixtures::copy_tree(&root.join("data/release"), &content);
-    content
-}
-
 /// A fresh character (guid 1) standing `at` in the open world.
 fn player(content: &Path, at: [f32; 3]) -> (CharacterState, GameplayState) {
     let mut character = Gateway::reference_state(&round70_content::reference()).unwrap();
@@ -53,13 +47,15 @@ fn table(tag: &str, at: [f32; 3]) -> Option<Table> {
     if !test_support::bin_test_target("f4") {
         return None;
     }
-    let scratch = Scratch::new(tag);
-    let content = content(&scratch);
-    if !round70_content::reference().join("manifest.json").is_file() {
+    let reference = round70_content::reference();
+    if !reference.join("manifest.json").is_file() {
         return None;
     }
+    let scratch = Scratch::new(tag);
+    let content = scratch.path().join("content");
+    content_copy::copy_release(&content);
     let players = [player(&content, at)];
-    let mut table = Table::new(scratch, &content, &round70_content::reference(), &players)?;
+    let mut table = Table::new(scratch, &content, &reference, &players)?;
     table.tick(1_000);
     Some(table)
 }
@@ -80,6 +76,10 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
         return;
     };
     let before = held(&table, BUNDLE);
+    let visible = |table: &Table| {
+        table.server.sessions[&table.keys[0]].known_npcs.contains(&BUMBLEBERRY)
+    };
+    assert!(visible(&table));
     let click = npc(8, BUMBLEBERRY, None);
     let picked = table.send(0, &click, 2_000);
     assert!(
@@ -87,9 +87,19 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
         "the click is answered with the harvest"
     );
     assert_eq!(held(&table, BUNDLE), before + 1, "a Bundle of Bumbleberry is in the bag");
+    assert!(picked.contains(&osfr_tools::encounter::animation(1, 3_900_011, false)));
+    table.tick(2_001);
+    assert!(!visible(&table), "the plant and its prompt leave shared interest");
     let spent = table.send(0, &click, 3_000);
     assert!(said(&spent, "grow back soon"), "a picked plant waits for its regrow");
     assert_eq!(held(&table, BUNDLE), before + 1, "and pays nothing meanwhile");
+    // Session timers change the passive table; the shared writer then diffs it.
+    super::t889_shared_gateway::tick_client(&mut table, 0, 301_999);
+    table.tick(301_999);
+    assert!(!visible(&table));
+    super::t889_shared_gateway::tick_client(&mut table, 0, 302_000);
+    table.tick(302_000);
+    assert!(visible(&table), "regrowth redraws the plant without movement");
     let regrown = table.send(0, &click, 2_000 + 300_000);
     assert!(said(&regrown, "You gathered"), "after 300 s it gives again");
     assert_eq!(held(&table, BUNDLE), before + 2);

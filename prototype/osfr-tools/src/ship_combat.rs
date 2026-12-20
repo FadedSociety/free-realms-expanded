@@ -10,9 +10,14 @@
 //! offset. The live per-zone values never shipped, so every value is content (R).
 mod battle;
 mod captains;
+mod fleet;
+mod navigation;
+
+pub(crate) use navigation::Chart;
 
 use battle::{Aim, Battery, Hull, Mark, Shot};
 pub use captains::{Bot, Captain};
+pub use fleet::{Fleet, HostedPirates, PiratesSeat, Queue, QueueRequest, QueueRules, Sailor, Waiting};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, VecDeque},
@@ -63,18 +68,19 @@ const MAX_PICKUPS: usize = 64;
 const MAX_TEXT: usize = 128;
 /// (R) Sanity bound on each match timing (countdown, report timeout, `PlayTime`), in seconds.
 const MAX_SECONDS: f64 = 3600.0;
-/// The client's pirate colours (`PirateColorFromName` 00c9aa40); the ship actors' texture aliases
-/// carry the same names.
-const COLOURS: [&str; 8] = [
-    "pir_red",
-    "pir_green",
-    "pir_blue",
-    "pir_orange",
-    "pir_violet",
-    "pir_black",
-    "pir_white",
-    "pir_yellow",
-];
+/// PirateColorFromName (00c9aa40). The ship takes the alias; the HUD instead
+/// passes the packed colour to both SetPlayerFlag and SetPlayerColor (00a62fd0).
+fn display_colour(alias: &str) -> u32 {
+    match alias {
+        "pir_red" => 0xffd7_7373,
+        "pir_green" => 0xffa0_e1be,
+        "pir_blue" => 0xff91_afe6,
+        "pir_orange" => 0xffff_dca0,
+        "pir_violet" => 0xffb4_a0d2,
+        "pir_black" | "pir_white" | "pir_yellow" => 0xffc8_c8c8,
+        _ => 0,
+    }
+}
 /// CreateProxiedShip's two trailing strings are `SoeUtil::StringFixed<14>` (the packet's destructor
 /// 00a679a0): 13 bytes and a terminator fit inline (longer ones spill to the heap, 00a55500, so this
 /// keeps content to the client's own size, not a crash bound).
@@ -136,7 +142,7 @@ pub struct Content {
     /// The flags Ship Selection offers: the masts' texture aliases.
     #[serde(default)]
     pub decals: Vec<Decal>,
-    /// The ships' colours by dock slot (`COLOURS`; R order).
+    /// The ships' colours by dock slot (`display_colour`; R order).
     pub colours: Vec<String>,
     /// CameraConfig values by the loader's field names (`CAMERA_FIELDS`); a missing key is 0.
     pub camera: BTreeMap<String, f64>,
@@ -149,6 +155,9 @@ pub struct Content {
     /// The dock's book stands (`sg_signinbook_01`), the world's way in.
     #[serde(default)]
     pub stands: Vec<Stand>,
+    /// The match's queue: the Games row and the stands join it, and it fills a match.
+    #[serde(default)]
+    pub queue: Option<QueueRules>,
 }
 
 /// One stand: its spawn, and the arena its menu sails (1-3; 0 any of them, as the Games row).
@@ -713,7 +722,13 @@ impl Content {
                 || content.fleet.iter().any(|f| f.key == content.start_ship))
             && (1..=1000).contains(&ship.hold_unload_per_second)
             && !ship.gears.is_empty()
-            && ship.gears.iter().all(|gear| only(gear, GEAR_FIELDS));
+            && ship.gears.iter().all(|gear| only(gear, GEAR_FIELDS))
+            && content.queue.as_ref().is_none_or(|queue| {
+                queue.valid() && content.arenas.iter().all(|a| {
+                    a.docks.len() >= queue.max_players
+                        && content.colours.len() >= a.docks.len().min(queue.max_players + content.captains.len())
+                })
+            });
         let play = content.zone_config.get("PlayTime").copied().unwrap_or(0.0);
         // The hold counts chests: the client divides HoldCapacity by ShipHoldMinValue (00ca10b0,
         // 00ca07c0), so 0 would crash every client in the arena and another value would mismatch.
@@ -747,7 +762,7 @@ impl Content {
             || !hold_unit
             || !shots_show
             || content.colours.is_empty()
-            || !(content.colours.iter()).all(|colour| COLOURS.contains(&colour.as_str()))
+            || content.colours.iter().any(|colour| display_colour(colour) == 0)
             || !timings.iter().all(|s| (0.0..=MAX_SECONDS).contains(s))
             || !(1.0..=MAX_SECONDS).contains(&f64::from(content.end_screen_timeout_seconds))
         {
@@ -1223,6 +1238,7 @@ impl Tally {
     /// This ship went down to `sinker`: its streak ends.
     fn sunk_by(&mut self, sinker: u64) {
         self.streak = 0;
+        self.banking = 0;
         self.nemesis = Some(sinker);
     }
 
@@ -1321,15 +1337,22 @@ pub fn player_gold(guid: u64, gold: u32, kills: u32, chest: u32) -> Vec<u8> {
 /// name record (`sub_8E7290`: three values, R 0, the first and last name, which `sub_726400` joins),
 /// the AI's locale name (0 for a human), the index 00a67110 checks against the list at processor
 /// +0x420 (R: -1) and the row's colour (+0x1d8, `SetPlayerColor`).
-pub fn player_card(guid: u64, name: &str, ship: &Ship, decal: Option<&Decal>, colour: u32) -> Vec<u8> {
+pub fn player_card(guid: u64, name: &str, ship: &Ship, decal: Option<&Decal>, colour: &str) -> Vec<u8> {
     card(guid, name, (0, -1), ship, decal, colour)
 }
 
 /// A captain's row: no name record, but a locale id (+0x1d0, which `sub_A62FD0` shows), its slot
 /// (+0x1d4) and the slot's colour.
-fn captain_card(guid: u64, name_id: u32, slot: u32, ship: &Ship, decal: Option<&Decal>) -> Vec<u8> {
+fn captain_card(
+    guid: u64,
+    name_id: u32,
+    slot: u32,
+    ship: &Ship,
+    decal: Option<&Decal>,
+    colour: &str,
+) -> Vec<u8> {
     let seat = i32::try_from(slot).unwrap_or(-1);
-    card(guid, "", (name_id, seat), ship, decal, slot)
+    card(guid, "", (name_id, seat), ship, decal, colour)
 }
 
 fn card(
@@ -1338,7 +1361,7 @@ fn card(
     (name_id, slot): (u32, i32),
     ship: &Ship,
     decal: Option<&Decal>,
-    colour: u32,
+    colour: &str,
 ) -> Vec<u8> {
     let mut body = guid.to_le_bytes().to_vec();
     body.extend(0x18_u32.to_le_bytes());
@@ -1351,7 +1374,7 @@ fn card(
     string(&mut body, "");
     body.extend(name_id.to_le_bytes());
     body.extend(slot.to_le_bytes());
-    body.extend(colour.to_le_bytes());
+    body.extend(display_colour(colour).to_le_bytes());
     packet(UPDATE_PLAYER, &body)
 }
 
@@ -1380,6 +1403,22 @@ fn ship_state(guid: u64, flags: u32, health: i32, hold: u32) -> Vec<u8> {
 /// RefreshUI (4): the bare header; the client redraws its standings (00a655a0 → `sub_A62FD0`).
 pub fn refresh_ui() -> Vec<u8> {
     packet(REFRESH_UI, &[])
+}
+
+/// Another player's ship report as the other clients hear it: the client's own UpdateShipPhysics,
+/// whose body is the shape the server writes for a captain (`ship_physics`), stamped with the
+/// server's clock as a captain's report is. `None` for a packet that is not a report.
+pub fn relayed_physics(report: &[u8], now_ms: u64) -> Option<Vec<u8>> {
+    ship_position(report)?;
+    // Only relay a complete finite transform, linear velocity and angular velocity.
+    for word in report.get(4 + 8 + 1 + 8..)?.chunks_exact(4) {
+        if !f32::from_le_bytes(word.try_into().ok()?).is_finite() {
+            return None;
+        }
+    }
+    let mut out = report.to_vec();
+    out.get_mut(4 + 9..4 + 17)?.copy_from_slice(&now_ms.to_le_bytes());
+    Some(out)
 }
 
 /// The client's UpdateShipPhysics (16): its ship's guid and position (the transform's last row,
@@ -1486,12 +1525,17 @@ fn ship_cannons(guid: u64, (left, right): (u32, u32)) -> Vec<u8> {
     packet(UPDATE_SHIP_CANNONS, &body)
 }
 
-/// One player's treasure round: the arena's pickup points (each lying there, or taken until a
-/// time), the ship's last accepted report, the hold and the banked gold. The server owns it: the
-/// client only reports where its ship is.
+/// One player's ship in a round: its last accepted report, its hold and banked gold, its guns, its
+/// hull, its power-ups and its tally. The server owns it: the client only reports where its ship
+/// is.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Plunder {
-    taken_until: Vec<Option<u64>>,
+pub struct Helm {
+    /// The player's guid, for the packets written about this ship.
+    pub guid: u64,
+    /// Its dock: where it starts, banks and heals, and its colour (`colours[slot]`).
+    pub slot: u32,
+    /// The ship it sails now; the cave swaps it.
+    pub ship: Ship,
     /// Where and when the speed bound counts from; it moves at most once a second, so the slack
     /// cannot add up report by report.
     anchor: Option<([f32; 3], u64)>,
@@ -1505,26 +1549,151 @@ pub struct Plunder {
     position: Option<[f32; 3]>,
     /// That report's bow, flat on the water and of length 1, and velocity.
     motion: Option<([f32; 3], [f32; 3])>,
-    /// The player's guid, for the packets `gunnery` writes.
-    guid: u64,
     battery: Battery,
     hull: Hull,
-    /// The balls in the air.
+    /// The left and right masks its client last heard.
+    told: Option<(u32, u32)>,
+    speed_until: u64,
+    rapid_until: u64,
+    /// The power flags its client last heard.
+    flags_told: u32,
+    /// Its kills, streak and pad visit.
+    tally: Tally,
+}
+
+impl Helm {
+    fn new(guid: u64, slot: u32, ship: Ship) -> Self {
+        Self {
+            guid,
+            slot,
+            ship,
+            anchor: None,
+            hold: 0,
+            gold: 0,
+            unloaded_ms: None,
+            held_until: None,
+            position: None,
+            motion: None,
+            battery: Battery::default(),
+            hull: Hull::default(),
+            told: None,
+            speed_until: 0,
+            rapid_until: 0,
+            flags_told: 0,
+            tally: Tally::default(),
+        }
+    }
+
+    /// The power flags at `now_ms`.
+    fn flags(&self, now_ms: u64) -> u32 {
+        let speed = if now_ms < self.speed_until { SPEEDING } else { 0 };
+        speed | if now_ms < self.rapid_until { RAPID_FIRE } else { 0 }
+    }
+
+    /// The ship's state as it stands.
+    fn state(&mut self, now_ms: u64) -> Vec<u8> {
+        self.flags_told = self.flags(now_ms);
+        ship_state(self.guid, self.flags_told, self.hull.health(&self.ship), self.hold)
+    }
+
+    /// Takes the power-up: the repair lands at once, the others run for `power_seconds`.
+    fn power(&mut self, kind: PowerKind, now_ms: u64, seconds: u32) -> Option<Vec<u8>> {
+        let until = now_ms.saturating_add(u64::from(seconds) * 1000);
+        match kind {
+            PowerKind::Repair => {
+                self.hull.damage = 0;
+                None
+            }
+            PowerKind::Speed => {
+                self.speed_until = until;
+                Some(announce(self.guid, 0, 2))
+            }
+            PowerKind::RapidFire => {
+                self.rapid_until = until;
+                Some(announce(self.guid, 0, 3))
+            }
+        }
+    }
+
+    /// Where a ball could strike it now: afloat, let go and past its grace.
+    fn target(&self, now_ms: u64) -> Option<[f32; 3]> {
+        self.position
+            .filter(|_| self.held_until.is_none() && !self.hull.sunk && now_ms >= self.hull.safe_until)
+    }
+
+    /// Where another ship's guns aim at it: the ship and its way.
+    fn mark(&self, now_ms: u64) -> Option<Mark> {
+        let at = self.target(now_ms)?;
+        let velocity = self.motion.map_or([0.0; 3], |(_, velocity)| velocity);
+        Some(Mark { at, velocity })
+    }
+
+    /// A ball strikes it: the health shows, and at none the ship goes down with its hold and stays
+    /// held until `refloat`.
+    fn take_hit(&mut self, damage: i32, now_ms: u64, sink_ms: u64) -> Vec<u8> {
+        if self.hull.strike(&self.ship, damage) {
+            self.hold = 0;
+            self.speed_until = 0;
+            self.rapid_until = 0;
+            self.flags_told = 0;
+            self.held_until = Some(now_ms.saturating_add(sink_ms));
+            return ship_state(self.guid, battle::SINKING, 0, 0);
+        }
+        self.state(now_ms)
+    }
+}
+
+/// Unbanked cargo only (Pirate's Plunder Preview, article 1142). A wreck is a single
+/// shared pickup, not another X spot. A smaller hold leaves the rest afloat.
+#[derive(Clone, Debug, PartialEq)]
+struct Salvage {
+    id: u32,
+    at: [f32; 3],
+    chests: u32,
+}
+
+impl Salvage {
+    fn take(
+        &mut self,
+        guid: u64,
+        at: [f32; 3],
+        room: u32,
+        treasure: &Treasure,
+        out: &mut Vec<Vec<u8>>,
+    ) -> u32 {
+        let taken = self.chests.min(room);
+        if taken == 0 || !near(self.at, at, treasure.pickup_radius) {
+            return 0;
+        }
+        self.chests -= taken;
+        if self.chests == 0 {
+            out.push(destroy_pickup(self.id, true));
+        }
+        // 00a62280, kind 2 +0x2c; z4ndzULrtQg 152s shows STOLEN for both 3250 and 6500.
+        let gold = taken.saturating_mul(treasure.value);
+        out.push(announce_line(2, 0, (guid, guid), [gold, 1, 0]));
+        taken
+    }
+}
+
+/// One treasure round: the arena's pickup points (each lying there, or taken until a time), the
+/// players' ships, the captains and the balls in the air. A solo round has one helm; a match of
+/// several players has one each, all sharing the chests, the captains and the sea.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Plunder {
+    helms: Vec<Helm>,
+    taken_until: Vec<Option<u64>>,
+    salvage: Vec<Salvage>,
+    next_salvage: u32,
+    teleport_grace_ms: u64,
+    /// The balls in the air, every ship's.
     shots: VecDeque<Shot>,
     next_shot: u32,
-    /// The left and right masks the client last heard.
-    told: Option<(u32, u32)>,
-    /// The AI ships at sea with the player.
+    /// The AI ships at sea with the players.
     crew: Vec<Bot>,
     /// What each spot holds: a power-up by its place in `Treasure::power_ups`, or a chest.
     spots: Vec<Option<usize>>,
     rolls: u64,
-    speed_until: u64,
-    rapid_until: u64,
-    /// The power flags the client last heard.
-    flags_told: u32,
-    /// The player's kills, streak and pad visit.
-    tally: Tally,
 }
 
 /// The ship flag that gives it the Turbo speed (`sub_FEEB80` reads it as vehicle +0x2c) with its
@@ -1548,48 +1717,72 @@ pub fn show_pickups(points: &[[f32; 3]], treasure: &Treasure) -> Vec<Vec<u8>> {
 }
 
 impl Plunder {
-    /// The gold banked so far.
-    pub fn gold(&self) -> u32 {
-        self.gold
-    }
-
+    /// A round over `points` spots with no ships yet.
     pub fn new(points: usize) -> Self {
         Self {
+            helms: Vec::new(),
             taken_until: vec![None; points],
-            anchor: None,
-            hold: 0,
-            gold: 0,
-            unloaded_ms: None,
-            held_until: None,
-            position: None,
-            motion: None,
-            guid: 0,
-            battery: Battery::default(),
-            hull: Hull::default(),
+            salvage: Vec::new(),
+            next_salvage: MAX_PICKUPS as u32 + 1,
+            teleport_grace_ms: 0,
             shots: VecDeque::new(),
             next_shot: 1,
-            told: None,
             crew: Vec::new(),
             spots: vec![None; points],
             rolls: 0x9E37_79B9_7F4A_7C15,
-            speed_until: 0,
-            rapid_until: 0,
-            flags_told: 0,
-            tally: Tally::default(),
         }
     }
 
-    /// The player's kills so far.
-    pub fn kills(&self) -> u32 {
-        self.tally.kills
+    /// `guid` takes dock `slot` with `ship`; a guid already at sea keeps its helm.
+    pub fn seat(&mut self, guid: u64, slot: u32, ship: Ship) {
+        if self.helm(guid).is_none() {
+            self.helms.push(Helm::new(guid, slot, ship));
+        }
     }
 
-    /// The ship `guid`'s tally: the player's, or a captain's.
+    /// `guid`'s ship leaves the round (a quit): its balls stay in the air.
+    pub fn unseat(&mut self, guid: u64) -> Option<Helm> {
+        let at = self.helms.iter().position(|helm| helm.guid == guid)?;
+        Some(self.helms.remove(at))
+    }
+
+    pub fn helm(&self, guid: u64) -> Option<&Helm> {
+        self.helms.iter().find(|helm| helm.guid == guid)
+    }
+
+    fn helm_mut(&mut self, guid: u64) -> Option<&mut Helm> {
+        self.helms.iter_mut().find(|helm| helm.guid == guid)
+    }
+
+    /// The players' ships, by dock.
+    pub fn helms(&self) -> &[Helm] {
+        &self.helms
+    }
+
+    /// The gold `guid` has banked.
+    pub fn gold(&self, guid: u64) -> u32 {
+        self.helm(guid).map_or(0, |helm| helm.gold)
+    }
+
+    /// `guid`'s kills so far.
+    pub fn kills(&self, guid: u64) -> u32 {
+        self.helm(guid).map_or(0, |helm| helm.tally.kills)
+    }
+
+    /// The ship `guid`'s tally: a player's, or a captain's.
     fn tally_of(&mut self, guid: u64) -> Option<&mut Tally> {
-        if guid == self.guid {
-            return Some(&mut self.tally);
+        if let Some(helm) = self.helms.iter_mut().find(|helm| helm.guid == guid) {
+            return Some(&mut helm.tally);
         }
         (self.crew.iter_mut()).find(|bot| bot.guid == guid).map(|bot| &mut bot.tally)
+    }
+
+    /// The gold the ship `guid` has banked, a player's or a captain's.
+    fn banked(&self, guid: u64) -> u32 {
+        match self.helm(guid) {
+            Some(helm) => helm.gold,
+            None => (self.crew.iter()).find(|bot| bot.guid == guid).map_or(0, Bot::gold),
+        }
     }
 
     /// `sinker` sank `victim`: the sinker's kill and its line, then its row on the board.
@@ -1602,28 +1795,12 @@ impl Plunder {
         };
         let (streak, revenge) = tally.sank(victim);
         let kills = tally.kills;
-        let gold = if sinker == self.guid {
-            self.gold
-        } else {
-            (self.crew.iter()).find(|bot| bot.guid == sinker).map_or(0, Bot::gold)
-        };
+        let gold = self.banked(sinker);
         vec![
             sunk(sinker, victim, streak, revenge),
             player_gold(sinker, gold, kills, chest),
             refresh_ui(),
         ]
-    }
-
-    /// The power flags at `now_ms`.
-    fn flags(&self, now_ms: u64) -> u32 {
-        let speed = if now_ms < self.speed_until { SPEEDING } else { 0 };
-        speed | if now_ms < self.rapid_until { RAPID_FIRE } else { 0 }
-    }
-
-    /// The player's state as it stands.
-    fn state(&mut self, guid: u64, ship: &Ship, now_ms: u64) -> Vec<u8> {
-        self.flags_told = self.flags(now_ms);
-        ship_state(guid, self.flags_told, self.hull.health(ship), self.hold)
     }
 
     /// What a spot rolls as it comes back.
@@ -1641,34 +1818,17 @@ impl Plunder {
         None
     }
 
-    /// Takes the power-up: the repair lands at once, the others run for `power_seconds`.
-    fn power(&mut self, guid: u64, kind: PowerKind, now_ms: u64, seconds: u32) -> Option<Vec<u8>> {
-        let until = now_ms.saturating_add(u64::from(seconds) * 1000);
-        match kind {
-            PowerKind::Repair => {
-                self.hull.damage = 0;
-                None
-            }
-            PowerKind::Speed => {
-                self.speed_until = until;
-                Some(announce(guid, 0, 2))
-            }
-            PowerKind::RapidFire => {
-                self.rapid_until = until;
-                Some(announce(guid, 0, 3))
-            }
-        }
-    }
-
     /// Puts `crew` to sea in this round.
     pub fn man(&mut self, crew: Vec<Bot>) {
         self.crew = crew;
     }
 
-    /// Where the player stands: first, unless a captain has banked more.
-    pub fn placement(&self) -> u8 {
-        let ahead = self.crew.iter().filter(|bot| bot.gold() > self.gold).count();
-        u8::try_from(ahead).unwrap_or(u8::MAX - 1) + 1
+    /// The board ranks gold first, then score (gold plus a chest per kill).
+    pub fn placement(&self, guid: u64) -> u8 {
+        let mine = (self.gold(guid), self.kills(guid));
+        let captains = self.crew.iter().filter(|bot| (bot.gold(), bot.tally.kills) > mine).count();
+        let players = self.helms.iter().filter(|helm| (helm.gold, helm.tally.kills) > mine).count();
+        u8::try_from(captains + players).unwrap_or(u8::MAX - 1) + 1
     }
 
     /// What lets the crew's ships go, as Playing starts.
@@ -1676,110 +1836,141 @@ impl Plunder {
         self.crew.iter().map(Bot::launch).collect()
     }
 
-    /// One tick of the crew, once the round has begun: they share the player's chests, and any
-    /// that has the player abeam and in reach fires.
-    pub fn sail_crew(&mut self, now_ms: u64, place: &Arena, content: &Content) -> Vec<Vec<u8>> {
-        if self.anchor.is_none() {
+    /// One tick of the crew, once the round has begun: they share the players' chests, and any
+    /// that has a player abeam and in reach fires at the nearest.
+    pub(crate) fn sail_crew(
+        &mut self,
+        now_ms: u64,
+        place: &Arena,
+        content: &Content,
+        chart: Chart<'_>,
+    ) -> Vec<Vec<u8>> {
+        if self.helms.iter().all(|helm| helm.anchor.is_none()) {
             return Vec::new();
         }
-        let target = self.position.filter(|_| self.held_until.is_none());
         let mut out = Vec::new();
-        // Captains want chests: a power-up looks taken to them.
-        let spots = &self.spots;
-        let mut chests: Vec<_> = (self.taken_until.iter().zip(spots))
-            .map(|(until, spot)| spot.map_or(*until, |_| Some(u64::MAX)))
-            .collect();
+        let mut sea = captains::Sea {
+            powers: &self.spots,
+            salvage: &mut self.salvage,
+            chart,
+            teleport_grace_ms: self.teleport_grace_ms,
+        };
+        let grace = battle::sinking_ms(content).1;
         for bot in &mut self.crew {
-            let sink = battle::sinking_ms(content).1;
-            out.extend(bot.sail(now_ms, place, &content.treasure, &mut chests, sink));
-            if let Some(target) = target {
+            out.extend(bot.sail(now_ms, place, &content.treasure, &mut self.taken_until, grace, &mut sea));
+            let nearest = self.helms.iter()
+                .filter_map(|helm| helm.target(now_ms))
+                .filter(|&at| bot.in_arc(at, content))
+                .min_by(|a, b| distance(*a, bot.at).total_cmp(&distance(*b, bot.at)));
+            if let Some(target) = nearest {
                 let air = (&mut self.shots, &mut self.next_shot);
                 out.extend(bot.engage(target, now_ms, content, air));
             }
         }
-        for ((until, seen), spot) in self.taken_until.iter_mut().zip(chests).zip(spots) {
-            if spot.is_none() {
-                *until = seen;
-            }
-        }
+        self.salvage.retain(|s| s.chests > 0);
         out
     }
 
-    /// The hold, as UpdatePlayerState carries it.
-    pub fn hold(&self) -> u32 {
-        self.hold
+    /// `guid`'s hold, as UpdatePlayerState carries it.
+    pub fn hold(&self, guid: u64) -> u32 {
+        self.helm(guid).map_or(0, |helm| helm.hold)
     }
 
-    /// The last position the speed bound accepted.
-    pub fn position(&self) -> Option<[f32; 3]> {
-        self.position
+    /// The last position the speed bound accepted for `guid`.
+    pub fn position(&self, guid: u64) -> Option<[f32; 3]> {
+        self.helm(guid)?.position
+    }
+
+    pub(crate) fn accepts_motion(&self, guid: u64, at: [f32; 3]) -> bool {
+        self.helm(guid).is_some_and(|helm| {
+            helm.position == Some(at) && helm.held_until.is_none() && !helm.hull.sunk
+        })
     }
 
     /// A new ship from the cave: it starts on `home`, held for the whirlpool's beat so the client
     /// has built its physics before `release` (a release ahead of that would not hold), and it
     /// keeps what its hold can carry. The speed bound counts from here.
-    pub fn restart(&mut self, ship: &Ship, home: [f32; 3], now_ms: u64) {
-        self.anchor = Some((home, now_ms));
-        self.position = Some(home);
-        self.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
-        self.hold = self.hold.min(u32::try_from(ship.hold_capacity).unwrap_or(0));
-        self.battery = Battery::default();
-        self.hull = Hull::default();
-        self.told = None;
+    pub fn restart(&mut self, guid: u64, ship: Ship, home: [f32; 3], now_ms: u64) {
+        let Some(helm) = self.helm_mut(guid) else {
+            return;
+        };
+        helm.anchor = Some((home, now_ms));
+        helm.position = Some(home);
+        helm.motion = None;
+        helm.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
+        helm.hold = helm.hold.min(u32::try_from(ship.hold_capacity).unwrap_or(0));
+        helm.battery = Battery::default();
+        helm.hull = Hull::default();
+        helm.told = None;
+        helm.ship = ship;
     }
 
-    /// Whether the ship is going down.
-    pub fn sunk(&self) -> bool {
-        self.hull.sunk
+    /// Whether `guid`'s ship is going down.
+    pub fn sunk(&self, guid: u64) -> bool {
+        self.helm(guid).is_some_and(|helm| helm.hull.sunk)
     }
 
     /// Keeps the heading and speed of the report `sail` just took at `at`; one it turned down
     /// aims nothing. The speed is held to `max_speed`, as the position was.
-    pub fn steer(&mut self, at: [f32; 3], motion: ([f32; 3], [f32; 3]), max_speed: f32) {
+    pub fn steer(&mut self, guid: u64, at: [f32; 3], motion: ([f32; 3], [f32; 3]), max_speed: f32) {
+        let Some(helm) = self.helm_mut(guid) else {
+            return;
+        };
         let ([x, _, z], [vx, _, vz]) = motion;
         let length = x.hypot(z);
-        if self.position != Some(at) || length < 0.01 {
+        if helm.position != Some(at) || length < 0.01 {
             return;
         }
         let speed = vx.hypot(vz);
         let slow = if speed > max_speed { max_speed / speed } else { 1.0 };
-        self.motion = Some(([x / length, 0.0, z / length], [vx * slow, 0.0, vz * slow]));
+        helm.motion = Some(([x / length, 0.0, z / length], [vx * slow, 0.0, vz * slow]));
     }
 
     /// `side` fires (`Battery::fire`), unless the ship is held. The client empties its bars on every
-    /// press (00ca7480), so a press that leaves guns loaded makes `gunnery` tell it again.
-    pub fn fire(&mut self, side: u32, now_ms: u64, ship: &Ship, content: &Content) -> Vec<Vec<u8>> {
-        let (Some(at), Some((forward, velocity))) = (self.position, self.motion) else {
-            self.told = None;
+    /// press (00ca7480), so a press that leaves guns loaded makes `gunnery` tell it again. The guns
+    /// lay on captains and on the other players' ships alike.
+    pub fn fire(&mut self, guid: u64, side: u32, now_ms: u64, content: &Content) -> Vec<Vec<u8>> {
+        let marks: Vec<Mark> = (self.crew.iter())
+            .filter(|bot| bot.exposed(now_ms))
+            .map(Bot::mark)
+            .chain(self.helms.iter().filter(|helm| helm.guid != guid).filter_map(|helm| helm.mark(now_ms)))
+            .collect();
+        let most = content.zone_config.get("ProjectileMax").copied().unwrap_or(0.0) as usize;
+        let Some(at) = self.helms.iter().position(|helm| helm.guid == guid) else {
+            return Vec::new();
+        };
+        let helm = &mut self.helms[at];
+        let (Some(from), Some((forward, velocity))) = (helm.position, helm.motion) else {
+            helm.told = None;
             return Vec::new();
         };
         if !matches!(side, 1 | 2 | 5) {
             return Vec::new();
         }
-        if self.held_until.is_some() {
-            self.told = None;
+        if helm.held_until.is_some() {
+            helm.told = None;
             return Vec::new();
         }
-        let reload = if now_ms < self.rapid_until { 0.5 } else { 1.0 };
-        let aim = Aim { owner: battle::PLAYER, slot: 0, at, forward, velocity, reload };
-        let marks: Vec<Mark> = (self.crew.iter())
-            .filter(|bot| bot.exposed(now_ms))
-            .map(Bot::mark)
-            .collect();
+        let reload = if now_ms < helm.rapid_until { 0.5 } else { 1.0 };
+        let aim = Aim { owner: guid, slot: helm.slot, at: from, forward, velocity, reload };
         let air = (&mut self.shots, &mut self.next_shot);
-        let out = self.battery.fire(side, now_ms, ship, content, (&aim, &marks), air);
-        let most = content.zone_config.get("ProjectileMax").copied().unwrap_or(0.0) as usize;
+        let out = helm.battery.fire(side, now_ms, &helm.ship, content, (&aim, &marks), air);
         if self.shots.len() >= most {
-            self.told = None;
+            self.helms[at].told = None;
         }
         out
     }
 
-    /// The balls that struck a ship or came down by `now_ms`, and the guns' state whenever it
-    /// changed.
-    pub fn gunnery(&mut self, guid: u64, now_ms: u64, ship: &Ship, content: &Content) -> Vec<Vec<u8>> {
-        self.guid = guid;
-        let mut out = self.strikes(now_ms, ship, content);
+    /// The sea's own tick: the balls that struck a ship or came down by `now_ms`.
+    pub(crate) fn volleys(&mut self, now_ms: u64, content: &Content, chart: Chart<'_>) -> Vec<Vec<u8>> {
+        let mut out = self.strikes(now_ms, content, chart);
+        self.landings(now_ms, content, &mut out);
+        out
+    }
+
+    /// After the whistle only resolve visual splashes. No late kills, drops or changes to
+    /// placement between the first and last player's quest settlements.
+    pub(crate) fn landings(&mut self, now_ms: u64, content: &Content, out: &mut Vec<Vec<u8>>) {
         let splash = content.zone_config.get("ProjectileWaterImpactEffectId");
         let splash = splash.copied().unwrap_or(0.0) as u32;
         self.shots.retain(|shot| {
@@ -1789,85 +1980,100 @@ impl Plunder {
             }
             flying
         });
+    }
+
+    /// `guid`'s own tick: its flags whenever a power-up ran out, and its guns' state (for its own
+    /// client: the reload bars) whenever it changed.
+    pub fn report(&mut self, guid: u64, now_ms: u64) -> (Vec<Vec<u8>>, Option<Vec<u8>>) {
+        let Some(helm) = self.helm_mut(guid) else {
+            return (Vec::new(), None);
+        };
+        let mut out = Vec::new();
         // A held ship hears its flags at `release`: a state now would clear the hold or the sinking.
-        if self.held_until.is_none() && self.flags(now_ms) != self.flags_told {
-            out.push(self.state(guid, ship, now_ms));
+        if helm.held_until.is_none() && helm.flags(now_ms) != helm.flags_told {
+            out.push(helm.state(now_ms));
         }
-        let loaded = self.battery.loaded(ship, now_ms);
-        if self.told != Some(loaded) {
-            self.told = Some(loaded);
-            out.push(ship_cannons(guid, loaded));
-        }
+        let loaded = helm.battery.loaded(&helm.ship, now_ms);
+        let guns = (helm.told != Some(loaded)).then(|| {
+            helm.told = Some(loaded);
+            ship_cannons(guid, loaded)
+        });
+        (out, guns)
+    }
+
+    /// Both ticks of a solo round, as one client hears them.
+    pub fn gunnery(&mut self, guid: u64, now_ms: u64, content: &Content) -> Vec<Vec<u8>> {
+        let mut out = self.volleys(now_ms, content, Chart::default());
+        let (states, guns) = self.report(guid, now_ms);
+        out.extend(states);
+        out.extend(guns);
         out
     }
 
     /// Each ball in the air against every ship but its owner's. A hit ends the ball at the hull.
-    fn strikes(&mut self, now_ms: u64, ship: &Ship, content: &Content) -> Vec<Vec<u8>> {
-        let radius = content.zone_config.get("ProjectileRadius").copied().unwrap_or(0.0) as f32;
-        let impact = ship.config.get("ProjectileImpactEffectId").copied().unwrap_or(0.0) as u32;
+    fn strikes(&mut self, now_ms: u64, content: &Content, chart: Chart<'_>) -> Vec<Vec<u8>> {
+        if self.shots.is_empty() {
+            return Vec::new();
+        }
+        let zone = |key: &str| content.zone_config.get(key).copied().unwrap_or_default();
+        let radius = zone("ProjectileRadius") as f32;
+        let gravity = zone("Gravity") as f32;
+        let land = zone("ProjectileLandImpactEffectId") as u32;
+        let impact = content.ship.config.get("ProjectileImpactEffectId").copied().unwrap_or(0.0) as u32;
         let damage = content.gunnery.damage;
         let sink = battle::sinking_ms(content).0;
         let mut out = Vec::new();
-        // Who sank whom, for the lines and the kills once every ball is through.
-        let mut sinks = Vec::new();
-        let player = self.guid;
         let mut shots = std::mem::take(&mut self.shots);
         shots.retain_mut(|shot| {
-            let (from, to) = shot.flown(now_ms);
-            let owner = if shot.owner == battle::PLAYER { player } else { shot.owner };
-            let mine = (shot.owner != battle::PLAYER && self.held_until.is_none())
-                .then_some(self.position)
-                .flatten()
-                .filter(|at| now_ms >= self.hull.safe_until
-                    && battle::passes(from, to, *at, ship.hit_radius + radius));
-            if let Some(at) = mine {
-                out.push(despawn_projectile(shot.id, impact, to));
-                let forward = self.motion.map_or([0.0, 0.0, 1.0], |(forward, _)| forward);
-                out.push(battle::ship_hit(self.guid, damage, battle::side_of(at, forward, to)));
-                let afloat = !self.hull.sunk;
-                out.push(self.take_hit(ship, damage, now_ms, sink));
-                if afloat && self.hull.sunk {
-                    sinks.push((owner, player));
-                }
-                return false;
-            }
-            let target = (self.crew.iter_mut()).find(|bot| {
-                bot.guid != shot.owner && bot.exposed(now_ms)
-                    && battle::passes(from, to, bot.at, bot.ship.hit_radius + radius)
+            let flight = shot.flown(now_ms, gravity);
+            let players = self.helms.iter().filter_map(|helm| {
+                Some((helm.guid, helm.target(now_ms)?, helm.ship.hit_radius))
             });
-            if let Some(bot) = target {
-                out.push(despawn_projectile(shot.id, impact, to));
-                out.extend(bot.strike(damage, to, now_ms, sink));
-                if bot.down() {
-                    sinks.push((owner, bot.guid));
-                }
+            let bots = self.crew.iter().filter(|bot| bot.exposed(now_ms))
+                .map(|bot| (bot.guid, bot.at, bot.ship.hit_radius));
+            let first = players.chain(bots)
+                .filter(|&(guid, _, _)| guid != shot.owner)
+                .filter_map(|(guid, at, hull)| Some((flight.hull(at, hull + radius)?, guid, at)))
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some(point) = flight.land(chart, first.map_or(1.0, |hit| hit.0), radius) {
+                out.push(despawn_projectile(shot.id, land, point));
                 return false;
             }
-            true
+            let Some((t, victim, at)) = first else {
+                return true;
+            };
+            let point = flight.at(t);
+            out.push(despawn_projectile(shot.id, impact, point));
+            let (sunk, chests) = if let Some(helm) = self.helm_mut(victim) {
+                let forward = helm.motion.map_or([0.0, 0.0, 1.0], |(forward, _)| forward);
+                out.push(battle::ship_hit(victim, damage, battle::side_of(at, forward, point)));
+                let held = helm.hold;
+                out.push(helm.take_hit(damage, now_ms, sink));
+                (helm.hull.sunk, held)
+            } else {
+                let bot = self.crew.iter_mut().find(|b| b.guid == victim).expect("captain in flight path");
+                let held = bot.hold;
+                out.extend(bot.strike(damage, point, now_ms, sink));
+                (bot.down(), held)
+            };
+            if sunk {
+                out.extend(self.sank(shot.owner, victim, content.treasure.value));
+                if chests > 0 {
+                    let id = self.next_salvage;
+                    self.next_salvage += 1;
+                    let at = [at[0], zone("WaterLevel") as f32, at[2]];
+                    self.salvage.push(Salvage { id, at, chests });
+                    out.push(create_pickup(id, at, &content.treasure));
+                }
+            }
+            false
         });
         self.shots = shots;
-        for (sinker, victim) in sinks {
-            out.extend(self.sank(sinker, victim, content.treasure.value));
-        }
         out
     }
 
-    /// A ball strikes the player: the health shows, and at none the ship goes down with its hold
-    /// and stays held until `refloat`.
-    fn take_hit(&mut self, ship: &Ship, damage: i32, now_ms: u64, sink_ms: u64) -> Vec<u8> {
-        if self.hull.strike(ship, damage) {
-            self.hold = 0;
-            self.speed_until = 0;
-            self.rapid_until = 0;
-            self.flags_told = 0;
-            self.held_until = Some(now_ms.saturating_add(sink_ms));
-            return ship_state(self.guid, battle::SINKING, 0, 0);
-        }
-        self.state(self.guid, ship, now_ms)
-    }
-
-    /// A sunk ship's time is up: whole again on its pad, held for the whirlpool's beat like any
-    /// other ship put somewhere, with the grace after it.
+    /// A sunk ship's time is up: whole again on its own pad, held for the whirlpool's beat like
+    /// any other ship put somewhere, with the grace after it.
     pub fn refloat(
         &mut self,
         guid: u64,
@@ -1875,45 +2081,50 @@ impl Plunder {
         place: &Arena,
         content: &Content,
     ) -> Option<Vec<u8>> {
-        if !self.hull.sunk || self.held_until.is_some_and(|until| now_ms < until) {
+        let helm = self.helm_mut(guid)?;
+        if !helm.hull.sunk || helm.held_until.is_some_and(|until| now_ms < until) {
             return None;
         }
-        let home = place.docks.first()?.bank;
+        let home = place.docks.get(helm.slot as usize)?.bank;
         let grace = WHIRLPOOL_HOLD_MS + battle::sinking_ms(content).1;
-        self.hull.repair(now_ms.saturating_add(grace));
-        self.anchor = Some((home, now_ms));
-        self.position = Some(home);
-        self.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
+        helm.hull.repair(now_ms.saturating_add(grace));
+        helm.anchor = Some((home, now_ms));
+        helm.position = Some(home);
+        helm.motion = None;
+        helm.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
         Some(reset_ship(guid, home, 0.0))
     }
 
     /// The whirlpool's hold ending: the state that lets the ship go, as Playing's did.
-    pub fn release(&mut self, guid: u64, now_ms: u64, ship: &Ship) -> Option<Vec<u8>> {
-        let until = self.held_until?;
-        if now_ms < until {
+    pub fn release(&mut self, guid: u64, now_ms: u64) -> Option<Vec<u8>> {
+        let helm = self.helm_mut(guid)?;
+        let until = helm.held_until?;
+        if helm.hull.sunk || now_ms < until {
             return None;
         }
-        self.held_until = None;
-        self.anchor = self.anchor.map(|(at, _)| (at, now_ms));
-        Some(self.state(guid, ship, now_ms))
+        helm.held_until = None;
+        helm.anchor = helm.anchor.map(|(at, _)| (at, now_ms));
+        Some(helm.state(now_ms))
     }
 
-    /// The round starts at `start_ms` (when Playing began) with the ship on its own pad (dock slot
-    /// 0, where every ship starts): the speed bound counts from there. Once; true that time.
-    pub fn begin(&mut self, place: &Arena, start_ms: u64) -> bool {
-        let first = self.anchor.is_none();
-        if first {
-            self.anchor = place.docks.first().map(|dock| (dock.bank, start_ms));
-            self.rolls ^= start_ms;
+    /// `guid`'s round starts at `start_ms` (when Playing began) with its ship on its own pad: the
+    /// speed bound counts from there. Once; true that time, with the state that lets it go.
+    pub fn begin(&mut self, guid: u64, place: &Arena, start_ms: u64) -> Option<Vec<u8>> {
+        let helm = self.helm_mut(guid)?;
+        if helm.anchor.is_some() {
+            return None;
         }
-        first
+        let home = place.docks.get(helm.slot as usize)?.bank;
+        helm.anchor = Some((home, start_ms));
+        let state = helm.state(start_ms);
+        self.rolls ^= start_ms;
+        Some(state)
     }
 
-    /// The ship `guid` reports `at` in `place` (its own dock is the first): before `begin`, or
-    /// faster than `max_speed`, a report is ignored; otherwise chests within reach go into the hold
-    /// while it has room, and on its own pad the hold banks `hold_unload_per_second` chests a
-    /// second. Each change of the hold goes to the client (the boxes over the ship). The packets it
-    /// earns.
+    /// The ship `guid` reports `at` in `place`: before `begin`, or faster than `max_speed`, a
+    /// report is ignored; otherwise chests within reach go into the hold while it has room, and on
+    /// its own pad the hold banks `hold_unload_per_second` chests a second. Each change of the hold
+    /// goes to the clients (the boxes over the ship). The packets it earns.
     pub fn sail(
         &mut self,
         guid: u64,
@@ -1921,12 +2132,16 @@ impl Plunder {
         now_ms: u64,
         place: &Arena,
         treasure: &Treasure,
-        ship: &Ship,
     ) -> Vec<Vec<u8>> {
-        let (Some((from, since)), Some(home)) = (self.anchor, place.docks.first()) else {
+        let Some(index) = self.helms.iter().position(|helm| helm.guid == guid) else {
             return Vec::new();
         };
-        if self.held_until.is_some() {
+        let helm = &mut self.helms[index];
+        let (Some((from, since)), Some(home)) = (helm.anchor, place.docks.get(helm.slot as usize))
+        else {
+            return Vec::new();
+        };
+        if helm.held_until.is_some() {
             return Vec::new();
         }
         // Elapsed time in seconds; `as` is exact well past any match length.
@@ -1934,19 +2149,24 @@ impl Plunder {
         if treasure.max_speed * seconds + REPORT_SLACK < distance(from, at) {
             return Vec::new();
         }
-        self.position = Some(at);
+        helm.position = Some(at);
         let mut pools = place.whirlpools.iter();
         if let Some(pool) = pools.find(|p| distance(p.vortex, at) <= p.radius) {
-            self.anchor = Some((pool.teleport, now_ms));
-            self.held_until = Some(now_ms.saturating_add(WHIRLPOOL_HOLD_MS));
+            helm.anchor = Some((pool.teleport, now_ms));
+            helm.position = Some(pool.teleport);
+            helm.motion = None;
+            let release = now_ms.saturating_add(WHIRLPOOL_HOLD_MS);
+            helm.held_until = Some(release);
+            helm.hull.safe_until = helm.hull.safe_until.max(release.saturating_add(self.teleport_grace_ms));
             return vec![reset_ship(guid, pool.teleport, pool.speed)];
         }
         let home = home.bank;
-        let capacity = u32::try_from(ship.hold_capacity).unwrap_or(0);
-        let unload_ms = 1000 / u64::try_from(ship.hold_unload_per_second.max(1)).unwrap_or(1);
-        let held = self.hold;
-        if (self.anchor).is_none_or(|(_, since)| now_ms.saturating_sub(since) >= 1000) {
-            self.anchor = Some((at, now_ms));
+        let capacity = u32::try_from(helm.ship.hold_capacity).unwrap_or(0);
+        let unload = u64::try_from(helm.ship.hold_unload_per_second.max(1)).unwrap_or(1);
+        let unload_ms = 1000 / unload;
+        let held = helm.hold;
+        if (helm.anchor).is_none_or(|(_, since)| now_ms.saturating_sub(since) >= 1000) {
+            helm.anchor = Some((at, now_ms));
         }
         let mut out = Vec::new();
         let mut powered = false;
@@ -1954,7 +2174,7 @@ impl Plunder {
             let spot = self.spots.get(index).copied().flatten();
             let power = spot.and_then(|at| treasure.power_ups.get(at));
             if self.taken_until.get(index).is_none_or(Option::is_some)
-                || (power.is_none() && self.hold >= capacity)
+                || (power.is_none() && helm.hold >= capacity)
                 || distance(*point, at) > treasure.pickup_radius
             {
                 continue;
@@ -1965,31 +2185,35 @@ impl Plunder {
             out.push(destroy_pickup(id, true));
             match power {
                 Some(power) => {
-                    out.extend(self.power(guid, power.kind, now_ms, treasure.power_seconds));
+                    out.extend(helm.power(power.kind, now_ms, treasure.power_seconds));
                     powered = true;
                 }
                 None => {
-                    self.hold += 1;
+                    helm.hold += 1;
                     out.push(collected(guid, treasure.value));
                 }
             }
         }
-        let due = (self.unloaded_ms).is_none_or(|last| now_ms.saturating_sub(last) >= unload_ms);
-        if self.hold > 0 && due && distance(home, at) <= treasure.bank_radius {
-            self.hold -= 1;
-            self.unloaded_ms = Some(now_ms);
-            self.gold = self.gold.saturating_add(treasure.value);
-            let row = player_gold(guid, self.gold, self.tally.kills, treasure.value);
+        self.salvage.retain_mut(|cargo| {
+            helm.hold += cargo.take(guid, at, capacity - helm.hold, treasure, &mut out);
+            cargo.chests > 0
+        });
+        let due = (helm.unloaded_ms).is_none_or(|last| now_ms.saturating_sub(last) >= unload_ms);
+        if helm.hold > 0 && due && distance(home, at) <= treasure.bank_radius {
+            helm.hold -= 1;
+            helm.unloaded_ms = Some(now_ms);
+            helm.gold = helm.gold.saturating_add(treasure.value);
+            let row = player_gold(guid, helm.gold, helm.tally.kills, treasure.value);
             out.extend([row, refresh_ui()]);
-            out.extend(self.tally.bank(guid, treasure.value, self.hold));
+            out.extend(helm.tally.bank(guid, treasure.value, helm.hold));
         }
         // The home pad repairs (HomeHealingPerSecond outruns any hull).
-        let healed = self.hull.damage > 0 && distance(home, at) <= treasure.bank_radius;
+        let healed = helm.hull.damage > 0 && distance(home, at) <= treasure.bank_radius;
         if healed {
-            self.hull.damage = 0;
+            helm.hull.damage = 0;
         }
-        if self.hold != held || healed || powered {
-            out.push(self.state(guid, ship, now_ms));
+        if helm.hold != held || healed || powered {
+            out.push(helm.state(now_ms));
         }
         out
     }
@@ -2013,6 +2237,11 @@ impl Plunder {
             }
         }
         out
+    }
+
+    /// The crew's start packets, and their ships for a client that comes in.
+    pub fn crew(&self) -> &[Bot] {
+        &self.crew
     }
 }
 
@@ -2188,7 +2417,7 @@ pub fn camera_config(values: &BTreeMap<String, f64>) -> Vec<u8> {
 ///   4 values, two lists and a string;
 /// - the physics config (00a66c00): `PHYSICS_FIELDS`, the collision asset, the gears (each
 ///   `GEAR_FIELDS` and an empty name) and an empty name;
-/// - the ship's colour name (`COLOURS`) and its flag alias (two `StringFixed<14>`).
+/// - the ship's colour name (`display_colour`) and its flag alias (two `StringFixed<14>`).
 /// Every other value is 0 and every other list is empty (R).
 pub fn create_ship(guid: u64, slot: u32, position: [f32; 3], ship: &Ship, colour: &str) -> Vec<u8> {
     let mut b = Vec::new();
@@ -2349,6 +2578,20 @@ mod tests {
             .expect("shipped ship_combat.json")
     }
 
+    /// A round with player 7's `ship` on dock 0.
+    fn solo(points: usize, ship: &Ship) -> Plunder {
+        let mut round = Plunder::new(points);
+        round.seat(7, 0, ship.clone());
+        round
+    }
+
+    impl Plunder {
+        /// The first player's ship, for a test to set up.
+        fn me(&mut self) -> &mut Helm {
+            &mut self.helms[0]
+        }
+    }
+
     #[test]
     fn a_match_waits_for_each_report_then_runs_on_the_clock() {
         let content = content();
@@ -2503,19 +2746,20 @@ mod tests {
             }],
             ..content.arenas[0].clone()
         };
-        let mut round = Plunder::new(place.pickups.len());
-        round.anchor = Some(([95.0, 52.0, 0.0], 1_000));
-        let moved = round.sail(7, [100.0, 52.0, 0.0], 2_000, &place, treasure, ship);
+        let mut round = solo(place.pickups.len(), ship);
+        round.me().anchor = Some(([95.0, 52.0, 0.0], 1_000));
+        let moved = round.sail(7, [100.0, 52.0, 0.0], 2_000, &place, treasure);
         assert_eq!(moved, [reset_ship(7, [900.0, 52.0, 0.0], 10.0)]);
         assert_eq!(moved[0].len(), 4 + 8 + 64 + 4);
         assert_eq!(moved[0][..4], [94, 0, 11, 0]);
-        let held = round.sail(7, [100.0, 52.0, 0.0], 2_100, &place, treasure, ship);
+        let held = round.sail(7, [100.0, 52.0, 0.0], 2_100, &place, treasure);
         assert!(held.is_empty(), "held");
-        assert_eq!(round.release(7, 2_100, ship), None);
-        let free = round.release(7, 2_000 + WHIRLPOOL_HOLD_MS, ship);
+        assert_eq!(round.release(7, 2_100), None);
+        assert_eq!(round.position(7), Some([900.0, 52.0, 0.0]));
+        let free = round.release(7, 2_000 + WHIRLPOOL_HOLD_MS);
         assert_eq!(free, Some(player_state(7, ship.health, 0)));
-        assert_eq!(round.release(7, 9_000, ship), None, "once");
-        assert_eq!(round.anchor, Some(([900.0, 52.0, 0.0], 2_000 + WHIRLPOOL_HOLD_MS)));
+        assert_eq!(round.release(7, 9_000), None, "once");
+        assert_eq!(round.me().anchor, Some(([900.0, 52.0, 0.0], 2_000 + WHIRLPOOL_HOLD_MS)));
     }
 
     /// Each fleet ship keeps the base physics but its own hull, health, hold and handling; the
@@ -2588,16 +2832,16 @@ mod tests {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
         let treasure = &content.treasure;
-        let mut round = Plunder::new(0);
+        let mut round = solo(0, &ship);
         let at = [100.0, 53.6, 200.0];
-        assert!(round.fire(1, 0, &ship, &content).is_empty(), "no report yet");
-        round.position = Some(at);
-        round.steer(at, ([0.0, 0.0, 2.0], [0.0, 3.0, 5.0]), treasure.max_speed);
-        assert!(round.fire(3, 0, &ship, &content).is_empty(), "no such side");
-        let volley = round.fire(1, 0, &ship, &content);
+        assert!(round.fire(7, 1, 0, &content).is_empty(), "no report yet");
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 2.0], [0.0, 3.0, 5.0]), treasure.max_speed);
+        assert!(round.fire(7, 3, 0, &content).is_empty(), "no such side");
+        let volley = round.fire(7, 1, 0, &content);
         assert_eq!(volley.len(), 4, "the left side alone");
-        assert!(round.fire(1, 100, &ship, &content).is_empty(), "still loading");
-        assert_eq!(round.fire(2, 100, &ship, &content).len(), 4, "the right side was loaded");
+        assert!(round.fire(7, 1, 100, &content).is_empty(), "still loading");
+        assert_eq!(round.fire(7, 2, 100, &content).len(), 4, "the right side was loaded");
         let shot = &volley[0];
         assert_eq!(shot[..4], [94, 0, 26, 0]);
         assert_eq!(shot[4..8], 1666_u32.to_le_bytes());
@@ -2617,7 +2861,7 @@ mod tests {
         let landed = height + climb * flight - 9.81 * flight * flight / 2.0;
         assert!((landed - 53.6).abs() < 0.01, "the water, at {landed}");
         let splash = 15968_u32;
-        let early = round.gunnery(7, 1_900, &ship, &content);
+        let early = round.gunnery(7, 1_900, &content);
         assert!(!early.iter().any(|p| p.starts_with(&[94, 0, 27, 0])), "still flying");
         let told = (early.iter()).find(|p| p.starts_with(&[94, 0, 19, 0])).unwrap();
         assert_eq!(told[4..12], 7_u64.to_le_bytes());
@@ -2625,8 +2869,8 @@ mod tests {
         assert_eq!(told[12..16], 2_u32.to_le_bytes(), "right");
         assert_eq!(told[16..20], 2_u32.to_le_bytes(), "left");
         assert_eq!(told[28..32], 0b0011_u32.to_le_bytes(), "left mask");
-        assert!(round.gunnery(7, 1_900, &ship, &content).is_empty(), "said once");
-        let down = round.gunnery(7, 2_000, &ship, &content);
+        assert!(round.gunnery(7, 1_900, &content).is_empty(), "said once");
+        let down = round.gunnery(7, 2_000, &content);
         let down: Vec<_> = down.iter().filter(|p| p.starts_with(&[94, 0, 27, 0])).collect();
         assert_eq!(down.len(), 4, "the first volley");
         assert_eq!(down[0][4..8], 1_u32.to_le_bytes());
@@ -2642,15 +2886,15 @@ mod tests {
     fn holding_fire_does_not_beat_the_reload() {
         let content = content();
         let ship = content.fleet_ship("Juggernaut").unwrap();
-        let mut round = Plunder::new(0);
+        let mut round = solo(0, &ship);
         let at = [100.0, 53.6, 200.0];
-        round.position = Some(at);
-        round.steer(at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
         let (mut fired, mut peak) = (0, 0);
         for now in (0..30_000).step_by(16) {
-            fired += round.fire(5, now, &ship, &content).len();
+            fired += round.fire(7, 5, now, &content).len();
             peak = peak.max(round.shots.len());
-            round.gunnery(7, now, &ship, &content);
+            round.gunnery(7, now, &content);
         }
         // One volley of 24, then 24 a 3 s reload for 30 s; the pool's cap only ever lowers it.
         assert!((200..=264).contains(&fired), "{fired} balls");
@@ -2662,13 +2906,13 @@ mod tests {
     fn a_refused_press_refills_the_bars() {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
-        let mut round = Plunder::new(0);
-        round.position = Some([1.0; 3]);
-        round.steer([1.0; 3], ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
-        assert_eq!(round.gunnery(7, 0, &ship, &content).len(), 1, "full bars");
-        round.held_until = Some(1_000);
-        assert!(round.fire(5, 10, &ship, &content).is_empty());
-        assert_eq!(round.gunnery(7, 20, &ship, &content).len(), 1, "told again");
+        let mut round = solo(0, &ship);
+        round.me().position = Some([1.0; 3]);
+        round.steer(7, [1.0; 3], ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        assert_eq!(round.gunnery(7, 0, &content).len(), 1, "full bars");
+        round.me().held_until = Some(1_000);
+        assert!(round.fire(7, 5, 10, &content).is_empty());
+        assert_eq!(round.gunnery(7, 20, &content).len(), 1, "told again");
     }
 
     /// A broadside into a captain: the ball ends at the hull, the health shows, and enough of them
@@ -2678,22 +2922,22 @@ mod tests {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
         let place = content.arenas[0].clone();
-        let mut round = Plunder::new(place.pickups.len());
+        let mut round = solo(place.pickups.len(), &ship);
         let mut crew = content.crew(&place);
         crew.truncate(1);
         let at = [100.0, 53.6, 200.0];
         crew[0].moor([at[0] + 30.0, at[1], at[2]]);
         let guid = crew[0].guid;
         round.man(crew);
-        round.position = Some(at);
-        round.steer(at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
-        round.gunnery(7, 0, &ship, &content);
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        round.gunnery(7, 0, &content);
         let has = |out: &[Vec<u8>], head: [u8; 4]| out.iter().any(|p| p.starts_with(&head));
         let mut now = 0;
         let mut hits = 0;
         while !round.crew[0].down() {
-            round.fire(1, now, &ship, &content);
-            let out = round.gunnery(7, now, &ship, &content);
+            round.fire(7, 1, now, &content);
+            let out = round.gunnery(7, now, &content);
             hits += out.iter().filter(|p| p.starts_with(&[94, 0, 23, 0])).count();
             if has(&out, [94, 0, 23, 0]) {
                 let hit = out.iter().find(|p| p.starts_with(&[94, 0, 23, 0])).unwrap();
@@ -2709,12 +2953,13 @@ mod tests {
         let mut chests = vec![None; place.pickups.len()];
         let bot = &mut round.crew[0];
         let sink = battle::sinking_ms(&content);
-        let quiet = bot.sail(now, &place, &content.treasure, &mut chests, sink.1);
+        let mut sea = captains::Sea::default();
+        let quiet = bot.sail(now, &place, &content.treasure, &mut chests, sink.1, &mut sea);
         assert!(!has(&quiet, [94, 0, 16, 0]), "a sinking ship does not sail");
-        let reset = bot.sail(now + sink.0, &place, &content.treasure, &mut chests, sink.1);
+        let reset = bot.sail(now + sink.0, &place, &content.treasure, &mut chests, sink.1, &mut sea);
         assert!(has(&reset, [94, 0, 11, 0]), "back on its pad");
         let later = now + sink.0 + WHIRLPOOL_HOLD_MS;
-        let free = bot.sail(later, &place, &content.treasure, &mut chests, sink.1);
+        let free = bot.sail(later, &place, &content.treasure, &mut chests, sink.1, &mut sea);
         assert!(has(&free, [94, 0, 17, 0]), "let go");
         assert!(!bot.exposed(later), "safe for a moment");
         assert!(bot.exposed(later + sink.1), "then fair game");
@@ -2727,32 +2972,32 @@ mod tests {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
         let place = content.arenas[0].clone();
-        let mut round = Plunder::new(place.pickups.len());
+        let mut round = solo(place.pickups.len(), &ship);
         let mut crew = content.crew(&place);
         crew.truncate(1);
         let at = [100.0, 53.6, 200.0];
         crew[0].moor([at[0] + 30.0, at[1], at[2]]);
         let guid = crew[0].guid;
         round.man(crew);
-        round.position = Some(at);
-        round.steer(at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
-        round.gunnery(7, 0, &ship, &content);
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        round.gunnery(7, 0, &content);
         let mut now = 0;
         let mut out = Vec::new();
         while !round.crew[0].down() {
-            round.fire(1, now, &ship, &content);
-            out.extend(round.gunnery(7, now, &ship, &content));
+            round.fire(7, 1, now, &content);
+            out.extend(round.gunnery(7, now, &content));
             now += 50;
             assert!(now < 120_000, "sunk by now");
         }
         let chest = content.treasure.value;
         assert!(out.contains(&sunk(7, guid, 1, false)), "the first of a streak");
         assert!(out.contains(&player_gold(7, 0, 1, chest)), "the kill on the board");
-        assert_eq!(round.kills(), 1);
+        assert_eq!(round.kills(7), 1);
         assert_eq!(round.sank(guid, 7, chest)[0], sunk(guid, 7, 1, true), "the captain answers");
         assert_eq!(round.sank(7, guid, chest)[0], sunk(7, guid, 1, true), "a fresh streak");
         assert_eq!(round.sank(7, guid, chest)[0], sunk(7, guid, 2, false));
-        assert_eq!(round.kills(), 3);
+        assert_eq!(round.kills(7), 3);
         let line = sunk(1, 2, 3, true);
         assert_eq!(line.len(), open_ship_selection(1).len(), "the reader's whole body");
         assert_eq!(line[4..8], 1_u32.to_le_bytes(), "kind");
@@ -2829,20 +3074,20 @@ mod tests {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
         let place = content.arenas[0].clone();
-        let mut round = Plunder::new(place.pickups.len());
-        round.guid = 7;
-        round.position = Some([100.0, 53.6, 200.0]);
-        round.hold = 2;
-        let state = round.take_hit(&ship, 10, 0, 9_000);
+        let mut round = solo(place.pickups.len(), &ship);
+        round.me().position = Some([100.0, 53.6, 200.0]);
+        round.me().hold = 2;
+        let state = round.me().take_hit(10, 0, 9_000);
         assert_eq!(state, player_state(7, ship.health - 10, 2));
-        let state = round.take_hit(&ship, ship.health, 100, 9_000);
+        let state = round.me().take_hit(ship.health, 100, 9_000);
         assert_eq!(state[12..16], battle::SINKING.to_le_bytes());
-        assert_eq!(round.hold, 0);
+        assert_eq!(round.me().hold, 0);
         assert_eq!(round.refloat(7, 9_000, &place, &content), None, "still going down");
         let home = place.docks[0].bank;
+        assert_eq!(round.release(7, 9_100), None, "a sunk ship must refloat first");
         assert_eq!(round.refloat(7, 9_100, &place, &content), Some(reset_ship(7, home, 0.0)));
-        assert_eq!(round.position, Some(home));
-        let free = round.release(7, 9_100 + WHIRLPOOL_HOLD_MS, &ship);
+        assert_eq!(round.me().position, Some(home));
+        let free = round.release(7, 9_100 + WHIRLPOOL_HOLD_MS);
         assert_eq!(free, Some(player_state(7, ship.health, 0)));
     }
 
@@ -2852,15 +3097,15 @@ mod tests {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
         let place = content.arenas[0].clone();
-        let mut round = Plunder::new(place.pickups.len());
+        let mut round = solo(place.pickups.len(), &ship);
         let mut crew = content.crew(&place);
         crew.truncate(1);
         crew[0].moor([140.0, 53.6, 200.0]);
         round.man(crew);
         let at = [100.0, 53.6, 200.0];
-        round.position = Some(at);
-        round.steer(at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
-        assert_eq!(round.fire(1, 0, &ship, &content).len(), 4);
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        assert_eq!(round.fire(7, 1, 0, &content).len(), 4);
         for shot in &round.shots {
             assert!(distance(shot.at, [140.0, 53.6, 200.0]) < 1.0, "{:?}", shot.at);
             assert!(shot.lands_ms < 2_000, "a near mark, a short flight");
@@ -2886,21 +3131,21 @@ mod tests {
         let home = place.docks[0].bank;
         let spot = [home[0] + 100.0, home[1], home[2]];
         place.pickups = vec![spot];
-        let mut round = Plunder::new(1);
-        round.begin(&place, 0);
+        let mut round = solo(1, &ship);
+        round.begin(7, &place, 0);
         round.taken_until[0] = Some(100);
         let back = round.respawn(100, &place.pickups, &treasure);
         assert_eq!(back.len(), 1);
         assert_eq!(back[0][..4], [94, 0, 28, 0]);
         assert_eq!(back[0][32..36], 1675_u32.to_le_bytes(), "the model after six floats");
-        round.hold = u32::try_from(ship.hold_capacity).unwrap();
-        let took = round.sail(7, spot, 60_000, &place, &treasure, &ship);
+        round.me().hold = u32::try_from(ship.hold_capacity).unwrap();
+        let took = round.sail(7, spot, 60_000, &place, &treasure);
         assert!(took.iter().any(|p| p.starts_with(&[94, 0, 29, 0])), "a full hold still takes it");
         assert!(took.iter().any(|p| p.starts_with(&[94, 0, 34, 0])), "the line");
         let state = took.iter().find(|p| p.starts_with(&[94, 0, 17, 0])).unwrap();
         assert_eq!(state[12..16], SPEEDING.to_le_bytes());
-        assert_eq!(round.hold, u32::try_from(ship.hold_capacity).unwrap());
-        let over = round.gunnery(7, 70_000, &ship, &content);
+        assert_eq!(round.me().hold, u32::try_from(ship.hold_capacity).unwrap());
+        let over = round.gunnery(7, 70_000, &content);
         let state = over.iter().find(|p| p.starts_with(&[94, 0, 17, 0])).expect("the time runs out");
         assert_eq!(state[12..16], 0_u32.to_le_bytes());
         // Back on the spot, a captain beside it passes it by.
@@ -2909,24 +3154,204 @@ mod tests {
         crew.truncate(1);
         crew[0].moor(spot);
         round.man(crew);
-        round.sail_crew(80_000, &place, &content);
+        round.sail_crew(80_000, &place, &content, Chart::default());
         assert_eq!(round.taken_until[0], None);
         // A timer ending during a hold says nothing: that state would clear the hold.
-        round.speed_until = 90_100;
-        round.flags_told = SPEEDING;
-        round.held_until = Some(95_000);
-        let held = round.gunnery(7, 91_000, &ship, &content);
+        round.me().speed_until = 90_100;
+        round.me().flags_told = SPEEDING;
+        round.me().held_until = Some(95_000);
+        let held = round.gunnery(7, 91_000, &content);
         assert!(!held.iter().any(|p| p.starts_with(&[94, 0, 17, 0])));
+    }
+
+    #[test]
+    fn a_shared_whirlpool_keeps_cargo_and_protects_both_ships_at_the_exit() {
+        let mut content = content();
+        content.zone_config.insert("InvincibleAfterTeleportTime".to_owned(), 2.0);
+        let mut fleet = Fleet::new(&content, 0, &[(7, "One".into()), (8, "Two".into())]).unwrap();
+        let place = &content.arenas[0];
+        let pool = &place.whirlpools[0];
+        let round = &mut fleet.plunder;
+        round.begin(7, place, 0);
+        round.me().hold = 2;
+        round.crew.truncate(1);
+        round.crew[0].moor(pool.vortex);
+        round.crew[0].hold = 1;
+        let captain = round.crew[0].guid;
+        let now = 60_000;
+        let reset = round.sail(7, pool.vortex, now, place, &content.treasure);
+        assert!(reset.contains(&reset_ship(7, pool.teleport, pool.speed)));
+        let chart = Chart::new(None, place, &content);
+        let reset = round.sail_crew(now, place, &content, chart);
+        assert!(reset.contains(&reset_ship(captain, pool.teleport, pool.speed)));
+        let release = now + WHIRLPOOL_HOLD_MS;
+        assert_eq!(round.release(7, release), Some(player_state(7, round.me().ship.health, 2)));
+        let out = round.sail_crew(release, place, &content, chart);
+        assert!(out.contains(&player_state(captain, round.crew[0].ship.health, 1)));
+        assert!(!round.crew[0].exposed(release + 1_999));
+        assert_eq!(round.me().target(release + 1_999), None);
+        assert!(round.crew[0].exposed(release + 2_000));
+        assert_eq!(round.me().target(release + 2_000), Some(pool.teleport));
+    }
+
+    #[test]
+    fn a_captain_can_recover_a_wreck_before_a_player_but_cannot_duplicate_it() {
+        let content = content();
+        let place = &content.arenas[0];
+        let mut round = solo(0, &content.opening_ship());
+        round.begin(7, place, 0);
+        let mut crew = content.crew(&place);
+        crew.truncate(1);
+        let at = [100.0, 53.6, 200.0];
+        crew[0].moor(at);
+        round.man(crew);
+        round.salvage.push(Salvage { id: 77, at, chests: 2 });
+        let out = round.sail_crew(60_000, place, &content, Chart::default());
+        assert!(out.contains(&destroy_pickup(77, true)));
+        assert_eq!(round.crew()[0].hold, 2);
+        round.sail(7, at, 60_001, place, &content.treasure);
+        assert_eq!(round.hold(7), 0);
+    }
+
+    fn reef(top: f32) -> crate::terrain::HeightGrid {
+        let mut grid = crate::terrain::HeightGrid::new([-80.0; 2], [120.0; 2], 2.0).unwrap();
+        for (lo, hi, left, right, y) in [
+            (-80.0, 120.0, -80.0, 120.0, 30.0),
+            (24.0, 36.0, -10.0, 10.0, top),
+        ] {
+            let a = [lo, y, left];
+            let b = [hi, y, left];
+            let c = [hi, y, right];
+            let d = [lo, y, right];
+            grid.add_triangle([a, b, c]);
+            grid.add_triangle([a, c, d]);
+        }
+        grid
+    }
+
+    #[test]
+    fn a_captain_navigates_around_land_and_banks_on_the_return_leg() {
+        let content = content();
+        let mut place = content.arenas[0].clone();
+        place.docks[1].bank = [0.0, 52.0, 0.0];
+        place.pickups = vec![[80.0, 53.5, 0.0]];
+        let grid = reef(70.0);
+        let chart = Chart { grid: Some(&grid), ..Chart::new(None, &place, &content) };
+        let mut round = solo(1, &content.opening_ship());
+        round.begin(7, &place, 0);
+        let mut crew = content.crew(&place);
+        crew.truncate(1);
+        round.man(crew);
+        for now in (0..60_000).step_by(100) {
+            round.sail_crew(now, &place, &content, chart);
+            let bot = &round.crew()[0];
+            assert!(grid.height_at(bot.at[0], bot.at[2]).unwrap() < chart.water, "ashore at {:?}", bot.at);
+            if bot.gold() == content.treasure.value {
+                assert!(near(bot.at, place.docks[1].bank, content.treasure.bank_radius));
+                return;
+            }
+        }
+        let bot = &round.crew()[0];
+        panic!("the captain never returned with treasure: at {:?}, holding {}", bot.at, bot.hold);
+    }
+
+    #[test]
+    fn a_volley_clears_a_low_reef_but_hits_a_cliff_before_the_ship() {
+        let content = content();
+        let place = &content.arenas[0];
+        let ship = content.fleet_ship("Eel").unwrap();
+        let mut round = solo(0, &ship);
+        let at = [0.0, 53.6, 0.0];
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        round.seat(8, 1, ship);
+        round.helm_mut(8).unwrap().position = Some([64.0, 53.6, 0.0]);
+        round.fire(7, 1, 0, &content);
+        let mut open = round.clone();
+        let high = reef(70.0);
+        let low = reef(54.0);
+        let chart = Chart { grid: Some(&high), ..Chart::new(None, place, &content) };
+        let hits = round.volleys(2_000, &content, chart);
+        let land = content.zone_config["ProjectileLandImpactEffectId"] as u32;
+        assert!(hits.iter().any(|p| p.starts_with(&[94, 0, 27, 0]) && p[8..12] == land.to_le_bytes()));
+        assert_eq!(round.helm(8).unwrap().hull.damage, 0);
+        open.volleys(2_000, &content, Chart { grid: Some(&low), ..chart });
+        assert!(open.helm(8).unwrap().hull.damage > 0, "the ball flies over the low reef");
+    }
+
+    #[test]
+    fn the_first_hull_intercepts_a_late_tick_even_when_a_player_is_behind_it() {
+        let content = content();
+        let place = &content.arenas[0];
+        let mut round = solo(0, &content.opening_ship());
+        let at = [0.0, 53.6, 0.0];
+        round.me().position = Some(at);
+        round.steer(7, at, ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        round.seat(8, 1, content.opening_ship());
+        round.helm_mut(8).unwrap().position = Some([60.0, 53.6, 0.0]);
+        round.fire(7, 1, 0, &content);
+        let mut crew = content.crew_after(place, 2);
+        crew.truncate(1);
+        crew[0].moor([25.0, 53.6, 0.0]);
+        let captain = crew[0].guid;
+        round.man(crew);
+        let out = round.volleys(2_000, &content, Chart::default());
+        assert!(out.iter().any(|p| p.starts_with(&[94, 0, 23, 0]) && p[4..12] == captain.to_le_bytes()));
+        assert_eq!(round.helm(8).unwrap().hull.damage, 0);
+    }
+
+    #[test]
+    fn wreck_cargo_is_shared_once_and_only_a_pad_turns_it_into_gold() {
+        let mut content = content();
+        content.gunnery.damage = 200;
+        let place = &content.arenas[0];
+        let treasure = &content.treasure;
+        let mut round = solo(place.pickups.len(), &content.fleet_ship("Eel").unwrap());
+        round.seat(8, 1, content.opening_ship());
+        round.seat(9, 2, content.opening_ship());
+        for guid in 7..=9 {
+            round.begin(guid, place, 0);
+        }
+        let origin = [100.0, 53.6, 200.0];
+        let wreck = [130.0, 53.6, 200.0];
+        round.sail(7, origin, 60_000, place, treasure);
+        round.steer(7, origin, ([0.0, 0.0, 1.0], [0.0; 3]), treasure.max_speed);
+        round.sail(8, wreck, 60_000, place, treasure);
+        round.helm_mut(8).unwrap().hold = 5;
+        round.helm_mut(8).unwrap().gold = treasure.value;
+        round.fire(7, 1, 60_000, &content);
+        let mut finished = round.clone();
+        let mut splashes = Vec::new();
+        finished.landings(62_000, &content, &mut splashes);
+        assert!(splashes.iter().any(|p| p.starts_with(&[94, 0, 27, 0])));
+        assert_eq!((finished.kills(7), finished.hold(8)), (0, 5), "no post-whistle kill");
+
+        let out = round.volleys(62_000, &content, Chart::default());
+        assert_eq!((round.kills(7), round.hold(8), round.gold(8)), (1, 0, treasure.value));
+        let drop = out.iter().find(|p| p.starts_with(&[94, 0, 28, 0])).unwrap();
+        let id = u32::from_le_bytes(drop[4..8].try_into().unwrap());
+        let first = round.sail(7, wreck, 62_000, place, treasure);
+        assert_eq!((round.hold(7), round.gold(7)), (4, 0));
+        assert!(first.contains(&announce_line(2, 0, (7, 7), [4 * treasure.value, 1, 0])));
+        assert!(!first.contains(&destroy_pickup(id, true)));
+        let second = round.sail(9, wreck, 62_001, place, treasure);
+        assert!(second.contains(&destroy_pickup(id, true)));
+        assert_eq!(round.hold(9), 1, "only the remainder");
+        assert!(round.sail(9, wreck, 62_002, place, treasure).is_empty());
+        assert!(round.respawn(120_000, &place.pickups, treasure).is_empty(), "no X spot for wrecks");
+        round.sail(9, place.docks[2].bank, 120_000, place, treasure);
+        assert_eq!((round.hold(9), round.gold(9)), (0, treasure.value));
+        assert_eq!(round.placement(7), 3, "a kill cannot outrank banked gold");
     }
 
     /// A ball flying metres between ticks still strikes what lies between them.
     #[test]
     fn a_ball_cannot_step_over_a_hull() {
         let (a, b) = ([0.0, 0.0, 0.0], [20.0, 0.0, 0.0]);
-        assert!(battle::passes(a, b, [10.0, 0.0, 2.0], 3.0));
-        assert!(!battle::passes(a, b, [10.0, 0.0, 4.0], 3.0));
-        assert!(!battle::passes(a, b, [24.0, 0.0, 0.0], 3.0));
-        assert!(battle::passes(a, a, [1.0, 0.0, 0.0], 3.0), "no flight yet");
+        assert!(battle::contact(a, b, [10.0, 0.0, 2.0], 3.0).unwrap() < 0.5);
+        assert_eq!(battle::contact(a, b, [10.0, 0.0, 4.0], 3.0), None);
+        assert_eq!(battle::contact(a, b, [24.0, 0.0, 0.0], 3.0), None);
+        assert_eq!(battle::contact(a, a, [1.0, 0.0, 0.0], 3.0), Some(0.0), "no flight yet");
     }
 
     /// A report the speed bound refused aims nothing, and a forged speed cannot throw a ball far.
@@ -2934,18 +3359,18 @@ mod tests {
     fn the_guns_trust_only_what_the_bound_let_through() {
         let content = content();
         let ship = content.fleet_ship("Eel").unwrap();
-        let mut round = Plunder::new(0);
-        round.steer([1.0; 3], ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
-        assert_eq!(round.motion, None, "no accepted report there");
-        round.position = Some([1.0; 3]);
-        round.steer([1.0; 3], ([0.0; 3], [0.0; 3]), 40.0);
-        assert_eq!(round.motion, None, "no bow to read");
-        round.steer([1.0; 3], ([0.0, 0.0, 1.0], [0.0, 900.0, 4000.0]), 40.0);
-        assert_eq!(round.motion, Some(([0.0, 0.0, 1.0], [0.0, 0.0, 40.0])));
-        assert_eq!(round.fire(5, 0, &ship, &content).len(), 8, "both sides");
-        round.held_until = Some(1);
-        round.battery.reloads.clear();
-        assert!(round.fire(5, 0, &ship, &content).is_empty(), "a held ship holds fire");
+        let mut round = solo(0, &ship);
+        round.steer(7, [1.0; 3], ([0.0, 0.0, 1.0], [0.0; 3]), 40.0);
+        assert_eq!(round.me().motion, None, "no accepted report there");
+        round.me().position = Some([1.0; 3]);
+        round.steer(7, [1.0; 3], ([0.0; 3], [0.0; 3]), 40.0);
+        assert_eq!(round.me().motion, None, "no bow to read");
+        round.steer(7, [1.0; 3], ([0.0, 0.0, 1.0], [0.0, 900.0, 4000.0]), 40.0);
+        assert_eq!(round.me().motion, Some(([0.0, 0.0, 1.0], [0.0, 0.0, 40.0])));
+        assert_eq!(round.fire(7, 5, 0, &content).len(), 8, "both sides");
+        round.me().held_until = Some(1);
+        round.me().battery.reloads.clear();
+        assert!(round.fire(7, 5, 0, &content).is_empty(), "a held ship holds fire");
     }
 
     #[test]
@@ -3011,14 +3436,13 @@ mod tests {
             ..content.arenas[0].clone()
         };
         let ship = &content.ship;
-        let mut round = Plunder::new(1);
-        let sail =
-            |round: &mut Plunder, at: [f32; 3], now| round.sail(7, at, now, &place, treasure, ship);
+        let mut round = solo(1, ship);
+        let sail = |round: &mut Plunder, at: [f32; 3], now| round.sail(7, at, now, &place, treasure);
         assert!(
             sail(&mut round, dock, 1_000).is_empty(),
             "nothing before Playing"
         );
-        round.begin(&place, 1_000);
+        round.begin(7, &place, 1_000);
         assert!(
             sail(&mut round, [500.0, 50.0, 0.0], 1_000).is_empty(),
             "a first report away from the pad"
@@ -3064,10 +3488,12 @@ mod tests {
             ..content.ship.clone()
         };
         let (one, two) = (small(1), small(2));
-        let mut round = Plunder::new(2);
-        round.begin(&place, 0);
-        let mut sail =
-            |at: [f32; 3], now, ship: &Ship| round.sail(7, at, now, &place, treasure, ship);
+        let mut round = solo(2, &one);
+        round.begin(7, &place, 0);
+        let mut sail = |at: [f32; 3], now, ship: &Ship| {
+            round.me().ship = ship.clone();
+            round.sail(7, at, now, &place, treasure)
+        };
         assert!(sail(home, 0, &one).is_empty());
         let first_chest = sail(points[0], 10_000, &one);
         let state = |hold| player_state(7, content.ship.health, hold);
@@ -3101,12 +3527,12 @@ mod tests {
             pickups: vec![[240.0, 50.0, 0.0]],
             ..place.clone()
         };
-        let mut sly = Plunder::new(1);
-        sly.begin(&ahead, 0);
-        let mut out = sly.sail(7, home, 0, &ahead, treasure, &one);
+        let mut sly = solo(1, &one);
+        sly.begin(7, &ahead, 0);
+        let mut out = sly.sail(7, home, 0, &ahead, treasure);
         for step in 1..=20_u16 {
             let at = [12.0 * f32::from(step), 50.0, 0.0];
-            out.extend(sly.sail(7, at, u64::from(step) * 50, &ahead, treasure, &one));
+            out.extend(sly.sail(7, at, u64::from(step) * 50, &ahead, treasure));
         }
         assert!(out.is_empty(), "the slack does not compound");
 
@@ -3116,12 +3542,12 @@ mod tests {
             pickups: vec![[100.0, 50.0, 0.0]],
             ..place.clone()
         };
-        let mut moored = Plunder::new(1);
-        moored.begin(&near, 0);
+        let mut moored = solo(1, &one);
+        moored.begin(7, &near, 0);
         for now in [1_000, 2_000, 3_000] {
-            assert!(moored.sail(7, home, now, &near, treasure, &one).is_empty());
+            assert!(moored.sail(7, home, now, &near, treasure).is_empty());
         }
-        let hop = moored.sail(7, near.pickups[0], 3_500, &near, treasure, &one);
+        let hop = moored.sail(7, near.pickups[0], 3_500, &near, treasure);
         assert!(hop.is_empty(), "the anchor moved with the ship");
     }
 
@@ -3142,11 +3568,16 @@ mod tests {
         };
         assert!(loads(&|_| {}), "the shipped content");
         let long = "x".repeat(MAX_TEXT + 1);
-        let refused: [(&str, &dyn Fn(&mut serde_json::Value)); 28] = [
+        let refused: [(&str, &dyn Fn(&mut serde_json::Value)); 29] = [
             ("power-ups past a hundred in a hundred", &|c| {
                 c["treasure"]["power_ups"][0]["chance"] = 101.into()
             }),
             ("a ball that does nothing", &|c| c["gunnery"]["damage"] = 0.into()),
+            ("a human seat with no colour even without captains", &|c| {
+                c["captains"] = serde_json::json!([]);
+                c["colours"] = serde_json::json!(["pir_red", "pir_blue"]);
+                c["queue"]["max_players"] = 3.into();
+            }),
             ("a seat with no colour", &|c| {
                 c["colours"] = serde_json::json!(["pir_red"]);
             }),

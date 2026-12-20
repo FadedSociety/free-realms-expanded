@@ -300,7 +300,7 @@
     {
       "id": 209,
       "title": "Noglash Delivery",
-      "giver": 9500000925,
+      "giver": 9500005987,
       "name_id": 45528,
       "description_id": 45529,
       "icon_id": 9550,
@@ -319,7 +319,18 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 45532
+          "name_id": 45532,
+          "recipients": [
+            9500000925
+          ]
+        },
+        {
+          "kind": "return",
+          "count": 1,
+          "name_id": 45534,
+          "recipients": [
+            9500000909
+          ]
         }
       ],
       "bonuses": [],
@@ -331,8 +342,9 @@
         "goals: wiki fr_minigame_noglash_delivery",
         "goals read by hand from the wiki page (R)",
         "Collect the Noglash Stew Roots: hand-picked model",
-        "giver: the quest's giver (R)",
-        "time limit 120 s, coins, xp: (R) by difficulty"
+        "giver: Noglash Stew (Global.Text 70603: barrel near Nog); NPC Nog is not the start object.",
+        "time limit 120 s, coins, xp: (R) by difficulty",
+        "Global.Text 45533, 45535: click Nog for the roots, then Hogosh for the stew (Fanbyte Noglash Delivery)."
       ]
     },
     {
@@ -376,7 +388,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 90,
+      "time_limit_seconds": 40,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -399,13 +411,14 @@
         "goals: wiki fr_minigame_nooklings_deliveries",
         "recipients: the 3 nearest drawn NPCs (R)",
         "giver: the quest's giver (R)",
-        "time limit 90 s, coins, xp: (R) by difficulty"
+        "coins, xp: (R) by difficulty",
+        "time limit 40 s: Fanbyte Nooklings' Deliveries, final delivery instructions"
       ]
     },
     {
       "id": 216,
       "title": "Snowmen on the Loose!",
-      "giver": 9500000755,
+      "giver": 9500005989,
       "name_id": 382833,
       "description_id": 45984,
       "icon_id": 9550,
@@ -413,16 +426,35 @@
       "profile": 0,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "catch",
-          "count": 6,
+          "count": 3,
           "radius": 35.0,
-          "name_id": 382833,
+          "name_id": 382860,
           "model_id": 140
+        },
+        {
+          "kind": "return",
+          "count": 1,
+          "name_id": 45989,
+          "recipients": [
+            9500000755
+          ]
         }
       ],
-      "bonuses": [],
+      "bonuses": [
+        {
+          "name_id": 384440,
+          "coins": 1,
+          "collect": {
+            "count": 3,
+            "radius": 35.0,
+            "model_id": 140
+          }
+        }
+      ],
       "coins": 3,
       "xp": 35,
       "source": [
@@ -431,8 +463,10 @@
         "goals: wiki fr_minigame_snowmen_on_the_loose",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Snowmen on the Loose!: fork model",
-        "giver: fork names lealin (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "giver: Hot Water Bucket (Global.Text 47838: bucket beside Lealin); NPC Lealin is not the start object.",
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "Fanbyte Snowmen_on_the_Loose_a5bbdeee (3 then 3 and return; CNJilv2tLkA 10/50/74s): collect bonus counts and coin cells; same model and scatter radius as main goal (R).",
+        "Global.Text 382861, 45990: click targets, then click Lealin to finish."
       ]
     },
     {
@@ -505,14 +539,15 @@
     {
       "id": 224,
       "title": "Feed the Ducks",
-      "giver": 9000000233,
+      "giver": 9500005988,
       "name_id": 73289,
       "description_id": 73290,
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 121,
+      "time_limit_seconds": 180,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -524,10 +559,37 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 73453
+          "name_id": 73453,
+          "recipients": [
+            9000000233
+          ]
         }
       ],
-      "bonuses": [],
+      "bonuses": [
+        {
+          "name_id": 73025,
+          "within_seconds": 59,
+          "coins": 1
+        },
+        {
+          "name_id": 73457,
+          "coins": 2,
+          "collect": {
+            "count": 5,
+            "radius": 35.0,
+            "model_id": 417
+          }
+        },
+        {
+          "name_id": 388242,
+          "coins": 2,
+          "collect": {
+            "count": 5,
+            "radius": 35.0,
+            "model_id": 417
+          }
+        }
+      ],
       "coins": 2,
       "xp": 35,
       "source": [
@@ -536,8 +598,10 @@
         "goals: wiki fr_minigame_feed_the_ducks",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Feed the Ducks!: fork model",
-        "giver: fork names waterwings (R)",
-        "time limit 121 s, coins, xp: wiki or fork, (R)"
+        "giver: Bait Bucket (Global.Text 74630: bucket of bait); NPC Waterwings is not the start object.",
+        "Fanbyte Feed_the_Ducks_2098cd6b Tips: 3:00 total, at least 2:01 remaining earns one extra coin (elapsed <= 59 s).",
+        "Fanbyte Feed_the_Ducks_2098cd6b: collect bonus counts and coin cells; same model and scatter radius as main goal (R).",
+        "Global.Text 73450, 73454: click targets, then click Waterwings to finish."
       ]
     },
     {
@@ -578,7 +642,7 @@
     {
       "id": 227,
       "title": "Merry Vale Party Flyers",
-      "giver": 9500000405,
+      "giver": 9500005984,
       "name_id": 76488,
       "description_id": 76489,
       "icon_id": 9550,
@@ -586,6 +650,7 @@
       "profile": 0,
       "time_limit_seconds": 150,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -593,6 +658,14 @@
           "radius": 60.0,
           "name_id": 76492,
           "model_id": 584
+        },
+        {
+          "kind": "return",
+          "count": 1,
+          "name_id": 76495,
+          "recipients": [
+            9500000405
+          ]
         }
       ],
       "bonuses": [],
@@ -604,8 +677,9 @@
         "goals: wiki fr_minigame_merry_vale_party_flyers",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect Party Flyers: checked model for 'Collect Party Flyers'",
-        "giver: wiki names mayor mcfairy",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "giver: Merry Vale Party Flyers (Global.Text 77541 and 116428: flyer by Mayor McFairy); NPC Mayor McFairy is not the start object.",
+        "time limit 150 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 76493, 76495-76496: click flyers, then click Mayor McFairy before timeout (Fanbyte Merry Vale Party Flyers)."
       ]
     },
     {
@@ -644,7 +718,7 @@
     {
       "id": 229,
       "title": "Robgoblin Recycling Program",
-      "giver": 9500000545,
+      "giver": 9500002356,
       "name_id": 75969,
       "description_id": 76937,
       "icon_id": 9550,
@@ -669,8 +743,8 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_robgoblin_recycling_program",
         "Find all the scattered fliers: checked model for 'Find all the scattered fliers'",
-        "giver: the quest's giver (R)",
-        "time limit 300 s, coins, xp: wiki or fork, (R)"
+        "Starter: fr_minigame_robgoblin_recycling_program_fa1cf4 names ZobsBarrel; quest 3953286 names the chest. Zobs is the hand-in, not the starter.",
+        "fS1p4mwW9B4 at 0:12: 4:48 remaining, eight HUD goals despite the description saying ten. At 3:18 the game awards two coins. XP and placement remain (R)."
       ]
     },
     {
@@ -687,7 +761,7 @@
       "stages": [
         {
           "kind": "collect",
-          "count": 5,
+          "count": 6,
           "radius": 35.0,
           "name_id": 91928,
           "model_id": 80
@@ -703,12 +777,9 @@
       "xp": 35,
       "source": [
         "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_ninja_handle_with_care",
-        "goals read by hand from the wiki page (R)",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Collect Chloe's bags: hand-picked model",
-        "giver: wiki names chloe",
-        "time limit 39 s, coins, xp: wiki or fork, (R)"
+        "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_minigame_Ninja_Handle_with_Care_fbc9a31f.html: collect all six of Chloe's bags and speak to her in about 39 seconds; supersedes the fork's five.",
+        "WhXTB5BvjG8/00024,00028,00036,00040: timed collection, then return to Chloe by the tent, then victory. The exact bag count comes from the wiki, not the small HUD counter.",
+        "(R) Model 80, scatter, proximity return and exact 39 s limit use the existing challenge reconstruction. Its separate 45 coins and 35 XP are not established by the footage (the 2009 results show zero stars)."
       ]
     },
     {
@@ -744,39 +815,52 @@
     {
       "id": 236,
       "title": "Ninja: The Masterless Ninja",
-      "giver": 9500000725,
+      "giver": 9500000760,
       "name_id": 78901,
       "description_id": 387983,
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 2,
-      "time_limit_seconds": 90,
+      "time_limit_seconds": 75,
       "win_goal_id": 388162,
       "stages": [
         {
           "kind": "catch",
-          "count": 1,
-          "radius": 30.0,
-          "name_id": 78901,
-          "model_id": 144
+          "count": 5,
+          "radius": 50.0,
+          "name_id": 92465,
+          "model_id": 161,
+          "label_id": 21848,
+          "effect_id": 21,
+          "pursuit": {
+            "spots": [
+              [46.8, 135.36, 131.0],
+              [69.9, 129.04, 155.1],
+              [46.8, 135.36, 131.0],
+              [46.8, 135.36, 131.0],
+              [107.4, 115.44, 153.2]
+            ],
+            "taunt_id": 92456,
+            "vanish_ms": 3000,
+            "reappear_ms": 7000
+          }
         }
       ],
       "bonuses": [],
       "coins": 25,
       "xp": 23,
       "source": [
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_the_masterless_ninja",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Ninja: The Masterless Ninja: fork model",
-        "giver: fork names annabelle (R)",
-        "time limit 90 s, coins, xp: wiki or fork, (R)"
+        "Client MiniGameData 236; Global.Text 21848, 92456, 92465, 92034, 388162. Legacy Nenjai 3692 / Models.txt 161, matching the summit NPC.",
+        "Fanbyte fr_minigame:The_Masterless_Ninja: click Nenjai; find the same actor five times. c8pnKQJMMmg 0-6 s starter and Go, 12/34/68 s X/mouse, 14/26/36/54/68 s progress; 56 s smoke, 70 s win.",
+        "(R) 75 s from Go near 4.3 s and 59.4 left at 20 s, 13.3 at 66 s. Speech then black smoke (effect 21); 3/7 s vanish/reappear from catch, before the next visible target at 24 and 34 s. Click-only, no attack or automatic proximity credit.",
+        "(R) Fixed sequence and 50 m radius from video minimap fits, not exact spawns: tree ridge, uphill rock, ridge twice, downhill rock. FabledRealms zone 0 height grid and placed obstacle clearance. Retained reconstructed 25 coins / 23 stars from Sanctuary fork Challenges.json, not a filmed payout.",
+        "(R) time limit 75 s: video c8pnKQJMMmg, start card withdraws at 0:04, 1:13 at 0:06 and 13.3 s at 1:06"
       ]
     },
     {
       "id": 238,
       "title": "Can You Deliver?",
-      "giver": 9000000086,
+      "giver": 9500001013,
       "name_id": 93381,
       "description_id": 93382,
       "icon_id": 312,
@@ -801,14 +885,14 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_can_you_deliver",
         "Deliver Mail to the Addresses: mailbox model",
-        "giver: wiki names felipe",
+        "giver: Sanctuary Postboxes (Fanbyte Postman: Can You Deliver: mailboxes by Felipe); NPC Felipe is not the start object.",
         "time limit 90 s, coins, xp: (R) by difficulty"
       ]
     },
     {
       "id": 239,
       "title": "Mail Marksman",
-      "giver": 9000000086,
+      "giver": 9500001013,
       "name_id": 93757,
       "description_id": 93758,
       "icon_id": 312,
@@ -834,14 +918,14 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_mail_marksman",
         "Deliver Mail to the Addresses: mailbox model",
-        "giver: wiki names felipe",
+        "giver: Sanctuary Postboxes (Fanbyte Mail Marksman start instructions); NPC Felipe is not the start object.",
         "time limit 90 s, coins, xp: (R) by difficulty"
       ]
     },
     {
       "id": 240,
       "title": "Ditch the Doggies",
-      "giver": 9000000086,
+      "giver": 9500001013,
       "name_id": 93759,
       "description_id": 93760,
       "icon_id": 312,
@@ -867,14 +951,14 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_ditch_the_doggies",
         "Deliver Mail to the Addresses: mailbox model",
-        "giver: wiki names felipe",
+        "giver: Sanctuary Postboxes (Fanbyte Ditch the Doggies start instructions); NPC Felipe is not the start object.",
         "time limit 90 s, coins, xp: (R) by difficulty"
       ]
     },
     {
       "id": 241,
       "title": "Scattered Mail",
-      "giver": 9000000091,
+      "giver": 9500005986,
       "name_id": 21424,
       "description_id": 100309,
       "icon_id": 312,
@@ -882,6 +966,7 @@
       "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -893,7 +978,10 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 21569
+          "name_id": 21569,
+          "recipients": [
+            9000000091
+          ]
         }
       ],
       "bonuses": [],
@@ -906,8 +994,9 @@
         "goals: wiki fr_minigame_scattered_mail",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect the Dropped Mail: fork model",
-        "giver: wiki names flitter",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "giver: mailbox (Fanbyte Scattered Mail start instructions); NPC Flitter is not the start object.",
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 100313, 100316: click targets, then click Flitter to finish."
       ]
     },
     {
@@ -919,7 +1008,7 @@
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 120,
+      "time_limit_seconds": 240,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -941,9 +1030,10 @@
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_running_on_sunshine",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "time limit 240 s: video SJ_n2ctXExo, wiki 4 min; 3:57 at 0:04"
       ]
     },
     {
@@ -957,6 +1047,7 @@
       "profile": 0,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -968,7 +1059,10 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 71372
+          "name_id": 71372,
+          "recipients": [
+            9000000107
+          ]
         }
       ],
       "bonuses": [],
@@ -981,7 +1075,8 @@
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect the Bixie Buds: fork model",
         "giver: fork names honey (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 100463, 100466: click targets, then click Honey to finish."
       ]
     },
     {
@@ -993,7 +1088,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 150,
+      "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -1015,9 +1110,10 @@
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_the_race_is_on",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "time limit 120 s: video e3VOkXNPIqk, wiki 2 min; 1:57 at 0:04"
       ]
     },
     {
@@ -1059,7 +1155,7 @@
     {
       "id": 246,
       "title": "Merry Vale Package Pickup",
-      "giver": 9000000174,
+      "giver": 9500005985,
       "name_id": 100711,
       "description_id": 100714,
       "icon_id": 312,
@@ -1069,11 +1165,19 @@
       "win_goal_id": 388162,
       "stages": [
         {
-          "kind": "carry",
+          "kind": "collect",
           "count": 5,
           "radius": 40.0,
-          "name_id": 100711,
+          "name_id": 100727,
           "model_id": 268
+        },
+        {
+          "kind": "return",
+          "count": 1,
+          "name_id": 71836,
+          "recipients": [
+            9000000174
+          ]
         }
       ],
       "bonuses": [],
@@ -1085,9 +1189,11 @@
         "goals: wiki fr_minigame_merry_vale_package_pickup",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Merry Vale Package Pickup: fork model",
-        "giver: wiki names postmaster vixie",
-        "time limit 180 s, coins, xp: wiki or fork, (R)"
-      ]
+        "giver: Merry Vale Postboxes (Fanbyte Merry Vale Package Pickup start instructions); NPC Postmaster Vixie is not the start object.",
+        "time limit 180 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 100727-100728, 71836 and 100730: click packages, then click Postmaster Vixie once. Count and time remain estimates."
+      ],
+      "click_pickups": true
     },
     {
       "id": 247,
@@ -1098,7 +1204,7 @@
       "icon_id": 9550,
       "difficulty": 3,
       "profile": 0,
-      "time_limit_seconds": 210,
+      "time_limit_seconds": 105,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -1120,15 +1226,16 @@
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_final_stretch",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "time limit 210 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "time limit 105 s: video ZkCPS4EY3DM, wiki 1:45; 1:44 at 0:06"
       ]
     },
     {
       "id": 248,
       "title": "Deliver the Mail in Merry Vale",
-      "giver": 9000000174,
+      "giver": 9500005985,
       "name_id": 100908,
       "description_id": 100966,
       "icon_id": 312,
@@ -1152,7 +1259,7 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_deliver_the_mail_in_merry_vale",
         "Deliver: mailbox model",
-        "giver: wiki names postmaster vixie",
+        "giver: Merry Vale Postboxes (Fanbyte Deliver the Mail in Merry Vale start instructions); NPC Postmaster Vixie is not the start object.",
         "time limit 90 s, coins, xp: (R) by difficulty"
       ]
     },
@@ -1165,18 +1272,22 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 150,
+      "time_limit_seconds": 180,
       "win_goal_id": 388162,
       "stages": [
         {
           "kind": "deliver",
-          "count": 3,
+          "count": 6,
           "name_id": 47230,
           "recipients": [
-            9500000616,
-            9500000578,
-            9500000568
-          ]
+            100000001850,
+            100000001884,
+            100000001857,
+            100000001859,
+            100000001902,
+            9500000600
+          ],
+          "recipient_goals": [101195, 101197, 101199, 101201, 101203, 101205]
         }
       ],
       "bonuses": [],
@@ -1184,17 +1295,15 @@
       "xp": 35,
       "source": [
         "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_brain_freeze_mix_up",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "recipients: the 3 nearest drawn NPCs (R)",
-        "giver: the quest's giver (R)",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "Fanbyte fr_minigame_brain_freeze_mix_up and client 101195-101205: Beebee, Peach, Lelime, Cherri, Coli, Meloni",
+        "DY-YAUQlO3g 0-6s: six concurrent goals, timer 2:57 at 4s; 14-62s: Cherri first, Meloni last, win on the beach",
+        "giver: Banani (quest 3954019); coins and XP reconstructed (R)"
       ]
     },
     {
       "id": 262,
       "title": "Invitation Investigation",
-      "giver": 9000000080,
+      "giver": 9500005983,
       "name_id": 101584,
       "description_id": 101585,
       "icon_id": 312,
@@ -1202,6 +1311,7 @@
       "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -1213,7 +1323,10 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 101565
+          "name_id": 101565,
+          "recipients": [
+            9000000080
+          ]
         }
       ],
       "bonuses": [],
@@ -1225,8 +1338,9 @@
         "goals: wiki fr_minigame_invitation_investigation",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Find the Invitations: fork model",
-        "giver: fork names enve lestamp (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "giver: Seaside Postboxes (Fanbyte Invitation Investigation start instructions); NPC Enve LeStamp is not the start object.",
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 101564, 101566: click targets, then click Enve LeStamp to finish."
       ]
     },
     {
@@ -1238,7 +1352,7 @@
       "icon_id": 312,
       "difficulty": 1,
       "profile": 4,
-      "time_limit_seconds": 150,
+      "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -1256,16 +1370,17 @@
         "C9 2026-11-12: coins 19 from the fanbyte 'Sasparilla Sprint' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_sasparilla_sprint",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "Sasparilla Sprint: fork model",
         "giver: wiki names postchug runalug",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "(R) time limit 90 s: video jkQWahIjUJQ, start card 0:04, 1:27 at 0:08 and 49.6 s at 0:46"
       ]
     },
     {
       "id": 265,
       "title": "Beware of Dogs",
-      "giver": 9000000031,
+      "giver": 9500005982,
       "name_id": 104029,
       "description_id": 104030,
       "icon_id": 312,
@@ -1273,6 +1388,7 @@
       "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -1284,7 +1400,10 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 104196
+          "name_id": 104196,
+          "recipients": [
+            9000000031
+          ]
         }
       ],
       "bonuses": [],
@@ -1296,8 +1415,9 @@
         "goals: wiki fr_minigame_beware_of_dogs",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect the Dropped Mail: fork model",
-        "giver: wiki names brin galeglow",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "giver: Shrouded Glade Postboxes (Fanbyte Beware of Dogs start instructions); NPC Brin Galeglow is not the start object.",
+        "time limit 120 s, coins, xp: wiki or fork, (R)",
+        "Global.Text 104195, 104197: click targets, then click Brin Galeglow to finish."
       ]
     },
     {
@@ -1334,7 +1454,7 @@
     {
       "id": 270,
       "title": "Running the Route",
-      "giver": 9000000086,
+      "giver": 9500001013,
       "name_id": 115013,
       "description_id": 116059,
       "icon_id": 312,
@@ -1360,7 +1480,7 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_running_the_route",
         "Deliver Mail to the Addresses: mailbox model",
-        "giver: wiki names felipe",
+        "giver: Sanctuary Postboxes (Fanbyte Running the Route start instructions); NPC Felipe is not the start object.",
         "time limit 90 s, coins, xp: (R) by difficulty"
       ]
     },
@@ -1400,7 +1520,7 @@
     {
       "id": 302,
       "title": "It's a Dancing Telegram!",
-      "giver": 9000000086,
+      "giver": 9500001013,
       "name_id": 139404,
       "description_id": 139407,
       "icon_id": 312,
@@ -1428,7 +1548,7 @@
         "goals: wiki fr_minigame_it_s_a_dancing_telegram",
         "kind, counts, timer: community fork Challenges.json (R)",
         "recipients: the 3 nearest drawn NPCs (R)",
-        "giver: wiki names felipe",
+        "giver: Sanctuary Postboxes (Fanbyte It's a Dancing Telegram! start instructions); NPC Felipe is not the start object.",
         "time limit 180 s, coins, xp: wiki or fork, (R)"
       ]
     },
@@ -1504,7 +1624,37 @@
     {
       "id": 311,
       "title": "Crystal Collection",
-      "giver": 9500000950,
+      "click_pickups": true,
+      "collect_sites": [
+        [15.1779, 21.5844],
+        [-5.8001, -31.7746],
+        [11.0019, -17.9666],
+        [19.0639, -27.4776],
+        [8.3799, -30.0826],
+        [4.3969, 13.1284],
+        [-0.3641, -14.4086],
+        [8.8119, -0.8886],
+        [23.7609, -8.6226],
+        [-10.2211, -24.4646],
+        [-8.6901, -7.8376],
+        [34.3259, 8.8884],
+        [2.4689, -24.5066],
+        [-17.9911, -8.1406],
+        [14.5159, 4.7134],
+        [-17.2281, 2.5654],
+        [16.0369, -8.0326],
+        [18.8829, -1.3516],
+        [-1.5001, 24.2704],
+        [-11.9181, -16.2506],
+        [-15.0981, -31.2306],
+        [30.8729, -10.1996],
+        [-26.3941, 4.4014],
+        [-28.6751, -2.8856],
+        [20.3299, -16.5106],
+        [5.2359, -9.0306],
+        [30.7819, -3.0716]
+      ],
+      "giver": 9500005981,
       "name_id": 394633,
       "description_id": 394634,
       "icon_id": 9550,
@@ -1523,6 +1673,7 @@
         {
           "kind": "return",
           "count": 1,
+          "recipients": [9500000950],
           "name_id": 394407
         }
       ],
@@ -1554,9 +1705,11 @@
         "goals: wiki fr_minigame_crystal_collection",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Collect the Orange Power Crystals: checked model for 'Collect the Orange Power Crystals'",
-        "giver: wiki names t r walker jr",
+        "Starter: fr_minigame_crystal_collection names the bucket next to T.R.; legacy actor 100000003014 has name 394633 and is within return range of T.R.",
         "time limit 120 s, coins, xp: wiki or fork, (R)",
-        "A84 14.2 2026-12-07: orange crystal model 1076 sg_car_crystals_01.adr (first tint orange); blue 1337 and green 1338 are its tint aliases (Models.txt); bonus goals 398692/398694 and their 3 coins from the wiki page's coin cells; no source gives the blue or green count, so 3 each (R)"
+        "Global.Text 394638: click Power Crystals; 398691: click on T.R. to complete the game. Return goal 394407 points at T.R. Walker Jr., not the Crystal Collection starter.",
+        "A84 14.2 2026-12-07: orange crystal model 1076 sg_car_crystals_01.adr (first tint orange); blue 1337 and green 1338 are its tint aliases (Models.txt); bonus goals 398692/398694 and their 3 coins from the wiki page's coin cells; no source gives the blue or green count, so 3 each (R)",
+        "FRX-85: 27 reconstructed X/Z offsets in zone 0, rebased from T.R. Walker Jr. to the bucket to keep the same world sites; server layout seeds 0-15, lab obstacle clearance, direct 1 m walk samples and matching ground. No claim of retail coordinates."
       ]
     },
     {
@@ -1824,113 +1977,97 @@
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 150,
+      "time_limit_seconds": 60,
       "win_goal_id": 388162,
       "stages": [
         {
-          "kind": "collect",
+          "kind": "carry",
           "count": 6,
           "radius": 35.0,
           "name_id": 389448,
-          "model_id": 860
-        },
-        {
-          "kind": "return",
-          "count": 1,
-          "name_id": 118005
+          "model_id": 860,
+          "label_id": 389337,
+          "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": true }
         }
       ],
       "bonuses": [],
-      "coins": 45,
+      "coins": 2,
       "xp": 35,
       "source": [
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_pool_of_seashells",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Grab Seashells: fork model",
-        "giver: wiki names rainchaser",
-        "time limit 150 s, coins, xp: wiki or fork, (R)",
-        "A87 2026-12-07: giver is the Seashell Bucket 9500002612 beside Rainchaser, as the wiki's start line says (\"Click on the bucket next to Rainchaser to start this minigame.\"); quest 3954201 binds it"
+        "FX0rBLTTvfs 0-4s: return above grab, 58.4 at 2s; 36-40s: last grab then return, 2 coins",
+        "Fanbyte fr_minigame_pool_of_seashells: six individual trips from Seashell Bucket; quest 3954201 unlocks replay",
+        "Client MiniGameData, Models 860, locale 389337/389424/389448. Layout and XP reconstructed (R)"
       ]
     },
     {
       "id": 572,
       "title": "Starfish Picking",
-      "giver": 9500000617,
+      "giver": 9500001969,
       "name_id": 101154,
       "description_id": 390134,
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 150,
+      "time_limit_seconds": 45,
       "win_goal_id": 388162,
       "stages": [
         {
-          "kind": "collect",
+          "kind": "carry",
           "count": 4,
           "radius": 35.0,
           "name_id": 389807,
-          "model_id": 859
-        },
-        {
-          "kind": "return",
-          "count": 1,
-          "name_id": 389827
+          "model_id": 859,
+          "label_id": 389338,
+          "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": false }
         }
       ],
       "bonuses": [],
-      "coins": 50,
+      "coins": 2,
       "xp": 37,
       "source": [
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_starfish_picking",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Grab Starfish: fork model",
-        "giver: fork names rainchaser (R)",
-        "time limit 150 s, coins, xp: wiki or fork, (R)"
+        "ySMXazeCmuI 0-4s: grab above return, 43.2 at 2s; 40-44s: last grab then return, 2 coins",
+        "Fanbyte fr_minigame_starfish_picking: click four starfish and the bucket separately; quest 3951427",
+        "Client MiniGameData, Models 859, locale 389338/389807/389827. Layout and XP reconstructed (R)"
       ]
     },
     {
       "id": 573,
       "title": "Combo Challenge",
-      "giver": 9500000617,
+      "giver": 9500002612,
       "name_id": 389233,
       "description_id": 390136,
       "icon_id": 9550,
       "difficulty": 3,
       "profile": 0,
-      "time_limit_seconds": 180,
+      "time_limit_seconds": 110,
       "win_goal_id": 388162,
       "stages": [
         {
-          "kind": "collect",
-          "count": 8,
+          "kind": "carry",
+          "count": 6,
+          "radius": 35.0,
+          "name_id": 389807,
+          "model_id": 859,
+          "label_id": 389338,
+          "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": true }
+        },
+        {
+          "kind": "carry",
+          "count": 6,
           "radius": 35.0,
           "name_id": 389448,
-          "model_id": 859
-        },
-        {
-          "kind": "return",
-          "count": 1,
-          "name_id": 389424
-        },
-        {
-          "kind": "return",
-          "count": 1,
-          "name_id": 389827
+          "model_id": 860,
+          "label_id": 389337,
+          "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": false }
         }
       ],
       "bonuses": [],
       "coins": 3,
       "xp": 43,
       "source": [
-        "C9 2026-11-12: coins 3 from the fanbyte 'Combo Challenge' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_combo_challenge",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Grab Seashells: fork model",
-        "giver: fork names rainchaser (R)",
-        "time limit 180 s, coins, xp: wiki or fork, (R)"
+        "3ub_9fgHojU 0-4s: four simultaneous counters and 1:48 at 2s; 64-78s: starfish complete before shells, 3 coins",
+        "Fanbyte fr_minigame_combo_challenge: six trips to each matching bucket, started at Seashell Bucket; quest 3954042",
+        "Client MiniGameData, Models 859/860 and locale. Layout and XP reconstructed (R)"
       ]
     },
     {
@@ -1942,7 +2079,7 @@
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 120,
+      "time_limit_seconds": 50,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -1960,10 +2097,11 @@
         "C9 2026-11-12: coins 2 from the fanbyte 'Mudpie!' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_mudpie",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "Get rid of Trash Piles: fork model",
         "giver: fork names mr mudd (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "(R) time limit 50 s: video Klba5phOIaE, start card 0:00, 48.2 s at 0:02"
       ]
     },
     {
@@ -1975,32 +2113,60 @@
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 120,
+      "time_limit_seconds": 60,
       "win_goal_id": 388162,
       "stages": [
         {
           "kind": "deliver",
-          "count": 4,
-          "name_id": 389253,
+          "count": 1,
+          "name_id": 390140,
           "recipients": [
-            9500000561,
-            9500000633,
-            9500000586,
-            9000000112
+            100000002026
+          ]
+        },
+        {
+          "kind": "deliver",
+          "count": 1,
+          "name_id": 390142,
+          "recipients": [
+            100000002025
+          ]
+        },
+        {
+          "kind": "deliver",
+          "count": 1,
+          "name_id": 390144,
+          "recipients": [
+            100000002024
+          ]
+        },
+        {
+          "kind": "deliver",
+          "count": 1,
+          "name_id": 390146,
+          "recipients": [
+            100000001947
           ]
         }
       ],
-      "bonuses": [],
+      "bonuses": [
+        {
+          "name_id": 390156,
+          "within_seconds": 40
+        }
+      ],
       "coins": 2,
       "xp": 31,
       "source": [
         "C9 2026-11-12: coins 2 from the fanbyte 'Shift Swap' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_shift_swap",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "recipients: the 4 nearest drawn NPCs (R)",
-        "giver: the quest's giver (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "Global.Text 390140-7 and -Dx788vKiBQ 0:08, 0:20, 0:30, 0:48: approach four lifeguards in order; the next tower goal appears after each stop.",
+        "FabledRealms.lua 2026, 2025, 2024, 1947 (model 775) stand on ss_lifeguard_station_01 decks 1259122024, 1254783854, 1259122275, 1259122812. (R) Order follows the beach from Kendall, past the headland to the last tower.",
+        "Kendall: Fanbyte Shift Swap repeat instructions; quest 3954231.",
+        "coins, xp: wiki or fork, (R)",
+        "(R) time limit 60 s: video -Dx788vKiBQ, start card still up at 0:02, 58.5 s at 0:04",
+        "bonus: Shift Swap result at 0:54 (-Dx788vKiBQ); Global.Text 390156-7 says 40 seconds or less"
       ]
     },
     {
@@ -2052,7 +2218,7 @@
       "icon_id": 9550,
       "difficulty": 2,
       "profile": 0,
-      "time_limit_seconds": 120,
+      "time_limit_seconds": 180,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -2075,10 +2241,11 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_hidden_treasure",
         "goals read by hand from the wiki page (R)",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "Search Sand Piles for Shelly's missing t: hand-picked model",
         "giver: the quest's giver (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "(R) time limit 180 s: video 27vrgQLv-hc, start card 0:02, 2:57 at 0:06; 2:00 is the bonus, not the deadline"
       ]
     },
     {
@@ -2373,7 +2540,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 180,
+      "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -2418,14 +2585,15 @@
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_rimpadun_s_plan",
-        "kind, counts, timer: community fork Challenges.json (R)",
+        "kind, counts: community fork Challenges.json (R)",
         "Get some cotton candy from Brennion: checked model for 'Get some cotton candy from Brennion'",
         "Get some cotton candy from Nymmi: checked model for 'Get some cotton candy from Nymmi'",
         "Get some cotton candy from Alvie: checked model for 'Get some cotton candy from Alvie'",
         "Get some cotton candy from Tumbolina: checked model for 'Get some cotton candy from Tumbolina'",
         "Get some cotton candy from Fenwink: checked model for 'Get some cotton candy from Fenwink'",
         "giver: the quest's giver (R)",
-        "time limit 180 s, coins, xp: wiki or fork, (R)"
+        "coins, xp: wiki or fork, (R)",
+        "time limit 120 s: video JYj2gm7tQ-c, wiki 2 min; 1:58 at 0:04"
       ]
     },
     {
@@ -2499,7 +2667,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 90,
+      "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -2519,7 +2687,8 @@
         "goals: wiki fr_minigame_package_recovery",
         "Recover five Stolen Packages: mail package model (R)",
         "giver: Jonelle's Mailbag, the wiki's start",
-        "time limit 90 s, coins, xp: wiki or (R) by difficulty"
+        "coins, xp: wiki or (R) by difficulty",
+        "(R) time limit 120 s: video 3g-uAEiAZVs, start card 0:00, 1:58 at 0:02"
       ]
     },
     {
@@ -2531,7 +2700,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 90,
+      "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -2552,7 +2721,8 @@
         "goals: wiki fr_minigame_fireworks_frenzy",
         "Collect five Piles of Fireworks: the fireworks model (R)",
         "giver: the Crate of Fireworks, the wiki's start",
-        "time limit 90 s, coins, xp: wiki or (R) by difficulty"
+        "coins, xp: wiki or (R) by difficulty",
+        "(R) time limit 120 s: video reG3scjbZuY, start card 0:00, 1:58 at 0:02"
       ]
     },
     {
@@ -2598,6 +2768,7 @@
       "profile": 0,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
@@ -2610,10 +2781,23 @@
         {
           "kind": "return",
           "count": 1,
-          "name_id": 77690
+          "name_id": 77690,
+          "recipients": [
+            9500000718
+          ]
         }
       ],
-      "bonuses": [],
+      "bonuses": [
+        {
+          "name_id": 77644,
+          "coins": 2,
+          "collect": {
+            "count": 5,
+            "radius": 100.0,
+            "model_id": 468
+          }
+        }
+      ],
       "coins": 2,
       "xp": 30,
       "source": [
@@ -2622,13 +2806,15 @@
         "goals: wiki fr_minigame_the_truant_list",
         "Truant Druids: the male fairy druid body the named truants use (R); radius from their spawns 48 to 112 m from Tilda",
         "giver: Tilda Timidleaf, named by the goal 'Return to Tilda'",
-        "time limit 90 s, coins, xp: wiki or (R) by difficulty"
+        "time limit 90 s, coins, xp: wiki or (R) by difficulty",
+        "Fanbyte The_Truant_List_d928ccd6: collect bonus counts and coin cells; same model and scatter radius as main goal (R).",
+        "Global.Text 77635, 77645, 77691: click targets, then click Tilda Timidleaf to finish."
       ]
     },
     {
       "id": 263,
       "title": "Seaside Mail Delivery",
-      "giver": 9000000080,
+      "giver": 9500005983,
       "name_id": 101614,
       "description_id": 101615,
       "icon_id": 312,
@@ -2653,7 +2839,7 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_seaside_mail_delivery",
         "Deliver the mail: mailbox model, six addresses (R)",
-        "giver: Enve LeStamp, the wiki's start at the postboxes beside them",
+        "giver: Seaside Postboxes (Fanbyte Seaside Mail Delivery start instructions); NPC Enve LeStamp is not the start object.",
         "time limit 90 s, coins, xp: wiki or (R) by difficulty"
       ]
     },
@@ -2733,18 +2919,29 @@
       ],
       "bonuses": [
         {
+          "name_id": 383013,
+          "coins": 1,
+          "collect": {
+            "count": 3,
+            "radius": 45.0,
+            "model_id": 4
+          }
+        },
+        {
           "name_id": 73025,
-          "within_seconds": 59
+          "within_seconds": 59,
+          "coins": 1
         }
       ],
-      "coins": 50,
+      "coins": 2,
       "xp": 35,
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_find_the_handy_boys",
         "the Handy Boys: basic robgoblin body, three (R)",
         "giver: Boss Biggins, named by the goal 'Return to Boss Biggins'",
-        "time limit 180 s, coins, xp: wiki or (R) by difficulty"
+        "Fanbyte Find_The_Handy_Boys_e3022c3c: 2 base coins, 1 for three extra, 1 with at least 2:01 of 3:00 remaining; XP and base count (R).",
+        "Fanbyte Find_The_Handy_Boys_e3022c3c: collect bonus counts and coin cells; same model and scatter radius as main goal (R)."
       ]
     },
     {
@@ -2789,7 +2986,7 @@
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 0,
-      "time_limit_seconds": 90,
+      "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
         {
@@ -2810,7 +3007,8 @@
       "bonuses": [
         {
           "name_id": 395000,
-          "within_seconds": 60
+          "within_seconds": 60,
+          "exclusive": true
         }
       ],
       "coins": 40,
@@ -2820,7 +3018,9 @@
         "goals: wiki fr_minigame_even_the_odds",
         "the pit crew's bombs: bomb model, three (R); Linx Redline's kart: his kart model",
         "giver: Verve McNichols, the quest's giver (R)",
-        "time limit 90 s, coins, xp: wiki or (R) by difficulty"
+        "coins, xp: wiki or (R) by difficulty",
+        "(R) time limit 120 s: video 2up1aPhLEBg, 1:55 already running at 0:00; 25.1 s at 1:30 and ~1:38 elapsed on the result card",
+        "bonus: Global.Text 395000-1 requires strictly less than 60 seconds"
       ]
     },
     {
@@ -3020,7 +3220,7 @@
     {
       "id": 301,
       "title": "Biting Back",
-      "giver": 9000000132,
+      "giver": 9500005990,
       "name_id": 130298,
       "description_id": 130743,
       "icon_id": 312,
@@ -3028,6 +3228,7 @@
       "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "click_pickups": true,
       "stages": [
         {
           "kind": "catch",
@@ -3045,9 +3246,10 @@
         "names, icon, difficulty: client MiniGameData 301 (TYPE 1; 269 is the NOT LIVE copy)",
         "goal: client 130746 'Terrorize the Tricksters', the things 130764 'PCA Trickster'; wiki fr_minigame_biting_back (Mail Delivery style, Snowhill)",
         "model 489: Sanctuary-BubbaJoeX-20261031 Npcs.json 'PCA Trickster' rows (33657) use human_m_hooligan_brawler_02.agr, the same model the shipped PCA Takedown row uses for its Campers",
-        "giver: Loryn (R), the quest's giver and the Snowhill post office; the live game started from the Snowhill Postboxes (client 130743 tips), 25 m away, which have no NPC content key yet",
+        "giver: Snowhill Postboxes (Global.Text 130743 and Fanbyte Biting Back: Snowhill Postboxes); NPC Loryn is not the start object.",
         "(R) not modelled: the Wolf and Chihuahua Mail Morph forms (client 130747 'Use your Mail-Morph ability to turn into a wolf and then click on the PCA Tricksters'); a plain click within click_range counts, and the fireball mailbox attacks are left out",
-        "count 8, radius 40, time limit 120 s, coins 50, xp 35: (R) by difficulty 2, as lab/tools/world_challenge_rows.py sizes a row with no fork entry"
+        "count 8, radius 40, time limit 120 s, coins 50, xp 35: (R) by difficulty 2, as lab/tools/world_challenge_rows.py sizes a row with no fork entry",
+        "Global.Text 130747: click the Tricksters; Mail-Morph is not modeled."
       ]
     },
     {

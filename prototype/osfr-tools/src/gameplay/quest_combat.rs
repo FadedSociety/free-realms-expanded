@@ -9,14 +9,15 @@
 //! | `FightFact::Entered` | `QuestEvent::EnterFight` |
 //! | `FightFact::Goal` | `QuestEvent::FightGoal` |
 //! | `FightFact::Freed` | `QuestEvent::Freed` |
+//! | `FightFact::Cleared` | the dungeon's first-clear achievement and per-run member coins |
 //! | `FightFact::Won` | `QuestEvent::CompleteDungeon` and the clear's earnings |
-//! | `FightFact::Lost` | nothing |
+//! | `FightFact::Lost` | no quest credit; restore the normal combat bar after training |
 //!
 //! The three older lists (`defeated`, `abilities_used`, `win_completed`) carry the same events
 //! and are no longer read: the engine pushes each of them together with its fact
 //! (`record_kill`, `job_ability`, `win_run`), so reading both would count twice.
 use super::*;
-use crate::encounter::{FightFact, KillFact};
+use crate::encounter::{FightFact, KillFact, QuestPickup, SharedArena};
 use crate::quest_engine::QuestEvent;
 
 pub(super) mod group_credit;
@@ -36,14 +37,27 @@ impl Gameplay {
         facts: Vec<FightFact>,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        // A lethal cast must open the defeat step before that same blow's kill.
+        // Use only the authoritative facts, never the duplicate compatibility list.
+        self.emit_ability_uses(facts.iter().filter_map(|fact| match *fact {
+            FightFact::Used { ability, on_kind } => Some((ability, on_kind)),
+            _ => None,
+        }), out)?;
         for kill in kills {
-            self.credit_kill(kill, out)?;
+            self.credit_kill(kill, None, out)?;
         }
         for fact in facts {
-            match fact {
-                FightFact::Used { ability, on_kind } => {
-                    self.emit_ability_uses(vec![(ability, on_kind)], out)?;
+            if let FightFact::Won { fight } | FightFact::Lost { fight } = fact
+                && let Some(engine) = &mut self.encounter
+            {
+                engine.retain_quest_pickups(|_, _, _| false, &mut out.replies);
+                // A direct leave already restores the bar on the zoning path.
+                if engine.state().active.is_some() && let Some(quest) = self.training_quest(fight) {
+                    self.clear_training_bar(quest, out)?;
                 }
+            }
+            match fact {
+                FightFact::Used { .. } => {}
                 FightFact::Entered { fight } => {
                     self.npc_quest_event(QuestEvent::EnterFight { fight_id: fight }, out)?;
                 }
@@ -78,6 +92,23 @@ impl Gameplay {
                         )?;
                     }
                 }
+                FightFact::Cleared { fight } => {
+                    // A fresh clear per participant, not the first-ever trophy or the
+                    // exit wheel. A returning player's completed HUD emits no clear.
+                    let coins = self.achievement_bindings.member_coins_for_fight(fight);
+                    if coins > 0 && self.game_rules.membership.is_active_at(current_unix_seconds()) {
+                        let bonus = crate::encounter::EncounterReward { coins, ..Default::default() };
+                        if let Some((paid, _)) = self.apply_encounter_reward(bonus, out)?
+                            && let Some(engine) = self.encounter.as_mut()
+                        {
+                            engine.record_paid_coins(0, paid);
+                        }
+                    }
+                    let events = self.achievement_events_for(&QuestEvent::CompleteDungeon {
+                        encounter_id: fight,
+                    });
+                    self.apply_achievement_events(events, out);
+                }
                 FightFact::Won { fight } => {
                     self.npc_quest_event(
                         QuestEvent::CompleteDungeon {
@@ -95,7 +126,12 @@ impl Gameplay {
     }
 
     /// One credited kill. `record_kill` never reports kind 0.
-    fn credit_kill(&mut self, kill: KillFact, out: &mut Outcome) -> io::Result<()> {
+    fn credit_kill(
+        &mut self,
+        kill: KillFact,
+        arena: Option<&SharedArena>,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
         if let Ok(definition_id) = i32::try_from(kill.kind) {
             let result = self
                 .opening_mut()?
@@ -104,23 +140,43 @@ impl Gameplay {
         }
         // The drop is rolled before the kill is counted: a kill that finishes "defeat five"
         // and opens "collect five" was made before the collect step, so it drops nothing.
-        self.quest_drops(kill.kind, out)?;
+        self.quest_drops(&kill, arena, out)?;
         // Ticks and requests both report kills here; `npc_quest_event` registers any goal
         // this defeat opened before the outcome is returned.
         self.npc_quest_event(QuestEvent::Kill { fact: kill }, out)
     }
 
-    /// Roll this kind's quest drops for the steps that are open right now. A catalogued item
+    /// Roll this kill's quest drops for the steps that are open right now. A catalogued item
     /// goes into the bag, where the bag change credits the step like any other pickup; an
-    /// item id with no bag item credits the step directly.
-    fn quest_drops(&mut self, kind: u32, out: &mut Outcome) -> io::Result<()> {
+    /// uncatalogued item credits directly unless it has a physical pickup.
+    fn quest_drops(
+        &mut self,
+        kill: &KillFact,
+        arena: Option<&SharedArena>,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
         let (Some(encounter), Some(quests)) = (&mut self.encounter, &self.npc_quests) else {
             return Ok(());
         };
         let dropped =
-            encounter.roll_quest_drops(kind, |quest, item| quests.wants_quest_drop(quest, item));
-        for item_id in dropped {
-            if !self.inventory.has_definition(item_id) {
+            encounter.roll_quest_drops(kill, |quest, item| quests.wants_quest_drop(quest, item));
+        for (quest, item_id) in dropped {
+            // Return to Sender: Global.Text 384287/384291 describe a death
+            // proc, 384286 the separate pickup. The kill never counts as both.
+            if (quest, item_id) == (3_957_502, 96_000_002) {
+                let pickup = QuestPickup {
+                    quest,
+                    item: item_id,
+                    model: 27,
+                    name: 46_768,
+                    effect: 5_192,
+                };
+                // Even if this is a shared kill with no other journal change,
+                // the host must install the staged member's private ground actor.
+                out.changed |= self.encounter_mut()?.place_quest_pickup(
+                    kill, arena, pickup, &mut out.replies,
+                );
+            } else if !self.inventory.has_definition(item_id) {
                 self.npc_quest_event(
                     QuestEvent::CollectItem {
                         item_id,
@@ -135,6 +191,47 @@ impl Gameplay {
             }
         }
         Ok(())
+    }
+}
+
+impl Gameplay {
+    /// Personal drops use 26/8 like a quest node, but a CollectItem event,
+    /// not the party-wide CollectNode event. A coin pile falls through.
+    pub(super) fn pick_up_quest_drop(
+        &mut self,
+        inner: &[u8],
+        character: &CharacterState,
+        target: u64,
+    ) -> io::Result<Option<Outcome>> {
+        use crate::harvest_nodes::Denied;
+        let Some(pickup) = self.encounter.as_ref().and_then(|e| e.quest_pickup(target, character))
+        else {
+            return Ok(None);
+        };
+        npc_interaction::decode_npc_interact_26_8(inner)
+            .map_err(|_| invalid("invalid quest drop interaction request"))?;
+        let mut out = Outcome::default();
+        let admitted = pickup.and_then(|(quest, item)| {
+            if self.busy_except(occupation::Occupation::Encounter) {
+                return Err(Denied::Busy);
+            }
+            self.npc_quests.as_ref()
+                .filter(|q| q.state().character_id == character.guid && q.wants_quest_drop(quest, item))
+                .map(|_| item)
+                .ok_or(Denied::NotNeeded)
+        });
+        match admitted {
+            Err(denied) => out.replies.push(chat::system(&denied.message())),
+            Ok(item_id) => {
+                let mut staged = self.clone();
+                staged.encounter_mut()?.retain_quest_pickups(
+                    |guid, _, _| guid != target, &mut out.replies,
+                );
+                staged.npc_quest_event(QuestEvent::CollectItem { item_id, quantity: 1 }, &mut out)?;
+                *self = staged;
+            }
+        }
+        Ok(Some(out))
     }
 }
 
@@ -234,6 +331,129 @@ mod tests {
             meet(&mut met);
             assert_eq!(credit(&mut game, vec![met], vec![]), 1, "the condition met");
         }
+    }
+
+    #[test]
+    fn bat_cave_score_separates_paid_piles_member_grant_and_wheel_without_repaying() {
+        use crate::encounter::{EncounterReward, director::RunSave};
+        use crate::game_rules::MembershipState;
+
+        let mut game = game();
+        let content = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        engine.set_player_guid(77);
+        engine.set_player_job(2, 20);
+        let home = CharacterState { guid: 77, zone_id: 0, position: [0.; 3], rotation: [0., 0., 1.] };
+        game.encounter = Some(engine);
+        for (member, piles) in [(true, 2_u32), (false, 0), (true, 0)] {
+            game.game_rules.membership = MembershipState::new(member, None);
+            let engine = game.encounter.as_mut().unwrap();
+            engine.begin(14044, home.clone(), 2).unwrap();
+            engine.on_zone_ready(2, 2000).unwrap();
+            let before = game.inventory.state().coins;
+            for pile in 0..piles {
+                let pickup = EncounterReward {
+                    coins: 21, coin_pickup: Some((900 + u64::from(pile), 77)), ..Default::default()
+                };
+                game.apply_encounter(EncounterOutcome {
+                    rewards: vec![pickup], ..Default::default()
+                }, &mut Outcome::default()).unwrap();
+            }
+            let mut out = Outcome::default();
+            let mut win = EncounterOutcome {
+                rewards: vec![EncounterReward { coins: 49, victory_wheel_coins: Some(49), ..Default::default() }],
+                facts: vec![FightFact::Cleared { fight: 14044 }],
+                ..Default::default()
+            };
+            if piles > 0 {
+                // The regular cave route settles the purse before the door is used.
+                game.apply_encounter(EncounterOutcome {
+                    facts: std::mem::take(&mut win.facts), ..Default::default()
+                }, &mut out).unwrap();
+                let active = game.encounter.as_ref().unwrap().state().active.as_ref().unwrap();
+                let saved = active.run_save.as_ref().unwrap();
+                let wire = serde_json::to_value(saved).unwrap();
+                assert_eq!(wire["fight"], 14044);
+                assert_eq!(&serde_json::from_value::<RunSave>(wire).unwrap(), saved.as_ref());
+            }
+            game.apply_encounter(win, &mut out).unwrap();
+            let member_coins = if member { 100 } else { 0 };
+            assert_eq!(game.inventory.state().coins, before + piles * 21 + member_coins + 49);
+            let mut cards = out.replies.iter().filter(|p| p.starts_with(&[39, 0, 68]));
+            if member {
+                let card = cards.next().unwrap();
+                assert_eq!(u32::from_le_bytes(card[41..45].try_into().unwrap()), piles * 21);
+                assert_eq!(u32::from_le_bytes(card[110..114].try_into().unwrap()), 100);
+                assert_eq!(u32::from_le_bytes(card[179..183].try_into().unwrap()), 49);
+            }
+            assert!(cards.next().is_none());
+            game.encounter.as_mut().unwrap().exit().unwrap();
+        }
+    }
+
+    #[test]
+    fn member_purse_uses_the_live_account_at_clear_not_the_exit_or_first_trophy() {
+        use crate::game_rules::MembershipState;
+
+        let mut game = game();
+        let mut deliver = |membership, fact, expected| {
+            game.game_rules.membership = membership;
+            let before = game.inventory.state().coins;
+            let mut out = Outcome::default();
+            game.apply_encounter(EncounterOutcome {
+                facts: vec![fact], ..Default::default()
+            }, &mut out).unwrap();
+            let balances: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[38, 0, 19, 0]))
+                .map(|p| u32::from_le_bytes(p[4..8].try_into().unwrap())).collect();
+            assert_eq!(game.inventory.state().coins, before + expected);
+            if expected > 0 {
+                assert!(out.changed);
+                assert_eq!(balances, [before + expected]);
+            } else {
+                assert!(balances.is_empty());
+            }
+        };
+        let member = MembershipState::new(true, None);
+        let clear = FightFact::Cleared { fight: 14044 };
+        deliver(MembershipState::new(false, None), clear.clone(), 0);
+        deliver(MembershipState::new(true, Some(1)), clear.clone(), 0);
+        deliver(member, FightFact::Lost { fight: 14044 }, 0);
+        deliver(member, clear.clone(), 100);
+        deliver(member, FightFact::Won { fight: 14044 }, 0);
+        deliver(member, clear, 100);
+        let azure = FightFact::Cleared { fight: 14075 };
+        deliver(MembershipState::new(false, None), azure.clone(), 0);
+        deliver(member, azure, 255);
+        deliver(member, FightFact::Won { fight: 14075 }, 0);
+        // OawnLys6j-o 438–440s: the VIP grant precedes the optional clear and wheel.
+        let mugwort = FightFact::Cleared { fight: 14023 };
+        deliver(MembershipState::new(false, None), mugwort.clone(), 0);
+        deliver(member, mugwort, 264);
+        deliver(member, FightFact::Won { fight: 14023 }, 0);
+        for (fight, coins) in [(14082, 37), (14083, 22)] {
+            deliver(MembershipState::new(false, None), FightFact::Cleared { fight }, 0);
+            deliver(member, FightFact::Cleared { fight }, coins);
+            deliver(member, FightFact::Won { fight }, 0);
+        }
+        // Sheep Watch clears under the dungeon id, not its legacy credit id.
+        deliver(member, FightFact::Cleared { fight: 13041 }, 51);
+        deliver(member, FightFact::Cleared { fight: 12350 }, 0);
+    }
+
+    #[test]
+    fn member_purse_cannot_overflow_the_wallet_or_cancel_the_clear() {
+        let mut game = game();
+        game.game_rules.membership = crate::game_rules::MembershipState::new(true, None);
+        let cap = i32::MAX as u32;
+        game.inventory.grant_coins(cap - game.inventory.state().coins).unwrap();
+        let mut out = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            facts: vec![FightFact::Cleared { fight: 13003 }], ..Default::default()
+        }, &mut out).unwrap();
+        assert_eq!(game.inventory.state().coins, cap);
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[38, 0, 19, 0])));
+        assert!(out.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0, 0, 0])));
     }
 
     #[test]

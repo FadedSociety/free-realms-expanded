@@ -1324,6 +1324,9 @@ fn games_window_play_starts_the_row_chosen() {
         replies.extend(gateway_send(&mut gateway, &READY, NOW + 1));
         replies.extend(gateway_send(&mut gateway, &LOADED, NOW + 2));
         assert_eq!(offer_game_id(&replies), game, "Play on row {live_row}");
+        let offer = replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        let panel: i32 = match game { 40 => 9871, 41 => 9867, _ => 9869 };
+        assert_eq!(&offer[19..23], &panel.to_le_bytes(), "arena art for {live_row}");
         assert!(gateway.gameplay().unwrap().derby_active());
     }
 }

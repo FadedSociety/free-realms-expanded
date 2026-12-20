@@ -8,6 +8,10 @@
 
 #[path = "npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "quest_battle.rs"]
+mod quest_battle;
+#[path = "quest_loadout.rs"]
+mod quest_loadout;
 
 pub use npc_quest_chain::*;
 
@@ -24,7 +28,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const SECOND_CHARACTER: u64 = 194_018;
 pub const FIZZLESTICKS: u64 = 9_000_000_324;
 pub const NURBLE: u64 = 9_000_000_415;
-/// Drawable Robgoblin Camp NPC whose ground spot is the spell-book search area.
+/// The old search anchor; standing here must not count as defeating the thief.
 pub const SQUEE: u64 = 9_500_000_949;
 pub const BOOK: u32 = 3_160_003;
 pub const GLASSES: u32 = 3_160_004;
@@ -57,6 +61,65 @@ pub const BRAWLER: i32 = 43;
 /// The open continent is world zone 0; regional zone ids are content labels.
 pub const OPEN_WORLD: u32 = 0;
 
+pub fn wizard_fixture() -> Fixture {
+    let fixture = Fixture::new();
+    quest_battle::add_battles(&fixture);
+    fixture
+}
+
+/// Fight through the three groups. Only the final Adept recovers the book.
+pub fn recover_book(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
+    use osfr_tools::account_store::AccountRole;
+    let mut at = character.clone();
+    at.position = [-1593.01, -28.14, 662.44];
+    *now += 100;
+    realm_level(game, &at, 3, *now);
+    game.set_role(AccountRole::Player);
+    game.set_dev_tools(false);
+    *now += 100;
+    game.initialize_world(&at, *now).unwrap();
+    let mut arena = quest_battle::enter(game, &at, 100_000_003_565, BOOK, now);
+    static ADEPT: std::sync::LazyLock<u64> = std::sync::LazyLock::new(|| {
+        let fight = osfr_tools::encounter::director::load_dir(&content_dir()).unwrap()
+            .into_iter().find(|f| f.id == 14061).unwrap();
+        let slot = fight.roster.iter().position(|actor| actor.definition_id == 950154).unwrap();
+        fight.guid(Some(slot))
+    });
+    let mut target = None;
+    let mut checked_exit = false;
+    for _ in 0..300 {
+        *now += 700;
+        let run = game.state().encounter.unwrap().active.unwrap();
+        if let Some(enemy) = run.enemies.iter().find(|e| e.health > 0 && !e.dormant) {
+            arena.position = enemy.position;
+            if target != Some(enemy.guid) {
+                send(game, &arena, &npc_interact(enemy.guid), *now);
+                target = Some(enemy.guid);
+            }
+            let hit = send(game, &arena, &npc_select(enemy.guid, 103), *now);
+            if enemy_hp(&hit.replies, enemy.guid) == Some(0) {
+                if enemy.guid == *ADEPT {
+                    assert!(checked_exit, "the Adept should wake after its guards");
+                    assert_eq!(counts(game, BOOK), [1, 0]);
+                    break;
+                }
+                assert_eq!(counts(game, BOOK), [0, 0], "a guard is not the Adept");
+                if !checked_exit {
+                    let mut early = game.clone();
+                    let mut clock = *now;
+                    quest_battle::leave(&mut early, &arena, &mut clock);
+                    assert_eq!(counts(&early, BOOK), [0, 0]);
+                    checked_exit = true;
+                }
+            }
+        }
+        game.tick(&arena, *now).unwrap();
+    }
+    assert_eq!(counts(game, BOOK), [1, 0], "Adept not defeated");
+    quest_battle::leave(game, &arena, now);
+    assert_eq!(counts(game, BOOK), [1, 0]);
+}
+
 /// The player standing in front of `npc_id` in the open continent.
 pub fn avatar_at(npc_id: u64) -> CharacterState {
     character_at(OPEN_WORLD, content_position("wilds.json", npc_id))
@@ -74,6 +137,7 @@ pub fn wizard_state(fixture: &Fixture) -> GameplayState {
         unlocked: BTreeSet::from([1, WIZARD, BRAWLER]),
         experience: BTreeMap::new(),
     });
+    quest_loadout::equip_weapon(&mut state, WIZARD);
     state
 }
 

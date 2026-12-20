@@ -116,12 +116,35 @@ impl Series {
     }
 }
 
+/// Aggregate only; no addresses, account identifiers, file paths or packet data.
+#[derive(Default)]
+pub(super) struct SessionTotals {
+    pub started: u64,
+    pub ended: u64,
+    pub peak: usize,
+    pub refused: u64,
+    pub faults: u64,
+    pub sent: u64,
+    pub received: u64,
+}
+
+impl SessionTotals {
+    pub(super) fn report(&self) -> serde_json::Value {
+        json!({
+            "event": "session_totals", "started": self.started, "ended": self.ended,
+            "peak": self.peak, "refused": self.refused, "close_faults": self.faults,
+            "datagrams_sent": self.sent, "datagrams_received": self.received,
+        })
+    }
+}
+
 pub(super) struct TickStats {
     window: Duration,
     started: Instant,
     steps: Series,
     ticks: Series,
     rng: u64,
+    pub(super) sessions: Option<SessionTotals>,
 }
 
 impl TickStats {
@@ -133,6 +156,7 @@ impl TickStats {
             steps: Series::new(window, STEPS_PER_SECOND),
             ticks: Series::new(window, TICKS_PER_SECOND),
             rng: 0x9E37_79B9_7F4A_7C15,
+            sessions: (!window.is_zero()).then(SessionTotals::default),
         }
     }
 

@@ -2,8 +2,8 @@
 //!
 //! Two records in `data/content/quests/kart_driver.json` are enabled:
 //! - `3080007` Kart Driver: Challenging T.R. (quest-lines/quests.json q3080007): giver
-//!   Linx Redline 9500000164, one Talk to T.R. Walker Jr. 9500000950. The 49/13 end
-//!   screen opens at T.R. because he is the only objective's named target.
+//!   Linx Redline 9500000164, T.R. Walker Jr.'s request, the bucket beside him,
+//!   a Crystal Collection win and the return to T.R. for payment.
 //! - `3080009` Kart Driver: Exploder's League Sponsorship (q3080009): only target and
 //!   hand-in Blammo 9500000872. QF: its giver is T.R. Walker Jr., the wiki's (the
 //!   description 394485 reads "T.R. suggested talking to Blammo"; T.R.'s offer is 394483),
@@ -66,20 +66,29 @@ fn challenge() -> ZoneQuest {
     ZoneQuest::from_record(shipped_quest(TR), LINX, TR_WALKER, KART)
 }
 
+fn ready_driver(fixture: &Fixture) -> osfr_tools::gameplay::Gameplay {
+    npc_quest_chain::zone_player_with_quests(
+        fixture, CHARACTER, KART, &[], &[(3_080_006, &[1, 1])],
+    )
+}
+
 fn sponsorship() -> ZoneQuest {
     ZoneQuest::from_record(shipped_quest(LEAGUE), TR_WALKER, BLAMMO, KART)
 }
 
 #[test]
-fn challenging_tr_is_offered_by_linx_and_paid_once() {
+fn linx_requires_ready_to_redline_and_walkers_request_cannot_pay() {
     let quest = challenge();
     let fixture = Fixture::minimal(CHARACTER);
     let mut game = zone_player(&fixture, CHARACTER, KART);
     let (linx, walker) = (MAP.at(CHARACTER, LINX), MAP.at(CHARACTER, TR_WALKER));
     let mut now = 1_000;
+    assert_no_offer(&mut game, &linx, LINX, &mut now, "before Ready to Redline");
+    assert_packet_changes_nothing(&mut game, &linx, &quest_reply(TR, true), now, "skipped Linx");
+    let mut game = ready_driver(&fixture);
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, KART));
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
-    assert_eq!(counts(&game, TR), [0]);
+    assert_eq!(counts(&game, TR), [0; 4]);
     assert_eq!(
         shipped_quest(TR).objectives[0]["npc_id"].as_u64(),
         Some(TR_WALKER)
@@ -93,23 +102,14 @@ fn challenging_tr_is_offered_by_linx_and_paid_once() {
         now,
         "an early 49/14",
     );
-    // The only objective is a Talk to T.R., so his Talk also opens the end screen.
-    MAP.turn_in(&mut game, CHARACTER, &quest, KART, &mut now);
-    assert_eq!(counts(&game, TR), [1]);
-    assert_eq!(quest_status(&game, TR), QuestStatus::Completed);
-    assert_eq!(coins(&game), coins_before + quest.coins);
-    assert_eq!(profile_xp(&game, KART), xp_before + quest.profile_xp);
-
-    assert_packet_changes_nothing(
-        &mut game,
-        &walker,
-        &quest_end_reply(TR),
-        now,
-        "a duplicate 49/14",
-    );
-    assert_no_offer(&mut game, &linx, LINX, &mut now, "Linx after");
-    // T.R.'s next link, You Want to Go Fast, is live for Kart Drivers.
-    npc_quest_chain::offer(&mut game, &walker, TR_WALKER, 3_080_008, now);
+    let request = talk(&mut game, &walker, TR_WALKER, now + 10);
+    assert_eq!(npc_quest_chain::dialogue_body(&request), 394_413);
+    assert_eq!(counts(&game, TR), [1, 0, 0, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    assert_packet_changes_nothing(&mut game, &walker, &quest_end_reply(TR), now + 20, "skipped crystals");
+    assert_packet_changes_nothing(&mut game, &walker, &quest_reply(3_080_008, true), now + 30, "skipped to race");
+    assert_eq!(coins(&game), coins_before);
+    assert_eq!(profile_xp(&game, KART), xp_before);
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn only_the_active_kart_driver_is_offered_and_forged_packets_change_nothing() {
     );
 
     // The last accepted offer may be replayed, and the end screen cannot be forced.
-    let mut game = zone_player(&fixture, CHARACTER, KART);
+    let mut game = ready_driver(&fixture);
     let walker = MAP.at(CHARACTER, TR_WALKER);
     now += 100;
     MAP.accept(&mut game, CHARACTER, &challenge(), &mut now);
@@ -223,22 +223,28 @@ fn only_the_active_kart_driver_is_offered_and_forged_packets_change_nothing() {
 fn progress_survives_reconnect_and_players_are_independent() {
     let (challenge, sponsorship) = (challenge(), sponsorship());
     let fixture = Fixture::minimal(CHARACTER);
-    let mut a = zone_player(&fixture, CHARACTER, KART);
+    let mut a = ready_driver(&fixture);
     let mut b = zone_player(&fixture, OTHER, KART);
     let mut now = 1_000;
     MAP.accept(&mut a, CHARACTER, &challenge, &mut now);
     MAP.accept(&mut b, OTHER, &sponsorship, &mut now);
-    assert_eq!(counts(&a, TR), [0]);
+    assert_eq!(counts(&a, TR), [0; 4]);
     let b_before = saved(&b);
 
-    // A disconnect after accepting keeps the quest open; the challenge still works.
-    let mut a = fixture.reload_serialized(&a);
+    // A legacy acceptance is not a win, but an already open reward survives.
+    let mut state = a.state();
+    npc_quest_chain::seed_quest(&mut state, TR, QuestStatus::Active, &[0]);
+    let a = fixture.game(Some(state));
     assert_eq!(quest_status(&a, TR), QuestStatus::Active);
-    assert_eq!(counts(&a, TR), [0]);
+    assert_eq!(counts(&a, TR), [0; 4]);
+    let mut state = a.state();
+    npc_quest_chain::seed_quest(&mut state, TR, QuestStatus::Active, &[1]);
+    let journal = state.npc_quests.as_mut().unwrap();
+    journal.pending_turnin = Some(TR);
+    journal.pending_turnin_actor = Some(TR_WALKER);
+    let a = fixture.game(Some(state));
+    assert_eq!(counts(&a, TR), [1; 4]);
     let walker = MAP.at(CHARACTER, TR_WALKER);
-    let talked = talk(&mut a, &walker, TR_WALKER, now);
-    assert!(talked.changed);
-    now += 10;
     // The held end screen is save state: reconnect, reopen it at T.R. and pay. This is
     // `ZoneQuests::turn_in` minus its first Talk, which already happened before the drop.
     let mut a = fixture.reload_serialized(&a);
@@ -258,6 +264,9 @@ fn progress_survives_reconnect_and_players_are_independent() {
     now += 10;
     let mut a = fixture.reload_serialized(&a);
     assert_eq!(quest_status(&a, TR), QuestStatus::Completed);
+    assert_packet_changes_nothing(&mut a, &walker, &quest_end_reply(TR), now, "paid before reconnect");
+    npc_quest_chain::offer(&mut a, &walker, TR_WALKER, 3_080_008, now + 1);
+    now += 10;
     assert_no_offer(
         &mut a,
         &MAP.at(CHARACTER, LINX),
@@ -280,7 +289,7 @@ fn progress_survives_reconnect_and_players_are_independent() {
 #[test]
 fn shipped_records_keep_the_checked_objectives_and_payouts() {
     let checked: [(u32, u64, u64, u32, u32, u32); 2] = [
-        (TR, LINX, TR_WALKER, 394_235, 101_178, 101_160),
+        (TR, LINX, TR_WALKER, 394_235, 101_170, 394_400),
         (LEAGUE, TR_WALKER, BLAMMO, 394_484, 394_483, 394_485),
     ];
     for (quest, giver, target, title, intro, description) in checked {
@@ -291,8 +300,11 @@ fn shipped_records_keep_the_checked_objectives_and_payouts() {
         assert_eq!(record.title_string_id, u64::from(title));
         assert_eq!(record.intro_text_string_id, intro);
         assert_eq!(record.description_string_id, description);
-        assert!(record.prerequisite_quest_ids.is_empty());
-        assert_eq!(record.objectives.len(), 1);
+        if quest == TR {
+            assert_eq!(record.prerequisite_quest_ids, [3_080_006]);
+        } else {
+            assert!(record.prerequisite_quest_ids.is_empty());
+        }
         assert_eq!(record.objectives[0]["kind"], json!("talk_to_npc"));
         assert_eq!(record.objectives[0]["npc_id"].as_u64(), Some(target));
         let (coins, xp) = record.reward_totals(KART);

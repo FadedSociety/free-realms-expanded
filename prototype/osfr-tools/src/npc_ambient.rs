@@ -20,7 +20,7 @@
 //! is server-operator content, not client input; the client ignores the id.
 
 use crate::hash::mix64;
-use schedule::{ConversationGroup, IdleSchedule, LookAtSchedule};
+use schedule::{ConversationGroup, IdleSchedule, LookAtSchedule, Pair};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -67,6 +67,7 @@ pub struct NpcAmbient {
     max_packets_per_viewer_per_tick: usize,
     conversation_radius_sq: f32,
     conversation_groups: Vec<ConversationGroup>,
+    pairs: Vec<Pair>,
     /// Members of a conversation group: their turns replace the random emote.
     talking: BTreeSet<u64>,
     idles: BTreeMap<u64, IdleSchedule>,
@@ -84,24 +85,39 @@ struct Speaker {
     radius: f32,
     min_interval_ms: u64,
     max_interval_ms: u64,
+    on_approach: bool,
+    animation_id: Option<i32>,
     position: Option<[f32; 3]>,
 }
 
 impl Speaker {
-    /// (R) The line a firing in `(from_ms, to_ms]` says, with the same stateless schedule as
-    /// the emote rows: every viewer hears the same line in the same window.
-    fn due(&self, guid: u64, from_ms: u64, to_ms: u64) -> Option<(i32, [f32; 3])> {
+    /// Periodic speakers share a clock. An approach greeting uses its period as
+    /// a per-viewer cooldown, not as a delay before the first greeting.
+    fn due(
+        &self,
+        guid: u64,
+        from_ms: u64,
+        to_ms: u64,
+        audible: &mut impl FnMut(u64, [f32; 3], f32, Option<u64>) -> bool,
+    ) -> Option<i32> {
         let position = self.position?;
         let span = self.max_interval_ms - self.min_interval_ms + 1;
         let period = self.min_interval_ms + mix64(guid ^ SPEECH_PERIOD_SALT) % span;
+        if self.on_approach {
+            if !audible(guid, position, self.radius, Some(period)) {
+                return None;
+            }
+            let index = mix64(guid ^ to_ms) % self.text_ids.len() as u64;
+            return Some(self.text_ids[index as usize]);
+        }
         let phase = mix64(guid ^ SPEECH_PHASE_SALT) % period;
         let last = phase + to_ms.checked_sub(phase)? / period * period;
-        if last <= from_ms {
+        if last <= from_ms || !audible(guid, position, self.radius, None) {
             return None;
         }
         let firing = (last - phase) / period;
         let pick = mix64(guid ^ firing.wrapping_add(1).wrapping_mul(SPEECH_LINE_SALT));
-        Some((self.text_ids[(pick % self.text_ids.len() as u64) as usize], position))
+        Some(self.text_ids[(pick % self.text_ids.len() as u64) as usize])
     }
 }
 
@@ -112,6 +128,9 @@ struct LinesDocument {
     actor_ids: Vec<u64>,
     name: String,
     text_ids: Vec<i32>,
+    #[serde(default)]
+    on_approach: bool,
+    animation_id: Option<i32>,
     radius_m: f32,
     min_interval_ms: u64,
     max_interval_ms: u64,
@@ -120,6 +139,7 @@ struct LinesDocument {
 
 #[derive(Clone, Debug)]
 struct AmbientRow {
+    exclude_emotes: Vec<u64>,
     animation_ids: Vec<i32>,
     min_interval_ms: u64,
     max_interval_ms: u64,
@@ -143,6 +163,8 @@ struct Document {
     rows: Vec<RowDocument>,
     #[serde(default)]
     lines: Vec<LinesDocument>,
+    #[serde(default)]
+    pairs: Vec<Pair>,
 }
 
 fn default_conversation_radius_m() -> f32 {
@@ -152,6 +174,8 @@ fn default_conversation_radius_m() -> f32 {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RowDocument {
+    #[serde(default)]
+    exclude_emotes: Vec<u64>,
     model_ids: Vec<u32>,
     model_file_name: String,
     #[serde(default)]
@@ -301,6 +325,7 @@ impl NpcAmbient {
                 return Err(invalid("npc ambient row has no animation, idle or look-at"));
             }
             let ambient = AmbientRow {
+                exclude_emotes: row.exclude_emotes,
                 animation_ids: row.animation_ids,
                 min_interval_ms: row.min_interval_ms,
                 max_interval_ms: row.max_interval_ms,
@@ -318,6 +343,11 @@ impl NpcAmbient {
                 }
             }
         }
+        let speakers = speakers(document.lines)?;
+        let mut participants = BTreeSet::new();
+        for pair in &document.pairs {
+            pair.validate(&mut participants, &speakers)?;
+        }
         Ok(Self {
             rows,
             max_packets_per_viewer_per_tick: document.max_packets_per_viewer_per_tick,
@@ -326,7 +356,8 @@ impl NpcAmbient {
             talking: BTreeSet::new(),
             idles: BTreeMap::new(),
             look_at: BTreeMap::new(),
-            speakers: speakers(document.lines)?,
+            speakers,
+            pairs: document.pairs,
         })
     }
 
@@ -339,7 +370,7 @@ impl NpcAmbient {
     /// every restart sees the same schedule.
     pub fn due(&self, guid: u64, model_id: u32, from_ms: u64, to_ms: u64) -> Option<i32> {
         let row = self.rows.get(&model_id)?;
-        if row.animation_ids.is_empty() {
+        if row.animation_ids.is_empty() || row.exclude_emotes.contains(&guid) {
             return None;
         }
         let span = row.max_interval_ms - row.min_interval_ms + 1;
@@ -354,21 +385,43 @@ impl NpcAmbient {
         Some(row.animation_ids[(index % row.animation_ids.len() as u64) as usize])
     }
 
-    /// Up to `max_packets_per_viewer_per_tick` due updates for the known content
-    /// actors, lowest GUID first for the slice-1 emote rows (not for a conversation
-    /// member, whose turns are its animation), then idle loops, conversation
-    /// speakers and look-at actors. An idle update costs two
-    /// packets because it sends 35/26 and the base 35/8.
+    /// Reserve complete lines before incidental emotes, idles and look-at updates.
+    /// `audible` checks the viewer before spending packet budget and receives a
+    /// cooldown only for greetings that need a new visit.
     pub fn due_for_known(
         &self,
         known: &BTreeSet<u64>,
         mut model_of: impl FnMut(u64) -> Option<u32>,
         from_ms: u64,
         to_ms: u64,
+        mut audible: impl FnMut(u64, [f32; 3], f32, Option<u64>) -> bool,
     ) -> Vec<AmbientUpdate> {
         let cap = self.max_packets_per_viewer_per_tick;
         let mut updates = Vec::new();
         let mut used = 0;
+        for pair in &self.pairs {
+            if used + 2 > cap {
+                break;
+            }
+            if let Some(line) = pair.due(known, &mut model_of, from_ms, to_ms, &mut audible) {
+                updates.push(line);
+                used += 2;
+            }
+        }
+        for (&guid, speaker) in &self.speakers {
+            let cost = 2 + usize::from(speaker.animation_id.is_some());
+            if used + cost > cap || !known.contains(&guid) || model_of(guid).is_none() {
+                continue;
+            }
+            let Some(text_id) = speaker.due(guid, from_ms, to_ms, &mut audible) else {
+                continue;
+            };
+            if let Some(animation_id) = speaker.animation_id {
+                updates.push(AmbientUpdate::Animation { guid, animation_id });
+            }
+            updates.push(AmbientUpdate::Say { guid, text_id });
+            used += cost;
+        }
         for &guid in known {
             if self.talking.contains(&guid) {
                 continue;
@@ -417,24 +470,6 @@ impl NpcAmbient {
             updates.push(AmbientUpdate::Conversation { guid, animation_id });
             used += 1;
         }
-        for (&guid, speaker) in &self.speakers {
-            if used + 2 > cap {
-                break;
-            }
-            if !known.contains(&guid) {
-                continue;
-            }
-            let Some((text_id, position)) = speaker.due(guid, from_ms, to_ms) else {
-                continue;
-            };
-            updates.push(AmbientUpdate::Say {
-                guid,
-                text_id,
-                position,
-                radius: speaker.radius,
-            });
-            used += 2;
-        }
         for &guid in known {
             if used == cap {
                 break;
@@ -464,6 +499,9 @@ fn speakers(lines: Vec<LinesDocument>) -> io::Result<BTreeMap<u64, Speaker>> {
     let mut speakers = BTreeMap::new();
     for line in lines {
         check_ids(&line.text_ids, "line")?;
+        if line.animation_id.is_some_and(|id| id <= 0) {
+            return Err(invalid("npc ambient line needs a positive animation id"));
+        }
         if line.actor_ids.is_empty()
             || line.text_ids.is_empty()
             || line.name.trim().is_empty()
@@ -483,6 +521,8 @@ fn speakers(lines: Vec<LinesDocument>) -> io::Result<BTreeMap<u64, Speaker>> {
         }
         for guid in line.actor_ids {
             let speaker = Speaker {
+                on_approach: line.on_approach,
+                animation_id: line.animation_id,
                 text_ids: line.text_ids.clone(),
                 radius: line.radius_m,
                 min_interval_ms: line.min_interval_ms,

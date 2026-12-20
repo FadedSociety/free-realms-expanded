@@ -1,6 +1,117 @@
-//! Private content integration; no game assets or donor code embedded here.
-use osfr_tools::{character_store::CharacterState, game_store, gameplay::Gameplay};
+//! Shipped inventory and private content integration; no game assets or donor code embedded here.
+use osfr_tools::{
+    character_store::CharacterState,
+    game_store,
+    gameplay::Gameplay,
+    inventory::{BAG_STACKS, Inventory},
+    mystery_chest::Request::{Check, Use},
+    mystery_chest_loot::MysteryChests,
+};
 use std::{fs, path::PathBuf};
+
+fn release() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release")
+}
+
+fn chest_and_key() -> (MysteryChests, Inventory, i32, i32) {
+    let dir = release();
+    let mut bag = Inventory::load(&dir, None).unwrap();
+    let chests = MysteryChests::load(&dir, &bag).unwrap().unwrap();
+    let chest = bag.grant(0, 910100, 2).unwrap().granted[0].0;
+    let key = bag.grant(0, 78137, 2).unwrap().granted[0].0;
+    (chests, bag, chest, key)
+}
+
+#[test]
+fn confirmation_cannot_spend_a_replacement_key_or_a_changed_stack() {
+    let (chests, mut bag, chest, key) = chest_and_key();
+    let mut pending = None;
+    let mut refuse = |bag: &mut Inventory, player, change: &dyn Fn(&mut Inventory)| {
+        let check = chests.handle(bag, &mut pending, Check(chest), 1, false, 1).unwrap();
+        assert_eq!(check.replies[0].last(), Some(&1));
+        change(bag);
+        let before = bag.state().clone();
+        let denied = chests.handle(bag, &mut pending, Use(chest), player, false, 1).unwrap();
+        assert!(!denied.changed);
+        assert_eq!(bag.state(), &before);
+    };
+    refuse(&mut bag, 1, &|bag| {
+        bag.consume(key, 2).unwrap();
+        bag.grant(0, 78137, 2).unwrap();
+    });
+    refuse(&mut bag, 1, &|bag| {
+        bag.grant(0, 910100, 1).unwrap();
+    });
+    refuse(&mut bag, 1, &|bag| {
+        bag.grant(0, 78137, 1).unwrap();
+    });
+    refuse(&mut bag, 2, &|_| {});
+
+    chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
+    assert!(chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap().changed);
+    let after = bag.state().clone();
+    assert!(!chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap().changed);
+    assert_eq!(bag.state(), &after, "replay must not spend the remaining pair");
+}
+
+#[test]
+fn banked_chests_and_keys_cannot_be_confirmed_or_spent() {
+    let (chests, mut bag, chest, key) = chest_and_key();
+    for banked in [chest, key] {
+        let mut pending = None;
+        chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
+        let mut state = bag.state().clone();
+        state.items.iter_mut().find(|item| item.id == banked).unwrap().stored_count = 2;
+        let mut stored = Inventory::load(&release(), Some(state.clone())).unwrap();
+        let denied = chests.handle(&mut stored, &mut pending, Use(chest), 1, false, 1).unwrap();
+        assert!(!denied.changed, "banked after confirmation");
+        let check = chests.handle(&mut stored, &mut pending, Check(chest), 1, false, 1).unwrap();
+        assert_eq!(check.replies[0].last(), Some(&0));
+        assert_eq!(stored.state(), &state);
+        assert!(!chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap().changed);
+    }
+}
+
+#[test]
+fn full_bag_rejects_only_net_growth() {
+    let (chests, mut bag, chest, key) = chest_and_key();
+    for _ in bag.state().bag_stacks()..BAG_STACKS {
+        bag.grant(0, 60920, 1).unwrap();
+    }
+    let before = bag.state().clone();
+    let mut pending = None;
+    chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
+    let denied = chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap();
+    assert!(!denied.changed);
+    assert!(denied.granted.is_empty());
+    assert!(!denied.replies.iter().any(|p| p.starts_with(&[38, 0]) || p.starts_with(&[50, 0])));
+    assert_eq!(bag.state(), &before, "both items and the allocator survive");
+
+    // With one key left the grant can use the stack that opening frees.
+    bag.consume(key, 1).unwrap();
+    chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
+    let opened = chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap();
+    assert!(opened.changed);
+    assert_eq!(bag.state().bag_stacks(), BAG_STACKS);
+    assert!(!bag.state().items.iter().any(|item| item.id == key));
+    assert!(bag.state().items.iter().any(|item| item.id == chest && item.count == 1));
+    let panel = opened.replies.iter().find(|p| p.starts_with(&[50, 0, 1])).unwrap();
+    let reward = i32::from_le_bytes(panel[106..110].try_into().unwrap());
+    assert!(bag.state().items.iter().any(|row| row.id == reward && row.count == 1));
+}
+
+#[test]
+fn a_quest_gift_needs_no_key_and_does_not_spend_a_chest() {
+    let (chests, mut bag, chest, key) = chest_and_key();
+    bag.consume(key, 2).unwrap();
+    bag.grant(0, 9099, 1).unwrap();
+    let (replies, _) = chests.open_gifts(&mut bag, 1, false, 1, &|_, _| 0);
+    let panel = replies.iter().find(|p| p.starts_with(&[50, 0, 1])).unwrap();
+    let reward = i32::from_le_bytes(panel[106..110].try_into().unwrap());
+    assert!(!bag.state().items.iter().any(|row| row.definition_id == 9099));
+    assert!(bag.state().items.iter().any(|row| row.id == chest && row.count == 2));
+    assert!(bag.state().items.iter().any(|row| row.id == reward && row.id != chest));
+}
 
 fn content() -> PathBuf {
     PathBuf::from(std::env::var_os("OSFR_CHEST_CONTENT").expect("private chest test package"))

@@ -241,6 +241,43 @@ fn an_old_condo_owner_gains_the_farm_once_without_a_second_kit() {
     assert!(farm.fixtures.is_empty(), "the farm comes empty");
 }
 
+/// Two Wilds Farms share a scene and a property id, not ownership, edit rights or a save.
+#[test]
+fn visiting_another_wilds_farm_does_not_replace_the_owned_farm_on_reconnect() {
+    let content = Content::with_houses();
+    let mut game = content.game();
+    let home = farm(&grant(&mut game));
+    let owned = game.state().housing;
+    let mut host = content.game();
+    let other = CharacterState { guid: 2, ..in_world() };
+    let granted = host.handle_in_world(&GRANT, &other, 1_000).unwrap();
+    let away = farm(&list(&granted.replies).records);
+    assert_ne!(home.instance_guid, away.instance_guid);
+
+    let on_farm = on_farm_near_chug();
+    let edit = [127, 0, 6, 0, 1];
+    game.handle_in_world(&enter(home.instance_guid), &in_world(), 2_000).unwrap();
+    game.initialize_world(&on_farm, 3_000).unwrap();
+    let allowed = game.handle_in_world(&edit, &on_farm, 4_000).unwrap();
+    assert!(has(&allowed.replies, 127, 44), "the owner may decorate");
+
+    assert!(game.admit_foreign_lot(host.own_house_lot(away.instance_guid).unwrap(), OWNER));
+    game.handle_in_world(&enter(away.instance_guid), &on_farm, 5_000).unwrap();
+    game.initialize_world(&on_farm, 6_000).unwrap();
+    assert_eq!(game.visiting_house(), Some(away.instance_guid));
+    let denied = game.handle_in_world(&edit, &on_farm, 7_000).unwrap();
+    assert!(has(&denied.replies, 127, 53), "the guest cannot decorate");
+    assert_eq!(game.state().housing, owned, "a mid-visit save keeps only our lots");
+
+    assert_eq!(game.abandon_house_for_reconnect(), Some(in_world()));
+    let stale = game.handle_in_world(&enter(away.instance_guid), &in_world(), 8_000).unwrap();
+    assert!(stale.scene_zoning.is_none() && has(&stale.replies, 127, 46));
+    let again = game.handle_in_world(&GRANT, &in_world(), 9_000).unwrap();
+    assert!(!again.changed);
+    assert_eq!(farm(&list(&again.replies).records), home);
+    assert_eq!(game.state().housing, owned);
+}
+
 /// The real path: 127/19 moves the player to the farm scene; after the load the house records go
 /// out, and the NPC visibility pass draws Farmer Chug (35/2) for the player on the lot. In the
 /// continent, at the very same coordinates, nothing of him is drawn and a click on him is refused.

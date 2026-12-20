@@ -137,6 +137,7 @@
       "name_id": 38510,
       "model_id": 218,
       "rank": "dungeon_boss",
+      "max_health": 5320,
       "boss": true
     },
     "bixie_queen": {
@@ -224,7 +225,7 @@
       "death_effect_id": 16302,
       "overhead_effect_id": 16391,
       "target_radius": 2.5,
-      "max_health": 2000
+      "max_health": 3600
     },
     "bixie_drone": {
       "definition_id": 1300354,
@@ -240,7 +241,7 @@
       "definition": "bixie_soldier",
       "at": [
         278.63,
-        80.18,
+        80.39,
         263.89
       ],
       "heading": 2.002,
@@ -264,7 +265,7 @@
       "definition": "bixie_soldier",
       "at": [
         274.99,
-        80.18,
+        80.07,
         265.57
       ],
       "heading": 2.002,
@@ -276,7 +277,7 @@
       "definition": "bixie_battlemage",
       "at": [
         277.65,
-        80.18,
+        80.31,
         266.55
       ],
       "heading": 2.002,
@@ -324,7 +325,7 @@
       "definition": "bixie_soldier",
       "at": [
         289.53,
-        80.69,
+        80.37,
         305.68
       ],
       "heading": -1.955,
@@ -336,7 +337,7 @@
       "definition": "bixie_soldier",
       "at": [
         290.09,
-        80.69,
+        80.45,
         307.96
       ],
       "heading": -1.955,
@@ -348,7 +349,7 @@
       "definition": "bixie_soldier",
       "at": [
         292.44,
-        80.69,
+        80.99,
         308.13
       ],
       "heading": -1.955,
@@ -360,7 +361,7 @@
       "definition": "bixie_battlemage",
       "at": [
         293.32,
-        80.69,
+        81.1,
         305.95
       ],
       "heading": -1.955,
@@ -409,7 +410,7 @@
       "definition": "bixie_soldier",
       "at": [
         235.59,
-        81.18,
+        81.0,
         308.74
       ],
       "heading": 1.523,
@@ -421,7 +422,7 @@
       "definition": "bixie_soldier",
       "at": [
         204.86,
-        80.91,
+        80.67,
         338.84
       ],
       "heading": 0.918,
@@ -445,7 +446,7 @@
       "definition": "bixie_soldier",
       "at": [
         201.68,
-        80.91,
+        81.12,
         336.42
       ],
       "heading": 0.918,
@@ -457,7 +458,7 @@
       "definition": "bixie_battlemage",
       "at": [
         202.06,
-        80.91,
+        81.04,
         339.22
       ],
       "heading": 0.918,
@@ -506,7 +507,7 @@
       "definition": "bixie_battlemage",
       "at": [
         189.01,
-        80.93,
+        80.7,
         362.17
       ],
       "heading": 2.864,
@@ -530,7 +531,7 @@
       "definition": "bixie_soldier",
       "at": [
         173.63,
-        80.14,
+        80.0,
         420.15
       ],
       "heading": 2.943,
@@ -542,7 +543,7 @@
       "definition": "bixie_soldier",
       "at": [
         175.2,
-        80.14,
+        80.0,
         422.5
       ],
       "heading": 2.943,
@@ -578,7 +579,7 @@
       "definition": "bixie_soldier",
       "at": [
         144.82,
-        80.59,
+        80.45,
         424.05
       ],
       "heading": 1.749,
@@ -602,7 +603,7 @@
       "definition": "bixie_battlemage",
       "at": [
         145.52,
-        80.59,
+        80.43,
         427.99
       ],
       "heading": 1.749,
@@ -614,7 +615,7 @@
       "definition": "bixie_soldier",
       "at": [
         113.77,
-        79.51,
+        79.03,
         398.33
       ],
       "heading": 0.848,
@@ -626,7 +627,7 @@
       "definition": "bixie_soldier",
       "at": [
         113.59,
-        79.51,
+        79.14,
         395.51
       ],
       "heading": 0.848,
@@ -638,7 +639,7 @@
       "definition": "bixie_soldier",
       "at": [
         110.77,
-        79.51,
+        79.88,
         395.69
       ],
       "heading": 0.848,
@@ -650,7 +651,7 @@
       "definition": "bixie_battlemage",
       "at": [
         110.95,
-        79.51,
+        79.61,
         398.51
       ],
       "heading": 0.848,
@@ -662,7 +663,7 @@
       "definition": "bixie_soldier",
       "at": [
         116.4,
-        81.13,
+        80.83,
         358.61
       ],
       "heading": -0.107,
@@ -674,7 +675,7 @@
       "definition": "bixie_soldier",
       "at": [
         118.44,
-        81.13,
+        81.02,
         355.81
       ],
       "heading": -0.107,
@@ -686,7 +687,7 @@
       "definition": "bixie_battlemage",
       "at": [
         114.99,
-        81.13,
+        81.43,
         355.44
       ],
       "heading": -0.107,
@@ -697,17 +698,18 @@
     "tunnel_1": {
       "definition": "bixie_tunnel",
       "at": [
-        256.62,
-        81.28,
-        340.83
+        239,
+        80.23,
+        349
       ],
-      "heading": -2.605,
+      "heading": 2.82,
       "tags": [
         "guards",
         "tunnel"
       ],
       "behaviour": {
         "mode": "stationary",
+        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75},
         "stance": {
           "move": "hold",
           "attack": null
@@ -750,7 +752,7 @@
                   "kind": "brood_1",
                   "count": 2,
                   "at": "self",
-                  "radius": 3
+                  "radius": 0.35
                 }
               }
             ]
@@ -761,9 +763,9 @@
     "drone_1_1": {
       "definition": "bixie_drone",
       "at": [
-        256.62,
-        81.28,
-        342.33
+        239,
+        80.23,
+        350.5
       ],
       "dormant": true,
       "tags": [
@@ -775,9 +777,9 @@
     "drone_1_2": {
       "definition": "bixie_drone",
       "at": [
-        258.12,
-        81.28,
-        340.83
+        240.5,
+        80.23,
+        349
       ],
       "dormant": true,
       "tags": [
@@ -789,9 +791,9 @@
     "drone_1_3": {
       "definition": "bixie_drone",
       "at": [
-        256.62,
-        81.28,
-        339.33
+        239,
+        80.23,
+        347.5
       ],
       "dormant": true,
       "tags": [
@@ -803,9 +805,9 @@
     "drone_1_4": {
       "definition": "bixie_drone",
       "at": [
-        255.12,
-        81.28,
-        340.83
+        237.5,
+        80.23,
+        349
       ],
       "dormant": true,
       "tags": [
@@ -817,17 +819,18 @@
     "tunnel_2": {
       "definition": "bixie_tunnel",
       "at": [
-        204.37,
+        195,
         81.74,
-        302.02
+        294
       ],
-      "heading": -0.031,
+      "heading": 0.55,
       "tags": [
         "guards",
         "tunnel"
       ],
       "behaviour": {
         "mode": "stationary",
+        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75, "up_m": 1.05},
         "stance": {
           "move": "hold",
           "attack": null
@@ -870,7 +873,7 @@
                   "kind": "brood_2",
                   "count": 2,
                   "at": "self",
-                  "radius": 3
+                  "radius": 0.35
                 }
               }
             ]
@@ -881,9 +884,9 @@
     "drone_2_1": {
       "definition": "bixie_drone",
       "at": [
-        204.37,
+        195,
         81.74,
-        303.52
+        295.5
       ],
       "dormant": true,
       "tags": [
@@ -895,9 +898,9 @@
     "drone_2_2": {
       "definition": "bixie_drone",
       "at": [
-        205.87,
+        196.5,
         81.74,
-        302.02
+        294
       ],
       "dormant": true,
       "tags": [
@@ -909,9 +912,9 @@
     "drone_2_3": {
       "definition": "bixie_drone",
       "at": [
-        204.37,
+        195,
         81.74,
-        300.52
+        292.5
       ],
       "dormant": true,
       "tags": [
@@ -923,9 +926,9 @@
     "drone_2_4": {
       "definition": "bixie_drone",
       "at": [
-        202.87,
+        193.5,
         81.74,
-        302.02
+        294
       ],
       "dormant": true,
       "tags": [
@@ -956,7 +959,7 @@
     },
     "fauzz_mage": {
       "definition": "incoming_mage",
-      "at": [147.2, 80.59, 427.0],
+      "at": [147.2, 80.79, 427.0],
       "dormant": true,
       "tags": ["fauzz_party"]
     },
@@ -1055,10 +1058,10 @@
     ],
     "queen_hearts": [
       [116.61, 81.13, 356.62],
-      [115.1, 81.13, 361.1]
+      [115.1, 80.51, 361.1]
     ],
     "return_hearts": [
-      [113.59, 79.51, 395.51],
+      [113.59, 79.14, 395.51],
       [133.1, 79.34, 417.1]
     ]
   },
@@ -1072,9 +1075,9 @@
         }
       },
       "spawn": [
-        {"definition": "incoming_warrior", "at": [111.1, 81.13, 363.1]},
-        {"definition": "incoming_warrior", "at": [115.1, 81.13, 363.1]},
-        {"definition": "incoming_mage", "at": [113.1, 81.13, 365.1]}
+        {"definition": "incoming_warrior", "at": [111.1, 80.85, 363.1]},
+        {"definition": "incoming_warrior", "at": [115.1, 80.23, 363.1]},
+        {"definition": "incoming_mage", "at": [113.1, 80.47, 365.1]}
       ]
     },
     {
@@ -1087,8 +1090,8 @@
         }
       },
       "spawn": [
-        {"definition": "incoming_warrior", "at": [112.2, 79.51, 394.0]},
-        {"definition": "incoming_mage", "at": [111.2, 79.51, 397.0]}
+        {"definition": "incoming_warrior", "at": [112.2, 79.35, 394.0]},
+        {"definition": "incoming_mage", "at": [111.2, 79.74, 397.0]}
       ]
     },
     {
@@ -1101,8 +1104,8 @@
         }
       },
       "spawn": [
-        {"definition": "incoming_warrior", "at": [132.42, 79.34, 418.06]},
-        {"definition": "incoming_warrior", "at": [136.42, 79.34, 418.06]},
+        {"definition": "incoming_warrior", "at": [132.42, 79.45, 418.06]},
+        {"definition": "incoming_warrior", "at": [136.42, 79.23, 418.06]},
         {"definition": "incoming_mage", "at": [134.42, 79.34, 420.06]}
       ]
     }
@@ -1376,7 +1379,35 @@
   "source": [
     {
       "kind": "video",
+      "evidence": "5_U-uAzDuR4: stationary red peaks near X/Z 239/349 (40-58 s) and 195/294 (81-100 s). Brawler stands at 240/348.5 and 196/297 at contact (64-66 and 105-108 s). YiiSNx4cjZw 58/86 s, PkDgb0sfUD8 36/50 s and wlFOW5TbYSI 84/112 s show approaches from the same passages. The other peaks near 255/343 and 204/306 are out of melee range at contact."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23); second Y estimated from nearby ledge at 201.25/298.11 in client-baseline-20261129T224422Z. Verify both bases and mouth directions in the client. Dormant drones retain their offsets from the tunnels."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 frames 5567, 5570, 5645, 5688, 5708 at 30 fps: Drone Fauzz's bar steps through about 85%, 70%, 34%, 16%, empty. Level 9 Brawler, 776 basics, 1955 super, then 931. YiiSNx4cjZw at 204/206 s also shows roughly 73% to 64% across a 466 hit."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Drone Fauzz only: 5320 solo HP. Assuming two 776 hits, 1955, then two 931 hits and truncated whole percent bars gives a fit of 5314-5346. Initial hits overlap the bar's entrance and the last damage numeral is obscured. Not a captured maximum."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4, 30 fps: tunnel 1 has about 88/112 green pixels after 776 damage (frame 1930) and 28/112 after another 1955 (1965); empty at 1970, debris at 1974. Tunnel 2 has about 52/118 after 1955 (3186), 24/118 after another 931 (3215), empty at 3227. (R) 3600 solo HP fits all four plateaus within 2 pixels; the recording does not print a maximum."
+    },
+    {
+      "kind": "video",
       "evidence": "5_U-uAzDuR4 64-66/106 s, YiiSNx4cjZw 58-62/84-96 s and PkDgb0sfUD8 38-40 s: marked Bixie Tunnels have a red down arrow above their bar. (R) Composite 16391, emitter 22220, arrow_combat_overhead_red.xml at 6 m for model 1906. Wall decoration is not a combat target."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 at 30 fps, frames 1840-1868 and 3018-3054: gold sprays from the dark opening as the drones come out together, before the tunnel is struck. Separate from the dust when it falls."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) sg_spawner_bixie_01.adr maps amb_oneshot_01 (AnimationTypes 2001) to com_spawn, not 1112. Composite 16303 bixie-spawn uses 22115 honey and honey_chunks, projected forwards for one second. The skeleton's MOUTH_LEFT and MOUTH_RIGHT are at local Z 1.76 m after COG, X -0.92 to 0.82 m. Pair starts 1.75 m forward, 0.35 m either side on the floor; exact spacing and trigger frame inferred."
     },
     {
       "kind": "video",
@@ -1404,7 +1435,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_bixie_hive needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13003*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
+      "evidence": "(R) The fork's scene layout, not a captured one; local kinds take ids 13003*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
+    },
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261217T104517Z: fight 13003 loaded sg_bixie_hive; checked defense waves, Drone Fauzz, results with and without the rescue bonus, and return."
     },
     {
       "kind": "reconstructed",
@@ -1452,7 +1487,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A74: heights are the client's own floor at each spot (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
+      "evidence": "(R) A74: group centres use native floor measurements (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); individual guards, wave positions and hearts use the exposed room floor where the shared height missed by over 10 cm. The second tunnel stays embedded; its outlet is 1.05 m higher to match the walkable lip (native drop near 195.92, 295.49, not a measured animation offset); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
     },
     {
       "kind": "reconstructed",

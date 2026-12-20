@@ -13,18 +13,25 @@
     "zone": 1211,
     "arena": "sh_deep_mines",
     "arrive": [
-      151.24,
-      11.72,
-      117.88
+      -14.76,
+      10.05,
+      135.76
+    ],
+    "heading": [
+      1,
+      0,
+      0
     ],
     "exit_door": [
-      -9.61,
-      10.05,
-      139.18
-    ]
+      100.72,
+      10.17,
+      9.25
+    ],
+    "exit_requires_use": true,
+    "fall_below": -4
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -36,429 +43,197 @@
       "quick_loss_per_s": 500
     }
   },
-  "kinds": {
-    "robgoblin_knuckle_head": {
-      "definition_id": 950065,
-      "name": "Robgoblin Knuckle Head",
-      "name_id": 6471,
-      "model_id": 4,
-      "rank": "normal"
-    },
-    "rock_crawler": {
-      "definition_id": 950062,
-      "name": "Rock Crawler",
-      "name_id": 6478,
-      "model_id": 412,
-      "rank": "normal"
-    },
-    "elder_rock_crawler": {
-      "definition_id": 950063,
-      "name": "Elder Rock Crawler",
-      "name_id": 6479,
-      "model_id": 412,
-      "rank": "normal"
-    },
-    "tuga_the_bruiser": {
-      "definition_id": 1404522,
-      "name": "Tuga the Bruiser",
-      "name_id": 6472,
-      "model_id": 786,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
-  },
-  "actors": {
-    "g1": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        145.81,
-        8.27,
-        151.66
-      ],
-      "heading": 2.908,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "rock_crawler",
-      "at": [
-        148.59,
-        5.36,
-        158.43
-      ],
-      "heading": 3.126,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        145.2,
-        9.0,
-        147.2
-      ],
-      "heading": 2.731,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "rock_crawler",
-      "at": [
-        169.75,
-        4.55,
-        180.1
-      ],
-      "heading": -3.041,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        166.8,
-        4.2,
-        178.87
-      ],
-      "heading": 2.938,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        170.21,
-        5.2,
-        183.24
-      ],
-      "heading": -3.03,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        131.78,
-        15.5,
-        210.86
-      ],
-      "heading": 1.646,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        128.88,
-        15.55,
-        210.54
-      ],
-      "heading": 1.619,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "rock_crawler",
-      "at": [
-        131.39,
-        15.46,
-        206.17
-      ],
-      "heading": 1.381,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        120.35,
-        9.76,
-        173.18
-      ],
-      "heading": 0.631,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "rock_crawler",
-      "at": [
-        119.84,
-        9.9,
-        176.59
-      ],
-      "heading": 0.873,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        117.72,
-        9.47,
-        172.34
-      ],
-      "heading": 0.743,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "rock_crawler",
-      "at": [
-        75.6,
-        10.98,
-        171.0
-      ],
-      "heading": 1.511,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        72.66,
-        10.94,
-        172.3
-      ],
-      "heading": 1.625,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        75.44,
-        10.97,
-        167.74
-      ],
-      "heading": 1.207,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        59.92,
-        10.28,
-        142.96
-      ],
-      "heading": -0.294,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        62.79,
-        9.52,
-        140.36
-      ],
-      "heading": -0.442,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "rock_crawler",
-      "at": [
-        60.12,
-        9.51,
-        139.27
-      ],
-      "heading": -0.23,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "robgoblin_knuckle_head",
-      "at": [
-        21.44,
-        10.09,
-        136.74
-      ],
-      "heading": 1.463,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "rock_crawler",
-      "at": [
-        24.42,
-        10.14,
-        137.98
-      ],
-      "heading": 1.597,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        18.73,
-        9.94,
-        135.46
-      ],
-      "heading": 1.385,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "tuga_the_bruiser",
-      "at": [
-        -7.69,
-        10.11,
-        135.23
-      ],
-      "heading": 1.595,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.3
-    }
-  },
   "points": {
-    "w1": [
-      [
-        -8.84,
-        10.05,
-        132.17
-      ],
-      [
-        -12.3,
-        10.05,
-        133.04
-      ]
+    "upper_patrol": [
+      [130, 15.548, 206], [131.105, 15.548, 206.092], [133.945, 14.714, 206.329], [142, 14.714, 207],
+      [148, 14.714, 207], [153.6, 14.714, 207.96], [154.834, 14.588, 207.741], [157.215, 13.528, 207.318],
+      [159, 12.904, 207], [162.518, 11.447, 205.241], [163.465, 10.947, 204.767], [165, 10.657, 204],
+      [166.552, 9.996, 201.517], [168.276, 9.91, 198.759], [169.179, 9.48, 197.314], [170, 8.919, 196],
+      [170, 8.542, 193], [170.0, 8.438, 192.391], [170, 5.65, 186], [169.919, 5.382, 185.194],
+      [169.774, 5.291, 183.742], [169.516, 4.792, 181.161], [169, 3.508, 176], [168.348, 3.433, 174.478],
+      [166, 3.902, 169], [156, 4.439, 166], [150, 4.877, 162], [149, 5.654, 156],
+      [149.0, 7.756, 152.429], [149.0, 8.219, 151.572], [149, 8.377, 151], [149.0, 8.632, 147.108],
+      [149, 9.044, 145], [151, 10.518, 139], [152.037, 11.0, 136.926], [155, 11.0, 131],
+      [156, 11.0, 124]
+    ],
+    "miner_route": [
+      [155, 11.0, 131], [152.037, 11.0, 136.926], [151, 10.518, 139], [149, 9.044, 145],
+      [149.0, 8.632, 147.108], [149, 8.377, 151], [149.0, 7.756, 152.429], [149, 5.654, 156],
+      [150, 4.877, 162], [156, 4.439, 166], [164, 4.033, 168], [169, 3.617, 172],
+      [169.0, 3.45, 175.755], [169, 4.512, 180], [170, 5.65, 186], [170, 8.542, 193],
+      [168.909, 8.818, 195.182], [167.455, 9.805, 198.091], [166, 10.049, 201], [163.13, 10.823, 202.913],
+      [160, 12.318, 205], [154, 14.697, 206], [149, 14.714, 206], [139, 14.798, 206],
+      [133.953, 14.714, 206.721], [132, 15.284, 207], [131.103, 15.548, 206.282], [127, 15.534, 203],
+      [126.4, 15.17, 197.6], [126, 15.283, 194], [126.0, 15.195, 190.64], [126, 14.907, 190],
+      [126.0, 13.889, 188.024], [126.0, 12.854, 185.137], [126, 12.154, 182], [125.324, 10.32, 174.559],
+      [125, 10.202, 171], [126, 10.384, 167], [126.0, 9.959, 164.773], [126.0, 8.708, 161.54],
+      [126, 8.366, 160], [124.853, 6.666, 153.12], [124, 6.04, 148], [123.492, 5.743, 142.918],
+      [123, 5.78, 138], [120, 5.867, 134], [117.869, 5.932, 134.0], [113.443, 4.791, 134.0],
+      [110, 4.849, 134], [101, 4.983, 134], [98.388, 5.017, 134.327], [93, 6.215, 135],
+      [86, 7.91, 135], [78, 10.075, 135], [76.579, 10.395, 134.526], [73.579, 10.395, 133.526],
+      [72, 10.164, 133], [70.815, 10.13, 130.63], [70, 10.497, 129], [70.0, 10.617, 126.081],
+      [70, 11.452, 123], [71.012, 12.083, 121.15], [73.66, 12.675, 116.31]
     ]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_knuckle_head",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "elder_rock_crawler",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "kinds": {
+    "miner": {"definition_id": 1404507, "name": "Trapped Miner", "name_id": 10006, "model_id": 382, "rank": "minion", "side": "ally", "nameplate": "normal"},
+    "boulder": {"definition_id": 1404508, "name": "Cave In", "name_id": 24743, "model_id": 480, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "rock": {"definition_id": 1404509, "name": "Cave In", "name_id": 24743, "model_id": 544, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "robgoblin": {"definition_id": 1404501, "name": "Robgoblin", "name_id": 2232, "model_id": 4, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 13, "move_speed": 5.5}},
+    "robgoblin_scout": {"definition_id": 1404502, "name": "Robgoblin", "name_id": 2232, "model_id": 190, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 13, "move_speed": 5.5}},
+    "wizard": {"definition_id": 1404503, "name": "Robgoblin Wizard", "name_id": 6648, "model_id": 188, "rank": "tough", "power_up_table": "mine_guardian", "nameplate": "normal", "behaviour": {"notice": 16, "move_speed": 4.5, "stance": {"move": "keep_away", "min": 5, "max": 14, "attack": "mine_fireball"}}},
+    "taraz": {"definition_id": 1404504, "name": "Taraz", "name_id": 36922, "model_id": 4, "rank": "tough", "nameplate": "prominent", "max_health": 7500, "power_up_table": "mine_guardian", "behaviour": {"notice": 20, "move_speed": 4.5, "stance": {"move": "keep_away", "min": 5, "max": 18, "attack": "taraz_dynamite"}, "rules": [{"id": "call", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 36972, "how": "red"}}]}]}},
+    "apartment": {"definition_id": 1404505, "name": "Robgoblin Mobile Apartment", "name_id": 147973, "model_id": 1914, "rank": "object", "nameplate": "normal", "max_health": 7200, "target_radius": 2, "death_effect_id": 16317},
+    "pyromancer": {"definition_id": 1404506, "name": "Robgoblin Pyromancer", "name_id": 430417, "model_id": 191, "rank": "tough", "nameplate": "prominent", "behaviour": {"notice": 16, "move_speed": 4.5, "stance": {"move": "keep_away", "min": 5, "max": 14, "attack": "mine_fireball"}}},
+    "tuga_the_bruiser": {"definition_id": 1404522, "name": "Tuga the Bruiser", "name_id": 6472, "model_id": 786, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "overhead_effect_id": 5486, "behaviour": {"notice": 16, "move_speed": 5.5, "rules": [
+      {"id": "burp", "when": {"every": {"ms": 500, "first_ms": 2000}}, "if": [{"target_within": 4}], "cooldown_ms": 12000, "do": [{"say": {"text_id": 36976, "how": "bubble"}}, {"attack": {"id": "tuga_burp"}}]},
+      {"id": "half_health", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"say": {"text_id": 4845, "how": "bubble"}}]}
+    ]}}
+  },
+  "actors": {
+    "miner": {"definition": "miner", "at": [156.34, 10.889, 118.24], "heading": 0.21, "tint_alias": "01-blue", "dormant": true, "pose": {"effect": 5567}},
+    "cave_in": {"definition": "boulder", "at": [79.2, 13.034, 112.6], "scale": 0.82, "heading": -0.86},
+    "rock_core": {"definition": "boulder", "at": [81, 13.108, 107], "scale": 2.5, "heading": 0.5, "tags": ["rubble"]},
+    "rock_left": {"definition": "rock", "at": [78.6, 13.13, 104.2], "scale": 2.7, "heading": 0.3, "tags": ["rubble"]},
+    "rock_right": {"definition": "rock", "at": [83.7, 13.04, 109.6], "scale": 2.9, "heading": -1.3, "tags": ["rubble"]},
+    "guard_1": {"definition": "robgoblin", "at": [20.4, 9.94, 132.93], "heading": -1.49},
+    "guard_2": {"definition": "robgoblin_scout", "at": [25.46, 9.95, 137.29], "heading": -1.609},
+    "guard_3": {"definition": "robgoblin", "at": [26.77, 10.33, 132.48], "heading": -1.492},
+    "guard_4": {"definition": "robgoblin_scout", "at": [18.48, 10.44, 138.32], "heading": -1.648},
+    "guard_5": {"definition": "robgoblin", "at": [37.26, 9.96, 140.95], "heading": -1.67},
+    "guard_6": {"definition": "robgoblin_scout", "at": [45.66, 9.59, 136.56], "heading": -1.584},
+    "guard_7": {"definition": "robgoblin", "at": [46.6, 9.67, 131.22], "heading": -1.497},
+    "guard_8": {"definition": "robgoblin_scout", "at": [50.11, 10.55, 177.11], "heading": -3.032},
+    "guard_9": {"definition": "robgoblin", "at": [47.29, 10.61, 173.5], "heading": -3.097},
+    "guard_10": {"definition": "robgoblin_scout", "at": [48.16, 10.58, 170.64], "heading": -3.068},
+    "apartment_1": {"definition": "apartment", "at": [37.27, 10.87, 171.2], "heading": 2.904, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "crew_1", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "crew_1_1": {"definition": "robgoblin", "at": [37.27, 10.87, 171.2], "heading": 2.904, "dormant": true, "tags": ["crew_1", "replenishing"]},
+    "crew_1_2": {"definition": "robgoblin_scout", "at": [37.27, 10.87, 171.2], "heading": 2.904, "dormant": true, "tags": ["crew_1", "replenishing"]},
+    "crew_1_3": {"definition": "robgoblin", "at": [37.27, 10.87, 171.2], "heading": 2.904, "dormant": true, "tags": ["crew_1", "replenishing"]},
+    "wizard_1": {"definition": "wizard", "at": [40.36, 12.85, 183.62], "heading": 3.029},
+    "guard_13": {"definition": "robgoblin", "at": [44.49, 12.91, 179.4], "heading": 3.114},
+    "guard_14": {"definition": "robgoblin_scout", "at": [41.35, 12.27, 178.24], "heading": 3.039},
+    "apartment_2": {"definition": "apartment", "at": [121.4, 15.47, 203.85], "heading": -1.815, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "crew_2", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "crew_2_1": {"definition": "robgoblin", "at": [121.4, 15.47, 203.85], "heading": -1.815, "dormant": true, "tags": ["crew_2", "replenishing"]},
+    "crew_2_2": {"definition": "robgoblin_scout", "at": [121.4, 15.47, 203.85], "heading": -1.815, "dormant": true, "tags": ["crew_2", "replenishing"]},
+    "crew_2_3": {"definition": "robgoblin", "at": [121.4, 15.47, 203.85], "heading": -1.815, "dormant": true, "tags": ["crew_2", "replenishing"]},
+    "guard_16": {"definition": "robgoblin_scout", "at": [125.35, 14.24, 188.7], "heading": -1.63},
+    "guard_17": {"definition": "robgoblin", "at": [121.43, 15.29, 191.3], "heading": -1.665},
+    "guard_18": {"definition": "robgoblin_scout", "at": [126.06, 15.3, 199.67], "heading": -1.756, "behaviour": {"notice": 13, "move_speed": 5.5, "rules": [{"id": "call", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 36887, "how": "bubble"}}]}]}},
+    "guard_19": {"definition": "robgoblin", "at": [128.64, 15.55, 204.71], "heading": -1.805},
+    "guard_20": {"definition": "robgoblin_scout", "at": [130.24, 15.47, 200.92], "heading": -1.761},
+    "guard_21": {"definition": "robgoblin", "at": [133.41, 15.16, 194.56], "heading": -1.688},
+    "wizard_2": {"definition": "wizard", "at": [122.96, 5.85, 131.93], "heading": 0.046},
+    "guard_23": {"definition": "robgoblin", "at": [121.56, 5.83, 135.67], "heading": 0.07},
+    "guard_24": {"definition": "robgoblin_scout", "at": [117.73, 5.83, 134.55], "heading": 0.127},
+    "guard_25": {"definition": "robgoblin", "at": [126.78, 5.77, 137.47], "heading": -0.012},
+    "guard_26": {"definition": "robgoblin_scout", "at": [153.6, 14.714, 207.96], "heading": 1.56, "behaviour": {"notice": 13, "move_speed": 4.22, "stance": {"move": "route", "id": "upper_patrol", "attack": "melee"}}},
+    "guard_27": {"definition": "robgoblin", "at": [162.98, 4.73, 172.4], "heading": -0.258},
+    "guard_28": {"definition": "robgoblin_scout", "at": [166.96, 3.75, 171.58], "heading": -0.352},
+    "guard_29": {"definition": "robgoblin", "at": [164.23, 4.27, 175.58], "heading": -0.317},
+    "guard_30": {"definition": "robgoblin_scout", "at": [168.53, 3.43, 174.64], "heading": -0.421},
+    "guard_31": {"definition": "robgoblin", "at": [171.57, 3.43, 174.87], "heading": -0.498},
+    "wizard_3": {"definition": "wizard", "at": [150.64, 11.0, 132.54], "heading": 0.402},
+    "wizard_4": {"definition": "wizard", "at": [161.91, 11.0, 124.1], "heading": 0.13},
+    "taraz": {"definition": "taraz", "at": [158.66, 11.0, 119.0], "heading": 0.176, "tags": ["leaders"]},
+    "guard_37": {"definition": "robgoblin", "at": [85.25, 13.06, 82.47], "heading": -0.33},
+    "guard_38": {"definition": "robgoblin_scout", "at": [91.53, 13.05, 81.23], "heading": -0.471},
+    "guard_39": {"definition": "robgoblin", "at": [91.54, 13.07, 86.71], "heading": -0.543},
+    "wizard_5": {"definition": "wizard", "at": [86.13, 12.6, 75.42], "heading": -0.296},
+    "guard_41": {"definition": "robgoblin", "at": [86.89, 10.54, 40.06], "heading": -0.021},
+    "guard_42": {"definition": "robgoblin_scout", "at": [89.12, 10.77, 30.89], "heading": -0.067},
+    "guard_43": {"definition": "robgoblin", "at": [92.73, 11.0, 34.87], "heading": -0.161},
+    "guard_44": {"definition": "robgoblin_scout", "at": [99.3, 10.15, 30.53], "heading": -0.285},
+    "guard_45": {"definition": "robgoblin", "at": [104.87, 10.56, 27.25], "heading": -0.371},
+    "guard_46": {"definition": "robgoblin_scout", "at": [108.24, 10.69, 32.01], "heading": -0.471},
+    "guard_47": {"definition": "robgoblin", "at": [106.25, 10.93, 40.72], "heading": -0.525},
+    "apartment_3": {"definition": "apartment", "at": [106.98, 10.54, 24.06], "heading": -0.386, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "crew_3", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "crew_3_1": {"definition": "robgoblin", "at": [106.98, 10.54, 24.06], "heading": -0.386, "dormant": true, "tags": ["crew_3", "replenishing"]},
+    "crew_3_2": {"definition": "robgoblin_scout", "at": [106.98, 10.54, 24.06], "heading": -0.386, "dormant": true, "tags": ["crew_3", "replenishing"]},
+    "crew_3_3": {"definition": "robgoblin", "at": [106.98, 10.54, 24.06], "heading": -0.386, "dormant": true, "tags": ["crew_3", "replenishing"]},
+    "guard_49": {"definition": "robgoblin", "at": [107.57, 11.0, 53.54], "heading": -0.775},
+    "guard_50": {"definition": "robgoblin_scout", "at": [111.35, 12.93, 48.32], "heading": -0.749},
+    "boss": {"definition": "tuga_the_bruiser", "at": [97.46, 10.19, -0.2], "heading": -0.134, "boss": true, "tags": ["leaders"], "dormant": true},
+    "apartment_4": {"definition": "apartment", "at": [85.56, 17.19, 8.51], "heading": 0.266, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "crew_4", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "crew_4_1": {"definition": "robgoblin", "at": [85.56, 17.19, 8.51], "heading": 0.266, "dormant": true, "tags": ["crew_4", "replenishing"]},
+    "crew_4_2": {"definition": "robgoblin_scout", "at": [85.56, 17.19, 8.51], "heading": 0.266, "dormant": true, "tags": ["crew_4", "replenishing"]},
+    "crew_4_3": {"definition": "robgoblin", "at": [85.56, 17.19, 8.51], "heading": 0.266, "dormant": true, "tags": ["crew_4", "replenishing"]},
+    "apartment_5": {"definition": "apartment", "at": [97.75, 10.23, -4.41], "heading": -0.127, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "crew_5", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "crew_5_1": {"definition": "robgoblin", "at": [97.75, 10.23, -4.41], "heading": -0.127, "dormant": true, "tags": ["crew_5", "replenishing"]},
+    "crew_5_2": {"definition": "robgoblin_scout", "at": [97.75, 10.23, -4.41], "heading": -0.127, "dormant": true, "tags": ["crew_5", "replenishing"]},
+    "crew_5_3": {"definition": "robgoblin", "at": [97.75, 10.23, -4.41], "heading": -0.127, "dormant": true, "tags": ["crew_5", "replenishing"]},
+    "patrol_west": {"definition": "robgoblin", "at": [148, 14.714, 207], "heading": 1.56, "behaviour": {"notice": 13, "move_speed": 4.22, "stance": {"move": "route", "id": "upper_patrol", "attack": "melee"}}},
+    "patrol_east": {"definition": "robgoblin", "at": [159, 12.904, 207], "heading": 1.56, "behaviour": {"notice": 13, "move_speed": 4.22, "stance": {"move": "route", "id": "upper_patrol", "attack": "melee"}}},
+    "pyromancer": {"definition": "pyromancer", "at": [192, 3.76, 154], "heading": -0.775}
+  },
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 6688,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 6688, "target": {"tag": "leaders"}, "count": 2, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 7034, "target": {"actor": "pyromancer"}, "bonus": true},
+    {"id": "escort", "kind": "escort", "target": {"actor": "miner"}, "route": "miner_route", "to": "cave_in", "speed": 6.35, "follow_m": 12}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "rescue", "when": {"died": {"tag": "actor:taraz"}}, "once": true, "do": [{"wake": {"tag": "actor:miner"}}, {"on": "actor:miner", "say": {"text_id": 37128, "how": "green"}, "wait_ms": 100}, {"on": "actor:miner", "say": {"text_id": 37130, "how": "green"}, "wait_ms": 4000}, {"on": "actor:miner", "say": {"text_id": 37133, "how": "green"}, "wait_ms": 4000}, {"signal": {"name": "follow_miner"}, "wait_ms": 1500}, {"set_objective": {"id": "escort", "state": "active"}, "wait_ms": 400}]},
+    {"id": "arrival", "when": {"objective_done": {"id": "escort"}}, "once": true, "do": [{"phase": {"n": 1}}, {"on": "actor:miner", "say": {"text_id": 37171, "how": "bubble"}}]},
+    {"id": "blast", "when": {"objective_done": {"id": "escort"}}, "once": true, "do": [{"on": "actor:miner", "attack": {"id": "miner_dynamite"}, "wait_ms": 4200}, {"on": "actor:miner", "say": {"text_id": 37174, "how": "bubble"}, "wait_ms": 1150}, {"on": "actor:miner", "leave": {}, "wait_ms": 900}, {"on": "actor:cave_in", "effect": {"id": 5388, "attach": true}, "wait_ms": 150}, {"on": "rubble", "leave": {}, "wait_ms": 800}, {"wake": {"tag": "actor:boss"}}, {"on": "actor:cave_in", "leave": {}, "wait_ms": 1300}]},
+    {"id": "follow", "when": {"signal": {"name": "follow_miner"}}, "if": [{"phase": 0}], "do": [{"say": {"text_id": 419886, "how": "notice_green"}}, {"signal": {"name": "follow_miner"}, "wait_ms": 10000}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425]
+    },
+    "job_xp": 160,
     "wheel": [
-      {"item_id": 75098, "name_id": 131982, "icon_id": 3217, "job": 2},
-      {"item_id": 75410, "name_id": 131154, "icon_id": 3717, "job": 2},
-      {"item_id": 75387, "name_id": 131131, "icon_id": 1200, "job": 2},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 2},
-      {"item_id": 75068, "name_id": 131952, "icon_id": 3145, "job": 11},
-      {"item_id": 75345, "name_id": 131089, "icon_id": 3717, "job": 11},
-      {"item_id": 75322, "name_id": 131066, "icon_id": 1200, "job": 11},
-      {"item_id": 76107, "name_id": 133115, "icon_id": 5357, "job": 11},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 11},
-      {"item_id": 75158, "name_id": 132042, "icon_id": 3253, "job": 12},
-      {"item_id": 75540, "name_id": 131284, "icon_id": 3717, "job": 12},
-      {"item_id": 75517, "name_id": 131261, "icon_id": 1200, "job": 12},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 12},
-      {"item_id": 75128, "name_id": 132012, "icon_id": 3129, "job": 32},
-      {"item_id": 75475, "name_id": 131219, "icon_id": 3717, "job": 32},
-      {"item_id": 75452, "name_id": 131196, "icon_id": 1200, "job": 32},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 32},
       {"item_id": 75008, "name_id": 131892, "icon_id": 3111, "job": 35},
-      {"item_id": 75215, "name_id": 130959, "icon_id": 3717, "job": 35},
+      {"item_id": 75761, "name_id": 132769, "icon_id": 2403, "job": 35},
       {"item_id": 75192, "name_id": 130936, "icon_id": 1200, "job": 35},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75215, "name_id": 130959, "icon_id": 3717, "job": 35},
       {"item_id": 75038, "name_id": 131922, "icon_id": 3123, "job": 43},
-      {"item_id": 75280, "name_id": 131024, "icon_id": 3717, "job": 43},
+      {"item_id": 75882, "name_id": 132890, "icon_id": 5656, "job": 43},
       {"item_id": 75257, "name_id": 131001, "icon_id": 1200, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3}
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75280, "name_id": 131024, "icon_id": 3717, "job": 43},
+      {"item_id": 75068, "name_id": 131952, "icon_id": 3145, "job": 11},
+      {"item_id": 76107, "name_id": 133115, "icon_id": 5357, "job": 11},
+      {"item_id": 75322, "name_id": 131066, "icon_id": 1200, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 75345, "name_id": 131089, "icon_id": 3717, "job": 11},
+      {"item_id": 75098, "name_id": 131982, "icon_id": 3217, "job": 2},
+      {"item_id": 76237, "name_id": 133245, "icon_id": 5404, "job": 2},
+      {"item_id": 75387, "name_id": 131131, "icon_id": 1200, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 75410, "name_id": 131154, "icon_id": 3717, "job": 2},
+      {"item_id": 75128, "name_id": 132012, "icon_id": 3129, "job": 32},
+      {"item_id": 76347, "name_id": 133355, "icon_id": 5458, "job": 32},
+      {"item_id": 75452, "name_id": 131196, "icon_id": 1200, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 75475, "name_id": 131219, "icon_id": 3717, "job": 32},
+      {"item_id": 75158, "name_id": 132042, "icon_id": 3253, "job": 12},
+      {"item_id": 76425, "name_id": 133433, "icon_id": 5669, "job": 12},
+      {"item_id": 75517, "name_id": 131261, "icon_id": 1200, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
+      {"item_id": 75540, "name_id": 131284, "icon_id": 3717, "job": 12}
     ],
-    "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 80,
+    "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 12: scene sh_deep_mines, 7 groups standing at the start, 1 coming later, the boss Tuga the Bruiser last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5699, 7450, icon 667 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sh_deep_mines needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14045*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/deep_mines.json, its notes page and the fork battle; under the id (14045) quests name."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Deep Mines' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Deep_Mines.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "video", "evidence": "ntfl7iPCKT8 158s red Taraz: prefix. Tuga's Urrrrrp! bubbles at 288.8, 300.8, 312.5, 324.5, then 341.4 after pursuit and 353s. Why I oughta! (Global.Text 4845) at 315.88s as the bar crosses half. (R) Twelve-second cooldown in melee and one half-health retort."},
+    {"kind": "video", "evidence": "ntfl7iPCKT8 0–44s: 5 knockouts, two leaders, optional Pyromancer, first cart and orange hat. 83s green outlet; 156–184s two wizards then Taraz, explosions and 34 coins. 300–364s Tuga, green burp, zero bar and door; apartments can survive him."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.92–94: start, groups, patrol anchor, five apartments, wizard positions, Taraz, Tuga and exit. Heights from sh_deep_mines walkable triangles."},
+    {"kind": "client", "evidence": "Models.txt 4, 190, 188, 191, 786 and 1914. Global.Text 6688, 7034, 36887, 36972, 36976. Composite effects 16335 and 16317 are the Robgoblin spawn and wood explosion."},
+    {"kind": "video", "evidence": "ntfl7iPCKT8 184–246s: three green lines after Taraz, marked miner takes the long way back past the patrol and over the bridge, throws at the blockage, leaves in the smoke. Follow notice fades and renews at 202/212/222/232s; both cave-in lines are bubbles only. Two HUD goals throughout."},
+    {"kind": "video", "evidence": "ntfl7iPCKT8 243.88–246.7s: fire by the fence, goodbye, miner vanishes, then gray dust at 245.38s before the wall clears."},
+    {"kind": "client", "evidence": "Global.Text 10006, 37128, 37130, 37133, 419886, 37171 and 37174. dwarf_miner_m.adr contains 01-blue (shirt at ntfl7iPCKT8 242.9s) and maps com_range_attack_01 (1101) to dwarf_buren_amb_throw.gr2. Green arrow 5567; fire-smoke explosion 5361 and cave-in smoke 5388 at the exposed face, not inside the wall. (R) Foreground rock and wall fit to terrain."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc p.93 endpoints, minimap turns and collision floors constrain the route. Waypoints, follow distance, timing, boulder pile, arrow onset and holding Tuga until the blast are inferred."},
+    {"kind": "video", "evidence": "ntfl7iPCKT8 minimap 89–141s: a moving file leaves the Taraz side, passes the orange crystal guards, turns near the cleared apartment around 121s, then meets the Warrior on the return. Doc p.93: three patrollers at 153.60, 14.75, 207.96. (R) Endpoints, speed and stagger fitted to those turns."},
+    {"kind": "wiki", "evidence": "FR_Place_Deep_Mines: five wizards and Taraz pay 17 each. Build guide: 160 stars or less, 80 coins or five job prizes on the wheel and bonus clothing from two sets."},
+    {"kind": "reconstructed", "evidence": "(R) Pyromancer not visited on film: assign the lower side passage and male mage. Guard variants, patrol spacing, facings, Taraz model, combat balance, summon cadence and number of reserves are inferred. Star payout uses the documented ceiling."}
   ]
 }

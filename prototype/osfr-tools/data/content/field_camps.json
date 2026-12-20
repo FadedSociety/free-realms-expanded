@@ -2,36 +2,6 @@
   "schema_version": 1,
   "camps": [
     {
-      "id": "anon-troll-ice-ice-troll",
-      "definition": "ice_troll",
-      "level": 9,
-      "respawn_seconds": 90,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003756,
-        100000003759,
-        100000003760
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 3 drawn bodies on model 100 (spawn_guid 100000003756..100000003760); npc-interactivity census 2026-10-29 section 7, record def:100:0:, tier enemy, rule U3, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json ice_troll; level 9 is a local choice (the definition has no level); respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
       "id": "anon-ghostdwarf-m-miner-01-w58b-ghost-dwarf",
       "definition": "w58b_ghost_dwarf",
       "level": 5,
@@ -47,8 +17,7 @@
         100000001499,
         100000001500,
         100000001501,
-        100000001502,
-        100000003761
+        100000001502
       ],
       "source": [
         {
@@ -62,35 +31,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-floren-floren-default1",
-      "definition": "floren",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003383,
-        100000003384
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 2 drawn bodies on model 134 (spawn_guid 100000003383..100000003384); npc-interactivity census 2026-10-29 section 7, record def:134:0:Default1, tier enemy, rule U3, confidence medium. Today they stand as friendly NPC actors."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json floren; level 5 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
       "attacks_in_overworld": false
@@ -173,7 +117,7 @@
       "respawn_seconds": 60,
       "aggro_range": 8.0,
       "leash_radius": 12.0,
-      "behaviour": "field_roamer",
+      "behaviour": "stationary",
       "power_up_table": "standard",
       "members": [
         100000003398
@@ -195,35 +139,6 @@
       "attacks_in_overworld": false
     },
     {
-      "id": "anon-wolf-vinegolum-vicious-vinewolf",
-      "definition": "vicious_vinewolf",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000002872,
-        100000003745
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 2 drawn bodies on model 142 (spawn_guid 100000002872..100000003745); npc-interactivity census 2026-10-29 section 7, record def:142:0:, tier enemy, rule U3, confidence low. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json vicious_vinewolf; level 5 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
       "id": "anon-manguana-m-base-w58-sandscale-hunter-l3-enemy",
       "definition": "w58_sandscale_hunter_l3_enemy",
       "level": 3,
@@ -233,7 +148,6 @@
       "behaviour": "field_roamer",
       "power_up_table": "standard",
       "members": [
-        100000003859,
         100000003861
       ],
       "source": [
@@ -248,6 +162,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
       "attacks_in_overworld": false
@@ -339,12 +257,8 @@
       "behaviour": "field_roamer",
       "power_up_table": "standard",
       "members": [
-        100000002568,
-        100000002569,
         100000003154,
         100000003155,
-        100000003382,
-        100000003780,
         100000004506,
         100000004507,
         100000006251
@@ -365,6 +279,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
       "attacks_in_overworld": false
@@ -396,125 +314,6 @@
         }
       ],
       "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-troll-scout-troll-roughguard",
-      "definition": "troll_roughguard",
-      "level": 9,
-      "respawn_seconds": 90,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003805,
-        100000003806
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 2 drawn bodies on model 182 (spawn_guid 100000003805..100000003806); npc-interactivity census 2026-10-29 section 7, record def:182:0:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json troll_roughguard; level 9 is that definition; respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-bear-vinegolem-fungus-fungus-golem",
-      "definition": "fungus_golem",
-      "level": 20,
-      "respawn_seconds": 120,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003770,
-        100000004841
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 2 drawn bodies on model 235 (spawn_guid 100000003770..100000004841); npc-interactivity census 2026-10-29 section 7, record def:235:0:, tier enemy, rule U3, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json fungus_golem; level 20 is that definition; respawn 120 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-bat-01-w58b-bats",
-      "definition": "w58b_bats",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003772
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 1 drawn bodies on model 28 (spawn_guid 100000003772..100000003772); npc-interactivity census 2026-10-29 section 7, record def:28:0:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58b_bats; level 5 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-maneatingplant-w58-nettleseed-nibbler-l5-enemy",
-      "definition": "w58_nettleseed_nibbler_l5_enemy",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000002871,
-        100000002873,
-        100000003746,
-        100000004839
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 4 drawn bodies on model 3250 (spawn_guid 100000002871..100000004839); npc-interactivity census 2026-10-29 section 7, record def:3250:0:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_nettleseed_nibbler_l5_enemy; level 5 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. Opens Nettleseed Nibblers (100003000034, nearest actor 366 m): wiki FR_Mob page: Battle Starter, Battles: 'Nettleseed Nibblers!'."
-        }
-      ],
-      "attacks_in_overworld": false,
-      "instance_enemy": true,
-      "instance": 100003000034
     },
     {
       "id": "nettleseed-nibbler-w58-nettleseed-nibbler-l5-enemy",
@@ -549,36 +348,6 @@
       "attacks_in_overworld": false,
       "instance_enemy": true,
       "instance": 100003000034
-    },
-    {
-      "id": "anon-wolf-generic-wolf",
-      "definition": "wolf",
-      "level": 3,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000002529,
-        100000003143,
-        100000003144
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 3 drawn bodies on model 3284 (spawn_guid 100000002529..100000003144); npc-interactivity census 2026-10-29 section 7, record def:3284:0:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json wolf; level 3 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
     },
     {
       "id": "anon-wolf-generic-wolf-2",
@@ -689,7 +458,6 @@
       "behaviour": "field_roamer",
       "power_up_table": "standard",
       "members": [
-        100000003860,
         100000004781
       ],
       "source": [
@@ -703,10 +471,14 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) FR_Mob:Sandscale_Scavenger places these monsters in Sunstone Valley. Use the field_roamer idle walk and proximity chase in the open-combat region."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
-      "attacks_in_overworld": false
+      "attacks_in_overworld": true
     },
     {
       "id": "sandscale-scavenger-w58-sandscale-scavenger-l3-enemy",
@@ -757,71 +529,10 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) FR_Mob:Sandscale_Scavenger places these monsters in Sunstone Valley. Use the field_roamer idle walk and proximity chase in the open-combat region."
         }
       ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-dwarf-m-bikerthug-skullz-skullz-brawler",
-      "definition": "skullz_brawler",
-      "level": 7,
-      "respawn_seconds": 90,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003741
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 1 drawn bodies on model 4011 (spawn_guid 100000003741..100000003741); npc-interactivity census 2026-10-29 section 7, record def:4011:0:, tier enemy, rule U3, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json skullz_brawler; level 7 is that definition; respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-dwarf-m-bikerthug-skullz-skullz-brawler-skullz-mohawkthug",
-      "definition": "skullz_brawler",
-      "level": 7,
-      "respawn_seconds": 90,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000003738,
-        100000003739,
-        100000003740,
-        100000003742,
-        100000003743,
-        100000003744
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 6 drawn bodies on model 4011 (spawn_guid 100000003738..100000003744); npc-interactivity census 2026-10-29 section 7, record def:4011:0:skullz_mohawkthug, tier enemy, rule U3, confidence high. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json skullz_brawler; level 7 is that definition; respawn 90 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
+      "attacks_in_overworld": true
     },
     {
       "id": "skullz-thug-skullz-brawler-skullz-mohawkthug",
@@ -961,7 +672,7 @@
       "attacks_in_overworld": false
     },
     {
-      "id": "anon-manguana-m-shaman-sandscale-water-seeker",
+      "id": "sandscale-magus",
       "definition": "sandscale_water_seeker",
       "level": 3,
       "respawn_seconds": 60,
@@ -970,23 +681,46 @@
       "behaviour": "field_roamer",
       "power_up_table": "standard",
       "members": [
-        100000003858
+        100000003865,
+        100000003866,
+        100000003873,
+        100000003875,
+        100000003879,
+        100000003880,
+        100000003885,
+        100000003886,
+        100000003887,
+        100000003892,
+        100000003895,
+        100000003907,
+        100000003909,
+        100000004784,
+        100000004786,
+        100000004787,
+        100000004788,
+        100000004802,
+        100000004803,
+        100000004807,
+        100000004808,
+        100000004809,
+        100000004813,
+        100000004814
       ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "FR_Mob:Sandscale_Magus identifies a Tier 1 and 2 Sunstone Valley monster at the Manguana camp and Sandscale Oasis. The archived drop list (page 2377, revision 45373) also records coins and Manguana Tribal Necklace."
+        },
+        {
           "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 1 drawn bodies on model 4047 (spawn_guid 100000003858..100000003858); npc-interactivity census 2026-10-29 section 7, record def:4047:0:, tier enemy, rule U3, confidence medium. Today they stand as friendly NPC actors."
+          "evidence": "npc_spawns_extra.json: only the 24 named Sandscale Magus bodies (439202, model 4047); not the two named Water Seekers or the anonymous shaman. All 24 homes are in region 10."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json sandscale_water_seeker; level 3 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) No separate Magus definition. Reuse the existing Manguana shaman combat and kill-credit archetype 930067 with each Magus's own name and position. Level, melee, roaming, proximity, respawn and standard power-ups follow the local Sandscale camp; no recovered spell or item drop rates."
         }
       ],
-      "attacks_in_overworld": false
+      "attacks_in_overworld": true
     },
     {
       "id": "sandscale-water-seeker-sandscale-water-seeker",
@@ -1060,43 +794,6 @@
         }
       ],
       "attacks_in_overworld": false
-    },
-    {
-      "id": "anon-cray-arctic-swamp-w58b-cray-marauder",
-      "definition": "w58b_cray_marauder",
-      "level": 3,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000001378,
-        100000001379,
-        100000003766,
-        100000003767,
-        100000003768,
-        100000003769,
-        100000004859,
-        100000004860
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 8 drawn bodies on model 471 (spawn_guid 100000001378..100000004860); npc-interactivity census 2026-10-29 section 7, record def:471:0:, tier enemy, rule U3, confidence low. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58b_cray_marauder; level 3 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. Opens Cray Marauders (100003000055, nearest actor 223 m): wiki FR_Mob page: Battle Starter, Battles: 'Cray Marauders'. Owner 2026-11-12: the Cray Claw marauders attacked instead of letting the player click the dungeon; now they stand passive by the door and open their own battle."
-        }
-      ],
-      "attacks_in_overworld": false,
-      "instance_enemy": true,
-      "instance": 100003000055
     },
     {
       "id": "cray-bubbler-w58b-cray-marauder",
@@ -1234,19 +931,7 @@
       "members": [
         100000002725,
         100000002730,
-        100000003762,
-        100000003763,
-        100000003795,
-        100000003796,
-        100000003798,
-        100000003799,
-        100000003802,
-        100000003803,
-        100000004870,
-        100000004871,
-        100000004873,
-        100000004875,
-        100000004876
+        100000003803
       ],
       "source": [
         {
@@ -1260,6 +945,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
       "attacks_in_overworld": false
@@ -1287,11 +976,13 @@
           "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58b_black_widow; level 5 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "kind": "wiki",
+          "evidence": "FR_Mob:Bristlewood_Arachnid names Eight-Legged Monstrosities! as its battle. The battle page names the same starter (entrances.json, eight_legged_monstrosities); anonymous black widows are not this named pair."
         }
       ],
-      "attacks_in_overworld": false
+      "attacks_in_overworld": false,
+      "instance_enemy": true,
+      "instance": 100003100026
     },
     {
       "id": "shady-smuggler-w58-shady-smuggler-l9-enemy-03",
@@ -1392,34 +1083,6 @@
       "attacks_in_overworld": false
     },
     {
-      "id": "anon-wraith-m-cloakedskelly-wraith",
-      "definition": "wraith",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000002945
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 1 drawn bodies on model 751 (spawn_guid 100000002945..100000002945); npc-interactivity census 2026-10-29 section 7, record def:751:0:, tier enemy, rule U3, confidence low. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json wraith; level 5 is a local choice (the definition has no level); respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
       "id": "anon-troll-forest-troll-naturalist",
       "definition": "troll_naturalist",
       "level": 13,
@@ -1458,10 +1121,7 @@
       "power_up_table": "standard",
       "members": [
         100000003115,
-        100000004505,
-        100000004872,
-        100000004874,
-        100000004877
+        100000004505
       ],
       "source": [
         {
@@ -1475,6 +1135,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) L1411: gate displays are passive dungeon previews, not members of this field camp. Only the independent overworld bodies remain."
         }
       ],
       "attacks_in_overworld": false
@@ -1626,34 +1290,6 @@
       "attacks_in_overworld": false
     },
     {
-      "id": "evil-postman-w58-evil-postman-l5-enemy",
-      "definition": "w58_evil_postman_l5_enemy",
-      "level": 5,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "leash_radius": 12.0,
-      "behaviour": "field_roamer",
-      "power_up_table": "standard",
-      "members": [
-        100000004097
-      ],
-      "source": [
-        {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 1 drawn bodies on model 881 (spawn_guid 100000004097..100000004097); npc-interactivity census 2026-10-29 section 7, record def:881:384822:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_evil_postman_l5_enemy; level 5 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
       "id": "anon-bear-normal-bear",
       "definition": "bear",
       "level": 5,
@@ -1666,13 +1302,12 @@
         100000001238,
         100000001297,
         100000004075,
-        100000004077,
-        100000004297
+        100000004077
       ],
       "source": [
         {
           "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 5 drawn bodies on model 91 (spawn_guid 100000001238..100000004297); npc-interactivity census 2026-10-29 section 7, record def:91:0:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
+          "evidence": "npc_spawns_extra.json: keep the four model 91 bears clustered near (-600, 460). Exclude 100000004297 in the Wugachug party tent: FR_Quest:Can_You_Bear_It places its bears at Sweetwater Climb and identifies no tent encounter."
         },
         {
           "kind": "reconstructed",
@@ -1681,6 +1316,32 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "wilds-hooligan-brawlers",
+      "definition": "hooligan",
+      "level": 19,
+      "respawn_seconds": 180,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000023623,
+        100000023624,
+        100000023626
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "npc_spawns_extra.json: the three additional named Hooligan brawlers (name 20483, models 489 and 518). Legacy 23623 is the reference spawn for the elite_hooligans group in field_enemies.json, not itself a group member."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use that group's level-19 Hooligan archetype, standard camp model and field skirmish. These are not the quest-gated Delinquents or a documented link to the Brawling Club."
         }
       ],
       "attacks_in_overworld": false

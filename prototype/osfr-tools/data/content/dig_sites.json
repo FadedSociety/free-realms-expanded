@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "(R) Which prop opens which dig. The games are the client's MiniGameData 681-683 (TYPE 8, Artifact Hunt's icon 912); the props are placed beside the people whose quests name them. C10: the four Legacy dig-site props (world props with no NPC row: Ramirez's 100000001469, Tyrone's 100000001588, Wellington's 100000002732, Ambrose's 100000003495) start on click the games Sanctuary's Stations.json gives them (1469: 57 Artifacts Schmartifacts!; 1588: 682; 2732: 683; 3495: 681), through the Games window row's gates.",
+  "source": "(R) Ordinary spawn clicks open Artifact Hunt (57): Fanbyte FR_Minigame_Artifacts_Schmartifacts_b092c09e and FR_Place_Ambrose_s_Dig_Site_fc32c2d0. The same actors' bound NPC keys keep quest Talk and the requested named boards. lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Stations.json: 1469 Ramirez 57, 3495 Ambrose 681, 1588 Tyrone 682, 2732 Wellington 683. Named games only at their active quest step.",
   "sites": [
     {
       "npc_id": 9500002001,
@@ -24,18 +24,18 @@
     },
     {
       "npc_id": 100000001588,
-      "game_id": 682,
-      "name_id": 413707
+      "game_id": 57,
+      "name_id": 35604
     },
     {
       "npc_id": 100000002732,
-      "game_id": 683,
-      "name_id": 413708
+      "game_id": 57,
+      "name_id": 35604
     },
     {
       "npc_id": 100000003495,
-      "game_id": 681,
-      "name_id": 413706
+      "game_id": 57,
+      "name_id": 35604
     }
   ]
 }

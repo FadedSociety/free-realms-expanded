@@ -268,20 +268,89 @@ fn rowdy_hooligan_shouts_and_its_pack_arrives_two_seconds_later() {
     assert_eq!(acts[1], (2000, Act::Wake("hooligan_pack".into())));
 }
 
+#[test]
+fn ice_troll_scout_holds_the_warned_spot_until_impact() {
+    let mut s = Script::new("ice_troll_scout").engaged(0);
+    s.target_distance = Some(6.0);
+    assert!(s.until(0, 2_000).is_empty());
+    s.target_distance = Some(4.0);
+    let warning = s.until(2_250, 3_000);
+    assert!(warning.iter().any(|(_, act)| matches!(act, Act::Say(line) if line.text_id == Some(92140))));
+    assert_eq!(s.stance().0, Move::Hold);
+    s.target_distance = Some(9.0);
+    assert!(s.until(3_250, 4_750).is_empty());
+    assert_eq!(s.at(5_000), [Act::Attack("scout_ice_clap".into())]);
+    assert_eq!(s.stance().0, Move::Hold);
+    s.until(5_250, 5_500);
+    assert_eq!(s.stance().0, Move::Chase);
+    assert!(s.until(5_750, 15_000).is_empty());
+}
+
+#[test]
+fn howling_hills_clap_hits_harder_than_the_wandering_scout() {
+    let mut s = Script::new("howling_ice_troll").engaged(0);
+    s.target_distance = Some(4.0);
+    let acts = s.until(0, 3_500);
+    assert!(acts.iter().any(|(at, act)| *at == 1_000 && matches!(act,
+        Act::Say(line) if line.text_id == Some(92140))));
+    assert!(acts.contains(&(3_000, Act::Attack("ice_clap".into()))));
+    let scout = Script::new("ice_troll_scout");
+    assert!(s.program.attack("ice_clap").unwrap().hit
+        > scout.program.attack("scout_ice_clap").unwrap().hit);
+    assert_eq!(s.stance().0, Move::Chase);
+}
+
+#[test]
+fn snognosh_warns_one_spell_at_a_time_and_chases_between_casts() {
+    let mut s = Script::new("snognosh");
+    assert!(s.until(0, 8_000).is_empty(), "no casts before engagement");
+    s.memory.engaged(8_000);
+    s.target_distance = Some(12.0);
+    for (time, text, spell) in [
+        (9_000, 93112, "frost_rain"),
+        (21_000, 93110, "chilling_breath"),
+        (27_000, 93108, "brain_freeze"),
+        (33_000, 93112, "frost_rain"),
+    ] {
+        let acts = s.at(time);
+        assert!(matches!(&acts[..], [Act::Stance(_), Act::Say(line), Act::Attack(id), Act::Phase(_)]
+            if line.text_id == Some(text) && id == spell), "{acts:?}");
+        assert_eq!(s.stance(), (Move::Hold, None));
+        let attack = s.program.attack(spell).unwrap();
+        assert_eq!(attack.at_target(), spell == "frost_rain");
+        let impact = time + attack.windup_ms;
+        assert!(s.until(time + 250, impact - 250).is_empty());
+        s.at(impact);
+        assert_eq!(s.stance(), (Move::Chase, Some("melee".into())));
+        if time == 9_000 {
+            assert!(s.until(impact + 250, 20_750).is_empty(), "out of breath range");
+            s.target_distance = Some(3.0);
+        }
+    }
+}
+
 /// 7. The announced special.
 #[test]
 fn drone_fauzz_announces_then_slams_three_seconds_later() {
     let mut s = Script::new("drone_fauzz").engaged(0);
-    let acts = s.until(0, 41_000);
-    let times: Vec<u64> = acts.iter().map(|(at, _)| *at).collect();
-    assert_eq!(times, [12_000, 15_000, 37_000, 40_000]);
-    assert_eq!(
-        said(&acts[0].1),
-        ("Drone Fauzz prepares for a big attack!", How::System)
-    );
-    assert_eq!(acts[1].1, Act::Attack("big_slam".into()));
+    s.target_distance = Some(77.);
+    assert!(s.until(0, 12_000).is_empty());
+    s.target_distance = Some(6.);
+    // G_ae2dL1V2c: a bubble every 12-14 s near the player, not a 25 s global timer.
+    let acts = s.until(12_250, 30_000);
+    let warnings: Vec<_> = acts.iter().filter_map(|(at, act)| match act {
+        Act::Say(line) => Some((*at, line.text_id, line.how)),
+        _ => None,
+    }).collect();
+    assert_eq!(warnings, [(13_000, Some(38640), How::Bubble), (26_000, Some(38640), How::Bubble)]);
+    let slams: Vec<_> = acts.iter().filter_map(|(at, act)| {
+        (*act == Act::Attack("big_slam".into())).then_some(*at)
+    }).collect();
+    assert_eq!(slams, [16_000, 29_000]);
+    s.health_pct = 0;
+    assert!(s.until(30_250, 42_000).is_empty());
     let slam = s.program.attack("big_slam").unwrap();
-    assert_eq!((slam.kind, slam.radius, slam.hit), (AttackKind::Burst, 6.0, 7.0));
+    assert_eq!((slam.kind, slam.radius, slam.hit), (AttackKind::Burst, 6.0, 1.5));
     assert_eq!(slam.riders[0].status, "knock_down");
 }
 
@@ -629,6 +698,38 @@ fn hit(engine: &mut EncounterEngine, guid: u64, hits: u32, now: &mut u64) -> Vec
     all
 }
 
+#[test]
+fn arena_chase_speed_matches_the_first_step_and_survives_a_model_change() {
+    let mut wolf = actor(SUMMONER, "Wolf", HOME, 100, 1);
+    wolf["behaviour"] = json!({"move_speed": 6.5, "rules": [
+        {"id": "rush", "when": {"spawned": {"after_ms": 500}},
+         "do": [{"set": {"speed": 8.0, "model_id": 7}}], "once": true}
+    ]});
+    let (mut engine, ready) = Fixture::new(vec![wolf], vec![]).begin();
+    let speed_after_spawn = |out: &EncounterOutcome| {
+        let mut speed = None;
+        for p in &out.replies {
+            if is(p, 35, 2) && guid_at(p, 4) == SUMMONER {
+                speed = Some(osfr_tools::startup_world::parse_add_npc(p).unwrap().speed);
+            } else if is(p, 35, 23) && guid_at(p, 4) == SUMMONER && speed.is_some() {
+                speed = Some(f32::from_le_bytes(p[12..16].try_into().unwrap()));
+            }
+        }
+        speed.unwrap()
+    };
+    let player = [HOME[0] + 12., 0., HOME[2]];
+    let first = speed_after_spawn(&ready);
+    engine.tick(player, BRAWLER, 250).unwrap();
+    assert!((flat(HOME, place(&engine, SUMMONER).unwrap()) - first * 0.25).abs() < 0.001);
+    let replacement = engine.tick(player, BRAWLER, 500).unwrap();
+    let before = place(&engine, SUMMONER).unwrap();
+    engine.tick(player, BRAWLER, 750).unwrap();
+    let after = place(&engine, SUMMONER).unwrap();
+    assert!((flat(before, after) - speed_after_spawn(&replacement) * 0.25).abs() < 0.001);
+    let reload = engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    assert_eq!(speed_after_spawn(&reload), first);
+}
+
 /// Battle 96's Summoner through the real entry path: helpers out at the start, somewhere
 /// else after two hits, more helpers down its ladder, and never a swing of its own.
 #[test]
@@ -711,9 +812,57 @@ fn a_summoner_battle_replays_exactly() {
     assert_eq!(first.1, second.1);
 }
 
+#[test]
+fn lethal_hit_skips_the_legacy_summon_ladder_but_keeps_explicit_death_actions() {
+    for authored in [false, true] {
+        let mut boss = actor(SUMMONER, "Troll Summoner", HOME, 1, 4);
+        boss["skittish"] = json!(true);
+        if authored {
+            boss["behaviour"] = json!({"rules": [{
+                "id": "last_call", "when": {"died": {}},
+                "do": [{"wake": {"tag": "summon_below_75"}}]
+            }]});
+        }
+        let fixture = Fixture::new(roster(boss), Vec::new());
+        let (mut engine, ready) = fixture.begin();
+        assert_eq!(spawns(&ready), 1);
+        let mut now = 1000;
+        let out = hit(&mut engine, SUMMONER, 1, &mut now);
+        assert!(out.iter().any(|o| o.win_completed == Some(BATTLE)));
+        assert_eq!(out.iter().map(spawns).sum::<usize>(), if authored { 2 } else { 0 });
+    }
+}
+
 /// Old content: `skittish` and `summon_below_percent` rows play through the brain. The
 /// ladder answers in the same reply as the hit that crossed it, the summoner is shielded
 /// while a helper stands, fights beside its helpers and flees when alone.
+#[test]
+fn an_arena_root_holds_both_kiting_and_scared_enemies_until_expiry() {
+    let mut summoner = actor(SUMMONER, "Troll Summoner", HOME, 9000, 4);
+    summoner["skittish"] = json!(true);
+    let fixture = Fixture::new(roster(summoner), Vec::new());
+    fs::copy(shipped().join("status_effects.json"), fixture.dir.join("status_effects.json")).unwrap();
+    let (mut engine, _) = fixture.begin();
+    let player = [HOME[0] + 1.0, 0.0, HOME[2]];
+    engine.tick(player, BRAWLER, 1000).unwrap();
+    engine.tick(player, BRAWLER, 1250).unwrap();
+    let paused = place(&engine, SUMMONER).unwrap();
+    assert_ne!(paused, HOME);
+    let mut out = EncounterOutcome::default();
+    assert!(engine.apply_status(SUMMONER, "root", 2000, 1250, &mut out));
+    assert!(out.replies.contains(&osfr_tools::encounter::animation(SUMMONER, 1, true)));
+    for t in (1500..3250).step_by(250) {
+        if t == 2000 {
+            engine.scare(10.0, 3000, player, t);
+        }
+        let tick = engine.tick(player, BRAWLER, t).unwrap();
+        assert_eq!(place(&engine, SUMMONER), Some(paused));
+        assert!(!swings(&tick).contains(&SUMMONER));
+    }
+    engine.tick(player, BRAWLER, 3250).unwrap();
+    assert!(flat(place(&engine, SUMMONER).unwrap(), player) > flat(paused, player));
+}
+
 #[test]
 fn old_skittish_summoner_rows_become_rules_and_play_as_before() {
     let mut summoner = actor(SUMMONER, "Troll Summoner", HOME, 9000, 4);
@@ -781,6 +930,20 @@ fn old_skittish_summoner_rows_become_rules_and_play_as_before() {
     assert!(!swung.contains(&SUMMONER), "alone again it only runs");
 }
 
+#[test]
+fn initial_load_reports_the_bad_actor_not_an_earlier_valid_attack() {
+    let wolf = |id, name, attack| {
+        let mut row = actor(id, name, [0.0; 3], 100, 1);
+        row["behaviour"] = json!({"stance": {"move": "chase", "attack": attack}});
+        row
+    };
+    let fixture = Fixture::new(vec![wolf(200, "First", "bite"), wolf(201, "Second", "gnaw")], vec![]);
+    fs::write(fixture.dir.join("behaviours.json"), r#"{"schema_version":2,"presets":{}}"#).unwrap();
+    fs::copy(shipped().join("attacks.json"), fixture.dir.join("attacks.json")).unwrap();
+    let error = EncounterEngine::load(&fixture.dir, None).err().expect("invalid attack").to_string();
+    assert!(error.contains("Second") && error.contains("unknown attack 'gnaw'"), "{error}");
+}
+
 /// A row may build on a preset and add rules; a behaviour that loops is refused when the
 /// file loads, and the engine keeps what it had.
 #[test]
@@ -814,6 +977,25 @@ fn rows_add_rules_to_a_preset_and_a_looping_file_is_refused() {
     write(json!({"melee": {"stance": {"move": "chase", "attack": "gnaw"}}}));
     let error = engine.load_behaviours(&bad).unwrap_err().to_string();
     assert!(error.contains("unknown attack 'gnaw'"), "{error}");
+    for (mode, animation, effect, forward, up) in [
+        ("melee", 2001, 16303, 1.75, 0.0),
+        ("stationary", 0, 16303, 1.75, 0.0),
+        ("stationary", 2001, -1, 1.75, 0.0),
+        ("stationary", 2001, 16303, -1.0, 0.0),
+        ("stationary", 2001, 16303, 1.75, -1.0),
+        ("stationary", 2001, 16303, 1.75, 1000.0),
+    ] {
+        write(json!({"spawner": {"mode": mode, "summon_outlet": {
+            "animation": animation, "effect": effect, "forward_m": forward, "up_m": up
+        }}}));
+        let error = engine.load_behaviours(&bad).unwrap_err().to_string();
+        assert!(error.contains("summon_outlet"), "{error}");
+    }
+    // The candidate parses but cannot resolve the field row's `use: melee`.
+    write(json!({}));
+    let error = engine.load_behaviours(&bad).unwrap_err().to_string();
+    assert!(error.contains("melee"), "{error}");
+    assert_eq!(engine.behaviour(SUMMONER).unwrap().program().rules.len(), 1);
     // With no attacks.json beside it, the attacks this build shipped with are there.
     write(json!({"melee": {"stance": {"move": "chase", "attack": "bite"}}}));
     engine.load_behaviours(&bad).unwrap();
@@ -924,14 +1106,17 @@ fn a_field_enemy_notices_chases_gives_up_at_the_leash_and_runs_home() {
     for _ in 0..40 {
         now += 250;
         let out = engine.tick([7.0, 0.0, 0.0], BRAWLER, now).unwrap();
-        if swings(&out).contains(&SOLDIER) {
+        let hits = swings(&out);
+        if hits.contains(&SOLDIER) {
             bites.push(now);
         }
         assert!(states(&out, FAR).is_empty());
+        assert!(!hits.contains(&FAR), "the distant soldier never attacks");
+        assert!(flat(field_place(&engine, FAR), [0.0, 0.0, 40.0]) <= 4.001,
+            "idle soldier left its 4 m patrol");
     }
     assert!(bites.len() >= 3, "{bites:?}");
     assert!(bites.windows(2).all(|w| w[1] - w[0] >= 2300), "2.3 s apart: {bites:?}");
-    assert_eq!(field_place(&engine, FAR), [0.0, 0.0, 40.0], "40 m away it never joined");
 
     // The player walks off; past the leash the soldier gives up.
     let mut gave_up = None;
@@ -963,14 +1148,18 @@ fn a_field_enemy_notices_chases_gives_up_at_the_leash_and_runs_home() {
     for _ in 0..12 {
         now += 250;
         let out = engine.tick([200.0, 0.0, 0.0], BRAWLER, now).unwrap();
-        home.extend(states(&out, SOLDIER));
+        let transitions = states(&out, SOLDIER);
+        if transitions.contains(&0x1) {
+            assert!(flat(field_place(&engine, SOLDIER), [0.0; 3]) < 0.01,
+                "must reach home before resuming patrol");
+        }
+        home.extend(transitions);
         walk.extend(speeds(&out, SOLDIER));
         detached |= out.replies.iter().any(|p| is(p, 35, 42) && guid_at(p, 4) == SOLDIER);
     }
     assert_eq!(home, [0x1], "idle again, told once");
     assert_eq!(walk, [4.5], "back to its own pace");
     assert!(detached);
-    assert!(flat(field_place(&engine, SOLDIER), [0.0; 3]) < 0.01);
 }
 
 /// Without the `field` section in `behaviours.json` none of the new packets is sent and the

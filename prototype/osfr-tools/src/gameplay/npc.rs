@@ -7,6 +7,10 @@ mod dressing;
 mod mailbox;
 mod sc_display;
 
+const COOK_GUMBO: u32 = 3_953_323;
+const HARVEST_GUMBO: u32 = 3_953_324;
+const HARVEST_RESPONSE: i32 = 302;
+
 impl Gameplay {
     pub fn exclude_startup_npcs(&mut self, actor_guids: impl IntoIterator<Item = u64>) {
         if let Some(visibility) = &mut self.npc_visibility {
@@ -31,13 +35,13 @@ impl Gameplay {
         &mut self,
         character: &CharacterState,
     ) -> io::Result<Vec<Vec<u8>>> {
-        // Only the continent has a shared field simulation. Private lots still
-        // need their own zone-filtered actors, including on an online gateway.
-        let in_house = self.visiting_house().is_some();
+        // The shared field writer does not draw personal actors in an instance.
+        let private_scene = self.visiting_house().is_some()
+            || self.encounter.as_ref().is_some_and(EncounterEngine::active);
         let mut packets = self
             .npc_visibility
             .as_mut()
-            .map(|visibility| visibility.update_scene(character.zone_id, character.position, in_house))
+            .map(|visibility| visibility.update_scene(character.zone_id, character.position, private_scene))
             .unwrap_or_else(|| Ok(Vec::new()))?;
         if !packets.is_empty() {
             npc_event(serde_json::json!({
@@ -58,8 +62,18 @@ impl Gameplay {
         self.npc_visibility.as_ref().map_or(0, |v| v.revision())
     }
 
-    /// T507: the per-model ambient animation table, when the content set has one.
+    /// Keep ambient speech, gestures and look-at out of this viewer's quest dialogue.
+    /// A closed menu can retain its pending choice, so check the live dialogue too.
     pub fn npc_ambient(&self) -> Option<&crate::npc_ambient::NpcAmbient> {
+        if self.quest_conversation.is_some()
+            || self.pending_quest_choice.is_some_and(|(actor, _, _)| {
+                self.npc_interaction.as_ref().is_some_and(|menu| {
+                    menu.dialogue_has_row(actor, npc_interaction::goodbye_dialogue_choice())
+                })
+            })
+        {
+            return None;
+        }
         self.npc_ambient.as_deref()
     }
 
@@ -100,6 +114,10 @@ impl Gameplay {
     /// actor sharing a world NPC's body is the world NPC unless the campaign wants it now and no
     /// world quest is waiting on it (a '?'), which both bodies used to allow side by side.
     pub(super) fn content_npc_key(&self, runtime_guid: u64) -> Option<u64> {
+        self.content_npc_actor(runtime_guid).map(|(key, _)| key)
+    }
+
+    fn content_npc_actor(&self, runtime_guid: u64) -> Option<(u64, [f32; 3])> {
         let opening = self.opening.as_ref();
         let world_quest_waits = || {
             let key = self.content_key_for_turnin(runtime_guid);
@@ -116,7 +134,7 @@ impl Gameplay {
         }) {
             return None;
         }
-        self.content_key_for_turnin(runtime_guid)
+        self.npc_visibility.as_ref()?.interaction_actor(runtime_guid)
     }
 
     /// (R) A live activity closes ordinary regional NPC interaction. `handle_in_world_inner`
@@ -151,10 +169,21 @@ impl Gameplay {
         Ok(out)
     }
 
-    /// F3: the login 165/1 lists the gateway sends this client (its startup snapshot), so a
-    /// merchant's 165/9 adds only what the client lacks (`CoinShop::open_merchant`).
-    pub fn adopt_coin_store_lists(&mut self, lists: &crate::startup_snapshot::CoinStoreSnapshot) {
+    /// Only dynamic rows can be withdrawn by 165/9. Keep the captured words and flags
+    /// for each seasonal row, even when its event is closed at login.
+    pub fn adopt_coin_store_lists(&mut self, lists: &mut crate::startup_snapshot::CoinStoreSnapshot) {
         if let Some(shop) = self.npc_coin_shop.as_mut() {
+            lists.dynamic_items.extend(lists.static_items.extract_if(.., |row| {
+                shop.seasonal(row.id) || crate::coin_shop::quest_stock(row.id)
+            }));
+            // The captured crystals have BuyDisabled but not Hidden. Leave
+            // them locked until 165/9 enables them for the NPC window alone.
+            for row in &mut lists.dynamic_items {
+                if crate::coin_shop::quest_stock(row.id) {
+                    row.unknown_flags[0] = 1;
+                    row.unknown_flags[2] = 1;
+                }
+            }
             shop.set_store_lists(crate::coin_shop::StoreLists {
                 static_ids: lists.static_items.iter().map(|entry| entry.id).collect(),
                 dynamic: (lists.dynamic_items.iter())
@@ -162,6 +191,10 @@ impl Gameplay {
                     .collect(),
             });
         }
+    }
+
+    pub(crate) fn coin_row_in_season(&self, id: i32) -> bool {
+        self.npc_coin_shop.as_ref().is_none_or(|shop| shop.in_season(id))
     }
 
     /// Route one NPC-family packet, then raise the item events its inventory change earned, so a
@@ -181,7 +214,7 @@ impl Gameplay {
         // item, and counting it would let sell + buy-back loop a collect objective for free. The
         // wire predicate is owned by the Coin Store route (`is_coin_store_buy_back`: client request
         // writer `0x00c759c0`, sender `0x00c76600`, R). A sale needs no case:
-        // `npc_inventory_events` counts gains only, so a loss lowers nothing.
+        // ordinary collection progress counts gains only; held-item turn-ins recheck the bag.
         // T772: every NPC path that can add a pet adoption item (a coin or vendor buy, a
         // buy-back) settles it into the roster here, once, before the collect events: an adopted
         // item never sits in the bag, so it counts for nothing.
@@ -198,29 +231,56 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
+        // Menu selection, coin buy/sell/buy-back and the legacy merchant buy.
+        if matches!(inner, [26, 0, 10, 0, ..] | [165, 0, 4 | 5 | 12, 0, ..] | [66, 0, 43, 0, ..]) {
+            self.expire_stale_merchant_menu();
+        }
+        // Membership can expire with a quest merchant's window still open.
+        self.refresh_npc_quest_eligibility(current_unix_seconds());
+        // A later choice, conversation answer or purchase must still reach the actor
+        // the menu came from, not a regional reference point or another bound spawn.
+        if matches!(inner, [26, 0, 6 | 10, 0, ..] | [165, 0, 4 | 5 | 12, 0, ..] | [66, 0, 43, 0, ..])
+            && let Some(menu) = &mut self.npc_interaction
+        {
+            menu.refresh_actor(self.npc_visibility.as_ref());
+        }
         // B2: every shop path below counts `per_player` limits for this character.
         if let Some(shop) = self.npc_coin_shop.as_mut() {
             shop.set_buyer(character.guid);
+            if matches!(inner, [165, 0, 4 | 8, 0, ..] | [66, 0, 43, 0, ..]) {
+                shop.refresh_quest_stock(self.npc_quests.as_ref());
+            }
         }
-        self.refresh_npc_quest_eligibility(current_unix_seconds());
+        if inner.starts_with(&[26, 0, 8, 0]) && self.mitch.is_some() {
+            self.close_mitch_prompt();
+        }
         // Overworld enemies answer interact/select with the encounter's Attack
         // menu; Legacy also lists their GUIDs as ordinary NPCs (run 002115).
         if (inner.starts_with(&[26, 0, 8, 0]) || inner.starts_with(&[26, 0, 10, 0]))
             && let Some(actor) = crate::le::u64(inner, 4)
-            && self
-                .encounter
-                .as_ref()
-                .is_some_and(|encounter| encounter.is_field_actor(actor))
+            && let Some(encounter) = self.encounter.as_ref()
+            && encounter.is_field_actor(actor)
+            // A quest giver can also start a lesson at one particular journal step.
+            && encounter.entrance(actor).is_none_or(|(battle, _)| !self.quest_battle_locked(battle))
         {
+            // An old or guessed 26/8 must not open another quest's card.
+            if inner.starts_with(&[26, 0, 8, 0])
+                && let Some((battle, _)) = self.encounter.as_ref().and_then(|e| e.entrance(actor))
+                && let Some(line) = self.battle_closed(battle)
+            {
+                let mut out = Outcome::default();
+                out.replies.push(chat::system(&line));
+                return Ok(Some(out));
+            }
             // T543: another actor's menu ends the open NPC conversation.
             self.quest_conversation = None;
             return Ok(None);
         }
-        // gm-panel G2: a postbox's Mail Sorting row; the gateway answers every other mail row.
-        if let Some(out) = self.mailbox_sorting_26_6(inner, character, now_ms)? {
+        // The gateway answers the mail rows; gameplay owns sorting and the job referral.
+        if let Some(out) = self.mailbox_choice_26_6(inner, character, now_ms)? {
             return Ok(Some(out));
         }
-        if let Some(out) = self.npc_dialogue_26_6(inner, character)? {
+        if let Some(out) = self.npc_dialogue_26_6(inner, character, now_ms)? {
             return Ok(Some(out));
         }
         if let Some(out) = self.npc_dialogue_close_26_4(inner)? {
@@ -232,7 +292,7 @@ impl Gameplay {
         if let Some(out) = self.npc_journal_49_15(inner)? {
             return Ok(Some(out));
         }
-        if let Some(out) = self.npc_quest_reply_49_2(inner, character.guid)? {
+        if let Some(out) = self.npc_quest_reply_49_2(inner, character, now_ms)? {
             return Ok(Some(out));
         }
         if let Some(out) = self.npc_quest_end_49_14(inner, character.guid)? {
@@ -281,10 +341,28 @@ impl Gameplay {
         Ok(None)
     }
 
+    pub(super) fn encounter_dialogue(&mut self, speaker: u64, text: u32) -> io::Result<Vec<u8>> {
+        // Fight actors have no town NPC key. Claim this click back from the event router
+        // so Exit receives EndDialog and releases the close-up camera.
+        if let Some(menu) = &mut self.npc_interaction {
+            menu.close_dialogue();
+            menu.set_foreign_click(false);
+        }
+        self.pending_quest_choice = None;
+        self.pending_choice_packets.clear();
+        self.quest_conversation = None;
+        let exit = npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, 4826);
+        let mut packet = dialogue_packet_rows(text, vec![exit])
+            .map_err(|_| invalid("encounter dialogue could not be encoded"))?;
+        patch_npc_actor(&mut packet, speaker);
+        Ok(packet)
+    }
+
     fn npc_dialogue_26_6(
         &mut self,
         inner: &[u8],
         character: &CharacterState,
+        now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         if inner.starts_with(&[26, 0, 6, 0]) {
             let selected = npc_interaction::decode_dialogue_response_26_6(inner)
@@ -296,6 +374,9 @@ impl Gameplay {
                 return Ok(Some(
                     self.npc_conversation_answer(open, selected, character)?,
                 ));
+            }
+            if let Some(out) = self.answer_mitch(selected, character, now_ms)? {
+                return Ok(Some(out));
             }
             // T773: a greeter tips row answers with the same dialogue rows and that
             // page's body. T844: the client only rebuilds the dialog window when
@@ -325,8 +406,16 @@ impl Gameplay {
             }
             // (R) The choice reply carries the row's response id (or its index);
             // the quest row is first, so accept either form.
-            if selected == npc_interaction::QUEST_CHOICE_RESPONSE || selected == 0 {
+            let harvest = matches!(selected, HARVEST_RESPONSE | 1)
+                && self.pending_choice_packets.is_empty()
+                && self.pending_quest_choice.is_some_and(|(actor, _, id)| {
+                    id == COOK_GUMBO && self.npc_interaction.as_ref().is_some_and(|menu| {
+                        menu.dialogue_has_row(actor, npc_interaction::dialogue_choice_row(HARVEST_RESPONSE, 389680))
+                    })
+                });
+            if selected == npc_interaction::QUEST_CHOICE_RESPONSE || selected == 0 || harvest {
                 if let Some((runtime_guid, key, quest_id)) = self.pending_quest_choice.take() {
+                    let quest_id = if harvest { HARVEST_GUMBO } else { quest_id };
                     let mut held = std::mem::take(&mut self.pending_choice_packets);
                     if !held.is_empty() {
                         // 49/13 names the turn-in speaker by runtime actor GUID. The quest
@@ -360,7 +449,7 @@ impl Gameplay {
             }
             // T538: after a click on an actor this router does not own (a world-event actor such
             // as the Voting Box), the 26/6 belongs to the bin's event route: a close here would
-            // hide the client's prompt before the vote is read. Any content-NPC click clears it.
+            // hide the client's prompt before the vote is read. Opening a new menu clears it.
             if self
                 .npc_interaction
                 .as_ref()
@@ -570,11 +659,19 @@ impl Gameplay {
         Ok(None)
     }
 
-    fn npc_quest_reply_49_2(&mut self, inner: &[u8], guid: u64) -> io::Result<Option<Outcome>> {
+    fn npc_quest_reply_49_2(
+        &mut self,
+        inner: &[u8],
+        character: &CharacterState,
+        now_ms: u64,
+    ) -> io::Result<Option<Outcome>> {
         if inner.starts_with(&[49, 0, 2, 0]) {
             let (quest_id, accept) = npc_interaction::decode_quest_reply_49_2(inner)
                 .map_err(|_| invalid("invalid quest accept/decline reply"))?;
             let accept = accept && self.present_quest_available(quest_id);
+            use super::live_events::TruffleBatch;
+            let batch = self.prepare_truffle_batch(quest_id, accept)?;
+            let accept = accept && !matches!(batch, TruffleBatch::Full);
             let Some(engine) = self.npc_quests.as_mut() else {
                 npc_event(serde_json::json!({
                     "event": "quest_reply",
@@ -584,8 +681,18 @@ impl Gameplay {
                 }));
                 return Ok(Some(Outcome::default()));
             };
+            let mut out = Outcome::default();
             let result = if accept {
-                engine.accept(quest_id)
+                engine.accept_with(quest_id, |grant| {
+                    super::crafting::give_quest_supplies(
+                        grant, &mut self.inventory, &mut self.learned_recipes,
+                        &self.recipe_catalog, &mut out,
+                    ).inspect_err(|error| {
+                        out.replies.push(chat::system(&format!(
+                            "Quest supplies not delivered: {error}. Talk to the giver to try again."
+                        )));
+                    })
+                })
             } else {
                 engine.decline(quest_id)
             };
@@ -606,15 +713,36 @@ impl Gameplay {
                     "declined"
                 }
             }));
-            let mut out = Outcome::default();
             self.append_npc_quest_outcome(result, &mut out)?;
+            match batch {
+                TruffleBatch::Ready(inventory, packets, now) if accepted => {
+                    self.inventory = inventory;
+                    self.truffle_batch_ms = Some(now);
+                    out.replies.extend(packets);
+                }
+                TruffleBatch::Full => out.replies.push(chat::system("Make room for the truffles and talk to Fenwink again.")),
+                _ => {}
+            }
             // T361: an accept can complete a job-level goal the character already
             // meets. A refused or withdrawn accept starts no quest.
             if accepted {
                 self.start_present_quest(quest_id, &mut out);
-                self.switch_to_quest_job(quest_id, guid, &mut out)?;
-                self.sync_job_level_objectives(&mut out)?;
+                if quest_id == 3_954_720 {
+                    // Coal can be earned in the public event before visiting Everett.
+                    let quantity = self.material_count(70454).min(50) as u32;
+                    if quantity > 0 {
+                        self.npc_quest_event(
+                            crate::quest_engine::QuestEvent::CollectItem { item_id: 70454, quantity },
+                            &mut out,
+                        )?;
+                    }
+                }
+                self.switch_to_quest_job(quest_id, character.guid, &mut out)?;
+                self.credit_job_level_goals(&mut out)?;
                 self.teach_quest_recipes(&mut out)?;
+                if quest_id == mitch::QUEST {
+                    self.disguise_at_mitch(character, now_ms, &mut out)?;
+                }
             }
             // End the NPC dialog so the client leaves dialog camera and restores
             // the HUD (native run 200411 stayed in dialog view after accepting).
@@ -649,7 +777,7 @@ impl Gameplay {
             // (R) Preserve pre-existing stack counts even if the reconstructed 100-slot
             // limit is lower; any new slot still has to fit within that existing floor.
             let bag_capacity = self.inventory.state().bag_capacity();
-            let reward_state =
+            let mut reward_state =
                 RewardState::new(self.inventory.clone(), profile_state.clone(), bag_capacity)
                     .with_boost(self.consumable_effects.boost())
                     .with_gender(self.gender);
@@ -657,6 +785,12 @@ impl Gameplay {
             let Ok(bow) = self.present_turnin(quest_id) else {
                 return Ok(Some(Outcome::default()));
             };
+            let mut out = Outcome::default();
+            if crate::quest_engine::inventory_turnin(quest_id)
+                && engine.state().pending_turnin == Some(quest_id)
+            {
+                engine.consume_inventory_turnin(quest_id, &mut reward_state.inventory, &mut out.replies)?;
+            }
             let (quest, next_state) = staged_engine.finish_turnin_with_bonus(quest_id, &reward_state, bow)?;
             let next_profiles = if self.profiles.is_some() {
                 if next_state.profiles == profile_state {
@@ -679,15 +813,19 @@ impl Gameplay {
             };
 
             self.npc_quests = Some(staged_engine);
-            self.inventory = next_state.inventory;
+            let completed = quest.denial.is_none() && quest.changed;
+            if completed {
+                self.inventory = next_state.inventory;
+            } else {
+                // A denied reward must leave the hand-in items and the original bag intact.
+                out.replies.clear();
+            }
             if let Some(profiles) = next_profiles {
                 self.profiles = Some(profiles);
             }
             self.refresh_npc_quest_eligibility(current_unix_seconds());
             // The accepted turn-in is the one-shot completion record. A replayed 49/14 is denied
             // (no pending turn-in), and the job-gate release sets `changed` with a denial.
-            let completed = quest.denial.is_none() && quest.changed;
-            let mut out = Outcome::default();
             self.append_npc_quest_outcome(quest, &mut out)?;
             // T361: a quest's own job XP can raise the level that another active
             // job-level goal watches, so the turn-in notifies like every level path.
@@ -699,6 +837,9 @@ impl Gameplay {
                     &mut out,
                 )?;
                 self.finish_present_quest(quest_id, &mut out);
+                if quest_id == mitch::QUEST {
+                    self.end_mitch(&mut out);
+                }
                 // A Mystery Gift the reward paid opens at once (`mystery_chests.json` gifts).
                 self.open_gifts(player_guid, &mut out);
                 // L1241: a recipe the reward teaches (`RewardGrant::recipe_ids`).
@@ -758,6 +899,9 @@ impl Gameplay {
             if let Some(result) = result {
                 self.append_npc_quest_outcome(result, &mut out)?;
             }
+            if abandoned && quest_id == mitch::QUEST {
+                self.end_mitch(&mut out);
+            }
             // T543: an abandoned quest cannot be completed by a conversation it had
             // open; clear only on a real abandon, so a refused 26/23 changes nothing.
             if abandoned
@@ -791,7 +935,11 @@ impl Gameplay {
         if inner.starts_with(&[26, 0, 8, 0]) {
             let request = npc_interaction::decode_npc_interact_26_8(inner)
                 .map_err(|_| invalid("invalid NPC interaction request"))?;
-            let Some(key) = self.content_npc_key(request.target) else {
+            // The Halloween draw also includes ambient NPCs with no permanent talk menu.
+            if let Some(treat) = self.treat_interaction(character, request.target)? {
+                return Ok(Some(treat));
+            }
+            let Some((key, at)) = self.content_npc_actor(request.target) else {
                 // T557: a placed cake is the shared registry's to answer, after the commit.
                 if crate::placed_cakes::is_cake(request.target) {
                     return Ok(Some(self.cake_click(request.target)));
@@ -800,7 +948,7 @@ impl Gameplay {
                 // world-event actor such as the Voting Box) marks the next 26/6 as that
                 // route's; the open menu itself stays, as the T773 suite pins.
                 if let Some(interaction) = &mut self.npc_interaction {
-                    interaction.note_foreign_click();
+                    interaction.set_foreign_click(true);
                 }
                 npc_event(serde_json::json!({
                     "event": "npc_interact",
@@ -839,11 +987,13 @@ impl Gameplay {
             };
             // T836: a refused click (unknown NPC, out of range) answers nothing and keeps the
             // session; it used to end it (native 2026-10-27, Samantha).
-            let menu = match interaction.interact(
+            let menu = match interaction.interact_at(
                 key,
+                Some((request.target, at)),
                 character.zone_id,
                 character.position,
                 self.npc_quests.as_ref(),
+                self.npc_coin_shop.as_ref(),
             ) {
                 Ok(menu) => menu,
                 Err(error) => {
@@ -854,6 +1004,21 @@ impl Gameplay {
                     return Ok(None);
                 }
             };
+            // The normal talk must still work before the duel. A different job
+            // at the challenge step gets Sampson's gear request (Global.Text 383008).
+            if key == 9_500_000_767 && self.active_profile() != Some(43)
+                && self.npc_quests.as_ref().is_some_and(|journal| {
+                    journal.current_objectives(3_030_038).iter().any(|goal| goal.id == 2)
+                })
+            {
+                return Ok(Some(Outcome {
+                    replies: vec![chat::system("Put on your brawler gear, and then we will fight!")],
+                    ..Outcome::default()
+                }));
+            }
+            if menu.options.is_empty() {
+                return Ok(Some(Outcome::default()));
+            }
             // T543: an accepted interaction ends the open conversation. A busy or
             // failed interaction returned above, so it changes nothing.
             self.quest_conversation = None;
@@ -960,14 +1125,20 @@ impl Gameplay {
                 ));
                 return Ok(None);
             };
-            let mut selection = inner.to_vec();
-            selection[4..12].copy_from_slice(&key.to_le_bytes());
-            let selected = interaction.select(
-                &selection,
+            let mut selected = interaction.select(
+                inner,
                 character.zone_id,
                 character.position,
                 self.npc_quests.as_mut(),
             );
+            // The last seasonal row can expire between the menu and the click. Reject
+            // before committing the staged interaction, which already marked the shop open.
+            if let Ok(NpcSelection::Shop(window)) = &selected
+                && let Some(shop) = &self.npc_coin_shop
+                && window.items.iter().all(|item| shop.sale_block(item.item_id).is_some())
+            {
+                selected = Err(npc_interaction::NpcInteractionError::InvalidOption);
+            }
             // Refusals change nothing: a selection the service rejected must not commit the
             // staged clone (it can carry menu/shop mutations made before the error).
             if selected.is_ok() {
@@ -980,14 +1151,20 @@ impl Gameplay {
             let mut consume_menu = false;
             match selected {
                 Ok(NpcSelection::Talk(context)) => {
+                    if key == mitch::MITCH {
+                        self.tick_mitch(character, now_ms, &mut out)?;
+                    }
                     self.talk_to_npc(
                         runtime_guid,
                         key,
                         option_id,
                         context,
-                        character.zone_id,
+                        character,
                         &mut out,
                     )?;
+                    // A direct offer replaces this menu. A second 26/10 from
+                    // it must not print another offer; a new 26/8 can reopen it.
+                    consume_menu = out.replies.iter().any(|p| p.starts_with(&[49, 0, 1, 0]));
                 }
                 Ok(NpcSelection::Shop(window)) => {
                     // The coin vendor's stock is 165/10, not the 66/42 Station Cash list: 66/42
@@ -996,16 +1173,14 @@ impl Gameplay {
                     // fills its stock rows. The row carries the display fields from the item
                     // definition; the displayed price is the definition's coin purchase price,
                     // so a stale definition is updated from stores.json first.
-                    let shop = self.npc_coin_shop.as_ref();
-                    let (packets, stock) =
-                        coin_merchant_packets(&window, &self.inventory, shop, now_ms)
-                            .map_err(|_| invalid("NPC merchant list could not be encoded"))?;
+                    let (packets, stock) = coin_merchant_packets(&window, self, now_ms)
+                        .map_err(|_| invalid("NPC merchant list could not be encoded"))?;
                     out.replies.extend(packets);
                     npc_event(select_event(runtime_guid, Some(key), option_id, "shop"));
                     npc_event(shop_open_event(runtime_guid, key, stock.len()));
                     // F3: the window's 165/8 asks for these to be buyable (`dynamic_list_update`).
                     if let Some(shop) = self.npc_coin_shop.as_mut() {
-                        shop.open_merchant(stock);
+                        shop.open_merchant(stock, npc_interaction::NpcInteraction::is_traveller(key));
                     }
                 }
                 Ok(NpcSelection::Race) => {
@@ -1095,8 +1270,10 @@ impl Gameplay {
                     // Staged, as for the Games window's row; a refusal answers with its line.
                     out = self.commit_if_changed(|staged| {
                         let mut out = Outcome::default();
-                        let arena = usize::try_from(arena).unwrap_or(0);
-                        let text = staged.begin_pirates(arena, character, &mut out)?;
+                        let text = match usize::try_from(arena).unwrap_or(0) {
+                            0 => staged.join_pirates(character, &mut out)?,
+                            arena => staged.begin_pirates(arena, character, &mut out)?,
+                        };
                         if !out.changed {
                             out.replies.push(chat::system(&text));
                         }
@@ -1130,6 +1307,11 @@ impl Gameplay {
                     // (R) Ordinary unlock: the NPC service proved range and that this exact
                     // option was offered; `learn_job` decides the rest.
                     out = self.commit_if_changed(|staged| staged.learn_job(&trainer))?;
+                    for packet in &mut out.replies {
+                        if packet.starts_with(&[49, 0, 13, 0]) {
+                            patch_npc_actor(packet, runtime_guid);
+                        }
+                    }
                     // Leave the NPC dialog camera first (see the fishing choice).
                     out.replies.insert(0, END_DIALOG_26_4.to_vec());
                 }
@@ -1211,6 +1393,20 @@ impl Gameplay {
         Ok(None)
     }
 
+    /// (R) Check the same unlocked job for both class and minimum rank, even if another
+    /// job is active. Content without progression follows the permissive equip route.
+    fn vendor_rank_eligible(&self, item: i32) -> bool {
+        let Some(profiles) = &self.profiles else {
+            return true;
+        };
+        let Some((minimum, _)) = self.inventory.vendor_gear(item) else {
+            return true;
+        };
+        minimum <= 0 || profiles.state().unlocked.iter().any(|&job| {
+            self.inventory.vendor_class_allowed(item, job) && profiles.rank(job) >= minimum as u32
+        })
+    }
+
     /// 165/4 buy and 165/5 sell, plus the siblings (W172): 2 definitions, 8 list update,
     /// 12 buy-back, 14 gift (always refused).
     fn npc_store_165(
@@ -1219,6 +1415,18 @@ impl Gameplay {
         character: &CharacterState,
     ) -> io::Result<Option<Outcome>> {
         if let &[0xa5, 0, subtype @ (2 | 4 | 5 | 8 | 12 | 14), 0, ..] = inner {
+            let purchase = if subtype == 4 && inner.len() == 28 {
+                crate::le::i32(inner, 16)
+            } else {
+                None
+            };
+            let refusal = purchase.and_then(|item| {
+                // Merchant zero is the separate gamedock Coin Shop, not a job vendor.
+                if crate::le::u64(inner, 4)? != 0 && !self.vendor_rank_eligible(item) {
+                    return Some(crate::coin_shop::RESULT_FAILURE);
+                }
+                self.vehicle_buy_refusal(item, crate::le::u32(inner, 24)?)
+            });
             if let Some(shop) = &mut self.npc_coin_shop {
                 let Some(interaction) = &mut self.npc_interaction else {
                     return Ok(None);
@@ -1241,12 +1449,11 @@ impl Gameplay {
                 // a purchase overwrote everything earned since (10-15 audit).
                 shop.sync_inventory(self.inventory.clone());
                 shop.sync_pet_room(self.pets.room());
-                let outcome = interaction.handle_coin_store(
-                    shop,
-                    &request,
-                    character.zone_id,
-                    character.position,
-                );
+                let outcome = if let Some(code) = refusal {
+                    Ok(shop.refuse_coin_buy(&request, code)?)
+                } else {
+                    interaction.handle_coin_store(shop, &request, character.zone_id, character.position)
+                };
                 match outcome {
                     Ok(outcome) => {
                         npc_event(serde_json::json!({
@@ -1271,7 +1478,7 @@ impl Gameplay {
                         // F3: a kart bought in a mechanic's window is a loadout at once (66/43's
                         // rule), not only at the next garage visit.
                         if out.changed {
-                            self.adopt_vehicles(&mut out);
+                            self.adopt_vehicles(&mut out, purchase);
                         }
                         return Ok(Some(out));
                     }
@@ -1322,6 +1529,7 @@ impl Gameplay {
             // wallet read's welcome grant (66/10, which once undid every coin and item since
             // login), a preview's ownership check and the 66/38 owned flags (T484).
             shop.sync_inventory(self.inventory.clone());
+            shop.sync_pet_room(self.pets.room());
             // L046: a paid deed grants this character's lot in the housing session; the order
             // debits only after that grant commits, and both land in the one gameplay save.
             let housing = &mut self.housing;
@@ -1406,8 +1614,8 @@ impl Gameplay {
                         crate::coin_shop::RESULT_INVALID_MERCHANT
                     }
                 })
-                // A kart is one loadout: a second copy would be a dead item (kart_garage.rs).
-                .or_else(|| self.owns_vehicle(item_id).then_some(crate::coin_shop::RESULT_FAILURE));
+                .or_else(|| (!self.vendor_rank_eligible(item_id)).then_some(crate::coin_shop::RESULT_FAILURE))
+                .or_else(|| self.vehicle_buy_refusal(item_id, quantity));
             let Some(shop) = &mut self.npc_coin_shop else {
                 return Ok(Some(Outcome {
                     replies: vec![crate::coin_shop::merchant_buy_result_packet(false)],
@@ -1430,7 +1638,7 @@ impl Gameplay {
             // A kart bought from a mechanic is a loadout at once (kart_garage.rs).
             let mut adopted = Outcome::default();
             if outcome.changed {
-                self.adopt_vehicles(&mut adopted);
+                self.adopt_vehicles(&mut adopted, Some(item_id));
             }
             npc_event(serde_json::json!({
                 "event": "shop_txn",
@@ -1460,6 +1668,14 @@ impl Gameplay {
     /// and the ordinary NPC menu choice; the caller has already checked admission and `busy`.
     pub(super) fn begin_kart_race(&mut self, character: &CharacterState) -> io::Result<Outcome> {
         let mut out = Outcome::default();
+        if self.kart_entry.as_ref().is_some_and(|kart| {
+            kart.vehicles().is_some()
+                && kart.state().loadouts.active[0] != 0
+                && kart.owned_choice(&self.inventory, 1).is_none()
+        }) {
+            out.replies.push(chat::system("Check your kart and its parts in the garage before racing."));
+            return Ok(out);
+        }
         let profiles = self
             .profiles
             .as_mut()
@@ -1595,9 +1811,10 @@ impl Gameplay {
         key: u64,
         option_id: i32,
         mut context: DialogueContext,
-        zone_id: u32,
+        character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        let zone_id = character.zone_id;
         self.open_big_present(key, out);
         if self.direct_quests
             && let Some(engine) = &mut self.npc_quests
@@ -1615,7 +1832,10 @@ impl Gameplay {
             .and_then(|engine| engine.conversation_for_talk(key));
         // T786: a delivery step takes its items and credits itself in one transaction; a
         // shortfall leaves one chat line and everything else to the Talk below.
-        self.take_delivery(key, out)?;
+        let delivery = self.take_delivery(key, out)?;
+        if let Some(line) = delivery {
+            context.body_string_id = Some(line);
+        }
         if let Some(engine) = &mut self.npc_quests {
             let quest =
                 engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?;
@@ -1660,6 +1880,8 @@ impl Gameplay {
             .replies
             .iter()
             .any(|packet| packet.starts_with(&[49, 0, 13, 0]));
+        // A new dialogue replaces both the old response and any held end screen.
+        self.pending_quest_choice = None;
         self.pending_choice_packets.clear();
         // Clicking an NPC opens straight on its quest window, which draws its own speech bubble
         // (`XzhxhHmpXfs` 0-2 s: Uncle Irving's marker, then his card). Only an NPC with other
@@ -1693,6 +1915,18 @@ impl Gameplay {
                     "dialogue"
                 }
             }
+        } else if key == mitch::MITCH && self.listening_for_mitch(character) {
+            if self.mitch_needs_disguise() {
+                context.body_string_id = Some(412535);
+                "mitch_choice"
+            } else {
+                context.body_string_id = Some(411008);
+                "mitch_reminder"
+            }
+        } else if conversation.as_ref().is_some_and(|talk| talk.complete_after_dialogue) {
+            // Only the final answer advances this step. A new offer from the same
+            // giver must not replace the required conversation on every Talk.
+            "dialogue"
         } else {
             // (R) The client leaves the 26/10-to-quest action unresolved; W67 chooses
             // Talk as the server action that starts the separate 49/1 quest window.
@@ -1707,7 +1941,18 @@ impl Gameplay {
             // reply restores camera and HUD. The quest is therefore a
             // dialog choice; choosing it (26/6) sends the 49/1 offer.
             match quest_id {
-                Some(quest_id) if lone => {
+                // Cella asks which way to help before opening either card, even
+                // with direct offers on. A non-Chef can take the harvest card alone.
+                Some(COOK_GUMBO | HARVEST_GUMBO) if self.npc_quests.as_ref().is_some_and(|e| {
+                    e.can_offer(COOK_GUMBO, key) && e.can_offer(HARVEST_GUMBO, key)
+                }) => {
+                    self.pending_quest_choice = Some((runtime_guid, key, COOK_GUMBO));
+                    context.body_string_id = Some(389671);
+                    "gumbo_choice"
+                }
+                // Keep a delivery reply visible, with other offers (e.g. Bears on
+                // the Loose!) as choices rather than an unrelated full-screen card.
+                Some(quest_id) if lone && delivery.is_none() => {
                     if let Some(engine) = self.npc_quests.as_mut() {
                         let result = engine.offer(quest_id, key);
                         self.append_npc_quest_outcome(result, out)?;
@@ -1727,6 +1972,8 @@ impl Gameplay {
             }
         };
         let quest_choice = match (offer_outcome, self.pending_quest_choice) {
+            ("mitch_choice", _) => Some(mitch::yes_row()),
+            ("gumbo_choice", _) => Some(npc_interaction::quest_dialogue_choice(389675)),
             ("quest_choice", Some((_, _, quest_id))) => {
                 let title = self
                     .npc_quests
@@ -1749,7 +1996,10 @@ impl Gameplay {
             }
         }
         if !started_conversation {
-            let (rows, pages) = npc_interaction::dialogue_rows(&context, quest_choice);
+            let (mut rows, pages) = npc_interaction::dialogue_rows(&context, quest_choice);
+            if offer_outcome == "gumbo_choice" {
+                rows.insert(1, npc_interaction::dialogue_choice_row(HARVEST_RESPONSE, 389680));
+            }
             // rc-0136: never an empty box (body 0). The step's line or the greeting, else the
             // quest line, else "Hello!"; `tests/npc_no_offer_lines.rs` checks each is stock.
             let body = (context.body_string_id.filter(|id| *id != 0))
@@ -1771,7 +2021,9 @@ impl Gameplay {
                 out.replies.push(dialogue);
             }
         }
-        let reason = if offer_outcome == "offer" || offer_outcome == "quest_choice" && !turning_in {
+        let reason = if matches!(offer_outcome, "offer" | "gumbo_choice" | "mitch_choice" | "mitch_reminder")
+            || offer_outcome == "quest_choice" && !turning_in
+        {
             None
         } else if turning_in {
             Some("quest_turnin")
@@ -1962,7 +2214,7 @@ fn conversation_packet(
 
 /// Encode one 26/3 with the existing body and choice fields. Both the single-line
 /// NPC dialog and a quest conversation call this, so the writer layout cannot drift.
-fn dialogue_packet_rows(
+pub(super) fn dialogue_packet_rows(
     body_string_id: u32,
     choices: Vec<[u32; 5]>,
 ) -> Result<Vec<u8>, npc_interaction::NpcInteractionError> {
@@ -1997,10 +2249,11 @@ fn dialogue_packet_rows(
 /// record per id carries both patches: the batch refuses two different rows for one id.
 fn coin_merchant_packets(
     window: &MerchantWindow,
-    inventory: &Inventory,
-    shop: Option<&crate::coin_shop::CoinShop>,
+    game: &Gameplay,
     now_ms: u64,
 ) -> Result<(Vec<Vec<u8>>, Vec<i32>), npc_interaction::NpcInteractionError> {
+    let inventory = &game.inventory;
+    let shop = game.npc_coin_shop.as_ref();
     let mut definitions = BTreeMap::new();
     let mut entries = Vec::new();
     for item in &window.items {
@@ -2020,12 +2273,20 @@ fn coin_merchant_packets(
         let presentation = inventory
             .presentation(item.item_id)
             .map_err(|_| npc_interaction::NpcInteractionError::InvalidPacket)?;
-        let price_matches = inventory.definition_coin_price(item.item_id) == Some(price);
-        if !inventory.definition_was_captured(item.item_id) || !price_matches {
-            if let Some(record) = inventory.definition_record_with_coin_price(item.item_id, price) {
-                definitions.insert(item.item_id, record);
-            }
+        if let Some(quote) = shop.and_then(|shop| shop.quote_override(item.item_id)) {
+            let mut record = inventory.definition_record(item.item_id)
+                .ok_or(npc_interaction::NpcInteractionError::InvalidPacket)?.to_vec();
+            quote.write(&mut record);
+            definitions.insert(item.item_id, record);
+        } else if !inventory.definition_was_captured(item.item_id)
+            || inventory.definition_coin_price(item.item_id) != Some(price)
+            || crate::coin_shop::quest_stock(item.item_id)
+        {
+            let record = crate::coin_shop::merchant_quote(inventory, item.item_id, price)
+                .ok_or(npc_interaction::NpcInteractionError::InvalidPacket)?;
+            definitions.insert(item.item_id, record);
         }
+        let members_only = shop.is_some_and(|shop| shop.members_only_pet(item.item_id));
         entries.push(npc_interaction::MerchantEntryV2 {
             item_id: item.item_id as u32,
             icon_id: u32::try_from(presentation.icon_id).unwrap_or(0),
@@ -2034,12 +2295,12 @@ fn coin_merchant_packets(
             description_id: u32::try_from(presentation.description_id).unwrap_or(0),
             // Unlimited server stock; the client's display of 0 is unverified (R).
             quantity_available: 0,
-            // Membership and the available tint set live in the definition, not this row.
-            members_only: false,
+            members_only,
             field_7: 0,
             first_item_id: 0,
-            available_tint_group_id: 0,
-            can_buy: true,
+            available_tint_group_id: item.tint_group_id,
+            can_buy: (!members_only || shop.is_some_and(|shop| shop.member_now()))
+                && game.vendor_rank_eligible(item.item_id),
         });
     }
     // ponytail: one batch bounded by the bag (MAX_ITEMS), like the login catalogue, and one
@@ -2059,6 +2320,9 @@ fn coin_merchant_packets(
             continue;
         };
         let record = definitions.entry(id).or_insert_with(|| base.to_vec());
+        if let Some(quote) = shop.and_then(|shop| shop.quote_override(id)) {
+            quote.write(record);
+        }
         crate::inventory::set_resell_value(record, worth)
             .ok_or(npc_interaction::NpcInteractionError::InvalidPacket)?;
     }
@@ -2115,7 +2379,7 @@ pub(super) fn quest_offer_packet_with(
         name_string_id: title_id,
         description_string_id: engine.description_string_id(quest_id).unwrap_or(0),
         field_5: title_id,
-        members_only: false,
+        members_only: engine.members_only(quest_id),
         // The 49/1 card and the 49/13 end screen read the same ClientRewardBundle
         // (`sub_8E7930`, client 0x008e7930; 49/1 reader 0x00c7b7a0): the quest's
         // authored coins, summed job-XP stars and counted display rows. Display only;

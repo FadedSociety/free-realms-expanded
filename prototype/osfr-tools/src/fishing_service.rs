@@ -2,8 +2,8 @@
 //!
 //! Recovered layouts: fishing sub 2/5/6/7/15 client requests; sub 1 update,
 //! sub 3 registration, sub 4 fish list, sub 8 bobber, sub 10 fish state,
-//! sub 11 school, sub 12 despawn, sub 14 result and sub 18 fish run. Sources are the readers
-//! and writers named in `notes/Build Guides/Gameplay/Fishing.md`, notably
+//! sub 11 school, sub 12 despawn, sub 13 movement, sub 14 result and sub 18 fish run.
+//! Sources are the readers and writers named in `notes/Build Guides/Gameplay/Fishing.md`, notably
 //! `00b6a400`, `00b6a380`, `00b6a460`, `00b6a4d0`, `00b65880`, `00b67240`,
 //! `00b673b0`, `00b66a00`, `00b66a80`, `00b69130`, `00b68810` and `00b66be0`.
 //! Result presentation is read by `00cd0150`.
@@ -68,6 +68,16 @@ const MAX_SPOTS_FILE: usize = 64 * 1024;
 const MAX_SPOTS: usize = 16;
 /// (R) Sanity bound on the schools of one area; the shipped areas have four.
 const MAX_SCHOOLS: usize = 8;
+// Client text 408577 ties species to swimming schools. The motion and XZ targeting
+// distances are reconstructed (FRX-242 comparison), not recovered retail paths.
+const SCHOOL_STEP_MS: u64 = 1_000;
+const SCHOOL_PERIOD_MS: u64 = 40_000;
+const SCHOOL_DRIFT_M: f32 = 2.0;
+const SCHOOL_RADIUS_M: f32 = 3.0;
+const PRECISION_RADIUS_M: f32 = 1.5;
+// L951: the line must be visible before interest. Accelerate only the approach
+// to the hook, to the low end of the native-tested 1.2–1.8 s range.
+const PRECISION_APPROACH_MS: u64 = 1_200;
 const MAX_CATCH_XP: u32 = 1_000;
 /// Sanity ceilings for the optional payout/cap content (R). They are not gameplay values: the
 /// shipped cap is disabled, and these only reject an operator file no live catch rate can reach.
@@ -132,7 +142,9 @@ struct Tracked {
     instance_id: i32,
     /// Stable minigame catalogue id used by quest completion events.
     game_id: i32,
-    area_key: String,
+    area: &'static Area,
+    /// Job kits with a fishing tool require its class in the live weapon slot.
+    rod_class: Option<i32>,
     fisherman_level: u32,
     anchor: Vec4,
     /// The 138/3 zone block: the spot's scene values ([`Scene::zone_words`]) for `enter`, the
@@ -152,11 +164,51 @@ struct Tracked {
     session: fishing::Session,
     attempt: Option<Attempt>,
     school_ids: Vec<u32>,
+    /// Time of the last positions sent. Never target an unpublished future position.
+    /// Uncached, in-place trips have no lake coordinate system.
+    school_time_ms: Option<u64>,
     lure_key: Option<String>,
     cast_sequence: u32,
     playing: bool,
     /// L950: a settled catch's display, due in order (server time, packets): pulled up, then held up.
     landing: Vec<(u64, Vec<Vec<u8>>)>,
+}
+
+impl Tracked {
+    /// The same round-robin assignment for Fish Finder highlights and cast selection.
+    fn school_id(&self, fish_index: usize) -> u32 {
+        self.school_ids[fish_index % self.school_ids.len()]
+    }
+
+    fn school_position(&self, index: usize) -> Vec4 {
+        let [mut x, y, mut z] = self.area.schools[index].position;
+        if let Some(at) = self.school_time_ms {
+            // Sample the same lake clock for all visitors, with evenly spaced phases.
+            // Always measure from the authored anchor, even after missed ticks.
+            let turn = (at % SCHOOL_PERIOD_MS) as f32 / SCHOOL_PERIOD_MS as f32
+                + index as f32 / self.area.schools.len() as f32;
+            let (sin, cos) = (turn * std::f32::consts::TAU).sin_cos();
+            x += SCHOOL_DRIFT_M * cos;
+            z += SCHOOL_DRIFT_M * sin;
+        }
+        Vec4 { x, y, z, w: 1.0 }
+    }
+
+    fn targeted_school(&self, target: Vec4) -> Option<(u32, bool)> {
+        self.school_time_ms?;
+        self.school_ids
+            .iter()
+            .enumerate()
+            .map(|(index, &id)| {
+                let position = self.school_position(index);
+                let dx = position.x - target.x;
+                let dz = position.z - target.z;
+                (id, dx * dx + dz * dz)
+            })
+            .filter(|&(_, d2)| d2 <= SCHOOL_RADIUS_M * SCHOOL_RADIUS_M)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(id, d2)| (id, d2 <= PRECISION_RADIUS_M * PRECISION_RADIUS_M))
+    }
 }
 
 /// Paid catches for one character. The service is already scoped to one player; the map key
@@ -170,22 +222,20 @@ struct PaidCatches {
     hour: Vec<u64>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Copy)]
 struct Attempt {
     stage: AttemptStage,
     cast_at_ms: u64,
-    bite_at_ms: u64,
-    hook_at_ms: u64,
-    expires_at_ms: u64,
+    next_at_ms: u64,
     fish_key: u32,
-    species_key: String,
+    fish: &'static Species,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy)]
 enum AttemptStage {
-    Casting,
+    Casting { approach_ms: u64 },
     Nibbling,
-    Hooked,
+    Hooked { since_ms: u64 },
 }
 
 #[derive(Clone, Default)]
@@ -210,7 +260,7 @@ impl FishingService {
         CONTENT_JSON
     }
 
-    /// L951: the shipped bite and hook times in milliseconds from a cast (`fishing.json`), for
+    /// L951: the ordinary open-water bite and hook times from a cast (`fishing.json`), for
     /// tests and tools that drive a round.
     pub fn bite_and_hook_ms() -> (u64, u64) {
         let timing = &CONTENT.timing;
@@ -324,7 +374,6 @@ impl FishingService {
         if guid == 0
             || fisherman_level == 0
             || !finite_vec(anchor)
-            || area(area_key).is_none()
             || self.sessions.contains_key(&guid)
             || self.sessions.len() >= MAX_SESSIONS
         {
@@ -334,6 +383,7 @@ impl FishingService {
                 Error::InvalidValue
             });
         }
+        let area = area(area_key).ok_or(Error::InvalidValue)?;
         let id = self.next_instance_id.max(1);
         let game_id = spec.game_id;
         let mut runs = MinigameRuns::new(id).map_err(|_| Error::InvalidValue)?;
@@ -348,7 +398,8 @@ impl FishingService {
                 runs,
                 instance_id: id,
                 game_id,
-                area_key: area_key.to_owned(),
+                area,
+                rod_class: None,
                 fisherman_level,
                 anchor,
                 zone_words,
@@ -360,6 +411,7 @@ impl FishingService {
                 session: fishing::Session::new(),
                 attempt: None,
                 school_ids: Vec::new(),
+                school_time_ms: None,
                 lure_key: None,
                 cast_sequence: 0,
                 playing: false,
@@ -444,6 +496,12 @@ impl FishingService {
         }
     }
 
+    pub(crate) fn require_rod(&mut self, guid: u64, class: i32) {
+        if let Some(tracked) = self.sessions.get_mut(&guid) {
+            tracked.rod_class = Some(class);
+        }
+    }
+
     pub fn set_anchor(&mut self, guid: u64, anchor: Vec4) -> Result<(), Error> {
         if !finite_vec(anchor) {
             return Err(Error::InvalidValue);
@@ -501,7 +559,7 @@ impl FishingService {
         }
         tracked.fisherman_level = fisherman_level;
         Ok(Change {
-            replies: vec![fish_info_reply(tracked)?],
+            replies: vec![fish_info_reply(tracked)],
             changed: true,
             ..Change::default()
         })
@@ -812,15 +870,16 @@ impl FishingService {
             if outcome == Outcome::Duplicate {
                 return Ok(Change::default());
             }
-            let content_area = area(&tracked.area_key).ok_or(Error::InvalidValue)?;
+            let content_area = tracked.area;
             tracked.school_ids = school_ids(guid, content_area.schools.len());
+            tracked.school_time_ms = (tracked.in_scene || tracked.zone.is_none()).then_some(now_ms);
             let mut replies = vec![
-                registration_reply(tracked)?,
+                registration_reply(tracked),
                 update_data_reply(actor, tracked.anchor),
                 // The Fish Finder's rows are refreshed by 138/4 (its case 4 calls `0x00cd4480`;
                 // case 3 only rebuilds the list), so they follow registration in their own
                 // packet, as the played server sends them (register, update data, fish info).
-                fish_info_reply(tracked)?,
+                fish_info_reply(tracked),
             ];
             replies.extend(
                 content_area
@@ -828,7 +887,9 @@ impl FishingService {
                     .iter()
                     .zip(&tracked.school_ids)
                     .enumerate()
-                    .map(|(index, (school, id))| school_reply(*id, school, index)),
+                    .map(|(index, (school, id))| {
+                        school_reply(*id, school, index, tracked.school_position(index))
+                    }),
             );
             return Ok(Change {
                 replies,
@@ -846,7 +907,22 @@ impl FishingService {
         }
 
         match &request {
-            ClientRequest::Cast { target, .. } => validate_cast(*target, tracked.anchor)?,
+            ClientRequest::Cast { target, .. } => {
+                validate_cast(*target, tracked.anchor)?;
+                if let Some(class) = tracked.rod_class {
+                    let inventory = &tracked.rewards.inventory;
+                    let rod = inventory.state().equipped_weapon_item(FISHERMAN_PROFILE);
+                    if tracked.rewards.profiles.active != FISHERMAN_PROFILE
+                        || !inventory.state().items.iter().any(|item| {
+                            item.id == rod
+                                && item.count > 0
+                                && inventory.weapon_of_family(item.definition_id, class)
+                        })
+                    {
+                        return Err(Error::InvalidValue);
+                    }
+                }
+            }
             ClientRequest::CastAnim {
                 distance, position, ..
             } if !distance.is_finite() || *distance < 0.0 || !finite_vec(*position) => {
@@ -858,7 +934,12 @@ impl FishingService {
             _ => {}
         }
 
-        let mut change = advance(tracked, now_ms)?;
+        // A reel cannot cause its own hook. The server must have signalled it earlier.
+        let mut change = if matches!(request, ClientRequest::ReelIn { .. }) {
+            Change::default()
+        } else {
+            advance(tracked, now_ms)?
+        };
         // L950: a new cast brings any catch display still due first, so it keeps its order.
         let flush = if matches!(request, ClientRequest::Cast { .. }) {
             u64::MAX
@@ -892,22 +973,27 @@ impl FishingService {
                 }
                 // Select before any mutation, so a refused cast changes nothing.
                 let sequence = tracked.cast_sequence.wrapping_add(1).max(1);
-                let selected = select_species(tracked, sequence, &self.item_definitions)?;
+                let school = tracked.targeted_school(target);
+                let selected = select_species(
+                    tracked,
+                    school.map(|(id, _)| id),
+                    sequence,
+                    &self.item_definitions,
+                )?;
+                let approach_ms = if matches!(school, Some((_, true))) {
+                    CONTENT.timing.nibble_ms.min(PRECISION_APPROACH_MS)
+                } else {
+                    CONTENT.timing.nibble_ms
+                };
                 tracked.session.request(&request)?;
                 tracked.cast_sequence = sequence;
-                let now = now_ms;
-                let bite_at = now.saturating_add(CONTENT.timing.bite_delay_ms);
-                let hook_at = bite_at.saturating_add(CONTENT.timing.nibble_ms);
-                let expires_at = hook_at.saturating_add(CONTENT.timing.reel_window_ms);
                 let fish_key = ((guid as u32).rotate_left(9) ^ sequence).max(1);
                 tracked.attempt = Some(Attempt {
-                    stage: AttemptStage::Casting,
-                    cast_at_ms: now,
-                    bite_at_ms: bite_at,
-                    hook_at_ms: hook_at,
-                    expires_at_ms: expires_at,
+                    stage: AttemptStage::Casting { approach_ms },
+                    cast_at_ms: now_ms,
+                    next_at_ms: now_ms.saturating_add(CONTENT.timing.bite_delay_ms),
                     fish_key,
-                    species_key: selected.key.clone(),
+                    fish: selected,
                 });
                 change.replies.push(bobber_reply(actor, target));
                 change.replies.push(fish_run_reply(fish_key, selected));
@@ -915,23 +1001,22 @@ impl FishingService {
             }
             ClientRequest::ReelIn { flag, .. } => {
                 debug_assert_eq!(flag, 1);
-                match tracked.attempt.as_ref().map(|a| a.stage) {
-                    Some(AttemptStage::Casting | AttemptStage::Nibbling) => {
-                        change.replies.extend(escape(tracked, actor));
-                        change.changed = true;
-                    }
-                    Some(AttemptStage::Hooked) if tracked.session.phase() == Phase::Reeling => {
-                        tracked.session.request(&request)?;
-                        settle_catch(
-                            tracked,
-                            &self.item_definitions,
-                            &mut self.paid,
-                            guid,
-                            now_ms,
-                            &mut change,
-                        )?;
-                    }
-                    _ => return Err(Error::OutOfOrder),
+                let attempt = tracked.attempt.ok_or(Error::OutOfOrder)?;
+                if let AttemptStage::Hooked { since_ms } = attempt.stage
+                    && (since_ms..attempt.next_at_ms).contains(&now_ms)
+                {
+                    tracked.session.request(&request)?;
+                    settle_catch(
+                        tracked,
+                        &self.item_definitions,
+                        &mut self.paid,
+                        guid,
+                        now_ms,
+                        &mut change,
+                    )?;
+                } else {
+                    change.replies.extend(escape(tracked, actor));
+                    change.changed = true;
                 }
             }
             ClientRequest::Special { .. } => {
@@ -943,8 +1028,7 @@ impl FishingService {
         Ok(change)
     }
 
-    /// Fire server timers for one active attempt. All durations come from the
-    /// reconstructed tuning file; client packets carry no equivalent clock.
+    /// Fire the server's attempt, landing and school timers. Client packets carry no clock.
     pub fn tick(&mut self, guid: u64, now_ms: u64) -> Result<Change, Error> {
         let Some(tracked) = self.sessions.get_mut(&guid) else {
             return Ok(Change::default());
@@ -954,6 +1038,17 @@ impl FishingService {
         }
         let mut change = advance(tracked, now_ms)?;
         land(tracked, now_ms, &mut change);
+        if let Some(last) = tracked.school_time_ms
+            && now_ms.saturating_sub(last) >= SCHOOL_STEP_MS
+        {
+            tracked.school_time_ms = Some(now_ms);
+            change.replies.extend(
+                tracked.school_ids.iter().enumerate().map(|(index, &id)| {
+                    fishing::encode_update_school(id, tracked.school_position(index))
+                }),
+            );
+            change.changed = true;
+        }
         Ok(change)
     }
 
@@ -969,29 +1064,32 @@ fn advance(tracked: &mut Tracked, now_ms: u64) -> Result<Change, Error> {
     let Some(attempt) = tracked.attempt.as_mut() else {
         return Ok(Change::default());
     };
+    if now_ms < attempt.next_at_ms {
+        return Ok(Change::default());
+    }
     let actor = tracked.session.actor().ok_or(Error::OutOfOrder)?;
-    let mut change = Change::default();
-    if attempt.stage == AttemptStage::Casting && now_ms >= attempt.bite_at_ms {
-        attempt.stage = AttemptStage::Nibbling;
-        tracked.session.nibbling();
-        change
-            .replies
-            .push(update_fish(actor, attempt.fish_key, false, true));
-        change.changed = true;
-    }
-    if attempt.stage == AttemptStage::Nibbling && now_ms >= attempt.hook_at_ms {
-        attempt.stage = AttemptStage::Hooked;
-        tracked.session.hooked();
-        change
-            .replies
-            .push(update_fish(actor, attempt.fish_key, true, false));
-        change.changed = true;
-    }
-    if attempt.stage == AttemptStage::Hooked && now_ms >= attempt.expires_at_ms {
-        change.replies.extend(escape(tracked, actor));
-        change.changed = true;
-    }
-    Ok(change)
+    // A delayed tick must not collapse interest, hook and escape into one update.
+    // Give the player the entire reel window starting when the hook is sent.
+    let replies = match attempt.stage {
+        AttemptStage::Casting { approach_ms } => {
+            attempt.stage = AttemptStage::Nibbling;
+            attempt.next_at_ms = now_ms.saturating_add(approach_ms);
+            tracked.session.nibbling();
+            vec![update_fish(actor, attempt.fish_key, false, true)]
+        }
+        AttemptStage::Nibbling => {
+            attempt.stage = AttemptStage::Hooked { since_ms: now_ms };
+            attempt.next_at_ms = now_ms.saturating_add(CONTENT.timing.reel_window_ms);
+            tracked.session.hooked();
+            vec![update_fish(actor, attempt.fish_key, true, false)]
+        }
+        AttemptStage::Hooked { .. } => escape(tracked, actor),
+    };
+    Ok(Change {
+        replies,
+        changed: true,
+        ..Change::default()
+    })
 }
 
 /// L950: send the catch display packets due by `now_ms`.
@@ -1030,10 +1128,10 @@ fn settle_catch(
     now_ms: u64,
     change: &mut Change,
 ) -> Result<(), Error> {
-    let attempt = tracked.attempt.clone().ok_or(Error::OutOfOrder)?;
+    let attempt = tracked.attempt.ok_or(Error::OutOfOrder)?;
     // `handle` refused any reel-in whose actor is not the session's bound actor.
     let actor = tracked.session.actor().ok_or(Error::OutOfOrder)?;
-    let fish = species(&attempt.species_key).ok_or(Error::InvalidValue)?;
+    let fish = attempt.fish;
     let seed = mix64(guid ^ u64::from(attempt.fish_key) ^ u64::from(now_ms as u32));
     let roll = unit(seed);
     if roll < CONTENT.timing.line_snap_chance
@@ -1224,8 +1322,8 @@ fn is_lifecycle(inner: &[u8]) -> bool {
         || (inner.starts_with(&[39, 0]) && matches!(inner.get(2), Some(5 | 6 | 7 | 46)))
 }
 
-fn registration_reply(tracked: &Tracked) -> Result<Vec<u8>, Error> {
-    let area = area(&tracked.area_key).ok_or(Error::InvalidValue)?;
+fn registration_reply(tracked: &Tracked) -> Vec<u8> {
+    let area = tracked.area;
     let mut out = packet(Sub::RegisterPlayerResponse, Vec::new());
     for (index, value) in CONTENT.registration.player_words.iter().enumerate() {
         if index == 6 {
@@ -1262,33 +1360,22 @@ fn registration_reply(tracked: &Tracked) -> Result<Vec<u8>, Error> {
     for value in models {
         out.extend((value as u32).to_le_bytes());
     }
-    push_fish_entries(&mut out, tracked, area);
-    Ok(out)
+    push_fish_entries(&mut out, tracked);
+    out
 }
 
-fn fish_info_reply(tracked: &Tracked) -> Result<Vec<u8>, Error> {
-    let area = area(&tracked.area_key).ok_or(Error::InvalidValue)?;
+fn fish_info_reply(tracked: &Tracked) -> Vec<u8> {
     let mut out = packet(Sub::FishInfoUpdate, Vec::new());
-    push_fish_entries(&mut out, tracked, area);
-    Ok(out)
+    push_fish_entries(&mut out, tracked);
+    out
 }
 
 /// The Fish Finder's rows (a count, then one entry per fish of the area).
-fn push_fish_entries(out: &mut Vec<u8>, tracked: &Tracked, area: &Area) {
-    let fish = area
-        .fish
-        .iter()
-        .filter_map(|key| species(key))
-        .collect::<Vec<_>>();
-    push_count(out, fish.len());
-    for (index, fish) in fish.into_iter().enumerate() {
-        // L933 (R): the roster is dealt round-robin over the area's schools; the finder points
-        // at the fish's school and plays the rarity's highlight on it. No school, no pointer.
-        let school = tracked
-            .school_ids
-            .get(index % tracked.school_ids.len().max(1))
-            .copied()
-            .unwrap_or(0);
+fn push_fish_entries(out: &mut Vec<u8>, tracked: &Tracked) {
+    push_count(out, tracked.area.fish.len());
+    for (index, key) in tracked.area.fish.iter().enumerate() {
+        let fish = species(key).expect("bundled Fish Finder species");
+        let school = tracked.school_id(index);
         let effect = CONTENT.models.finder_effects[fish.rarity.clamp(1, 3) as usize - 1];
         push_fish_entry(out, fish, tracked.fisherman_level, school, effect as u32);
     }
@@ -1326,18 +1413,10 @@ fn update_data_reply(actor: Handle, position: Vec4) -> Vec<u8> {
 /// model, so each carries one model (id, heading, animation speed: 12 bytes) and the school's
 /// bubble effect, which the client plays on the first model. Fields: `0x00b69130`; the model
 /// and effect lists are named by the played fork (`FishingSchoolModel`, `CompositeEffectIds`).
-fn school_reply(school_id: u32, school: &School, index: usize) -> Vec<u8> {
+fn school_reply(school_id: u32, school: &School, index: usize, position: Vec4) -> Vec<u8> {
     let mut body = Vec::with_capacity(72);
     body.extend(school_id.to_le_bytes());
-    body.extend(
-        Vec4 {
-            x: school.position[0],
-            y: school.position[1],
-            z: school.position[2],
-            w: 1.0,
-        }
-        .encode(),
-    );
+    body.extend(position.encode());
     body.extend(
         Vec4 {
             x: 0.0,
@@ -1483,10 +1562,20 @@ fn validate_cast(target: Vec4, anchor: Vec4) -> Result<(), Error> {
 
 fn select_species(
     tracked: &Tracked,
+    school: Option<u32>,
     seed: u32,
     item_definitions: &BTreeMap<(String, u8), i32>,
 ) -> Result<&'static Species, Error> {
-    let fishing_area = area(&tracked.area_key).ok_or(Error::InvalidValue)?;
+    let fishing_area = tracked.area;
+    // A school with no catchable residents leaves the normal lake pool available.
+    let school = school.filter(|&id| {
+        fishing_area.fish.iter().enumerate().any(|(index, key)| {
+            tracked.school_id(index) == id
+                && species(key).is_some_and(|fish| {
+                    fish.minimum_level <= tracked.fisherman_level && fish.selection_weight > 0
+                })
+        })
+    });
     let lure = tracked
         .lure_key
         .as_deref()
@@ -1494,10 +1583,14 @@ fn select_species(
     let mut choices = Vec::new();
     let mut total = 0u64;
     // Junk bites like a fish, but only the Fish Finder's own roster is ever listed.
-    for key in fishing_area.fish.iter().chain(&fishing_area.junk) {
+    for (index, key) in fishing_area.fish.iter().chain(&fishing_area.junk).enumerate() {
+        let junk = index >= fishing_area.fish.len();
+        if school.is_some_and(|id| junk || tracked.school_id(index) != id) {
+            continue;
+        }
         let Some(fish) = species(key) else { continue };
         // An extra bite with no item in any size it can roll could only ever get away.
-        if fishing_area.junk.contains(key)
+        if junk
             && !(1u8..=4).any(|grade| {
                 fish.size_weights[usize::from(grade) - 1] > 0
                     && item_definitions.contains_key(&(key.clone(), grade))

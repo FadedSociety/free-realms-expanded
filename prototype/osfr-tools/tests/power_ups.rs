@@ -27,6 +27,8 @@ fn shipped_file_loads_and_references_resolve() {
 fn every_bound_rejects_a_bad_file() {
     let cases: &[(&str, Value)] = &[
         ("/schema_version", json!(2)),
+        ("/kinds/damage_sword/status", json!(" ")),
+        ("/kinds/damage_sword/auto", json!(false)),
         ("/pickup/ttl_ms", json!(4_999)),
         ("/pickup/ttl_ms", json!(120_001)),
         ("/pickup/radius", json!(0.4)),
@@ -87,6 +89,30 @@ fn every_bound_rejects_a_bad_file() {
             .unwrap_or_else(|| panic!("no {pointer}")) = bad.clone();
         assert!(parse(&doc).is_err(), "{pointer} = {bad} was accepted");
     }
+}
+
+#[test]
+fn an_item_bag_is_one_automatic_non_coin_drop_from_a_bounded_pool() {
+    let mut doc = shipped();
+    doc["kinds"]["bag"] = json!({
+        "model_id": 27, "auto": true, "item_pool": [501, 502], "source": "test bag"
+    });
+    doc["tables"]["bag"] = json!({"guaranteed": ["bag"], "source": "test table"});
+    assert!(parse(&doc).is_ok());
+    for ids in [
+        json!([]), json!([0]), json!([-1]), json!([501, 501]), json!((1..=65).collect::<Vec<_>>()),
+    ] {
+        let mut bad = doc.clone();
+        bad["kinds"]["bag"]["item_pool"] = ids;
+        assert!(parse(&bad).is_err());
+    }
+    for id in ["flame_wave", "coins_small", "energy"] {
+        let mut bad = doc.clone();
+        bad["kinds"][id]["item_pool"] = json!([501]);
+        assert!(parse(&bad).is_err(), "{id}");
+    }
+    doc["tables"]["bag"]["other_roll"] = json!({"chance": 0.5, "pool": {"bag": 1}});
+    assert!(parse(&doc).is_err(), "a death cannot offer two bags");
 }
 
 #[test]

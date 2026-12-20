@@ -790,24 +790,68 @@
       "id": 3080007,
       "job": 48,
       "title_string_id": 394235,
-      "intro_text_string_id": 101178,
-      "description_string_id": 101160,
+      "intro_text_string_id": 101170,
+      "description_string_id": 394400,
       "giver_npc_id": 9500000164,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3080006
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9500000950,
-          "text_string_id": 101185,
+          "text_string_id": 394401,
+          "dialogue_string_id": 394413,
+          "lines": [
+            {
+              "text_id": 394413
+            },
+            {
+              "text_id": 394416
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 101185 'Challenge T.R. Walker Jr to a race.' resolves in lab/reports/locale-id-to-text.json; dialogs.json q3080007 lists 101170 as the T.R. progress reminder and 101186 as T.R.'s post-race concession (not a hand-in line)."
-            },
+              "evidence": "Global.Text 394401, 394413 and 394416: T.R. requests power crystals before the race."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 2,
+          "text_string_id": 394403,
+          "actor_guid": 100000003014,
+          "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T732: objective kind and target from objective-specs-fixed q3080007 (talk_to_npc 9500000950, T.R. Walker Jr.'s placed legacy_data row in data/content/npcs/wilds.json). No count: the text names one challenge."
+              "kind": "wiki",
+              "evidence": "Crystal Collection: click the bucket next to T.R. Walker Jr. Legacy actor 3014 is named Crystal Collection (394633), 1.58 m from T.R."
+            }
+          ]
+        },
+        {
+          "kind": "finish_minigame",
+          "id": 3,
+          "text_string_id": 394405,
+          "minigame_id": 311,
+          "count": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_kart_driver_challenging_t_r_b550f3: beat Crystal Collection. Global.Text 394405 calls it Crystal Hunting; MiniGameData 311 uses 394633."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 394407,
+          "npc_id": 9500000950,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 394407: return to T.R. Walker Jr. after the minigame."
             }
           ]
         }
@@ -838,7 +882,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Global.Text 394235 'Kart Driver: Challenging T.R.' (title) and 101185 (objective) resolve in lab/reports/locale-id-to-text.json; 101178 is Linx Redline's offer line and 101160 the goal description (lab/references/quest-lines/dialogs.json q3080007)."
+          "evidence": "Global.Text 394235 title; 101170 is Linx Redline's offer quoted by the guide, 394400 the quest description."
         },
         {
           "kind": "client",
@@ -849,8 +893,8 @@
           "evidence": "(R) T732: the guide's unresolved giver key 9000000379 is replaced by the placed legacy_data Linx Redline row 9500000164 (data/content/npcs/briarwood.json, placed by T698 at FabledRealms.lua:1758), the row the preceding quest 3080006 also targets. The talk target is the placed T.R. Walker Jr. row 9500000950."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T732: objective kind/id from objective-specs-fixed q3080007; job 48 (Kart Driver) gate and the 5 coins + 15 XP reward follow T202/W110. No prerequisite: the guide's predecessor 3080006 is still a disabled stub."
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_kart_driver_challenging_t_r_b550f3 follows Ready to Redline (3080006). Racing T.R. is the next quest, not a substitute for the crystals."
         },
         {
           "kind": "reconstructed",
@@ -1063,14 +1107,14 @@
               "evidence": "Win the Wildwood Sprint Challenge (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_wildwood_sprint_challenge_f5033c)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) P-kart-racing (sheet C13): the row's own description sets the clock, 60 s, as the goal's `require.max_elapsed_seconds`; the race itself runs its full window, so a slow lap finishes, shows the board and pays, and only this goal stays open."
+              "kind": "client",
+              "evidence": "MiniGameData 631, text 394507: Complete a lap in under 60 seconds at the Wildwood Speedway. Strict under: the last qualifying whole second is one below the stated time."
             }
           ],
           "minigame_id": 631,
           "count": 1,
           "require": {
-            "max_elapsed_seconds": 60
+            "max_elapsed_seconds": 59
           }
         },
         {
@@ -1202,14 +1246,14 @@
               "evidence": "wiki typo: 'Edurance'; client text 394582 says 'Wildwood Endurance Challenge'."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) P-kart-racing (sheet C13): the row's own description sets the clock, 167 s, as the goal's `require.max_elapsed_seconds`; the race itself runs its full window, so a slow lap finishes, shows the board and pays, and only this goal stays open."
+              "kind": "client",
+              "evidence": "MiniGameData 632, text 400926: Complete three laps in under 2:47. Strict under: the last qualifying whole second is one below the stated time."
             }
           ],
           "minigame_id": 632,
           "count": 1,
           "require": {
-            "max_elapsed_seconds": 167
+            "max_elapsed_seconds": 166
           }
         },
         {
@@ -1316,10 +1360,14 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) C6: 'Win the race' is first place among the seven AI racers of kart_ai.json; the race reports the racer's place, so only a first place credits (`require.max_placement` 1)."
+            },
+            {
+              "kind": "client",
+              "evidence": "394597 explicitly asks for three victories, as do the other three Dominating challenges. Hq3XpYLTags 2:44 shows one race finishing first, not a full quest hand-in."
             }
           ],
           "minigame_id": 633,
-          "count": 1,
+          "count": 3,
           "require": {
             "max_placement": 1
           }
@@ -2425,14 +2473,14 @@
               "evidence": "Beat the Frost Ridge Endurance Challenge race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_frost_ridge_endurance_challenge_9a219a)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) P-kart-racing (sheet C13): the row's own description sets the clock, 135 s, as the goal's `require.max_elapsed_seconds`; the race itself runs its full window, so a slow lap finishes, shows the board and pays, and only this goal stays open."
+              "kind": "client",
+              "evidence": "MiniGameData 639, text 401086: Complete five laps in under 2:15. Strict under: the last qualifying whole second is one below the stated time."
             }
           ],
           "minigame_id": 639,
           "count": 1,
           "require": {
-            "max_elapsed_seconds": 135
+            "max_elapsed_seconds": 134
           }
         },
         {
@@ -2650,7 +2698,7 @@
           "npc_id": 9500000620
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 2,
           "text_string_id": 395137,
           "source": [
@@ -2671,7 +2719,7 @@
               "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_kart_driver_the_price_of_fame_b0be31)."
             }
           ],
-          "npc_id": 9500005519
+          "actor_guid": 100000001742
         },
         {
           "kind": "finish_minigame",
@@ -3533,10 +3581,17 @@
             {
               "kind": "wiki",
               "evidence": "Win the Thunder Falls Sprint Challenge (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_thunder_falls_sprint_challenge_37bbfb)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 645, text 403408: Complete a lap in 48 seconds or less."
             }
           ],
           "minigame_id": 645,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_elapsed_seconds": 48
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -3641,10 +3696,17 @@
             {
               "kind": "wiki",
               "evidence": "Beat the Thunder Falls Endurance Challenge (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_thunder_falls_endurance_challenge_2ccfdc)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 646, text 403410: Complete four laps in 2:45 or less."
             }
           ],
           "minigame_id": 646,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_elapsed_seconds": 165
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -4765,10 +4827,17 @@
             {
               "kind": "wiki",
               "evidence": "Win the \"Tangletrack Sprint Challenge\" race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_tangletrack_sprint_challenge_d5a759)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 652, text 403412: Complete a lap in 1:10 or less."
             }
           ],
           "minigame_id": 652,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_elapsed_seconds": 70
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -4862,10 +4931,17 @@
             {
               "kind": "wiki",
               "evidence": "Win the \"Tangletrack Endurance Challenge\" race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_tangletrack_endurance_challenge_982eb8)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 653, text 403414: Complete two laps in 2:15 or less. P1aMSRArMDw 0:18 shows 2:15, not the 2:10 on Fanbyte."
             }
           ],
           "minigame_id": 653,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_elapsed_seconds": 135
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -5217,10 +5293,17 @@
             {
               "kind": "wiki",
               "evidence": "client MiniGameData 634 'SG Tour 400: Wildwood', pinned; wiki calls it 'Sacred Grove: Wildwood'."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 634: 3438 Win the race! SG Tour 400: first against the field (FkCPRbskFVU 0:20, P2SusMJ2_tQ 2:48)."
             }
           ],
           "minigame_id": 634,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_placement": 1
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -5329,10 +5412,17 @@
             {
               "kind": "wiki",
               "evidence": "Win the \"Sacred Grove: Frost Ridge\" race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_sg_tour_400_frost_ridge_d392a4)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 641: 3438 Win the race! SG Tour 400: first against the field (FkCPRbskFVU 0:20, P2SusMJ2_tQ 2:48)."
             }
           ],
           "minigame_id": 641,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_placement": 1
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -5444,10 +5534,17 @@
             {
               "kind": "wiki",
               "evidence": "Win the \"Sacred Grove: Thunder Falls\" race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_sg_tour_400_thunder_falls_fcc58b)."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 648: 3438 Win the race! SG Tour 400: first against the field (FkCPRbskFVU 0:20, P2SusMJ2_tQ 2:48)."
             }
           ],
           "minigame_id": 648,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_placement": 1
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -5566,10 +5663,17 @@
             {
               "kind": "wiki",
               "evidence": "MiniGameData 655 is named SG Tour 400: Tangletrack ('Win the race!'), a kart_rows.json producer"
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 655: 3438 Win the race! SG Tour 400: first against the field (FkCPRbskFVU 0:20, P2SusMJ2_tQ 2:48)."
             }
           ],
           "minigame_id": 655,
-          "count": 1
+          "count": 1,
+          "require": {
+            "max_placement": 1
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -5741,18 +5845,28 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
-          "npc_id": 9000000039,
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000039
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500000911
+            }
+          ],
           "text_string_id": 412379,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 412379 'Learn how to be a kart driver by speaking to Johnny Thunder at Wildwood Speedway.' (lab/reports/locale-id-to-text.json) sends the player to the trainer; the target is that job_trainers.json row, npc 9000000039."
+              "evidence": "Global.Text 412379 'Learn how to be a kart driver by speaking to Johnny Thunder at Wildwood Speedway.' (lab/reports/locale-id-to-text.json)."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T542: one talk_to_npc step (id 1) at the trainer; its goal line is the Jobs-window description 412379 (an enabled step needs a resolving text id, T403), and no dialogue line is bound because the original step dialogue is not recovered."
+              "evidence": "(R) One Talk to Cale Yardbird or Johnny Thunder. Both teach profile 48 in job_trainers.json. No original step dialogue is recovered."
             }
           ]
         }
@@ -5781,11 +5895,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T542: the original was started from the Jobs window (147/1 row, then 49/15 with original quest id 1961); the giver is the trainer Cale Yardbird (9000000039), the single talk target is the same trainer, and the turn-in is the giver, so one Talk to the trainer completes the step and opens the end screen there. Reward: 5 coins (the W110 fallback for an unknown payout) and no job XP, so a locked profile can never block the turn-in. No intro, prerequisite or job gate is bound; because the giver is the trainer, the trainer's own menu also offers it."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T542: the client description 412379 names Johnny Thunder at Wildwood Speedway; the job_trainers.json profile 48 trainer is Cale Yardbird at Tangletrack (both are client-named Kart Driver trainers), so giver and target use the trainer row."
+          "evidence": "(R) Jobs window original 1961 maps to this referral. Cale Yardbird (9000000039) remains the giver; he and the named Wildwood trainer Johnny Thunder (9500000911, npcs/wilds.json) can each open the end screen."
         },
         {
           "kind": "reconstructed",

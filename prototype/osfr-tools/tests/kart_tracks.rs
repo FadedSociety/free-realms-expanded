@@ -349,6 +349,44 @@ fn a_frost_ridge_race_restores_from_its_snapshot() {
     assert_eq!(phase(&restored), RacePhase::Finished);
 }
 
+#[test]
+fn closed_tracks_reload_without_replaying_the_last_race() {
+    for (scene, row, _, _) in TRACKS {
+        let mut kart = drive(row, 30.0);
+        let mut legacy = kart.state().clone();
+        legacy.active = None;
+        assert_eq!(kart.exit(), Some(character()));
+        for saved in [kart.state().clone(), legacy] {
+            let bytes = serde_json::to_vec(&saved).unwrap();
+            let restored = serde_json::from_slice(&bytes).unwrap();
+            let mut next = KartGateway::load(&content(), Some(restored)).unwrap().unwrap();
+            assert!(!next.active() && next.state().race.is_none(), "{scene}");
+            next.choose_row(&[], Some(row));
+            next.begin(&character()).unwrap();
+            assert_eq!(next.scene().unwrap().scene, scene);
+            assert_eq!(
+                next.state().active.as_ref().unwrap().context.instance_id,
+                saved.next_instance
+            );
+        }
+    }
+}
+
+#[test]
+fn a_live_race_still_requires_its_entry_and_its_own_pickups() {
+    let mut kart = shipped();
+    kart.choose_row(&[], Some(37));
+    kart.begin(&character()).unwrap();
+    kart.handle(&register(), 1_500).unwrap();
+    let mut detached = kart.state().clone();
+    detached.active = None;
+    assert!(KartGateway::load(&content(), Some(detached)).is_err());
+
+    let mut altered = kart.state().clone();
+    altered.race.as_mut().unwrap().pickups.clear();
+    assert!(KartGateway::load(&content(), Some(altered)).is_err());
+}
+
 /// A gate bound to a row with no package refuses instead of starting another speedway's race.
 #[test]
 fn a_gate_whose_track_is_missing_refuses_to_race() {

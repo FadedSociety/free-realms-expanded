@@ -116,19 +116,24 @@ pub fn encode_add_notifications(entries: &[(u64, i32, i32)]) -> Option<Vec<u8>> 
     let rows: Vec<_> = entries
         .iter()
         .map(|&(guid, image_id, name_id)| {
+            // Sanctuary Npcs.json Violet 33442: kind 2, state 164, image 237 and
+            // effect 5568. NotificationImages maps 237 to the Halloween candy bag.
+            let candy = image_id == crate::quest_engine::treats::ICON;
             let marker = Notification {
-                kind: 0,
+                kind: if candy { 2 } else { 0 },
                 image_id,
-                state: 0,
+                state: if candy { 164 } else { 0 },
                 name_id,
                 subtext_id: 0,
                 hide_overhead: false,
-                enabled: false,
+                enabled: candy,
             };
             (guid, marker)
         })
         .collect();
-    npc_notifications::encode_add(&rows)
+    npc_notifications::encode_with_effects(&rows, |row| {
+        if row.image_id == crate::quest_engine::treats::ICON { 5568 } else { 0 }
+    })
 }
 
 /// 35/11 `PlayerUpdatePacketRemoveNotifications` for (runtime actor guid, drawn image id) rows: an

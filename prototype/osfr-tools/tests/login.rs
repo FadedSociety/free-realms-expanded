@@ -742,6 +742,59 @@ fn account_name_check_and_create_share_global_uniqueness() {
     );
 }
 
+#[test]
+fn name_checks_follow_other_accounts_without_reserving_a_cancelled_pick() {
+    let t = Temp::new();
+    let mut a = service(&t);
+    let mut b = service_as(&t, "synthetic-other");
+    a.handle(&login_request()).unwrap();
+    b.handle(&login_request_as("synthetic-other")).unwrap();
+    let path = t.0.join("accounts.json");
+    let before = fs::read(&path).unwrap();
+    let checked = |service: &mut LoginService, first: &str, last: &str| {
+        let result = service.handle(&name_check_request(first, last)).unwrap();
+        name_check_status(&result.replies[0])
+    };
+
+    assert_eq!(checked(&mut a, "Ari", "Vale"), 1);
+    a.reset_connection();
+    assert_eq!(fs::read(&path).unwrap(), before);
+    a.handle(&login_request()).unwrap();
+
+    let created = b.handle(&create_request("Ari", "Vale")).unwrap();
+    assert_eq!(created.replies[0], login::create_reply(1, 1));
+    let saved = fs::read(&path).unwrap();
+    assert_eq!(checked(&mut a, "Ári", "VALE"), 2);
+    assert_eq!(checked(&mut a, "AriT", "Temp"), 2);
+    let refused = a.handle(&create_request("Ari", "Lake")).unwrap();
+    assert_eq!(refused.replies[0], login::create_reply(5, 0));
+    assert_eq!(fs::read(&path).unwrap(), saved);
+
+    let deleted = b.handle(&delete_request(1)).unwrap();
+    assert_eq!(delete_status(&deleted.replies[0]), 1);
+    assert_eq!(checked(&mut a, "Ari", "Vale"), 1);
+    assert_eq!(checked(&mut a, "AriT", "Temp"), 1);
+    let created = a.handle(&create_request("Ari", "Vale")).unwrap();
+    assert_eq!(created.replies[0], login::create_reply(1, 2));
+    let store = AccountStore::load(&path).unwrap();
+    assert_eq!(store.character(2).unwrap().owner_account_id, 1);
+    assert!(store.account(2).unwrap().character_guids.is_empty());
+}
+
+#[test]
+fn only_servers_that_accept_creation_can_approve_a_name() {
+    let t = Temp::new();
+    let mut service = service(&t);
+    service.handle(&login_request()).unwrap();
+    let mut request = name_check_request("Ari", "Vale");
+    for (server, status) in [(2i32, 6), (-1, 6), (0, 1), (1, 1)] {
+        request[1..5].copy_from_slice(&server.to_le_bytes());
+        let reply = &service.handle(&request).unwrap().replies[0];
+        assert_eq!(&reply[1..5], &server.to_le_bytes());
+        assert_eq!(name_check_status(reply), status);
+    }
+}
+
 // L058: the creator's picker sends its pick (up to 11 + 16 letters) as the temporary pair
 // (client 0x0070cfa0); a native run was refused "Jessica Grittycandle" with check-name code 5.
 #[test]
@@ -859,6 +912,7 @@ fn create_and_delete_refuse_when_the_file_maps_the_account_to_another_login() {
     assert!(created.created);
     let store_before = fs::read(t.0.join("accounts.json")).unwrap();
     let identity_before = fs::read(t.0.join("identity.json")).unwrap();
+    assert!(a.handle(&name_check_request("Testa", "One")).is_err());
     assert!(a.handle(&create_request("Testa", "One")).is_err());
     assert!(a.handle(&delete_request(1)).is_err());
     assert_eq!(fs::read(t.0.join("accounts.json")).unwrap(), store_before);

@@ -42,6 +42,10 @@
   button { padding: 6px 11px; border: 1px solid var(--accent); border-radius: 6px;
            background: var(--accent); color: var(--accent-ink); font: inherit; cursor: pointer; }
   button.ghost { background: transparent; color: var(--accent); }
+  [data-pane="replay"] th { position: static; }
+  [data-pane="replay"] tr:has(button.on) { background: var(--chip); }
+  [data-pane="replay"] video { display: block; }
+  #replay-events input { width: 100%; min-width: 175px; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   table { width: 100%; border-collapse: collapse; }
@@ -62,6 +66,46 @@
                   background: transparent; color: var(--ink); border-color: transparent; }
   .files button.on { background: var(--chip); border-color: var(--line); }
   .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 12px; }
+  #dungeon { --water: #66dfd3; --sand: #ffcb72; }
+  #dungeon section { padding: 11px; margin-bottom: 10px; min-width: 0; }
+  #dungeon .row { gap: 6px; margin-bottom: 6px; }
+  #dungeon .row:last-child { margin-bottom: 0; }
+  #dungeon :is(button, input, select) { font-size: 13px; max-width: 100%; }
+  #dungeon button:disabled { opacity: .48; cursor: default; }
+  #dungeon .file-button { display: inline-block; position: relative; padding: 6px 9px; color: var(--accent);
+    border: 1px solid var(--line); border-radius: 5px; cursor: pointer; font-size: 13px; }
+  #dungeon .file-button:focus-within { outline: 2px solid var(--accent); }
+  #dungeon .file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .battle-layout { display: grid; grid-template-columns: 248px minmax(370px, 1fr) minmax(325px, 32%); gap: 10px; }
+  #d-board { position: relative; overflow: hidden; background: #101b2c; min-height: 440px;
+    border: 1px solid var(--line); border-radius: 5px; height: clamp(440px, 61vh, 900px); }
+  #d-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #d-overlay { position: absolute; top: 12px; left: 12px; color: #dbe8f8; pointer-events: none;
+    background: #101b2ce6; padding: 4px 8px; border-radius: 4px; }
+  #d-palette { display: grid; gap: 4px; max-height: 30vh; overflow: auto; margin: 6px 0; }
+  #d-palette button { text-align: left; padding: 6px 8px; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-left: 4px solid var(--swatch); cursor: grab; overflow-wrap: anywhere; }
+  #d-palette button:hover, #d-palette button.on { background: var(--chip); border-color: var(--accent); }
+  #d-palette small { display: block; color: var(--muted); }
+  #d-inspector form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  #d-inspector label { color: var(--muted); font-size: 12px; }
+  #d-inspector input { width: 100%; }
+  #d-fields fieldset { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; border: 1px solid var(--line); }
+  #d-fields legend { font-size: 13px; color: var(--ink); }
+  #d-fields fieldset label:last-of-type { grid-column: 1 / -1; }
+  #d-inspector h2, #d-inspector p { overflow-wrap: anywhere; }
+  #dungeon video, #d-still { display: block; width: 100%; object-fit: contain; background: #101b2c;
+    max-height: 30vh; min-height: 125px; margin-bottom: 8px; border-radius: 4px; }
+  #d-status { overflow-wrap: anywhere; }
+  #dungeon summary { cursor: pointer; }
+  #dungeon small { font-size: 12px; }
+  #dungeon .spacer { margin-left: auto; }
+  @media (max-width: 1090px) {
+    .battle-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); }
+    #d-tools { grid-column: 1/-1; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; order: 3; }
+    #d-palette { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+  }
+  @media (max-width: 760px) { .battle-layout, #d-tools { display: flex; flex-direction: column; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -76,6 +120,8 @@
     <button data-tab="inspector">Inspector</button>
     <button data-tab="packets">Packets</button>
     <button data-tab="fight">Fight</button>
+    <button data-tab="dungeon">Dungeon</button>
+    <button data-tab="replay">Replay</button>
     <button data-tab="saves">Saves</button>
     <button data-tab="report">Report</button>
     <button data-tab="clientlog">Client log</button>
@@ -248,6 +294,143 @@
   </section>
 </div>
 
+<div data-pane="dungeon" id="dungeon" hidden>
+  <section>
+    <div class="row">
+      <strong>Dungeon workshop</strong>
+      <select id="d-file" aria-label="Fight file"><option value="">Select a fight</option></select>
+      <button class="ghost" id="d-open">Open</button>
+      <label class="file-button">Local fight<input id="d-local" type="file" accept=".json"></label>
+      <span id="d-name" class="pill">No fight loaded</span>
+      <button class="ghost spacer" id="d-undo" disabled>Undo</button>
+      <button class="ghost" id="d-redo" disabled>Redo</button>
+      <button class="ghost" id="d-export" disabled>Export JSON</button>
+      <button class="ghost" id="d-check" disabled>Validate</button>
+      <button id="d-save" disabled>Save fight</button>
+    </div>
+    <div class="row">
+      <label>Checkpoint <select id="d-jump" style="max-width:220px"></select></label>
+      <button class="ghost" id="d-pin">Pin on map</button>
+      <button id="d-rehearse" disabled>Apply + rehearse</button>
+      <button class="ghost" id="d-refresh" disabled>Apply live</button>
+      <button class="ghost" id="d-leave" disabled>Leave rehearsal</button>
+      <small class="muted">Rehearse resets the room. Apply live preserves combat for model, position and effect edits.</small>
+    </div>
+    <div id="d-status" class="muted" role="status">Open a fight or choose a local JSON file. Local drafts never write to the server.</div>
+  </section>
+  <div class="battle-layout">
+    <div id="d-tools">
+      <section>
+        <div class="row"><strong>Palette</strong><small id="d-space" class="muted spacer"></small></div>
+        <input id="d-filter" type="search" placeholder="Filter props or templates" aria-label="Filter palette" style="width:100%">
+        <div id="d-palette"></div>
+        <small class="muted">Drag onto the map, or choose a prop and click. Esc cancels.</small>
+        <div class="row" style="margin-top:8px">
+          <label class="file-button">Import template<input type="file" id="d-import" accept=".json"></label>
+          <button class="ghost" id="d-template-save" disabled>Export kit</button>
+        </div>
+        <small id="d-kit" class="muted"></small>
+      </section>
+      <section id="d-inspector">
+        <h2>Selection</h2>
+        <select id="d-actor" aria-label="Select actor" style="width:100%"></select>
+        <form id="d-fields"></form>
+        <div id="d-selection" class="muted"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="d-copy" class="ghost" disabled>Make template</button>
+          <button id="d-delete" class="ghost" disabled>Remove</button>
+        </div>
+        <label><input type="checkbox" id="d-linked" checked> Move linked actors</label>
+      </section>
+    </div>
+    <section>
+      <div class="row">
+        <button id="d-fit" class="ghost">Fit</button>
+        <button id="d-out" class="ghost" aria-label="Zoom out">−</button>
+        <button id="d-in" class="ghost" aria-label="Zoom in">+</button>
+        <label>Y <input id="d-y" type="number" step="any" aria-label="Floor height" style="width:74px"></label>
+        <label><input type="checkbox" id="d-floor"> ±3 m</label>
+        <label><input type="checkbox" id="d-ground"> Terrain snap</label>
+      </div>
+      <div id="d-board">
+        <canvas id="d-canvas" aria-label="Encounter map"></canvas>
+        <span id="d-overlay" class="mono"></span>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <span id="d-pos" class="mono">Wheel to zoom · drag background to pan</span>
+        <button id="d-here" class="ghost spacer" disabled>Pin selection</button>
+      </div>
+      <small class="muted" id="d-map-info"></small>
+      <details style="margin-top:8px"><summary>Fight evidence &amp; triggers</summary>
+        <div class="scroll" style="max-height:24vh" id="d-source"></div>
+      </details>
+    </section>
+    <section>
+      <div class="row"><strong>Reference</strong>
+        <label class="file-button spacer">Open video<input id="d-video-file" type="file" accept="video/*"></label>
+        <label class="file-button">Trace / route<input id="d-track" type="file" accept=".json"></label>
+      </div>
+      <video id="d-video" controls muted playsinline></video>
+      <div class="row">
+        <button class="ghost" id="d-prev">−1 frame</button><button class="ghost" id="d-next">+1 frame</button>
+        <label>fps <input type="number" value="30" min="1" max="240" step="any" style="width:72px" id="d-fps"></label>
+        <span id="d-time" class="mono"></span>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" checked id="d-path"> Path</label>
+        <label><input type="checkbox" checked id="d-dots"> Enemy estimates</label>
+        <button id="d-trace-pin" class="ghost" disabled>Pin frame</button>
+      </div>
+      <div id="d-sample" class="muted">Load a trace, compiled route or Replay report. Dots are estimates, not a roster.</div>
+      <details><summary>Trace a minimap</summary>
+        <p>Use <code>python -I studio/trace.py --help</code> to project the minimap from a calibrated clip. Click the path to seek. Check the floor before pinning a frame.</p>
+      </details>
+      <hr style="border:0;border-top:1px solid var(--line);margin:13px 0">
+      <div class="row"><strong>Studio capture</strong>
+        <label class="file-button spacer">Open take or still<input id="d-take-file" type="file" accept="video/*,image/*"></label>
+      </div>
+      <video id="d-take" controls muted playsinline></video>
+      <img id="d-still" hidden alt="Selected native capture">
+      <div class="row">
+        <button id="d-sync" class="ghost">Link at current frames</button>
+        <button id="d-pair" disabled>Export pair</button>
+      </div>
+      <small id="d-align" class="muted">Scrub independently, or load a Replay report for recorded alignments.</small>
+    </section>
+  </div>
+</div>
+
+<!-- REPLAY -->
+<div data-pane="replay" hidden>
+  <section>
+    <details><summary>Route comparison · instructions</summary>
+      <p class="muted">Compile and record with <code>python -I studio/replay.py --help</code>. Load the two recordings and review.json locally. Jump to a checkpoint to align them; playback keeps real elapsed time. Route completion is not a visual pass.</p>
+      <p class="muted">Optional local counts: <code>python -I studio/vision.py --help</code>. Load vision.json for candidate counts. Check the numbered stills for occlusion, missed objects and duplicates. Equal counts do not verify placement.</p>
+    </details>
+    <div class="row">
+      <label>Checkpoints <input type="file" id="replay-data" accept=".json"></label>
+      <span id="replay-info" role="status"></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px">
+      <div><label>Original <input type="file" id="original-file" accept="video/*"></label>
+        <video id="original" controls muted playsinline style="width:100%;max-height:43vh"></video></div>
+      <div><label>Native take <input type="file" id="take-file" accept="video/*"></label>
+        <video id="take" controls muted playsinline style="width:100%;max-height:43vh"></video></div>
+    </div>
+    <div class="row">
+      <button id="pair-play">Play both</button>
+      <button class="ghost" id="pair-back">−1 frame</button>
+      <button class="ghost" id="pair-next">+1 frame</button>
+      <span class="mono" id="pair-times"></span>
+      <button class="ghost" id="pair-export" disabled>Save findings</button>
+    </div>
+    <div class="scroll" style="max-height:36vh"><table>
+      <thead><tr><th>Checkpoint</th><th>Original / take</th><th>Route error</th><th>Check against footage</th><th>Findings</th></tr></thead>
+      <tbody id="replay-events"></tbody>
+    </table></div>
+  </section>
+</div>
+
 <!-- REPORT -->
 <div data-pane="report" hidden>
   <section>
@@ -365,8 +548,138 @@ function showTab(name) {
   if (name === 'fight') loadFight();
   if (name === 'packets') loadPackets();
   if (name === 'map') loadMap();
+  if (name === 'dungeon') dungeon.show();
+  else dungeon.pause();
 }
 $('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+
+/* Native replay files stay in the browser. Each jump is a new alignment, not a speed change. */
+{
+  let report;
+  const original = $('original'), take = $('take'), videos = [original, take];
+  const info = $('replay-info');
+  function pause() {
+    videos.forEach(v => v.pause());
+    $('pair-play').textContent = 'Play both';
+  }
+  function seek(a, b) {
+    pause();
+    original.currentTime = Math.max(0, a);
+    take.currentTime = Math.max(0, b);
+  }
+  function ready() {
+    const ok = report && videos.every(v => v.readyState && Number.isFinite(v.duration));
+    if (!ok) info.textContent = 'Load the checkpoint file and both playable recordings.';
+    return ok;
+  }
+  for (const v of videos) {
+    $(v.id + '-file').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      pause();
+      if (v.src) URL.revokeObjectURL(v.src);
+      v.src = URL.createObjectURL(file);
+    };
+    v.ontimeupdate = () => {
+      $('pair-times').textContent = videos.map(m => m.currentTime.toFixed(3) + ' s').join(' / ');
+    };
+    v.onended = pause;
+    v.onerror = () => { info.textContent = 'Cannot decode ' + v.id + ' recording.'; };
+  }
+  $('pair-play').onclick = async () => {
+    if (!ready()) return;
+    if (videos.some(v => !v.paused)) return pause();
+    try {
+      await Promise.all(videos.map(v => v.play()));
+      $('pair-play').textContent = 'Pause both';
+    } catch (e) { pause(); info.textContent = e.message; }
+  };
+  for (const [id, sign] of [['pair-back', -1], ['pair-next', 1]]) {
+    $(id).onclick = () => {
+      if (ready()) seek(original.currentTime + sign / report.fps, take.currentTime + sign / 30);
+    };
+  }
+  $('replay-data').onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pause();
+    report = null;
+    $('pair-export').disabled = true;
+    $('replay-events').replaceChildren();
+    try {
+      const data = JSON.parse(await file.text());
+      if (!(data.fps > 0) || !Array.isArray(data.events)) throw Error('Choose a replay review.json file.');
+      const rows = document.createDocumentFragment();
+      for (const event of data.events) {
+        const a = event.frame / data.fps, b = event.take;
+        const distance = Math.hypot(...event.at.map((v, i) => v - event.position[i]));
+        if (![a,b,distance].every(Number.isFinite)) throw Error('Invalid checkpoint coordinates or timing.');
+        const tr = document.createElement('tr');
+        const button = document.createElement('button');
+        button.textContent = event.name;
+        button.className = 'ghost';
+        button.onclick = () => {
+          if (!ready()) return;
+          if (a > original.duration || b > take.duration) { info.textContent = 'Checkpoint exceeds recording length.'; return; }
+          seek(a,b);
+          $('replay-events').querySelector('button.on')?.classList.remove('on');
+          button.classList.add('on');
+          info.textContent = `${data.video} · ${event.name} · ${(b-a).toFixed(2)} s drift · ${event.kills ?? '—'} defeats after action · ${event.coins ?? '—'} coins gained${data.complete ? '' : ' · incomplete take'}`;
+        };
+        tr.insertCell().append(button);
+        tr.insertCell().textContent = `${a.toFixed(3)} / ${b.toFixed(3)}`;
+        const delta = tr.insertCell();
+        delta.textContent = distance.toFixed(2) + ' m';
+        delta.title = `Expected ${event.at.join(', ')}; actual ${event.position.join(', ')}`;
+        const cues = tr.insertCell();
+        cues.textContent = event.check;
+        if (event.placed) {
+          const details = document.createElement('details'), summary = document.createElement('summary');
+          summary.textContent = `Initial roster: ${event.placed.length} · expected ${JSON.stringify(event.expected)}`;
+          details.append(summary, event.placed.map(p => p.join(' ')).join('; '));
+          cues.append(details);
+        }
+        if (event.vision) {
+          const details = document.createElement('details'), title = document.createElement('summary');
+          title.textContent = `Qwen · ${event.vision.image} · verify detections`;
+          details.append(title);
+          for (const side of ['original', 'take']) {
+            const text = document.createElement('div');
+            const reading = event.vision[side];
+            const counts = Object.entries(reading.counts).map(([key,n]) => `${key} ${n}`);
+            const list = reading.objects.map((o,i) => `${i+1}. ${o.kind}: ${o.label}`);
+            text.textContent = `${side}: ${counts.join(', ') || 'no detections'}. Circles: ${list.join('; ') || 'none'}`;
+            details.append(text);
+          }
+          cues.append(details);
+        }
+        const cell = tr.insertCell();
+        for (const issue of event.issues) {
+          const line = document.createElement('div');
+          line.className = 'bad'; line.textContent = issue; cell.append(line);
+        }
+        const note = document.createElement('input');
+        note.setAttribute('aria-label', 'Finding at ' + event.name);
+        note.placeholder = 'Not reviewed';
+        note.value = event.note || '';
+        note.oninput = () => { event.note = note.value; };
+        cell.append(note);
+        rows.append(tr);
+      }
+      report = data;
+      $('replay-events').append(rows);
+      $('pair-export').disabled = false;
+      info.textContent = `${data.video} · ${data.events.length} checkpoints · ` +
+        (data.complete ? 'Route finished, review required' : 'Stopped: ' + (data.stopped || 'incomplete'));
+    } catch (e) { info.textContent = e.message; }
+  };
+  $('pair-export').onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type:'application/json'}));
+    link.download = 'findings.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+}
 
 /* live */
 async function refreshLive() {
@@ -903,6 +1216,10 @@ $('map-wrap').addEventListener('pointerup', (e) => {
   run(`goto ${x.toFixed(1)} ${z.toFixed(1)}`);
 });
 window.addEventListener('resize', drawMap);
+</script>
+<script src="templates.js"></script>
+<script src="dungeon.js"></script>
+<script>
 
 showTab(tab);
 refreshLive();

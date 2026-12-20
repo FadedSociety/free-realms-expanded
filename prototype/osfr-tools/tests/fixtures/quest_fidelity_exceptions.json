@@ -46,6 +46,41 @@
       "quest_id": 3955710,
       "check": "event",
       "reason": "Fanbyte files the egg hunt under Birthday Bash, but its own offer line says 'The Spring Eggstravaganza is here' and the page dates it to the March 28 update: the calendar's spring_eggstravaganza window (March 28 to April 7), which tests/event_calendar.rs drives."
+    },
+    {
+      "quest_id": 3160014,
+      "check": "rewards",
+      "reason": "Fanbyte lists Pro Wizard Skirt 12442. (R) Use its male counterpart Pro Wizard Slacks 12735 for boys only, as for the fitted 3160007 reward. Same class, slot, stats and Wizard set in the client item table."
+    },
+    {
+      "quest_id": 3160032,
+      "check": "giver",
+      "reason": "The wiki maps Sven Fardreamer to 9500000221, an undrawn POI anchor. The same student speaks as Sven 9000000209 for 3160030, gives Two Gems, then disappears until the Briarheart rescue. See Global.Text 76330–76333 and 116247."
+    },
+    {
+      "quest_id": 3010021,
+      "check": "giver",
+      "reason": "The wiki links legacy spawn 100000002983. Bowman Bilter’s quest key is 9000000029 (Stillwater Crossing, NameId 77805, model 575; FabledRealms.lua:1726)."
+    },
+    {
+      "quest_id": 3010022,
+      "check": "giver",
+      "reason": "The wiki links legacy spawn 100000002983. Bowman Bilter’s quest key is 9000000029 (Stillwater Crossing, NameId 77805, model 575; FabledRealms.lua:1726)."
+    },
+    {
+      "quest_id": 3010024,
+      "check": "giver",
+      "reason": "The wiki links legacy spawn 100000002983. Bowman Bilter’s quest key is 9000000029 (Stillwater Crossing, NameId 77805, model 575; FabledRealms.lua:1726)."
+    },
+    {
+      "quest_id": 3010026,
+      "check": "giver",
+      "reason": "The wiki links legacy spawn 100000002983. Bowman Bilter’s quest key is 9000000029 (Stillwater Crossing, NameId 77805, model 575; FabledRealms.lua:1726)."
+    },
+    {
+      "quest_id": 3010034,
+      "check": "giver",
+      "reason": "The wiki links legacy spawn 100000002983. Bowman Bilter’s quest key is 9000000029 (Stillwater Crossing, NameId 77805, model 575; FabledRealms.lua:1726)."
     }
   ]
 }

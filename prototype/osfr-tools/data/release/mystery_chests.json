@@ -356,6 +356,33 @@
         16044
       ],
       "source": "Fanbyte Category:Summer_Camp, Known gifts; member restriction from both Flair Shard pages. (R) Summer icon 6454, equal odds among eligible rewards."
+    },
+    {
+      "definition_id": 10482,
+      "name": "Battle Item Mystery Pack",
+      "rewards": [
+        {
+          "item": 3015,
+          "count": 3
+        },
+        {
+          "item": 3025,
+          "count": 3
+        },
+        {
+          "item": 3084,
+          "count": 3
+        },
+        {
+          "item": 3011,
+          "count": 3
+        },
+        {
+          "item": 3013,
+          "count": 3
+        }
+      ],
+      "source": "Global.Text 6666/6667: 3 battle items. Fanbyte fr_item:Battle_Item_Mystery_Pack (186fc3fc): a Prize Wheel win adds three of one kind to the bag: Flabbergast Sphere, Frag Sphere, Medium Replenishment Potion, Sleep Sphere or Unmoving Sphere. (R) Lowest matching item ids; equal odds."
     }
   ]
 }

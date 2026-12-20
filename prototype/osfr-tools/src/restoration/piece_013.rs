@@ -22,66 +22,11 @@
 //! semantics (unknown ore, unreachable measure target, wider perfect-measure
 //! window than the good one, non-positive heat or spill).
 
+use osfr_tools::smelting::{ORES, Ore};
 use serde::Deserialize;
 
 pub const GAME_ID: i32 = 77;
 pub const PROFILE_ID: i32 = 14;
-
-/// `SmeltingGameClient.as` `onWin`: `SendGameWon(this.nTotalScore,10)`.
-pub const GAME_WON_QUANTITY_LITERAL: u32 = 10;
-/// `GameData.as` `STAT_GAME_QUANTITY`, reported from the mold round.
-pub const STAT_GAME_QUANTITY: i32 = 8;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Ore {
-    pub id: i32,
-    pub name: &'static str,
-    /// `aBREAK_CLICKS` A/B/C hammer depth counts.
-    pub break_clicks: [i32; 3],
-    /// `aORE_MEASURES` target fill height as a percentage.
-    pub measure_percent: i32,
-    /// `aML_PER_ORE`, identical for every recovered metal.
-    pub ml_per_ore: i32,
-}
-
-/// `aBREAK_CLICKS` and `aORE_MEASURES` from `Smelting/SmeltingData.as`.
-pub const ORES: [Ore; 5] = [
-    Ore {
-        id: 1,
-        name: "Copper",
-        break_clicks: [1, 1, 1],
-        measure_percent: 65,
-        ml_per_ore: 50,
-    },
-    Ore {
-        id: 2,
-        name: "Tin",
-        break_clicks: [1, 1, 1],
-        measure_percent: 70,
-        ml_per_ore: 50,
-    },
-    Ore {
-        id: 3,
-        name: "Iron",
-        break_clicks: [2, 1, 1],
-        measure_percent: 75,
-        ml_per_ore: 50,
-    },
-    Ore {
-        id: 4,
-        name: "Silver",
-        break_clicks: [2, 2, 1],
-        measure_percent: 80,
-        ml_per_ore: 50,
-    },
-    Ore {
-        id: 5,
-        name: "Gold",
-        break_clicks: [3, 2, 1],
-        measure_percent: 85,
-        ml_per_ore: 50,
-    },
-];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Furnace {

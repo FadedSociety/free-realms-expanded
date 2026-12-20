@@ -427,8 +427,8 @@ C3_ROWS = [
      "item text 'Eating this food temporarily increases your energy.'; stat 5 MaxMana +25 (the buff row shows; the encounter engine has no max health or energy bonus yet) for 30 minutes (" + FORK + " ability 2645)"),
     (21831, C3, stat(14, 8, 30 * MIN), None,
      "item text 'Eating this food temporarily increases your attack.'; stat 14 Attack: the fork's +20 weapon damage is 8% more damage dealt (R: +20 on the tier-1 basic hit of 254) for 30 minutes (" + FORK + " ability 2640)"),
-    (21832, C3, stat(24, 2, 30 * MIN), None,
-     "item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +2 for 30 minutes (" + FORK + " ability 456)"),
+    (21832, C3, stat(24, 35, 30 * MIN), None,
+     "item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +35 (ZAM Category:Chef_(FR_Job), Briarmelon Surprise, 2012-04-09); 30 minutes (R: " + FORK + " ability 456)"),
     (21833, C3, stat(24, 2, 30 * MIN), None,
      "item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +2 for 30 minutes (" + FORK + " ability 459)"),
     (21834, C3, scale(0.85, 30 * MIN), None,
@@ -628,10 +628,14 @@ C3_ROWS = [
      "client name 'Illusion: Cloudy Meatball  - 15 minutes' (locale 147628); model 1386 cloudy_meatball_01.adr"),
     (911313, C3, transform(1385, 30 * MIN), None,
      "client name 'Illusion: Meatball - 30 minutes' (locale 147629); model 1385 meatball.adr (the Meatball Costume's, " + FORK + " ability 4132)"),
+    (38819, C3, transform(1519, 30 * MIN), None,
+     "PC 33947 turns the user into a Chrome Cactoid; Models 1519 cactaur_m_metal.adr (R: duration and poof like Sunstone juices 38822/38823)"),
     (38822, C3, transform(1521, 30 * MIN), None,
      "item text 'Drink this bottle of juice to turn into a Coyote.' (inventory.json row, ability 653); model 1521 wolf_coyote.adr for 30 minutes (" + FORK + " ability 653)"),
     (38823, C3, transform(1516, 30 * MIN), None,
      "item text 'Drink this bottle of juice to turn into a Road Runner.' (inventory.json row, ability 654); model 1516 birds_roadrunner.adr for 30 minutes (" + FORK + " ability 654)"),
+    (38824, C3, transform(3986, 30 * MIN), None,
+     "PC 33957 turns the user into a Vulture; Models 3986 vulture_sunstone.adr (R: the Sunstone variant, timing like 38822/38823)"),
     (38827, C3, transform(1692, 30 * MIN), None,
      "item text 'Looks like something a Vulture would cough up.' (inventory.json row, ability 658, no fork row, no wiki page); model 1692 skeleton_m_01.adr for 30 minutes (R: its siblings 38822 and 38823 turn you into their namesake, so Dusty Bones a skeleton)"),
 ]
@@ -641,6 +645,9 @@ SCARES = {77039: {"radius": 10.0, "flee_ms": 6_000}}
 
 # C3: placed props, as PLACED (the sixth field, when present, is the item's recast in ms).
 C3_PLACED = [
+    (38825, C3, 1526, [],
+     "Fanbyte Cactus Firework: single use; Models 1526 mkt_fireworks_cactus_01.adr plays the green firework on loc_stand through fx_h1 at 25-29 s (R: one 30 s cycle)",
+     30_000),
     (4828, C3, 2133, [({"pet_trial": {"item_id": 17841}}, 5 * MIN)],
      "Balloon Pet Pumper: wiki rev 48101 place and dispense a temporary balloon animal, fanbyte unlimited use; 2133 hsg_balloon_maker_01.adr, a five-minute follower from pet 17841 model 2151 dog_large_balloondog.adr (R)"),
     (9114, C3, 2200, [({"pet_trial": {"item_id": 55840}}, 5 * MIN)],
@@ -693,7 +700,7 @@ LEFT = {
     68849: "Snowhill Protector Badge: nothing names what it draws.",
     65831: "Spaghetti with Meatballs Recipe teaches a Chef recipe (fanbyte: a cooking minigame): recipes.json has no row for it (cooking owner).",
     65833: "Honey Milk Sundae Recipe teaches a Chef recipe (fanbyte: a cooking minigame): recipes.json has no row for it (cooking owner).",
-    10482: "Battle Item Mystery Pack is a container (wiki: three Medium Energy and three Medium Health Potions): containers are QF's mystery_chests.json.",
+    10482: "Battle Item Mystery Pack grants three of one battle item (PC 6667 and Fanbyte); the prize is handled outside item-bar effects.",
     78137: "Mystery Key is spent by opening a Mystery Chest ('Click Use from the Mystery Chest you want to unlock'), mystery_chest.rs; it has no use of its own.",
     21824: "Royal Stew Du Jour: wiki sources disagree on movement speed, size and power (Chef guide, conflict 7).",
 }
@@ -884,26 +891,30 @@ def build_prop(item_id, event, model, outcomes, evidence, items, legacy, sanctua
     window, range, offset and (unless the row names its own) recast are the regional birthday
     cakes' (Sanctuary defaults, R)."""
     row = build_row(item_id, event, {"placed_cake": {"row": item_id}}, recast, evidence, items, legacy, sanctuary)
-    row["single_use"] = False
+    # A self-playing display has no click reward. Keep the item's own single-use flag.
+    if outcomes:
+        row["single_use"] = False
     tag = event if event.startswith("C3") else f"B1 {event}"
     prop = {
         "item_id": item_id,
         "name_id": row["name_id"],
         "model_id": model,
-        "cursor_id": 5,
+        "cursor_id": 5 if outcomes else 0,
         "animation_id": 1,
-        "spawn_effect_ids": [POOF],
-        "lifetime_ms": 60_000,
+        "spawn_effect_ids": [POOF] if outcomes else [],
+        "lifetime_ms": 60_000 if outcomes else recast,
         "item_cooldown_ms": recast,
-        "click_window_ms": 5_000,
-        "click_range_m": 5.0,
+        "click_window_ms": 5_000 if outcomes else 0,
+        "click_range_m": 5.0 if outcomes else 0.0,
         "spawn_offset_m": 1.5,
-        "icon_id": CHANGEFORM_ICON,
+        "icon_id": CHANGEFORM_ICON if outcomes else 0,
         "outcomes": [{"effect": effect, "duration_ms": ms} for effect, ms in outcomes],
-        "source": f"{tag}: {evidence}; cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, "
-                  + ("5 s click window and 60 s recast are the regional birthday cakes' (R)" if recast == 60_000
-                     else "5 s click window are the regional birthday cakes' (R) and the recast the item text's"),
+        "source": f"{tag}: {evidence}",
     }
+    if outcomes:
+        prop["source"] += "; cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, " + (
+            "5 s click window and 60 s recast are the regional birthday cakes' (R)" if recast == 60_000
+            else "5 s click window are the regional birthday cakes' (R) and the recast the item text's")
     return prop, row
 
 

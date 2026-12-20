@@ -24,6 +24,36 @@ fn outcome_of(emit: Emit) -> Outcome {
 }
 
 impl Gameplay {
+    fn bar_instance(&self, slot: i32) -> Option<i32> {
+        self.item_bar
+            .bindings()
+            .iter()
+            .find(|b| b.slot == slot)
+            .map(|b| b.item_instance_id)
+    }
+
+    fn bound_definition(&self, instance: i32) -> Option<i32> {
+        self.inventory
+            .state()
+            .items
+            .iter()
+            .find(|i| i.id == instance)
+            .map(|i| i.definition_id)
+    }
+
+    /// Only targeted cosmetic bursts need the host's actor view. Battle items validate their
+    /// targets separately, and a self/no-target cast keeps the ordinary item-bar behavior.
+    pub fn aimed_party_target(&self, inner: &[u8], owner: u64) -> Option<u64> {
+        let request = use_wire::decode_client_request_start_ability(inner)?;
+        let use_wire::Target::Guid(target) = request.target else { return None };
+        if request.bar != use_wire::ITEM_ACTION_BAR_ID || target == 0 || target == owner {
+            return None;
+        }
+        let definition = self.bound_definition(self.bar_instance(request.slot)?)?;
+        let row = self.item_bar.effect(definition)?;
+        matches!(row.effect, EffectKind::Burst { at_target: true, .. }).then_some(target)
+    }
+
     /// The live effects, for the spawn snapshot of a late joiner.
     pub fn consumable_effects(&self) -> &consumable_effects::EffectStack {
         &self.consumable_effects
@@ -225,6 +255,11 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        // A scene load can beat the next world tick. Retire overdue rows once, before
+        // rebuilding the bar, so expired modifiers cannot affect the next reward.
+        if self.consumable_effects.has_expired_row(now_ms) {
+            self.tick_consumable_effects(guid, now_ms, out);
+        }
         out.replies
             .extend(self.item_bar.refresh(&self.inventory, now_ms)?);
         out.replies
@@ -266,22 +301,10 @@ impl Gameplay {
         let press = use_wire::decode_client_request_start_ability(inner)
             .filter(|request| request.bar == use_wire::ITEM_ACTION_BAR_ID);
         let instance = match press {
-            Some(request) => self
-                .item_bar
-                .bindings()
-                .iter()
-                .find(|b| b.slot == request.slot)
-                .map(|b| b.item_instance_id),
+            Some(request) => self.bar_instance(request.slot),
             None => use_wire::decode_immediate_activation(inner).map(|(_, id)| id),
         };
-        let definition = instance.and_then(|id| {
-            self.inventory
-                .state()
-                .items
-                .iter()
-                .find(|i| i.id == id)
-                .map(|i| i.definition_id)
-        });
+        let definition = instance.and_then(|id| self.bound_definition(id));
         // Text 3021: a recipe ingredient, despite the activation word and the identically
         // named drink (2265). Never charge it, start a cooldown or open a use confirmation.
         if definition == Some(2894) {
@@ -453,10 +476,14 @@ impl Gameplay {
                 self.apply_encounter(result, &mut out)?;
             }
         }
-        // T557: a cake is placed by the host after the commit; this press spent nothing.
-        out.shared_cake = reply
-            .place
-            .map(|row| crate::placed_cakes::Action::Place { row });
+        out.shared_cake = reply.place.map(|row| {
+            use crate::placed_cakes::Action;
+            if reply.used_definition.is_some() {
+                Action::PlaceOnce { row }
+            } else {
+                Action::Place { row }
+            }
+        });
         // T789: only a single-use item that was actually spent credits a `use_item` objective.
         self.emit_item_use(reply.used_definition, &mut out)?;
         Ok(Some(out))

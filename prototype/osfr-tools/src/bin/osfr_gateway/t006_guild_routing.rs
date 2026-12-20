@@ -270,6 +270,15 @@ fn motd(guild: u64, text: &str) -> Vec<u8> {
     bytes
 }
 
+fn submit_guild_name(guild: u64, name: &str) -> Vec<u8> {
+    let mut bytes = vec![192, 0, 3, 0, 3, 0, 0, 0];
+    bytes.extend(guild.to_le_bytes());
+    bytes.extend([0; 12]);
+    string(&mut bytes, name);
+    string(&mut bytes, "");
+    bytes
+}
+
 fn invite(guild: u64, target: u64, name: &str) -> Vec<u8> {
     let mut bytes = vec![129, 0, 3, 0];
     bytes.extend(guild.to_le_bytes());
@@ -531,6 +540,95 @@ fn invite_accept_presence_and_guild_chat_reach_the_real_router() {
             .iter()
             .any(|d| d.recipient == SessionId(18) && family_sub(d).1 == 17)
     );
+}
+
+#[test]
+fn guild_rename_refreshes_the_neighbours_cache_without_exposing_a_roster() {
+    if !super::tests::test_support::bin_test_target("t006") {
+        return;
+    }
+    let mut rig = rig("rename-viewer", true);
+    let guild = rig.world.guilds.store().guild_guid_for(GUIDS[0]).unwrap();
+    rig.world.guild_login(&rig.sessions[0]);
+    let mut rename = one_guid(13, guild);
+    string(&mut rename, "Dawn Watch");
+    string(&mut rename, "en_US");
+    rename.push(1);
+    let updates = route(&mut rig, 0, &rename);
+    assert!(has(&updates, 0, 22));
+    let mut expected = one_guid(18, guild);
+    string(&mut expected, "Dawn Watch");
+    let mut viewer = updates.iter().filter(|d| d.recipient == SessionId(18));
+    assert_eq!(viewer.next().unwrap().bytes, wrap(&expected));
+    assert!(viewer.next().is_none());
+    assert_eq!(rig.world.players.guild_of(SessionId(17)), guild);
+    assert_eq!(rig.world.players.guild_of(SessionId(18)), 0);
+}
+
+#[test]
+fn guild_rename_kind_three_dispatch_commits_and_rolls_back_on_save_failure() {
+    if !super::tests::test_support::bin_test_target("t006") {
+        return;
+    }
+    let mut rig = rig("rename-dispatch", true);
+    let guild = rig.world.guilds.store().guild_guid_for(GUIDS[0]).unwrap();
+    log_in(&mut rig.sessions[0], "t006-rename");
+    dispatch(&mut rig, 0, &submit_guild_name(guild, "Dawn Watch"), 1_000);
+    let file = rig.options.state.with_file_name("guilds.json");
+    let restarted = GuildStore::load(&file).unwrap();
+    assert_eq!(restarted.guild(guild).unwrap().name, "Dawn Watch");
+    assert_eq!(restarted.guild_guid_for(GUIDS[0]), Some(guild));
+
+    // The reference fixture's committed character is the template, not our social identity.
+    rig.sessions[0].character_guid = GUIDS[0];
+    fs::remove_file(&file).unwrap();
+    fs::create_dir(&file).unwrap();
+    assert!(dispatch_result(&mut rig, 0, &submit_guild_name(guild, "Dusk Watch"), 1_100).is_err());
+    assert_eq!(rig.world.guilds.store().guild(guild), restarted.guild(guild));
+}
+
+#[test]
+fn guild_invites_and_responses_recheck_both_ignore_directions() {
+    if !super::tests::test_support::bin_test_target("t006") {
+        return;
+    }
+    let mut rig = rig("invite-ignore", true);
+    let guild = rig.world.guilds.store().guild_guid_for(GUIDS[0]).unwrap();
+    for (owner, other) in [(0, 1), (1, 0)] {
+        let ignore = |rig: &mut Rig, enabled| {
+            let lookup = IdentityLookup(&rig.world.identities);
+            let name = &identity(other).name;
+            if enabled {
+                rig.world.social.add_ignore(GUIDS[owner], name, &lookup).unwrap();
+            } else {
+                rig.world.social.remove_ignore(GUIDS[owner], name, &lookup).unwrap();
+            }
+        };
+        ignore(&mut rig, true);
+        for packet in [invite(guild, 0, NAMES[1]), invite(guild, GUIDS[1], NAMES[0])] {
+            let refused = route(&mut rig, 0, &packet);
+            assert!(has(&refused, 0, 23));
+            assert!(!has(&refused, 1, 24));
+            assert!(!rig.world.guilds.store().has_pending_invite(GUIDS[1]));
+        }
+        ignore(&mut rig, false);
+        for sub in [8, 9, 10] {
+            let sent = route(&mut rig, 0, &invite(guild, 0, NAMES[1]));
+            assert!(has(&sent, 1, 24));
+            ignore(&mut rig, true);
+            let answer = route(&mut rig, 1, &one_guid(sub, guild));
+            assert!(answer.is_empty());
+            assert!(!rig.world.guilds.store().has_pending_invite(GUIDS[1]));
+            assert_eq!(rig.world.guilds.store().guild_guid_for(GUIDS[1]), None);
+            ignore(&mut rig, false);
+            assert!(route(&mut rig, 1, &one_guid(8, guild)).is_empty());
+        }
+    }
+
+    assert!(has(&route(&mut rig, 0, &invite(guild, GUIDS[1], "")), 1, 24));
+    rig.world.guild_logout(GUIDS[1]);
+    assert!(route(&mut rig, 1, &one_guid(8, guild)).is_empty());
+    assert_eq!(rig.world.guilds.store().guild_guid_for(GUIDS[1]), None);
 }
 
 #[test]

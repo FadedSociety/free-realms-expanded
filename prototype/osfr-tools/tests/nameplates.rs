@@ -267,7 +267,7 @@ fn view(visibility: &NpcVisibility, at: [f32; 3]) -> Vec<Vec<u8>> {
 
 /// rc-0136 F4 (q-mining, the vendor and SC tags): an actor that carries an overhead icon keeps
 /// its nameplate shown, or the client drops the icon with the name. A copper vein shows its
-/// pick (image 340) and is sent shown; a plant with no icon still hides its name. The Striped
+/// mining activity and is sent shown; a plant with no icon still hides its name. The Striped
 /// and Armored T-Rex displays now get the SC tag (171) every other SC display has, and each
 /// vendor icon's NPC is sent shown.
 #[test]
@@ -292,7 +292,10 @@ fn actors_with_an_overhead_icon_keep_their_nameplate() {
         let drawn = spawn_of(&spawns, vein.guid);
         let shown = (drawn.hide_nameplate, drawn.is_interactable);
         assert_eq!(shown, (0, 1), "{}: the vein's icon needs its plate", vein.guid);
-        assert_eq!(icons_of(&packets, vein.guid), [340], "{} shows its pick", vein.guid);
+        assert_eq!(icons_of(&packets, vein.guid), [161], "{} shows Mining", vein.guid);
+        let ore = vein.presentation.notifications[0].name_id;
+        assert!(ore > 0);
+        assert_eq!(drawn.name_string_id, ore, "{} shows its ore", vein.guid);
     }
     // A Snowberry Plant has no icon: its name stays hidden (2014).
     let table = NpcVisibility::load(&content_dir()).unwrap();

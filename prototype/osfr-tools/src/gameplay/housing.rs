@@ -8,7 +8,7 @@
 use super::*;
 use crate::housing_service::{
     FixtureConfig, HousingContent, HousingReply, HousingService, HousingServiceState,
-    HousingZoneChange, Request, ServiceOutcome, decode_request,
+    HousingZoneChange, Request, ServiceOutcome, Teleporters, decode_request,
 };
 
 /// Base opcode of the housing family, as the first two bytes of every inner packet.
@@ -25,6 +25,10 @@ pub(super) struct HousingSession {
     scene: Option<crate::zone_transition::ZoneTransition>,
     /// T872: the lot entered, own or visited; it keys the shared house instance.
     house: Option<u64>,
+    /// A pre-derivation lot ID cannot identify its owner. Remember only the last owner
+    /// actually listed, never the lot or its permissions, for the subsequent enter.
+    listed_owner: Option<u64>,
+    teleporters: Teleporters,
 }
 
 impl HousingSession {
@@ -59,11 +63,13 @@ impl HousingSession {
                 .map_err(|e| invalid(format!("{e:?}")))?,
         };
         Ok(Some(Self {
+            teleporters: Teleporters::new(service.config()),
             service: service.with_creative_catalog(creative),
             return_to: None,
             pending: Vec::new(),
             scene: None,
             house: None,
+            listed_owner: None,
         }))
     }
 
@@ -73,6 +79,10 @@ impl HousingSession {
 
     pub(super) fn in_house(&self) -> bool {
         self.return_to.is_some()
+    }
+
+    pub(super) fn visiting_foreign_lot(&self) -> bool {
+        self.in_house() && self.house.is_some_and(|id| self.service.has_foreign_lot(id))
     }
 
     /// Decorating a lot (edit mode), where the client allows no ride.
@@ -160,6 +170,29 @@ fn house_broadcast(
 }
 
 impl Gameplay {
+    /// Both a validated step onto a pad and an interaction with its actor use the same lot,
+    /// permissions and landing guard. Neither is a world warp or a change of scene.
+    pub(crate) fn house_teleport(
+        &mut self,
+        character: &CharacterState,
+        target: Option<u64>,
+    ) -> Option<dev_teleport::Relocation> {
+        let session = self.housing.as_mut()?;
+        let house = session.house?;
+        if !session.pending.is_empty()
+            || session.scene.as_ref()?.id != i32::try_from(character.zone_id).ok()?
+        {
+            return None;
+        }
+        session.teleporters.travel(
+            &session.service,
+            house,
+            character.guid,
+            character.position,
+            target,
+        )
+    }
+
     /// Family 127, plus the 174/16 rating directory probe. Requests are staged on a copy of the
     /// session and the inventory, so a refusal (one chat line, plus the client's 127/53 for a
     /// decorate request) changes nothing. What the request did to the backpack reaches the client
@@ -188,6 +221,16 @@ impl Gameplay {
             }));
         }
         if !inner.starts_with(&FAMILY) {
+            if inner.starts_with(&[26, 0, 8, 0])
+                && self.visiting_house().is_some()
+                && let Ok(click) = crate::npc_interaction::decode_npc_interact_26_8(inner)
+                && let Some(to) = self.house_teleport(character, Some(click.target))
+            {
+                return Ok(Some(Outcome {
+                    relocation: Some(to),
+                    ..Outcome::default()
+                }));
+            }
             return Ok(None);
         }
         let Some(session) = self.housing.as_ref() else {
@@ -197,8 +240,8 @@ impl Gameplay {
         // the player's scene or time, and a lot entered from it would keep that scene as its way
         // back. Going from one lot to another stays open; any other activity inside a lot still
         // refuses (`busy_outside_housing`).
-        if matches!(decode_request(inner), Ok(Request::Enter { .. })) && self.busy_outside_housing()
-        {
+        let request = decode_request(inner);
+        if matches!(request, Ok(Request::Enter { .. })) && self.busy_outside_housing() {
             return Ok(Some(Outcome {
                 replies: vec![chat::system(
                     "Finish the active activity before entering a house.",
@@ -208,14 +251,21 @@ impl Gameplay {
         }
         let mut session = session.clone();
         let mut inventory = self.inventory.clone();
-        let result = session
-            .service
-            .handle(character.guid, inner, &mut inventory);
+        // Entry resets edit mode. Do not reopen it until the client has received
+        // the lot snapshot; otherwise an edit can overtake its own scene load.
+        let result = if !session.pending.is_empty()
+            && matches!(request, Ok(Request::SetEditMode { .. }))
+        {
+            Err(crate::housing_service::ServiceError::NotInHouse {
+                actor_guid: character.guid,
+            })
+        } else {
+            session.service.handle(character.guid, inner, &mut inventory)
+        };
         let outcome = match result {
             Ok(outcome) => outcome,
             Err(error) => {
                 let mut replies = vec![chat::system(&error.denial_message())];
-                let request = decode_request(inner);
                 // Client reader 00ab3030: one length-prefixed reason string.
                 if request.as_ref().is_ok_and(Request::answers_with_denial) {
                     replies.push(error.denial_reply().encode_inner()?);
@@ -230,6 +280,10 @@ impl Gameplay {
                 }));
             }
         };
+        if let [HousingReply::InstanceList(list)] = outcome.replies.as_slice() {
+            session.listed_owner = (list.owner_guid != character.guid && !list.records.is_empty())
+                .then_some(list.owner_guid);
+        }
         let mut out = Outcome {
             changed: outcome.changed,
             ..Outcome::default()
@@ -245,6 +299,7 @@ impl Gameplay {
                 // Entering from inside a house keeps the original world pose.
                 session.return_to.get_or_insert_with(|| character.clone());
                 session.house = Some(*house_guid);
+                session.teleporters.clear_landing();
                 session.pending = encode_replies(&outcome)?;
                 let lot_scene = crate::zone_transition::ZoneTransition {
                     envelope_flag: 1,
@@ -273,6 +328,7 @@ impl Gameplay {
                 session.pending.clear();
                 session.scene = None;
                 session.house = None;
+                session.teleporters.clear_landing();
                 // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
                 out.replies = encode_replies(&outcome)?;
                 out.scene_zoning = Some(self.world_zoning(&back)?);
@@ -313,9 +369,11 @@ impl Gameplay {
     /// so no edit mode or selection outlives it.
     pub fn abandon_house_for_reconnect(&mut self) -> Option<CharacterState> {
         let session = self.housing.as_mut()?;
+        session.listed_owner = None;
         session.pending.clear();
         session.scene = None;
         session.house = None;
+        session.teleporters.clear_landing();
         let back = session.return_to.take()?;
         session.service.end_visit(back.guid);
         if let Some(interaction) = self.npc_interaction.as_mut() {
@@ -366,6 +424,24 @@ impl Gameplay {
     pub fn own_house_lot(&self, house_guid: u64) -> Option<crate::housing::LotSnapshot> {
         let session = (self.housing.as_ref()).filter(|s| s.service.has_own_lot(house_guid))?;
         session.service.lot(house_guid).ok()
+    }
+
+    /// Lookup hint only: a new request still checks the owner's current save and access.
+    pub fn listed_house_owner(&self) -> Option<u64> {
+        self.housing.as_ref()?.listed_owner
+    }
+
+    /// Validate offline lots against the same definitions as a live visit.
+    pub fn visit_catalog(&self) -> Option<&HousingService> {
+        Some(&self.housing.as_ref()?.service)
+    }
+
+    /// The current copy remains available to leave, but no longer authorizes a new
+    /// listing or entry. The gateway must refresh it from the authoritative owner.
+    pub fn expire_visit_passes(&mut self) {
+        if let Some(session) = &mut self.housing {
+            session.service.expire_visit_passes();
+        }
     }
 
     /// T872: serve another character's lot to a visitor the gateway let in

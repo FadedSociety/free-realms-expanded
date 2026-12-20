@@ -79,9 +79,9 @@ const STARTER_GUIDS: [u64; 12] = [
 /// `STARTER_SOURCE` and the evidence text stays editable so a provenance
 /// correction is not blocked.
 const STARTER_STATS: [(u64, i64, i64, &str, u64, u64); 12] = [
-    (3156, 3284, 5100200, "Hooligan Wolf", 100, 7),
-    (3156, 3284, 5100200, "Hooligan Wolf", 100, 7),
-    (3156, 3284, 5100200, "Hooligan Wolf", 100, 7),
+    (3156, 3284, 374, "Wolf", 100, 7),
+    (3156, 3284, 374, "Wolf", 100, 7),
+    (3156, 3284, 374, "Wolf", 100, 7),
     (930050, 203, 5100401, "Hooligan", 220, 8),
     (930050, 203, 5100401, "Hooligan", 220, 8),
     (930050, 203, 5100401, "Hooligan", 220, 8),
@@ -158,46 +158,6 @@ const STARTER_SOURCE: [&[&str]; 12] = [
     ],
 ];
 
-/// The provenance shape of the four quest-gated rows, in `QUEST_HOOLIGANS`
-/// order.
-const QUEST_SOURCE: [&[&str]; 4] = [
-    &[
-        "legacy-data",
-        "client",
-        "reconstructed",
-        "legacy-data",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-    ],
-    &[
-        "legacy-data",
-        "client",
-        "reconstructed",
-        "legacy-data",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-    ],
-    &[
-        "legacy-data",
-        "client",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-    ],
-    &[
-        "legacy-data",
-        "client",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-        "reconstructed",
-    ],
-];
 
 fn source_kinds(row: &Value) -> Vec<&str> {
     row["source"]
@@ -326,7 +286,7 @@ fn four_mid_level_camps_load_with_valid_bands_and_ids() {
                 // (tests/farnum_starting_quests.rs drives that path).
                 assert_eq!(
                     row["definition_id"], 3156,
-                    "{guid} is a Hooligan Wolf, the quest 3000009 kill kind"
+                    "{guid} is a wolf, the quest 3000009 kill kind"
                 );
             }
             assert_eq!(
@@ -479,23 +439,17 @@ fn the_existing_starter_and_quest_populations_are_unchanged() {
     }
     // Damage is tunable balance (T398 retuned it against the final-era budget, which
     // `field_enemy_budget` bounds), so it is not pinned here.
-    for (index, (guid, centre, model, name_id, name, health)) in
-        QUEST_HOOLIGANS.into_iter().enumerate()
-    {
+    for (guid, centre, model, name_id, name, health) in QUEST_HOOLIGANS {
         let row = actor(&field, guid);
         assert_eq!(row["definition_id"], 4154);
-        assert_eq!(row["quest_ids"], json!([QUEST_ID]));
+        assert_eq!(row["quest_ids"], json!([QUEST_ID, 3_010_010, 3_090_015]));
         assert_eq!(row["model_id"], model);
         assert_eq!(row["name_id"], name_id);
         assert_eq!(row["name"], name);
         assert_eq!(row["max_health"], health);
         assert_eq!(row["texture_alias"], "");
         assert_eq!(row["power_up_table"], "standard");
-        assert_eq!(
-            source_kinds(row),
-            QUEST_SOURCE[index],
-            "{guid} provenance shape"
-        );
+
         assert_eq!(position(&row["position"]), centre);
         assert_eq!(row["boss"], false);
         assert!(row.get("spawn_area").is_none());

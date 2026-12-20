@@ -338,6 +338,241 @@ fn an_event_quest_is_offered_in_season_and_leaves_the_journal_when_it_ends() {
 }
 
 #[test]
+fn a_halloween_reward_open_at_close_settles_once_after_relogin() {
+    use npc_quest_chain::{
+        assert_packet_changes_nothing, finish_quest, quest_end_reply, release_end_screen, talk_step,
+    };
+
+    const GOING_BATTY: u32 = 3_950_200;
+    const GIVER: u64 = 9_500_000_542;
+    const TARGET: u64 = 9_500_001_077;
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = zone_player(&fixture, PLAYER, ADVENTURER);
+    let mut now = 1_000;
+    clock(&mut game, unix(2026, 11, 12), &mut now);
+    let at = |id| character_at_for(PLAYER, 0, game.npc_table().unwrap().actor_position(id).unwrap());
+    let (here, there) = (at(GIVER), at(TARGET));
+    offer(&mut game, &here, GIVER, GOING_BATTY, now);
+    accept(&mut game, &here, GOING_BATTY, now + 5);
+    talk_step(&mut game, &there, TARGET, now + 10, "errand");
+    talk_step(&mut game, &here, GIVER, now + 15, "return");
+    release_end_screen(&mut game, &here, GOING_BATTY, GIVER, 415_297, now + 20);
+
+    let mut game = fixture.game_as(PLAYER, Some(game.state()));
+    clock(&mut game, unix(2026, 11, 13), &mut now);
+    assert_closed(&mut game, &here, GIVER, &mut now, "the Halloween giver after close");
+    finish_quest(&mut game, &here, GOING_BATTY, ADVENTURER, 5, 0, now + 5);
+    assert_packet_changes_nothing(
+        &mut game, &here, &quest_end_reply(GOING_BATTY), now + 10, "replayed after close",
+    );
+}
+
+#[test]
+fn holiday_cheer_requires_the_local_emote_not_just_a_visit() {
+    use npc_quest_chain::{counts, finish_quest, release_end_screen, talk_step, zone_player_with_quests};
+    const QUEST: u32 = 3_956_060;
+    const CANDI: u64 = 9_500_000_733;
+    let fixture = Fixture::minimal(PLAYER).with_bulk_quests();
+    let mut game = zone_player_with_quests(&fixture, PLAYER, ADVENTURER, &[ADVENTURER], &[
+        (3_951_040, &[1, 1]), (3_951_995, &[1, 1, 1, 1]),
+    ]);
+    let tree = character_at_for(PLAYER, 0, [251.8, 27.5, 406.3]);
+    let here = character_at_for(PLAYER, 0, game.npc_table().unwrap().actor_position(CANDI).unwrap());
+    let mut now = 1_000;
+    clock(&mut game, unix(2026, 12, 22), &mut now);
+    offer(&mut game, &here, CANDI, QUEST, now + 5);
+    accept(&mut game, &here, QUEST, now + 10);
+    game.on_location(&tree, now + 15).unwrap();
+    assert_eq!(counts(&game, QUEST), [0, 0]);
+    let mut elsewhere = tree.clone();
+    elsewhere.zone_id = 1;
+    for (at, phrase) in [(&tree, 219), (&here, 145), (&elsewhere, 145)] {
+        game.on_local_emote(at, phrase).unwrap();
+        assert_eq!(counts(&game, QUEST), [0, 0]);
+    }
+    let mut expired = game.clone();
+    clock(&mut expired, JULY, &mut now);
+    expired.on_local_emote(&tree, 145).unwrap();
+    assert_eq!(status(&expired, QUEST), Some(QuestStatus::Abandoned));
+    let earned = game.on_local_emote(&tree, 145).unwrap();
+    assert!(npc_quest_chain::objective_update(&earned, QUEST, 1, 1));
+    assert_eq!(counts(&game, QUEST), [1, 0]);
+    assert!(!game.on_local_emote(&tree, 145).unwrap().changed);
+    let mut game = fixture.game_as(PLAYER, Some(game.state()));
+    clock(&mut game, unix(2026, 12, 22), &mut now);
+    assert_eq!(counts(&game, QUEST), [1, 0]);
+    talk_step(&mut game, &here, CANDI, now + 20, "return");
+    release_end_screen(&mut game, &here, QUEST, CANDI, 420_274, now + 25);
+    finish_quest(&mut game, &here, QUEST, ADVENTURER, 0, 0, now + 30);
+    let saved = fixture.game_as(PLAYER, Some(game.state()));
+    assert_eq!(status(&saved, QUEST), Some(QuestStatus::Completed));
+}
+
+/// The four Halloween errands share the same gift, not a grant key or a timer.
+#[test]
+fn halloween_errands_pay_once_per_run_and_wait_a_full_day_across_relog() {
+    use npc_quest_chain::{
+        assert_packet_changes_nothing, counts, finish_quest, quest_end_reply, release_end_screen,
+        talk_step,
+    };
+    // Going Batty, Mum's the Word, Apples!, Trick-or-Treat.
+    let errands = [
+        (3_950_200, 9_500_000_542, 9_500_001_077, 415_297, 5),
+        (3_950_273, 9_500_000_466, 9_000_000_073, 415_630, 5),
+        (3_950_498, 9_500_000_515, 9_500_000_493, 415_402, 5),
+        (3_957_217, 9_500_000_493, 0, 415_052, 0),
+    ];
+    let gifts = |game: &Gameplay| -> u32 {
+        game.inventory_state().items.iter()
+            .filter(|item| item.definition_id == 10_434)
+            .map(|item| item.count).sum()
+    };
+    let at = |game: &Gameplay, id| {
+        let pos = game.npc_table().unwrap().actor_position(id)
+            .unwrap_or_else(|| panic!("missing Halloween actor {id}"));
+        character_at_for(PLAYER, 0, pos)
+    };
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = zone_player(&fixture, PLAYER, ADVENTURER);
+    let start = unix(2026, 10, 20) + DAY / 2;
+    let mut now = 2_000;
+    const HARRY: u64 = 9_500_000_493;
+    const CANDY: u32 = 3_957_017;
+    const FANATIC: u32 = 3_957_105;
+    for run in 0..3 {
+        if run == 1 {
+            game = fixture.game_as(PLAYER, Some(game.state()));
+            game.set_event_clock(Some(start + DAY - 1));
+            now += 2_000;
+            game.tick(&at_alyssa(), now).unwrap();
+            // Take Harry's new candy quest before repeating Trick-or-Treat. Leave it
+            // active: neither a repeat nor its reward may advance the eight pickups.
+            let harry = at(&game, HARRY);
+            offer(&mut game, &harry, HARRY, CANDY, now);
+            accept(&mut game, &harry, CANDY, now + 5);
+            now += 10;
+            for &(_, giver, ..) in &errands {
+                let here = at(&game, giver);
+                assert_no_offer(&mut game, &here, giver, &mut now, "one ms before the daily reset");
+            }
+        }
+        game.set_event_clock(Some(start + u64::from(run) * DAY));
+        now += 2_000;
+        game.tick(&at_alyssa(), now).unwrap();
+        for &(id, giver, target, end, coins) in &errands {
+            let here = at(&game, giver);
+            let before = gifts(&game);
+            offer(&mut game, &here, giver, id, now);
+            accept(&mut game, &here, id, now + 5);
+            assert_eq!(counts(&game, id), [0, 0]);
+            if id == 3_957_217 {
+                let targets = |g: &Gameplay| g.state().npc_quests.unwrap().treats.unwrap()
+                    .targets().collect::<BTreeSet<_>>();
+                let candies = |g: &Gameplay| -> u32 {
+                    g.inventory_state().items.iter()
+                        .filter(|it| (69_845..=69_848).contains(&it.definition_id))
+                        .map(|it| it.count).sum()
+                };
+                let initial = candies(&game);
+                let assigned = targets(&game);
+                assert_eq!(assigned.len(), 10);
+                let markers = game.quest_marker_packets(&assigned);
+                let marked: BTreeSet<_> = markers.iter().filter(|p| p.starts_with(&[35, 0, 10, 0]))
+                    .flat_map(|p| p[8..].chunks_exact(39))
+                    .filter(|r| r[9..13] == 2i32.to_le_bytes() && r[13..17] == 164i32.to_le_bytes()
+                        && r[17..21] == 237i32.to_le_bytes() && r[34..38] == 5568i32.to_le_bytes())
+                    .map(|r| u64::from_le_bytes(r[..8].try_into().unwrap())).collect();
+                assert_eq!(marked, assigned);
+                assert!(!assigned.contains(&HARRY));
+                if run == 0 {
+                    let mut expired = game.clone();
+                    clock(&mut expired, JULY, &mut now);
+                    assert_eq!(status(&expired, id), Some(QuestStatus::Abandoned));
+                    assert!(expired.state().npc_quests.unwrap().treats.is_none());
+                }
+                for (index, &guid) in assigned.iter().enumerate() {
+                    let here = at(&game, guid);
+                    let before = [index as u32, 0];
+                    let after = [index as u32 + 1, 0];
+                    // A preview is optional, and neither it nor the wrong emote pays.
+                    now += 100;
+                    if index % 2 == 0 {
+                        let preview = interact(&mut game, &here, guid, now + 1);
+                        let packet = preview.replies.iter().find(|p| p.starts_with(&[26, 0, 3, 0])).unwrap();
+                        assert_eq!(packet[12..20], guid.to_le_bytes());
+                        let page = osfr_tools::npc_interaction::decode_dialogue_26_3(packet).unwrap();
+                        assert_eq!(page.choices, [osfr_tools::npc_interaction::dialogue_choice_row(300, 3104)]);
+                        let exit = npc_quest_chain::dialogue_choice(300);
+                        let closed = npc_quest_chain::send(&mut game, &here, &exit, now + 2);
+                        assert!(closed.replies.iter().any(|p| p == &[26, 0, 4, 0]));
+                    }
+                    game.on_local_emote(&here, 145).unwrap();
+                    assert_eq!(counts(&game, id), before);
+                    let reaction = game.on_local_emote(&here, 219).unwrap();
+                    assert!(reaction.replies.contains(&osfr_tools::encounter::animation(guid, 3368, false)));
+                    assert!(!game.on_local_emote(&here, 219).unwrap().changed);
+                    let mut distant = here.clone();
+                    distant.position[0] += 13.0;
+                    interact(&mut game, &distant, guid, now + 2);
+                    assert_eq!(counts(&game, id), before);
+                    if index == 4 {
+                        let remaining = targets(&game);
+                        game = fixture.game_as(PLAYER, Some(game.state()));
+                        game.set_event_clock(Some(start + u64::from(run) * DAY));
+                        game.tick(&here, now + 3).unwrap();
+                        assert_eq!(targets(&game), remaining);
+                        assert_eq!(counts(&game, id), before);
+                    }
+                    assert_eq!(candies(&game), initial + index as u32);
+                    let reply = interact(&mut game, &here, guid, now + 4);
+                    assert_eq!(candies(&game), initial + index as u32 + 1);
+                    assert!(npc_quest_chain::objective_update(&reply, id, 1, after[0]), "{guid}");
+                    assert_eq!(counts(&game, id), after);
+                    assert!(!targets(&game).contains(&guid));
+                    let exit = npc_quest_chain::dialogue_choice(300);
+                    npc_quest_chain::send(&mut game, &here, &exit, now + 5);
+                    interact(&mut game, &here, guid, now + 6);
+                    assert_eq!(candies(&game), initial + index as u32 + 1);
+                    assert_eq!(counts(&game, id), after);
+                    if index == 8 {
+                        assert_ne!(game.state().npc_quests.unwrap().pending_turnin, Some(id));
+                    }
+                }
+                assert_eq!(counts(&game, id), [10, 0]);
+            } else {
+                let there = at(&game, target);
+                talk_step(&mut game, &there, target, now + 10, "errand");
+                assert_eq!(counts(&game, id), [1, 0]);
+            }
+            talk_step(&mut game, &here, giver, now + 15, "return");
+            release_end_screen(&mut game, &here, id, giver, end, now + 20);
+            finish_quest(&mut game, &here, id, ADVENTURER, coins, 0, now + 25);
+            assert_eq!(gifts(&game), before + 1, "quest {id}");
+            assert_eq!(game.state().npc_quests.unwrap().completions(id), run + 1);
+            assert_packet_changes_nothing(
+                &mut game, &here, &quest_end_reply(id), now + 30, "duplicate turn-in",
+            );
+            now += 40;
+        }
+        if run < 2 {
+            let blocked = game.npc_offer_blocks(HARRY);
+            let row = blocked.as_array().unwrap().iter().find(|r| r["quest_id"] == FANATIC).unwrap();
+            assert_eq!(row["reason"], "completions");
+            assert_eq!(row["done"], run + 1);
+        }
+    }
+    assert_eq!(counts(&game, CANDY), [0, 0, 0]);
+    let harry = at(&game, HARRY);
+    offer(&mut game, &harry, HARRY, FANATIC, now);
+    accept(&mut game, &harry, FANATIC, now + 5);
+    let cadie = at(&game, 9_500_000_458);
+    talk_step(&mut game, &cadie, 9_500_000_458, now + 10, "Halloween Fanatic");
+    release_end_screen(&mut game, &cadie, FANATIC, 9_500_000_458, 416_802, now + 15);
+    finish_quest(&mut game, &cadie, FANATIC, ADVENTURER, 0, 0, now + 20);
+    assert!(game.inventory_state().items.iter().any(|item| item.definition_id == 10_873));
+}
+
+#[test]
 fn an_admin_runs_an_event_by_hand_and_ends_it_again() {
     let fixture = Fixture::new().with_bulk_quests();
     let mut game = admin(&fixture);

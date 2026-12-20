@@ -332,6 +332,66 @@ fn walking_onto_the_big_heart_heals_from_the_server_position_and_asks_for_the_gr
     assert!(removed(&again).is_empty() && again.group_heal.is_none());
 }
 
+#[test]
+fn a_dungeon_bag_grants_one_item_on_walk_over_without_using_the_held_slot() {
+    let mut kinds = fight_kit::kinds();
+    kinds["grunt"]["power_up_table"] = json!("t_bag");
+    kinds["grunt"]["max_health"] = json!(1);
+    let fight = json!({
+        "schema_version": 1, "id": 610, "kind": "dungeon", "place": fight_kit::arena(),
+        "kinds": kinds, "source": fight_kit::source(), "rules": {"power_up": "flame_wave"},
+        "actors": {
+            "boss": {"definition": "chief", "at": [0, 0, 40]},
+            "grunt": {"definition": "grunt", "at": [0, 0, 3]}
+        },
+        "objectives": [{"id": "boss", "kind": "defeat", "text_id": 14,
+                        "target": {"actor": "boss"}, "primary": true}]
+    });
+    let (dir, mut e) = fight_kit::engine_with(&[fight]);
+    let f = Fixture(dir);
+    let mut doc: Value = serde_json::from_str(SHIPPED).unwrap();
+    doc["kinds"]["bag"] = json!({
+        "model_id": 27, "auto": true, "item_pool": [501, 502], "source": "test bag"
+    });
+    doc["tables"]["t_bag"] = json!({"guaranteed": ["bag"], "source": "test table"});
+    fs::write(f.path(), doc.to_string()).unwrap();
+    e.load_power_ups(&f.path()).unwrap();
+    fight_kit::enter(&mut e, 610, 1_000);
+    let (guid, at, _) = e.standing_enemies().into_iter().find(|row| row.1[2] < 20.).unwrap();
+    let mut now = 2_000;
+    let hit = loop {
+        let hit = e.attack(guid, at, fight_kit::BRAWLER, 0, now).unwrap();
+        if !hit.kills.is_empty() {
+            break hit;
+        }
+        now += 700;
+        assert!(now < 60_000, "the grunt falls");
+    };
+    assert!(hit.rewards.is_empty());
+    let bag = pickups(&hit)[0];
+    let spawn = hit.replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+        && p[4..12] == bag.to_le_bytes()).unwrap();
+    let actor = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+    assert_eq!(actor.position[..3], at);
+    assert!(e.tick(FAR, 43, now + 100).unwrap().rewards.is_empty());
+    let taken = e.tick(at, 43, now + 200).unwrap();
+    assert_eq!(removed(&taken), [bag]);
+    assert_eq!(taken.rewards.len(), 1);
+    let reward = &taken.rewards[0];
+    assert!(matches!(reward.bonus_items.as_slice(), [(501 | 502, 1)]));
+    assert!(reward.items.is_empty() && reward.victory_wheel_coins.is_none());
+    assert_eq!(reward.coins, 0);
+    assert_eq!(e.held_power_up(), Some("flame_wave"));
+    assert!(e.tick(at, 43, now + 300).unwrap().rewards.is_empty());
+
+    let field = Fixture::new(&[Some("t_bag")]);
+    field.edit_power_ups(|file| {
+        file["kinds"]["bag"] = doc["kinds"]["bag"].clone();
+        file["tables"]["t_bag"] = doc["tables"]["t_bag"].clone();
+    });
+    assert!(pickups(&kill(&mut field.load(), FIRST, 1_000)).is_empty());
+}
+
 /// A40 (owner 2026-11-13: "when killing enemies they have a chance to drop gold stacks, but our
 /// enemies don't"): a coin pile lands with the client's coin model and burst, and walking onto it
 /// pays its coins once, through the reward path, with the coin pickup effect.

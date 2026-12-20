@@ -6,479 +6,270 @@
   "description_id": 74322,
   "icon_id": 9553,
   "difficulty": 2,
-  "entry": {
-    "min_combat_level": 3
-  },
+  "entry": {"interact": {"npc_guid": 100003000044}},
   "place": {
     "zone": 1230,
     "arena": "wc_sweetwater_climb",
-    "arrive": [
-      345.2,
-      18.07,
-      205.7
-    ],
-    "exit_door": [
-      35.54,
-      75.71,
-      97.28
-    ]
+    "arrive": [345.2, 18.07, 205.7],
+    "exit_door": [66, 74.091, 113]
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "rebel_bixie_warrior": {
-      "definition_id": 1402901,
-      "name": "Rebel Bixie Warrior",
-      "name_id": 74152,
-      "model_id": 220,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38279,
-                    38280,
-                    38281,
-                    38282,
-                    38283,
-                    38284,
-                    38285,
-                    38286,
-                    74963,
-                    74964,
-                    74965
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38279,
-                    38280,
-                    38281,
-                    38282,
-                    38283,
-                    38284,
-                    38285,
-                    38286,
-                    74963,
-                    74964,
-                    74965
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "rebel_bixie_mage": {
-      "definition_id": 1402902,
-      "name": "Rebel Bixie Mage",
-      "name_id": 74153,
-      "model_id": 211,
-      "rank": "normal"
-    },
-    "rebel_bixie_elite": {
-      "definition_id": 1402903,
-      "name": "Rebel Bixie Elite",
-      "name_id": 74155,
-      "model_id": 218,
-      "rank": "normal"
-    },
+    "rebel_bixie_warrior": {"definition_id": 1402901, "name": "Rebel Bixie Warrior", "name_id": 74152, "model_id": 220, "rank": "minion", "nameplate": "hidden", "max_health": 900, "damage": 14, "behaviour": {"notice": 12, "move_speed": 5.8}},
+    "rebel_bixie_mage": {"definition_id": 1402902, "name": "Rebel Bixie Mage", "name_id": 74153, "model_id": 211, "rank": "minion", "nameplate": "hidden", "max_health": 900, "damage": 14, "texture_alias": "boss", "behaviour": {"notice": 13, "move_speed": 5, "stance": {"move": "chase", "attack": "bixie_mage_cast"}}},
+    "rebel_bixie_elite": {"definition_id": 1402903, "name": "Rebel Bixie Elite", "name_id": 74155, "model_id": 218, "rank": "elite", "nameplate": "prominent", "max_health": 4050, "damage": 40, "power_up_table": "sweetwater_elite", "behaviour": {"notice": 10, "move_speed": 5.2, "reach": 2.5}},
+    "aggressive_bear": {"definition_id": 1402904, "name": "Aggressive Snow Bear", "name_id": 74151, "model_id": 91, "rank": "normal", "nameplate": "hidden", "max_health": 1100, "damage": 25, "behaviour": {"notice": 12, "move_speed": 5.6, "reach": 2.5}},
+    "big_hungry_bear": {"definition_id": 1402905, "name": "Big Hungry Bear", "name_id": 74023, "model_id": 92, "rank": "elite", "nameplate": "prominent", "max_health": 6500, "damage": 45, "scale": 1.25, "target_radius": 1.5, "power_up_table": "sweetwater_elite", "behaviour": {"notice": 14, "move_speed": 5, "reach": 3}},
+    "rebel_bixie_hive": {"definition_id": 1402906, "name": "Rebel Bixie Hive", "name_id": 423022, "model_id": 1906, "rank": "object", "nameplate": "normal", "max_health": 6000, "death_effect_id": 16302, "target_radius": 2.5},
+    "rebel_bixie_drone": {"definition_id": 1402907, "name": "Rebel Bixie Drone", "name_id": 423023, "model_id": 220, "rank": "minion", "nameplate": "hidden", "max_health": 780, "damage": 14, "scale": 0.85, "behaviour": {"notice": 32, "chase_limit": 40, "move_speed": 7}},
+    "nectar_gatherer": {"definition_id": 1402908, "name": "Rebel Nectar Gatherer", "name_id": 74453, "model_id": 219, "rank": "normal", "nameplate": "hidden", "side": "ally"},
+    "nectar_vat": {"definition_id": 1402909, "name": "Sweet Nectar", "name_id": 74442, "model_id": 265, "rank": "object", "nameplate": "hidden", "side": "ally"},
     "rebel_mage_pollentine": {
       "definition_id": 1402919,
       "name": "Rebel Mage Pollentine",
       "name_id": 74022,
       "model_id": 211,
       "rank": "dungeon_boss",
+      "nameplate": "normal",
+      "max_health": 8600,
+      "damage": 50,
+      "texture_alias": "boss",
       "boss": true,
+      "boss_bar_hit_to_results": true,
+      "scale": 1.35,
+      "target_radius": 1.2,
+      "power_up_table": "sweetwater_boss",
       "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    74029
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    74029
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
+        "notice": 20,
+        "move_speed": 5.5,
+        "stance": {"move": "chase", "attack": "bixie_mage_cast"},
+        "rules": [{"id": "spiral", "when": {"every": {"ms": 9500, "first_ms": 2250}}, "if": [{"target_within": 11}], "do": [{"attack": {"id": "pollentine_spiral"}}]}]
+      },
+      "overhead_effect_id": 5486
     }
   },
   "actors": {
-    "g1": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        310.7,
-        23.73,
-        208.0
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
+    "lower_1": {"definition": "aggressive_bear", "at": [272, 40.701, 176], "heading": 0.73, "tint_alias": "timberwolf"},
+    "lower_2": {"definition": "aggressive_bear", "at": [269, 40.583, 176], "heading": 0.73, "tint_alias": "timberwolf"},
+    "lower_3": {"definition": "aggressive_bear", "at": [268, 41.921, 170], "heading": 0.73, "tint_alias": "timberwolf"},
+    "lower_4": {"definition": "aggressive_bear", "at": [264, 41.082, 175], "heading": 0.73, "tint_alias": "timberwolf"},
+    "lower_5": {"definition": "aggressive_bear", "at": [261, 42.941, 167], "heading": 0.73, "tint_alias": "timberwolf"},
+    "lower_6": {"definition": "aggressive_bear", "at": [260, 42.792, 172], "heading": 0.73, "tint_alias": "timberwolf"},
+    "middle_1": {"definition": "aggressive_bear", "at": [255, 44.147, 143], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_2": {"definition": "aggressive_bear", "at": [251, 43.728, 146], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_3": {"definition": "aggressive_bear", "at": [250, 44.911, 139], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_4": {"definition": "aggressive_bear", "at": [246, 43.985, 142], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_5": {"definition": "aggressive_bear", "at": [246, 46.232, 133], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_6": {"definition": "aggressive_bear", "at": [245, 45.559, 136], "heading": 0.25, "tint_alias": "timberwolf"},
+    "middle_7": {"definition": "aggressive_bear", "at": [243, 46.541, 130], "heading": 0.25, "tint_alias": "timberwolf"},
+    "fork_1": {"definition": "aggressive_bear", "at": [232, 44.756, 107], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_2": {"definition": "aggressive_bear", "at": [228, 45.182, 110], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_3": {"definition": "aggressive_bear", "at": [226, 45.064, 103], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_4": {"definition": "aggressive_bear", "at": [223, 45.31, 98], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_5": {"definition": "aggressive_bear", "at": [220, 45.6, 101], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_6": {"definition": "aggressive_bear", "at": [221, 45.066, 91], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_7": {"definition": "aggressive_bear", "at": [217, 45.235, 94], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_8": {"definition": "aggressive_bear", "at": [213.23, 45.853, 86.09], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_9": {"definition": "aggressive_bear", "at": [210.99, 46.005, 87.91], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_10": {"definition": "aggressive_bear", "at": [212.18, 46.235, 82.0], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_11": {"definition": "aggressive_bear", "at": [209, 46.218, 77], "heading": 0.62, "tint_alias": "timberwolf"},
+    "fork_12": {"definition": "aggressive_bear", "at": [208, 46.505, 81], "heading": 0.62, "tint_alias": "timberwolf"},
+    "ice_1": {"definition": "aggressive_bear", "at": [177, 47.0, 44], "heading": 1.24, "tint_alias": "snow"},
+    "ice_2": {"definition": "aggressive_bear", "at": [174, 47.0, 39], "heading": 1.24, "tint_alias": "snow"},
+    "ice_3": {"definition": "aggressive_bear", "at": [172, 47.775, 48], "heading": 1.24, "tint_alias": "snow"},
+    "ice_4": {"definition": "aggressive_bear", "at": [168, 47.935, 42], "heading": 1.24, "tint_alias": "snow"},
+    "ice_5": {"definition": "aggressive_bear", "at": [164, 47.761, 38], "heading": 1.24, "tint_alias": "snow"},
+    "ice_6": {"definition": "aggressive_bear", "at": [163, 48.055, 45], "heading": 1.24, "tint_alias": "snow"},
+    "hungry": {"definition": "big_hungry_bear", "at": [147, 48.179, 40], "heading": 1.13},
+    "camp_1": {"definition": "aggressive_bear", "at": [156, 48.94, 61], "heading": 2.92, "tint_alias": "snow"},
+    "camp_2": {"definition": "aggressive_bear", "at": [154, 49.0, 64], "heading": 2.92, "tint_alias": "snow"},
+    "camp_3": {"definition": "aggressive_bear", "at": [149, 48.998, 63], "heading": 2.92, "tint_alias": "snow"},
+    "camp_4": {"definition": "aggressive_bear", "at": [145, 48.986, 59], "heading": 2.92, "tint_alias": "snow"},
+    "bridge_elite": {"definition": "rebel_bixie_elite", "at": [162, 46.847, 168], "heading": 2.69},
+    "bridge_1": {"definition": "rebel_bixie_warrior", "at": [156, 46.914, 164], "heading": 2.69},
+    "bridge_2": {"definition": "rebel_bixie_warrior", "at": [157, 46.911, 168], "heading": 2.69},
+    "bridge_3": {"definition": "rebel_bixie_warrior", "at": [160, 46.911, 165], "heading": 2.69},
+    "bridge_4": {"definition": "rebel_bixie_warrior", "at": [166, 46.681, 173], "heading": 2.69},
+    "bridge_5": {"definition": "rebel_bixie_warrior", "at": [168, 46.639, 170], "heading": 2.69},
+    "bridge_6": {"definition": "rebel_bixie_warrior", "at": [164, 46.761, 171], "heading": 2.69},
+    "lower_guard_1": {"definition": "rebel_bixie_warrior", "at": [153, 46.888, 198], "heading": 3.11},
+    "lower_guard_2": {"definition": "rebel_bixie_warrior", "at": [153, 47.63, 201], "heading": 3.11},
+    "lower_guard_3": {"definition": "rebel_bixie_warrior", "at": [154, 48.087, 206], "heading": 3.11},
+    "lower_guard_4": {"definition": "rebel_bixie_warrior", "at": [162, 47.44, 199], "heading": 3.11},
+    "lower_guard_5": {"definition": "rebel_bixie_warrior", "at": [162, 47.384, 202], "heading": 3.11},
+    "lower_guard_6": {"definition": "rebel_bixie_warrior", "at": [162, 47.778, 206], "heading": 3.11},
+    "lower_mage_1": {"definition": "rebel_bixie_mage", "at": [155, 47.907, 204], "heading": 3.11},
+    "lower_mage_2": {"definition": "rebel_bixie_mage", "at": [158, 47.538, 202], "heading": 3.11},
+    "lower_mage_3": {"definition": "rebel_bixie_mage", "at": [161, 47.586, 204], "heading": 3.11},
+    "lower_scout": {"definition": "rebel_bixie_warrior", "at": [153, 47.537, 223], "heading": -3.11, "behaviour": {"notice": 12, "move_speed": 4.4, "stance": {"move": "route", "id": "lower_bend", "attack": "melee"}}},
+    "turn_1": {"definition": "rebel_bixie_warrior", "at": [132, 50.789, 230], "heading": 1.4},
+    "turn_2": {"definition": "rebel_bixie_warrior", "at": [130, 50.844, 233], "heading": 1.4},
+    "turn_3": {"definition": "rebel_bixie_warrior", "at": [131, 51.084, 238], "heading": 1.4},
+    "turn_4": {"definition": "rebel_bixie_warrior", "at": [126, 51.053, 231], "heading": 1.4},
+    "turn_5": {"definition": "rebel_bixie_warrior", "at": [123.18, 51.527, 233.26], "heading": 1.4},
+    "turn_6": {"definition": "rebel_bixie_warrior", "at": [119.16, 51.776, 233.12], "heading": 1.4},
+    "turn_7": {"definition": "rebel_bixie_warrior", "at": [120.09, 51.792, 236.86], "heading": 1.4},
+    "rocks_1": {"definition": "rebel_bixie_warrior", "at": [110, 51.853, 237], "heading": 1.36},
+    "rocks_2": {"definition": "rebel_bixie_warrior", "at": [107, 51.852, 235], "heading": 1.36},
+    "rocks_mage_1": {"definition": "rebel_bixie_mage", "at": [112, 51.997, 241], "heading": 1.32},
+    "rocks_mage_2": {"definition": "rebel_bixie_mage", "at": [107, 51.881, 238], "heading": 1.32},
+    "grade_1": {"definition": "rebel_bixie_warrior", "at": [111, 51.852, 222], "heading": 0.12},
+    "grade_2": {"definition": "rebel_bixie_warrior", "at": [107, 51.852, 221], "heading": 0.12},
+    "grade_mage_1": {"definition": "rebel_bixie_mage", "at": [109, 52.126, 218], "heading": 0.1},
+    "grade_mage_2": {"definition": "rebel_bixie_mage", "at": [107, 52.106, 217], "heading": 0.1},
+    "upper_scout": {"definition": "rebel_bixie_warrior", "at": [86, 61.879, 201], "heading": 0.89, "behaviour": {"notice": 12, "move_speed": 4.4, "stance": {"move": "route", "id": "upper_bend", "attack": "melee"}}},
+    "upper_guard_1": {"definition": "rebel_bixie_warrior", "at": [61, 66.288, 181], "heading": 0.86},
+    "upper_guard_2": {"definition": "rebel_bixie_warrior", "at": [65.28, 65.751, 185.37], "heading": 0.86},
+    "upper_guard_3": {"definition": "rebel_bixie_warrior", "at": [69.15, 65.494, 181.49], "heading": 0.86},
+    "upper_guard_4": {"definition": "rebel_bixie_warrior", "at": [68.08, 65.131, 184.36], "heading": 0.86},
+    "upper_guard_5": {"definition": "rebel_bixie_warrior", "at": [66, 65.767, 179], "heading": 0.86},
+    "upper_guard_6": {"definition": "rebel_bixie_warrior", "at": [66, 65.746, 171], "heading": 0.86},
+    "upper_mage_1": {"definition": "rebel_bixie_mage", "at": [64, 65.865, 180], "heading": 0.86},
+    "upper_mage_2": {"definition": "rebel_bixie_mage", "at": [69, 65.761, 178], "heading": 0.86},
+    "upper_mage_3": {"definition": "rebel_bixie_mage", "at": [68, 65.783, 174], "heading": 0.86},
+    "ridge_1": {"definition": "rebel_bixie_warrior", "at": [98, 65.472, 146], "heading": -1.53},
+    "ridge_2": {"definition": "rebel_bixie_warrior", "at": [96, 65.456, 144], "heading": -1.53},
+    "ridge_3": {"definition": "rebel_bixie_warrior", "at": [95, 65.529, 147], "heading": -1.53},
+    "ridge_4": {"definition": "rebel_bixie_warrior", "at": [98, 65.704, 155], "heading": -1.53},
+    "ridge_5": {"definition": "rebel_bixie_warrior", "at": [95, 65.856, 154], "heading": -1.53},
+    "ridge_6": {"definition": "rebel_bixie_warrior", "at": [94, 65.796, 151], "heading": -1.53},
+    "ridge_mage_1": {"definition": "rebel_bixie_mage", "at": [101, 65.52, 145], "heading": -1.53},
+    "ridge_mage_2": {"definition": "rebel_bixie_mage", "at": [101, 65.525, 149], "heading": -1.53},
+    "ridge_mage_3": {"definition": "rebel_bixie_mage", "at": [101, 65.609, 153], "heading": -1.53},
+    "ridge_mage_4": {"definition": "rebel_bixie_mage", "at": [106, 65.592, 147], "heading": -1.53},
+    "ridge_mage_5": {"definition": "rebel_bixie_mage", "at": [106, 65.601, 151], "heading": -1.53},
+    "ridge_elite": {"definition": "rebel_bixie_elite", "at": [114, 65.397, 149], "heading": -1.54},
+    "bank_1": {"definition": "rebel_bixie_warrior", "at": [63, 74.123, 103], "heading": 0.21},
+    "bank_2": {"definition": "rebel_bixie_warrior", "at": [67, 73.954, 105], "heading": 0.21},
+    "vat_1": {"definition": "nectar_vat", "at": [57, 74.528, 108], "heading": 0},
+    "vat_2": {"definition": "nectar_vat", "at": [49, 75.12, 103], "heading": 0},
+    "vat_3": {"definition": "nectar_vat", "at": [44, 74.99, 95], "heading": 0},
+    "vat_4": {"definition": "nectar_vat", "at": [41, 74.944, 86], "heading": 0},
+    "vat_5": {"definition": "nectar_vat", "at": [43, 75.057, 79], "heading": 0},
+    "gatherer_1": {"definition": "nectar_gatherer", "at": [60, 74.067, 98], "heading": 0.67, "tags": ["near_workers"]},
+    "gatherer_2": {"definition": "nectar_gatherer", "at": [56, 74.255, 101], "heading": 0.67, "tags": ["near_workers"]},
+    "gatherer_3": {"definition": "nectar_gatherer", "at": [57, 74.15, 95], "heading": 0.67, "tags": ["near_workers"]},
+    "gatherer_4": {"definition": "nectar_gatherer", "at": [51, 74.627, 94], "heading": 0.67, "tags": ["far_workers"]},
+    "gatherer_5": {"definition": "nectar_gatherer", "at": [48, 74.421, 89], "heading": 0.67, "tags": ["far_workers"]},
+    "gatherer_6": {"definition": "nectar_gatherer", "at": [52, 74.304, 85], "heading": 0.67, "tags": ["far_workers"]},
+    "boss": {"definition": "rebel_mage_pollentine", "at": [48.5, 74.316, 82], "heading": 0.78, "dormant": true, "boss": true},
+    "help_1": {"definition": "rebel_bixie_drone", "at": [80, 72.581, 106], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_2": {"definition": "rebel_bixie_drone", "at": [82, 73.389, 109], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_3": {"definition": "rebel_bixie_drone", "at": [79, 73.513, 110], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_4": {"definition": "rebel_bixie_drone", "at": [77, 72.976, 107], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_5": {"definition": "rebel_bixie_drone", "at": [47, 74.859, 92], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_6": {"definition": "rebel_bixie_drone", "at": [46, 74.943, 95], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_7": {"definition": "rebel_bixie_drone", "at": [45, 74.982, 97], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "help_8": {"definition": "rebel_bixie_drone", "at": [48, 74.891, 96], "heading": -0.58, "dormant": true, "tags": ["reinforcements"], "behaviour": {"notice": 55, "chase_limit": 65, "move_speed": 7}},
+    "hive_1": {
+      "definition": "rebel_bixie_hive",
+      "at": [158, 47.702, 209],
+      "heading": 3.1,
+      "behaviour": {
+        "mode": "stationary",
+        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75},
+        "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 8000, "first_ms": 1000}}, "if": [{"tag_alive": {"tag": "brood_1", "max": 1}}], "do": [{"summon": {"kind": "brood_1", "count": 2, "at": "self", "radius": 0.35}}]}],
+        "notice": 16
+      }
     },
-    "g2": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        309.58,
-        23.98,
-        205.54
-      ],
-      "heading": 0.429,
-      "tags": [
-        "guards"
-      ]
+    "drone_1_1": {"definition": "rebel_bixie_drone", "at": [157, 47.882, 208], "heading": 3.1, "dormant": true, "tags": ["brood", "brood_1"]},
+    "drone_1_2": {"definition": "rebel_bixie_drone", "at": [159, 47.603, 208], "heading": 3.1, "dormant": true, "tags": ["brood", "brood_1"]},
+    "drone_1_3": {"definition": "rebel_bixie_drone", "at": [159, 47.518, 210], "heading": 3.1, "dormant": true, "tags": ["brood", "brood_1"]},
+    "drone_1_4": {"definition": "rebel_bixie_drone", "at": [157, 47.836, 210], "heading": 3.1, "dormant": true, "tags": ["brood", "brood_1"]},
+    "hive_2": {
+      "definition": "rebel_bixie_hive",
+      "at": [64, 65.75, 175],
+      "heading": 0.81,
+      "behaviour": {
+        "mode": "stationary",
+        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75},
+        "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 8000, "first_ms": 1000}}, "if": [{"tag_alive": {"tag": "brood_2", "max": 1}}], "do": [{"summon": {"kind": "brood_2", "count": 2, "at": "self", "radius": 0.35}}]}],
+        "notice": 16
+      }
     },
-    "g3": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        313.55,
-        22.89,
-        208.15
-      ],
-      "heading": -1.624,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        254.21,
-        43.59,
-        151.31
-      ],
-      "heading": 0.446,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        254.22,
-        43.59,
-        154.21
-      ],
-      "heading": 0.556,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        257.73,
-        43.55,
-        154.23
-      ],
-      "heading": 0.252,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        213.23,
-        45.85,
-        86.09
-      ],
-      "heading": 0.637,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        210.99,
-        46.0,
-        87.91
-      ],
-      "heading": 1.042,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        212.18,
-        46.24,
-        82.0
-      ],
-      "heading": 0.49,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        161.66,
-        46.89,
-        175.84
-      ],
-      "heading": 3.096,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        162.87,
-        46.9,
-        178.82
-      ],
-      "heading": -3.103,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        162.4,
-        46.81,
-        172.42
-      ],
-      "heading": -3.126,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        120.09,
-        51.79,
-        236.86
-      ],
-      "heading": 1.772,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        119.16,
-        51.78,
-        233.12
-      ],
-      "heading": 1.535,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        123.18,
-        51.53,
-        233.26
-      ],
-      "heading": 1.535,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "rebel_bixie_elite",
-      "at": [
-        65.28,
-        65.75,
-        185.37
-      ],
-      "heading": 1.044,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "rebel_bixie_warrior",
-      "at": [
-        69.15,
-        65.49,
-        181.49
-      ],
-      "heading": 0.1,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "rebel_bixie_mage",
-      "at": [
-        68.08,
-        65.13,
-        184.36
-      ],
-      "heading": 0.441,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "rebel_mage_pollentine",
-      "at": [
-        48.5,
-        74.3,
-        88.7
-      ],
-      "heading": 0.0,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.35
-    }
+    "drone_2_1": {"definition": "rebel_bixie_drone", "at": [63, 65.755, 174], "heading": 0.81, "dormant": true, "tags": ["brood", "brood_2"]},
+    "drone_2_2": {"definition": "rebel_bixie_drone", "at": [65, 65.751, 174], "heading": 0.81, "dormant": true, "tags": ["brood", "brood_2"]},
+    "drone_2_3": {"definition": "rebel_bixie_drone", "at": [65, 65.755, 176], "heading": 0.81, "dormant": true, "tags": ["brood", "brood_2"]},
+    "drone_2_4": {"definition": "rebel_bixie_drone", "at": [63, 65.79, 176], "heading": 0.81, "dormant": true, "tags": ["brood", "brood_2"]}
   },
   "points": {
-    "w1": [
-      [
-        50.61,
-        74.26,
-        90.85
-      ],
-      [
-        46.9,
-        74.87,
-        92.48
-      ]
-    ]
+    "summit": [[48.5, 74.316, 82]],
+    "lower_bend": [[157, 47.664, 213], [156, 47.405, 218], [153, 47.537, 223], [152, 47.812, 228], [148, 48.515, 231]],
+    "upper_bend": [[79, 62.783, 195], [83, 62.368, 198], [86, 61.879, 201], [86, 61.233, 204], [89, 60.509, 206]],
+    "casters": [[107, 52.106, 217]],
+    "vats": [[60, 74.067, 98]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "rebel_bixie_elite",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "rebel_bixie_mage",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 389218,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 74258, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 130633, "target": {"actor": "hungry"}, "bonus": true}
   ],
   "script": [
     {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "queen",
+      "when": {"player_within": {"point": "casters", "m": 12}},
       "once": true,
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
+        {"on": "actor:grade_mage_2", "say": {"text_id": 74963, "how": "bubble"}}
+      ]
+    },
+    {
+      "id": "scatter",
+      "when": {"player_within": {"point": "vats", "m": 11}},
+      "once": true,
+      "do": [
+        {"on": "near_workers", "say": {"text_id": 130596, "how": "bubble"}},
+        {"on": "far_workers", "say": {"text_id": 130595, "how": "bubble"}},
+        {"on": "near_workers", "leave": {}, "wait_ms": 2400},
+        {"on": "far_workers", "leave": {}, "wait_ms": 1050}
+      ]
+    },
+    {
+      "id": "appear",
+      "when": {"player_within": {"point": "summit", "m": 24}},
+      "once": true,
+      "do": [
+        {"wake": {"tag": "actor:boss"}}
+      ]
+    },
+    {
+      "id": "challenge",
+      "when": {"player_within": {"point": "summit", "m": 18}},
+      "once": true,
+      "do": [
+        {"on": "actor:boss", "say": {"text_id": 74525, "how": "bubble"}},
+        {"on": "actor:boss", "say": {"text_id": 74525, "how": "red"}}
+      ]
+    },
+    {
+      "id": "help",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 85}},
+      "once": true,
+      "do": [
+        {"on": "actor:boss", "say": {"text_id": 423073, "how": "bubble"}},
+        {"on": "actor:boss", "say": {"text_id": 423073, "how": "red"}},
+        {"wake": {"tag": "reinforcements"}}
       ]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75738, 75739, 75740, 75741, 75742, 75743, 75744, 75745, 75746, 75747, 75748, 75749],
+      "43": [75859, 75860, 75861, 75862, 75863, 75864, 75865, 75866, 75867, 75868, 75869, 75870],
+      "11": [76084, 76085, 76086, 76087, 76088, 76089, 76090, 76091, 76092, 76093, 76094, 76095],
+      "2": [76214, 76215, 76216, 76217, 76218, 76219, 76220, 76221, 76222, 76223, 76224, 76225],
+      "32": [76324, 76325, 76326, 76327, 76328, 76329, 76330, 76331, 76332, 76333, 76334, 76335],
+      "12": [76394, 76397, 76398, 76401, 76402, 76405, 76406, 76409]
+    },
+    "job_xp": 242,
     "wheel": [
       {"item_id": 75381, "name_id": 131125, "icon_id": 1194, "job": 2},
       {"item_id": 75420, "name_id": 131164, "icon_id": 3721, "job": 2},
@@ -504,34 +295,21 @@
       {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43},
       {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3}
     ],
-    "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 80,
+    "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 31: scene wc_sweetwater_climb, 6 groups standing at the start, 1 coming later, the boss Rebel Mage Pollentine last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 71769, 74322, icon 9553 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene wc_sweetwater_climb needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14029*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/sweetwater_climb.json, its notes page and the fork battle; under the id (14029) quests name."
-    },
+    {"kind": "video", "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."},
+    {"kind": "video", "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."},
+    {"kind": "video", "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."},
+    {"kind": "video", "evidence": "f_g_J3CBXu8 146–154s and oklesZnelUk 144–150s: two yellow guards, bucket carriers by blue/gold vats, speech then dispersal without red dots. Pollentine appears by the trees with a beam; her opening line and blue-violet spiral are already visible in oklesZnelUk 148–150s before the drone call at 156s."},
+    {"kind": "video", "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."},
+    {"kind": "video", "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."},
+    {"kind": "wiki", "evidence": "Cached FR Place:Sweetwater Climb: 93 coins from three 31-coin targets, 242 Stars maximum, 135 member bonus, Roving Archer and Urgent Care Medic among clothing rewards. Sweetwater Climb guide: 80-coin wheel slot and a separate random job piece for the bear."},
+    {"kind": "client", "evidence": "Models.txt and packed actor descriptors: 91 bear_normal (timberwolf/snow), 92 bear_fierce, 211 bixie_f_mage (boss skin), 218 bixie_m_elite_guard, 219 bixie_m_gatherer, 220 bixie_m_warrior, 265 sg_bixie_storagevat_02, 1906 sg_spawner_bixie_01. Global.Text 71769/74322 card, 74258/130633 HUD, 74483–74486 and 74520–74521 boss attack labels, 74525/423073 dialogue, 423022–423023 hive/drone."},
+    {"kind": "reconstructed", "evidence": "(R) Registered filmed minimaps against wc_sweetwater_climb_tile_000_000_*_*.dds; projected clusters and patrols onto zone 1230 client GCNK, screened against zone_1230.obs and .hgt. BJX Battles.json 31 supplies the arrival and several grounded path anchors. Counts under overlapping dots, exact headings, patrol extents and bank layout are estimates. Door at X66 Z113 from oklesZnelUk 174s, f_g_J3CBXu8 172–202s and l-KJnbZShSk 160–162s, not the far end of the bank."},
+    {"kind": "reconstructed", "evidence": "(R) HP, scale, tints, hit values and cooldowns approximate the recorded exchanges. Same pink staff visual for rank-and-file mages and Pollentine. Client god-beam 5486 and Fire Spiral mapping inferred. Hives use Bixie Hive outlet 2001/16303 and collapse 16302; two-at-a-time cadence and reserve sizes inferred. Workers use ally bubbles 130595/130596 and staggered departure, not a combat objective; words and individual flight paths are not legible. 74963 inferred from the mage bubble at l-KJnbZShSk 112s. Boss approach, first-damage threshold and reinforcement banks are estimates, not a clear-all condition."},
+    {"kind": "reconstructed", "evidence": "(R) Use the shared tier-two job sets for the bonus, including the filmed Point Blank cap. The three 31-coin drops and Pollentine’s 135 use the local pickup tables; no second flat victory grant. The original membership multiplier, exact score formula, level-adjusted Stars and Mystery Chest roll are not established by a single result. Use the published Stars ceiling and existing score weights, not the filmed score as a constant."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Sweetwater Climb' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Sweetwater_Climb.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

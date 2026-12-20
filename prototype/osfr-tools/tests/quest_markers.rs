@@ -32,6 +32,8 @@ use std::collections::BTreeSet;
 const MERIGOLD: u64 = 9_000_000_402;
 const RAINA: u64 = 9_000_000_177;
 const HIGHROAD: u32 = 3_000_020;
+const HEWEYS_ESCAPE: u32 = 3_030_010;
+const ARCHY: u64 = 9_000_000_015;
 const AVAILABLE: i32 = 2;
 const TURN_IN: i32 = 6;
 const OTHER: u64 = archer_entry::CHARACTER + 1;
@@ -149,11 +151,14 @@ fn accept_moves_the_marker() {
     assert!(shown_at.is_none_or(|at| clear_at < at));
     let accepted = accept(&mut game, &character, HIGHROAD, 2_100);
     assert!(shown(&accepted.replies).contains(&(RAINA, TURN_IN)));
-    assert!(
-        !shown(&accepted.replies)
-            .iter()
-            .any(|(id, _)| *id == MERIGOLD)
-    );
+    // Once the first card closes, a learned Brawler can still take Hewey's Escape.
+    assert!(shown(&accepted.replies).contains(&(MERIGOLD, AVAILABLE)));
+    let next = offer(&mut game, &character, MERIGOLD, HEWEYS_ESCAPE, 2_200);
+    assert!(cleared(&next.replies).contains(&MERIGOLD));
+    let rescue = accept(&mut game, &character, HEWEYS_ESCAPE, 2_300);
+    assert_eq!(archer_entry::active_job(&game), BRAWLER);
+    assert!(shown(&rescue.replies).contains(&(ARCHY, TURN_IN)));
+    assert!(!shown(&rescue.replies).iter().any(|(id, _)| *id == MERIGOLD));
 }
 
 #[test]
@@ -253,7 +258,7 @@ fn reconnect_recomputes_markers() {
         shown(&batch).contains(&(RAINA, TURN_IN)),
         "'?' over the talk target"
     );
-    assert!(!shown(&batch).iter().any(|(id, _)| *id == MERIGOLD));
+    assert!(shown(&batch).contains(&(MERIGOLD, AVAILABLE)));
     assert!(spawn_index(&batch, RAINA) < marker_index(&batch, RAINA, TURN_IN));
     assert!(
         cleared(&batch).is_empty(),

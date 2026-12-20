@@ -567,9 +567,34 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
             start_request.extend(value.to_le_bytes());
         }
         game.handle(&start_request).unwrap();
-        send(&mut game, "FRServer_ReadyForGameData");
-        rounds(&mut game);
-        totals(&mut game);
+        let data = send(&mut game, "FRServer_ReadyForGameData");
+        let stages: &[i32] = match expected_game {
+            174 => &[2, 3, 6, 17, 7],
+            182 => &[3, 2, 6, 17, 7],
+            _ => &STAGES,
+        };
+        assert_eq!(data.replies.len(), stages.len() + 2, "{key}");
+        for (i, stage) in stages.iter().enumerate() {
+            let row = osfr_tools::minigame::movie_text(&data.replies[i + 1]).unwrap();
+            let columns: Vec<_> = row.split('^').collect();
+            assert_eq!(columns[1], expected_game.to_string());
+            assert_eq!(columns[2], (i + 1).to_string());
+            assert_eq!(columns[7], stage.to_string(), "{key}");
+            match (expected_game, i) {
+                (174, 0) => assert_eq!(columns[8], "26"),
+                (174, 1) => assert_eq!(columns[8], "39"),
+                (182, 0) => assert_eq!(columns[8], "41"),
+                (182, 1) => assert_eq!(columns[8], "24"),
+                _ => {}
+            }
+            for kind in 0..4 {
+                send(&mut game, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1"));
+            }
+        }
+        for kind in 4..8 {
+            send(&mut game, &format!("FRServer_StatUpdate\t-1\t{kind}\t{}", stages.len()));
+        }
+        game = fixture.load(Some(game.state().clone()));
         let won = send(&mut game, "FRServer_GameWon\t900\t0");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
@@ -596,6 +621,47 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
         tested += 1;
     }
     assert_eq!(tested, 29);
+}
+
+#[test]
+fn soup_rejects_unoffered_and_out_of_order_rounds_but_preserves_old_runs() {
+    let mut f = Fixture::new();
+    f.content["recipe"]["key"] = json!("chef.savory_spiralmint_soup");
+    f.write();
+    let mut g = f.load(None);
+    g.begin(45).unwrap();
+    let mut go = vec![39, 0, 5];
+    for n in [id(&g), -1, -1] {
+        go.extend(n.to_le_bytes());
+    }
+    g.handle(&go).unwrap();
+    let mut legacy = g.state().clone();
+    legacy.version = 1;
+    let mut old = f.load(Some(legacy));
+    assert_eq!(send(&mut old, "FRServer_ReadyForGameData").replies.len(), 8);
+    rounds(&mut old);
+    totals(&mut old);
+    assert!(send(&mut old, "FRServer_GameWon\t900\t0").completed);
+
+    assert_eq!(send(&mut g, "FRServer_ReadyForGameData").replies.len(), 7);
+    let before = g.state().clone();
+    for message in [
+        "FRServer_StatUpdate\t1\t0\t1)",
+        "FRServer_StatUpdate\t3\t0\t1)",
+        "FRServer_StopLevel\t6\t1)",
+        "FRServer_GameWon\t900\t0",
+    ] {
+        let mut packet = payload_packet(id(&g), message).unwrap();
+        packet[11..15].copy_from_slice(&(-1i32).to_le_bytes());
+        assert!(g.handle(&packet).is_err(), "{message}");
+        assert_eq!(g.state(), &before);
+    }
+    let mut corrupt = before;
+    corrupt.active.as_mut().unwrap().round_stats[5][0] = Some(1.0);
+    assert!(Cooking::load(&f.path, Some(corrupt)).is_err());
+    assert!(send(&mut g, "FRServer_StatUpdate\t2\t0\t1)").changed);
+    assert!(send(&mut g, "FRServer_GameLost\tundefined").transaction.is_none());
+    assert_eq!(g.state().completed, 0);
 }
 
 #[test]

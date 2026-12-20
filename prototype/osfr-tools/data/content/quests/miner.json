@@ -8,9 +8,19 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
-          "npc_id": 9000000405,
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000405
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000217
+            }
+          ],
           "text_string_id": 413026,
           "source": [
             {
@@ -19,11 +29,11 @@
             },
             {
               "kind": "client",
-              "evidence": "Global.Text 413026 'Learn how to be a miner by finding Therin at the Singing Crystal mines in Snowhill.' (lab/reports/locale-id-to-text.json) sends the player to the trainer; the target is that job_trainers.json row, npc 9000000405."
+              "evidence": "Global.Text 413026 'Learn how to be a miner by finding Therin at the Singing Crystal mines in Snowhill.' (lab/reports/locale-id-to-text.json)."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T542: one talk_to_npc step (id 1) at the trainer; its goal line is the Jobs-window description 413026 (an enabled step needs a resolving text id, T403), and no dialogue line is bound because the original step dialogue is not recovered."
+              "evidence": "(R) One Talk to Mili Ironcall or Therin. Both teach profile 14 in job_trainers.json. No original step dialogue is recovered."
             }
           ]
         }
@@ -88,11 +98,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T542: the original was started from the Jobs window (147/1 row, then 49/15 with original quest id 1979); the giver is the trainer Mili Ironcall (9000000405), the single talk target is the same trainer, and the turn-in is the giver, so one Talk to the trainer completes the step and opens the end screen there. Reward: 5 coins (the W110 fallback for an unknown payout) and no job XP, so a locked profile can never block the turn-in. No intro, prerequisite or job gate is bound; because the giver is the trainer, the trainer's own menu also offers it."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T542: the client description 413026 names Therin (9000000217), a poi_anchor row the 35/2 draw set omits; the one talk target is Mili Ironcall (9000000405), the drawn Miner trainer in job_trainers.json. Therin stays in this evidence; no Therin spawn is invented."
+          "evidence": "(R) Jobs window original 1979 maps to this referral. Mili Ironcall (9000000405) remains the giver; she and the named Snowhill trainer Therin (9000000217, npc_spawns_extra.json model 381) can each open the end screen."
         }
       ],
       "description_string_id": 413026,
@@ -222,15 +228,45 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000220,
-          "text_string_id": 76088,
+          "text_string_id": 76099,
+          "lines": [
+            {
+              "text_id": 76101
+            }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "description 76088 'Visit Trixi in the Singing Crystal Mines and find out if she has any better mining gear for you.'; target resolved by scripts/quest_talk_objectives.py"
+              "evidence": "Global.Text 76099 and 76101: visit Trixi; she asks for copper ore for the new mining gear."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "resource_id": 2739,
+          "quantity": 5,
+          "text_string_id": 76108,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "https://fr.fanbyte.com/wiki/FR_Quest%3AMiner%3A_All_I_Got (wiki:fr_quest_miner_all_i_got_e9e696): Mine Copper Ore - 0/5, after visiting Trixi."
             },
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 76088 'Visit Trixi in the Singing Crystal Mines and find out if she has any better mining gear for you.': the id this objective's evidence cites as its step text."
+              "evidence": "Global.Text 76108 and 76109: mine Copper Ore from Copper Veins; item 2739."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000220,
+          "text_string_id": 76111,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76111 and 76112: return to Trixi with the ore. Her completion line 76089 acknowledges the mining."
             }
           ]
         }
@@ -266,7 +302,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) T334: 5 coins and 15 Miner (profile 14) XP mirror T300's first Miner rung (3100002); the guide's reward cell is unknown. No item is granted, so this referral creates no free, sellable or re-grantable gear. The explicit {\"14\": 15} map pays profile 14 even if the active job changes before turn-in."
+              "evidence": "(R) T334: the five coins follow the first Miner quest; stars and equipment follow the archived rewards."
             },
             {
               "kind": "wiki",
@@ -298,7 +334,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T334: the record carries one ordered talk_to_npc objective to Trixi 9000000220; the earlier generic empty-objectives note was stale."
+          "evidence": "(R) T334: the Trixi referral follows Therin's practice test. The archived guide and client goals 76099, 76108 and 76111 agree on the next three steps."
         },
         {
           "kind": "reconstructed",
@@ -314,7 +350,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T334: the guide's row 2 ('Miner: All I Got') is a weak match; its quoted strings fit first-ore mining, not this record's Trixi gear line. The record's own description 76088 and Trixi objective are the authority, so the title-to-guide-row link is reconstructed, not proven."
+          "evidence": "(R) The first-ore tutorial is a distinct quest. The next offer, Rush Order, refers to the copper just mined for Trixi."
         },
         {
           "kind": "reconstructed",
@@ -322,7 +358,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T334: the 5-coin / 15-Miner-XP reward is the T202/T241 small-quest fallback used by T300's 3100002; the guide leaves the reward cell unknown, and no item is granted."
+          "evidence": "(R) T334: the five coins follow the practice test; the guide does not specify a coin payout."
         },
         {
           "kind": "reconstructed",
@@ -1619,10 +1655,17 @@
             {
               "kind": "wiki",
               "evidence": "Score 100,000+ in the Iron Mining minigame (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_miner_grumpore_s_challenge_5c084d)."
+            },
+            {
+              "kind": "client",
+              "evidence": "77548/77549 identify the Southvale iron challenge. Use the matching quest guide threshold, not 23591 from the NOT LIVE staking quest."
             }
           ],
           "minigame_id": 95,
-          "count": 1
+          "count": 1,
+          "require": {
+            "min_score": 100000
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -1682,19 +1725,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -2148,16 +2183,22 @@
             }
           ],
           "recipe_id": 7,
-          "quantity": 1
+          "quantity": 10
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 21788,
+          "quantity": 10,
           "text_string_id": 77976,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Take Ramberry her Silver Bars (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_miner_smelting_secrets_297157)."
+            },
+            {
+              "kind": "client",
+              "evidence": "77977: Give the silver bars to Ramberry. 77979: What do you want? Did one of you get 10 Silver Bars yet? Silver Bar is 21788."
             }
           ],
           "npc_id": 9500000059
@@ -2439,29 +2480,17 @@
       ],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "gather_resource",
           "id": 1,
           "text_string_id": 23658,
+          "resource_id": 2743,
+          "quantity": 40,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Chain 20+ tiles in the Gold Mining minigame (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_miner_biggest_is_best_7c82fe)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 23658 'Mine Gold Ore from Briarwood' is the goal under title 23656 'Miner: Biggest is Best' (23657 'Out mine Pinkelug's gold ore collection record.', 23659 '... Mine 40 gold ore at the Mother Lode quarry.'); the wiki's 'Chain 20+ tiles' wording has no client line; quest_wire --questline faile"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "mining.json game 99 'Gold Mining' (outputs 2743 Gold Ore) is pinned; Pinkelug 9000000169 is drawn at [-880.87, -82.09, 2473.28] in Briarwood (The Mother Lode), the step after this one talks to her (78206)"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) neither the 20-tile chain nor the client's 40 ore is modelled: one finish of Gold Mining 99 counts (crafting.rs npc_minigame_win_id_only pattern)"
+              "kind": "client",
+              "evidence": "23656–59 and offer 24996: Pinkelug’s record is 40 Gold Ore at the Mother Lode. Mining rows 99 and 100 grant 2743. The alternate guide’s chain of 20 does not match this client."
             }
-          ],
-          "minigame_id": 99,
-          "count": 1
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -2515,19 +2544,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) explicit guide prerequisite After 23 mapped to batch key 3100024"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no reward value is given in this row; rewards left empty"
         },
         {
           "kind": "reconstructed",

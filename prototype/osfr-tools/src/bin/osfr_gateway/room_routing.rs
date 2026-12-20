@@ -9,12 +9,15 @@
 //! gateway, since each client ends its own run. (R) A seat that quits or goes forfeits. A table closes once every seat has settled or gone, whatever
 //! the room's seats say: a late `FRServer_GameOver` still needs it.
 use super::*;
+#[path = "pirates_routing.rs"]
+mod pirates_routing;
 use osfr_tools::{
     checkers_lobby::HostedGame,
     chess::{ChessMessage, ChessParticipant},
     game_room::{Addressed, Limits, Seat},
     hosted_table::HostedTable,
     lobby_wire::{self, Request},
+    soccer_entry::SOCCER_LOBBY,
 };
 
 /// Chess and checkers seat two (the captured 102/2 rows fix Max Players at 2); a derby room's
@@ -56,9 +59,18 @@ pub(super) fn application(
         Err(_) => return Some(Vec::new()),
     };
     let guid = session.character_guid;
+    if session.gateway.hosted_table().is_some() && matches!(&request, Request::Join { .. } | Request::Create(_)) {
+        return Some(Vec::new());
+    }
     let seated = seat(world, guid);
     let result = match request {
-        Request::Join { game, .. } => seated.map(|seat| {
+        Request::Join { game, lobby_type } => seated.map(|seat| {
+            let wrong_room = world.rooms.room(game).is_none_or(|room| room.lobby_type != lobby_type);
+            let unavailable = lobby_type == SOCCER_LOBBY
+                && (world.rooms.watching(guid) != Some(lobby_type) || !session.gateway.can_host_soccer());
+            if wrong_room || unavailable {
+                return Ok(vec![Addressed { to: guid, bytes: lobby_wire::error(lobby_wire::ERROR_JOIN) }]);
+            }
             let mut out = world.rooms.join(game, seat)?;
             out.extend(world.rooms.auto_start(guid, now_ms)?);
             Ok(out)
@@ -99,6 +111,13 @@ pub(super) fn application(
     Some(deliveries(world, packets))
 }
 
+pub(super) fn commit_requests(session: &mut Session, world: &mut SharedWorld, lobby: Option<u32>, now_ms: u64) {
+    if let Some(kind) = lobby {
+        open(session, world, kind);
+    }
+    pirates_routing::apply(session, world, now_ms);
+}
+
 /// A committed table choice: this lobby's list for the player who chose it.
 pub(super) fn open(session: &mut Session, world: &mut SharedWorld, lobby_type: u32) {
     match world.rooms.open_list(lobby_type, session.character_guid) {
@@ -115,6 +134,8 @@ pub(super) fn open(session: &mut Session, world: &mut SharedWorld, lobby_type: u
 
 /// Before a seat's message: its game's table, on loan to the staged gateway.
 pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) {
+    // Under the World, Play takes the Pirate's Plunder line (`pirates_routing`).
+    gateway.open_pirates_line(world.pirate_queue.stats());
     let Some(id) = gateway.hosted_table() else {
         return;
     };
@@ -122,6 +143,29 @@ pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) {
         Some(table) => gateway.lend_table(table),
         None => gateway.orphan_table(),
     }
+}
+
+/// The first arrival creates a private child. Later arrivals join that child, even while
+/// the first client is loading. A scene number alone never authorizes a spectator.
+pub(super) fn soccer_instance(
+    gateway: &Gateway,
+    world: &SharedWorld,
+    membership: &World,
+    zone: u32,
+) -> Option<i32> {
+    let id = u32::try_from(gateway.hosted_table()?).ok()?;
+    let table = world.tables.get(&id)?;
+    let HostedTable::Soccer(game) = table else { return None };
+    if game.scene_id() != zone || !table.seated(gateway.state().guid) {
+        return None;
+    }
+    world.rooms.room(id)?.members().find_map(|guid| {
+        if !table.seated(guid) {
+            return None;
+        }
+        let instance = membership.player_location(guid)?.instance_id;
+        (membership.instance(instance)?.zone_id == zone).then_some(instance)
+    })
 }
 
 /// After the commit: the table goes back, the other seat hears what it is owed, and a game every
@@ -208,6 +252,7 @@ fn settle_draw(
 /// Countdowns that ended: each room's game opens. A seat that cannot play gives it up first, which
 /// sends the others back to the list.
 pub(super) fn tick(server: &mut Server, now_ms: u64) {
+    pirates_routing::tick(server, now_ms);
     for guid in server.world.rooms.seats_due(now_ms) {
         if !ready(server, guid) {
             match server.world.rooms.leave(guid) {
@@ -270,6 +315,10 @@ fn watch(server: &mut Server, now_ms: u64) {
 
 fn ready(server: &Server, guid: u64) -> bool {
     let session = group_arena::key_of(server, guid).and_then(|key| server.sessions.get(&key));
+    let room = server.world.rooms.room_of(guid);
+    if room.is_some_and(|room| room.lobby_type == SOCCER_LOBBY) {
+        return session.is_some_and(|session| session.gateway.can_host_soccer());
+    }
     session.is_some_and(|session| session.gateway.can_host())
 }
 
@@ -289,6 +338,24 @@ fn open_game(server: &mut Server, id: u32, now_ms: u64) -> io::Result<()> {
     let room = server.world.rooms.room(id);
     let seats: Vec<u64> = room.map(|room| room.members().collect()).unwrap_or_default();
     let lobby_type = room.map_or(0, |room| room.lobby_type);
+    if lobby_type == SOCCER_LOBBY {
+        let room = room.ok_or_else(|| io::Error::other("no soccer room"))?;
+        let host = seats.first()
+            .and_then(|&guid| group_arena::key_of(server, guid))
+            .and_then(|key| server.sessions.get(&key))
+            .ok_or_else(|| io::Error::other("soccer host left"))?;
+        let table = host.gateway.host_soccer(id, &room.options, &seats)?;
+        // seats_due removed unavailable players. No session can leave during this step.
+        for guid in seats {
+            let seat = group_arena::key_of(server, guid)
+                .and_then(|key| server.sessions.get_mut(&key))
+                .ok_or_else(|| io::Error::other("soccer seat left"))?;
+            server.world.rooms.forget(guid);
+            seat.gateway.sit_soccer(&table);
+        }
+        server.world.tables.insert(id, HostedTable::Soccer(Box::new(table)));
+        return Ok(());
+    }
     let session = |guid: &u64| group_arena::key_of(server, *guid).and_then(|key| server.sessions.get(&key));
     if seats.iter().filter_map(session).any(|seat| seat.gateway.is_derby_lobby(lobby_type)) {
         return open_derby(server, id);
@@ -370,6 +437,7 @@ impl SharedWorld {
     pub(super) fn leave_rooms(&mut self, guid: u64) -> Vec<Delivery> {
         let mut told = Vec::new();
         let mut finished = Vec::new();
+        self.pirate_queue.leave(guid);
         for (id, table) in self.tables.iter_mut().filter(|(_, table)| table.seated(guid)) {
             match table.forfeit(guid) {
                 Ok(messages) => told.extend((messages.into_iter())

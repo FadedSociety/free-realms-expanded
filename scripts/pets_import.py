@@ -42,10 +42,10 @@ SOURCES = {
     "locale": (LOCALE, None),
     "catalogue": (CATALOGUE, None),
 }
-# ADRs the models table needs even though Pets.json has no row: the four bound before this import, plus
+# ADRs the models table needs even though Pets.json has no row: three bound before this import, plus
 # firefly.adr (item 17543). Models.txt lists firefly.adr as 483 and 3243 with no other difference; the lower
 # id is used (R), the rule the brief gives when Pets.json lists none.
-EXTRA_MODELS = {"bat_m_pinkeye.adr": 4566, "dog_large_stbernard.adr": 4109, "robgoblin_minimech.adr": 4068,
+EXTRA_MODELS = {"dog_large_stbernard.adr": 4109, "robgoblin_minimech.adr": 4068,
                 "vulture_pet.adr": 3985, "firefly.adr": 483}
 
 
@@ -244,6 +244,19 @@ def main():
                        **({"idle": idle} if idle else {}),
                        **({"digs": True} if digs(adr, adr_paths) else {}),
                        "src": f"Pets.json Id={mid}; Models.txt {mid}"}
+    # Pinkeye has its own model, not the shop bat's skin. Their ADRs share the bat clips.
+    if 4566 not in models and client_models[4566][0] == "bat_m_pinkeye.adr":
+        adr = client_models[4566][0]
+        bat = next(row for row in pets if row["Id"] == 3305)
+        models[4566] = {
+            **models[3305], "model_id": 4566, "adr": adr, "gender": 2,
+            "default_tint_id": None, "default_tint_alias": None,
+            "trick_animations": trick_animation_rows(bat, 3305, adr, slots, adr_paths, dropped_animations),
+            "idle": idle_set(bat, 3305, adr, slots, adr_paths, dropped_idle),
+            "src": "Models.txt 4566; NDiMxzJ3n2A 0:46 Echo, Perch, Aerial; 0:54 female badge; 1:26 Echo; "
+                   "1:58 same tricks as the shop bat. (R) Pets.json 3305 timings and item classes; both ADRs "
+                   "name the same bat clips.",
+        }
     for adr, mid in EXTRA_MODELS.items():
         if mid not in models and client_models.get(mid, ("",))[0] == adr:
             models[mid] = {"model_id": mid, "adr": adr, "src": f"Models.txt {mid}",

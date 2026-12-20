@@ -393,6 +393,31 @@ fn decode(text: &str) -> io::Result<Vec<u8>> {
         .collect()
 }
 
+/// English names in the recovered profile catalogue (piece 031).
+pub(crate) fn job_name(profile: i32) -> Option<&'static str> {
+    Some(match profile {
+        1 => "Adventurer",
+        2 => "Ninja",
+        4 => "Postman",
+        11 => "Medic",
+        12 => "Wizard",
+        14 => "Miner",
+        16 => "Blacksmith",
+        20 => "Enforcer",
+        32 => "Warrior",
+        35 => "Archer",
+        43 => "Brawler",
+        45 => "Chef",
+        48 => "Kart Driver",
+        49 => "Demo Derby Driver",
+        52 => "Soccer Star",
+        58 => "Referee",
+        120 => "Card Duelist",
+        137 => "Fisherman",
+        _ => return None,
+    })
+}
+
 impl Profiles {
     pub fn load(directory: &Path, state: Option<ProfileState>) -> io::Result<Self> {
         Self::load_with_retired_job(directory, state, None)

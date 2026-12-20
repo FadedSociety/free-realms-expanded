@@ -17,7 +17,7 @@
 use crate::content::{Job, SCHEMA_VERSION, SourceTag, VersionedFile};
 use crate::quest_journal::Crosswalk;
 use serde::Deserialize;
-use std::{collections::BTreeSet, fs, io, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, fs, io, path::Path};
 
 const FILE: &str = "job_browser.json";
 const MAX_BYTES: u64 = 64 << 10;
@@ -54,6 +54,8 @@ struct Record {
 pub struct JobBrowser {
     pub packet: Vec<u8>,
     pub crosswalk: Crosswalk,
+    /// Regional referral quest -> the profile the trainer teaches.
+    pub(crate) referrals: BTreeMap<u32, i32>,
 }
 
 pub fn encode(rows: &[ProfileRow]) -> Vec<u8> {
@@ -105,6 +107,7 @@ pub fn load(dir: &Path, breadcrumb_originals: &BTreeSet<u32>) -> io::Result<JobB
         .collect();
     let valid_id = |id: u32| (1..=i32::MAX as u32).contains(&id);
     let (mut rows, mut crosswalk) = (Vec::new(), Crosswalk::new());
+    let mut referrals = BTreeMap::new();
     let (mut seen_profiles, mut seen_originals) = (BTreeSet::new(), BTreeSet::new());
     for record in file.records {
         let ids = [
@@ -142,6 +145,9 @@ pub fn load(dir: &Path, breadcrumb_originals: &BTreeSet<u32>) -> io::Result<JobB
         }
         if let Some(regional) = record.regional_quest_id {
             crosswalk.insert(record.original_quest_id, regional);
+            if referrals.insert(regional, record.profile_id as i32).is_some() {
+                return Err(invalid("duplicate regional job referral"));
+            }
         }
         rows.push(ProfileRow {
             profile_id: record.profile_id,
@@ -157,5 +163,5 @@ pub fn load(dir: &Path, breadcrumb_originals: &BTreeSet<u32>) -> io::Result<JobB
     } else {
         encode(&rows)
     };
-    Ok(JobBrowser { packet, crosswalk })
+    Ok(JobBrowser { packet, crosswalk, referrals })
 }

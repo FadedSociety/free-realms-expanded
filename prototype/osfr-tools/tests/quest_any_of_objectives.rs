@@ -411,6 +411,7 @@ fn non_member_changes_nothing() {
         QuestEvent::GatherResource {
             resource_id: ITEM_A as u32,
             quantity: 5,
+            game_id: None,
         },
         QuestEvent::TalkToNpc { npc_id: NPC_A },
     ] {
@@ -501,6 +502,7 @@ fn gather_alternatives_count_their_quantity() {
         .on_event(QuestEvent::GatherResource {
             resource_id: 2_889,
             quantity: 2,
+            game_id: None,
         })
         .unwrap();
     assert!(first.changed);
@@ -509,6 +511,7 @@ fn gather_alternatives_count_their_quantity() {
         .on_event(QuestEvent::GatherResource {
             resource_id: 1_001,
             quantity: 1,
+            game_id: None,
         })
         .unwrap();
     assert!(second.changed);

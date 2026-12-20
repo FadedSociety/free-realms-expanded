@@ -36,13 +36,13 @@ use crate::{
     consumable_effects::{self, Kind, Spec},
     encounter::animation,
     npc_presentation::{Cursor, encode_cursors},
-    players::ZoneInstance,
+    players::{PlayerRegistry, SessionId, ZoneInstance},
     power_ups::Rng,
     startup_world::{self, NpcSpawn},
     world,
 };
 use serde::Deserialize;
-use std::{fs, io, path::Path, sync::Arc};
+use std::{collections::BTreeSet, fs, io, path::Path, sync::Arc};
 
 const FILE: &str = "placed_cakes.json";
 const MAX_FILE: usize = 256 * 1024;
@@ -66,8 +66,21 @@ const GUID_TAG_MASK: u64 = 0xffff_ffff_0000_0000;
 pub enum Action {
     /// The placer pressed the cake item `row` (a [`Row::item_id`]).
     Place { row: i32 },
+    /// The staged inventory already spent this display. Placement must succeed or roll back.
+    PlaceOnce { row: i32 },
     /// The player clicked the actor `guid`; only a live cake answers.
     Click { guid: u64 },
+}
+
+/// The gateway stages one prop action per bundle. Never drop a paid placement to a later child.
+pub(crate) fn add(slot: &mut Option<Action>, next: Option<Action>) -> io::Result<()> {
+    if let Some(next) = next {
+        if matches!(slot, Some(Action::PlaceOnce { .. })) {
+            return Err(io::Error::other("cannot replace a single-use placement"));
+        }
+        *slot = Some(next);
+    }
+    Ok(())
 }
 
 /// Whether `guid` is in the cake range ('CAKE' in the high word), live or not.
@@ -188,25 +201,30 @@ impl Row {
                 && SHOT_INTERVAL_MS.contains(&s.max_interval_ms)
                 && s.min_interval_ms <= s.max_interval_ms
         });
+        let interaction_ok = if self.outcomes.is_empty() {
+            // The display's stand animation plays the entire effect without a click.
+            self.cursor_id == 0 && self.icon_id == 0 && self.click_window_ms == 0
+                && self.click_range_m == 0.0 && self.spawn_effect_ids.is_empty()
+                && self.one_shot.is_none()
+        } else {
+            (1..=127).contains(&self.cursor_id)
+                && self.icon_id > 0
+                && self.click_window_ms <= MAX_WINDOW_MS
+                && (0.5..=50.0).contains(&self.click_range_m)
+                && (1..=MAX_SPAWN_EFFECTS).contains(&self.spawn_effect_ids.len())
+                && self.spawn_effect_ids.iter().all(|id| *id > 0)
+                && self.outcomes.len() <= MAX_OUTCOMES
+                && self.outcomes.iter().all(|o| self.reward(o, 0).is_some())
+        };
         self.item_id > 0
             && self.name_id > 0
             && self.model_id > 0
-            && (1..=127).contains(&self.cursor_id)
             && self.animation_id > 0
-            && (1..=MAX_SPAWN_EFFECTS).contains(&self.spawn_effect_ids.len())
-            && self.spawn_effect_ids.iter().all(|id| *id > 0)
             && (1..=MAX_LIFETIME_MS).contains(&self.lifetime_ms)
             && self.item_cooldown_ms <= MAX_COOLDOWN_MS
-            && self.click_window_ms <= MAX_WINDOW_MS
-            && (0.5..=50.0).contains(&self.click_range_m)
             && (0.0..=10.0).contains(&self.spawn_offset_m)
-            && self.icon_id > 0
             && shot_ok
-            && (1..=MAX_OUTCOMES).contains(&self.outcomes.len())
-            && self
-                .outcomes
-                .iter()
-                .all(|o| self.reward(o, 0).is_some())
+            && interaction_ok
             && !self.source.is_empty()
     }
 }
@@ -287,12 +305,19 @@ pub enum Refusal {
     NoOutcome,
 }
 
-/// A fresh cake: its guid and the packets for every viewer, in order: AddNpc, the cursor
-/// relevance entry, then one 35/16 per spawn effect.
+/// A fresh prop: AddNpc, a cursor for interactive props, then one 35/16 per spawn effect.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Placed {
     pub guid: u64,
+    pub position: [f32; 3],
     pub spawn: Vec<Vec<u8>>,
+}
+
+/// Only item-bar props track their own viewers. Venue props already travel in the guest snapshot.
+#[derive(Clone, Debug, PartialEq)]
+struct Audience {
+    actor: Arc<(Vec<u8>, Option<Vec<u8>>)>,
+    viewers: BTreeSet<SessionId>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -311,6 +336,13 @@ struct Cake {
     last_click_ms: Option<u64>,
     last_outcome: Option<usize>,
     shot: Option<Shot>,
+    audience: Option<Audience>,
+}
+
+/// An unpublished actor. The host serializes placement through the inventory commit.
+pub struct Placement {
+    cake: Cake,
+    placed: Placed,
 }
 
 /// The live cakes of one server. Session-only: nothing here is saved.
@@ -406,15 +438,14 @@ impl PlacedCakes {
         before - self.live.len()
     }
 
-    /// The next counter value whose guid no live cake has, counting up through the low word and
-    /// wrapping, and that guid. `place` stores the counter only once the cake is built.
-    fn free_guid(&self) -> (u32, u64) {
+    /// The next unused guid, counting up through the low word and wrapping.
+    fn free_guid(&self) -> u64 {
         let mut counter = self.next;
         loop {
             counter = counter.wrapping_add(1);
             let guid = GUID_TAG | u64::from(counter);
             if !self.live.iter().any(|c| c.guid == guid) {
-                return (counter, guid);
+                return guid;
             }
         }
     }
@@ -430,6 +461,20 @@ impl PlacedCakes {
         heading: f32,
         now_ms: u64,
     ) -> Result<Placed, Refusal> {
+        let placement = self.prepare(row, placer, instance, position, heading, now_ms)?;
+        Ok(self.commit_place(placement))
+    }
+
+    /// Build packets and check capacity before saving a single-use item's removal.
+    pub fn prepare(
+        &self,
+        row: &Arc<Row>,
+        placer: u64,
+        instance: ZoneInstance,
+        position: [f32; 3],
+        heading: f32,
+        now_ms: u64,
+    ) -> Result<Placement, Refusal> {
         if !position.iter().chain([&heading]).all(|v| v.is_finite()) {
             return Err(Refusal::Position);
         }
@@ -442,8 +487,10 @@ impl PlacedCakes {
             position[1],
             position[2] + cos * row.spawn_offset_m,
         ];
-        let (counter, guid) = self.free_guid();
+        let guid = self.free_guid();
+        let interactive = !row.outcomes.is_empty();
         let npc = NpcSpawn {
+            is_interactable: u8::from(interactive),
             actor_id: guid,
             name_string_id: row.name_id,
             model_id: row.model_id,
@@ -454,7 +501,11 @@ impl PlacedCakes {
         };
         let add = world::unframe_tunnel(&startup_world::build_add_npc(&npc))
             .map_err(|_| Refusal::Spawn)?;
-        let mut spawn = vec![add, cursor_relevance(guid, row.cursor_id)];
+        let mut spawn = Vec::with_capacity(1 + usize::from(interactive) + row.spawn_effect_ids.len());
+        spawn.push(add);
+        if interactive {
+            spawn.push(cursor_relevance(guid, row.cursor_id));
+        }
         spawn.extend(
             row.spawn_effect_ids
                 .iter()
@@ -469,14 +520,72 @@ impl PlacedCakes {
             last_click_ms: None,
             last_outcome: None,
             shot: None,
+            audience: None,
         };
         cake.shot = row.one_shot.as_ref().map(|s| Shot {
             at_ms: now_ms.saturating_add(cake.interval_ms(s, placer, now_ms)),
             playing: false,
         });
-        self.next = counter;
-        self.live.push(cake);
-        Ok(Placed { guid, spawn })
+        Ok(Placement { cake, placed: Placed { guid, position: at, spawn } })
+    }
+
+    /// Publish to the same registry with no intervening place, only after the save succeeds.
+    pub fn commit_place(&mut self, placement: Placement) -> Placed {
+        self.next = placement.placed.guid as u32;
+        self.live.push(placement.cake);
+        placement.placed
+    }
+
+    /// Keep the AddNpc and optional cursor, not the one-time placement effects.
+    pub fn track(&mut self, placed: Placed, viewers: BTreeSet<SessionId>) {
+        if let Some(cake) = self.live.iter_mut().rev().find(|cake| cake.guid == placed.guid) {
+            let mut packets = placed.spawn.into_iter();
+            if let Some(add) = packets.next() {
+                cake.audience = Some(Audience {
+                    actor: Arc::new((add, packets.next())),
+                    viewers,
+                });
+            }
+        }
+    }
+
+    pub fn visible_to(&self, guid: u64, viewer: SessionId, zone: ZoneInstance, now_ms: u64) -> bool {
+        self.live.iter().any(|cake| {
+            cake.guid == guid
+                && cake.instance == zone
+                && now_ms < cake.ends_ms
+                && cake.audience.as_ref().is_none_or(|a| a.viewers.contains(&viewer))
+        })
+    }
+
+    /// Before the animation tick, retire lost views and show newly arrived sessions the live prop.
+    /// A departed session already dropped its scene. A refused AddNpc can retry on the next tick.
+    pub fn sync_views(
+        &mut self,
+        players: &PlayerRegistry,
+        now_ms: u64,
+        mut send: impl FnMut(SessionId, &[u8]) -> bool,
+    ) {
+        for cake in &mut self.live {
+            let Some(audience) = &mut cake.audience else { continue };
+            let near = players.nearby_sessions(cake.instance, cake.position);
+            audience.viewers.retain(|&viewer| {
+                near.contains(&viewer)
+                    || (players.get(viewer).is_some_and(|p| p.zone == cake.instance)
+                        && !send(viewer, &encode_remove_gracefully(cake.guid, 0)))
+            });
+            if now_ms >= cake.ends_ms {
+                continue;
+            }
+            for viewer in near {
+                if !audience.viewers.contains(&viewer) && send(viewer, &audience.actor.0) {
+                    if let Some(cursor) = &audience.actor.1 {
+                        send(viewer, cursor);
+                    }
+                    audience.viewers.insert(viewer);
+                }
+            }
+        }
     }
 
     /// Despawns cakes whose lifetime is over (each exactly once: the cake leaves the registry
@@ -516,6 +625,9 @@ impl PlacedCakes {
         }
         if now_ms >= cake.ends_ms {
             return Err(Refusal::Expired);
+        }
+        if row.outcomes.is_empty() {
+            return Err(Refusal::NoOutcome);
         }
         let dx = clicker_position[0] - cake.position[0];
         let dz = clicker_position[2] - cake.position[2];

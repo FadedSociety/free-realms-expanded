@@ -17,14 +17,11 @@
       28.19,
       225.34
     ],
-    "exit_door": [
-      -30.57,
-      66.48,
-      116.6
-    ]
+    "exit_door": [247, 43.6, 152],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -37,408 +34,293 @@
     }
   },
   "kinds": {
-    "forest_troll": {
-      "definition_id": 1305001,
-      "name": "Forest Troll",
-      "name_id": 4171,
-      "model_id": 77,
-      "rank": "normal"
-    },
-    "troll_pathfinder": {
-      "definition_id": 1305002,
-      "name": "Troll Pathfinder",
-      "name_id": 5356,
-      "model_id": 182,
-      "rank": "normal"
-    },
-    "troll_hedge_wizard": {
-      "definition_id": 1305003,
-      "name": "Troll Hedge Wizard",
-      "name_id": 5237,
-      "model_id": 168,
-      "rank": "normal"
-    },
-    "sampson_idlefist": {
-      "definition_id": 1305025,
-      "name": "Sampson Idlefist",
-      "name_id": 22804,
-      "model_id": 836,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "troll": {"definition_id": 930070, "name": "Troll", "name_id": 36768, "model_id": 77, "rank": "minion", "nameplate": "hidden", "tags": ["trolls"], "scale": 0.85, "behaviour": {"notice": 14}},
+    "recruit": {"definition_id": 1305001, "name": "Troll Recruit", "name_id": 15853, "model_id": 166, "rank": "minion", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 14}},
+    "sergeant": {"definition_id": 1305002, "name": "Troll Sergeant", "name_id": 15940, "model_id": 77, "rank": "tough", "nameplate": "normal", "tags": ["trolls"], "scale": 1.2, "target_radius": 0.8, "behaviour": {"notice": 16, "reach": 3.5}},
+    "summoner": {"definition_id": 1305003, "name": "Troll Summoner", "name_id": 15623, "model_id": 168, "rank": "tough", "nameplate": "normal", "tags": ["trolls"], "behaviour": {"notice": 16, "stance": {"move": "hold", "attack": "adept_firebolt"}, "rules": [{"id": "wolves", "when": {"engaged": {}}, "once": true, "do": [{"summon": {"kind": "wolf", "count": 2, "at": "self", "radius": 2, "wait_ms": 1400}}]}]}},
+    "wolf": {"definition_id": 930071, "name": "Wolf", "name_id": 374, "model_id": 3284, "rank": "minion", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 16, "stance": {"move": "chase", "attack": "bite"}}},
+    "seesharp": {"definition_id": 1305004, "name": "Troll Seesharp", "name_id": 15852, "model_id": 183, "rank": "minion", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 14, "stance": {"move": "keep_away", "min": 8, "max": 14, "attack": "sniper_shot"}}},
+    "shaman": {"definition_id": 1305005, "name": "Troll Shaman", "name_id": 38253, "model_id": 168, "rank": "normal", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 15, "stance": {"move": "hold", "attack": "adept_firebolt"}, "rules": [{"id": "heal", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"heal": {"who": "self", "pct": 25, "wait_ms": 600}}]}]}},
+    "guardian": {"definition_id": 1305006, "name": "Troll Guardian", "name_id": 1134, "model_id": 77, "rank": "normal", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 14, "reach": 3}},
+    "sergeant_ally": {"definition_id": 1305007, "name": "Chugawug Sergeant", "name_id": 15523, "model_id": 65, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 5}},
+    "captain": {"definition_id": 1305008, "name": "Tower Captain", "name_id": 15524, "model_id": 65, "rank": "elite", "side": "ally", "tags": ["captains"], "max_health": 8500, "damage": 430},
+    "archer": {"definition_id": 1305009, "name": "Chugawug Tower Sentry", "name_id": 78690, "model_id": 1016, "rank": "normal", "side": "ally", "damage": 290},
+    "orders": {"definition_id": 1305010, "name": "Troll Marching Orders", "name_id": 140990, "model_id": 584, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 17, "goal": "bonus"}},
+    "chest": {"definition_id": 1305011, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424598, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 24, "announce_blocked": true, "blocked_while_targeted": true}}},
+    "brutus_ally": {"definition_id": 1305012, "name": "Sergeant Brutus", "name_id": 78737, "model_id": 338, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 5}},
+    "brutus": {"definition_id": 1305025, "name": "Sergeant Brutus", "name_id": 78737, "model_id": 338, "rank": "dungeon_boss", "nameplate": "normal", "tags": ["trolls"], "boss": true, "max_health": 48000, "damage": 644, "target_radius": 0.8, "behaviour": {"notice": 18, "reach": 4, "rules": [{"id": "thrust", "when": {"engaged": {}}, "once": true, "do": [{"attack": {"id": "brutus_spears"}}]}, {"id": "barrage", "when": {"every": {"ms": 7500, "first_ms": 7500}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brutus_spears"}}]}]}}
   },
   "actors": {
-    "g1": {
-      "definition": "forest_troll",
-      "at": [
-        250.91,
-        29.41,
-        196.43
-      ],
-      "heading": 1.184,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "troll_pathfinder",
-      "at": [
-        253.39,
-        29.49,
-        194.61
-      ],
-      "heading": 1.011,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        251.77,
-        29.75,
-        199.21
-      ],
-      "heading": 1.335,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "forest_troll",
-      "at": [
-        250.53,
-        30.07,
-        190.5
-      ],
-      "heading": 0.913,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "troll_pathfinder",
-      "at": [
-        188.3,
-        32.28,
-        151.0
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        187.14,
-        32.52,
-        154.32
-      ],
-      "heading": 2.806,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "forest_troll",
-      "at": [
-        191.95,
-        31.87,
-        151.33
-      ],
-      "heading": -1.661,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "troll_pathfinder",
-      "at": [
-        189.34,
-        31.85,
-        148.19
-      ],
-      "heading": -0.354,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        180.45,
-        41.0,
-        191.21
-      ],
-      "heading": -1.572,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "forest_troll",
-      "at": [
-        177.62,
-        40.31,
-        192.38
-      ],
-      "heading": -1.742,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "troll_pathfinder",
-      "at": [
-        178.05,
-        41.84,
-        187.64
-      ],
-      "heading": -1.114,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        181.67,
-        42.34,
-        187.81
-      ],
-      "heading": -1.268,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "forest_troll",
-      "at": [
-        195.2,
-        44.89,
-        246.7
-      ],
-      "heading": -3.091,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "troll_pathfinder",
-      "at": [
-        195.96,
-        45.19,
-        249.42
-      ],
-      "heading": -3.033,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        197.75,
-        44.87,
-        245.33
-      ],
-      "heading": -2.717,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "forest_troll",
-      "at": [
-        195.55,
-        44.36,
-        243.6
-      ],
-      "heading": -2.986,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "troll_pathfinder",
-      "at": [
-        103.8,
-        55.14,
-        221.4
-      ],
-      "heading": 1.183,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        101.44,
-        55.98,
-        219.71
-      ],
-      "heading": 1.141,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "forest_troll",
-      "at": [
-        106.42,
-        54.45,
-        221.53
-      ],
-      "heading": 1.1,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "troll_pathfinder",
-      "at": [
-        101.96,
-        55.15,
-        224.01
-      ],
-      "heading": 1.407,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        38.47,
-        65.63,
-        174.01
-      ],
-      "heading": 1.105,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "forest_troll",
-      "at": [
-        37.15,
-        65.62,
-        176.71
-      ],
-      "heading": 1.335,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g23": {
-      "definition": "troll_pathfinder",
-      "at": [
-        35.74,
-        65.63,
-        173.58
-      ],
-      "heading": 1.16,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g24": {
-      "definition": "troll_hedge_wizard",
-      "at": [
-        39.6,
-        65.71,
-        177.68
-      ],
-      "heading": 1.37,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "sampson_idlefist",
-      "at": [
-        -39.74,
-        65.95,
-        118.56
-      ],
-      "heading": 0.573,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.15
-    }
+    "sentry": {"definition": "sergeant_ally", "at": [274, 28.8, 228], "heading": 1.82},
+    "captain_1": {"definition": "captain", "at": [279, 28.2, 217], "heading": -2.3, "assist": {"target": "trolls", "interval_ms": 2300, "reach": 4, "animation": 1001}},
+    "captain_2": {"definition": "captain", "at": [276, 27.9, 214], "heading": -2.3, "assist": {"target": "trolls", "interval_ms": 2300, "reach": 4, "animation": 1001}},
+    "captain_3": {"definition": "captain", "at": [281, 28.0, 215], "heading": -2.3, "assist": {"target": "trolls", "interval_ms": 2300, "reach": 4, "animation": 1001}},
+    "captain_4": {"definition": "captain", "at": [278, 27.9, 212], "heading": -2.3, "assist": {"target": "trolls", "interval_ms": 2300, "reach": 4, "animation": 1001}},
+    "orders_1": {"definition": "orders", "at": [191, 45.4, 266]},
+    "orders_2": {"definition": "orders", "at": [-11, 65.3, 157]},
+    "orders_3": {"definition": "orders", "at": [187, 50.3, 23]},
+    "orders_4": {"definition": "orders", "at": [258, 43.6, 171]},
+    "fire_chest": {"definition": "chest", "at": [80, 65.6, 143], "heading": 1.2},
+    "ridge_chest": {"definition": "chest", "at": [131, 49.9, 64]},
+    "bend_1": {"definition": "sergeant", "at": [205, 30.7, 153]},
+    "bend_2": {"definition": "guardian", "at": [202, 30.4, 154]},
+    "bend_3": {"definition": "troll", "at": [206, 30.3, 156]},
+    "bend_4": {"definition": "troll", "at": [208, 31.5, 151]},
+    "bend_5": {"definition": "recruit", "at": [203, 30.3, 157]},
+    "bend_6": {"definition": "troll", "at": [201, 30.7, 151]},
+    "gate_1": {"definition": "sergeant", "at": [173, 33.9, 137]},
+    "gate_2": {"definition": "sergeant", "at": [170, 33.7, 138]},
+    "gate_3": {"definition": "guardian", "at": [174, 35.1, 134]},
+    "gate_4": {"definition": "recruit", "at": [174, 33.0, 140]},
+    "gate_5": {"definition": "troll", "at": [177, 33.8, 137]},
+    "road_1": {"definition": "recruit", "at": [161, 33.8, 153]},
+    "road_2": {"definition": "troll", "at": [158, 33.5, 154]},
+    "road_3": {"definition": "troll", "at": [162, 33.5, 150]},
+    "fork_1": {"definition": "sergeant", "at": [149, 33.7, 171]},
+    "fork_2": {"definition": "troll", "at": [146, 34.1, 172]},
+    "fork_3": {"definition": "recruit", "at": [150, 33.6, 168]},
+    "fork_4": {"definition": "guardian", "at": [150, 33.9, 174]},
+    "fork_5": {"definition": "troll", "at": [153, 33.5, 171]},
+    "webs_1": {"definition": "wolf", "at": [209, 45.2, 200]},
+    "webs_2": {"definition": "wolf", "at": [206, 44.3, 201]},
+    "webs_3": {"definition": "wolf", "at": [210, 45.3, 197]},
+    "webs_4": {"definition": "wolf", "at": [210, 44.8, 203]},
+    "webs_5": {"definition": "troll", "at": [213, 45.2, 201]},
+    "webs_6": {"definition": "troll", "at": [206, 44.9, 197]},
+    "approach_1": {"definition": "sergeant", "at": [199, 45.1, 246]},
+    "approach_2": {"definition": "sergeant", "at": [196, 44.9, 247]},
+    "approach_3": {"definition": "guardian", "at": [200, 44.9, 243]},
+    "approach_4": {"definition": "troll", "at": [200, 45.1, 249]},
+    "approach_5": {"definition": "troll", "at": [203, 44.9, 245]},
+    "south_1": {"definition": "summoner", "at": [191, 45.1, 258]},
+    "south_2": {"definition": "seesharp", "at": [188, 45.0, 259]},
+    "south_3": {"definition": "seesharp", "at": [192, 45.3, 255]},
+    "south_4": {"definition": "seesharp", "at": [192, 45.2, 261]},
+    "south_5": {"definition": "seesharp", "at": [195, 45.3, 258]},
+    "patrol_1": {"definition": "sergeant", "at": [159, 46.0, 237]},
+    "patrol_2": {"definition": "guardian", "at": [156, 46.1, 238]},
+    "patrol_3": {"definition": "troll", "at": [160, 46.5, 234]},
+    "patrol_4": {"definition": "troll", "at": [160, 45.9, 240]},
+    "bridge_1": {"definition": "sergeant", "at": [139, 47.9, 233]},
+    "bridge_2": {"definition": "guardian", "at": [136, 48.2, 234]},
+    "bridge_3": {"definition": "troll", "at": [142, 47.6, 232]},
+    "bridge_4": {"definition": "recruit", "at": [140, 47.6, 236]},
+    "curve_1": {"definition": "sergeant", "at": [120, 51.8, 227]},
+    "curve_2": {"definition": "recruit", "at": [117, 52.1, 228]},
+    "curve_3": {"definition": "guardian", "at": [121, 52.2, 224]},
+    "curve_4": {"definition": "troll", "at": [121, 50.8, 230]},
+    "curve_5": {"definition": "troll", "at": [124, 50.9, 227]},
+    "hill_1": {"definition": "sergeant", "at": [63, 65.7, 174], "behaviour": {"notice": 16, "reach": 3.5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 79063, "how": "bubble"}}]}]}},
+    "hill_2": {"definition": "sergeant", "at": [60, 65.6, 175]},
+    "hill_3": {"definition": "guardian", "at": [64, 65.9, 171]},
+    "hill_4": {"definition": "troll", "at": [64, 65.6, 177]},
+    "hill_5": {"definition": "troll", "at": [61, 65.6, 178]},
+    "hill_6": {"definition": "recruit", "at": [59, 65.8, 172]},
+    "west_1": {"definition": "summoner", "at": [-7, 64.8, 159]},
+    "west_2": {"definition": "sergeant", "at": [-10, 65.1, 160]},
+    "west_3": {"definition": "sergeant", "at": [-6, 65.2, 156]},
+    "west_4": {"definition": "seesharp", "at": [-6, 64.4, 162]},
+    "west_5": {"definition": "seesharp", "at": [-3, 65.2, 159]},
+    "west_6": {"definition": "troll", "at": [-10, 65.1, 156]},
+    "camp_1": {"definition": "sergeant", "at": [39, 66.4, 90]},
+    "camp_2": {"definition": "guardian", "at": [36, 66.8, 91]},
+    "camp_3": {"definition": "troll", "at": [40, 66.4, 87]},
+    "camp_4": {"definition": "troll", "at": [40, 66.6, 93]},
+    "trail_1": {"definition": "sergeant", "at": [52, 66.0, 75]},
+    "trail_2": {"definition": "troll", "at": [49, 66.2, 76]},
+    "trail_3": {"definition": "troll", "at": [53, 66.2, 72]},
+    "trail_4": {"definition": "recruit", "at": [53, 65.9, 78]},
+    "fire_1": {"definition": "sergeant", "at": [85, 65.6, 149]},
+    "fire_2": {"definition": "guardian", "at": [82, 65.6, 150]},
+    "fire_3": {"definition": "troll", "at": [86, 65.6, 146]},
+    "fire_4": {"definition": "troll", "at": [86, 65.6, 152]},
+    "fire_5": {"definition": "recruit", "at": [89, 65.6, 149]},
+    "fire_6": {"definition": "troll", "at": [82, 65.6, 146]},
+    "spur_1": {"definition": "summoner", "at": [100, 65.6, 145]},
+    "spur_2": {"definition": "seesharp", "at": [97, 65.6, 146]},
+    "spur_3": {"definition": "troll", "at": [101, 65.7, 142]},
+    "spur_4": {"definition": "troll", "at": [101, 65.6, 148]},
+    "north_1": {"definition": "sergeant", "at": [132, 49.9, 57]},
+    "north_2": {"definition": "sergeant", "at": [129, 50.2, 58]},
+    "north_3": {"definition": "guardian", "at": [133, 50.2, 54]},
+    "north_4": {"definition": "troll", "at": [135, 49.1, 58]},
+    "north_5": {"definition": "recruit", "at": [131, 49.8, 61]},
+    "ridge_1": {"definition": "summoner", "at": [168, 50.3, 29]},
+    "ridge_2": {"definition": "sergeant", "at": [165, 50.2, 30]},
+    "ridge_3": {"definition": "seesharp", "at": [169, 50.5, 26]},
+    "ridge_4": {"definition": "seesharp", "at": [169, 50.0, 32]},
+    "ridge_5": {"definition": "recruit", "at": [172, 50.0, 29]},
+    "slope_1": {"definition": "troll", "at": [163, 45.4, 60]},
+    "slope_2": {"definition": "recruit", "at": [160, 45.8, 61]},
+    "slope_3": {"definition": "troll", "at": [164, 45.4, 57]},
+    "slope_4": {"definition": "troll", "at": [164, 45.7, 63]},
+    "low_1": {"definition": "guardian", "at": [190, 46.1, 60]},
+    "low_2": {"definition": "guardian", "at": [187, 46.1, 61]},
+    "low_3": {"definition": "troll", "at": [193, 46.2, 59]},
+    "low_4": {"definition": "troll", "at": [189, 46.1, 57]},
+    "ramp_1": {"definition": "shaman", "at": [202, 46.1, 72]},
+    "ramp_2": {"definition": "sergeant", "at": [199, 46.1, 73]},
+    "ramp_3": {"definition": "seesharp", "at": [203, 46.8, 69]},
+    "ramp_4": {"definition": "troll", "at": [203, 46.1, 75]},
+    "ramp_5": {"definition": "recruit", "at": [206, 46.2, 72]},
+    "rise_1": {"definition": "summoner", "at": [240, 46.7, 122]},
+    "rise_2": {"definition": "seesharp", "at": [237, 46.7, 123]},
+    "rise_3": {"definition": "seesharp", "at": [241, 46.5, 119]},
+    "rise_4": {"definition": "troll", "at": [241, 46.9, 125]},
+    "rise_5": {"definition": "troll", "at": [244, 46.7, 122]},
+    "rise_6": {"definition": "recruit", "at": [237, 46.6, 119]},
+    "flags_1": {"definition": "sergeant", "at": [255, 45.2, 136]},
+    "flags_2": {"definition": "sergeant", "at": [252, 45.3, 137]},
+    "flags_3": {"definition": "guardian", "at": [254, 46.1, 133]},
+    "flags_4": {"definition": "seesharp", "at": [256, 44.6, 139]},
+    "flags_5": {"definition": "seesharp", "at": [253, 44.5, 140]},
+    "flags_6": {"definition": "seesharp", "at": [251, 46.9, 132]},
+    "summit_1": {"definition": "sergeant", "at": [255, 43.6, 160]},
+    "summit_2": {"definition": "sergeant", "at": [252, 43.6, 161]},
+    "summit_3": {"definition": "sergeant", "at": [256, 43.6, 157]},
+    "summit_4": {"definition": "seesharp", "at": [256, 43.6, 163]},
+    "summit_5": {"definition": "seesharp", "at": [259, 43.6, 160]},
+    "summit_6": {"definition": "seesharp", "at": [252, 43.6, 157]},
+    "archer_1": {"definition": "archer", "at": [200, 45.2, 260], "dormant": true, "assist": {"target": "trolls", "interval_ms": 2500, "reach": 10, "animation": 1101}},
+    "archer_2": {"definition": "archer", "at": [-17, 65.6, 162], "dormant": true, "assist": {"target": "trolls", "interval_ms": 2500, "reach": 10, "animation": 1101}},
+    "archer_3": {"definition": "archer", "at": [175, 50.0, 33], "dormant": true, "assist": {"target": "trolls", "interval_ms": 2500, "reach": 10, "animation": 1101}},
+    "archer_4": {"definition": "archer", "at": [260, 43.6, 163], "dormant": true, "assist": {"target": "trolls", "interval_ms": 2500, "reach": 10, "animation": 1101}},
+    "counter_1_1": {"definition": "troll", "at": [196, 44.4, 232], "dormant": true, "tags": ["counter_1"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_1_2": {"definition": "troll", "at": [193, 44.6, 233], "dormant": true, "tags": ["counter_1"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_2_1": {"definition": "troll", "at": [18, 65.5, 173], "dormant": true, "tags": ["counter_2"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_2_2": {"definition": "troll", "at": [15, 65.5, 174], "dormant": true, "tags": ["counter_2"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_3_1": {"definition": "troll", "at": [138, 50.4, 37], "dormant": true, "tags": ["counter_3"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_3_2": {"definition": "troll", "at": [135, 50.4, 38], "dormant": true, "tags": ["counter_3"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_4_1": {"definition": "troll", "at": [239, 45.3, 140], "dormant": true, "tags": ["counter_4"], "behaviour": {"notice": 36, "reach": 3}},
+    "counter_4_2": {"definition": "troll", "at": [238, 44.9, 143], "dormant": true, "tags": ["counter_4"], "behaviour": {"notice": 36, "reach": 3}},
+    "traitor": {"definition": "brutus_ally", "at": [253, 43.6, 153], "dormant": true, "heading": 0.4},
+    "boss": {"definition": "brutus", "at": [253, 43.6, 153], "dormant": true, "boss": true, "heading": 0.4},
+    "guard_1": {"definition": "sergeant", "at": [233, 47.0, 128], "dormant": true, "tags": ["brutus_guard"], "behaviour": {"notice": 64, "reach": 3.5}},
+    "guard_2": {"definition": "sergeant", "at": [228, 47.3, 124], "dormant": true, "tags": ["brutus_guard"], "behaviour": {"notice": 64, "reach": 3.5}},
+    "guard_3": {"definition": "guardian", "at": [222, 47.3, 111], "dormant": true, "tags": ["brutus_guard"], "behaviour": {"notice": 64, "reach": 3.5}}
   },
   "points": {
-    "w1": [
-      [
-        -39.13,
-        66.24,
-        121.9
-      ],
-      [
-        -36.95,
-        65.87,
-        117.4
-      ]
-    ]
+    "road_1": [[272, 28.3, 211], [252, 29.6, 194], [232, 30.7, 175], [212, 29.9, 162], [193, 31.7, 152], [175, 33.0, 140], [168, 34.1, 151], [152, 33.5, 171], [164, 37.6, 190], [184, 40.3, 200], [197, 43.7, 211], [198, 43.8, 212], [196, 44.4, 232], [196, 45.2, 252], [196, 45.3, 262]],
+    "road_2": [[176, 45.5, 255], [159, 45.9, 240], [139, 47.8, 235], [119, 51.8, 228], [99, 57.0, 218], [81, 61.7, 198], [62, 65.6, 178], [44, 65.8, 178], [32, 65.6, 173], [18, 65.5, 173], [-2, 65.3, 163], [-13, 65.6, 160]],
+    "road_3": [[-5, 66.9, 140], [-3, 67.7, 120], [7, 66.5, 108], [20, 67.0, 100], [40, 66.4, 87], [60, 65.7, 71], [80, 62.5, 61], [100, 58.7, 59], [120, 50.9, 60], [123, 50.5, 60], [135, 50.4, 40], [142, 50.4, 35], [162, 50.1, 34], [173, 50.0, 31]],
+    "road_4": [[153, 50.1, 35], [138, 50.4, 37], [134, 50.3, 42], [136, 49.4, 56], [151, 47.4, 65], [158, 46.5, 65], [170, 45.4, 60], [190, 46.1, 63], [210, 46.5, 80], [223, 46.7, 100], [238, 46.6, 120], [239, 45.3, 140], [253, 43.6, 160], [260, 43.6, 167]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "forest_troll",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "troll_hedge_wizard",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 15520,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "sentry", "kind": "collect", "text_id": 15520, "target": {"pickup": "sentry"}, "primary": true, "count": 1},
+    {"id": "bonus", "kind": "destroy", "text_id": 140988, "target": {"definition": "orders"}, "bonus": true, "count": 4},
+    {"id": "tower_1", "kind": "escort", "text_id": 91017, "target": {"tag": "captains"}, "primary": true, "route": "road_1", "speed": 5.5, "follow_m": 21, "pressure": {"within": 5, "damage": 75, "every_ms": 1000}, "heal_percent": 25},
+    {"id": "tower_2", "kind": "escort", "text_id": 91018, "target": {"tag": "captains"}, "primary": true, "route": "road_2", "speed": 5.5, "follow_m": 21, "pressure": {"within": 5, "damage": 75, "every_ms": 1000}, "heal_percent": 25},
+    {"id": "tower_3", "kind": "escort", "text_id": 91019, "target": {"tag": "captains"}, "primary": true, "route": "road_3", "speed": 5.5, "follow_m": 21, "pressure": {"within": 5, "damage": 75, "every_ms": 1000}, "heal_percent": 25},
+    {"id": "tower_4", "kind": "escort", "text_id": 91020, "target": {"tag": "captains"}, "primary": true, "route": "road_4", "speed": 5.5, "follow_m": 48, "pressure": {"within": 5, "damage": 75, "every_ms": 1000}, "heal_percent": 25},
+    {"id": "betrayal", "kind": "collect", "text_id": 91027, "target": {"pickup": "betrayal"}, "primary": true, "count": 1},
+    {"id": "main", "kind": "defeat", "text_id": 91025, "target": {"actor": "boss"}, "primary": true, "count": 1}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "briefing", "when": {"talked": {"tag": "actor:sentry"}}, "once": true, "do": [
+      {"on": "actor:sentry", "say": {"text_id": 15637, "how": "bubble"}},
+      {"on": "actor:sentry", "say": {"text_id": 15709, "how": "bubble"}, "wait_ms": 3000},
+      {"on": "actor:sentry", "say": {"text_id": 78535, "how": "bubble"}, "wait_ms": 4000},
+      {"credit": {"id": "sentry", "n": 1}},
+      {"on": "actor:captain_1", "say": {"text_id": 78661, "how": "white"}}
+    ]},
+    {"id": "capture_1", "when": {"objective_done": {"id": "tower_1"}}, "once": true, "do": [
+      {"on": "actor:captain_1", "say": {"text_id": 15515, "how": "white"}},
+      {"wake": {"tag": "actor:archer_1"}},
+      {"wake": {"tag": "counter_1"}}
+    ]},
+    {"id": "capture_2", "when": {"objective_done": {"id": "tower_2"}}, "once": true, "do": [
+      {"on": "actor:captain_2", "say": {"text_id": 91018, "how": "white"}},
+      {"wake": {"tag": "actor:archer_2"}},
+      {"wake": {"tag": "counter_2"}}
+    ]},
+    {"id": "capture_3", "when": {"objective_done": {"id": "tower_3"}}, "once": true, "do": [
+      {"on": "actor:captain_3", "say": {"text_id": 79008, "how": "white"}},
+      {"wake": {"tag": "actor:archer_3"}},
+      {"wake": {"tag": "counter_3"}}
+    ]},
+    {"id": "capture_4", "when": {"objective_done": {"id": "tower_4"}}, "once": true, "do": [
+      {"on": "actor:captain_4", "say": {"text_id": 79010, "how": "white"}},
+      {"wake": {"tag": "actor:archer_4"}},
+      {"wake": {"tag": "counter_4"}},
+      {"wake": {"tag": "actor:traitor"}},
+      {"on": "actor:traitor", "say": {"text_id": 90009, "how": "red"}},
+      {"on": "actor:traitor", "say": {"text_id": 90010, "how": "red"}, "wait_ms": 5500}
+    ]},
+    {"id": "betrayed", "when": {"talked": {"tag": "actor:traitor"}}, "once": true, "do": [
+      {"on": "actor:traitor", "say": {"text_id": 90011, "how": "bubble"}},
+      {"on": "actor:traitor", "say": {"text_id": 90013, "how": "bubble"}, "wait_ms": 2500},
+      {"on": "actor:traitor", "leave": {}, "wait_ms": 1800},
+      {"credit": {"id": "betrayal", "n": 1}},
+      {"wake": {"tag": "actor:boss"}},
+      {"wake": {"tag": "brutus_guard"}},
+      {"on": "actor:boss", "effect": {"id": 5049, "attach": true}}
+    ]},
+    {"id": "wounded_1", "when": {"health_below": {"tag": "actor:captain_1", "pct": 25}}, "once": true, "do": [
+      {"on": "actor:captain_1", "say": {"text_id": 91782, "how": "bubble"}}
+    ]},
+    {"id": "wounded_2", "when": {"health_below": {"tag": "actor:captain_2", "pct": 25}}, "once": true, "do": [
+      {"on": "actor:captain_2", "say": {"text_id": 91782, "how": "bubble"}}
+    ]},
+    {"id": "wounded_3", "when": {"health_below": {"tag": "actor:captain_3", "pct": 25}}, "once": true, "do": [
+      {"on": "actor:captain_3", "say": {"text_id": 91782, "how": "bubble"}}
+    ]},
+    {"id": "wounded_4", "when": {"health_below": {"tag": "actor:captain_4", "pct": 25}}, "once": true, "do": [
+      {"on": "actor:captain_4", "say": {"text_id": 91782, "how": "bubble"}}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 210,
+    "job_xp": 338,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [
+        76256,
+        76257,
+        76258,
+        76259,
+        76260,
+        76261
+      ],
+      "11": [
+        76126,
+        76127,
+        76128,
+        76129,
+        76130,
+        76131
+      ],
+      "12": [
+        76450,
+        76453,
+        76454,
+        76457
+      ],
+      "32": [
+        76366,
+        76367,
+        76368,
+        76369,
+        76370,
+        76371
+      ],
+      "35": [
+        75780,
+        75781,
+        75782,
+        75783,
+        75784,
+        75785
+      ],
+      "43": [
+        75901,
+        75902,
+        75903,
+        75904,
+        75905,
+        75906
+      ]
+    },
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75389, "name_id": 131133, "icon_id": 1202, "job": 2},
@@ -482,34 +364,14 @@
     "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 25: scene bw_trail_of_betrayal, 6 groups standing at the start, 1 coming later, the boss Sampson Idlefist last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5706, 91641, icon 680 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_trail_of_betrayal needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13050*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/trail_of_betrayal.json, its notes page and the fork battle; under the id (13050) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_trail_of_betrayal_d28877.html); the generator's default was 15"
-    },
+    {"kind": "client", "evidence": "bw_trail_of_betrayal (1224), card 5706/91641, icon 680. Global.Text 15520, 140988, 91017–20, 91027 and 91025 match the eight HUD goals; 91028 and 91030 say at least one captain must make each tower. 426425 specifies 25% healing at each tower."},
+    {"kind": "video", "evidence": "r6Or58Gq3co 0–12s: five skulls, level 13, Chugawug Sergeant and first page. IbSE0-r_SC8 0–14s: five lives in this solo run, four soldiers, briefing and Tower Captain call. 40–56s and 154–176s: named Troll Sergeant and Troll Summoner among smaller unlabelled trolls. 190, 340, 476, 624s: tower transitions. 490–494s: use Troll Marching Orders behind the third tower, 1/4."},
+    {"kind": "video", "evidence": "IbSE0-r_SC8 624–630s: Brutus calls out. 642–648s: use, confession, boss bar and blue shield. 660–696s: Chugawug Tower Sentry, soldiers still fighting. 700–738s: Brutus down, orders still 1/4, live trolls and usable exit. dRti6qqY4G0 74–114s: three sergeants, tower captured with enemies up, talk and betrayal. Z4I-azmLhZs 204–222s: defeat, use door, wheel."},
+    {"kind": "video", "evidence": "3aNVByt_RuQ 102–126s: treasure chest by the fire, blocked in combat (424597). Z4I-azmLhZs 114–118s: 424598 then 24 coins. dRti6qqY4G0 150–154s: Brawler’s Power Shard of Vitality V, 210 coins and 338 stars on results. Z4I-azmLhZs 230s has different totals and a separate 551 member bonus."},
+    {"kind": "wiki", "evidence": "fr_place_Trail_of_Betrayal_eb356bd6: tower counterattacks and reinforcements, three trolls aiding Brutus and clothing for four orders. The older 15-knockout text and any-guard failure conflict with the solo HUD and client captain rules."},
+    {"kind": "reconstructed", "evidence": "(R) Reconstructed road and packs from minimap registration against client scene tiles, zone 1224 terrain and obstacle mesh. Positions, formations, counterattack timing, three unobserved order locations, chests, proportions, combat stats, wolves and spell selection are approximate. 141026/28/30 support additional troll types. The trolls combat tag includes Brutus for ally targeting, not quest credit."},
+    {"kind": "reconstructed", "evidence": "(R) Models by client ADR and appearance, including soldier 65, archer 1016, Brutus 338 and papers 584. Use timed speech for 15637/15709 and 90011/90013, not a recovered dialog panel. 90460–61 and the shield note support spear and shield; 5049 is a visual match, no invulnerability or add gate. Only regular Trail, not the Sampson duel."},
+    {"kind": "reconstructed", "evidence": "(R) Use the solo results sample for the fixed grant and 24-coin chest sample for both chests. Tier V job pools match the six wheel glove sets; precise odds, play bonuses, score curve and party scaling unknown. No fixed member bonus or guaranteed wheel item. Native comparison outstanding."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/trail_of_betrayal.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Trail_of_Betrayal.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

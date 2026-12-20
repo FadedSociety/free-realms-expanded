@@ -11,30 +11,29 @@ use serde_json::json;
 
 /// (R) How near the open exit door a player leaves by walking into it.
 const EXIT_REACH: f32 = 3.0;
+/// Exit 846 and gathering allies use the session's 7 m X prompt default
+/// (0092f997, 00baf6e0), not the AddNpc interaction integer at +133.
+const DEFAULT_PROMPT_REACH: f32 = 7.0;
 /// (R) A reach goal's radius when its row gives none.
 const REACH_RADIUS: f32 = 5.0;
 /// (R) How near a player must be for an escorted actor to keep walking.
 const FOLLOW_M: f32 = 8.0;
+/// (R) "Fall in! Single File!" (Trail of Betrayal): leave about a body length between starts.
+const ESCORT_SPACING_M: f32 = 2.0;
 /// (R) A freed captive's run for the way out: how far, and how long until it is gone.
 const FLEE_M: f32 = 6.0;
 const FLEE_MS: u64 = 3_000;
 /// The effect tag (35/41) an ally's pose effect hangs on; live put its one tag on 2.
 const POSE_TAG: i32 = 2;
-/// Results rows (39/47): the client's names (code-string table: 117298, 9005, 117309, 16375,
-/// 117302, 117296) and score types as `scorescreen.gfx` `ScoreItem.update` draws them: 0 a
-/// count, 1 and 3 count / max, 2 the count as a clock (seconds), 4 the total. The client's own
-/// goal rows (`009bb030`) are type 3 as well.
-const SCORE_ROWS: [(&str, i32); 6] = [
-    ("scoreEnemiesDefeated", 0),
-    ("scoreTimeBonus", 2),
-    ("scorePlayerKnockouts", 1),
-    ("scoreObjectives", 3),
-    ("scoreBonusObjectives", 3),
-    ("scoreTotalScore", 4),
-];
+/// A one-shot emergence must not replace the enemy's overhead marker (tag 3).
+pub(super) const WAKE_TAG: i32 = 4;
+
+/// A repeated cast replaces only its own visual, never a pose, marker or emergence.
+const CAST_TAG: i32 = 5;
+const PROTECTION_TAG: i32 = 6;
 
 fn near(a: [f32; 3], b: [f32; 3], m: f32) -> bool {
-    horizontal_distance(a, b) <= m
+    (a[1] - b[1]).abs() <= MAX_SNAP && horizontal_distance(a, b) <= m
 }
 
 /// (health, damage, level) of one roster actor for a party of `group`.
@@ -53,6 +52,41 @@ fn numbers(fight: &Fight, kind: &KindRow, row: Option<&ActorRow>, group: u8) -> 
     (health.max(1), damage, level)
 }
 
+impl Run {
+    fn fleeing(&self, i: usize) -> Option<&Flee> {
+        let flee = self.def.actors.get(&self.def.roster[i].key)?.flee.as_ref()?;
+        let end = self.def.points[&flee.route].len();
+        (self.lives[i] == Life::Alive && self.bind.spots.get(&i).is_none_or(|s| s.1 < end))
+            .then_some(flee)
+    }
+
+    pub(super) fn ally_max(&self, i: usize) -> u32 {
+        let slot = &self.def.roster[i];
+        numbers(&self.def, &self.def.resolved[&slot.kind], self.def.actors.get(&slot.key), 1).0
+    }
+
+    pub(super) fn wound_ally(&mut self, i: usize, hp: u32, max: u32) {
+        let left = hp.min(max);
+        self.bind.wounded_allies.insert(i, left);
+        self.health[i] = arena_ai::health_pct(left, max).max(1) as u8;
+    }
+
+    /// A tapped animal remains exposed on its way to safety. Escorted NPCs and
+    /// other friendly props are not part of the flock.
+    pub(in crate::encounter) fn nearest_stray(&self, from: [f32; 3]) -> Option<(usize, [f32; 3])> {
+        self.def.roster.iter().enumerate().filter_map(|(i, slot)| {
+            slot.interact.as_ref()?.gather_at?;
+            if self.lives[i] != Life::Alive { return None; }
+            let at = match self.bind.followers.get(&i) {
+                Some(f) if f.leader.is_none() => return None,
+                Some(f) => f.at,
+                None => slot.spot,
+            };
+            Some((i, at))
+        }).min_by(|a, b| distance(from, a.1).total_cmp(&distance(from, b.1)))
+    }
+}
+
 /// Roster slot `i` as an engine row. Built through the row's own reader, so columns the
 /// engine adds later take their defaults.
 fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
@@ -67,12 +101,17 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
         "name_id": kind.name_id,
         "name": kind.name,
         "texture_alias": kind.texture_alias,
+        "tint_alias": row.map_or("", |r| r.tint_alias.as_str()),
+        "nameplate": kind.nameplate,
         "overhead_effect_id": kind.overhead_effect_id,
         "position": slot.spot,
+        "heading": row.map(|r| r.heading),
         "max_health": health,
         "damage": damage,
         "level": level,
         "boss": slot.boss,
+        "boss_bar_on_hit": kind.boss_bar_on_hit,
+        "boss_bar_hit_to_results": kind.boss_bar_hit_to_results,
         // Not in the fight until its wave or a wake brings it in.
         "dormant": !slot.start,
         "rank": slot.rank,
@@ -86,8 +125,8 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
 }
 
 /// Roster slot `i`'s held pose, from its actor row.
-fn pose_of(fight: &Fight, i: usize) -> Option<Pose> {
-    fight.actors.get(&fight.roster.get(i)?.key)?.pose
+fn pose_of(fight: &Fight, i: usize) -> Option<&Pose> {
+    fight.actors.get(&fight.roster.get(i)?.key)?.pose.as_ref()
 }
 
 /// The enemies of a fight as the engine's roster, in roster order.
@@ -98,6 +137,65 @@ fn compile(fight: &Fight) -> Vec<Actor> {
         .collect()
 }
 
+/// Startup and Studio use the same actor, wheel and chance-drop checks.
+pub(super) fn compile_row(
+    fight: &Fight,
+    rewards: &field_rewards::FieldKillRewards,
+) -> io::Result<(Dungeon, Vec<battle_drops::BattleDrop>)> {
+    let refuse = |why: &str| invalid(&format!("fights/{}.json: {why}", fight.id));
+    let wheel: Vec<Prize> = serde_json::from_value(json!(fight.rewards.wheel))
+        .map_err(|e| refuse(&format!("/rewards/wheel: {e}")))?;
+    let rows: Vec<battle_drops::BattleDrop> = serde_json::from_value(json!(fight.rewards.drops))
+        .map_err(|e| refuse(&format!("/rewards/drops: {e}")))?;
+    battle_drops::validate(&rows, rewards.loot_tables())?;
+    if !card::wheel_ok(&wheel) {
+        return Err(refuse("/rewards/wheel: at most eight well-formed prizes a job"));
+    }
+    let enemies = compile(fight);
+    if enemies.len() != fight.roster.iter().filter(|slot| slot.side == Side::Enemy).count() {
+        return Err(refuse("an actor does not make an engine row"));
+    }
+    if fight.is_enabled() && fight.entry.battle_row && (!wheel.is_empty() || !rows.is_empty()) {
+        return Err(refuse(
+            "/rewards: the field_battles.json row carries the wheel and the drops",
+        ));
+    }
+    let arena = Dungeon {
+        id: fight.id,
+        title_id: fight.title_id,
+        description_id: fight.description_id,
+        objective_id: goal_text(fight),
+        completion_only: false,
+        icon_id: fight.icon_id.unwrap_or(-1),
+        zone: fight.zone(),
+        guide: None,
+        enemies,
+        reward_coins: fight.rewards.coins,
+        reward_items: Vec::new(),
+        prizes: wheel,
+        wheel_coins: fight.rewards.wheel_coins,
+    };
+    Ok((arena, rows))
+}
+
+// p12: Exit at 546306.664, minimap-only 35/10 at 546308.110. The blue dot also
+// appears after the kill in both Cemetery runs (PYhpPJQbdXs 327.6, TjpDl22Lwpk 339.8).
+const EXIT_MARKER_DELAY_MS: u64 = 1_450;
+
+fn exit_marker(guid: u64) -> Vec<u8> {
+    let icon = Notification {
+        kind: 7,
+        state: 102,
+        image_id: 186,
+        name_id: EXIT_NAME_ID,
+        subtext_id: -1,
+        hide_overhead: true,
+        enabled: true,
+    };
+    crate::npc_notifications::encode_add(&[(guid, icon)]).expect("one Exit notification")
+}
+
+
 fn exit_door(fight: &Fight) -> Option<Actor> {
     serde_json::from_value(json!({
         "guid": fight.guid(None),
@@ -105,6 +203,8 @@ fn exit_door(fight: &Fight) -> Option<Actor> {
         "model_id": EXIT_MODEL_ID,
         "name_id": EXIT_NAME_ID,
         "name": "Exit",
+        "scale": 1.2,
+        "nameplate": "normal",
         "texture_alias": "",
         "position": fight.exit_spot(),
         "max_health": 1,
@@ -114,31 +214,27 @@ fn exit_door(fight: &Fight) -> Option<Actor> {
     .ok()
 }
 
-/// 39/47: the results card's rows (name, then icon, type, count, max, points).
-fn score_packet(instance: i32, id: u32, card: &ScoreCard, primary: u32, bonus: u32) -> Vec<u8> {
+/// 39/47: the client (`009bb030`) adds Goals and Bonus Goals from the card and 45/3.
+/// Include their points in the total, not a second set of rows.
+fn score_packet(instance: i32, id: u32, card: &ScoreCard) -> Vec<u8> {
     let rows = [
-        (card.enemies as i32, -1, card.enemy_points),
-        (card.seconds as i32, -1, card.time_bonus),
+        ("scoreEnemiesDefeated", 0, card.enemies as i32, -1, card.enemy_points),
+        ("scoreTimeBonus", 2, card.seconds as i32, -1, card.time_bonus),
         (
+            "scorePlayerKnockouts",
+            1,
             card.knockouts_left as i32,
             card.knockouts_allowed as i32,
             card.knockout_points,
         ),
-        (card.goals as i32, primary as i32, card.goal_points),
-        (card.bonus_goals as i32, bonus as i32, card.bonus_points),
-        (-1, -1, card.total),
+        ("scoreTotalScore", 4, -1, -1, card.total),
     ];
-    let shown: Vec<_> = SCORE_ROWS
-        .iter()
-        .zip(rows)
-        .filter(|((name, _), _)| bonus > 0 || *name != "scoreBonusObjectives")
-        .collect();
     let mut b = minigame(47, instance, id);
-    b.extend((shown.len() as i32).to_le_bytes());
-    for ((name, kind), (count, max, points)) in shown {
+    b.extend((rows.len() as i32).to_le_bytes());
+    for (name, kind, count, max, points) in rows {
         b.extend((name.len() as i32).to_le_bytes());
         b.extend(name.as_bytes());
-        for field in [-1, *kind, count, max, points.min(i32::MAX as u32) as i32] {
+        for field in [-1, kind, count, max, points.min(i32::MAX as u32) as i32] {
             b.extend(field.to_le_bytes());
         }
     }
@@ -198,48 +294,20 @@ impl EncounterEngine {
             if content.dungeons.iter().any(|d| d.id == fight.id) {
                 return Err(refuse("its id is an encounter's"));
             }
-            let wheel: Vec<Prize> = serde_json::from_value(json!(fight.rewards.wheel))
-                .map_err(|e| refuse(&format!("/rewards/wheel: {e}")))?;
-            let rows: Vec<battle_drops::BattleDrop> =
-                serde_json::from_value(json!(fight.rewards.drops))
-                    .map_err(|e| refuse(&format!("/rewards/drops: {e}")))?;
-            battle_drops::validate(&rows, self.field_rewards.loot_tables())?;
-            if !card::wheel_ok(&wheel) {
-                return Err(refuse("/rewards/wheel: at most eight well-formed prizes a job"));
+            for &(slot, _) in &fight.consumables {
+                let key = &fight.roster[slot].key;
+                let status = fight.actors[key].consume.as_ref()
+                    .and_then(|food| self.skills.kit.statuses.row(&food.status));
+                if !status.is_some_and(|s| s.helpful) {
+                    return Err(refuse(&format!("/actors/{key}/consume/status: expected a helpful status")));
+                }
             }
-            if compile(&fight).len()
-                != fight
-                    .roster
-                    .iter()
-                    .filter(|slot| slot.side == Side::Enemy)
-                    .count()
-            {
-                return Err(refuse("an actor does not make an engine row"));
-            }
+            let (arena, rows) = compile_row(&fight, &self.field_rewards)?;
             if !fight.is_enabled() {
                 continue;
             }
-            if fight.entry.battle_row {
-                if !wheel.is_empty() || !rows.is_empty() {
-                    return Err(refuse(
-                        "/rewards: the field_battles.json row carries the wheel and the drops",
-                    ));
-                }
-            } else if fight.instanced() {
-                content.dungeons.push(Dungeon {
-                    id: fight.id,
-                    title_id: fight.title_id,
-                    description_id: fight.description_id,
-                    objective_id: goal_text(&fight),
-                    icon_id: fight.icon_id.unwrap_or(-1),
-                    zone: fight.zone(),
-                    guide: None,
-                    enemies: compile(&fight),
-                    reward_coins: fight.rewards.coins,
-                    reward_items: Vec::new(),
-                    prizes: wheel,
-                    wheel_coins: fight.rewards.wheel_coins,
-                });
+            if !fight.entry.battle_row && fight.instanced() {
+                content.dungeons.push(arena);
                 drops.insert(fight.id, rows);
             }
             loaded.insert(fight.id, Arc::new(fight));
@@ -291,8 +359,9 @@ impl EncounterEngine {
                 continue;
             }
             for actor in &enemies {
-                behaviour::resolve_behaviour(actor, &self.behaviour_presets)
+                let b = behaviour::resolve_behaviour(actor, &self.behaviour_presets, &self.brain_state.data)
                     .map_err(|e| invalid(&e))?;
+                fight.check_actor_routes(actor, &b)?;
             }
             let row = &mut Arc::make_mut(&mut self.content).dungeons[at];
             row.enemies = enemies;
@@ -316,10 +385,7 @@ impl EncounterEngine {
         let first = (0..fight.roster.len())
             .find(|&i| fight.roster[i].side == Side::Enemy)
             .map(|i| fight.guid(Some(i)));
-        self.content
-            .dungeons
-            .iter()
-            .find(|d| d.id == fight.id)
+        self.dungeon_for(fight.id)
             .is_some_and(|d| d.enemies.first().map(|a| a.guid) == first)
     }
 
@@ -348,10 +414,13 @@ impl EncounterEngine {
             return;
         };
         let def = run.def.clone();
+        // Existing runs already sent their beams in run_goals, before this step.
+        if !joined {
+            Self::guardian_links(run, None, out);
+        }
         // What the others already see: the door and the allies.
-        let shown: Vec<u64> = run.bind.shown.iter().copied().collect();
-        for guid in shown {
-            self.send_extra(&def, guid, out);
+        for &guid in &run.bind.shown {
+            self.send_extra(run, guid, out);
         }
         if self.held_power_up.is_none() {
             self.held_power_up.clone_from(&def.rules.power_up);
@@ -373,6 +442,9 @@ impl EncounterEngine {
         };
         if active.phase == EncounterPhase::Fighting && self.armed {
             self.run_step(&[position], now_ms, out);
+            if self.arena.acting.is_none() {
+                self.ally_attacks(now_ms, out);
+            }
         }
     }
 
@@ -397,14 +469,27 @@ impl EncounterEngine {
                 out.replies
                     .extend(card::goal_counted(row.text_id, goal.done as i32));
                 if goal.state == GoalState::Done {
-                    out.replies.extend(card::goal_met(row.text_id));
+                    out.replies.extend(card::goal_met(row.text_id, run.def.rules.score.award(row.bonus)));
                 }
             }
         }
         for guid in &run.bind.shown {
-            self.send_extra(&run.def, *guid, out);
+            self.send_extra(run, *guid, out);
         }
+        Self::guardian_links(run, None, out);
         true
+    }
+
+    fn guardian_links(run: &Run, appeared: Option<&[u64]>, out: &mut EncounterOutcome) {
+        for &(i, j, fx) in &run.def.links {
+            let owner = run.def.guid(Some(i));
+            let source = run.def.guid(Some(j));
+            if run.lives[i] == Life::Alive && run.lives[j] == Life::Alive
+                && appeared.is_none_or(|ids| ids.contains(&owner) || ids.contains(&source))
+            {
+                out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+            }
+        }
     }
 
     /// A relog into a running fight: rebuild the run from the save, or begin it afresh when
@@ -414,17 +499,21 @@ impl EncounterEngine {
             return;
         };
         let id = active.encounter_id;
-        let saved: Option<super::run::Saved> =
-            (active.run_save.take()).and_then(|save| serde_json::from_value(save.0).ok());
+        let save = active.run_save.take();
         let fight = self.fight_state.fights.get(&id).cloned();
+        let mut paid = PaidCoins::default();
         let run = match fight.filter(|f| self.compiled(f)) {
-            Some(fight) => saved
-                .and_then(|saved| Run::restore(&fight, &saved, now_ms))
-                .unwrap_or_else(|| begin(&fight, &self.party())),
+            Some(fight) => save.and_then(|save| {
+                let saved = serde_json::from_value(save.run).ok()?;
+                let run = Run::restore(&fight, &saved, now_ms)?;
+                paid = save.paid;
+                Some(run)
+            }).unwrap_or_else(|| begin(&fight, &self.party())),
             None => Run::legacy(id, now_ms),
         };
+        Self::guardian_links(&run, None, out);
         self.run.run = Some(run);
-        self.fight_state.seen = Seen::default();
+        self.fight_state.seen = Seen { paid, ..Seen::default() };
         self.fight_state.saved = None;
         self.fight_state.down_since = (self.state.player_health == 0).then_some(now_ms);
         self.run_step(&[], now_ms, out);
@@ -440,10 +529,22 @@ impl EncounterEngine {
         }
     }
 
+    /// Wallet settlement follows the simulation step. Keep the private receipt in
+    /// sync even when no subsequent change to the shared fight needs saving.
+    pub(crate) fn record_paid_coins(&mut self, piles: u32, member: u32) {
+        let Some(active) = self.state.active.as_mut() else { return };
+        let paid = &mut self.fight_state.seen.paid;
+        paid.piles = paid.piles.saturating_add(piles);
+        paid.member = paid.member.saturating_add(member);
+        if let Some(save) = active.run_save.as_mut() {
+            save.paid = *paid;
+        }
+    }
+
     /// Keep the save in step with a run this engine drives (a shared run is the arena's and
     /// is not saved).
     fn save_run(&mut self, run: &Run, out: &mut EncounterOutcome) {
-        if self.arena.acting.is_some() {
+        if self.arena.acting.is_some() || self.in_rehearsal() {
             return;
         }
         let saved = run.save();
@@ -453,7 +554,10 @@ impl EncounterEngine {
         if let (Some(active), Ok(value)) =
             (self.state.active.as_mut(), serde_json::to_value(&saved))
         {
-            active.run_save = Some(Box::new(RunSave(value)));
+            active.run_save = Some(Box::new(RunSave {
+                run: value,
+                paid: self.fight_state.seen.paid,
+            }));
             out.changed = true;
         }
         self.fight_state.saved = Some(saved);
@@ -475,6 +579,9 @@ impl EncounterEngine {
             return;
         }
         if self.arena.acting.is_none() {
+            if let Some(&at) = players.first() {
+                self.followers(&mut run, |_| Some(at), now_ms, out);
+            }
             self.drive(&mut run, players, now_ms, out);
         }
         let recover = u64::from(run.def.rules.recover_s) * 1000;
@@ -500,12 +607,89 @@ impl EncounterEngine {
         let mut out = EncounterOutcome::default();
         if let Some(mut run) = self.run.run.take() {
             if !run.legacy && self.arena.acting.is_some() {
+                self.followers(&mut run, |leader| {
+                    players.iter().find(|p| p.guid == leader && p.health > 0).map(|p| p.position)
+                }, now_ms, &mut out);
                 let spots: Vec<[f32; 3]> = players.iter().map(|p| p.position).collect();
                 self.drive(&mut run, &spots, now_ms, &mut out);
             }
             self.run.run = Some(run);
+            if self.arena.acting.is_some() {
+                self.ally_attacks(now_ms, &mut out);
+            }
         }
         out.replies
+    }
+
+    /// Once per arena, not once per member or on every incoming player hit.
+    fn ally_attacks(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
+        let Some(run) = self.fight_run().filter(|r| !r.def.assists.is_empty()) else { return };
+        let def = run.def.clone();
+        for &(i, named) in &def.assists {
+            let Some(run) = self.run.run.as_ref().filter(|r| r.outcome().is_none()) else { return };
+            if run.lives[i] != Life::Alive
+                || run.bind.assist_due.get(&i).is_some_and(|&due| now_ms < due)
+            {
+                continue;
+            }
+            let ally = &def.roster[i];
+            let row = &def.actors[&ally.key];
+            let Some(hit) = &row.assist else { continue };
+            let from = run.bind.spots.get(&i).map_or(ally.spot, |s| s.0);
+            let guid = def.guid(Some(i));
+            let target = if let Some(j) = named {
+                if run.lives[j] != Life::Alive { continue; }
+                def.guid(Some(j))
+            } else {
+                // One opponent per swing. Generic support softens the pack; the party
+                // must still finish it. An explicitly scripted duel can be lethal.
+                let Some(active) = self.state.active.as_ref() else { continue };
+                let nearest = active.enemies.iter().filter_map(|s| {
+                    if s.dormant || s.health <= 1 { return None; }
+                    let j = run.slot_of(s.guid)?;
+                    if run.lives[j] != Life::Alive || !def.roster[j].tags.contains(&hit.target) {
+                        return None;
+                    }
+                    let gap = distance(from, s.position);
+                    (gap <= hit.reach && !self.shielded(s.guid)).then_some((s.guid, gap))
+                }).min_by(|a, b| a.1.total_cmp(&b.1));
+                let Some((target, _)) = nearest else { continue };
+                target
+            };
+            let Some((actor, state)) = self.enemy(target) else { continue };
+            if named.is_some()
+                && (state.health == 0 || distance(from, state.position) > hit.reach || self.shielded(target))
+            {
+                continue;
+            }
+            let kind = &def.resolved[&ally.kind];
+            let (_, damage, _) = numbers(&def, kind, Some(row), run.group);
+            let mut damage = self.protected_damage(target, damage);
+            if named.is_none() {
+                damage = damage.min(state.health.saturating_sub(1));
+            }
+            let left = state.health.saturating_sub(damage);
+            let max = actor.max_health;
+            if let Some(dir) = arena_ai::facing(from, state.position) {
+                out.replies.push(movement(guid, from, dir));
+            }
+            out.replies.push(animation(guid, hit.animation, false));
+            out.replies.extend(wire::player_hit(&wire::PlayerHit {
+                attacker: guid, target, dealt: damage, overkill: damage.saturating_sub(state.health),
+                health: left, max_health: max, ..Default::default()
+            }));
+            if let Some(run) = self.run.run.as_mut() {
+                run.bind.assist_due.insert(i, now_ms.saturating_add(hit.interval_ms));
+            }
+            if let Some(state) = self.state.active.as_mut().and_then(|a| a.enemies.iter_mut().find(|s| s.guid == target)) {
+                state.health = left;
+            }
+            out.changed = true;
+            self.enemy_hit_taken(target, damage, left, max, now_ms, out);
+            if left == 0 {
+                self.settle_enemy_death(target, None, now_ms, &kind.name, out);
+            }
+        }
     }
 
     /// Feed one fact to the run in this player's own action and carry out the answer.
@@ -533,7 +717,49 @@ impl EncounterEngine {
         }
     }
 
+    /// Apply bites once on the shared run, never through the player's damage,
+    /// retaliation, knockout or reward paths.
+    pub(in crate::encounter) fn hit_flock(
+        &mut self, bites: Vec<(u64, usize, u32)>, now_ms: u64, out: &mut EncounterOutcome,
+    ) {
+        if bites.is_empty() { return; }
+        let Some(mut run) = self.run.run.take() else { return };
+        for (attacker, i, hit) in bites {
+            if run.lives[i] != Life::Alive { continue; }
+            let def = &run.def;
+            let slot = &def.roster[i];
+            let max = run.ally_max(i);
+            let before = run.bind.wounded_allies.get(&i).copied().unwrap_or(max);
+            let damage = hit.min(before);
+            let left = before - damage;
+            let guid = def.guid(Some(i));
+            out.replies.push(wire::enemy_hit(&wire::EnemyHit {
+                attacker, target: guid, damage, target_max: max, target_current: left,
+                effect: self.wire_state.data.hit_effects.impact(0, false, damage, before),
+                special: false, knockout: left == 0,
+            }));
+            if left == 0 {
+                let died = Signal::Died { guid, kind: slot.definition_id, tags: slot.tags.clone() };
+                self.feed(&mut run, &died, now_ms, out);
+            } else {
+                run.wound_ally(i, left, max);
+            }
+        }
+        self.save_run(&run, out);
+        self.run.run = Some(run);
+    }
+
+    fn sample_player(&self, run: &mut Run) {
+        if !run.def.checks_player { return; }
+        let (hp, max) = self.player_health();
+        run.player = (hp > 0).then(|| {
+            let (energy, cap) = self.player_energy();
+            (arena_ai::health_pct(hp, max), cap > 0 && energy >= cap)
+        });
+    }
+
     fn feed(&mut self, run: &mut Run, fact: &Signal, now_ms: u64, out: &mut EncounterOutcome) {
+        self.sample_player(run);
         let mut plain = Vec::new();
         on_fact_at(run, fact, now_ms, &mut plain);
         let mut acts: Vec<DirectorAct> = plain
@@ -542,6 +768,86 @@ impl EncounterEngine {
             .collect();
         tick(run, now_ms, &mut acts);
         self.apply_director(run, acts, now_ms, out);
+    }
+
+    /// A roll is evaluated against elapsed run time, not integrated once per
+    /// viewer. Recreate at the top instead of interpolating back uphill.
+    fn roll_hazards(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
+        let def = &run.def;
+        let Some(start) = run.started else { return };
+        for &(i, length) in &def.rollers {
+            let slot = &def.roster[i];
+            let guid = def.guid(Some(i));
+            if run.lives[i] != Life::Alive || run.exit_is_open() || run.ended.is_some() {
+                if run.bind.rolling.remove(&i).is_some() {
+                    self.arena.remove_floor_source(guid);
+                    run.bind.walking.remove(&i);
+                    out.replies.push(animation(guid, 1, true));
+                }
+                continue;
+            }
+            let Some(roll) = &def.actors[&slot.key].rolling else { continue };
+            let elapsed = now_ms.saturating_sub(start).saturating_add(roll.offset_ms);
+            let along = elapsed as f64 * f64::from(roll.speed) / 1000.;
+            let pass = (along / f64::from(length)) as u64;
+            let mut remaining = (along % f64::from(length)) as f32;
+            for segment in def.points[&roll.path].windows(2) {
+                let (a, b) = (segment[0], segment[1]);
+                let span = distance(a, b);
+                if remaining >= span {
+                    remaining -= span;
+                    continue;
+                }
+                let at = std::array::from_fn(|j| a[j] + (b[j] - a[j]) * (remaining / span));
+                let previous = run.bind.rolling.insert(i, (at, pass));
+                if previous.is_some_and(|(_, old)| old != pass) {
+                    self.arena.remove_floor_source(guid);
+                    out.replies.push(remove(guid));
+                    self.send_extra(run, guid, out);
+                }
+                if run.bind.walking.insert(i) {
+                    out.replies.push(animation(guid, 3, true));
+                }
+                let heading = arena_ai::facing(a, b).unwrap_or_default();
+                out.replies.push(movement(guid, at, heading));
+                if let Some(attack) = self.brain_data().attacks.get(&roll.attack) {
+                    self.arena.rolling_hits.entry(guid).or_default();
+                    self.arena.warn_floor(guid, at, 1, attack, now_ms, out);
+                }
+                break;
+            }
+        }
+    }
+
+    fn flee_allies(&self, run: &mut Run, elapsed: u64, out: &mut EncounterOutcome) {
+        let ground = self.ground();
+        let def = &run.def;
+        for &(i, length) in &def.flights {
+            let Some(flee) = run.fleeing(i) else { continue };
+            let path = &def.points[&flee.route];
+            let (mut at, mut leg) = run.bind.spots.get(&i).copied().unwrap_or((def.roster[i].spot, 0));
+            let mut step = flee.speed * elapsed as f32 / 1000.;
+            let from = at;
+            // Spend the rest of this tick across bends, including repeated closing points.
+            // Measure in XZ so a terrain snap cannot strand the runner above a waypoint.
+            for n in 0..=path.len() {
+                let to = path[leg];
+                let gap = horizontal_distance(at, to);
+                if gap > step {
+                    let t = step / gap;
+                    at = std::array::from_fn(|j| at[j] + (to[j] - at[j]) * t);
+                    break;
+                }
+                at = to;
+                leg = (leg + 1) % path.len();
+                step -= gap;
+                if n == 0 && step >= length { step %= length; }
+            }
+            ground.snap(&mut at);
+            run.bind.spots.insert(i, (at, leg));
+            let heading = arena_ai::facing(from, at).unwrap_or_default();
+            out.replies.push(movement(def.guid(Some(i)), at, heading));
+        }
     }
 
     /// Bring the run up to date with the engine (deaths, health, where players stand, wards
@@ -567,15 +873,27 @@ impl EncounterEngine {
                     a.guid,
                     (u64::from(s.health) * 100 / u64::from(a.max_health.max(1))) as u32,
                 );
-                match run.lives[i] {
-                    Life::Alive if s.health == 0 => died.push(i),
-                    // An enemy's own rule woke it.
-                    Life::Waiting if s.health > 0 && !s.dormant => run.lives[i] = Life::Alive,
-                    _ => {}
+                // A summon can take a lethal hit before the next director tick.
+                // Reconcile its arrival before checking for death in this same pass.
+                if run.lives[i] == Life::Waiting && !s.dormant {
+                    run.lives[i] = Life::Alive;
+                }
+                if run.lives[i] == Life::Alive && s.health == 0 {
+                    if s.dormant {
+                        // `become` retires the old body without a kill or a death trigger.
+                        run.lives[i] = Life::Gone;
+                    } else {
+                        died.push(i);
+                    }
                 }
             }
         }
         for i in died {
+            for &(owner, source, _) in &def.links {
+                if i == owner || i == source && run.lives[owner] == Life::Alive {
+                    out.replies.push(wire::detach(def.guid(Some(owner)), PROTECTION_TAG));
+                }
+            }
             let slot = &def.roster[i];
             let fact = Signal::Died {
                 guid: def.guid(Some(i)),
@@ -589,10 +907,55 @@ impl EncounterEngine {
         }
         let elapsed = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms));
         run.bind.clocks.insert("drive".into(), now_ms);
+        // Finish the scripted entrance before dispatching a howl due on the same tick.
+        if elapsed > 0 {
+            self.leader_entrances(run, elapsed, out);
+            if !def.flights.is_empty() {
+                self.flee_allies(run, elapsed.min(250), out);
+            }
+            if !def.rollers.is_empty() {
+                self.roll_hazards(run, now_ms, out);
+            }
+        }
         self.wards(run, players, elapsed.min(250), now_ms, out);
+        self.sample_player(run);
         let mut acts = Vec::new();
         tick(run, now_ms, &mut acts);
         self.apply_director(run, acts, now_ms, out);
+    }
+
+    /// A guarded leader runs to its post independently of aggro, once per group.
+    fn leader_entrances(&mut self, run: &Run, elapsed: u64, out: &mut EncounterOutcome) {
+        for (i, slot) in run.def.roster.iter().enumerate() {
+            if slot.enter_from.is_none() || run.lives[i] != Life::Alive {
+                continue;
+            }
+            let guid = run.def.guid(Some(i));
+            let ground = self.ground();
+            let Some(state) = self.state.active.as_mut()
+                .and_then(|a| a.enemies.iter_mut().find(|s| s.guid == guid && !s.dormant))
+            else { continue };
+            let from = state.position;
+            let Some(heading) = arena_ai::facing(from, slot.spot) else { continue };
+            if !run.held_back(guid) {
+                continue;
+            }
+            let speed = self.behaviour_of.get(&guid)
+                .map_or_else(|| Behaviour::default().move_speed, |b| b.move_speed);
+            let step = speed * elapsed as f32 / 1000.;
+            let gap = horizontal_distance(from, slot.spot);
+            let arrived = step + 0.001 >= gap;
+            let next = if arrived { slot.spot } else {
+                let fraction = step / gap;
+                std::array::from_fn(|j| from[j] + (slot.spot[j] - from[j]) * fraction)
+            };
+            state.position = ground.snapped(next);
+            out.replies.push(movement(guid, state.position, heading));
+            if arrived {
+                out.replies.push(animation(guid, 1, true));
+            }
+            out.changed = true;
+        }
     }
 
     /// Tell the run which named points and rooms hold a player, and the open exit door.
@@ -629,10 +992,7 @@ impl EncounterEngine {
             within(goal.target.point.as_deref().unwrap_or_default(), radius);
         }
         for room in &def.place.rooms {
-            let b = room.bounds;
-            let inside = players
-                .iter()
-                .any(|p| (0..3).all(|a| p[a] >= b[a] && p[a] <= b[a + 3]));
+            let inside = players.iter().any(|p| room.contains(*p));
             places.push((room.id.clone(), inside));
         }
         for (place, inside) in places {
@@ -645,7 +1005,7 @@ impl EncounterEngine {
                 self.feed(run, &Signal::Reached { place }, now_ms, out);
             }
         }
-        if run.exit_is_open() {
+        if run.exit_is_open() && !def.place.exit_requires_use {
             let at_door = players
                 .iter()
                 .any(|p| near(*p, def.exit_spot(), EXIT_REACH));
@@ -656,6 +1016,132 @@ impl EncounterEngine {
                 self.feed(run, &Signal::Reached { place }, now_ms, out);
             }
         }
+    }
+
+    /// A clicked ally trails its own rescuer, not the nearest party member. Only the
+    /// ally reaching home counts, so running ahead cannot cash in a stranded follower.
+    fn followers(
+        &self,
+        run: &mut Run,
+        player: impl Fn(u64) -> Option<[f32; 3]>,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        if run.bind.followers.is_empty() {
+            return;
+        }
+        let dt = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms)).min(250);
+        let ground = self.ground();
+        let def = &run.def;
+        for (&i, follower) in &mut run.bind.followers {
+            let Some(leader) = follower.leader else { continue };
+            let Some(slot) = def.roster.get(i) else { continue };
+            let Some(interact) = &slot.interact else { continue };
+            let guid = def.guid(Some(i));
+            let mut moved = false;
+            // Sheep run to a fixed spot even when the player runs away. An escorted
+            // cub instead trails its rescuer until both reach its mother's clearing.
+            let escort = interact.goal.as_ref().and_then(|id| def.objectives.iter().find(|o| o.id == *id));
+            let destination = if let Some(point) = interact.gather_at {
+                Some((point, 0.1, 4.0, true))
+            } else if let (Some(goal), Some(rescuer)) = (escort, player(leader)) {
+                let Some(home) = def.roster.iter().find(|s| Some(&s.key) == goal.to.as_ref()) else { continue };
+                if distance(rescuer, home.spot) <= goal.radius {
+                    let [x, y, z] = home.spot;
+                    let [dx, dz] = [[0.0, 1.0], [-0.866, -0.5], [0.866, -0.5]][i % 3];
+                    let ring = (goal.radius * 0.5).min(2.0);
+                    Some(([x + ring * dx, y, z + ring * dz], 0.1, goal.speed, true))
+                } else {
+                    Some((rescuer, 1.5 + (i % 3) as f32 * 1.1, goal.speed, false))
+                }
+            } else {
+                None
+            };
+            if let Some((to, trail, speed, returning)) = destination {
+                let gap = horizontal_distance(follower.at, to);
+                if gap > trail && dt > 0 {
+                    let step = (speed * dt as f32 / 1000.0).min(gap - trail);
+                    let mut next = follower.at;
+                    for a in 0..3 {
+                        next[a] += (to[a] - next[a]) * step / gap;
+                    }
+                    ground.snap(&mut next);
+                    if arena_ai::clear_segment(&ground, follower.at, next) {
+                        let heading = arena_ai::facing(follower.at, to).unwrap_or_default();
+                        out.replies.push(movement(guid, next, heading));
+                        follower.at = next;
+                        moved = true;
+                    }
+                }
+                if returning && distance(follower.at, to) <= 0.2 {
+                    follower.leader = None;
+                    moved = false;
+                    out.replies.push(wire::clear_hover(guid));
+                    if let Some(text) = escort.and_then(|o| o.delivered_text_id) {
+                        out.replies.push(crate::chat::string_say(guid, text));
+                    }
+                }
+            }
+            if follower.moving != moved {
+                out.replies.push(animation(guid, if moved { 3 } else { 1 }, true));
+                follower.moving = moved;
+            }
+        }
+    }
+
+    /// Only enemies in reach now wear the ward down. Pulling them away interrupts the meal.
+    fn pressure(
+        &mut self,
+        run: &mut Run,
+        i: usize,
+        pressure: &Pressure,
+        by: Option<u64>,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        let last = run.bind.pressure.entry(i).or_insert(now_ms);
+        if now_ms.saturating_sub(*last) < pressure.every_ms {
+            return;
+        }
+        *last = now_ms;
+        let def = run.def.clone();
+        let slot = &def.roster[i];
+        let Some(active) = &self.state.active else { return };
+        let spot = run.bind.spots.get(&i).map_or(slot.spot, |s| s.0);
+        let nearby = active.enemies.iter().filter(|s| {
+            s.health > 0 && !s.dormant && by.is_none_or(|guid| guid == s.guid)
+                && near(s.position, spot, pressure.within)
+        });
+        let around = nearby.clone().count() as u32;
+        if around == 0 {
+            return;
+        }
+        let max = run.ally_max(i);
+        let lost = (u64::from(around.saturating_mul(pressure.damage)) * 100).div_ceil(u64::from(max));
+        let left = u64::from(run.health[i]).saturating_sub(lost) as u32;
+        let guid = def.guid(Some(i));
+        run.set_health(guid, left);
+        out.replies.extend(enemy_health(guid, (u64::from(max) * u64::from(left) / 100) as u32, max));
+        if left > 0 {
+            return;
+        }
+        if let Some(food) = def.actors.get(&slot.key).and_then(|row| row.consume.as_ref()) {
+            let eaters: Vec<_> = nearby.map(|s| s.guid).collect();
+            for eater in eaters {
+                if self.apply_status(eater, &food.status, 0, now_ms, out) && food.scale.is_some() {
+                    let change = Act::Set(super::super::brain::Flags {
+                        scale: food.scale,
+                        ..Default::default()
+                    });
+                    self.apply_act(eater, &change, now_ms, out);
+                }
+            }
+        }
+        self.feed(run, &Signal::Died {
+            guid,
+            kind: slot.definition_id,
+            tags: slot.tags.clone(),
+        }, now_ms, out);
     }
 
     /// Wards lose health to the enemies around them; escorted actors walk their route while a
@@ -669,108 +1155,164 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let def = run.def.clone();
+        for &(i, by) in &def.consumables {
+            if run.lives[i] == Life::Alive
+                && let Some(food) = &def.actors[&def.roster[i].key].consume
+            {
+                self.pressure(run, i, &food.pressure, by.map(|s| def.guid(Some(s))), now_ms, out);
+            }
+        }
         for (g, goal) in def.objectives.iter().enumerate() {
-            if run.goals[g].state != GoalState::Active {
+            if run.goals[g].state != GoalState::Active
+                || !matches!(goal.kind, GoalKind::Escort | GoalKind::Defend)
+            {
                 continue;
             }
-            let Some(i) = (0..def.roster.len())
-                .find(|&i| goal.target.actor.as_ref() == Some(&def.roster[i].key))
-            else {
-                continue;
-            };
-            if run.lives[i] != Life::Alive {
-                continue;
-            }
-            let guid = def.guid(Some(i));
-            let died = Signal::Died {
-                guid,
-                kind: def.roster[i].definition_id,
-                tags: def.roster[i].tags.clone(),
-            };
-            match (goal.kind, &goal.pressure) {
-                (GoalKind::Defend, Some(pressure)) => {
-                    let clock = format!("pressure:{g}");
-                    let last = *run.bind.clocks.entry(clock.clone()).or_insert(now_ms);
-                    if now_ms < last + pressure.every_ms {
-                        continue;
+            let group = goal.escort_tag();
+            // An arrival can activate the next road in this loop. Never spend a tick twice.
+            if group.is_some() && run.goals[g].since == now_ms { continue; }
+            let members = || def.roster.iter().enumerate()
+                .filter_map(|(i, slot)| goal.wards(slot).then_some(i));
+            let mut pulse = None;
+            let mut arrived = false;
+            for (rank, i) in members().enumerate() {
+                if run.lives[i] != Life::Alive { continue; }
+                if goal.kind == GoalKind::Defend {
+                    if let Some(pressure) = &goal.pressure {
+                        self.pressure(run, i, pressure, None, now_ms, out);
                     }
-                    run.bind.clocks.insert(clock, now_ms);
-                    let spot = def.roster[i].spot;
+                    continue;
+                }
+                let guid = def.guid(Some(i));
+                // Start the ward clock on first appearance, once for the whole group.
+                if let Some(pressure) = &goal.pressure && *pulse.get_or_insert_with(|| {
+                    let clock = group.map_or_else(|| format!("pressure:{g}"), |tag| format!("pressure:group:{tag}"));
+                    let last = run.bind.clocks.entry(clock).or_insert(now_ms);
+                    if now_ms.saturating_sub(*last) < pressure.every_ms { return false; }
+                    *last = now_ms;
+                    true
+                }) {
+                    let spot = run.bind.spots.get(&i).map_or(def.roster[i].spot, |s| s.0);
                     let around = self.state.active.as_ref().map_or(0, |active| {
-                        active
-                            .enemies
-                            .iter()
-                            .filter(|s| {
-                                s.health > 0
-                                    && !s.dormant
-                                    && near(s.position, spot, pressure.within)
-                            })
-                            .count() as u32
+                        active.enemies.iter().filter(|s| {
+                            s.health > 0 && !s.dormant && near(s.position, spot, pressure.within)
+                        }).count() as u32
                     });
-                    if around == 0 {
-                        continue;
-                    }
-                    let max = def.resolved.get(&def.roster[i].kind).map_or(1, |kind| {
-                        numbers(&def, kind, def.actors.get(&def.roster[i].key), 1).0
-                    });
-                    let lost = (u64::from(around.saturating_mul(pressure.damage)) * 100)
-                        .div_ceil(u64::from(max));
-                    let left = u64::from(run.health[i]).saturating_sub(lost.max(1)) as u32;
-                    run.set_health(guid, left);
-                    out.replies.extend(enemy_health(
-                        guid,
-                        (u64::from(max) * u64::from(left) / 100) as u32,
-                        max,
-                    ));
-                    if left == 0 {
-                        self.feed(run, &died, now_ms, out);
+                    if around > 0 {
+                        let max = run.ally_max(i);
+                        let damage = around.saturating_mul(pressure.damage);
+                        let hp = run.bind.wounded_allies.get(&i).copied().unwrap_or(max);
+                        let left = hp.saturating_sub(damage);
+                        out.replies.extend(enemy_health(guid, left, max));
+                        if left == 0 {
+                            let died = Signal::Died {
+                                guid, kind: def.roster[i].definition_id, tags: def.roster[i].tags.clone(),
+                            };
+                            self.feed(run, &died, now_ms, out);
+                            continue;
+                        }
+                        run.wound_ally(i, left, max);
                     }
                 }
-                (GoalKind::Escort, _) => {
-                    let route = goal
-                        .route
-                        .as_ref()
-                        .and_then(|r| def.points.get(r))
-                        .cloned()
-                        .unwrap_or_default();
-                    let (mut at, mut leg) =
-                        *run.bind.spots.entry(i).or_insert((def.roster[i].spot, 0));
-                    let follow = if goal.follow_m > 0.0 {
-                        goal.follow_m
-                    } else {
-                        FOLLOW_M
-                    };
-                    let Some(to) = route.get(leg).copied() else {
-                        continue;
-                    };
-                    if !players.iter().any(|p| near(*p, at, follow)) {
-                        continue;
+                if goal.route.is_none() { continue; }
+                if rank > 0 && !run.bind.spots.contains_key(&i)
+                    && now_ms.saturating_sub(run.goals[g].since) as f32 * goal.speed
+                        < rank as f32 * ESCORT_SPACING_M * 1000.
+                {
+                    continue;
+                }
+                let (mut at, mut leg) = *run.bind.spots.entry(i).or_insert((def.roster[i].spot, 0));
+                let mut road = def.escort_roads(g).flatten().skip(leg).peekable();
+                if road.peek().is_none() { continue; }
+                let follow = if goal.follow_m > 0.0 { goal.follow_m } else { FOLLOW_M };
+                let paused = goal.stops.get(&leg).is_some_and(|s| run.stop_pending(&s.signal));
+                let guarded = |leg: usize, run: &Run| goal.stops.get(&(leg + 1))
+                    .and_then(|s| s.blocked_by.as_deref()).is_some_and(|tag| run.guarded(tag));
+                if paused || guarded(leg, run) || !players.iter().any(|p| near(*p, at, follow)) {
+                    if run.bind.walking.remove(&i) {
+                        out.replies.push(animation(guid, 1, true));
                     }
-                    let gap = horizontal_distance(at, to);
-                    let step = goal.speed * elapsed as f32 / 1000.0;
-                    if gap <= step.max(0.05) {
-                        at = to;
-                        leg += 1;
-                    } else {
+                    continue;
+                }
+                if elapsed == 0 { continue; }
+                if run.bind.walking.insert(i) {
+                    out.replies.push(animation(guid, 3, true));
+                }
+                // Preserve speed across short slopes and bends, even on a coarse party tick.
+                let previous_leg = leg;
+                let from = at;
+                let mut step = goal.speed * elapsed as f32 / 1000.;
+                while let Some(&&to) = road.peek() {
+                    let gap = distance(at, to);
+                    if gap > step {
                         for a in 0..3 {
                             at[a] += (to[a] - at[a]) / gap * step;
                         }
+                        break;
                     }
-                    self.ground().snap(&mut at);
-                    run.bind.spots.insert(i, (at, leg));
-                    let heading = [
-                        (to[0] - at[0]) / gap.max(0.01),
-                        0.0,
-                        (to[2] - at[2]) / gap.max(0.01),
-                    ];
-                    out.replies.push(movement(guid, at, heading));
-                    if leg >= route.len() {
-                        let arrived = Signal::Named(format!("arrived:{}", def.roster[i].key));
-                        self.feed(run, &arrived, now_ms, out);
+                    step -= gap;
+                    at = to;
+                    road.next();
+                    leg += 1;
+                    if goal.stops.contains_key(&leg) || guarded(leg, run) { break; }
+                }
+                let heading = arena_ai::facing(from, at).unwrap_or_default();
+                self.ground().snap(&mut at);
+                run.bind.spots.insert(i, (at, leg));
+                out.replies.push(movement(guid, at, heading));
+                if leg != previous_leg && let Some(stop) = goal.stops.get(&leg) {
+                    run.bind.walking.remove(&i);
+                    out.replies.push(animation(guid, 1, true));
+                    self.feed(run, &Signal::Named(stop.signal.clone()), now_ms, out);
+                } else if road.peek().is_none() {
+                    arrived = true;
+                }
+            }
+            if !arrived { continue; }
+            // Settle the whole pressure pulse before granting one checkpoint and heal.
+            for i in members() {
+                if run.lives[i] != Life::Alive { continue; }
+                let guid = def.guid(Some(i));
+                if run.bind.walking.remove(&i) {
+                    out.replies.push(animation(guid, 1, true));
+                }
+                if goal.heal_percent > 0 && let Some(&hp) = run.bind.wounded_allies.get(&i) {
+                    let max = run.ally_max(i);
+                    let gain = (u64::from(max) * u64::from(goal.heal_percent) / 100) as u32;
+                    let healed = hp.saturating_add(gain).min(max);
+                    if healed > hp {
+                        run.wound_ally(i, healed, max);
+                        out.replies.extend(enemy_health(guid, healed, max));
                     }
                 }
-                _ => {}
             }
+            let key = goal.target.actor.as_ref().unwrap_or(&goal.id);
+            self.feed(run, &Signal::Named(format!("arrived:{key}")), now_ms, out);
+        }
+    }
+
+    fn cast_at_destination(&self, run: &Run, i: usize, attack: &brain::Attack, out: &mut EncounterOutcome) {
+        let def = &run.def;
+        let Some(&(at, _)) = run.bind.spots.get(&i) else { return };
+        let Some((_, goal)) = def.objectives.iter().enumerate().find(|(g, goal)| {
+            goal.kind == GoalKind::Escort && goal.target.actor.as_ref() == Some(&def.roster[i].key)
+                && run.goals[*g].state == GoalState::Done
+        }) else { return };
+        let Some(j) = def.roster.iter().position(|s| Some(&s.key) == goal.to.as_ref()) else { return };
+        let to = def.roster[j].spot;
+        if run.lives[j] != Life::Alive || distance(at, to) > attack.range { return; }
+        let (guid, target) = (def.guid(Some(i)), def.guid(Some(j)));
+        if let Some(dir) = arena_ai::facing(at, to) {
+            out.replies.push(movement(guid, at, dir));
+        }
+        if let Some((ability, launch)) = attack.wire.as_deref().and_then(|template| {
+            self.wire_state.data.projectile(template, guid, std::iter::once(target),
+                attack.animation, attack.projectile_effect, attack.effect)
+        }) {
+            out.replies.push(wire::cast(guid, target, ability));
+            out.replies.push(launch);
+        } else {
+            out.replies.push(animation(guid, attack.animation, false));
         }
     }
 
@@ -782,13 +1324,32 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let def = run.def.clone();
+        for &(i, _) in &def.flights {
+            if run.fleeing(i).is_some() {
+                run.bind.walking.insert(i);
+            } else if run.bind.walking.remove(&i) && run.lives[i] == Life::Alive {
+                out.replies.push(animation(def.guid(Some(i)), 1, true));
+            }
+        }
         for act in acts {
             match act {
-                DirectorAct::OpenExit => {
-                    let guid = def.guid(None);
-                    if run.bind.shown.insert(guid) {
-                        self.send_extra(&def, guid, out);
+                // `show` spawns the door and starts its marker clock for new and restored runs.
+                DirectorAct::OpenExit => self.arena.stop_floor(),
+                DirectorAct::Animation { slot, id } => {
+                    out.replies.push(wire::animation(def.guid(Some(slot)), id, false));
+                }
+                DirectorAct::Effect { slot, id, attach } => {
+                    let guid = def.guid(Some(slot));
+                    if attach {
+                        out.replies.push(wire::detach(guid, CAST_TAG));
+                        out.replies.push(wire::attach(guid, CAST_TAG, id, 0));
+                        continue;
                     }
+                    let at = self.enemy(guid).map(|(_, state)| state.position)
+                        .or_else(|| run.bind.spots.get(&slot).map(|s| s.0))
+                        .or_else(|| run.bind.followers.get(&slot).map(|f| f.at))
+                        .unwrap_or(def.roster[slot].spot);
+                    out.replies.push(composite_effect(guid, id, at));
                 }
                 DirectorAct::DropPowerUps { table, at } => {
                     let kill = (def.guid(None), now_ms);
@@ -807,7 +1368,48 @@ impl EncounterEngine {
                     // A wake by tag shows below; the rest need an actor.
                     _ => {}
                 },
-                DirectorAct::Actor { guid, act } => self.apply_act(guid, &act, now_ms, out),
+                DirectorAct::Actor { guid, act: Act::Leave(0) }
+                    if matches!(run.life(guid), Some(Life::Gone | Life::Waiting)) => {
+                    // The hostile and friendly versions must never be live at the same time.
+                    if let Some(s) = self.state.active.as_mut()
+                        .and_then(|a| a.enemies.iter_mut().find(|s| s.guid == guid && !s.dormant)) {
+                        s.dormant = true;
+                        self.arena.moving.remove(&guid);
+                        self.arena.forget(guid);
+                        out.replies.push(remove(guid));
+                    }
+                    // A scripted departure is not a freed captive running for the entrance.
+                    if run.bind.shown.remove(&guid) {
+                        if run.slot_of(guid).and_then(|i| pose_of(&def, i)).is_some_and(|p| p.effect > 0) {
+                            out.replies.push(wire::detach(guid, POSE_TAG));
+                        }
+                        out.replies.push(remove(guid));
+                    }
+                    out.changed = true;
+                }
+                // Allies have no combat brain. A routed escort can throw at its destination;
+                // only static floor hazards carry player damage.
+                DirectorAct::Actor { guid, act } => {
+                    if let Act::Attack(id) = &act
+                        && let Some(i) = run.slot_of(guid)
+                        && def.roster[i].side == Side::Ally
+                    {
+                        if !run.exit_is_open() && run.ended.is_none()
+                            && let Some(attack) = self.brain_data().attacks.get(id)
+                        {
+                            let slot = &def.roster[i];
+                            if attack.kind == brain::AttackKind::Lob {
+                                self.cast_at_destination(run, i, attack, out);
+                                continue;
+                            }
+                            let kind = &def.resolved[&slot.kind];
+                            let (_, damage, _) = numbers(&def, kind, None, run.group);
+                            self.arena.warn_floor(guid, slot.spot, damage, attack, now_ms, out);
+                        }
+                    } else {
+                        self.apply_act(guid, &act, now_ms, out);
+                    }
+                }
                 DirectorAct::Signal(name) => self.run.signals.push(name),
                 DirectorAct::Fact(FightFact::Freed { kind, guid }) => {
                     out.facts.push(FightFact::Freed { kind, guid });
@@ -823,32 +1425,88 @@ impl EncounterEngine {
     }
 
     /// Send the exit door or one ally to this player's client.
-    fn send_extra(&self, def: &Fight, guid: u64, out: &mut EncounterOutcome) {
+    pub(super) fn send_extra(&self, run: &Run, guid: u64, out: &mut EncounterOutcome) {
+        let def = &run.def;
         let ground = self.ground();
         if guid == def.guid(None) {
             if let Some(door) = exit_door(def) {
-                // As captured: added hostile, then made friendly at once.
-                out.replies
-                    .push(self.spawn_object(&door, ground.snapped(door.position), 0));
+                // p12 546306.664: hostile without a health bar, +133 = 125, then friendly.
+                out.replies.push(wire::spawn_actor(
+                    &self.content.template, &door, ground.snapped(door.position), 0, Some(0.0), 125, wire::STANDING,
+                ));
                 out.replies.push(wire::disposition(guid, 1));
+                // Captured Exit 846: cursor_interaction_default_use (X or click).
+                out.replies.push(wire::hover(guid, 17));
+                // A reloaded scene or late joiner needs the marker already shown to the party.
+                if run.bind.exit_marker_due.is_none() {
+                    out.replies.push(exit_marker(guid));
+                }
             }
         } else if let Some(i) = (0..def.roster.len()).find(|&i| def.guid(Some(i)) == guid) {
             if let Some(ally) = actor_of(def, i, 1) {
                 // A separate 35/8 can be lost during zone entry. Put the held pose in
                 // AddNpc itself so a newly visible captive starts on the ground.
-                let pose = pose_of(def, i).unwrap_or_default();
+                let pose = pose_of(def, i);
+                let mut animation = pose.map_or(0, |p| p.animation);
+                if run.lives[i] == Life::Used
+                    && let Some(chest) = def.roster[i].interact.as_ref().and_then(|a| a.chest.as_ref())
+                {
+                    animation = chest.opened_pose;
+                }
+                let mut motion = wire::SpawnMotion {
+                    stand: if run.bind.walking.contains(&i) { 3 } else { animation.max(1) },
+                    ..wire::STANDING
+                };
+                if let Some(flee) = def.actors.get(&def.roster[i].key).and_then(|row| row.flee.as_ref()) {
+                    animation = if run.fleeing(i).is_some() { flee.animation } else { 1 };
+                    motion = wire::SpawnMotion { stand: animation, speed: flee.speed };
+                }
+                let follower = run.bind.followers.get(&i);
+                let at = run.bind.spots.get(&i).map(|s| s.0)
+                    .or_else(|| run.bind.rolling.get(&i).map(|s| s.0))
+                    .or_else(|| follower.map(|f| f.at)).unwrap_or(ally.position);
+                let interaction = def.interact(i);
+                // A prominent ally keeps its bar through a change of allegiance.
+                // Ordinary interaction targets show health on focus only.
+                let show_health = ally.nameplate == Some(EnemyPlate::Prominent)
+                    || (interaction.is_some() && ally.nameplate == Some(EnemyPlate::Normal))
+                    || def.objectives.iter().any(|o| o.escort_tag().is_some() && o.wards(&def.roster[i]));
+                // The height grid contains the terrain under props, not the tent roof.
+                let at = if def.roster[i].tags.iter().any(|tag| tag == "on_prop") {
+                    at
+                } else {
+                    ground.snapped(at)
+                };
                 out.replies.push(wire::spawn_actor(
-                    &self.content.template, &ally, ground.snapped(ally.position), 1,
-                    None, self.active(), pose.animation.max(1),
+                    &self.content.template, &ally, at, 1,
+                    show_health.then_some(0.), wire::OBJECT_REACH, motion,
                 ));
-                if let Some(interact) = def.interact(i) {
+                if show_health {
+                    let hp = run.bind.wounded_allies.get(&i).copied().unwrap_or_else(|| {
+                        (u64::from(ally.max_health) * u64::from(run.health[i]) / 100) as u32
+                    });
+                    out.replies.extend(enemy_health(guid, hp, ally.max_health));
+                }
+                if let Some(interact) = interaction.filter(|action| {
+                    (run.lives[i] == Life::Alive
+                        || (run.lives[i] == Life::Used && !run.bind.spent.contains(&i)))
+                        && follower.is_none_or(|f| self.arena.acting.is_some() && f.leader.is_some()
+                            && action.gather_at.is_none())
+                }) {
                     out.replies.push(wire::hover(guid, interact.cursor));
                 }
-                if pose.animation > 0 {
-                    out.replies.push(wire::animation(guid, pose.animation, true));
+                if animation > 0 {
+                    out.replies.push(wire::animation(guid, animation, true));
                 }
-                if pose.effect > 0 {
-                    out.replies.push(wire::attach(guid, POSE_TAG, pose.effect, 0));
+                if let Some(pose) = pose.filter(|p| p.effect > 0) {
+                    let source = if let Some(key) = &pose.effect_from {
+                        let Some(slot) = def.roster[..i].iter().position(|s| &s.key == key) else { return };
+                        if run.lives[slot] != Life::Alive { return; }
+                        def.guid(Some(slot))
+                    } else {
+                        0
+                    };
+                    out.replies.push(wire::attach(guid, POSE_TAG, pose.effect, source));
                 }
             }
         }
@@ -859,6 +1517,17 @@ impl EncounterEngine {
     fn show(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
         let def = run.def.clone();
         let ground = self.ground();
+        // The click locks the prop immediately. Retire its prompt just before the response
+        // appears, once for the whole party, including runs restored partway through it.
+        for (i, life) in run.lives.iter().enumerate() {
+            if *life == Life::Used && !run.bind.spent.contains(&i) && !run.pending_response(i) {
+                run.bind.spent.insert(i);
+                let guid = def.guid(Some(i));
+                if run.bind.shown.contains(&guid) {
+                    out.replies.push(wire::clear_hover(guid));
+                }
+            }
+        }
         let wake: Vec<u64> = self.state.active.as_ref().map_or_else(Vec::new, |active| {
             active
                 .enemies
@@ -888,27 +1557,35 @@ impl EncounterEngine {
                 )
             });
             for a in &actors {
-                let at = match &mut pack {
-                    Some(pack) if incoming(a) => pack.next(a.position),
+                let entry = run.slot_of(a.guid).and_then(|i| def.roster[i].enter_from);
+                let at = match (entry, &mut pack) {
+                    (Some(from), _) => ground.snapped(from),
+                    (_, Some(pack)) if incoming(a) => pack.next(a.position),
                     _ => ground.snapped(a.position),
                 };
-                if let Some(s) = self
-                    .state
-                    .active
-                    .as_mut()
+                let Some(s) = self.state.active.as_mut()
                     .and_then(|active| active.enemies.iter_mut().find(|s| s.guid == a.guid))
-                {
-                    s.dormant = false;
-                    s.position = at;
-                }
+                else { continue };
+                s.dormant = false;
+                s.position = at;
+                let health = s.health;
                 out.replies.push(self.spawn(a, at, 0));
-                out.replies
-                    .extend(enemy_health(a.guid, a.max_health, a.max_health));
-                if a.boss {
+                if entry.is_some() {
+                    out.replies.push(animation(a.guid, 3, true));
+                }
+                if let Some(effect) = run.slot_of(a.guid)
+                    .and_then(|i| def.resolved[&def.roster[i].kind].wake_effect_id)
+                {
+                    // Bind to the moving actor, not the point on the ground where it appeared.
+                    out.replies.push(wire::attach(a.guid, WAKE_TAG, effect, 0));
+                }
+                out.replies.extend(enemy_health(a.guid, health, a.max_health));
+                if a.shows_boss_bar(health) {
                     out.replies.push(boss_display(a.guid, true));
                 }
             }
-            out.replies.push(instance_relevance(&wake, false));
+            out.replies.extend(instance_relevance(&wake, false));
+            Self::guardian_links(run, Some(&wake), out);
             out.changed = true;
             self.enemies_spawned(&wake, now_ms, out);
             for guid in &wake {
@@ -917,14 +1594,21 @@ impl EncounterEngine {
                 }
             }
         }
-        if run.exit_is_open() && run.bind.shown.insert(def.guid(None)) {
-            self.send_extra(&def, def.guid(None), out);
+        if run.exit_is_open() {
+            let door = def.guid(None);
+            if run.bind.shown.insert(door) {
+                run.bind.exit_marker_due = Some(now_ms.saturating_add(EXIT_MARKER_DELAY_MS));
+                self.send_extra(run, door, out);
+            } else if run.bind.exit_marker_due.is_some_and(|due| now_ms >= due) {
+                run.bind.exit_marker_due = None;
+                out.replies.push(exit_marker(door));
+            }
         }
         for i in (0..def.roster.len()).filter(|&i| def.roster[i].side == Side::Ally) {
             let guid = def.guid(Some(i));
-            if run.lives[i] == Life::Alive {
+            if matches!(run.lives[i], Life::Alive | Life::Used) {
                 if run.bind.shown.insert(guid) {
-                    self.send_extra(&def, guid, out);
+                    self.send_extra(run, guid, out);
                 }
             } else if run.bind.shown.contains(&guid) {
                 // (R) A freed captive runs a few steps for the way in and is gone FLEE_MS later
@@ -957,6 +1641,13 @@ impl EncounterEngine {
                 }
                 if !gone || now_ms >= since + FLEE_MS {
                     run.bind.shown.remove(&guid);
+                    let slot = &def.roster[i];
+                    if run.lives[i] == Life::Dead {
+                        self.arena.remove_floor_source(guid);
+                    }
+                    if run.lives[i] == Life::Dead && let Some(effect) = def.resolved[&slot.kind].death_effect_id {
+                        out.replies.push(composite_effect(guid, effect, slot.spot));
+                    }
                     out.replies.push(remove(guid));
                 }
             }
@@ -969,6 +1660,7 @@ impl EncounterEngine {
     fn tell(&mut self, run: &Run, out: &mut EncounterOutcome) -> Option<bool> {
         let def = &run.def;
         let me = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+        let pay_bonus = def.rewards.bonus_item_on_completion && !self.in_rehearsal();
         let seen = &mut self.fight_state.seen;
         if !seen.settings {
             seen.settings = true;
@@ -982,12 +1674,29 @@ impl EncounterEngine {
         }
         seen.goals
             .resize(run.goals.len(), (GoalState::Waiting, 0, 0));
+        let mut primary_completed = false;
         for (i, (row, goal)) in def.objectives.iter().zip(&run.goals).enumerate() {
             let (now, was) = ((goal.state, goal.done, goal.of), seen.goals[i]);
             if now == was {
                 continue;
             }
             seen.goals[i] = now;
+            primary_completed |= !row.bonus && was.0 == GoalState::Active && goal.state == GoalState::Done;
+            // Mugwort's strip stays at zero through his farewell. Unregister it
+            // once per player, including non-killers, when that goal checks off.
+            if row.delay_ms > 0 && was.0 == GoalState::Active && goal.state == GoalState::Done
+                && let Some(key) = &row.target.actor
+                && let Some(slot) = def.roster.iter().position(|a| a.boss && &a.key == key)
+            {
+                out.replies.push(boss_display(def.guid(Some(slot)), false));
+            }
+            // Each member sees the transition once. Joining or restoring an already
+            // completed goal populates the HUD from Waiting, never a second grant.
+            if pay_bonus && row.bonus && was.0 == GoalState::Active && goal.state == GoalState::Done
+                && let Some(item) = def.rewards.job_item(self.player_profile, run.now)
+            {
+                out.rewards.push(EncounterReward { items: vec![item], ..Default::default() });
+            }
             if goal.state == GoalState::Waiting {
                 continue;
             }
@@ -1006,9 +1715,14 @@ impl EncounterEngine {
                 out.replies
                     .extend(card::goal_counted(row.text_id, goal.done as i32));
                 if goal.state == GoalState::Done {
-                    out.replies.extend(card::goal_met(row.text_id));
+                    out.replies.extend(card::goal_met(row.text_id, run.def.rules.score.award(row.bonus)));
                 }
             }
+        }
+        // The trophy appears with Goal Complete, not the results card. Replaying
+        // a finished HUD row on join or restore must not award a clear.
+        if primary_completed && run.exit_is_open() {
+            out.facts.push(FightFact::Cleared { fight: run.fight });
         }
         if seen.knockouts != run.knockouts {
             seen.knockouts = run.knockouts;
@@ -1027,18 +1741,19 @@ impl EncounterEngine {
 
     /// The client's leave (41/109). With the exit door open the fight is won and only the walk
     /// to the door is left, so leaving is going out through it (R): the win is paid and
-    /// counted before the player goes home, never lost to the menu. The client has already
-    /// closed its minigame when it sends the leave (native log "MiniGame:LeaveMiniGame"), so
-    /// the results card it would answer is not shown.
+    /// counted before the player goes home, never lost to the menu.
     pub(in crate::encounter) fn leave(&mut self, now_ms: u64) -> io::Result<EncounterOutcome> {
+        // QuitMiniGame marks the live state (00939100); a results Close already
+        // unlinks it (009bd240). Reaching the open door below can itself send results.
+        let native_quit = !self.results_presented;
         let mut out = EncounterOutcome::default();
-        if self.fight_run().is_some_and(Run::exit_is_open) {
+        if !self.in_rehearsal() && self.fight_run().is_some_and(Run::exit_is_open) {
             let exit = Signal::Reached {
                 place: "exit".to_owned(),
             };
             self.run_fact(&exit, now_ms, &mut out);
         }
-        let left = self.exit()?;
+        let left = self.exit_to_world(native_quit)?;
         out.replies.extend(left.replies);
         out.changed |= left.changed;
         out.zoning = left.zoning;
@@ -1060,9 +1775,13 @@ impl EncounterEngine {
         };
         let def = run.def.clone();
         let at = if guid == def.guid(None) {
-            Some(def.exit_spot())
+            let exit = self.ground().snapped(def.exit_spot());
+            if def.place.exit_requires_use && distance(position, exit) > DEFAULT_PROMPT_REACH {
+                return;
+            }
+            Some(exit)
         } else {
-            run.slot_of(guid).map(|i| def.roster[i].spot)
+            run.slot_of(guid).map(|i| run.bind.followers.get(&i).map_or(def.roster[i].spot, |f| f.at))
         };
         // An actor whose `interact` is switched off answers no click.
         let off = |i: usize| def.roster[i].interact.as_ref().is_some_and(|x| !x.enabled);
@@ -1070,11 +1789,81 @@ impl EncounterEngine {
             return;
         }
         // The door and the captives stand still: the click must come from beside them.
-        let present = run.bind.shown.contains(&guid) || run.life(guid) == Some(Life::Alive);
+        let was_live = run.life(guid) == Some(Life::Alive);
+        let present = run.bind.shown.contains(&guid) || was_live;
         if !present || !at.is_some_and(|at| near(position, at, 12.0)) {
             return;
         }
+        if let Some(i) = run.slot_of(guid)
+            && let Some(chest) = def.roster[i].interact.as_ref().and_then(|a| a.chest.as_ref())
+        {
+            let slot = &def.roster[i];
+            if !was_live || distance(position, slot.spot) > wire::OBJECT_REACH as f32 {
+                return;
+            }
+            let member = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+            let under_attack = chest.blocked_while_targeted && self.arena.brains.iter().any(|(&enemy, brain)| {
+                brain.attacking.is_some_and(|(target, until)| target == member && now_ms < until)
+                    && run.life(enemy) == Some(Life::Alive)
+            });
+            if under_attack || slot.guarded_by.as_ref().is_some_and(|tag| run.guarded(tag)) {
+                out.replies.push(crate::chat::actor_say(
+                    guid, chest.blocked_text_id, chest.announce_blocked.then_some(3),
+                ));
+                return;
+            }
+            self.run_fact(&Signal::Talked { guid }, now_ms, out);
+            if self.fight_run().and_then(|r| r.life(guid)) == Some(Life::Used) {
+                out.replies.push(wire::animation(guid, chest.open_animation, false));
+                out.replies.push(composite_effect(guid, chest.effect, slot.spot));
+                if !self.in_rehearsal() {
+                    out.rewards.push(EncounterReward { coins: chest.coins, ..Default::default() });
+                }
+            }
+            return;
+        }
+        let interaction = run.slot_of(guid).and_then(|i| def.roster[i].interact.as_ref());
+        if interaction.is_some_and(|a| a.cure_poison) {
+            if was_live && self.armed && self.state.player_health > 0
+                && self.run_phase() == Some(EncounterPhase::Fighting)
+                && at.is_some_and(|at| distance(position, self.ground().snapped(at)) <= wire::OBJECT_REACH as f32)
+            {
+                self.cure_poison(out);
+            }
+            return;
+        }
+        let gather = interaction.is_some_and(|a| a.gather_at.is_some());
+        let escort = interaction.and_then(|a| a.goal.as_ref()).and_then(|id| {
+            def.objectives.iter().position(|o| o.kind == GoalKind::Escort && o.route.is_none() && o.id == *id)
+        });
+        if let Some(i) = run.slot_of(guid) && (gather || escort.is_some()) {
+            let leader = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+            let reach = if gather { DEFAULT_PROMPT_REACH } else { 5.0 };
+            let Some(at) = at.filter(|at| distance(position, *at) <= reach) else { return };
+            if escort.is_some_and(|g| run.goals[g].state != GoalState::Active) || run.lives[i] != Life::Alive
+                || run.bind.followers.get(&i).is_some_and(|f| gather || f.leader.is_none() || f.leader == Some(leader))
+            {
+                return;
+            }
+            if let Some(run) = self.run.run.as_mut() {
+                run.bind.followers.insert(i, super::run::Follower {
+                    leader: Some(leader), at, moving: false,
+                });
+            }
+            // Only a shared run needs to allow another player to take over.
+            if gather || self.arena.acting.is_none() {
+                out.replies.push(wire::clear_hover(guid));
+            }
+            if let Some(text) = escort.and_then(|g| def.objectives[g].follow_text_id) {
+                out.replies.push(crate::chat::string_say(guid, text));
+            }
+        }
         self.run_fact(&Signal::Talked { guid }, now_ms, out);
+        if was_live && let Some(text) = interaction.and_then(|a| a.dialogue_text_id)
+            && self.fight_run().and_then(|run| run.life(guid)) == Some(Life::Used)
+        {
+            out.dialogue = Some((guid, text));
+        }
     }
 
     /// An enemy of the run reached zero health in this player's action. `true`: the run owns
@@ -1094,7 +1883,15 @@ impl EncounterEngine {
         }
         // The same reading of the engine the tick makes, at once, so the kill's own answer
         // (the goal row, the next wave, the door) rides with the hit.
+        let was_open = run.exit_is_open();
         self.drive(&mut run, &[], now_ms, out);
+        // A solo player can walk straight into the new door on the very next tick.
+        // Use the last arena sample, not the slain enemy's position. Shared runs
+        // test the whole party together in places().
+        if !was_open && run.exit_is_open() && !run.def.place.exit_requires_use && self.arena.acting.is_none() {
+            run.bind.clear_of_exit = self.arena.pace.center
+                .is_some_and(|at| !near(at, run.def.exit_spot(), EXIT_REACH));
+        }
         let ended = self.tell(&run, out);
         self.save_run(&run, out);
         self.run.run = Some(run);
@@ -1177,28 +1974,11 @@ impl EncounterEngine {
         if self.results_presented {
             return;
         }
-        if active.phase == EncounterPhase::Lost {
-            if let Some(d) = self.dungeon() {
-                for (actor, state) in d.enemies.iter().zip(&active.enemies) {
-                    if actor.boss && state.health > 0 && !state.dormant {
-                        out.replies.push(boss_display(actor.guid, false));
-                    }
-                }
-            }
-        }
-        let count = |bonus: bool| {
-            run.def
-                .objectives
-                .iter()
-                .filter(|o| o.bonus == bonus)
-                .count()
-        };
+        self.close_fight_bars(active, &mut out.replies);
         out.replies.push(score_packet(
             active.instance_id,
             active.encounter_id,
             &run.score(now_ms),
-            count(false) as u32,
-            count(true) as u32,
         ));
         out.replies
             .push(minigame(19, active.instance_id, active.encounter_id));
@@ -1220,7 +2000,7 @@ impl EncounterEngine {
             ..ScoreCard::default()
         }
         .scored(&Score::from(&self.wire_data().settings.battle), won);
-        score_packet(active.instance_id, active.encounter_id, &card, 1, 0)
+        score_packet(active.instance_id, active.encounter_id, &card)
     }
 
     /// The run was just won or lost (the results follow).
@@ -1259,7 +2039,7 @@ impl EncounterEngine {
 
     /// What a won fight pays on top of its arena row: (job XP, bonus purse when every bonus
     /// goal is done). `None` for a row with no fight file.
-    pub(in crate::encounter) fn fight_pay(&self) -> Option<(u32, Purse)> {
+    pub(in crate::encounter) fn fight_pay(&self, now_ms: u64) -> Option<(u32, Purse)> {
         let run = self.fight_run()?;
         let all_bonus = run
             .def
@@ -1268,7 +2048,13 @@ impl EncounterEngine {
             .zip(&run.goals)
             .all(|(o, g)| !o.bonus || g.state == GoalState::Done);
         let bonus = if all_bonus {
-            run.def.rewards.bonus.clone()
+            let mut purse = run.def.rewards.bonus.clone();
+            if !run.def.rewards.bonus_item_on_completion
+                && let Some(item) = run.def.rewards.job_item(self.player_profile, now_ms)
+            {
+                purse.items.push(item);
+            }
+            purse
         } else {
             Purse::default()
         };
@@ -1281,6 +2067,18 @@ impl EncounterEngine {
         self.fight_run().map(Run::tags_alive).unwrap_or_default()
     }
 
+    /// Only the active journal can request these scene-local encounters.
+    /// The director's one-shot rules deduplicate party arrivals and reloads.
+    pub(crate) fn enter_quest_fight(&mut self, id: u32, now_ms: u64, out: &mut EncounterOutcome) {
+        let signal = match (self.fight_run().map(|r| r.fight), id) {
+            (Some(14050), 3958551) => "grexan_trainer",
+            (Some(14003), 3958563) => "oakheart_elements",
+            (Some(13076), 3958644) => "rescue_bogse",
+            _ => return,
+        };
+        self.fight_signal(signal, now_ms, out);
+    }
+
     /// A rule of an enemy raised a signal: the fight's script hears it.
     #[allow(dead_code)] // for the brain's `signal` act
     pub(in crate::encounter) fn fight_signal(
@@ -1290,6 +2088,13 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         self.run_fact(&Signal::Named(name.to_owned()), now_ms, out);
+    }
+}
+
+impl Rewards {
+    fn job_item(&self, profile: i32, now_ms: u64) -> Option<(i32, u32)> {
+        let pool = self.bonus_by_job.get(&profile)?;
+        Some((pool[(now_ms % pool.len() as u64) as usize], 1))
     }
 }
 

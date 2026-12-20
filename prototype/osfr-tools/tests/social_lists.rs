@@ -2,7 +2,7 @@
 mod group_invite_wire;
 
 use group_invite_wire::invitation_id;
-use osfr_tools::{social_chat, social_lists};
+use osfr_tools::social_lists;
 
 use social_lists::{
     CharacterIdentity, CharacterLookup, FriendResultCode, GroupMemberRecord, GroupRecordName,
@@ -262,7 +262,6 @@ fn ignore_add_remove_and_target_ignore_blocks_group_invite() {
         .add_ignore(101, &identity(20, 202, "FixtureB").name, &directory)
         .unwrap();
     assert_eq!((family(&ignored[0]), sub(&ignored[0])), (112, 2));
-    let _: social_chat::IgnoreLists = social.chat_ignore_lists();
 
     let invite = social.invite_to_group(202, &name_a, &directory, 0).unwrap();
     assert_eq!(invite.len(), 1);
@@ -277,6 +276,114 @@ fn ignore_add_remove_and_target_ignore_blocks_group_invite() {
         .remove_ignore(101, &identity(20, 202, "FixtureB").name, &directory)
         .unwrap();
     assert_eq!((family(&removed[0]), sub(&removed[0])), (112, 3));
+}
+
+#[test]
+fn ignore_cancels_crossed_friend_requests_and_preserves_unrelated_offline_requests() {
+    let (mut social, directory) = service(3);
+    let a = identity(10, 101, "FixtureA").name;
+    let b = identity(20, 202, "FixtureB").name;
+    social.login(101).unwrap();
+    social.login(202).unwrap();
+    social.request_friend(101, &b, &directory).unwrap();
+    social.request_friend(202, &a, &directory).unwrap();
+    social.disconnect(202).unwrap();
+    social.request_friend(303, &b, &directory).unwrap();
+
+    let out = social.add_ignore(101, &b, &directory).unwrap();
+    assert_eq!(out.len(), 1);
+    assert_eq!(out[0].recipient_guid, 101);
+    assert!(social.profile(101).unwrap().pending_from.is_empty());
+    assert!(!social.profile(202).unwrap().pending_from.contains_key(&101));
+    let denied = social.request_friend(101, &b, &directory).unwrap();
+    assert_eq!(denied.len(), 1);
+    assert_eq!(denied[0].bytes[3], FriendResultCode::TimedOut.wire() as u8);
+    let login = social.login(202).unwrap();
+    let mut invites = login.iter().filter(|m| family(m) == 26 && sub(m) == 16);
+    assert_eq!(&invites.next().unwrap().bytes[4..12], &303u64.to_le_bytes());
+    assert!(invites.next().is_none());
+    social.remove_ignore(101, &b, &directory).unwrap();
+    for (target, sender) in [(101, 202), (202, 101)] {
+        assert_eq!(
+            social.respond_friend(target, sender, true),
+            Err(SocialError::NoPendingFriendRequest)
+        );
+        assert!(social.profile(target).unwrap().friends.is_empty());
+    }
+    social.respond_friend(202, 303, true).unwrap();
+    assert!(social.profile(202).unwrap().friends.contains_key(&303));
+}
+
+#[test]
+fn ignored_pending_friend_rows_from_older_saves_do_not_reopen_or_accept() {
+    let (mut social, directory) = service(3);
+    let a = identity(10, 101, "FixtureA").name;
+    let b = identity(20, 202, "FixtureB").name;
+    social.request_friend(101, &b, &directory).unwrap();
+    social.profile_mut(202).unwrap().ignored.insert(101, a);
+    let login = social.login(202).unwrap();
+    assert!(!login.iter().any(|m| family(m) == 26 && sub(m) == 16));
+    assert!(social.profile(202).unwrap().pending_from.is_empty());
+
+    // An offline requester may only be loaded when the answer arrives.
+    social.profile_mut(202).unwrap().ignored.clear();
+    social.request_friend(101, &b, &directory).unwrap();
+    social.profile_mut(101).unwrap().ignored.insert(202, b);
+    assert_eq!(
+        social.respond_friend(202, 101, true),
+        Err(SocialError::NoPendingFriendRequest)
+    );
+    assert!(social.profile(202).unwrap().pending_from.is_empty());
+    assert!(social.profile(101).unwrap().friends.is_empty());
+    assert!(social.profile(202).unwrap().friends.is_empty());
+}
+
+#[test]
+fn ignore_releases_only_the_blocked_group_slot_and_stale_replies_cannot_join() {
+    let (mut social, directory) = service(3);
+    for guid in [101, 202, 303, 404] {
+        social.login(guid).unwrap();
+    }
+    let a = identity(10, 101, "FixtureA").name;
+    let b = identity(20, 202, "FixtureB").name;
+    let c = identity(30, 303, "FixtureC").name;
+    let d = identity(40, 404, "FixtureD").name;
+    let old = social.invite_to_group(101, &b, &directory, 0).unwrap();
+    let stale = invitation_id(&old, 202);
+    let other = social.invite_to_group(101, &c, &directory, 0).unwrap();
+    let group = social.group_of(101).unwrap();
+    social.add_ignore(202, &a, &directory).unwrap();
+    assert!(social.group_invitee(202).is_none());
+    assert_eq!(social.group_invitee(303), Some((group, 101)));
+    let replacement = social.invite_to_group(101, &d, &directory, 1).unwrap();
+    let id = invitation_id(&replacement, 404);
+    social.remove_ignore(202, &a, &directory).unwrap();
+    let denied = social.respond_group_invite(202, stale, true, 2).unwrap();
+    assert_eq!(denied.len(), 1);
+    assert_eq!(denied[0].recipient_guid, 202);
+    assert_eq!(denied[0].bytes, encode_group_result(5, 3));
+    social.respond_group_invite(404, id, true, 3).unwrap();
+    social
+        .respond_group_invite(303, invitation_id(&other, 303), true, 4)
+        .unwrap();
+    assert_eq!(social.group_members(group).unwrap(), &[101, 404, 303]);
+
+    // The promoted leader cannot use a direct 40/1 to bypass the wheel's ignore rule.
+    social.add_ignore(404, &b, &directory).unwrap();
+    social.disconnect(101).unwrap();
+    assert_eq!(social.group_leader(group), Some(404));
+    assert!(!social.can_group_invite(404, 202));
+    let denied = social.invite_to_group(404, &b, &directory, 5).unwrap();
+    assert_eq!(denied.len(), 1);
+    assert_eq!(denied[0].recipient_guid, 404);
+    assert_eq!(denied[0].bytes, encode_group_result(2, 2));
+    assert!(social.group_invitee(202).is_none());
+    social.remove_ignore(404, &b, &directory).unwrap();
+    let fresh = social.invite_to_group(404, &b, &directory, 6).unwrap();
+    social
+        .respond_group_invite(202, invitation_id(&fresh, 202), true, 7)
+        .unwrap();
+    assert_eq!(social.group_members(group).unwrap(), &[404, 303, 202]);
 }
 
 #[test]

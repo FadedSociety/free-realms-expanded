@@ -13,7 +13,8 @@
 //! is inflated under an exact size limit, its row filters are checked, and it is compressed anew.
 //! Paths come from the guid alone; nothing in the request names a file on disk.
 use std::{
-    fs, io,
+    fs,
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 
@@ -46,6 +47,9 @@ pub fn request_length(raw: &[u8]) -> Result<Option<usize>, &'static str> {
             Ok(None)
         };
     };
+    if end > MAX_HEADERS {
+        return Err("headers too long");
+    }
     let length = header(&raw[..end], "content-length")
         .and_then(|value| value.parse::<usize>().ok())
         .ok_or("no content length")?;
@@ -60,8 +64,8 @@ pub fn request_length(raw: &[u8]) -> Result<Option<usize>, &'static str> {
 pub fn parse_request(raw: &[u8]) -> Result<Upload, &'static str> {
     let end = find(raw, b"\r\n\r\n").ok_or("no headers")?;
     let head = &raw[..end];
-    if !head.starts_with(b"POST /") {
-        return Err("not a POST");
+    if !head.starts_with(b"POST /image HTTP/") {
+        return Err("not a portrait POST");
     }
     if header(head, "content-type").as_deref() != Some(CONTENT_TYPE) {
         return Err("wrong content type");
@@ -100,11 +104,14 @@ fn parse_multipart(body: &[u8]) -> Result<Upload, &'static str> {
         let name = quoted(&disposition, "name").ok_or("no part name")?;
         let file = quoted(&disposition, "filename");
         match (name.as_str(), file.as_deref()) {
-            ("imageType", None) => image_type = Some(data == b"portrait"),
-            ("characterId", None) => {
-                guid = std::str::from_utf8(data)
-                    .ok()
-                    .and_then(|v| v.parse::<u64>().ok())
+            ("imageType", None) if image_type.is_none() => image_type = Some(data == b"portrait"),
+            ("characterId", None) if guid.is_none() => {
+                guid = Some(
+                    std::str::from_utf8(data)
+                        .ok()
+                        .and_then(|v| v.parse::<u64>().ok())
+                        .ok_or("no character")?,
+                );
             }
             ("imageFile", Some("portrait.png")) if portrait.is_none() => {
                 png_part(head)?;
@@ -230,33 +237,74 @@ fn character_dir(root: &Path, guid: u64) -> PathBuf {
     root.join(guid.to_string())
 }
 
-/// Store an upload's images (each written beside, then renamed into place).
-pub fn store(root: &Path, upload: &Upload) -> io::Result<()> {
-    let dir = character_dir(root, upload.character_guid);
-    fs::create_dir_all(&dir)?;
-    let write =
-        |name: &str, bytes: &[u8]| crate::character_store::replace_bytes(&dir.join(name), bytes);
-    if let Some(headshot) = &upload.headshot {
-        write("headshot.png", headshot)?;
+/// The gateway is the sole writer. Never follow a link from one character to another.
+fn checked_dir(root: &Path, guid: u64, create: bool) -> io::Result<PathBuf> {
+    let dir = character_dir(root, guid);
+    for path in [root, dir.as_path()] {
+        if create {
+            fs::create_dir_all(path)?;
+        }
+        if !fs::symlink_metadata(path)?.is_dir() {
+            return Err(io::Error::other("not a portrait directory"));
+        }
     }
-    if let Some((portrait, crc)) = &upload.portrait {
-        write("portrait.png", portrait)?;
-        write("portrait.crc", &crc.to_le_bytes())?;
-    }
-    Ok(())
+    Ok(dir)
 }
 
-/// A stored image for 156/3: `Headshot` or `Portrait`, empty when none was uploaded.
+/// A refresh replaces the portrait and invalidates the old thumbnail even if no new one
+/// arrived. An interrupted multi-file replacement stays unavailable until a complete retry.
+pub fn store(root: &Path, upload: &Upload) -> io::Result<()> {
+    let dir = checked_dir(root, upload.character_guid, true)?;
+    let write =
+        |name: &str, bytes: &[u8]| crate::character_store::replace_bytes(&dir.join(name), bytes);
+    let Some((portrait, crc)) = &upload.portrait else {
+        if let Some(headshot) = &upload.headshot {
+            write("headshot.png", headshot)?;
+        }
+        return Ok(());
+    };
+    write(".pending", &[])?;
+    write("portrait.png", portrait)?;
+    write("portrait.crc", &crc.to_le_bytes())?;
+    if let Some(headshot) = &upload.headshot {
+        write("headshot.png", headshot)?;
+    } else if let Err(error) = fs::remove_file(dir.join("headshot.png"))
+        && error.kind() != io::ErrorKind::NotFound
+    {
+        return Err(error);
+    }
+    fs::remove_file(dir.join(".pending"))
+}
+
+/// A 156/3 with no image still resolves the client's request using its appearance record.
+/// Bound the read before allocating and never relay unchecked bytes from an old save.
 pub fn image(root: &Path, guid: u64, provider: &str) -> Vec<u8> {
-    let name = match provider {
-        "Headshot" => "headshot.png",
-        "Portrait" => "portrait.png",
+    let (name, size) = match provider {
+        "Headshot" => ("headshot.png", HEADSHOT),
+        "Portrait" => ("portrait.png", PORTRAIT),
         _ => return Vec::new(),
     };
-    fs::read(character_dir(root, guid).join(name))
-        .ok()
-        .filter(|bytes| bytes.len() <= MAX_REQUEST)
-        .unwrap_or_default()
+    let Ok(dir) = checked_dir(root, guid, false) else {
+        return Vec::new();
+    };
+    if dir.join(".pending").try_exists().unwrap_or(true) {
+        return Vec::new();
+    }
+    let path = dir.join(name);
+    let Ok(meta) = fs::symlink_metadata(&path) else {
+        return Vec::new();
+    };
+    if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_REQUEST as u64 {
+        return Vec::new();
+    }
+    let mut bytes = vec![0; meta.len() as usize];
+    if fs::File::open(path)
+        .and_then(|mut file| file.read_exact(&mut bytes))
+        .is_err()
+    {
+        return Vec::new();
+    }
+    rebuild_png(&bytes, size).unwrap_or_default()
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

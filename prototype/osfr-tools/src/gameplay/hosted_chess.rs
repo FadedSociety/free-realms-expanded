@@ -71,13 +71,19 @@ impl Gameplay {
     pub(crate) fn hosted_table(&self) -> Option<u64> {
         let chess = self.chess.as_ref().and_then(ChessService::hosted_table);
         let derby = || self.derby.as_ref()?.hosted_room().map(u64::from);
-        chess.or(self.checkers.hosted_table()).or_else(derby)
+        let pirates = || self.pirates_table().map(u64::from);
+        chess.or(self.checkers.hosted_table()).or_else(derby).or_else(pirates)
+            .or_else(|| self.soccer_room.as_ref().map(|room| u64::from(room.id)))
     }
 
     /// The World no longer holds the game this player sits in.
     pub(crate) fn orphan_table(&mut self) {
         if let Some(derby) = self.derby.as_mut() {
             derby.orphan();
+        }
+        self.orphan_pirates();
+        if let Some(room) = &mut self.soccer_room {
+            room.lost = true;
         }
     }
 
@@ -94,6 +100,8 @@ impl Gameplay {
                     mine.lend(*derby);
                 }
             }
+            HostedTable::Pirates(pirates) => self.lend_pirates(*pirates),
+            HostedTable::Soccer(table) => self.lend_soccer(table),
         }
     }
 
@@ -106,6 +114,13 @@ impl Gameplay {
             Some((HostedTable::Derby(Box::new(table)), crate::hosted_table::messages(relay)))
         };
         let board = chess.or(checkers.map(|(game, relay)| (HostedTable::Checkers(game), relay)));
-        board.or_else(derby)
+        if let Some(found) = board.or_else(derby) {
+            return Some(found);
+        }
+        if let Some((table, relay)) = self.reclaim_soccer() {
+            return Some((HostedTable::Soccer(table), crate::hosted_table::messages(relay)));
+        }
+        let (table, relay) = self.reclaim_pirates()?;
+        Some((HostedTable::Pirates(Box::new(table)), crate::hosted_table::messages(relay)))
     }
 }

@@ -6,6 +6,8 @@
 //! chest), `settle_pets` and the housing request the busy gate reads.
 #[path = "support/pet_care.rs"]
 mod care;
+#[path = "support/collection_treasure.rs"]
+mod collection_treasure;
 #[path = "common/gateway_packets.rs"]
 mod gateway_packets;
 #[path = "common/item_catalogue.rs"]
@@ -505,6 +507,67 @@ fn a_pet_with_a_low_mood_a_vanity_pet_and_a_busy_one_never_dig() {
 }
 
 #[test]
+fn a_pet_catches_up_and_finds_reachable_treasure_at_atlas_arrivals() {
+    let travel = json::read(&content_dir().join("travel.json"));
+    let points = travel["points"].as_array().unwrap();
+    let (service, pet) = dog();
+    let range = treasure()["open_range"].as_f64().unwrap() as f32;
+    for name in [
+        "Snowhill",
+        "Briarwood",
+        "Blackspore",
+        "Cobblestone Village",
+        "Shrouded Glade",
+        "Briarheart",
+        "Wugachug",
+    ] {
+        let point = points.iter().find(|row| row["name"] == name).unwrap();
+        let mut dig = Dig::new(service.clone(), pet, 0, START);
+        dig.owner = serde_json::from_value(point["spawn"].clone()).unwrap();
+        dig.step();
+        let caught = dig.service.view(OWNER).unwrap().position;
+        assert!(distance(dig.owner, caught) <= range, "{name}: first tick");
+        let chest = dig.until_chest(120_000).unwrap().chest().unwrap();
+        assert!(distance(dig.owner, spot(&chest)) <= range, "{name}: chest");
+    }
+}
+
+#[test]
+fn a_distant_click_or_unreachable_ground_cannot_spend_a_find() {
+    let mut dig = Dig::on(
+        content_with(|document| {
+            document["follow"]["go_timeout_ms"] = json!(60_000);
+            let treasure = &mut document["treasure"];
+            treasure["find_min_ms"] = json!(1_000);
+            treasure["find_max_ms"] = json!(1_000);
+            treasure["find_chance"] = json!(1.0);
+        }),
+        0,
+    );
+    let target = [20.0, 0.0, 0.0, 0.0];
+    let click = dig
+        .service
+        .follow_location(target, dig.owner, |_, _| Some(0.0), None, START);
+    assert_eq!(click.private, [pet_wire::can_go_reply(target, true)]);
+    assert!(!digs(&mut dig, 30_000), "waiting far away is not a hunt");
+    assert_eq!(dig.found_at(), None);
+
+    // Resume beside the owner. The intervening ground is below the open radius.
+    dig.owner = [100.0, 0.0, 0.0];
+    for _ in 0..60 {
+        dig.at += TICK;
+        dig.service
+            .follow_owner(OWNER, dig.owner, |_, _| None, None, false, dig.at);
+        let wire = dig
+            .service
+            .treasure_tick(false, dig.owner, |_, _| Some(-50.0), dig.at, WALL);
+        assert!(!wire.changed && !dig.service.has_treasure());
+    }
+    assert_eq!(dig.found_at(), None);
+    assert!(digs(&mut dig, 30_000), "reachable ground permits a fresh hunt");
+}
+
+#[test]
 fn the_mood_threshold_and_the_find_chance_are_live_data() {
     for seed in SEEDS {
         // Mood starts at the shipped starting level and falls while summoned: a threshold a few
@@ -783,7 +846,7 @@ fn the_tiers_follow_their_weights_and_pay_from_their_tables() {
         // The chest holds exactly what the table says: its coins and one item of the tier (or a bonus one).
         let grant = dog
             .service
-            .open_treasure(spawn.actor_id, OWNER, dog.owner, dog.at)
+            .open_treasure(spawn.actor_id, OWNER, dog.owner, dog.at, |_| true)
             .unwrap();
         assert_eq!(u64::from(grant.coins), tier["coins"].as_u64().unwrap());
         assert_eq!(grant.items.len(), 1);
@@ -831,31 +894,31 @@ fn opening_pays_the_grant_once_and_refuses_everything_else_without_a_change() {
     // Refusals: another owner, too far, a guid that is not the chest, a chest past its lifetime.
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER + 1, near, now)
+            .open_treasure(guid, OWNER + 1, near, now, |_| true)
             .unwrap_err(),
         TreasureRefusal::NotYours
     );
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER, [200.0, 0.0, 0.0], now)
+            .open_treasure(guid, OWNER, [200.0, 0.0, 0.0], now, |_| true)
             .unwrap_err(),
         TreasureRefusal::TooFar
     );
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER, [f32::NAN, 0.0, 0.0], now)
+            .open_treasure(guid, OWNER, [f32::NAN, 0.0, 0.0], now, |_| true)
             .unwrap_err(),
         TreasureRefusal::TooFar
     );
     assert_eq!(
         dog.service
-            .open_treasure(guid ^ 1, OWNER, near, now)
+            .open_treasure(guid ^ 1, OWNER, near, now, |_| true)
             .unwrap_err(),
         TreasureRefusal::Gone
     );
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER, near, now + rule("lifetime_ms"))
+            .open_treasure(guid, OWNER, near, now + rule("lifetime_ms"), |_| true)
             .unwrap_err(),
         TreasureRefusal::Gone
     );
@@ -865,9 +928,9 @@ fn opening_pays_the_grant_once_and_refuses_everything_else_without_a_change() {
     );
     assert_eq!(dog.service.document_value(), before);
     // Reading the grant twice gives the same grant: opening rolls nothing.
-    let grant = dog.service.open_treasure(guid, OWNER, near, now).unwrap();
+    let grant = dog.service.open_treasure(guid, OWNER, near, now, |_| true).unwrap();
     assert_eq!(
-        dog.service.open_treasure(guid, OWNER, near, now).unwrap(),
+        dog.service.open_treasure(guid, OWNER, near, now, |_| true).unwrap(),
         grant
     );
     // Clearing removes the chest for the owner alone; a second open and a second clear find nothing.
@@ -876,7 +939,7 @@ fn opening_pays_the_grant_once_and_refuses_everything_else_without_a_change() {
     assert!(!dog.service.has_treasure());
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER, near, now)
+            .open_treasure(guid, OWNER, near, now, |_| true)
             .unwrap_err(),
         TreasureRefusal::Gone,
         "a chest opens once"
@@ -912,7 +975,7 @@ fn an_unopened_chest_expires_for_the_owner_alone_and_its_cooldown_stays() {
     assert!(!dog.service.has_treasure());
     assert_eq!(
         dog.service
-            .open_treasure(guid, OWNER, dog.owner, dog.at)
+            .open_treasure(guid, OWNER, dog.owner, dog.at, |_| true)
             .unwrap_err(),
         TreasureRefusal::Gone
     );

@@ -4,10 +4,11 @@
   "kind": "dungeon",
   "title_id": 71770,
   "description_id": 74906,
-  "icon_id": 310,
+  "icon_id": 9554,
   "difficulty": 1,
   "entry": {
-    "min_combat_level": 0
+    "min_combat_level": 0,
+    "interact": {"npc_guid": 100003000016}
   },
   "place": {
     "zone": 1205,
@@ -17,6 +18,8 @@
       14.49,
       302.11
     ],
+    "heading": [0, 0, -1],
+    "exit_requires_use": true,
     "exit_door": [
       302.39,
       2.77,
@@ -28,6 +31,7 @@
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
+    "wire": {"lives": true},
     "score": {
       "per_enemy": 300,
       "per_knockout_left": 25000,
@@ -37,329 +41,206 @@
     }
   },
   "kinds": {
-    "cultist_initiate": {
-      "definition_id": 1301601,
-      "name": "Cultist Initiate",
-      "name_id": 440726,
-      "model_id": 500,
-      "rank": "normal"
-    },
-    "w58_fairy_cultist_l3_enemy": {
-      "definition_id": 930010,
-      "name": "Fairy Cultist",
-      "name_id": 441992,
-      "model_id": 500,
-      "rank": "normal"
+    "fairy_guard": {"definition_id": 1301603, "name": "Fairy Guard", "name_id": 384961, "model_id": 651, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 10, "chase_limit": 18}},
+    "w58_fairy_cultist_l3_enemy": {"definition_id": 930010, "name": "Fairy Cultist", "name_id": 441992, "model_id": 500, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 11, "chase_limit": 18}},
+    "fairy_acolyte": {"definition_id": 1301604, "name": "Fairy Acolyte", "name_id": 74498, "model_id": 500, "rank": "tough", "nameplate": "prominent", "max_health": 1900, "behaviour": {"notice": 12, "chase_limit": 18, "stance": {"move": "keep_away", "min": 3, "max": 7, "attack": "bixie_mage_cast"}}},
+    "sporeling": {"definition_id": 1301605, "name": "Shambler Sporeling", "name_id": 74961, "model_id": 71, "rank": "minion", "scale": 0.55, "nameplate": "normal", "behaviour": {"notice": 11, "chase_limit": 18}},
+    "transformed": {"definition_id": 1301606, "name": "Transformed Shambler", "name_id": 75422, "model_id": 72, "rank": "tough", "nameplate": "prominent", "max_health": 3900, "behaviour": {"notice": 10, "chase_limit": 18}},
+    "pillar": {"definition_id": 1301602, "name": "Dark Crystal", "name_id": 74916, "model_id": 683, "rank": "object", "max_health": 1, "nameplate": "hidden", "death_effect_id": 5195, "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}},
+    "cage": {"definition_id": 1301607, "name": "Cage", "name_id": 18901, "model_id": 367, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true}},
+    "prisoner": {"definition_id": 1301608, "name": "Disoriented Prisoner", "name_id": 76865, "model_id": 184, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 8, "chase_limit": 15}},
+    "chest": {
+      "definition_id": 1301609, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally",
+      "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424596, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 16}}
     },
     "illusionist_liana": {
-      "definition_id": 1301619,
-      "name": "Illusionist Liana",
-      "name_id": 74894,
-      "model_id": 458,
-      "rank": "dungeon_boss",
-      "boss": true
+      "definition_id": 1301619, "name": "Illusionist Liana", "name_id": 74894, "model_id": 353, "rank": "dungeon_boss", "boss": true,
+      "max_health": 5320, "nameplate": "normal", "boss_bar_hit_to_results": true,
+      "behaviour": {
+        "mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": "mine_fireball"},
+        "rules": [
+          {"id": "engage", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "liana_engaged"}}]}
+        ]
+      }
+    },
+    "illusion": {
+      "definition_id": 1301618, "name": "Liana's Illusion", "name_id": 74934, "model_id": 353, "rank": "normal",
+      "nameplate": "normal", "wake_effect_id": 46, "behaviour": {"notice": 20, "stance": {"move": "keep_away", "min": 3, "max": 9, "attack": "mine_fireball"}}
     }
   },
   "actors": {
-    "g1": {
-      "definition": "cultist_initiate",
-      "at": [
-        265.65,
-        7.56,
-        272.93
-      ],
-      "heading": 0.14,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        267.69,
-        7.64,
-        270.83
-      ],
-      "heading": -0.038,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "cultist_initiate",
-      "at": [
-        263.13,
-        7.91,
-        269.65
-      ],
-      "heading": 0.278,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        308.57,
-        12.16,
-        223.9
-      ],
-      "heading": -1.083,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "cultist_initiate",
-      "at": [
-        304.99,
-        12.0,
-        223.79
-      ],
-      "heading": -0.966,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        304.06,
-        11.76,
-        226.61
-      ],
-      "heading": -1.105,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "cultist_initiate",
-      "at": [
-        354.01,
-        9.12,
-        249.09
-      ],
-      "heading": -2.187,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        352.67,
-        9.63,
-        244.79
-      ],
-      "heading": -1.946,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "cultist_initiate",
-      "at": [
-        355.64,
-        9.97,
-        245.09
-      ],
-      "heading": -1.889,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        352.79,
-        17.49,
-        205.39
-      ],
-      "heading": 0.061,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "cultist_initiate",
-      "at": [
-        350.36,
-        17.62,
-        206.93
-      ],
-      "heading": 0.511,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        350.07,
-        17.79,
-        203.89
-      ],
-      "heading": 0.368,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "cultist_initiate",
-      "at": [
-        289.9,
-        16.53,
-        196.36
-      ],
-      "heading": 2.219,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        293.93,
-        17.09,
-        195.63
-      ],
-      "heading": 2.593,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "cultist_initiate",
-      "at": [
-        294.15,
-        17.01,
-        199.38
-      ],
-      "heading": 2.849,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        265.42,
-        10.89,
-        151.71
-      ],
-      "heading": -0.699,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "cultist_initiate",
-      "at": [
-        269.5,
-        11.58,
-        151.78
-      ],
-      "heading": -0.909,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "at": [
-        264.86,
-        10.9,
-        155.07
-      ],
-      "heading": -0.883,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "illusionist_liana",
-      "at": [
-        310.29,
-        2.3,
-        112.39
-      ],
-      "heading": -2.284,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.2
-    }
+    "entry_guard_1": {"definition": "fairy_guard", "at": [264, 8.09, 265], "heading": 0.38},
+    "entry_guard_2": {"definition": "fairy_guard", "at": [266, 7.9, 267], "heading": 0.25},
+    "entry_guard_3": {"definition": "fairy_guard", "at": [271, 7.7, 261], "heading": -0.35},
+    "entry_cultist_1": {"definition": "w58_fairy_cultist_l3_enemy", "at": [268, 7.86, 264], "heading": -0.1},
+    "entry_cultist_2": {"definition": "w58_fairy_cultist_l3_enemy", "at": [264, 8.19, 263], "heading": 0.3},
+    "pillar_1": {"definition": "pillar", "at": [268, 7.88, 260]},
+    "cell_guard_1": {"definition": "fairy_guard", "at": [254, 15, 235], "heading": -0.45},
+    "cell_guard_2": {"definition": "fairy_guard", "at": [260, 15, 229], "heading": -0.57},
+    "cell_guard_3": {"definition": "fairy_guard", "at": [253, 15, 227], "heading": -0.28},
+    "cell_cultist_1": {"definition": "w58_fairy_cultist_l3_enemy", "at": [258, 15, 234], "heading": -0.73},
+    "cell_cultist_2": {"definition": "w58_fairy_cultist_l3_enemy", "at": [259, 15, 224], "heading": -0.33},
+    "cell_cultist_3": {"definition": "w58_fairy_cultist_l3_enemy", "at": [256, 15, 218], "heading": -0.05},
+    "pillar_2": {"definition": "pillar", "at": [257, 14.4, 213]},
+    "cage_1": {"definition": "cage", "at": [264, 15, 237], "heading": -2.05},
+    "prisoner_1": {"definition": "prisoner", "at": [262, 15, 236], "heading": -2.05, "dormant": true},
+    "cage_2": {"definition": "cage", "at": [251, 15, 232], "heading": 1.57},
+    "prisoner_2": {"definition": "prisoner", "at": [253, 15, 231], "heading": 1.57, "dormant": true},
+    "ledge_shambler": {"definition": "transformed", "at": [258, 29.43, 245], "heading": -1.74},
+    "pillar_3": {"definition": "pillar", "at": [256, 29.43, 246]},
+    "chest_1": {"definition": "chest", "at": [262, 29.43, 243], "heading": -1.63},
+    "cage_3": {"definition": "cage", "at": [264, 28.99, 235], "heading": -0.42},
+    "prisoner_3": {"definition": "prisoner", "at": [264, 29.18, 237], "heading": -0.42, "dormant": true},
+    "inner_guard_1": {"definition": "fairy_guard", "at": [290, 7.79, 252], "heading": -0.64},
+    "inner_guard_2": {"definition": "fairy_guard", "at": [289, 8.16, 246], "heading": -0.28},
+    "inner_guard_3": {"definition": "fairy_guard", "at": [296, 8.41, 247], "heading": -0.49},
+    "inner_guard_4": {"definition": "fairy_guard", "at": [292, 9.05, 239], "heading": 0.18},
+    "inner_cultist_1": {"definition": "w58_fairy_cultist_l3_enemy", "at": [298, 9.3, 238], "heading": -0.58},
+    "inner_cultist_2": {"definition": "w58_fairy_cultist_l3_enemy", "at": [297, 10.9, 231], "heading": -0.39},
+    "pillar_4": {"definition": "pillar", "at": [293, 9.15, 237]},
+    "bend_cultist": {"definition": "w58_fairy_cultist_l3_enemy", "at": [304, 11.87, 225], "heading": -0.74},
+    "pillar_5": {"definition": "pillar", "at": [307, 12.12, 222]},
+    "ramp_guard": {"definition": "fairy_guard", "at": [320, 14.67, 226], "heading": -1.82},
+    "gallery_guard": {"definition": "fairy_guard", "at": [318, 18.99, 241], "heading": 2.87},
+    "gallery_cultist_1": {"definition": "w58_fairy_cultist_l3_enemy", "at": [318, 20.01, 248], "heading": 2.93},
+    "gallery_cultist_2": {"definition": "w58_fairy_cultist_l3_enemy", "at": [321, 19.95, 246], "heading": -3.03},
+    "gallery_shambler": {"definition": "transformed", "at": [320, 20.05, 250], "heading": 3.12},
+    "pillar_6": {"definition": "pillar", "at": [319, 19.95, 245]},
+    "chest_2": {"definition": "chest", "at": [317, 20.01, 249], "heading": 2.5},
+    "cage_4": {"definition": "cage", "at": [322, 19.98, 267], "heading": 3.05},
+    "prisoner_4": {"definition": "prisoner", "at": [322, 19.97, 265], "heading": 3.05, "dormant": true},
+    "cage_5": {"definition": "cage", "at": [325, 19.9, 268], "heading": -3.04},
+    "prisoner_5": {"definition": "prisoner", "at": [325, 19.88, 266], "heading": -3.04, "dormant": true},
+    "cage_6": {"definition": "cage", "at": [331, 19.34, 268], "heading": 3.02},
+    "prisoner_6": {"definition": "prisoner", "at": [331, 19.37, 265], "heading": 3.02, "dormant": true},
+    "cage_7": {"definition": "cage", "at": [335, 19.38, 266], "heading": -2.62},
+    "prisoner_7": {"definition": "prisoner", "at": [333, 19.38, 265], "heading": -2.62, "dormant": true},
+    "lower_spore_1": {"definition": "sporeling", "at": [336, 8.87, 252], "heading": -1.48},
+    "lower_spore_2": {"definition": "sporeling", "at": [340, 9.16, 253], "heading": -1.56},
+    "lower_spore_3": {"definition": "sporeling", "at": [344, 9.3, 249], "heading": -1.32},
+    "lower_spore_4": {"definition": "sporeling", "at": [342, 9.49, 246], "heading": -1.12},
+    "lower_spore_5": {"definition": "sporeling", "at": [347, 9.14, 249], "heading": -1.39},
+    "switchback_spore_1": {"definition": "sporeling", "at": [358, 10.17, 246], "heading": -1.28},
+    "switchback_spore_2": {"definition": "sporeling", "at": [360, 10.36, 244], "heading": -1.12},
+    "switchback_spore_3": {"definition": "sporeling", "at": [363, 10.66, 243], "heading": -0.97},
+    "acolyte_1": {"definition": "fairy_acolyte", "at": [351, 18.19, 214], "heading": 0.54},
+    "escort_1a": {"definition": "sporeling", "at": [358, 17.34, 216], "heading": 0.13},
+    "escort_1b": {"definition": "sporeling", "at": [354, 17.33, 217], "heading": 0.38},
+    "escort_1c": {"definition": "sporeling", "at": [352, 18.04, 212], "heading": 0.42},
+    "pillar_7": {"definition": "pillar", "at": [356, 17.38, 216]},
+    "acolyte_2": {"definition": "fairy_acolyte", "at": [343, 18.08, 193], "heading": 0.53},
+    "escort_2a": {"definition": "sporeling", "at": [346, 18.08, 198], "heading": 0.64},
+    "escort_2b": {"definition": "sporeling", "at": [344, 18.08, 195], "heading": 0.55},
+    "escort_2c": {"definition": "sporeling", "at": [341, 18.08, 197], "heading": 0.68},
+    "acolyte_3": {"definition": "fairy_acolyte", "at": [306, 20.63, 190], "heading": 1.53},
+    "escort_3a": {"definition": "sporeling", "at": [319, 20.42, 191], "heading": 1.43},
+    "escort_3b": {"definition": "sporeling", "at": [315, 20.66, 192], "heading": 1.56},
+    "escort_3c": {"definition": "sporeling", "at": [309, 20.75, 191], "heading": 1.66},
+    "escort_3d": {"definition": "sporeling", "at": [304, 20.16, 193], "heading": 1.7},
+    "pillar_8": {"definition": "pillar", "at": [312, 20.72, 190]},
+    "acolyte_4": {"definition": "fairy_acolyte", "at": [280, 14.86, 193], "heading": 1.52},
+    "escort_4a": {"definition": "sporeling", "at": [291, 16.81, 192], "heading": 1.56},
+    "escort_4b": {"definition": "sporeling", "at": [289, 16.44, 194], "heading": 1.78},
+    "escort_4c": {"definition": "sporeling", "at": [283, 15.36, 195], "heading": 1.74},
+    "escort_4d": {"definition": "sporeling", "at": [278, 14.65, 192], "heading": 1.45},
+    "cage_8": {"definition": "cage", "at": [268, 14.39, 198], "heading": 2.86},
+    "prisoner_8": {"definition": "prisoner", "at": [269, 14.39, 196], "heading": 2.86, "dormant": true},
+    "wall_shambler": {"definition": "transformed", "at": [266, 14.39, 189], "heading": 0.84},
+    "pillar_9": {"definition": "pillar", "at": [252, 11.54, 163]},
+    "pillar_10": {"definition": "pillar", "at": [281, 13.75, 157]},
+    "overlook_guard": {"definition": "fairy_guard", "at": [280, 13.49, 155], "heading": -1.45},
+    "overlook_cultist_1": {"definition": "w58_fairy_cultist_l3_enemy", "at": [282, 13.53, 153], "heading": -1.26},
+    "overlook_cultist_2": {"definition": "w58_fairy_cultist_l3_enemy", "at": [288, 13.68, 149], "heading": -1.28},
+    "overlook_shambler": {"definition": "transformed", "at": [287, 13.56, 152], "heading": -1.36},
+    "pool_cultist": {"definition": "w58_fairy_cultist_l3_enemy", "at": [303, 2.45, 130], "heading": 0},
+    "pool_spore_1": {"definition": "sporeling", "at": [300, 2.95, 132], "heading": 0.22},
+    "pool_spore_2": {"definition": "sporeling", "at": [300, 2.9, 128], "heading": 0.2},
+    "pool_spore_3": {"definition": "sporeling", "at": [305, 2.33, 129], "heading": -0.24},
+    "pool_spore_4": {"definition": "sporeling", "at": [302, 2.62, 135], "heading": 0.09},
+    "boss": {"definition": "illusionist_liana", "at": [320, 2.39, 109], "heading": -0.82, "boss": true},
+    "illusion_1": {"definition": "illusion", "at": [317, 2.34, 126], "heading": 2.97, "dormant": true, "tags": ["illusions"]},
+    "illusion_2": {"definition": "illusion", "at": [308, 2.33, 117], "heading": 2.18, "dormant": true, "tags": ["illusions"]}
   },
   "points": {
-    "w1": [
-      [
-        310.61,
-        2.3,
-        115.79
-      ],
-      [
-        307.33,
-        2.35,
-        113.7
-      ]
-    ]
+    "entry": [[268, 7.86, 264]],
+    "inner": [[292, 9.05, 239]],
+    "gallery": [[318, 18.99, 241]],
+    "acolytes": [[346, 18.08, 198]],
+    "overlook": [[280, 13.49, 155]],
+    "pools": [[303, 2.89, 143]],
+    "banners": [[306, 2.33, 125]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "w58_fairy_cultist_l3_enemy",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "cultist_initiate",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 74907,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 74907, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 74909, "target": {"definition": "pillar"}, "count": 10, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "first_warning", "when": {"player_within": {"point": "entry", "m": 9}}, "once": true, "do": [
+      {"on": "actor:entry_cultist_1", "say": {"text_id": 74791, "how": "bubble"}},
+      {"on": "actor:entry_guard_1", "say": {"text_id": 74792, "how": "bubble"}}
+    ]},
+    {"id": "cell_1", "when": {"talked": {"tag": "actor:cage_1"}}, "once": true, "do": [{"on": "actor:cage_1", "leave": {}}, {"wake": {"tag": "actor:prisoner_1"}}, {"on": "actor:prisoner_1", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "cell_2", "when": {"talked": {"tag": "actor:cage_2"}}, "once": true, "do": [{"on": "actor:cage_2", "leave": {}}, {"wake": {"tag": "actor:prisoner_2"}}, {"on": "actor:prisoner_2", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "cell_3", "when": {"talked": {"tag": "actor:cage_3"}}, "once": true, "do": [{"on": "actor:cage_3", "leave": {}}, {"wake": {"tag": "actor:prisoner_3"}}, {"on": "actor:prisoner_3", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "inner_warning", "when": {"player_within": {"point": "inner", "m": 11}}, "once": true, "do": [{"on": "actor:inner_cultist_1", "say": {"text_id": 74792, "how": "bubble"}}]},
+    {"id": "cage_warning", "when": {"player_within": {"point": "gallery", "m": 10}}, "once": true, "do": [{"on": "actor:gallery_cultist_1", "say": {"text_id": 74793, "how": "bubble"}}]},
+    {"id": "cell_4", "when": {"talked": {"tag": "actor:cage_4"}}, "once": true, "do": [{"on": "actor:cage_4", "leave": {}}, {"wake": {"tag": "actor:prisoner_4"}}, {"on": "actor:prisoner_4", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "cell_5", "when": {"talked": {"tag": "actor:cage_5"}}, "once": true, "do": [{"on": "actor:cage_5", "leave": {}}, {"wake": {"tag": "actor:prisoner_5"}}, {"on": "actor:prisoner_5", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "cell_6", "when": {"talked": {"tag": "actor:cage_6"}}, "once": true, "do": [{"on": "actor:cage_6", "leave": {}}, {"wake": {"tag": "actor:prisoner_6"}}, {"on": "actor:prisoner_6", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "cell_7", "when": {"talked": {"tag": "actor:cage_7"}}, "once": true, "do": [{"on": "actor:cage_7", "leave": {}}, {"wake": {"tag": "actor:prisoner_7"}}, {"on": "actor:prisoner_7", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "acolyte_warning", "when": {"player_within": {"point": "acolytes", "m": 10}}, "once": true, "do": [
+      {"on": "actor:escort_2a", "say": {"text_id": 74969, "how": "bubble"}},
+      {"on": "actor:escort_2b", "say": {"text_id": 74970, "how": "bubble"}}
+    ]},
+    {"id": "cell_8", "when": {"talked": {"tag": "actor:cage_8"}}, "once": true, "do": [{"on": "actor:cage_8", "leave": {}}, {"wake": {"tag": "actor:prisoner_8"}}, {"on": "actor:prisoner_8", "say": {"text_id": 76864, "how": "bubble"}}]},
+    {"id": "plea", "when": {"health_below": {"tag": "actor:wall_shambler", "pct": 65}}, "once": true, "do": [
+      {"on": "actor:wall_shambler", "say": {"text_id": 75427, "how": "bubble"}},
+      {"say": {"text_id": 75427, "how": "notice_yellow"}}
+    ]},
+    {"id": "wall_hint", "when": {"health_below": {"tag": "actor:wall_shambler", "pct": 35}}, "once": true, "do": [
+      {"on": "actor:wall_shambler", "say": {"text_id": 75428, "how": "bubble"}},
+      {"say": {"text_id": 75428, "how": "notice_yellow"}}
+    ]},
+    {"id": "overlook_warning", "when": {"player_within": {"point": "overlook", "m": 10}}, "once": true, "do": [{"on": "actor:overlook_cultist_1", "say": {"text_id": 74791, "how": "bubble"}}]},
+    {"id": "pool_call", "when": {"player_within": {"point": "pools", "m": 10}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 74991, "how": "red"}},
+      {"on": "actor:pool_cultist", "say": {"text_id": 74992, "how": "green"}}
+    ]},
+    {"id": "shadows", "when": {"player_within": {"point": "banners", "m": 9}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 75417, "how": "red"}},
+      {"on": "actor:boss", "say": {"text_id": 75555, "how": "red"}}
+    ]},
+    {"id": "engaged", "when": {"signal": {"name": "liana_engaged"}}, "once": true, "do": [{"signal": {"name": "liana_guardians"}, "wait_ms": 16000}]},
+    {"id": "guardians", "when": {"signal": {"name": "liana_guardians"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [
+      {"say": {"text_id": 75420, "how": "notice_yellow"}},
+      {"signal": {"name": "liana_vanish"}, "wait_ms": 2000}
+    ]},
+    {"id": "vanish", "when": {"signal": {"name": "liana_vanish"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [
+      {"on": "actor:boss", "say": {"text_id": 130362, "how": "red"}},
+      {"on": "actor:boss", "effect": {"id": 46}},
+      {"on": "actor:boss", "withdraw": {}},
+      {"wake": {"tag": "illusions"}}
+    ]},
+    {"id": "return", "when": {"tag_dead": {"tag": "illusions"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:boss"}},
+      {"on": "actor:boss", "effect": {"id": 46}},
+      {"on": "actor:boss", "say": {"text_id": 130363, "how": "red"}},
+      {"on": "actor:boss", "say": {"text_id": 75555, "how": "red"}}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 24,
+    "job_xp": 218,
+    "bonus_by_job": {
+      "35": [75738, 75739, 75740, 75741, 75742, 75743, 75744, 75745, 75746, 75747, 75748, 75749],
+      "43": [75859, 75860, 75861, 75862, 75863, 75864, 75865, 75866, 75867, 75868, 75869, 75870],
+      "11": [76084, 76085, 76086, 76087, 76088, 76089, 76090, 76091, 76092, 76093, 76094, 76095],
+      "2": [76214, 76215, 76216, 76217, 76218, 76219, 76220, 76221, 76222, 76223, 76224, 76225],
+      "32": [76324, 76325, 76326, 76327, 76328, 76329, 76330, 76331, 76332, 76333, 76334, 76335],
+      "12": [76394, 76397, 76398, 76401, 76402, 76405, 76406, 76409]
+    },
+    "bonus_item_on_completion": true,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75095, "name_id": 131979, "icon_id": 3153, "job": 2},
@@ -397,34 +278,19 @@
     "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 6: scene mv_den_of_secrets, 6 groups standing at the start, 1 coming later, the boss Illusionist Liana last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 71770, 74906, icon 310 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene mv_den_of_secrets needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13016*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/den_of_secrets.json, its notes page and the fork battle; under the id (13016) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_den_of_secrets_0cdc04.html); the generator's default was 15"
-    },
+    {"kind": "client", "evidence": "Start panel: Images.txt 9554 (icon_ui_minigamestart_panelgraphic_denofsecrets.dds); CombatPanels activity 117, not the Games thumbnail or marker."},
+    {"kind": "client", "evidence": "Global.Text 71770/74906 card, 74907 Liana, 74909–10 pillars, 74791–3 guards, 74969–70, 75427–8, 76864, 74991–2, 75417, 75555, 75420, 130362–3. Models.txt 683 mv_mana_drain01.adr has an energy orb; 367 sg_animated_cage01.adr; 151 sg_treasure_chest_01.adr. mv_den_of_secrets GCNK: three mana pools by x308 z127–140 and blue flags at x325 z112 and x321 z99."},
+    {"kind": "video", "evidence": "U6fGCJH6lyw 8–14 s gate, 60–100 s fairies and cells, 110–124 s raised Shambler, chest and cage, 138–170 s central fairies, 192–216 s acolytes, 224–246 s Shambler and overlook, 250–278 s Liana, zero bar and Exit; 280–294 s wheel, 30 coins and 248 Stars. Older one-goal run. A3eXzG0_IE8 0–6 s opening pack."},
+    {"kind": "video", "evidence": "Sy-W_AHbwcw 0–16 s two goals, five knockouts, entrance pack and two bubbles; 30–62 s side cells, 74–104 s upper cell, Shambler and chest. 114–132 s middle guards, 146–166 s cage warning, Shambler and second chest, 170–200 s two banks of cages. X on cages precedes Disoriented Prisoners; 16-coin notices by chests at 88–94 and 164 s."},
+    {"kind": "video", "evidence": "Sy-W_AHbwcw: blue-orb pillars break under attacks, with counter increments at 18, 46, 78, 122, 130, 156, 234, 266, 324 and 348 s. Basic Attack Warrior Gauntlets toast on the tenth, before Liana. 204–222 s small spotted caps below gallery and around bend, 230–292 s Fairy Acolytes with smaller escorts, 294–316 s cage and pleading Transformed Shambler at false wall, 344–360 s mixed overlook guards."},
+    {"kind": "video", "evidence": "Sy-W_AHbwcw 364–370 s red Liana call, green cultist reply and Sporelings, 372–378 s two red lines then boss bar; 396–398 s yellow guardians warning and red vanish message, 402–408 s illusions, 412 s return and Shadows, 424 s main complete. 1e4IR2W2Pfc 238–284 s acolytes, 318–342 s Shambler, 430–440 s pool defenders, 462–502 s Liana disappears at a different health fraction, then returns without refilling."},
+    {"kind": "video", "evidence": "bigwy8MmCKc 20–36 s quest cells, 58 s acolyte, 112 s Shambler, 120–124 s cultist and four Sporelings, 140–160 s Liana defeated at 7/10, separate quest crystal and Exit, 164–174 s 24 coins, 218 Stars and Ninja's Blade of Flame Wave."},
+    {"kind": "wiki", "evidence": "fr_place_den_of_secrets_0cdc04.html: five knockouts, ten pillars, Point Blank Archer gear and hostile Disoriented Prisoners."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 13016 (scripts/dungeon_fights.py), retaining the scene, arrival, exit and card IDs. Registered Sy-W_AHbwcw radar against the client tile map and projected route, attack and pack positions onto L1612 zone_1205.obs. Estimated formation, facing and counts. Pillar 3, chest 1 and cage 3 are at y29 on the fenced ledge, not in the cells below at y15. The scene mv_den_of_secrets needs one native load with this roster."},
+    {"kind": "reconstructed", "evidence": "(R) Guard/cultist split, bodies, scales, Dark Crystal label, one-hit pillar HP and rubble effect approximate the footage. No floating label visible over the intact pillars at 8, 76, 322 and 344 s. Cages retire on use and release a hostile prisoner rather than animating a captive in place. The quest-only crystal is not a pillar. Chest payouts use the nearby 16-coin notices."},
+    {"kind": "reconstructed", "evidence": "(R) 1e4IR2W2Pfc 462–470 s and Sy-W_AHbwcw 388–390, 418–420 s show a dark winged fairy casting red magic. Model 353 fairy_darkthorne_f.adr is a visual stand-in with com_cast_01 for the fireball; 458 sprite_basic_f.adr has no combat cast. Model 500 sprite_cultist_m.adr has the red robe and Pixie_m_com_fireballcast; the acolyte uses a short ranged cast approximation."},
+    {"kind": "reconstructed", "evidence": "(R) Estimated health from damage numbers and bar changes; attacks, ranges, wall health thresholds, dialogue triggers and effects are local. One timed interruption after engagement rather than a fixed HP threshold. Liana leaves until both illusions die and returns at prior health. Fast clears can skip the interruption."},
+    {"kind": "reconstructed", "evidence": "(R) Fixed payout takes the 24/218 run, not an inferred score formula. Bonus item 76326 is observed; same-tier class clothing pools, including the Point Blank and Basic Attack sets, and their weights are inferred, separate from the end wheel."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/den_of_secrets.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Den_of_Secrets.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

@@ -10,8 +10,8 @@
 
 use super::*;
 use osfr_tools::guilds::{
-    GuildCaller, GuildMessage, GuildOutcome, GuildStore, can_create_message, decode_request,
-    player_status_bytes,
+    GuildCaller, GuildMessage, GuildOutcome, GuildRequest, GuildStore, can_create_message,
+    decode_request, name_update_message, player_status_bytes,
 };
 use osfr_tools::social_chat::NameData;
 
@@ -202,9 +202,32 @@ impl SharedWorld {
         deliveries
     }
 
+    /// A renamed guild keeps its GUID, so `sync_guild_tags` has no membership delta.
+    /// `00b1d030` updates a viewer's cached name on 129/18. Never send a private roster
+    /// to a viewer, even one who sees several members.
+    fn refresh_guild_name(&self, guild_guid: u64, deliveries: &mut Vec<Delivery>) {
+        let Some(guild) = self.guilds.store().guild(guild_guid) else {
+            return;
+        };
+        for (&viewer, &session) in &self.active_sessions {
+            if self.joined.contains(&session)
+                && !guild.members.contains_key(&viewer)
+                && guild.members.keys().any(|&guid| self.players.knows_character(session, guid))
+            {
+                let message = name_update_message(viewer, guild_guid, &guild.name);
+                deliveries.push(Delivery {
+                    recipient: session,
+                    bytes: wrap_application(&message.bytes),
+                });
+            }
+        }
+    }
+
     /// Presence notices for the members still connected after a disconnect.
     pub(super) fn guild_logout(&mut self, character_guid: u64) -> Vec<Delivery> {
-        if self.guilds.store().guild_guid_for(character_guid).is_none() {
+        if self.guilds.store().guild_guid_for(character_guid).is_none()
+            && !self.guilds.store().has_pending_invite(character_guid)
+        {
             return Vec::new();
         }
         let outcome = Arc::make_mut(&mut self.guilds.service).logout(character_guid);
@@ -213,15 +236,17 @@ impl SharedWorld {
 }
 
 impl Session {
-    /// Family 129 (guilds). The actor is this session's authenticated character; the body never
-    /// names it. Malformed bodies and refusals produce no packet and change nothing (R).
+    /// Guild commands, including kind-3 name changes, act only as the current session owner.
     pub(super) fn route_guild(
         &mut self,
         inner: &[u8],
         world: &mut SharedWorld,
         now_ms: u64,
     ) -> Vec<Delivery> {
-        if self.character_guid == 0 || !world.joined.contains(&self.id) {
+        if self.character_guid == 0
+            || !world.joined.contains(&self.id)
+            || world.active_sessions.get(&self.character_guid) != Some(&self.id)
+        {
             return Vec::new();
         }
         // Decode before touching the staged store: a malformed family-129 body must not
@@ -241,19 +266,32 @@ impl Session {
             .gateway
             .gameplay()
             .is_some_and(Gameplay::guild_eligible);
-        let identities = &world.identities;
-        let resolve = |raw: &str| resolve_target(identities, raw);
+        // Resolve once: a nonzero target GUID takes precedence over any accompanying name.
+        // Responses contain a guild ID, not the identity to check against the ignore lists.
+        let peer = match &request {
+            GuildRequest::Invite { second_guid: 0, player_name, .. } => {
+                resolve_target(&world.identities, player_name)
+            }
+            GuildRequest::Invite { second_guid, .. } => Some(*second_guid),
+            GuildRequest::InviteAccept { guild_guid }
+            | GuildRequest::InviteDecline { guild_guid }
+            | GuildRequest::InviteTimeout { guild_guid } => {
+                world.guilds.store().pending_inviter(self.character_guid, *guild_guid)
+            }
+            _ => None,
+        };
         let caller = GuildCaller {
             character_guid: self.character_guid,
             name: &name,
             eligible,
-            // (R) The client declines an invite from an ignored player (`00b1e7e0`); a
-            // server-side ignore lookup for forged accepts is a follow-up.
-            ignored_pair: false,
+            ignored_pair: peer.is_some_and(|guid| world.social.ignores_either(self.character_guid, guid)),
         };
         let outcome = Arc::make_mut(&mut world.guilds.service)
-            .handle_decoded(&caller, &resolve, request, now_ms);
+            .handle_decoded(&caller, &|_| peer, request, now_ms);
         let mut deliveries = world.guild_messages(&outcome);
+        if let Some(guild) = outcome.renamed_guild {
+            world.refresh_guild_name(guild, &mut deliveries);
+        }
         deliveries.extend(world.sync_guild_tags());
         deliveries
     }

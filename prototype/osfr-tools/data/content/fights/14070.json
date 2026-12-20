@@ -4,32 +4,33 @@
   "kind": "battle",
   "title_id": 73712,
   "description_id": 73986,
-  "icon_id": 313,
+  "icon_id": 11416,
   "difficulty": 4,
   "entry": {
     "min_combat_level": 9,
     "starter": {
-      "definition": "moldy_shambler",
+      "definition": "moldering_fungaloid",
       "at": [
-        -538.31,
-        -81.93,
-        2352.44
+        -608.7,
+        -58.89,
+        2478.5
       ],
-      "roam": 5
+      "roam": 5.0
     }
   },
   "place": {
     "zone": 1246,
     "arena": "bw_random_encounter_02",
     "arrive": [
-      138.48,
-      1.35,
-      138.04
+      120,
+      2.96,
+      120
     ],
+    "heading": [0.4191, 0, 0.908],
     "exit_door": [
-      152.05,
-      0.31,
-      145.19
+      139,
+      -0.22,
+      173
     ]
   },
   "rules": {
@@ -58,216 +59,119 @@
       "name": "Moldy Shambler",
       "name_id": 73980,
       "model_id": 72,
-      "rank": "normal"
+      "rank": "normal",
+      "damage": 121,
+      "nameplate": "prominent",
+      "behaviour": {
+        "preset": "field_roamer",
+        "notice": 8
+      },
+      "power_up_table": "moldy_shamblers"
     },
-    "spore_shambler": {
-      "definition_id": 950054,
-      "name": "Spore Shambler",
-      "name_id": 4456,
-      "model_id": 72,
-      "rank": "boss",
-      "boss": true
+    "rotten_shambler": {
+      "definition_id": 1407001,
+      "name": "Rotten Shambler",
+      "name_id": 74481,
+      "model_id": 71,
+      "rank": "normal",
+      "damage": 121,
+      "nameplate": "prominent",
+      "behaviour": {
+        "preset": "field_roamer",
+        "notice": 8
+      },
+      "power_up_table": "moldy_shamblers"
     }
   },
   "actors": {
-    "boss": {
-      "definition": "spore_shambler",
+    "rotten_1": {
+      "definition": "rotten_shambler",
       "at": [
-        140.63,
-        -0.08,
-        173.4
-      ],
-      "heading": -3.081,
-      "boss": true,
-      "scale": 1,
-      "dormant": true
+        130,
+        0.57,
+        141
+      ]
+    },
+    "moldy_1": {
+      "definition": "moldy_shambler",
+      "at": [
+        134,
+        0.6,
+        145
+      ]
+    },
+    "rotten_2": {
+      "definition": "rotten_shambler",
+      "at": [
+        130,
+        0.64,
+        146
+      ]
+    },
+    "moldy_2": {
+      "definition": "moldy_shambler",
+      "at": [
+        133,
+        0.56,
+        141
+      ]
+    },
+    "moldy_3": {
+      "definition": "moldy_shambler",
+      "at": [
+        106,
+        0.91,
+        166
+      ]
+    },
+    "moldy_4": {
+      "definition": "moldy_shambler",
+      "at": [
+        111,
+        0.39,
+        169
+      ]
+    },
+    "rotten_3": {
+      "definition": "rotten_shambler",
+      "at": [
+        136,
+        -1.31,
+        178
+      ]
+    },
+    "moldy_5": {
+      "definition": "moldy_shambler",
+      "at": [
+        138,
+        -1.26,
+        182
+      ]
+    },
+    "moldy_6": {
+      "definition": "moldy_shambler",
+      "at": [
+        168,
+        0.77,
+        146
+      ]
     }
   },
-  "points": {
-    "w1_moldy_shambler": [
-      [
-        137.17,
-        2.0,
-        118.9
-      ],
-      [
-        116.34,
-        2.29,
-        123.92
-      ],
-      [
-        122.33,
-        2.84,
-        128.26
-      ]
-    ],
-    "w2_moldy_shambler": [
-      [
-        147.7,
-        -0.86,
-        176.8
-      ],
-      [
-        119.71,
-        1.2,
-        141.03
-      ]
-    ],
-    "w2_moldering_fungaloid": [
-      [
-        149.88,
-        -1.65,
-        183.28
-      ],
-      [
-        143.95,
-        -0.19,
-        168.66
-      ]
-    ],
-    "w3_moldy_shambler": [
-      [
-        156.35,
-        0.4,
-        146.09
-      ],
-      [
-        179.96,
-        1.49,
-        156.01
-      ],
-      [
-        160.14,
-        1.18,
-        157.96
-      ],
-      [
-        157.45,
-        0.45,
-        149.48
-      ]
-    ],
-    "w4_moldy_shambler": [
-      [
-        144.03,
-        -0.75,
-        176.94
-      ],
-      [
-        120.21,
-        0.52,
-        156.43
-      ],
-      [
-        138.75,
-        -0.74,
-        176.05
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "moldy_shambler",
-          "count": 3,
-          "at": "w1_moldy_shambler"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "moldy_shambler",
-          "count": 2,
-          "at": "w2_moldy_shambler"
-        },
-        {
-          "definition": "moldering_fungaloid",
-          "count": 2,
-          "at": "w2_moldering_fungaloid"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "moldy_shambler",
-          "count": 4,
-          "at": "w3_moldy_shambler"
-        }
-      ]
-    },
-    {
-      "id": "w4",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "moldy_shambler",
-          "count": 3,
-          "at": "w4_moldy_shambler"
-        }
-      ]
-    }
-  ],
   "objectives": [
     {
       "id": "main",
       "kind": "defeat",
       "text_id": 73984,
       "target": {
-        "actor": "boss"
+        "all": true
       },
       "primary": true
     }
   ],
-  "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w4",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
-  ],
+  "script": [],
   "rewards": {
     "coins": 25,
-    "job_xp": 50,
+    "job_xp": 153,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75109, "name_id": 131993, "icon_id": 3100, "job": 2},
@@ -305,6 +209,11 @@
     "wheel_coins": 68
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11416 (icon_ui_combatstart_panelgraphic_alchemyofbetrayal.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Four mixed melee attackers knock the Ninja out by ATNDJ0I3sf0 0:24. No clean individual hit reading. Scale the adjacent level-five Nibbler's measured 69 by one combat tier (1.75) for both level-nine varieties."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 73712 'Moldy Shamblers!' (title), 73986 (card), objective 73984; icon 313."
@@ -314,29 +223,28 @@
       "evidence": "data/content/dungeons/moldy_shamblers.json: difficulty 4, zone 'Briarwood (Nettleseed, eastern)', enemies ['Moldy Shambler', 'Rotten Shambler']."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-538.31, -81.93, 2352.44]: BJX fork Battles.lua:50 (Npcs.json Id 46227, necrowartzombie_02.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
+      "kind": "video",
+      "evidence": "Moldering Fungaloid at [-608.7, -58.89, 2478.5]: placement index: dot+rings, 4.0 m error, 5 sightings in 4 videos, high, era ok"
+    },
+    {
+      "kind": "video",
+      "evidence": "ATNDJ0I3sf0 0:24: two purple and two yellow caps at the knockout; 0:44 Rotten 1/3 while Moldy still incomplete; 1:22, 1:34, 1:56 and 2:10 Moldy 3/6 to completion. Door then victory, no separate Spore boss."
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 52: scene bw_random_encounter_02, entry, exit, 4 waves, 15 spawns ({'Moldy Shambler': 12, 'Moldering Fungaloid': 2, 'Spore Shambler': 1})."
+      "evidence": "BJX Battles.json 52: bw_random_encounter_02 (1246). Npcs.json 46160 and client Models.txt: Moldy 73980 uses yellow 72. The field starter is Moldering Fungaloid, not a third kill target."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1246 is the fork's; ours must be assigned and the scene bw_random_encounter_02 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 60 coins / 220 stars."
+      "evidence": "(R) ATNDJ0I3sf0: face along the first 6 seconds of movement. The door approach at 2:10-2:16 ends near (139,173)."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
+      "evidence": "(R) Match the purple caps to model 71, locale 74481 Rotten Shambler, local kind 1407001. First player position, opening four, pairs and final single estimated from the minimap at ~0.53 px/m and the scene mesh; local notice, damage, drop odds and exact positions unverified. This scene needs one native load."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/moldy_shamblers.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/moldy_shamblers.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/moldy_shamblers.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."
+    }
   ]
 }

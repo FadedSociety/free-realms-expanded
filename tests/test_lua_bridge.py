@@ -163,8 +163,41 @@ class LuaBridgeTests(unittest.TestCase):
         self.assertEqual(state["zone"], "Cobblestone")
         self.assertEqual(state["position"], [120.5, 3.25, -44.75])
         self.assertEqual(state["closest"], "Samantha")
+        self.assertEqual(state["navigation"], {
+            "atlas": False, "hotkeys": True, "minigame": False,
+            "IsInCombat": False, "IsInInstance": True,
+        })
         self.assertIn("Main.wndInventory", state["windows"])
         self.assertNotIn("dialog", state)
+
+    def test_merchant_distinguishes_blank_and_missing_text_and_reads_the_last_page(self):
+        ids = self._send([("merchant", {}), ("merchant", {"offset": 32}),
+                          ("merchant", {"offset": -1}), ("merchant", {"offset": 34})])
+        self.assertEqual(self._tick("merchant"), [])
+        first, last, negative, beyond = self._answers(ids)
+        self.assertEqual(first["total"], 33)
+        self.assertEqual(first["nextOffset"], 32)
+        self.assertEqual([r["index"] for r in first["rows"]], list(range(32)))
+        self.assertEqual(first["rows"][0]["description"], "")
+        self.assertEqual(first["rows"][0]["descriptionType"], "string")
+        self.assertEqual(first["rows"][1]["descriptionType"], "nil")
+        self.assertNotIn("nextOffset", last)
+        self.assertEqual(last["rows"], [{
+            "index": 32, "item": 2532, "icon": 95, "name": "Recipe",
+            "description": "Make a hammer.", "descriptionType": "string",
+            "price": 75, "memberPrice": 60, "membersOnly": 0,
+        }])
+        for result in (negative, beyond):
+            self.assertFalse(result["ok"])
+            self.assertIn("offset", result["error"])
+
+    def test_merchant_does_not_report_cached_stock_on_the_sell_tab(self):
+        [request] = self._send([("merchant", {})])
+        self.assertEqual(self._tick("selling"), [])
+        [result] = self._answers([request])
+        self.assertFalse(result["ok"])
+        self.assertIn("Buy tab", result["error"])
+        self.assertNotIn("rows", result)
 
     def test_dialog_rows_and_named_clicks_use_the_client_paths(self):
         requests = [
@@ -378,7 +411,7 @@ class DemoTests(unittest.TestCase):
 
 
 class ProbeCompositionTests(unittest.TestCase):
-    """The run copy is the validated probe plus the repository bridge, checked as Lua."""
+    """The disposable copy includes the startup chat repair and the repository bridge."""
 
     def test_the_bridge_is_appended_after_the_probe(self):
         base = b"-- probe\nprobe.loaded\n"
@@ -408,6 +441,77 @@ class ProbeCompositionTests(unittest.TestCase):
                          hashlib.sha256(proof["run_source"]).hexdigest().upper())
         self.assertGreater(proof["proof"]["run_syntax_token_count"], 359927)
         self.assertTrue(proof["run_source"].rstrip().endswith(BRIDGE_LUA.read_bytes().rstrip()))
+
+    @unittest.skipUnless(LUA and (LAB / "content/lua-probe/lua-probe.json").is_file()
+                         and (LAB / "working/OSFR.Client/OSFR Client/UI/ScriptsBase.bin").is_file(),
+                         "requires Lua 5.1 and the private client probe")
+    def test_atlas_close_can_register_hud_tweens_during_an_update(self):
+        source = lua_probe_overlay.validate_lua_probe(
+            LAB / "content/lua-probe", LAB / "working/OSFR.Client/OSFR Client", LAB)["run_source"]
+        start = source.index(b"  UpdateList = {}")
+        end = source.index(b"\nend\n", start)
+        harness = source[start:end] + b"""
+local ticks = 0
+local tween = {Update = function() ticks = ticks + 1 end}
+local function finishHide()
+  UpdateList["wt-Main.wndAtlas-Y"] = nil
+  UpdateList["wt-Main.wndSocial-X"] = tween
+  UpdateList["wt-Main.wndSocial-Y"] = tween
+end
+UpdateList["wt-Main.wndAtlas-Y"] = {Update = finishHide}
+OnUpdate()
+assert(ticks == 0)
+OnUpdate()
+assert(ticks == 2)
+-- Whichever handler goes first cancels one sibling and replaces the other.
+UpdateList = {}
+local function change(self)
+  ticks = ticks + 1
+  UpdateList.a, UpdateList.b, UpdateList.c = nil, nil, tween
+end
+for _, name in ipairs({"a", "b", "c"}) do UpdateList[name] = {Update = change} end
+OnUpdate()
+assert(ticks == 3)
+OnUpdate()
+assert(ticks == 4)
+"""
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(LUA and (LAB / "content/lua-probe/lua-probe.json").is_file()
+                         and (LAB / "working/OSFR.Client/OSFR Client/UI/ScriptsBase.bin").is_file(),
+                         "requires Lua 5.1 and the private client probe")
+    def test_chat_before_movie_load_is_delivered_in_order_and_escaped_once(self):
+        source = lua_probe_overlay.validate_lua_probe(
+            LAB / "content/lua-probe", LAB / "working/OSFR.Client/OSFR Client", LAB)["run_source"]
+        # Execute the actual queue, replay and live handlers without starting the game.
+        start = source.index(b"  ChatLogQueue = {}")
+        end = source.index(b"  function Main_wndChatLog_swfChatLog_OnUserEvent", start)
+        harness = b"""
+Ui = {GetName = tostring, MakeHtmlSafe = function(s) return (s:gsub("&", "&amp;")) end}
+HUD = {PlaySound = function() end}
+local movie = {}
+GfxCtrl = {Find = function() return movie end}
+function movie:Invoke(method, guid, sender, text)
+  print(method, guid, text)
+end
+""" + source[start:end] + b"""
+ChatLog.ShowList = function() end
+ChatLog:AddChatMessage(7, "NPC", "A & B")
+ChatLog:AddWhisper(8, "Friend", "C & D")
+ChatLog:AddMessage(nil, "System", "Ready")
+print("loaded")
+ChatLog.isLoaded = true
+ChatLog:ParseQueuedMessages()
+ChatLog:ParseQueuedMessages()
+ChatLog:AddChatMessage(9, "NPC", "E & F")
+"""
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.decode().splitlines(), [
+            "loaded", "addChatMessege\t_7\tA &amp; B", "AddWhisper\t_8\tC &amp; D",
+            "addSystemMessage\t_\tReady", "addChatMessege\t_9\tE &amp; F",
+        ])
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ use osfr_tools::encounter_invite::{self as invite, InvitePacket, Pending, Reply}
 /// What one dispatched message left for the route, read before its commit replaces the gateway.
 pub(super) struct Staged {
     replies: Vec<Reply>,
+    ignore_request: bool,
     /// The message zoned the player while they had no run: a start, not a reconnect or a move.
     may_start: bool,
     zone: u32,
@@ -23,6 +24,10 @@ impl Staged {
                 .iter()
                 .filter_map(|inner| invite::decode_reply(inner))
                 .collect(),
+            ignore_request: outcome
+                .applications
+                .iter()
+                .any(|inner| inner.starts_with(&[26, 0, 30, 0])),
             may_start: outcome.began_zoning && gateway.joinable_run().is_none(),
             zone: gateway.state().zone_id,
         }
@@ -38,6 +43,18 @@ pub(super) fn run(
     now_ms: u64,
     staged: Staged,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    // Revoke both kinds of World invitations only after the social save commits.
+    // Unignoring later must not revive a stale battle prompt or a planner Join row.
+    if staged.ignore_request {
+        let actor = me.character_guid;
+        let keep = |host, guest| {
+            (host != actor && guest != actor) || !world.social.ignores_either(host, guest)
+        };
+        membership
+            .invites_mut()
+            .retain(|target, row| keep(row.inviter, target));
+        membership.parties_mut().retain_invites(keep);
+    }
     for reply in &staged.replies {
         answer(me, sessions, world, membership, now_ms, reply)?;
     }
@@ -71,8 +88,7 @@ fn offer(
     let Some(group) = world.social.group_of(me.character_guid) else {
         return Ok(());
     };
-    let members = world.social.group_members(group).map(<[u64]>::to_vec);
-    for guid in members.unwrap_or_default() {
+    for &guid in world.social.group_members(group).unwrap_or_default() {
         let in_run = membership.player_location(guid).map(|at| at.instance_id) == Some(run);
         let Some(member) = session_of(world, sessions, guid) else {
             continue;
@@ -81,6 +97,7 @@ fn offer(
         if guid == me.character_guid
             || in_run
             || member.gateway.state().zone_id != zone
+            || world.social.ignores_either(me.character_guid, guid)
             || !member.gateway.can_join_group_battle(encounter)
         {
             continue;
@@ -93,7 +110,7 @@ fn offer(
         };
         if !membership
             .invites_mut()
-            .offer(guid, row, now_ms, MAX_SESSIONS)
+            .offer(guid, row, now_ms, world.max_sessions)
         {
             continue;
         }
@@ -112,7 +129,7 @@ fn offer(
 
 /// The responder is this session, never the packet, and no reply field is a key (a real client's
 /// word B is its last battle instance). A reply with no live invite changes nothing. Decline
-/// consumes the invite. Accept enters the server-held run only after the group, the inviter's
+/// or an ignore consumes the invite. Accept enters the run only after the group, the inviter's
 /// live run and this player's Go gates are rechecked. The invite is not consumed here: the join's
 /// own membership install removes it (`World::commit_membership`), so it goes with the join or
 /// not at all, and a refused Accept leaves it answerable until it expires.
@@ -128,7 +145,7 @@ fn answer(
     let Some(row) = membership.invites_mut().live(guid, now_ms).cloned() else {
         return Ok(());
     };
-    if !reply.accept {
+    if !reply.accept || world.social.ignores_either(guid, row.inviter) {
         membership.invites_mut().answer(guid, now_ms); // The party is not touched.
         return Ok(());
     }

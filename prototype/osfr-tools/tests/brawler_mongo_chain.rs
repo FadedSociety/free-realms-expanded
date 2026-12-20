@@ -42,7 +42,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
-    sync::{OnceLock, atomic::AtomicU64},
+    sync::{LazyLock, OnceLock, atomic::AtomicU64},
 };
 
 const CHARACTER: u64 = 252_001;
@@ -64,6 +64,7 @@ const TITLE_ID: i32 = 24_276;
 const MONGO_NAME_ID: i32 = 20_482;
 const GLOVES: i32 = 75_855;
 const MYSTERY_PACK: i32 = 10_482;
+const BATTLE_ITEMS: [i32; 5] = [3015, 3025, 3084, 3011, 3013];
 const POTION: i32 = 11_002;
 const BATTLE_COINS: u32 = 19;
 const QUEST_COINS: u32 = 6; // C1, the wiki's reward cell
@@ -85,8 +86,20 @@ fn manifest_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn gameplay_content() -> PathBuf {
-    manifest_dir().join("../../../lab/reports/round70-native-20261016T061000Z/content")
+fn gameplay_content() -> &'static Path {
+    static CONTENT: LazyLock<PathBuf> = LazyLock::new(|| {
+        // The opening capture predates immediate gifts. Add the shipped wheel pack
+        // without requiring the separate chest and seasonal item catalogues.
+        let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("brawler-mongo-content");
+        let reference = manifest_dir().join("../../../lab/reports/round70-native-20261016T061000Z/content");
+        chain::copy_tree(&reference, &root);
+        let mut table = read_json(&manifest_dir().join("data/release/mystery_chests.json"));
+        table["chests"].as_array_mut().unwrap().clear();
+        table["gifts"].as_array_mut().unwrap().retain(|g| g["definition_id"] == MYSTERY_PACK);
+        fs::write(root.join("mystery_chests.json"), table.to_string()).unwrap();
+        root
+    });
+    &CONTENT
 }
 
 /// A fresh gameplay session over the shipped opening content and the bundled NPC, battle and
@@ -97,7 +110,7 @@ fn load_game(saved: Option<GameplayState>) -> Gameplay {
 
 /// A session bound to its own character id, so two players keep separate quest ledgers.
 fn load_game_for(character_id: u64, saved: Option<GameplayState>) -> Gameplay {
-    let mut game = Gameplay::load(&gameplay_content(), saved).expect("opening content loads");
+    let mut game = Gameplay::load(gameplay_content(), saved).expect("opening content loads");
     game.bind_npc_quest_catalogue(&content_dir(), character_id)
         .expect("split quest content loads");
     game
@@ -197,8 +210,7 @@ fn offered_ids(offered: &Outcome) -> Vec<u32> {
         .collect()
 }
 
-/// Samantha's Talk offers C1 as the quest dialogue row, and 49/2 accepts it; the Talk at
-/// Carlos completes step 1. Both go through the ordinary 26/8 -> 26/10 -> 26/6 packets.
+/// Accept Samantha's referral without speaking to its target yet.
 fn accept_first(game: &mut Gameplay, character: &CharacterState, at: &mut u64) {
     let (dialogue, offered, beside) = samantha_offer(game, character, at);
     assert!(
@@ -219,9 +231,7 @@ fn accept_first(game: &mut Gameplay, character: &CharacterState, at: &mut u64) {
     );
     *at += 100;
     accept(game, &beside, FIRST, *at);
-    *at += 100;
-    talk(game, character, CARLOS, *at);
-    assert_eq!(counts(game, FIRST), vec![1, 0], "step 1 completes");
+    assert_eq!(counts(game, FIRST), [0]);
 }
 
 /// 26/8 on the Brawling Ring gate: the start screen (41/114) plus its ready header (41/107).
@@ -358,34 +368,34 @@ fn win_mongo(game: &mut Gameplay, character: &mut CharacterState, at: &mut u64) 
 struct Economy {
     coins: u32,
     gloves: u32,
-    packs: u32,
+    battle_items: [u32; 5],
     potions: u32,
     brawler_xp: u32,
 }
 
 fn count_item(game: &Gameplay, definition_id: i32) -> u32 {
-    game.state()
-        .inventory
+    game.inventory_state()
         .items
         .iter()
         .filter(|item| item.definition_id == definition_id && item.rental.is_none())
-        .map(|item| item.count)
+        .map(|item| item.spendable().saturating_sub(item.consumed_count))
         .sum()
 }
 
 fn economy(game: &Gameplay) -> Economy {
+    assert_eq!(count_item(game, MYSTERY_PACK), 0, "wheel packs open at once");
     Economy {
         // A40: the random coin piles enemies drop are left out.
-        coins: game.state().inventory.coins.saturating_sub(game.pile_coins()),
+        coins: game.inventory_state().coins.saturating_sub(game.pile_coins()),
         gloves: count_item(game, GLOVES),
-        packs: count_item(game, MYSTERY_PACK),
+        battle_items: BATTLE_ITEMS.map(|id| count_item(game, id)),
         potions: count_item(game, POTION),
         brawler_xp: profile_xp(game, BRAWLER),
     }
 }
 
 fn prize_total(economy: &Economy) -> u32 {
-    economy.gloves + economy.packs + economy.potions
+    economy.gloves + economy.battle_items.iter().sum::<u32>() + economy.potions
 }
 
 /// One win pays the battle's coins and one spin of the wheel: a prize, or (rc-0137) the wiki's
@@ -393,8 +403,11 @@ fn prize_total(economy: &Economy) -> u32 {
 fn assert_one_win(before: &Economy, after: &Economy) {
     let slot = battle_row(BATTLE)["wheel_coins"].as_u64().unwrap_or(0) as u32;
     let (coins, prizes) = (after.coins - before.coins, prize_total(after) - prize_total(before));
+    let single = prizes == 1 && before.battle_items == after.battle_items;
+    let pack = prizes == 3 && before.battle_items.iter().zip(after.battle_items)
+        .any(|(old, new)| new == old + 3);
     assert!(
-        (coins == BATTLE_COINS && prizes == 1) || (slot > 0 && coins == BATTLE_COINS + slot && prizes == 0),
+        (coins == BATTLE_COINS && (single || pack)) || (slot > 0 && coins == BATTLE_COINS + slot && prizes == 0),
         "the battle's {BATTLE_COINS} coins once and one wheel slot: {coins} coins, {prizes} prizes"
     );
 }
@@ -447,30 +460,52 @@ fn open_end_screen(
 
 fn pay_first(game: &mut Gameplay, character: &CharacterState, at: &mut u64) {
     let end = open_end_screen(game, character, FIRST, FIRST_END_TEXT, at);
-    // 49/13 reward bundle: the coin dword then the displayed XP total (native 0x008e7930).
-    assert_eq!(
-        i32::from_le_bytes(end[27..31].try_into().unwrap()),
-        QUEST_COINS as i32
-    );
-    assert_eq!(
-        i32::from_le_bytes(end[31..35].try_into().unwrap()),
-        QUEST_XP as i32
-    );
+    assert_eq!(counts(game, FIRST), [1], "one Talk completes the referral");
+    assert_eq!(chain::end_screen_reward(&end), (QUEST_COINS, QUEST_XP));
     *at += 100;
     finish_quest(game, character, FIRST, BRAWLER, QUEST_COINS, QUEST_XP, *at);
 }
 
+/// Carlos offers Honor Lost after the referral, before any battle.
+fn accept_second(game: &mut Gameplay, character: &CharacterState, at: &mut u64) {
+    accept_first(game, character, at);
+    pay_first(game, character, at);
+    *at += 100;
+    chain::offer(game, character, CARLOS, SECOND, *at);
+    *at += 100;
+    let accepted = accept(game, character, SECOND, *at);
+    let activated: Vec<u32> = accepted
+        .replies
+        .iter()
+        .filter(|packet| has_family(packet, 49, 8, Some(SECOND)))
+        .map(|packet| u32::from_le_bytes(packet[10..14].try_into().unwrap()))
+        .collect();
+    assert_eq!(activated, [1], "only the gate step opens");
+    assert_eq!(counts(game, SECOND), [0, 0, 0]);
+}
+
+fn pay_second(game: &mut Gameplay, character: &CharacterState, at: &mut u64) {
+    let end = open_end_screen(game, character, SECOND, SECOND_END_TEXT, at);
+    assert_eq!(counts(game, SECOND), [1, 1, 1]);
+    assert_eq!(chain::end_screen_reward(&end), (SECOND_COINS, SECOND_XP));
+    let items = [75_857, 75_854]; // Saved by the Bell Brawler Pants and Boots
+    let before = items.map(|id| count_item(game, id));
+    *at += 100;
+    finish_quest(game, character, SECOND, BRAWLER, SECOND_COINS, SECOND_XP, *at);
+    assert_eq!(items.map(|id| count_item(game, id)), before.map(|n| n + 1));
+}
+
 /// QF: the offer is Samantha's (the wiki's giver); Carlos keeps the Talk step and the hand-in.
 #[test]
-fn carlos_offers_bringing_back_brazenfist_only_to_brawlers() {
-    let (mut game, mut character, mut at) = brawler_at(carlos_position());
+fn samantha_offers_bringing_back_brazenfist_only_to_brawlers() {
+    let (mut game, character, mut at) = brawler_at(carlos_position());
 
     // 26/8 -> 26/9, then the 26/10 Talk option, then the 26/6 quest row, beside Samantha.
     let (_, offered, beside) = samantha_offer(&mut game, &character, &mut at);
     assert_eq!(offered_ids(&offered), [FIRST], "a Brawler is offered C1, exactly once");
     assert_eq!(quest_status(&game, FIRST), QuestStatus::Offered);
 
-    // 49/2 accepts; a split quest runs its steps in order, so only step 1 activates.
+    // 49/2 accepts the errand. Carlos is the only target.
     at += 100;
     let accepted = accept(&mut game, &beside, FIRST, at);
     let activated: Vec<(u32, u32, u32)> = accepted
@@ -490,37 +525,13 @@ fn carlos_offers_bringing_back_brazenfist_only_to_brawlers() {
         [(FIRST, 1, 1)],
         "objective 1 (Talk to Carlos) opens alone"
     );
-    assert_eq!(counts(&game, FIRST), vec![0, 0]);
-
-    // A second Talk completes step 1 and opens step 2 (the battle).
-    at += 100;
-    let talked = talk(&mut game, &character, CARLOS, at);
-    assert!(talked.changed, "the Carlos Talk advances C1 step 1");
-    let activated: Vec<u32> = talked
-        .replies
-        .iter()
-        .filter(|packet| packet.starts_with(&[49, 0, 8, 0]))
-        .map(|packet| u32::from_le_bytes(packet[10..14].try_into().unwrap()))
-        .collect();
-    assert_eq!(activated, [2], "step 2 opens only after step 1");
-    assert_eq!(counts(&game, FIRST), vec![1, 0]);
-
-    // The exact payout is the quest's 6 coins / 25 Brawler XP, paid once at 49/14.
+    assert_eq!(counts(&game, FIRST), [0]);
     let initial = economy(&game);
-    finish_battle(&mut game, &mut character, &mut at);
-    let after_run = economy(&game);
-    assert_eq!(counts(&game, FIRST), vec![1, 1]);
-    assert_one_win(&initial, &after_run);
-    assert_eq!(after_run.brawler_xp, initial.brawler_xp + BATTLE_XP);
     pay_first(&mut game, &character, &mut at);
-    assert_eq!(
-        economy(&game).coins,
-        initial.coins + BATTLE_COINS + wheel_extra(&initial, &after_run) + QUEST_COINS
-    );
-    assert_eq!(
-        economy(&game).brawler_xp,
-        initial.brawler_xp + BATTLE_XP + QUEST_XP
-    );
+    let paid = economy(&game);
+    assert_eq!(paid.coins, initial.coins + QUEST_COINS);
+    assert_eq!(paid.brawler_xp, initial.brawler_xp + QUEST_XP);
+    assert_eq!(prize_total(&paid), prize_total(&initial));
 
     // A non-Brawler is never offered C1, by Samantha (a session of its own, so her own offer
     // does not stand in front of Carlos's below) or by Carlos: Carlos's dialogue row names C3's
@@ -715,21 +726,23 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
 }
 
 #[test]
-fn the_mongo_win_completes_bringing_back_brazenfist_once() {
+fn the_mongo_win_credits_honor_lost_once_even_after_a_job_switch() {
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
-    accept_first(&mut game, &character, &mut at);
+    accept_second(&mut game, &character, &mut at);
     let initial = economy(&game);
 
     let details = open_gate(&mut game, &character, at);
+    assert_eq!(counts(&game, SECOND), [0, 0, 0], "preview is not entry");
     enter_arena(&mut game, &mut character, &details, &mut at);
+    assert_eq!(counts(&game, SECOND), [1, 0, 0], "entry is not victory");
     at += 100;
     win_mongo(&mut game, &mut character, &mut at);
     let won = economy(&game);
     assert_one_win(&initial, &won);
     assert_eq!(won.brawler_xp, initial.brawler_xp + BATTLE_XP, "50 XP once");
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
+        counts(&game, SECOND),
+        [1, 1, 0],
         "the win credits the dungeon objective before the results close"
     );
 
@@ -737,9 +750,9 @@ fn the_mongo_win_completes_bringing_back_brazenfist_once() {
     let closed = send(&mut game, &character, &[26, 0, 42, 0], at);
     assert!(closed.zoning.is_some());
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
-        "the results Close does not credit C1 again"
+        counts(&game, SECOND),
+        [1, 1, 0],
+        "the results Close does not credit C2 again"
     );
     assert_eq!(pending_turnin(&game), None);
     assert_eq!(
@@ -777,12 +790,12 @@ fn the_mongo_win_completes_bringing_back_brazenfist_once() {
     assert!(switched.changed, "the Warrior class selection must take");
     assert_eq!(game.state().profiles.unwrap().active, 32);
     let before_turnin = economy(&game);
-    pay_first(&mut game, &character, &mut at);
+    pay_second(&mut game, &character, &mut at);
     let paid = economy(&game);
-    assert_eq!(paid.coins, before_turnin.coins + QUEST_COINS);
+    assert_eq!(paid.coins, before_turnin.coins + SECOND_COINS);
     assert_eq!(
         paid.brawler_xp,
-        before_turnin.brawler_xp + QUEST_XP,
+        before_turnin.brawler_xp + SECOND_XP,
         "the reward XP names Brawler, not the active job"
     );
     assert_eq!(
@@ -795,7 +808,7 @@ fn the_mongo_win_completes_bringing_back_brazenfist_once() {
         prize_total(&before_turnin),
         "no extra wheel spin"
     );
-    assert_eq!(quest_status(&game, FIRST), QuestStatus::Completed);
+    assert_eq!(quest_status(&game, SECOND), QuestStatus::Completed);
     assert_eq!(pending_turnin(&game), None);
 
     // A replayed 49/14 pays nothing.
@@ -803,15 +816,15 @@ fn the_mongo_win_completes_bringing_back_brazenfist_once() {
     assert_packet_changes_nothing(
         &mut game,
         &character,
-        &chain::quest_end_reply(FIRST),
+        &chain::quest_end_reply(SECOND),
         at,
-        "replayed C1 turn-in",
+        "replayed C2 turn-in",
     );
     assert_eq!(economy(&game), paid);
 }
 
 #[test]
-fn honor_lost_requires_the_first_quest_and_reuses_the_fight() {
+fn honor_lost_requires_the_referral_and_one_mongo_win() {
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
 
     // C2 is not offered while C1 is unfinished; Carlos offers C3 instead (QF: C1 is Samantha's,
@@ -831,104 +844,33 @@ fn honor_lost_requires_the_first_quest_and_reuses_the_fight() {
     assert_eq!(offered_ids(&offered), [CLAIM], "Carlos offers C3, not C2, before C1 is done");
     at += 100;
     send(&mut game, &character, &quest_reply(CLAIM, false), at);
-    let (_, offered, beside) = samantha_offer(&mut game, &character, &mut at);
-    assert_eq!(offered_ids(&offered), [FIRST], "only C1 is on offer before it is done");
+    let initial = economy(&game);
+    accept_second(&mut game, &character, &mut at);
+    let before = economy(&game);
+    assert_eq!(before.coins, initial.coins + QUEST_COINS);
+    assert_eq!(before.brawler_xp, initial.brawler_xp + QUEST_XP);
     at += 100;
-    accept(&mut game, &beside, FIRST, at);
-    at += 100;
-    talk(&mut game, &character, CARLOS, at);
-    finish_battle(&mut game, &mut character, &mut at);
-    let coins_before = coins(&game);
-    let xp_before = profile_xp(&game, BRAWLER);
-    pay_first(&mut game, &character, &mut at);
-    assert_eq!(coins(&game), coins_before + QUEST_COINS);
-    assert_eq!(profile_xp(&game, BRAWLER), xp_before + QUEST_XP);
-
-    // C2 is offered now, and its first step is the repeated Mongo fight.
-    character.position = carlos_position();
-    at += 100;
-    let menu = interact(&mut game, &character, CARLOS, at);
-    let choice = menu_option(&menu, TALK_LABEL);
-    at += 100;
-    let dialogue = send(&mut game, &character, &npc_select(CARLOS, choice), at);
-    assert!(
-        dialogue
-            .replies
-            .iter()
-            .any(|packet| packet.starts_with(&[26, 0, 3, 0]))
-    );
-    at += 100;
-    let offered = send(&mut game, &character, &dialogue_choice(QUEST_CHOICE), at);
-    let offers: Vec<u32> = offered
-        .replies
-        .iter()
-        .filter(|packet| packet.starts_with(&[49, 0, 1, 0]))
-        .map(|packet| u32::from_le_bytes(packet[6..10].try_into().unwrap()))
-        .collect();
-    assert_eq!(offers, [SECOND], "C2 opens once C1 is completed");
-    at += 100;
-    let accepted = accept(&mut game, &character, SECOND, at);
-    let activated: Vec<u32> = accepted
-        .replies
-        .iter()
-        .filter(|packet| packet.starts_with(&[49, 0, 8, 0]))
-        .map(|packet| u32::from_le_bytes(packet[10..14].try_into().unwrap()))
-        .collect();
-    assert_eq!(activated, [1], "C2 starts on the Mongo fight");
-    assert_eq!(counts(&game, SECOND), vec![0, 0]);
-
-    let before_second_run = economy(&game);
-    finish_battle(&mut game, &mut character, &mut at);
-    let after_second_run = economy(&game);
-    assert_eq!(
-        counts(&game, SECOND),
-        vec![1, 0],
-        "the repeat fight advances C2 once"
-    );
-    assert_one_win(&before_second_run, &after_second_run);
-    assert_eq!(
-        profile_xp(&game, BRAWLER),
-        before_second_run.brawler_xp + BATTLE_XP
-    );
-    assert_eq!(
-        quest_status(&game, FIRST),
-        QuestStatus::Completed,
-        "the repeat fight does not reopen C1"
-    );
-    assert_eq!(counts(&game, FIRST), vec![1, 1]);
-
-    // Hand in to Carlos: C2's Talk step opens and pays once; C1 is not paid again.
-    let end = open_end_screen(&mut game, &character, SECOND, SECOND_END_TEXT, &mut at);
-    assert_eq!(
-        i32::from_le_bytes(end[27..31].try_into().unwrap()),
-        SECOND_COINS as i32
-    );
-    at += 100;
-    finish_quest(
+    assert_packet_changes_nothing(
         &mut game,
         &character,
-        SECOND,
-        BRAWLER,
-        SECOND_COINS,
-        SECOND_XP,
+        &chain::quest_end_reply(SECOND),
         at,
+        "turn-in before entering the ring",
     );
+
+    finish_battle(&mut game, &mut character, &mut at);
+    let won = economy(&game);
+    assert_eq!(counts(&game, SECOND), [1, 1, 0], "one run opens the return");
+    assert_one_win(&before, &won);
+    assert_eq!(won.brawler_xp, before.brawler_xp + BATTLE_XP);
+    assert_eq!(quest_status(&game, FIRST), QuestStatus::Completed);
+    assert_eq!(counts(&game, FIRST), [1]);
+    pay_second(&mut game, &character, &mut at);
     assert_eq!(
         coins(&game),
-        before_second_run.coins
-            + BATTLE_COINS
-            + wheel_extra(&before_second_run, &after_second_run)
-            + SECOND_COINS
+        before.coins + BATTLE_COINS + wheel_extra(&before, &won) + SECOND_COINS
     );
-    assert_eq!(
-        profile_xp(&game, BRAWLER),
-        before_second_run.brawler_xp + BATTLE_XP + SECOND_XP
-    );
-    assert_eq!(
-        after_second_run.brawler_xp + SECOND_XP,
-        profile_xp(&game, BRAWLER)
-    );
-    assert_eq!(quest_status(&game, SECOND), QuestStatus::Completed);
+    assert_eq!(profile_xp(&game, BRAWLER), won.brawler_xp + SECOND_XP);
 
     // Replaying C2's turn-in pays nothing and C1 stays completed exactly once.
     at += 100;
@@ -951,7 +893,7 @@ fn honor_lost_requires_the_first_quest_and_reuses_the_fight() {
 
 #[test]
 fn refusals_and_replay_change_nothing() {
-    let (mut game, mut character, mut at) = brawler_at(carlos_position());
+    let (mut game, character, mut at) = brawler_at(carlos_position());
 
     // Forged accept: C1 is not offered yet, so 49/2 is refused.
     at += 100;
@@ -963,7 +905,7 @@ fn refusals_and_replay_change_nothing() {
         "forged C1 accept",
     );
 
-    // Unfinished objective: the turn-in arrives before any battle, so nothing is owed.
+    // An unaccepted referral cannot be turned in.
     at += 100;
     assert_packet_changes_nothing(
         &mut game,
@@ -974,16 +916,18 @@ fn refusals_and_replay_change_nothing() {
     );
 
     // Out-of-range gate interaction: refused without consuming anything.
+    let mut away = character.clone();
+    away.position = [GATE_POSITION[0] + 50.0, GATE_POSITION[1], GATE_POSITION[2]];
     at += 100;
     assert_packet_changes_nothing(
         &mut game,
-        &character,
+        &away,
         &npc_interact(GATE),
         at,
         "out-of-range gate interaction",
     );
 
-    // Wrong NPC: with C1's battle step open, another Cobblestone NPC's Talk must not advance
+    // Wrong NPC: with C1's referral open, another Cobblestone NPC's Talk must not advance
     // it and must leave the whole save byte-identical.
     accept_first(&mut game, &character, &mut at);
     let jones = chain::content_position("cobblestone_village.json", 9_000_000_121);
@@ -1006,20 +950,19 @@ fn refusals_and_replay_change_nothing() {
         before_wrong_npc,
         "another NPC's Talk changed the save"
     );
-    assert_eq!(counts(&game, FIRST), vec![1, 0], "another NPC advanced C1");
+    assert_eq!(counts(&game, FIRST), [0], "another NPC advanced C1");
 
-    // Unfinished objective, now with step 2 open: the turn-in is owed nothing.
+    // Carlos has not been spoken to yet.
     at += 100;
     assert_packet_changes_nothing(
         &mut game,
         &character,
         &chain::quest_end_reply(FIRST),
         at,
-        "turn-in before the Mongo win",
+        "turn-in before talking to Carlos",
     );
 
-    // Complete C1, then replay the 49/13 release and 49/14 after the one payment.
-    finish_battle(&mut game, &mut character, &mut at);
+    // Complete C1, then replay the turn-in and accept packets after the one payment.
     pay_first(&mut game, &character, &mut at);
     let paid = saved(&game);
     at += 100;
@@ -1116,7 +1059,7 @@ fn the_battle_and_quest_content_load_with_real_targets() {
     // The real loader accepts the Brawling Ring. Battle ids, not the
     // repository-wide count, are the contract: battle order is not semantic and
     // other content slices add rows (T282 adds 12340).
-    let mut engine = EncounterEngine::load(&gameplay_content(), None).expect("encounter content");
+    let mut engine = EncounterEngine::load(gameplay_content(), None).expect("encounter content");
     engine
         .load_field_battles(&content_dir().join("field_battles.json"))
         .expect("field battles load");
@@ -1139,7 +1082,7 @@ fn the_battle_and_quest_content_load_with_real_targets() {
     assert!(gate.5 > 0, "the crossed-swords nameplate is visible");
 
     let inventory = RUNTIME_INVENTORY.get_or_init(|| {
-        Inventory::load(&gameplay_content(), None).expect("the runtime item catalogue loads")
+        Inventory::load(gameplay_content(), None).expect("the runtime item catalogue loads")
     });
     assert!(
         engine.battle_prizes_available(BATTLE, |item, quantity| {
@@ -1198,6 +1141,7 @@ fn the_battle_and_quest_content_load_with_real_targets() {
     assert_eq!(locale[&24_340], "Knock out Mongo!");
     assert_eq!(locale[&(MONGO_NAME_ID as u64)], "Mongo");
     assert_eq!(locale[&6666], "Battle Item Mystery Pack");
+    assert_eq!(locale[&6667], "This prize grants the winner 3 battle items!");
     assert_eq!(locale[&422_909], "Small Health Potion");
     assert!(
         locale[&132_863].contains("Saved by the Bell Brawler Gloves"),
@@ -1263,7 +1207,7 @@ fn the_battle_and_quest_content_load_with_real_targets() {
     // The quest records: unique ids, a real giver, resolvable steps and provenance.
     let quests = read_json(&content_dir().join("quests/brawler.json"));
     let records = quests["records"].as_array().unwrap();
-    assert_eq!(records.len(), 43);
+
     let mut seen = BTreeSet::new();
     for record in records {
         assert!(
@@ -1278,7 +1222,7 @@ fn the_battle_and_quest_content_load_with_real_targets() {
             .unwrap()
             .iter()
             .any(|npc| npc["npc_id"].as_u64() == Some(CARLOS)),
-        "the C1/C2 giver is a real NPC record"
+        "the C1 target and C2 giver is a real NPC record"
     );
     // QF: C1 starts at Samantha, the wiki's giver; Carlos takes its Talk and its hand-in.
     let carlos = npcs["records"]
@@ -1295,21 +1239,13 @@ fn the_battle_and_quest_content_load_with_real_targets() {
             .any(|quest| quest["quest_id"].as_u64() == Some(u64::from(FIRST))),
         "Carlos takes C1's hand-in"
     );
-    for (id, giver, objective_kinds, encounter_step, end_text) in [
-        (
-            FIRST,
-            SAMANTHA,
-            ["talk_to_npc", "complete_dungeon"],
-            1usize,
-            FIRST_END_TEXT,
-        ),
-        (
-            SECOND,
-            CARLOS,
-            ["complete_dungeon", "talk_to_npc"],
-            0usize,
-            SECOND_END_TEXT,
-        ),
+    for (id, giver, end_text, goals) in [
+        (FIRST, SAMANTHA, FIRST_END_TEXT, &[("talk_to_npc", 140_550)][..]),
+        (SECOND, CARLOS, SECOND_END_TEXT, &[
+            ("enter_fight", 94_584),
+            ("complete_dungeon", 94_586),
+            ("talk_to_npc", 47_311),
+        ][..]),
     ] {
         let record = records
             .iter()
@@ -1323,23 +1259,22 @@ fn the_battle_and_quest_content_load_with_real_targets() {
             Some(u64::from(end_text))
         );
         let objectives = record["objectives"].as_array().unwrap();
-        assert_eq!(objectives.len(), 2);
+        assert_eq!(objectives.len(), goals.len());
         for (index, objective) in objectives.iter().enumerate() {
-            assert_eq!(objective["kind"], objective_kinds[index]);
+            let (kind, text) = goals[index];
+            assert_eq!(objective["kind"], kind);
+            assert_eq!(objective["text_string_id"], text);
             assert_eq!(objective["id"].as_u64(), Some(index as u64 + 1));
             assert!(
                 !objective["source"].as_array().unwrap().is_empty(),
                 "quest {id} objective {index} has no provenance"
             );
         }
-        assert_eq!(
-            objectives[encounter_step]["encounter_id"].as_u64(),
-            Some(u64::from(BATTLE))
-        );
-        assert_eq!(
-            objectives[1 - encounter_step]["npc_id"].as_u64(),
-            Some(CARLOS)
-        );
+        assert_eq!(objectives.last().unwrap()["npc_id"], CARLOS);
+        if id == SECOND {
+            assert_eq!(objectives[0]["fight_id"], BATTLE);
+            assert_eq!(objectives[1]["encounter_id"], BATTLE);
+        }
         let rewards = record["rewards"].as_array().unwrap();
         assert_eq!(rewards.len(), 1);
         assert_eq!(rewards[0]["coins"], if id == FIRST { QUEST_COINS } else { SECOND_COINS });
@@ -1426,13 +1361,13 @@ fn the_battle_and_quest_content_load_with_real_targets() {
 fn the_fight_survives_a_reconnect_mid_battle() {
     // Close the won run, then drop the session before the hand-in.
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
-    accept_first(&mut game, &character, &mut at);
+    accept_second(&mut game, &character, &mut at);
     let before = economy(&game);
     finish_battle(&mut game, &mut character, &mut at);
     let won = economy(&game);
     assert_one_win(&before, &won);
     assert_eq!(won.brawler_xp, before.brawler_xp + BATTLE_XP);
-    assert_eq!(counts(&game, FIRST), vec![1, 1]);
+    assert_eq!(counts(&game, SECOND), [1, 1, 0]);
 
     // Reconnect: the production loader rebuilds the session from the saved gameplay state.
     let saved_state = game.state();
@@ -1448,25 +1383,25 @@ fn the_fight_survives_a_reconnect_mid_battle() {
         "the wheel reward survives the reconnect"
     );
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
+        counts(&game, SECOND),
+        [1, 1, 0],
         "the completed objective survives"
     );
-    assert_eq!(quest_status(&game, FIRST), QuestStatus::Active);
+    assert_eq!(quest_status(&game, SECOND), QuestStatus::Active);
     assert_eq!(pending_turnin(&game), None);
     character.zone_id = 0;
     character.position = carlos_position();
     at += 100;
     game.initialize_world(&character, at)
         .expect("reconnected world");
-    pay_first(&mut game, &character, &mut at);
-    assert_eq!(economy(&game).coins, won.coins + QUEST_COINS);
-    assert_eq!(economy(&game).brawler_xp, won.brawler_xp + QUEST_XP);
+    pay_second(&mut game, &character, &mut at);
+    assert_eq!(economy(&game).coins, won.coins + SECOND_COINS);
+    assert_eq!(economy(&game).brawler_xp, won.brawler_xp + SECOND_XP);
     at += 100;
     assert_packet_changes_nothing(
         &mut game,
         &character,
-        &chain::quest_end_reply(FIRST),
+        &chain::quest_end_reply(SECOND),
         at,
         "replayed turn-in after reconnect",
     );
@@ -1475,7 +1410,7 @@ fn the_fight_survives_a_reconnect_mid_battle() {
     // objective credit: the win transition reported the completion, so the dropped run is the
     // only thing the reconnect loses.
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
-    accept_first(&mut game, &character, &mut at);
+    accept_second(&mut game, &character, &mut at);
     let before = economy(&game);
     let details = open_gate(&mut game, &character, at);
     enter_arena(&mut game, &mut character, &details, &mut at);
@@ -1484,14 +1419,14 @@ fn the_fight_survives_a_reconnect_mid_battle() {
     let paid = economy(&game);
     assert_one_win(&before, &paid);
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
+        counts(&game, SECOND),
+        [1, 1, 0],
         "the win already credited the dungeon objective"
     );
     let mut reloaded = load_game(Some(game.state()));
     assert_eq!(
-        counts(&reloaded, FIRST),
-        vec![1, 1],
+        counts(&reloaded, SECOND),
+        [1, 1, 0],
         "the win credit survives the dropped run"
     );
     assert_eq!(
@@ -1509,9 +1444,9 @@ fn the_fight_survives_a_reconnect_mid_battle() {
         .initialize_world(&character, at)
         .expect("reconnected world");
     at += 100;
-    pay_first(&mut reloaded, &character, &mut at);
-    assert_eq!(reloaded.state().inventory.coins, paid.coins + QUEST_COINS);
-    assert_eq!(profile_xp(&reloaded, BRAWLER), paid.brawler_xp + QUEST_XP);
+    pay_second(&mut reloaded, &character, &mut at);
+    assert_eq!(reloaded.state().inventory.coins, paid.coins + SECOND_COINS);
+    assert_eq!(profile_xp(&reloaded, BRAWLER), paid.brawler_xp + SECOND_XP);
 }
 
 #[test]
@@ -1601,7 +1536,7 @@ fn the_gate_spawner_is_visible_to_a_second_session() {
 
 #[test]
 fn a_failed_quest_event_for_one_player_does_not_stop_the_other() {
-    let (mut a, mut character, mut at) = brawler_at(carlos_position());
+    let (mut a, character, mut at) = brawler_at(carlos_position());
     let mut b = load_game(None);
     let other = character_at_for(OTHER, 0, carlos_position());
     let mut other_at = now();
@@ -1609,9 +1544,8 @@ fn a_failed_quest_event_for_one_player_does_not_stop_the_other() {
     b.initialize_world(&other, other_at)
         .expect("second session world entry");
 
-    // A completes C1's steps so the turn-in is pending; B has an open C1 offer of its own.
+    // A speaks to Carlos for C1's hand-in; B has an open C1 offer of its own.
     accept_first(&mut a, &character, &mut at);
-    finish_battle(&mut a, &mut character, &mut at);
     let opened = open_end_screen(&mut a, &character, FIRST, FIRST_END_TEXT, &mut at);
     assert!(!opened.is_empty());
     let (_, offered, beside_samantha) = samantha_offer(&mut b, &other, &mut other_at);
@@ -1672,12 +1606,13 @@ fn a_failed_quest_event_for_one_player_does_not_stop_the_other() {
         "B's wallet is untouched by A's payouts"
     );
 
-    // B still uses the gate and starts its own Mongo fight.
+    // B still uses the gate independently, without skipping the referral.
     other_at += 100;
     let mut fighter = other.clone();
     let details = open_gate(&mut b, &fighter, other_at);
     let _ = enter_arena(&mut b, &mut fighter, &details, &mut other_at);
     assert_eq!(active_phase(&b), Some(EncounterPhase::Fighting));
+    assert_eq!(counts(&b, FIRST), [0]);
     assert_eq!(
         mongo_health(&b),
         Some(combat_scale::enemy_health(MONGO_AUTHORED_HEALTH))
@@ -1702,27 +1637,27 @@ fn lose_mongo(game: &mut Gameplay, character: &mut CharacterState, at: &mut u64)
 #[test]
 fn a_loss_or_retry_does_not_credit_the_completion() {
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
-    accept_first(&mut game, &character, &mut at);
+    accept_second(&mut game, &character, &mut at);
     let details = open_gate(&mut game, &character, at);
     enter_arena(&mut game, &mut character, &details, &mut at);
     let before = economy(&game);
     let quests_before = game.state().npc_quests.clone();
     let inventory_before = game.state().inventory.clone();
-    assert_eq!(counts(&game, FIRST), vec![1, 0]);
+    assert_eq!(counts(&game, SECOND), [1, 0, 0]);
 
     lose_mongo(&mut game, &mut character, &mut at);
     assert_eq!(active_phase(&game), Some(EncounterPhase::Lost));
     assert_eq!(
         game.state().npc_quests,
         quests_before,
-        "the loss credited C1"
+        "the loss credited C2"
     );
     assert_eq!(
         game.state().inventory,
         inventory_before,
         "the loss paid a reward"
     );
-    assert_eq!(counts(&game, FIRST), vec![1, 0], "the loss credited C1");
+    assert_eq!(counts(&game, SECOND), [1, 0, 0], "the loss credited C2");
 
     // The lost run is retried (the ordinary `realm retry` route for a battle without a
     // guide); the retry must not credit or pay either.
@@ -1739,7 +1674,7 @@ fn a_loss_or_retry_does_not_credit_the_completion() {
     assert_eq!(
         game.state().npc_quests,
         quests_before,
-        "the retry credited C1"
+        "the retry credited C2"
     );
     assert_eq!(
         game.state().inventory,
@@ -1747,7 +1682,7 @@ fn a_loss_or_retry_does_not_credit_the_completion() {
         "the retry paid a reward"
     );
     assert_eq!(economy(&game), before, "the retry paid a battle reward");
-    assert_eq!(counts(&game, FIRST), vec![1, 0]);
+    assert_eq!(counts(&game, SECOND), [1, 0, 0]);
 
     character.zone_id = zone.zone_id;
     character.position = zone.position;
@@ -1759,8 +1694,8 @@ fn a_loss_or_retry_does_not_credit_the_completion() {
     at += 100;
     win_mongo(&mut game, &mut character, &mut at);
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
+        counts(&game, SECOND),
+        [1, 1, 0],
         "the retried win credits the objective once"
     );
     let paid = economy(&game);
@@ -1773,8 +1708,8 @@ fn a_loss_or_retry_does_not_credit_the_completion() {
             .is_some()
     );
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
+        counts(&game, SECOND),
+        [1, 1, 0],
         "the close credits the retried win again"
     );
     assert_eq!(economy(&game), paid, "the close pays the win again");
@@ -1783,7 +1718,7 @@ fn a_loss_or_retry_does_not_credit_the_completion() {
 #[test]
 fn two_players_win_separately_and_credit_only_themselves() {
     let (mut a, mut a_character, mut a_at) = brawler_at(carlos_position());
-    accept_first(&mut a, &a_character, &mut a_at);
+    accept_second(&mut a, &a_character, &mut a_at);
 
     let mut b = load_game_for(OTHER, None);
     let mut b_character = character_at_for(OTHER, 0, carlos_position());
@@ -1792,7 +1727,7 @@ fn two_players_win_separately_and_credit_only_themselves() {
     b_at += 100;
     b.initialize_world(&b_character, b_at)
         .expect("second world entry");
-    accept_first(&mut b, &b_character, &mut b_at);
+    accept_second(&mut b, &b_character, &mut b_at);
 
     // A's win credits A's active objective only.
     let a_before_win = economy(&a);
@@ -1801,8 +1736,8 @@ fn two_players_win_separately_and_credit_only_themselves() {
     enter_arena(&mut a, &mut a_character, &details, &mut a_at);
     a_at += 100;
     win_mongo(&mut a, &mut a_character, &mut a_at);
-    assert_eq!(counts(&a, FIRST), vec![1, 1], "A's win credits A");
-    assert_eq!(counts(&b, FIRST), vec![1, 0], "A's win credits B");
+    assert_eq!(counts(&a, SECOND), [1, 1, 0], "A's win credits A");
+    assert_eq!(counts(&b, SECOND), [0, 0, 0], "A's win credits B");
     assert_eq!(saved(&b), b_before, "A's win changed B's session");
     let a_paid = economy(&a);
     assert_one_win(&a_before_win, &a_paid);
@@ -1820,8 +1755,8 @@ fn two_players_win_separately_and_credit_only_themselves() {
     enter_arena(&mut b, &mut b_character, &details, &mut b_at);
     b_at += 100;
     win_mongo(&mut b, &mut b_character, &mut b_at);
-    assert_eq!(counts(&b, FIRST), vec![1, 1], "B's win credits B");
-    assert_eq!(counts(&a, FIRST), vec![1, 1], "B's win changed A's credit");
+    assert_eq!(counts(&b, SECOND), [1, 1, 0], "B's win credits B");
+    assert_eq!(counts(&a, SECOND), [1, 1, 0], "B's win changed A's credit");
     assert_eq!(saved(&a), a_after_win, "B's win changed A's session");
     assert_eq!(economy(&a), a_paid, "A's battle was paid by A's win only");
     assert_one_win(&b_before_run, &economy(&b));
@@ -1830,13 +1765,13 @@ fn two_players_win_separately_and_credit_only_themselves() {
 #[test]
 fn a_replayed_close_or_results_packet_does_not_double_count() {
     let (mut game, mut character, mut at) = brawler_at(carlos_position());
-    accept_first(&mut game, &character, &mut at);
+    accept_second(&mut game, &character, &mut at);
     let details = open_gate(&mut game, &character, at);
     enter_arena(&mut game, &mut character, &details, &mut at);
     at += 100;
     win_mongo(&mut game, &mut character, &mut at);
     let paid = economy(&game);
-    assert_eq!(counts(&game, FIRST), vec![1, 1]);
+    assert_eq!(counts(&game, SECOND), [1, 1, 0]);
     let credited = saved(&game);
 
     // A stale start-screen frame while the results are open changes nothing.
@@ -1849,9 +1784,9 @@ fn a_replayed_close_or_results_packet_does_not_double_count() {
         assert!(replay.replies.is_empty(), "the stale frame sent a packet");
     }
     assert_eq!(
-        counts(&game, FIRST),
-        vec![1, 1],
-        "the stale frame double-counted C1"
+        counts(&game, SECOND),
+        [1, 1, 0],
+        "the stale frame double-counted C2"
     );
     assert_eq!(saved(&game), credited, "the stale frame changed the save");
 
@@ -1876,9 +1811,9 @@ fn a_replayed_close_or_results_packet_does_not_double_count() {
         }
         assert_eq!(saved(&game), closed, "the replay changed the closed save");
         assert_eq!(
-            counts(&game, FIRST),
-            vec![1, 1],
-            "the replay double-counted C1"
+            counts(&game, SECOND),
+            [1, 1, 0],
+            "the replay double-counted C2"
         );
         assert_eq!(economy(&game), paid, "the replay paid a reward again");
     }

@@ -46,9 +46,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -43.92574,
-        -31.1697,
-        -1172.1061
+        -46.426,
+        -31.0,
+        -1167.776
       ],
       "position_w": null,
       "rotation": [
@@ -77,6 +77,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) FRX playtest P56: offset from entrance anchor onto nearby sampled clear ground; keep doorway usable."
         }
       ],
       "field_sources": {
@@ -341,10 +345,17 @@
             "kind": "client",
             "evidence": "(R) The client model named after this NPC (human_m_acade_vulgari.agr); the row drew human_m_freestyle_03.agr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate greeting identified for Acade Vulgari; keep the quest dialogue rather than borrowing another speaker’s greeting."
+          }
         ]
       },
       "model_id": 771,
-      "model_file_name": "human_m_acade_vulgari.agr"
+      "model_file_name": "human_m_acade_vulgari.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
       "npc_id": 9500000547,
@@ -12963,7 +12974,8 @@
       ],
       "roles": [
         "quest_giver",
-        "trainer"
+        "trainer",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -13152,42 +13164,8 @@
           "title_string_id": 76151,
           "relation": "gives",
           "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 5: Seaside School of Combat Medicine (after level 20), row 32; name 'Medic: Just What the Doctor Ordered'; title id cell ucdt 176076292 / ugdt 338872762"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 5: Seaside School of Combat Medicine (after level 20), row 32; name 'Medic: Just What the Doctor Ordered'; title id cell ucdt 176076292 / ugdt 338872762"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3090032 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 176076292 to Global.Text id 76151 (content_check text_raw_hash, 2026-10-15)"
-            }
+            {"kind": "wiki", "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html: Callahan sends the Medic to Private Gailug, then receives the report."},
+            {"kind": "client", "evidence": "Global.Text 76150-53: Callahan's briefing, title, description and acknowledgment of Gailug's message."}
           ]
         },
         {
@@ -13196,42 +13174,8 @@
           "title_string_id": 72972,
           "relation": "gives",
           "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 5: Seaside School of Combat Medicine (after level 20), row 33; name 'Medic: Paying Your Student Debts'; title id cell ucdt 2045019797 / ugdt 184746992"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 5: Seaside School of Combat Medicine (after level 20), row 33; name 'Medic: Paying Your Student Debts'; title id cell ucdt 2045019797 / ugdt 184746992"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3090033 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 32; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2045019797 to Global.Text id 72972 (content_check text_raw_hash, 2026-10-15)"
-            }
+            {"kind": "wiki", "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html: Callahan offers the quest and sells the diploma."},
+            {"kind": "client", "evidence": "Global.Text 72972, 76264, 76266-67 and 76283-85: purchase from Doctor Callahan before graduating."}
           ]
         }
       ],
@@ -13248,8 +13192,8 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Seaside School of Combat Medicine Diploma (100 coins) during Medic: Paying Your Student Debts.",
+      "vendor_stock_reason": null,
       "services": [
         "Merchant option to pay off the diploma debt (4052552066)"
       ],
@@ -13737,14 +13681,18 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "wiki",
+            "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html: the doctor becomes a merchant selling one diploma for 100 coins."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 76283-85 and 93620-21: select Callahan's merchant option. Item 77 requires the quest."
           }
         ],
         "vendor_stock_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part B. Cafe, school, post office, trainers and job-linked NPCs, row 51; source cell: [client] [wiki Doctor Callahan, Seaside School of Medicine]"
+            "evidence": "Global.Text 76285 and 93621 identify the quest-specific merchant stock."
           },
           {
             "kind": "wiki",
@@ -37266,10 +37214,25 @@
       "location_evidence": [
         "\"Return to Rokuro in Lakeshore\" (3790129611). He also travels to Mugwort's Hollow and to Kai in Seaside (1801107415, 1347689903)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958574,
+          "title": "The Scroll of the Jade Tiger",
+          "title_string_id": 418605,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418516–18, 418528–35, 418551, 418557: Finding the Phoenix ends with Rokuro asking for the scrolls after the Fleetfoot attack."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958574
+      ],
       "quests_given_text": [
-        "Same Kazuo story. Titles unknown."
+        "The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -37459,19 +37422,19 @@
         "quests_given": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 41; source cell: [client]"
+            "evidence": "Global.Text 418516–18, 418528–35, 418551, 418557: Finding the Phoenix ends with Rokuro asking for the scrolls after the Fleetfoot attack."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local quest key 3958574 for Global.Text 418605."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 41; source cell: [client]"
+            "evidence": "Global.Text The Scroll of the Jade Tiger (418604–10); Rokuro requests the scroll in the Finding the Phoenix close, 418518."
           }
         ],
         "quests_accepted": [
@@ -50419,6 +50382,325 @@
       "model_id": 167,
       "model_file_name": "troll_peasant_02.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9500001540,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Tiger the Party Animal",
+      "name_reason": null,
+      "name_string_id": 420171,
+      "name_string_ids": [
+        {
+          "table": "unspecified",
+          "id": 2807361043
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Seaside",
+      "zone_id": 11,
+      "zone_reason": null,
+      "region_pages": [
+        "Seaside"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Themed-party merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No hand-in verified at the beach.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "Merchant marker only; the footage does not open the Seaside shop.",
+      "services": [],
+      "services_reason": "No Seaside service window shown.",
+      "position": [
+        -264.6,
+        -46.411,
+        -1232.3
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.22310636,
+        0.0,
+        0.97479411
+      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) The registered minimap locates the player at X -263.72, Z -1230.46, not the actor. Approximate visible offset and facing, floor from zone_0.hgt.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+        },
+        {
+          "kind": "video",
+          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+        },
+        {
+          "kind": "video",
+          "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Separate regional content key; no captured actor GUID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text.420171 is Tiger the Party Animal."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part H. Event, guest and cross-zone NPCs, row 177; source cell: [client] [video] [wiki]"
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "Merchant icon at the Seaside stop, -MqKL9895kc 00:58–01:00."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "The placement index (2026-10-29) groups Tiger by name at Seaside. -MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The registered minimap locates the player at X -263.72, Z -1230.46, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The registered minimap locates the player at X -263.72, Z -1230.46, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No captured actor position."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The registered minimap locates the player at X -263.72, Z -1230.46, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The registered minimap locates the player at X -263.72, Z -1230.46, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No POI fallback; each filmed stop has a different minimap."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No startup AddNpc capture for this body."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "-MqKL9895kc 28s, 60s and 126s: straw hat, blue vest and yellow skirt, as at the Luau sale in yBwnL7jnweI 34s."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 1799 human_m_tiger_the_party_animal_luau.agr; 1813 is the pet party and 1963 the holiday variant."
+          }
+        ]
+      },
+      "model_id": 1799,
+      "model_file_name": "human_m_tiger_the_party_animal_luau.agr"
     },
     {
       "npc_id": 9000001989,

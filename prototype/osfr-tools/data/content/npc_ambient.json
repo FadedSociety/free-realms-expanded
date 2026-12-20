@@ -767,6 +767,7 @@
       "model_ids": [
         151
       ],
+      "exclude_emotes": [9500001012],
       "model_file_name": "sg_treasure_chest_01.adr",
       "animation_ids": [
         1111,
@@ -774,7 +775,7 @@
       ],
       "min_interval_ms": 2148,
       "max_interval_ms": 2159,
-      "source": "Sanctuary-main-20261019@10f129e src/Resources/NpcAmbient.json ModelFileName=sg_treasure_chest_01.adr (R); client slots com_cast_01(1111), com_cast_02(1112)"
+      "source": "Sanctuary-main-20261019@10f129e src/Resources/NpcAmbient.json ModelFileName=sg_treasure_chest_01.adr (R); client slots com_cast_01(1111), com_cast_02(1112). The vault chest remains closed throughout vijdqjgQVvQ 06:26-06:38, unlike the model-wide open/close emotes."
     },
     {
       "model_ids": [
@@ -821,7 +822,51 @@
       "source": "Sanctuary-main-20261019@10f129e src/Resources/NpcAmbient.json ModelFileName=dog_small_pointy.adr (R); IdleAnimationIds/IdleIntervalMs values (R); client slots pet_lie_loop_3(5403)"
     }
   ],
+  "pairs": [
+    {
+      "actors": [
+        { "guid": 100000033619, "model_id": 8, "animation_id": 3101 },
+        { "guid": 100000033618, "model_id": 19, "animation_id": 3106 }
+      ],
+      "turns": [[0, 36757], [1, 36758], [0, 36759], [1, 36760], [0, 36761], [1, 36752], [0, 36753]],
+      "radius_m": 12.0,
+      "interval_ms": 5000,
+      "repeat_delay_ms": 5000,
+      "source": "Snowhill Smart Kids: npc_spawns_extra.json 33619/33618 (Sanctuary FabledRealms.lua:3839-3840), Global.Text 36749, 36757-61 and 36752-53 (ice skating and ice thickness). Models.txt and the models' own .adr clips: emo_talk_basic and emo_talk_neutral_long; the skater has no emo_talk_inquire. (R) FRX-219: speaker order, 5 s turns and 12 m nearby audience; no retail timing claim."
+    },
+    {
+      "actors": [
+        { "guid": 100000033637, "model_id": 826, "animation_id": 3101 },
+        { "guid": 100000033638, "model_id": 826, "animation_id": 3101 }
+      ],
+      "turns": [[0, 36741], [1, 36742], [0, 36743], [1, 36744], [1, 36745]],
+      "radius_m": 12.0,
+      "interval_ms": 5000,
+      "repeat_delay_ms": 180000,
+      "source": "Snowhill Customers: npc_spawns_extra.json 33637/33638 (Sanctuary-main-20261019 Npcs.json green/pink and FabledRealms.lua:3856-3857), Global.Text 36719 and 36741-45 (menu exchange), human_f_snowhill.adr emo_talk_basic. (R) FRX-219: speaker order, 5 s turns, 180 s between exchanges and 12 m nearby audience; no retail timing claim."
+    }
+  ],
   "lines": [
+    {
+      "actor_ids": [100000002024],
+      "name": "Seaside third tower lifeguard",
+      "text_ids": [130499],
+      "on_approach": true,
+      "radius_m": 3.5,
+      "min_interval_ms": 120000,
+      "max_interval_ms": 120000,
+      "source": "-Dx788vKiBQ 00:30: the third tower guard says Global.Text 130499 as the player comes up the steps. (R) Delivery range and Gulsh's approach cooldown."
+    },
+    {
+      "actor_ids": [9500000492],
+      "name": "Gulsh",
+      "text_ids": [141706],
+      "on_approach": true,
+      "radius_m": 6.0,
+      "min_interval_ms": 120000,
+      "max_interval_ms": 120000,
+      "source": "vijdqjgQVvQ 06:26-06:32: Gulsh says Global.Text 141706 as the player approaches without clicking. (R) Reach estimated from the approach, cooldown as Frostpetal."
+    },
     {
       "actor_ids": [
         9000000189
@@ -843,10 +888,12 @@
       "text_ids": [
         5650
       ],
+      "on_approach": true,
+      "animation_id": 3101,
       "radius_m": 30.0,
-      "min_interval_ms": 60000,
+      "min_interval_ms": 120000,
       "max_interval_ms": 120000,
-      "source": "Sanctuary src/Scripts/Npc/frostpetal.lua: GreetOnApproach radius 30, re-greet cooldown 120 s, sayLocalized(5650) 'Welcome to Snowhill...'; Sanctuary Npcs.json NameId 5448 = our name_string_id. The 60-120 s period stands in for the approach cooldown (R)."
+      "source": "Sanctuary-main-20261019 src/Scripts/Npc/frostpetal.lua: GreetOnApproach radius 30, re-greet cooldown 120 s, sayLocalized(5650) 'Welcome to Snowhill...'; Sanctuary Npcs.json NameId 5448 = our name_string_id. (R) FRX-219: model 36 fairy_f_valinda.adr binds emo_talk_basic (3101)."
     },
     {
       "actor_ids": [

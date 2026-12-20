@@ -1098,7 +1098,7 @@ fn warpstone_attunes_by_walking_travel_relocates_and_locked_ids_do_not() {
 
     let mut bot = rig.connect(0, "warp1");
     goto(&mut bot, LAKESHORE);
-    // Nothing is attuned yet: the request is refused and nobody moves.
+    // Only the starting village was discovered on entry, not Sanctuary.
     raw(&mut bot, &travel(5));
     bot.wait_for(T, |m| {
         system_text(m).is_some_and(|t| t.contains(NOT_ATTUNED))
@@ -1135,7 +1135,7 @@ fn warpstone_attunes_by_walking_travel_relocates_and_locked_ids_do_not() {
             .contains("Sanctuary Warpstone")
     );
     rig.save_when(Some(&mut bot), 0, "the attunement", |v| {
-        v["gameplay"]["warpstones"]["attuned"] == json!([5])
+        v["gameplay"]["warpstones"]["attuned"] == json!([5, 7])
     });
 
     // Far away again: a locked id moves nobody, the attuned id relocates.
@@ -1165,7 +1165,7 @@ fn warpstone_attunes_by_walking_travel_relocates_and_locked_ids_do_not() {
             .as_f64()
             .is_some_and(|x| (x as f32 - SANCTUARY[0]).abs() < 2.0)
     });
-    assert_eq!(saved["gameplay"]["warpstones"]["attuned"], json!([5]));
+    assert_eq!(saved["gameplay"]["warpstones"]["attuned"], json!([5, 7]));
     let mut again = rig.connect(0, "warp2");
     assert!(
         planar(here(&mut again), SANCTUARY) < 2.0,

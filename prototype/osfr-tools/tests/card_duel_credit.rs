@@ -549,7 +549,8 @@ fn a_pack_on_an_npc_menu_takes_its_coins_and_joins_the_collection() {
 fn a_dig_sites_row_shows_at_the_game_step_and_starts_its_board() {
     const CONFRONTING_AMBROSE: u32 = 3_040_035;
     const AMBROSE: u64 = 9_000_000_005;
-    const SITE: u64 = 9_500_002_001;
+    const SITE_KEY: u64 = 9_500_002_001;
+    const SITE: u64 = 100_000_003_495;
     const DIG: i32 = 681;
     const DIG_NAME: u32 = 413_706;
     let fixture = duel_fixture(&[]);
@@ -562,14 +563,21 @@ fn a_dig_sites_row_shows_at_the_game_step_and_starts_its_board() {
         let position = card_duelist::content_position("greenwood_forest.json", npc);
         card_duelist::character_at_for(CHARACTER, 0, position)
     };
-    let (esther, ambrose, site) = (at(ESTHER), there(AMBROSE), there(SITE));
+    let (esther, ambrose, site) = (at(ESTHER), there(AMBROSE), there(SITE_KEY));
     offer(&mut game, &esther, ESTHER, CONFRONTING_AMBROSE, 2_000);
     accept(&mut game, &esther, CONFRONTING_AMBROSE, 2_010);
 
-    let early = send(&mut game, &site, &npc_interact(SITE), 2_020);
+    // A future quest step does not reserve the node or expose its named board early.
+    let early = send(&mut game.clone(), &site, &npc_interact(SITE), 2_020);
     assert!(!menu_labels(&early).contains(&DIG_NAME), "the quest is not at the game step");
+    let offers = |out: &Outcome, game: i32| {
+        out.replies.iter().any(|p| p.starts_with(&[39, 0, 16]) && p[11..15] == game.to_le_bytes())
+    };
+    assert!(offers(&early, 57), "the ordinary hunt is still available");
 
     card_duelist::talk_step(&mut game, &ambrose, AMBROSE, 2_100, "Speak to Ambrose");
+    let far = send(&mut game, &esther, &npc_interact(SITE), 2_150);
+    assert!(!far.replies.iter().any(|p| p.starts_with(&[39, 0, 16]) || p.starts_with(&[26, 0, 9, 0])));
     card_duelist::talk_step(&mut game, &site, SITE, 2_200, "Click on the dig site");
     let menu = send(&mut game, &site, &npc_interact(SITE), 2_300);
     assert!(menu_labels(&menu).contains(&DIG_NAME), "the row shows at the game step");
@@ -577,10 +585,7 @@ fn a_dig_sites_row_shows_at_the_game_step_and_starts_its_board() {
     let choice = card_duelist::menu_option(&menu, DIG_NAME);
     let picked = send(&mut game, &site, &card_duelist::npc_select(SITE, choice), 2_310);
     assert!(game.state().artifact_hunt.and_then(|hunt| hunt.active).is_some(), "the run survived the menu");
-    assert!(
-        picked.replies.iter().any(|p| p.windows(4).any(|w| w == DIG.to_le_bytes())),
-        "the offer names the site's own game"
-    );
+    assert!(offers(&picked, DIG), "the offer names the site's own game");
 }
 
 #[test]

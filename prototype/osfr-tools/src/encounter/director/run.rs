@@ -14,6 +14,8 @@ pub enum Life {
     Dead,
     /// Freed, yielded or left: gone without being defeated.
     Gone,
+    /// Spent scenery remains on the ground, but cannot be activated a second time.
+    Used,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -32,6 +34,8 @@ struct WaveRun {
     /// Firings so far and when the last one was.
     fired: u32,
     last: u64,
+    /// Tick rounding to take off the next repeat, never off other wave triggers.
+    repeat_lag: u64,
     /// The trigger held on the last look (it fires on the change).
     held: bool,
     /// A paced fight: since when its clearing trigger has held (the wave gap runs from it).
@@ -85,7 +89,7 @@ impl ScoreCard {
         let used = self.knockouts_allowed.saturating_sub(self.knockouts_left);
         self.enemy_points = self.enemies.saturating_mul(s.per_enemy);
         self.goal_points = self.goals.saturating_mul(s.per_objective);
-        self.bonus_points = self.bonus_goals.saturating_mul(s.per_objective);
+        self.bonus_points = self.bonus_goals.saturating_mul(s.award(true));
         (self.time_bonus, self.knockout_points) = if won {
             (
                 (s.quick_value).saturating_sub(late.saturating_mul(s.quick_loss_per_s)),
@@ -114,17 +118,39 @@ impl ScoreCard {
 pub struct Saved {
     fight: u32,
     elapsed_ms: u64,
-    /// 0 waiting, 1 alive, 2 dead, 3 gone, per roster slot.
+    /// 0 waiting, 1 alive, 2 dead, 3 gone, 4 used, per roster slot.
     lives: Vec<u8>,
     knockouts: u32,
     kills: u32,
     /// (0 waiting, 1 active, 2 done, 3 failed; credited) per goal.
     goals: Vec<(u8, u32)>,
+    /// Due time on the run clock, like pending script actions.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    farewells: BTreeMap<usize, u64>,
     waves: Vec<u32>,
     rules: Vec<u32>,
+    /// Due time on the run clock, rule and step. Don't strand a consumed summon on logout.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pending: Vec<(u64, usize, usize)>,
     exit_open: bool,
     phase: u8,
     collected: BTreeMap<String, u32>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    spots: BTreeMap<usize, ([f32; 3], usize)>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    followers: BTreeMap<usize, Follower>,
+    /// Enemies have their own save. Only wounded, living allies need an extra entry.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    wounded_allies: BTreeMap<usize, u32>,
+}
+
+/// Absent until clicked. A delivered follower stays with its destination, with no leader.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub(super) struct Follower {
+    pub leader: Option<u64>,
+    pub at: [f32; 3],
+    #[serde(skip)]
+    pub moving: bool,
 }
 
 impl PartialEq for Saved {
@@ -143,7 +169,14 @@ impl PartialEq for Saved {
                 s.collected.clone(),
             )
         };
-        key(self) == key(other)
+        // Checkpoint at pickup, handoff, waypoint and delivery, not on every footstep.
+        let legs = |(&i, &(_, leg)): (&usize, &([f32; 3], usize))| (i, leg);
+        let leaders = |(&i, f): (&usize, &Follower)| (i, f.leader);
+        self.followers.iter().map(leaders).eq(other.followers.iter().map(leaders))
+            && self.spots.iter().map(legs).eq(other.spots.iter().map(legs))
+            && self.pending == other.pending
+            && self.wounded_allies == other.wounded_allies
+            && key(self) == key(other)
     }
 }
 
@@ -152,10 +185,23 @@ impl PartialEq for Saved {
 pub(in crate::encounter) struct Bind {
     /// The door and the allies clients have been sent.
     pub shown: BTreeSet<u64>,
-    /// Named clocks (ward pressure per goal, the last drive).
+    /// The shared door is visible before its minimap indicator arrives.
+    pub(super) exit_marker_due: Option<u64>,
+    /// One-shot props whose visible response has finished, not just whose click was accepted.
+    pub(super) spent: BTreeSet<usize>,
+    pub(super) assist_due: BTreeMap<usize, u64>,
+    /// Last pressure tick per ward slot, separate from named script clocks.
+    pub pressure: BTreeMap<usize, u64>,
+    /// Named clocks (escort pressure per goal or group, the last drive).
     pub clocks: BTreeMap<String, u64>,
-    /// Where each escorted actor stands, and the route point it walks to.
+    /// Current ally position and next waypoint. A fleeing ally's route length means stopped.
     pub spots: BTreeMap<usize, ([f32; 3], usize)>,
+    pub(super) walking: BTreeSet<usize>,
+    /// Derived from elapsed time; never restore these as escort route legs.
+    pub(super) rolling: BTreeMap<usize, ([f32; 3], u64)>,
+    pub(super) followers: BTreeMap<usize, Follower>,
+    /// Exact remaining HP. Rounding through the director's percent on every bite loses health.
+    pub(super) wounded_allies: BTreeMap<usize, u32>,
     /// A player has stood clear of the open exit door (walking back in then leaves).
     pub clear_of_exit: bool,
 }
@@ -175,8 +221,11 @@ pub struct Run {
     pub(in crate::encounter) lives: Vec<Life>,
     /// Health of each roster actor, 0..=100, as the engine last reported it.
     pub(in crate::encounter) health: Vec<u8>,
+    /// Living driver's health percentage and energy readiness, sampled afresh, never saved.
+    pub(super) player: Option<(u32, bool)>,
     waves: Vec<WaveRun>,
     pub(in crate::encounter) goals: Vec<Goal>,
+    farewells: BTreeMap<usize, u64>,
     rules: Vec<RuleRun>,
     /// Knockouts the group has taken.
     pub knockouts: u32,
@@ -188,7 +237,7 @@ pub struct Run {
     pub(in crate::encounter) ended_at: u64,
     phase: u8,
     /// Acts waiting for their time: (due, target tag, action).
-    queue: Vec<(u64, Option<String>, Action)>,
+    queue: Vec<(u64, usize, usize)>,
     events: Vec<Event>,
     /// Answers to facts, handed over on the next tick.
     carried: Vec<DirectorAct>,
@@ -219,6 +268,7 @@ impl Run {
             health: vec![100; def.roster.len()],
             waves: vec![WaveRun::default(); def.waves.len()],
             goals: vec![Goal::default(); def.objectives.len()],
+            farewells: BTreeMap::new(),
             rules: vec![RuleRun::default(); def.script.len()],
             seed: 0x5eed_f167_0000_0000 ^ u64::from(fight.id),
             def,
@@ -256,9 +306,14 @@ impl Run {
                 .collect(),
             waves: self.waves.iter().map(|wave| wave.fired).collect(),
             rules: self.rules.iter().map(|rule| rule.fired).collect(),
+            farewells: self.farewells.clone(),
+            pending: self.queue.clone(),
             exit_open: self.exit_open,
             phase: self.phase,
             collected: self.collected.clone(),
+            spots: self.bind.spots.clone(),
+            followers: self.bind.followers.clone(),
+            wounded_allies: self.bind.wounded_allies.clone(),
         }
     }
 
@@ -275,6 +330,12 @@ impl Run {
         {
             return None;
         }
+        for &(_, rule, step) in &saved.pending {
+            fight.script.get(rule)?.steps.get(step)?;
+        }
+        // On a fresh process the monotonic clock can be younger than the previous run.
+        let offset = saved.elapsed_ms.saturating_sub(now_ms);
+        run.queue.extend(saved.pending.iter().map(|&(due, r, i)| (due.saturating_sub(offset), r, i)));
         run.now = now_ms;
         run.started = Some(now_ms.saturating_sub(saved.elapsed_ms));
         for (life, saved) in run.lives.iter_mut().zip(&saved.lives) {
@@ -282,9 +343,11 @@ impl Run {
                 0 => Life::Waiting,
                 1 => Life::Alive,
                 2 => Life::Dead,
+                4 => Life::Used,
                 _ => Life::Gone,
             };
         }
+        run.farewells.clone_from(&saved.farewells);
         for (goal, (state, credited)) in run.goals.iter_mut().zip(&saved.goals) {
             goal.state = match state {
                 0 => GoalState::Waiting,
@@ -304,6 +367,41 @@ impl Run {
         run.exit_open = saved.exit_open;
         run.phase = saved.phase;
         run.collected.clone_from(&saved.collected);
+        for (goal, state) in fight.objectives.iter().zip(&run.goals) {
+            if goal.escort_tag().is_some() && state.state == GoalState::Done {
+                run.inside.insert(format!("escort:{}", goal.id));
+            }
+        }
+        for (&i, &(at, leg)) in &saved.spots {
+            let slot = fight.roster.get(i)?;
+            if !at.iter().all(|v| v.is_finite()) {
+                return None;
+            }
+            if let Some(flee) = fight.actors.get(&slot.key).and_then(|row| row.flee.as_ref()) {
+                if leg > fight.points[&flee.route].len() { return None; }
+                run.bind.spots.insert(i, (at, leg));
+                continue;
+            }
+            let (g, goal) = fight.objectives.iter().enumerate().rev().find(|(g, o)| {
+                o.kind == GoalKind::Escort && o.route.is_some() && o.wards(slot)
+                    && run.goals[*g].state != GoalState::Waiting
+            })?;
+            let end = fight.escort_roads(g).map(|road| road.len()).sum::<usize>();
+            if leg > end {
+                return None;
+            }
+            if leg == end && goal.escort_tag().is_none() {
+                run.inside.insert(format!("escort:{}", slot.key));
+            }
+            run.bind.spots.insert(i, (at, leg));
+        }
+        run.bind.followers.clone_from(&saved.followers);
+        for (&i, &hp) in &saved.wounded_allies {
+            if fight.roster.get(i)?.side != Side::Ally || run.lives[i] != Life::Alive || hp == 0 {
+                return None;
+            }
+            run.wound_ally(i, hp, run.ally_max(i));
+        }
         for i in 0..run.goals.len() {
             let (done, of, _) = run.progress(i);
             run.goals[i].done = if run.goals[i].state == GoalState::Done {
@@ -339,6 +437,20 @@ impl Run {
         self.exit_open
     }
 
+    /// Phase is shared and saved. Check each member's actual position, not a one-shot
+    /// event that the first client to tick could consume before a late join or relog.
+    pub(crate) fn room_landing(&self, at: [f32; 3]) -> Option<&Landing> {
+        self.def.place.rooms.iter().find_map(|room| {
+            let dst = room.landing.as_ref()?;
+            let move_member = match dst.phase {
+                Some(phase) => phase == self.phase && (!room.contains(at)
+                    || self.def.place.fall_below.is_some_and(|y| at[1] < y)),
+                None => room.contains(at),
+            };
+            move_member.then_some(dst)
+        })
+    }
+
     /// A player stands in the named point or room.
     pub fn is_inside(&self, place: &str) -> bool {
         self.inside.contains(place)
@@ -366,15 +478,31 @@ impl Run {
             .count() as u32
     }
 
-    /// Captives a player could free now: alive, the target of a free goal, their guards down
-    /// (the pacing simulator frees them as a player does).
+    /// Pauses end with the last queued line or action, including after a rejoin.
+    pub(super) fn stop_pending(&self, signal: &str) -> bool {
+        self.queue.iter().any(|&(_, rule, _)| {
+            matches!(&self.def.script[rule].when, Trigger::Signal { name } if name == signal)
+        })
+    }
+
+    /// A pending response survives a relog via the script queue. The prop is already locked.
+    pub(super) fn pending_response(&self, i: usize) -> bool {
+        self.queue.iter().any(|&(_, rule, _)| {
+            matches!(&self.def.script[rule].when, Trigger::Talked { tag }
+                if self.def.roster[i].tags.contains(tag))
+        })
+    }
+
+    /// Available rescues and single-use props the pacing simulator can activate.
     pub fn freeable(&self) -> Vec<(u64, [f32; 3])> {
         let def = &self.def;
         (0..def.roster.len())
             .filter(|&i| self.lives[i] == Life::Alive)
             .filter(|&i| {
-                (def.objectives.iter())
-                    .any(|o| o.kind == GoalKind::Free && def.targets(&o.target).contains(&i))
+                def.roster[i].interact.as_ref().is_some_and(|a| a.enabled && a.single_use)
+                    || def.objectives.iter().any(|o| {
+                        o.kind == GoalKind::Free && def.targets(&o.target).contains(&i)
+                    })
             })
             .filter(|&i| !(def.roster[i].guarded_by.as_ref()).is_some_and(|tag| self.guarded(tag)))
             .map(|i| (def.guid(Some(i)), def.roster[i].spot))
@@ -382,9 +510,21 @@ impl Run {
     }
 
     /// A guard with `tag` stands or is still to come (a wave not yet sent): its captive stays.
-    fn guarded(&self, tag: &str) -> bool {
+    pub(super) fn guarded(&self, tag: &str) -> bool {
         self.tagged(tag)
             .any(|i| matches!(self.lives[i], Life::Alive | Life::Waiting))
+    }
+
+    pub(in crate::encounter) fn protection(&self, guid: u64) -> Option<&Protection> {
+        let slot = &self.def.roster[self.slot_of(guid)?];
+        self.def.actors.get(&slot.key)?.protection.as_ref()
+    }
+
+    /// A visible pack leader waits through gaps between waves, including after a rejoin.
+    pub(in crate::encounter) fn held_back(&self, guid: u64) -> bool {
+        self.slot_of(guid)
+            .and_then(|i| self.def.roster[i].guarded_by.as_deref())
+            .is_some_and(|tag| self.guarded(tag))
     }
 
     /// Living actors per tag, as an enemy's rules read them (`brain::View::tags_alive`).
@@ -536,13 +676,21 @@ impl Run {
                     ),
                 }
             }
+            GoalKind::Escort if goal.route.is_none() => {
+                let delivered = set.iter().filter(|i| {
+                    self.bind.followers.get(i).is_some_and(|f| f.leader.is_none())
+                }).count();
+                (delivered as u32, set.len() as u32, down(&set) > 0)
+            }
             GoalKind::Escort => {
-                let arrived = goal
-                    .target
-                    .actor
-                    .as_ref()
-                    .is_some_and(|a| self.inside.contains(&format!("escort:{a}")));
-                (u32::from(arrived), 1, lost(&goal.target.actor))
+                let key = goal.target.actor.as_ref().unwrap_or(&goal.id);
+                let arrived = self.inside.contains(&format!("escort:{key}"));
+                let failed = if goal.escort_tag().is_some() {
+                    set.iter().all(|&s| self.lives[s] == Life::Dead)
+                } else {
+                    lost(&goal.target.actor)
+                };
+                (u32::from(arrived), 1, failed)
             }
         };
         ((done + state.credited).min(of), of, failed)
@@ -567,6 +715,30 @@ impl Run {
                 DirectorAct::Lose
             });
         }
+    }
+
+    /// Latch the stop without consuming the event that starts the ally's dialogue.
+    fn signal(&mut self, name: &str) {
+        for &(i, _) in &self.def.flights {
+            let slot = &self.def.roster[i];
+            let Some(flee) = &self.def.actors[&slot.key].flee else { continue };
+            if flee.until == name {
+                self.bind.spots.entry(i).or_insert((slot.spot, 0)).1 = self.def.points[&flee.route].len();
+            }
+        }
+        self.events.push(Event::Signal(name.to_owned()));
+    }
+
+    /// A victory line belongs to taking the exit, not to a timer after the kill.
+    fn take_exit(&mut self, out: &mut Vec<DirectorAct>) {
+        if !self.exit_open {
+            return;
+        }
+        if self.def.script.iter().any(|rule| matches!(&rule.when, Trigger::Signal { name } if name == "exit")) {
+            self.signal("exit");
+            self.settle(out, None);
+        }
+        self.end(true, out);
     }
 
     fn open_exit(&mut self, out: &mut Vec<DirectorAct>) {
@@ -595,7 +767,7 @@ impl Run {
                 .position(|(o, g)| !o.bonus && g.state != GoalState::Done);
             for (i, goal) in def.objectives.iter().enumerate() {
                 let before = self.goals[i].clone();
-                if before.state == GoalState::Waiting && (goal.bonus || next == Some(i)) {
+                if before.state == GoalState::Waiting && (goal.bonus || goal.concurrent || next == Some(i)) {
                     self.goals[i].state = GoalState::Active;
                     self.goals[i].since = self.now;
                 }
@@ -609,7 +781,11 @@ impl Run {
                     if failed {
                         self.goals[i].state = GoalState::Failed;
                     } else if done >= of {
-                        self.goals[i].state = GoalState::Done;
+                        let now = self.elapsed();
+                        if goal.delay_ms == 0 || now >= *self.farewells.entry(i).or_insert_with(|| now.saturating_add(goal.delay_ms)) {
+                            self.farewells.remove(&i);
+                            self.goals[i].state = GoalState::Done;
+                        }
                     }
                 }
                 if self.goals[i] != before {
@@ -680,6 +856,7 @@ impl Run {
         let firing = self.waves[w].fired;
         self.waves[w].fired += 1;
         self.waves[w].last = self.now;
+        self.waves[w].repeat_lag = 0;
         for (i, slot) in self.def.roster.iter().enumerate() {
             if slot.wave == Some((w, firing)) && self.lives[i] == Life::Waiting {
                 self.lives[i] = Life::Alive;
@@ -697,10 +874,17 @@ impl Run {
                 continue;
             }
             if self.waves[w].fired > 0 {
-                // A repeating wave comes again on its own clock.
-                let every = wave.repeat.as_ref().map_or(u64::MAX, |r| r.every_ms);
-                if self.now >= self.waves[w].last.saturating_add(every) {
+                // Carry ordinary tick rounding, not a backlog after a stall. Keep
+                // the minimum gap even when settle runs several times this tick.
+                let every = wave.repeat.as_ref().expect("remaining firings").every_ms;
+                let wait = every - self.waves[w].repeat_lag;
+                let elapsed = self.now.saturating_sub(self.waves[w].last);
+                if elapsed >= wait {
                     self.fire_wave(w, out);
+                    let late = elapsed - wait;
+                    if late <= MIN_TIMER_MS {
+                        self.waves[w].repeat_lag = late.min(every - MIN_TIMER_MS);
+                    }
                 }
                 continue;
             }
@@ -772,16 +956,25 @@ impl Run {
                 Cond::TagAlive { tag, min, max } => (*min..=*max).contains(&self.alive(tag)),
                 Cond::Phase(n) => self.phase == *n,
                 Cond::Chance(p) => self.roll() < *p,
+                Cond::PlayerHealthBelow(pct) => self.player.is_some_and(|(hp, _)| hp < *pct),
+                Cond::FullEnergy(want) => self.player.is_some_and(|(_, full)| full == *want),
             });
             if !passes {
+                // A player may already be standing beside a speaker when it wakes.
+                // Recheck deterministic gates without rerolling a chance every tick.
+                if matches!(rule.when, Trigger::PlayerWithin { .. })
+                    && !rule.conditions.iter().any(|c| matches!(c, Cond::Chance(_)))
+                {
+                    self.rules[r].held = false;
+                }
                 continue;
             }
             self.rules[r].fired += 1;
             self.rules[r].ready_at = self.now + rule.cooldown_ms;
-            let mut due = self.now;
-            for step in &rule.steps {
+            let mut due = self.elapsed();
+            for (i, step) in rule.steps.iter().enumerate() {
                 due += step.wait_ms;
-                self.queue.push((due, step.on.clone(), step.action.clone()));
+                self.queue.push((due, r, i));
             }
         }
     }
@@ -792,11 +985,13 @@ impl Run {
         let mut did = false;
         let mut i = 0;
         while i < self.queue.len() {
-            if self.queue[i].0 > self.now {
+            if self.queue[i].0 > self.elapsed() {
                 i += 1;
                 continue;
             }
-            let (_, on, action) = self.queue.remove(i);
+            let (_, rule, step) = self.queue.remove(i);
+            let step = &self.def.script[rule].steps[step];
+            let (on, action) = (step.on.clone(), step.action.clone());
             did = true;
             match action {
                 Action::SpawnWave(id) => {
@@ -808,6 +1003,42 @@ impl Run {
                     }
                 }
                 Action::OpenExit => self.open_exit(out),
+                Action::Rescue => {
+                    let Some(tag) = on else { continue };
+                    for (i, slot) in self.def.roster.iter().enumerate() {
+                        if slot.tags.contains(&tag) && self.lives[i] == Life::Alive
+                            && self.inside.insert(format!("rescued:{i}"))
+                        {
+                            out.push(DirectorAct::Fact(FightFact::Freed {
+                                kind: self.def.roster[i].definition_id,
+                                guid: self.def.guid(Some(i)),
+                            }));
+                        }
+                    }
+                }
+                Action::Withdraw => {
+                    let tag = on.expect("validated withdrawal");
+                    for (i, slot) in self.def.roster.iter().enumerate() {
+                        if self.lives[i] == Life::Alive && slot.tags.contains(&tag) {
+                            self.lives[i] = Life::Waiting;
+                            out.push(DirectorAct::Actor { guid: self.def.guid(Some(i)), act: Act::Leave(0) });
+                        }
+                    }
+                }
+                Action::Animation(id) => {
+                    for slot in self.tagged(on.as_deref().expect("validated animation target")) {
+                        if self.lives[slot] == Life::Alive {
+                            out.push(DirectorAct::Animation { slot, id });
+                        }
+                    }
+                }
+                Action::Effect { id, attach } => {
+                    for slot in self.tagged(on.as_deref().expect("validated effect target")) {
+                        if self.lives[slot] == Life::Alive {
+                            out.push(DirectorAct::Effect { slot, id, attach });
+                        }
+                    }
+                }
                 Action::Fail => self.end(false, out),
                 Action::Win => self.end(true, out),
                 Action::SetObjective { id, state } => {
@@ -841,7 +1072,7 @@ impl Run {
                 }),
                 Action::Brain(act) => {
                     match &act {
-                        Act::Signal(name) => self.events.push(Event::Signal(name.clone())),
+                        Act::Signal(name) => self.signal(name),
                         Act::Phase(n) => self.phase = *n,
                         Act::Wake(tag) => {
                             let woken: Vec<usize> = self
@@ -862,18 +1093,27 @@ impl Run {
                         (Some(tag), _) => {
                             // A captive just freed may still say its thanks as it leaves.
                             let says = matches!(act, Act::Say(_));
-                            let targets: Vec<u64> = self
-                                .tagged(&tag)
-                                .filter(|&s| {
-                                    self.lives[s] == Life::Alive
-                                        || (says && self.lives[s] == Life::Gone)
-                                })
-                                .map(|s| self.def.guid(Some(s)))
-                                .collect();
-                            out.extend(targets.into_iter().map(|guid| DirectorAct::Actor {
-                                guid,
-                                act: act.clone(),
-                            }));
+                            for (i, slot) in self.def.roster.iter().enumerate() {
+                                let retire = matches!(act, Act::Leave(0));
+                                let can_act = match self.lives[i] {
+                                    Life::Alive => true,
+                                    Life::Used => says || retire,
+                                    Life::Gone => says,
+                                    _ => false,
+                                };
+                                if !can_act || !slot.tags.contains(&tag) {
+                                    continue;
+                                }
+                                // A used prop can stay visible until its summoned enemy dies.
+                                // Retire it in the saved run without a kill or rescue credit.
+                                if retire {
+                                    self.lives[i] = Life::Gone;
+                                }
+                                out.push(DirectorAct::Actor {
+                                    guid: self.def.guid(Some(i)),
+                                    act: act.clone(),
+                                });
+                            }
                         }
                         (None, Some(plain)) => plain.push(act),
                         (None, None) => out.push(match act {
@@ -925,7 +1165,7 @@ impl Run {
                 if let Some(place) = name.strip_prefix("arrived:") {
                     self.inside.insert(format!("escort:{place}"));
                 }
-                self.events.push(Event::Signal(name.clone()));
+                self.signal(name);
             }
             Signal::Died { guid, .. } => {
                 if let Some(i) = self.slot_of(*guid) {
@@ -934,6 +1174,9 @@ impl Run {
                         self.health[i] = 0;
                         if def.roster[i].side == Side::Enemy {
                             self.kills += 1;
+                        } else {
+                            self.bind.followers.remove(&i);
+                            self.bind.wounded_allies.remove(&i);
                         }
                         self.events.push(Event::Died(i));
                     }
@@ -941,23 +1184,32 @@ impl Run {
             }
             Signal::Talked { guid } => {
                 if *guid == def.guid(None) {
-                    if self.exit_open {
-                        self.end(true, &mut out);
-                    }
+                    self.take_exit(&mut out);
                 } else if let Some(i) = self.slot_of(*guid) {
-                    self.events.push(Event::Talked(i));
                     let slot = &def.roster[i];
                     let captive = def
                         .objectives
                         .iter()
                         .any(|o| o.kind == GoalKind::Free && def.targets(&o.target).contains(&i));
                     let guarded = slot.guarded_by.as_ref().is_some_and(|tag| self.guarded(tag));
-                    if captive && self.lives[i] == Life::Alive && !guarded {
+                    if self.lives[i] != Life::Alive || guarded {
+                        return;
+                    }
+                    self.events.push(Event::Talked(i));
+                    if captive {
                         self.lives[i] = Life::Gone;
                         out.push(DirectorAct::Fact(FightFact::Freed {
                             kind: slot.definition_id,
                             guid: *guid,
                         }));
+                    } else if let Some(use_once) = slot.interact.as_ref().filter(|a| a.single_use) {
+                        // A rack is broken by using it. Unlike a combat kill this awards no
+                        // kill credit, and unlike a captive it never flees or fires Freed.
+                        let broken = slot.side == Side::Ally && def.objectives.iter().any(|o| {
+                            o.kind == GoalKind::Destroy && use_once.goal.as_ref() == Some(&o.id)
+                                && def.targets(&o.target).contains(&i)
+                        });
+                        self.lives[i] = if broken { Life::Dead } else { Life::Used };
                     }
                 }
             }
@@ -969,9 +1221,7 @@ impl Run {
             }
             Signal::Reached { place } => {
                 if place == "exit" {
-                    if self.exit_open {
-                        self.end(true, &mut out);
-                    }
+                    self.take_exit(&mut out);
                 } else if let Some(left) = place.strip_prefix("left:") {
                     self.inside.remove(left);
                 } else if self.inside.insert(place.clone()) {

@@ -24,10 +24,8 @@ const MAX_SLOT_MINUTES: u32 = 1440;
 const MAX_SKIPS: usize = 8;
 const MS_PER_MINUTE: i64 = 60_000;
 const DAY_MINUTES: i64 = 1440;
-/// Upper bound on slots examined per search: a day is one step while out of season, so this
-/// covers ~11 years of closed season and every pattern of overlap skips; a search that runs
-/// out ends the event's schedule (logged), never the tick.
-const MAX_SEARCH: usize = 4096;
+/// Overlap patterns repeat at local midnight. If a full day's slots collide, all do.
+const MAX_SEARCH: i64 = DAY_MINUTES / MIN_SLOT_MINUTES as i64;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -69,6 +67,13 @@ pub struct Schedule {
 }
 
 impl Schedule {
+    /// Only scheduled runs follow the calendar; an untagged show always runs.
+    pub(super) fn in_event(&self, at_ms: u64, areas: &ClientAreas) -> bool {
+        self.live_event
+            .as_deref()
+            .is_none_or(|key| areas.calendar().is_running(key, areas, at_ms))
+    }
+
     pub(super) fn compile(row: ScheduleRow, key: &str) -> Result<Self, String> {
         let slot_ms = u64::from(row.slot_minutes) * MS_PER_MINUTE as u64;
         let paired = row.announce_lead_ms.is_some() == row.announce.is_some();
@@ -208,7 +213,7 @@ pub(super) struct Entry {
     pub(super) instance: ZoneInstance,
     /// Slots of the events this one skips for.
     skips: Vec<Slot>,
-    /// The next slot that will start (unix ms); `None` when no valid slot is in reach.
+    /// Next non-overlapping slot (unix ms). Its calendar gate is checked when due.
     next: Option<u64>,
     /// Whether this slot's line was sent, or its moment had passed when the slot was chosen.
     announced: bool,
@@ -223,49 +228,27 @@ pub(super) enum Due {
 }
 
 impl Entry {
-    /// Whether the slot starting at `start_ms` runs: its event running, and not on a skipped event's
-    /// start.
-    fn runs_at(&self, start_ms: u64, areas: &ClientAreas) -> bool {
-        let offset = areas.utc_offset_minutes();
-        self.in_event(start_ms, areas)
-            && !self
-                .skips
-                .iter()
-                .any(|slot| slot.starts_at(Slot::local_minute(start_ms, offset)))
+    fn overlaps(&self, start_ms: u64, offset: i32) -> bool {
+        let minute = Slot::local_minute(start_ms, offset);
+        self.skips.iter().any(|slot| slot.starts_at(minute))
     }
 
-    /// EV: an untagged show always runs; a tagged one only while its event does (the one gate).
-    fn in_event(&self, at_ms: u64, areas: &ClientAreas) -> bool {
-        (self.schedule.live_event.as_deref())
-            .is_none_or(|key| areas.calendar().is_running(key, areas, at_ms))
-    }
-
-    /// The first slot after `after_ms` that runs.
-    fn next_running(&self, mut after_ms: u64, areas: &ClientAreas) -> Option<u64> {
-        let offset = areas.utc_offset_minutes();
-        let slot = self.schedule.slot;
+    /// Cache slot arithmetic only. A hand toggle can change before the next announcement,
+    /// and a rotation can open later today even when the first slot is out of season.
+    fn next_slot(&self, mut after_ms: u64, offset: i32) -> Option<u64> {
         for _ in 0..MAX_SEARCH {
-            let start = slot.next_start(after_ms, offset)?;
-            if self.runs_at(start, areas) {
+            let start = self.schedule.slot.next_start(after_ms, offset)?;
+            if !self.overlaps(start, offset) {
                 return Some(start);
             }
-            // Out of its event by date, the rest of the local day is too (seasons are whole dates).
-            after_ms = match !self.in_event(start, areas) {
-                true => {
-                    let next_day = (Slot::local_minute(start, offset).div_euclid(DAY_MINUTES) + 1)
-                        * DAY_MINUTES;
-                    Slot::unix_ms(next_day, offset)?.saturating_sub(1)
-                }
-                false => start,
-            };
+            after_ms = start;
         }
         None
     }
 
-    /// Choose the next slot after `after_ms`; its line counts as sent when `now_ms` is already
-    /// past the moment it was due (a restart inside the lead does not announce late).
-    fn choose(&mut self, after_ms: u64, now_ms: u64, areas: &ClientAreas) {
-        self.next = self.next_running(after_ms, areas);
+    /// A restart inside the lead does not announce late.
+    fn choose(&mut self, now_ms: u64, areas: &ClientAreas) {
+        self.next = self.next_slot(now_ms, areas.utc_offset_minutes());
         let lead = self.schedule.announce.as_ref().map(|(lead, _)| *lead);
         self.announced = match (self.next, lead) {
             (Some(next), Some(lead)) => now_ms.saturating_add(lead) >= next,
@@ -275,7 +258,14 @@ impl Entry {
 
     /// Fresh from the clock: nothing that fell before `now_ms` runs.
     pub(super) fn begin(&mut self, now_ms: u64, areas: &ClientAreas) {
-        self.choose(now_ms, now_ms, areas);
+        if self
+            .schedule
+            .live_event
+            .as_deref()
+            .is_none_or(|key| areas.calendar().has_event(key))
+        {
+            self.choose(now_ms, areas);
+        }
         if self.next.is_none() {
             println!(
                 "{}",
@@ -302,19 +292,22 @@ impl Entry {
             return Due::Idle;
         };
         if now_ms >= next {
-            let latest = self
-                .schedule
-                .slot
-                .latest_start(now_ms, areas.utc_offset_minutes());
-            let start = latest.is_some_and(|slot| self.runs_at(slot, areas));
-            self.choose(now_ms, now_ms, areas);
+            let offset = areas.utc_offset_minutes();
+            let latest = self.schedule.slot.latest_start(now_ms, offset);
+            let start = latest.is_some_and(|slot| {
+                !self.overlaps(slot, offset) && self.schedule.in_event(slot, areas)
+            });
+            self.choose(now_ms, areas);
             return if start { Due::Start } else { Due::Idle };
         }
         match &self.schedule.announce {
             Some((lead, line)) if !self.announced && now_ms.saturating_add(*lead) >= next => {
-                let line = line.clone();
                 self.announced = true;
-                Due::Announce(line)
+                if self.schedule.in_event(next, areas) {
+                    Due::Announce(line.clone())
+                } else {
+                    Due::Idle
+                }
             }
             _ => Due::Idle,
         }
@@ -359,6 +352,10 @@ mod tests {
 
     /// A Halloween season (September 20 to November 11) at a fixed UTC offset.
     fn areas(utc_offset_minutes: i32) -> ClientAreas {
+        areas_with_rotations(utc_offset_minutes, json!([]))
+    }
+
+    fn areas_with_rotations(utc_offset_minutes: i32, rotations: Value) -> ClientAreas {
         let dir = scratch("areas");
         let file = json!({"schema_version": 1, "utc_offset_minutes": utc_offset_minutes,
             "switchable": {"area_ids": [3992], "source": "T462 test"},
@@ -366,8 +363,9 @@ mod tests {
                 "end_month": 11, "end_day": 11, "area_ids": [3992], "source": "T462 test"}]});
         std::fs::write(dir.join("client_areas.json"), file.to_string()).unwrap();
         // EV: the show names the event, which names the season.
-        let calendar = json!({"schema_version": 1, "source": "T462 test", "events": [{"key": "halloween",
-            "name": "Halloween", "season": "Halloween", "source": "T462 test"}]});
+        let calendar = json!({"schema_version": 1, "source": "T462 test", "rotations": rotations,
+            "events": [{"key": "halloween", "name": "Halloween",
+                "season": "Halloween", "source": "T462 test"}]});
         std::fs::write(dir.join("event_calendar.json"), calendar.to_string()).unwrap();
         let areas = ClientAreas::load(&dir).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
@@ -443,7 +441,10 @@ mod tests {
 
     impl Rig {
         fn new(rows: Vec<Value>, now: u64, utc_offset_minutes: i32) -> Self {
-            let areas = areas(utc_offset_minutes);
+            Self::with_areas(rows, now, areas(utc_offset_minutes))
+        }
+
+        fn with_areas(rows: Vec<Value>, now: u64, areas: ClientAreas) -> Self {
             let mut events = WorldEvents::default();
             events.schedule(scheduled("rig", rows), WORLD, now, &areas);
             Self {
@@ -581,6 +582,40 @@ mod tests {
         let mut rig = Rig::new(seasonal(), edge - 2 * HOUR, 120);
         let seen = rig.drive(edge - 2 * HOUR, edge - HOUR, 30_000);
         assert_eq!(starts(&seen, "dance"), [edge - 90 * MINUTE]);
+    }
+
+    #[test]
+    fn a_short_rotation_opens_after_a_closed_slot_and_excludes_its_end() {
+        let day = utc(2026, 7, 1, 0, 0);
+        let rotations = json!([{"key": "daily", "period": "day", "events": ["halloween"],
+            "offset_minutes": 120, "length_minutes": 30, "source": "rotation test"}]);
+        // UTC+1: the local 02:00 slot opens, but 01:30 and 02:30 are both closed.
+        let mut rig = Rig::with_areas(vec![dance_alone()], day, areas_with_rotations(60, rotations));
+        let seen = rig.drive(day, day + 2 * HOUR, MINUTE);
+        assert_eq!(seen.lines, [day + 58 * MINUTE]);
+        assert_eq!(starts(&seen, "dance"), [day + HOUR]);
+    }
+
+    #[test]
+    fn hand_toggles_apply_at_both_kickoff_and_start_without_restarting_the_schedule() {
+        use crate::event_calendar::Mode;
+
+        let day = utc(2026, 10, 21, 0, 0);
+        let mut rig = Rig::new(vec![dance_alone()], day, 0);
+        let mut seen = Seen::default();
+        let toggle = |mode| [("halloween".to_owned(), mode)].into();
+        rig.areas.set_hand_modes(toggle(Mode::Off));
+        rig.tick(day + 28 * MINUTE, &mut seen);
+        rig.tick(day + 30 * MINUTE, &mut seen);
+        rig.areas.set_hand_modes(toggle(Mode::On));
+        rig.tick(day + 58 * MINUTE, &mut seen);
+        rig.areas.set_hand_modes(toggle(Mode::Off));
+        rig.tick(day + HOUR, &mut seen);
+        rig.areas.set_hand_modes(Default::default());
+        rig.tick(day + 88 * MINUTE, &mut seen);
+        rig.tick(day + 90 * MINUTE, &mut seen);
+        assert_eq!(minutes(day, &seen.lines), [58, 88]);
+        assert_eq!(minutes(day, &starts(&seen, "dance")), [90]);
     }
 
     /// 3 and 4. A dance-off slot on Bruce's boundary is skipped and the next runs; the line goes

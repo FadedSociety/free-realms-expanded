@@ -373,6 +373,11 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
         assert!(actors.contains(&actor), "missing Seaside merchant {actor}");
         assert!(!extra_rows.iter().any(|row| row["legacy_npc_id"] == legacy));
     }
+    assert_eq!(
+        extra_rows.iter().filter(|row| row["name_string_id"] == 41261).count(),
+        1,
+        "Sous-Chef Elden must have one visible body"
+    );
     assert_eq!(captured_actors.len(), 9);
     println!(
         "NPC placements: {regional_legacy} Legacy, {regional_reconstructed} reconstructed; {} extra spawns, {} capture-confirmed",
@@ -403,18 +408,21 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
         .collect();
 
     let rows = retired["records"].as_array().unwrap();
-    assert_eq!(rows.len(), 632);
+    let mut reference_count = 0;
     let mut retired_guids = HashSet::new();
     for row in rows {
         let guid = row["spawn_guid"].as_u64().unwrap();
         let legacy_id = row["legacy_npc_id"].as_u64().unwrap();
-        assert_eq!(row["retired"]["kind"], "reference", "retired spawn {guid}");
-        assert!(
-            row["retired"]["evidence"]
-                .as_str()
-                .is_some_and(|evidence| evidence.contains("9c5ef6b")),
-            "retired spawn {guid}: evidence must name Lxzxrus 9c5ef6b"
-        );
+        let retirement = &row["retired"];
+        let evidence = retirement["evidence"].as_str().unwrap();
+        if matches!(legacy_id, 4762 | 4763) {
+            assert_eq!(retirement["kind"], "video");
+            assert!(evidence.contains("SAuRqhHCcIg") && evidence.contains("1GykwwwFti8"));
+        } else {
+            assert_eq!(retirement["kind"], "reference", "retired spawn {guid}");
+            assert!(evidence.contains("9c5ef6b"), "missing removal source: {guid}");
+            reference_count += 1;
+        }
         assert!(
             !live_guids.contains(&guid),
             "retired spawn {guid} is back in npc_spawns_extra.json"
@@ -425,6 +433,7 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
         );
         assert!(retired_guids.insert(guid), "retired spawn {guid} repeats");
     }
+    assert_eq!(reference_count, 632);
     let exempt = retired["exempt"]["spawn_guids"].as_array().unwrap();
     assert_eq!(exempt.len(), 3);
     for guid in exempt {
@@ -435,8 +444,20 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
         );
     }
 
-    // Legacy 1215, inside the west-edge stacks: nothing retired is drawn there.
+    // Both approaches show the open road beside Checkers & Chess in Merry Vale.
     let mut visibility = world::NpcVisibility::load(&content).unwrap();
+    let road = [-1099.393, -39.93655, -449.4022];
+    let mut table_visible = false;
+    for packet in visibility.update(0, road).unwrap() {
+        if packet.starts_with(&[35, 0, 2, 0]) {
+            let spawn = startup_world::parse_add_npc(&packet).unwrap();
+            table_visible |= spawn.actor_id == 100_000_002_190;
+            assert!(!matches!(spawn.model_id, 290 | 925));
+        }
+    }
+    assert!(table_visible, "Checkers & Chess disappeared with the props");
+
+    // Legacy 1215, inside the west-edge stacks: nothing retired is drawn there.
     for packet in visibility
         .update(0, [-2538.731, 0.04500806, -425.8167])
         .unwrap()

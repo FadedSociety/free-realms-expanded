@@ -19,8 +19,25 @@
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14050.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 30–38s; uhTVdXTyarQ 168–170s. General Grexan falls while spiders are still alive."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14050,
+                "goal": "bonus",
+                "count": 3,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 0–6s and 68–74s: the cocoon counter progresses from two to complete independently of Grexan."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 139304."
                   }
                 ]
               }
@@ -29,7 +46,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14050.json (scripts/dungeon_fights.py); not mapped: bonus 'Free all the people trapped in cocoons.': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14050.json. Fight 14050: defeat General Grexan for the door. Three one-use Web Cocoons count toward a separate optional rescue goal."
               }
             ]
           }
@@ -284,12 +301,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "bw_hidden_valley",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "Global.Text 162/5667, 18948–49, 139304. Models.txt 413 bw_spiderweb_gate_01.adr; POI 11970 (-680.38, 44.23, 1489.32). bw_hidden_valley minimap tiles, GCNK props, zone_1233.hgt and zone_1233.obs."
+            },
+            {
+              "kind": "reference",
+              "evidence": "Battles.json 34 names bw_hidden_valley; geometry 214, runtime zone 1233."
             }
           ]
         },
@@ -316,20 +337,20 @@
             },
             {
               "label": "Bonus",
-              "value": "Video reads \"Rescue: Free all the people trapped in cocoons?\" (the last word blurred). The client string is \"Free all the people trapped in cocoons.\" (loc 1499850166). The wiki writes \"Bonus: Free all the people trapped in cocoons. (3)\". | [client] [video 1qqVwVCxjGM/00074] [wiki]",
+              "value": "Free all the people trapped in cocoons. Open three different cocoons. You can finish after the boss falls, before using the exit.",
               "reason": null,
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Goals > Bonus; cited [client] [video 1qqVwVCxjGM/00074] [wiki]"
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 0–6s, 36–38s, 66–74s."
                 },
                 {
-                  "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Goals > Bonus; cited [client] [video 1qqVwVCxjGM/00074] [wiki]"
+                  "kind": "client",
+                  "evidence": "Global.Text 139304."
                 },
                 {
                   "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Goals > Bonus; cited [client] [video 1qqVwVCxjGM/00074] [wiki]"
+                  "evidence": "FR_Place_Grexan_s_Camp_7403b385.html: tier IV, 15 knockouts, two clickable cocoons in the first valley and one on the left of the last. Older tips also mention Colonel Cogruch, not seen in either run. fr_mob_Troll_Naturalist_23734aa8.html, fr_mob_Troll_Spider_Trainer_33fc3930.html and fr_mob_Trained_Spider_cac6d5ec.html describe caster, melee and low-health spider groups."
                 }
               ]
             },
@@ -376,23 +397,91 @@
                   "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Goals > Internal bonus group; cited [client]"
                 }
               ]
+            },
+            {
+              "label": "Related quests",
+              "value": "The Ninja contract counts 8 Stealthy Despoilers in their own battle, then 10 Naturalists and 20 Spider Trainers here across runs. Neither a Wild Spider in a cage nor Buttercup’s pet is a cocooned Traveler.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "3110025 retains 3135 Troll Naturalist and 3148 Troll Spider Trainer (388839–40, 388842–43). Eight Stealthy Despoilers belong to 14049. The ten Naturalist and twenty Trainer targets accumulate across runs, not a clear condition. 18950/36314–15 (Spider Cage) and 390664–67 (Sleepy Trainer and Spider) are distinct from 139304."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Contract: Spirits and Spider Trainers; Untamed Spirit; Eight-Legged Friend."
+                }
+              ]
             }
           ],
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Goal wording is preserved without inventing model or objective IDs."
+              "kind": "client",
+              "evidence": "Global.Text 18948 and 139304."
+            },
+            {
+              "kind": "video",
+              "evidence": "1qqVwVCxjGM 0–6s and 68–74s: two goals. uhTVdXTyarQ 0–170s has a single main goal."
             }
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "First valley",
+              "value": "Look for two cocoons off the main path. A Naturalist casts from the ramp while purple spiders close in. Follow the bend past a Spiderling Mother and a pack of Spider Trainers.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 0–18s: already in the valley, 14 lives left. Two purple spiders rush down the ramp to the player. Blue-haired green Troll Naturalist, radiating green rings at 8/12s. 36–44s: red-striped Spiderling Mother with two purple spiders, 98 coins. 54–62s: three bone-armoured Troll Spider Trainers and spiders before the narrow descent at 66–74s."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "FR_Place_Grexan_s_Camp_7403b385.html: tier IV, 15 knockouts, two clickable cocoons in the first valley and one on the left of the last. Older tips also mention Colonel Cogruch, not seen in either run. fr_mob_Troll_Naturalist_23734aa8.html, fr_mob_Troll_Spider_Trainer_33fc3930.html and fr_mob_Trained_Spider_cac6d5ec.html describe caster, melee and low-health spider groups."
+                }
+              ]
+            },
+            {
+              "label": "Descent",
+              "value": "Follow the narrow webbed trail into the lower valley. Trainers and spiders guard the bend; Naturalists fire from behind the groups near the rise, the roots and the junction.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 76–88s trainers and spiders at the turn; 94–116s a much larger group to the left; 116–136s back toward the roots; 140–154s another group before the General. Purple bolts at 94/124/128/142/190s, green rings at 96/100/126/130/144/192s. 160–164s a Mother reaches the fight from behind. 188–202s a Naturalist still attacks in the side hollow after Grexan dies."
+                }
+              ]
+            },
+            {
+              "label": "General Grexan",
+              "value": "At the far end of the path, the General calls spiders to his side. His defeat opens the exit even if other enemies are still alive.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 144–156s isolated minimap dot, already present before contact. 158–164s: large green Forest Troll, both speech bubbles and red lines, 294 damage. Another call at 170s, goal complete; Spiderlings and a Naturalist remain. Exit icon from 176s; approach 210–236s with red dots left. No all-enemies gate."
+                }
+              ]
+            },
+            {
+              "label": "Last rescue",
+              "value": "Before using the door, take the left ramp up to the cocoon under an arching root. Open it to free the last Traveler, then return downhill.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 0–6s: pillar of light on General Grexan, both taunts. 10/18/26s: successive purple Spiderlings around him. 30–38s: main goal ticks, 22 stars and 65 coins, spiders survive. 50–56s: door and loot, including Street Scrapper Shirt before the last cocoon. 60–66s: up the left ramp under a root. 68–74s: last rescue, 13 stars and 65 coins, speaking Traveler; 76–82s: back to the door, YOU WIN."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not define phase/wave ordering or triggers."
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 0–236s and 1qqVwVCxjGM 0–82s. Route landmarks, not mandatory waves."
             }
           ]
         },
@@ -404,47 +493,63 @@
                 "General Grexan"
               ],
               "description": {
-                "value": "General Grexan (loc 3257185804, game data 2410609210) | Boss health bar at the top. Taunts: \"When we get saddles and ride into town on our spiders, you'll be sorry!\" and \"Spiders, attack!\". Dev notes: \"Grexan Fist Slam\", \"Grexan spider summon\" (loc 438575859, 661654159), \"Grexan adds\" (loc 2386173666, 3812335450). | [client] [video 1qqVwVCxjGM/00006]",
+                "value": "General Grexan is an oversized green Forest Troll under a column of light. He says “When we get saddles and ride into town on our spiders, you'll be sorry!” then “Spiders, attack!” Watch for Fist Slam and repeated calls.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
                   },
                   {
-                    "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                    "kind": "client",
+                    "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 77,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not map Boss to a model ID."
+                    "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not source stats for Boss."
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
                 },
                 {
-                  "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                  "kind": "client",
+                  "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                 }
               ]
             },
@@ -452,79 +557,271 @@
               "role": "Boss adds",
               "names": [],
               "description": {
-                "value": "\"Grexan's Wood Spider\" (loc 1634651122, 1987949534), \"Grexan's Noxious Spider\" (loc 65908768, 2499994905) | \"Grexan's. plays an effect then changes to one of 6 random models.\" (loc 1835754033), a dev note on the spawn effect. | [client]",
+                "value": "Purple Spiderlings surround the General and keep fighting after his death.",
                 "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                  },
+                  {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss adds; cited [client]"
+                    "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 743,
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not map Boss adds to a model ID."
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not source stats for Boss adds."
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
                   }
                 ]
               },
               "source": [
                 {
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                },
+                {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss adds; cited [client]"
+                  "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                 }
               ]
             },
             {
-              "role": "Enemies",
+              "role": "Caster",
               "names": [],
               "description": {
-                "value": "Troll Spider Trainer (loc 3792279912), Troll Spider Handler (loc 3555192058), Troll Naturalist (loc 3596602690), Forest Trolls | Quest text names them in the camp. The wiki page lists no enemies. Dev note \"Spider Trainer Shout\" (loc 2516040236). | [client]",
+                "value": "Troll Naturalist (3135): blue hair, purple clothes, green rings and ranged purple projectiles.",
                 "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 8–16s, 94–100s, 124–130s, 190–198s."
+                  },
+                  {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Enemies; cited [client]"
+                    "evidence": "Global.Text 5234, 41288–91. Model 168, troll_shaman."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 168,
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not map Enemies to a model ID."
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 8–16s, 94–100s, 124–130s, 190–198s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 5234, 41288–91. Model 168, troll_shaman."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not source stats for Enemies."
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
                   }
                 ]
               },
               "source": [
                 {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 8–16s, 94–100s, 124–130s, 190–198s."
+                },
+                {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Enemies; cited [client]"
+                  "evidence": "Global.Text 5234, 41288–91. Model 168, troll_shaman."
+                }
+              ]
+            },
+            {
+              "role": "Melee",
+              "names": [],
+              "description": {
+                "value": "Troll Spider Trainer (3148): green Forest Troll in bone armour, often accompanied by spiders.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 54–62s, 76–88s, 116–136s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 5135, 41272–73. Model 77."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 77,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 54–62s, 76–88s, 116–136s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 5135, 41272–73. Model 77."
+                  }
+                ]
+              },
+              "stats": {
+                "value": null,
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 54–62s, 76–88s, 116–136s."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 5135, 41272–73. Model 77."
+                }
+              ]
+            },
+            {
+              "role": "Spiders",
+              "names": [],
+              "description": {
+                "value": "Trained Spider: small purple spiders rush the party ahead of the trolls.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 4–10s, 54–62s."
+                  },
+                  {
+                    "kind": "wiki",
+                    "evidence": "fr_mob_Trained_Spider_cac6d5ec.html."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Global.Text 5134, reduced model 52 with 01-purple; not all plates are readable."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 52,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 4–10s, 54–62s."
+                  },
+                  {
+                    "kind": "wiki",
+                    "evidence": "fr_mob_Trained_Spider_cac6d5ec.html."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Global.Text 5134, reduced model 52 with 01-purple; not all plates are readable."
+                  }
+                ]
+              },
+              "stats": {
+                "value": null,
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 4–10s, 54–62s."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_mob_Trained_Spider_cac6d5ec.html."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Global.Text 5134, reduced model 52 with 01-purple; not all plates are readable."
+                }
+              ]
+            },
+            {
+              "role": "Mother",
+              "names": [],
+              "description": {
+                "value": "Spiderling Mother: much larger spider with a pointed, red-striped abdomen.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 36–44s and 160–164s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 419629; model 53, blackwidowqueen_maroon.dds."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 53,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 36–44s and 160–164s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 419629; model 53, blackwidowqueen_maroon.dds."
+                  }
+                ]
+              },
+              "stats": {
+                "value": null,
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "uhTVdXTyarQ 36–44s and 160–164s."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 419629; model 53, blackwidowqueen_maroon.dds."
                 }
               ]
             }
@@ -532,8 +829,16 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 0–18s: already in the valley, 14 lives left. Two purple spiders rush down the ramp to the player. Blue-haired green Troll Naturalist, radiating green rings at 8/12s. 36–44s: red-striped Spiderling Mother with two purple spiders, 98 coins. 54–62s: three bone-armoured Troll Spider Trainers and spiders before the narrow descent at 66–74s."
+            },
+            {
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 76–88s trainers and spiders at the turn; 94–116s a much larger group to the left; 116–136s back toward the roots; 140–154s another group before the General. Purple bolts at 94/124/128/142/190s, green rings at 96/100/126/130/144/192s. 160–164s a Mother reaches the fight from behind. 188–202s a Naturalist still attacks in the side hollow after Grexan dies."
+            },
+            {
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 144–156s isolated minimap dot, already present before contact. 158–164s: large green Forest Troll, both speech bubbles and red lines, 294 damage. Another call at 170s, goal complete; Spiderlings and a Naturalist remain. Exit icon from 176s; approach 210–236s with red dots left. No all-enemies gate."
             }
           ]
         },
@@ -545,47 +850,63 @@
                 "General Grexan"
               ],
               "description": {
-                "value": "General Grexan (loc 3257185804, game data 2410609210) | Boss health bar at the top. Taunts: \"When we get saddles and ride into town on our spiders, you'll be sorry!\" and \"Spiders, attack!\". Dev notes: \"Grexan Fist Slam\", \"Grexan spider summon\" (loc 438575859, 661654159), \"Grexan adds\" (loc 2386173666, 3812335450). | [client] [video 1qqVwVCxjGM/00006]",
+                "value": "General Grexan is an oversized green Forest Troll under a column of light. He says “When we get saddles and ride into town on our spiders, you'll be sorry!” then “Spiders, attack!” Watch for Fist Slam and repeated calls.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
                   },
                   {
-                    "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                    "kind": "client",
+                    "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 77,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not map Boss to a model ID."
+                    "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not source stats for Boss."
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
                 },
                 {
-                  "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                  "kind": "client",
+                  "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
                 }
               ]
             },
@@ -593,39 +914,51 @@
               "role": "Boss adds",
               "names": [],
               "description": {
-                "value": "\"Grexan's Wood Spider\" (loc 1634651122, 1987949534), \"Grexan's Noxious Spider\" (loc 65908768, 2499994905) | \"Grexan's. plays an effect then changes to one of 6 random models.\" (loc 1835754033), a dev note on the spawn effect. | [client]",
+                "value": "Purple Spiderlings surround the General and keep fighting after his death.",
                 "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                  },
+                  {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss adds; cited [client]"
+                    "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 743,
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not map Boss adds to a model ID."
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "Captured damage varies by character; exact base stats are unknown.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Grexan's Camp.md does not source stats for Boss adds."
+                    "evidence": "(R) Combat values in fight 14050 are estimates."
                   }
                 ]
               },
               "source": [
                 {
+                  "kind": "video",
+                  "evidence": "1qqVwVCxjGM 10–52s; uhTVdXTyarQ 160–182s."
+                },
+                {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss adds; cited [client]"
+                  "evidence": "Global.Text 3594, 5224. Model 743, 01-purple."
                 }
               ]
             }
@@ -633,8 +966,12 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Boss classification follows page row labels; no unnamed boss is inferred."
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 144–156s isolated minimap dot, already present before contact. 158–164s: large green Forest Troll, both speech bubbles and red lines, 294 damage. Another call at 170s, goal complete; Spiderlings and a Naturalist remain. Exit icon from 176s; approach 210–236s with red dots left. No all-enemies gate."
+            },
+            {
+              "kind": "video",
+              "evidence": "1qqVwVCxjGM 0–6s: pillar of light on General Grexan, both taunts. 10/18/26s: successive purple Spiderlings around him. 30–38s: main goal ticks, 22 stars and 65 coins, spiders survive. 50–56s: door and loot, including Street Scrapper Shirt before the last cocoon. 60–66s: up the left ramp under a root. 68–74s: last rescue, 13 stars and 65 coins, speaking Traveler; 76–82s: back to the door, YOU WIN."
             }
           ]
         },
@@ -643,12 +980,20 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"264 Stars or less\" (wiki wording). Not read from video (black result frame). | [wiki]",
+                "value": "The guide reports “264 Stars or less”; the archived place page lists 313. The older run shows 22 stars after the boss and 13 at the final rescue, not a readable full payout.",
                 "reason": null,
                 "source": [
                   {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Guide ceiling 264 stars: 251 base + 13 only for all three rescues, instead of adding the observed 22 again or using the alternate wiki total of 313. The 65-coin rescue purse is conditional; Mother and boss coins are pickups only. Six unisex job pools inferred from the named tier-IV sets. The older shirt pickup predates the rescue and does not establish a guaranteed item."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "1qqVwVCxjGM 38s and 68–70s."
+                  },
+                  {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Rewards > Stars; cited [wiki]"
+                    "evidence": "FR_Place_Grexan_s_Camp_7403b385.html and Grexan’s Camp guide, Rewards."
                   }
                 ]
               },
@@ -708,6 +1053,32 @@
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Rewards > Gear tier; cited [wiki] [client names]"
+                  }
+                ]
+              },
+              {
+                "label": "Pickups and bonus",
+                "value": "Spiderling Mother: 98 coins. General Grexan: 65 coins in the older footage. Completing three rescues awards 13 stars and 65 coins. Street Scrapper Shirt appears before the last rescue, not proof of a guaranteed bonus item.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "uhTVdXTyarQ 42s; 1qqVwVCxjGM 38s, 54–56s, 68–70s."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Guide ceiling 264 stars: 251 base + 13 only for all three rescues, instead of adding the observed 22 again or using the alternate wiki total of 313. The 65-coin rescue purse is conditional; Mother and boss coins are pickups only. Six unisex job pools inferred from the named tier-IV sets. The older shirt pickup predates the rescue and does not establish a guaranteed item."
+                  }
+                ]
+              },
+              {
+                "label": "Wheel availability",
+                "value": "Battle Item Mystery Pack and Disciple Wizard Shoes are documented wheel entries, but are not currently granted: the pack is missing from the item tables and the shoes require a gender match.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) The guide lists a 162-coin slot, job-specific equipment and Battle Item Mystery Pack. Use matching release/item-table.json names and icons. Hold back pack 10482 (name 6666, icon 973) absent from both item tables, and Disciple shoes 76435/76436 until the wheel can distinguish gender. No flat member bonus or substitute prize."
                   }
                 ]
               }
@@ -2081,12 +2452,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "The door appears when General Grexan falls. You can backtrack to a missed cocoon or fight remaining enemies before using it. The marked door leads to results.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "1qqVwVCxjGM 50–82s; uhTVdXTyarQ 170–236s."
               }
             ]
           },
@@ -2510,15 +2881,19 @@
             "name": "General Grexan",
             "definition_id": null,
             "status": "unresolved",
-            "reason": "no Legacy NPC row matches the exact or singularized guide label",
+            "reason": "Legacy guide crosswalk unresolved. Fight 14050 uses General Grexan 950132 with Forest Troll model 77, not the grey model in the shared catalogue.",
             "source": [
               {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                "kind": "video",
+                "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
               },
               {
-                "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                "kind": "client",
+                "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+              },
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
               }
             ]
           },
@@ -2528,15 +2903,19 @@
             "name": "General Grexan",
             "definition_id": null,
             "status": "unresolved",
-            "reason": "no Legacy NPC row matches the exact or singularized guide label",
+            "reason": "Legacy guide crosswalk unresolved. Fight 14050 uses General Grexan 950132 with Forest Troll model 77, not the grey model in the shared catalogue.",
             "source": [
               {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                "kind": "video",
+                "evidence": "1qqVwVCxjGM 0–38s; uhTVdXTyarQ 156–170s."
               },
               {
-                "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Grexan's Camp.md > Enemies and boss > Boss; cited [client] [video 1qqVwVCxjGM/00006]"
+                "kind": "client",
+                "evidence": "Global.Text 5357, 23025–27, 23037–38, 23043. Models.txt 77."
+              },
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Fight-local appearance overrides the grey stone troll in the legacy definition."
               }
             ]
           }

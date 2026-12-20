@@ -25,6 +25,12 @@ impl Rng {
         z ^ (z >> 31)
     }
 
+    pub(super) fn shuffle(&mut self, points: &mut [[f32; 3]]) {
+        for i in (1..points.len()).rev() {
+            points.swap(i, (self.unit() * (i + 1) as f32) as usize);
+        }
+    }
+
     /// A float in `[0, 1)`.
     pub(super) fn unit(&mut self) -> f32 {
         (self.next_u64() >> 40) as f32 / (1u64 << 24) as f32
@@ -99,6 +105,11 @@ impl<'a> Field<'a> {
             spot[0] + angle.sin() * distance,
             spot[1] + angle.cos() * distance,
         );
+        self.point(x, z)
+    }
+
+    /// Recheck authored sites against the same floors and obstacles as random sites.
+    pub(super) fn point(&self, x: f32, z: f32) -> Option<[f32; 3]> {
         let y = if self.flat {
             self.center[1]
         } else {

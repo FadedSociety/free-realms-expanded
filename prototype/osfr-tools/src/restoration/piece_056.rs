@@ -768,7 +768,7 @@ pub fn decode_remove_composite_effect(bytes: &[u8]) -> Result<(u64, i32), Status
 }
 
 /// `PlayerUpdatePacketPlayCompositeEffect` (35/16): guid, u64 (0), composite effect id, i32 (0),
-/// delay ms (0), position (x, y, z, 1) and the clear flag (0). Client reader `0x008e5f50`
+/// delay ms, position (x, y, z, 1) and the clear flag (0). Client reader `0x008e5f50`
 /// (PlayClient case 0x10, called at `0x00931cfd`) reads exactly these fields. Moved from
 /// `encounter.rs` (T458) so world events share the one writer.
 pub fn encode_play_composite_effect(
@@ -776,11 +776,21 @@ pub fn encode_play_composite_effect(
     composite_effect_id: i32,
     position: [f32; 3],
 ) -> Vec<u8> {
+    encode_delayed_composite_effect(guid, composite_effect_id, position, 0)
+}
+
+pub(crate) fn encode_delayed_composite_effect(
+    guid: u64,
+    composite_effect_id: i32,
+    position: [f32; 3],
+    delay_ms: u32,
+) -> Vec<u8> {
     let mut bytes = player_header(PLAYER_UPDATE_SUB_PLAY_COMPOSITE_EFFECT).to_vec();
     bytes.extend(guid.to_le_bytes());
     bytes.extend(0_u64.to_le_bytes());
     push_i32(&mut bytes, composite_effect_id);
-    bytes.extend([0; 8]); // i32 (0), delay ms
+    push_i32(&mut bytes, 0);
+    bytes.extend(delay_ms.to_le_bytes());
     for value in [position[0], position[1], position[2], 1.0] {
         bytes.extend(value.to_le_bytes());
     }

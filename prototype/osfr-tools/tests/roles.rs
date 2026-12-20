@@ -184,6 +184,13 @@ fn only_admins_can_change_roles_and_changes_persist() {
     let mut reloaded = AccountStore::load(&path).unwrap();
     assert_eq!(reloaded.account_role(1), Some(AccountRole::Admin));
     assert_eq!(reloaded.account_role(target), Some(AccountRole::Builder));
+    for role in [AccountRole::Player, AccountRole::Tester, AccountRole::Moderator, AccountRole::Builder] {
+        assert_eq!(
+            reloaded.set_account_role(1, 1, role).unwrap_err().kind(),
+            std::io::ErrorKind::PermissionDenied
+        );
+        assert_eq!(reloaded.account_role(1), Some(AccountRole::Admin));
+    }
     assert_eq!(
         reloaded
             .set_account_role(1, u64::MAX, AccountRole::Admin)

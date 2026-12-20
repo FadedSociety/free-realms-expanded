@@ -1,9 +1,6 @@
-//! T675: zone quests round 2, Snowhill. Of the five rows in
-//! `lab/references/quest-lines/wiring/zone-quests-matched/snowhill.json` three are wired: Blacksmith
-//! "Bat Fighter" (3020007) and "Reach Level 5" (3020008) and Warrior "Asking Old Folks" (3150019).
-//! The other two stay off behind a blocker this suite watches: "Warrior Weapon" (3020006) needs a
-//! Valiant Guardian Cudgel recipe the recipe book does not hold, and "Steele is Useful" (3150020)
-//! needs the weapon pieces and a Chillblaine fight in Frostfang Caverns, which has no encounter.
+//! T675: zone quests round 2, Snowhill. Walk Blacksmith "Bat Fighter" and "Reach Level 5"
+//! and Warrior "Asking Old Folks". Check the cudgel recipe for "Warrior Weapon" and the
+//! Frostfang Caverns objectives for "Steele is Useful".
 //!
 //! Every walk drives the production paths in `tests/support/npc_quest_chain.rs` (`ZoneQuests`):
 //! the 26/8 -> 26/10 -> 26/6 offer, the 49/2 accept, Talk steps, `realm level` for the rank goal,
@@ -23,7 +20,12 @@ use npc_quest_chain::{
     content_dir, counts, objective_complete, offer, pending_turnin, profile_xp, quest_end_reply,
     quest_reply, quest_status, read_json, realm_level, saved, zone_player_with_quests,
 };
-use osfr_tools::{gameplay::Gameplay, quest_engine::QuestStatus, world::NpcVisibility};
+use osfr_tools::{
+    game_rules::{GameRuleSet, MembershipState, RulePolicy},
+    gameplay::Gameplay,
+    quest_engine::QuestStatus,
+    world::NpcVisibility,
+};
 use quest_records::shipped_quest;
 
 const BRODY: u64 = 9_000_000_033;
@@ -43,10 +45,14 @@ const BAT_FIGHTER: u32 = 3_020_007;
 const REACH_LEVEL_5: u32 = 3_020_008;
 const WARRIOR_W5: u32 = 3_150_005;
 const YOU_DESERVE_BETTER: u32 = 3_150_007;
+const FINDING_FACTS: u32 = 3_150_015;
 const WARRIOR_W16: u32 = 3_150_016;
 const FASTVI_LEGEND: u32 = 3_150_018;
 const ASKING_OLD_FOLKS: u32 = 3_150_019;
 const STEELE_IS_USEFUL: u32 = 3_150_020;
+const HERO_IN_THE_MAKING: u32 = 3_150_021;
+const WARRIOR_LEVEL_20: u32 = 3_150_022;
+const DEFENDING_SNOWHILL: u32 = 3_150_023;
 const OTHER: u64 = CHARACTER + 1;
 
 /// Snowhill rows by default; Sir Whittington's row lives in the Sanctuary file.
@@ -81,6 +87,14 @@ fn blacksmith(fixture: &Fixture, guid: u64) -> Gameplay {
     )
 }
 
+fn warrior_fixture(fixture: Fixture) -> Fixture {
+    // Restore the shipped Warrior chain without also introducing unrelated bulk offers
+    // from Whittington and Milo into the negative Talk checks.
+    let file = "quests/warrior.json";
+    std::fs::copy(content_dir().join(file), fixture.quest_catalogue().join(file)).unwrap();
+    fixture
+}
+
 fn warrior(fixture: &Fixture, guid: u64) -> Gameplay {
     player(
         fixture,
@@ -89,7 +103,9 @@ fn warrior(fixture: &Fixture, guid: u64) -> Gameplay {
         &[
             (WARRIOR_W5, &[1]),
             (YOU_DESERVE_BETTER, &[1, 1]),
+            (FINDING_FACTS, &[1]),
             (WARRIOR_W16, &[1, 1]),
+            (FASTVI_LEGEND, &[1, 1, 1]),
         ],
     )
 }
@@ -244,8 +260,21 @@ fn reach_level_5_waits_for_bat_fighter_and_the_blacksmith_job() {
 
 #[test]
 fn asking_old_folks_walks_silversnow_milo_steele() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = warrior_fixture(Fixture::new());
     let mut game = warrior(&fixture, CHARACTER);
+    game.set_game_rules(GameRuleSet::new(
+        MembershipState::new(true, None),
+        RulePolicy::default(),
+    ));
+    let steele = MAP.at(CHARACTER, STEELE);
+    let level = shipped_quest(WARRIOR_W16).job_level_goal();
+    realm_level(&mut game, &steele, level, 900);
+    let next = quest(
+        STEELE_IS_USEFUL,
+        &[],
+        shipped_quest(HERO_IN_THE_MAKING).giver_npc_id,
+        WARRIOR,
+    );
     let quest = asking_old_folks();
     let (coins_before, xp_before) = (npc_quest_chain::coins(&game), profile_xp(&game, WARRIOR));
     let mut now = 1_000;
@@ -254,6 +283,7 @@ fn asking_old_folks_walks_silversnow_milo_steele() {
     // The Talks are ordered: Milo and Steele before Silversnow credit nothing and change nothing.
     let milo = MAP.at(CHARACTER, MILO);
     assert_no_offer(&mut game, &milo, MILO, &mut now, "Milo before Silversnow");
+    assert_no_offer(&mut game, &steele, STEELE, &mut now, "Steele before Silversnow");
     assert_eq!(counts(&game, ASKING_OLD_FOLKS), [0, 0, 0]);
     assert_packet_changes_nothing(
         &mut game,
@@ -285,18 +315,33 @@ fn asking_old_folks_walks_silversnow_milo_steele() {
         now,
         "a duplicate 49/14",
     );
+
+    now += 10;
+    MAP.accept(&mut game, CHARACTER, &next, &mut now);
+    assert_packet_changes_nothing(
+        &mut game,
+        &MAP.at(CHARACTER, next.turnin),
+        &quest_end_reply(STEELE_IS_USEFUL),
+        now,
+        "Fastvi cannot take the hand-in before Frostfang Caverns",
+    );
 }
 
 /// Steele also gives You Deserve Better; a Warrior who skipped it still hands this errand in
 /// at him, and the Talk completes the goal instead of offering the other quest.
 #[test]
 fn steele_takes_the_hand_in_while_you_deserve_better_is_still_open() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = warrior_fixture(Fixture::minimal(CHARACTER));
     let mut game = player(
         &fixture,
         CHARACTER,
         WARRIOR,
-        &[(WARRIOR_W5, &[1]), (WARRIOR_W16, &[1, 1])],
+        &[
+            (WARRIOR_W5, &[1]),
+            (FINDING_FACTS, &[1]),
+            (WARRIOR_W16, &[1, 1]),
+            (FASTVI_LEGEND, &[1, 1, 1]),
+        ],
     );
     let quest = asking_old_folks();
     let mut now = 1_000;
@@ -309,19 +354,35 @@ fn steele_takes_the_hand_in_while_you_deserve_better_is_still_open() {
 
 #[test]
 fn asking_old_folks_waits_for_the_level_gate_and_the_warrior_job() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = warrior_fixture(Fixture::minimal(CHARACTER));
     let whittington = MAP.at(CHARACTER, WHITTINGTON);
     let forged = quest_reply(ASKING_OLD_FOLKS, true);
     let mut now = 1_000;
 
-    // A Warrior who has not done the level gate is offered the gate, and a forged accept of the
-    // old-folks errand behind it changes nothing.
     let mut fresh = player(&fixture, CHARACTER, WARRIOR, &[]);
-    offer(&mut fresh, &whittington, WHITTINGTON, WARRIOR_W16, now);
-    assert_packet_changes_nothing(&mut fresh, &whittington, &forged, now + 10, "a forged 49/2");
+    assert_no_offer(&mut fresh, &whittington, WHITTINGTON, &mut now, "before Finding Facts");
+    assert_packet_changes_nothing(
+        &mut fresh,
+        &whittington,
+        &quest_reply(WARRIOR_W16, true),
+        now,
+        "the rank gate requires Finding Facts",
+    );
 
-    // The gate done but another job active: nothing is offered.
-    let mut brawler = player(&fixture, CHARACTER, BRAWLER, &[(WARRIOR_W16, &[1, 1])]);
+    // Neither the rank gate nor the tower-defense lesson can be skipped.
+    let done: &[(u32, &[u32])] = &[
+        (FINDING_FACTS, &[1]),
+        (WARRIOR_W16, &[1, 1]),
+        (FASTVI_LEGEND, &[1, 1, 1]),
+    ];
+    for (completed, expected) in [(&done[..1], WARRIOR_W16), (&done[..2], FASTVI_LEGEND)] {
+        let mut game = player(&fixture, CHARACTER, WARRIOR, completed);
+        offer(&mut game, &whittington, WHITTINGTON, expected, now);
+        assert_packet_changes_nothing(&mut game, &whittington, &forged, now + 10, "a forged 49/2");
+    }
+
+    // Even with the lesson done, a different active job cannot take the errand.
+    let mut brawler = player(&fixture, CHARACTER, BRAWLER, done);
     assert_no_offer(
         &mut brawler,
         &whittington,
@@ -340,7 +401,7 @@ fn asking_old_folks_waits_for_the_level_gate_and_the_warrior_job() {
 
 #[test]
 fn asking_old_folks_survives_a_reconnect() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = warrior_fixture(Fixture::minimal(CHARACTER));
     let mut game = warrior(&fixture, CHARACTER);
     let quest = asking_old_folks();
     let mut now = 1_000;
@@ -360,7 +421,7 @@ fn asking_old_folks_survives_a_reconnect() {
 
 #[test]
 fn two_players_are_independent() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = warrior_fixture(Fixture::minimal(CHARACTER));
     let mut a = warrior(&fixture, CHARACTER);
     let mut b = warrior(&fixture, OTHER);
     let quest = asking_old_folks();
@@ -408,26 +469,28 @@ fn warrior_weapon_stays_off_until_the_cudgel_can_be_forged() {
     );
 }
 
-/// Steele is Useful needs Fastvi's weapon pieces, four named Warrior moves on Chillblaine (quest
-/// table: Fight Chillblaine; Use Kick, Spinning Blade, Quake and Commanding Shout on him) and a
-/// Chillblaine fight in Frostfang Caverns. Fix F5 (2026-11-11) gave the caverns that fight: the
-/// door runs `fights/14027.json`, whose main goal is Chillblaine himself. The quest still stays
-/// off for what is missing, and each missing piece is asserted here, so this test fails (and asks
-/// for the re-check) the day one of them lands:
-/// - its record has no steps, and no item row or pickup places the pieces of Fastvi's weapon;
-/// - the 2014 kits have Quake and Commanding Shout but no "Kick" and no "Spinning Blade".
-/// The game-table lesson (3150018) has no caverns step: it is the "Weed Killing!" tower-defense
-/// table (text 15135) next to Sir Whittington. L1207 put it on once `tower_defense.json` held the
-/// table: game 353, "Weed Killing! - Easy" (text 14909), the quest's own goal line. Asking Old
-/// Folks still follows W16 while Steele is Useful is off.
+/// The lesson leads to Asking Old Folks, then Steele's Frostfang mission and Fastvi's chain.
 #[test]
 fn steele_is_useful_stays_off_until_frostfang_caverns_has_an_encounter() {
     const CAVERNS_FIGHT: u64 = 14027;
     const CHILLBLAINE: u64 = 950_060;
-    const WEED_KILLING_EASY: u64 = 353;
-    assert!(!shipped_quest(STEELE_IS_USEFUL).enabled);
-    let fastvi = shipped_quest(FASTVI_LEGEND);
-    assert!(fastvi.enabled, "Legend of Fastville went live in L1207");
+    const WEED_KILLING_EASY: u64 = 452;
+    let mut previous = FINDING_FACTS;
+    for id in [
+        WARRIOR_W16,
+        FASTVI_LEGEND,
+        ASKING_OLD_FOLKS,
+        STEELE_IS_USEFUL,
+        HERO_IN_THE_MAKING,
+        WARRIOR_LEVEL_20,
+        DEFENDING_SNOWHILL,
+    ] {
+        let row = shipped_quest(id);
+        assert!(row.enabled, "quest {id} is reachable after {previous}");
+        assert_eq!(row.job, Some(WARRIOR), "quest {id}");
+        assert_eq!(row.prerequisite_quest_ids, [previous], "quest {id}");
+        previous = id;
+    }
 
     // The caverns part is ready: the record maps onto the fight its door runs, and that fight's
     // main goal is Chillblaine.
@@ -452,37 +515,54 @@ fn steele_is_useful_stays_off_until_frostfang_caverns_has_an_encounter() {
     let boss = fight["actors"]["boss"]["definition"].as_str().unwrap();
     assert_eq!(fight["kinds"][boss]["definition_id"], CHILLBLAINE);
 
-    // What is still missing.
-    assert!(
-        shipped_quest(STEELE_IS_USEFUL).objectives.is_empty(),
-        "Steele is Useful has steps now: re-check quest 3150020 (weapon pieces, moves, caverns)"
-    );
-    let kits = read_json(&content_dir().join("weapon_kits.json"));
-    let moves: Vec<&str> = (kits["abilities"].as_object().unwrap().values())
-        .filter_map(|ability| ability["name"].as_str())
-        .collect();
-    assert!(moves.contains(&"Quake") && moves.contains(&"Commanding Shout"));
-    assert!(
-        !moves.contains(&"Kick") && !moves.contains(&"Spinning Blade"),
-        "the kits have Kick or Spinning Blade now: re-check quest 3150020"
-    );
-    // Fastville's table step names a game the tower-defense table holds.
+    let steele = shipped_quest(STEELE_IS_USEFUL);
+    assert_eq!(steele.giver_npc_id, STEELE);
+    let [pieces, kick, blade, quake, shout, defeat, hand_in] = steele.objectives.as_slice() else {
+        panic!("collect the broken weapon, use four moves, defeat Chillblaine, then visit Fastvi");
+    };
+    assert_eq!(pieces["kind"], "collect_node");
+    let pickups = npc_quest_chain::pickups(pieces["node_type"].as_str().unwrap());
+    assert!(pickups.len() as u64 >= pieces["quantity"].as_u64().unwrap());
+
+    // The lesson uses job abilities, not the names of the later weapon kits.
+    let abilities = read_json(&content_dir().join("job_abilities.json"));
+    let warrior = abilities["jobs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|job| job["profile_id"] == WARRIOR)
+        .expect("Warrior abilities");
+    for (goal, id) in [(kick, 62_004), (blade, 62_005), (quake, 62_006), (shout, 62_007)] {
+        assert_eq!(goal["kind"], "use_ability");
+        assert_eq!(goal["ability_id"], id);
+        assert_eq!(goal["target_actor_kind_id"], CHILLBLAINE);
+        assert!(warrior["slots"].as_array().unwrap().iter().any(|slot| {
+            slot["definition_id"] == id && slot["unavailable"] == false
+        }));
+    }
+    assert_eq!(defeat["kind"], "defeat");
+    assert_eq!(defeat["model_id"], CHILLBLAINE);
+    assert_eq!(defeat["in_fight"], CAVERNS_FIGHT);
+    assert_eq!(hand_in["kind"], "talk_to_npc");
+    assert_eq!(hand_in["npc_id"], shipped_quest(HERO_IN_THE_MAKING).giver_npc_id);
+
+    // The table by Whittington must actually offer the game the lesson requires.
+    let [click, play, back] = shipped_quest(FASTVI_LEGEND).objectives.as_slice() else {
+        panic!("visit the table, beat Weed Killing! - Easy, then return to Whittington");
+    };
+    assert_eq!(click["kind"], "interact_actor");
+    assert_eq!(play["kind"], "finish_minigame");
+    assert_eq!(play["minigame_id"], WEED_KILLING_EASY);
+    assert_eq!(back["kind"], "talk_to_npc");
+    assert_eq!(back["npc_id"], WHITTINGTON);
     let tables = read_json(&content_dir().join("tower_defense.json"));
-    assert!(
-        (tables["games"].as_array().unwrap().iter()).any(|game| game["game_id"] == WEED_KILLING_EASY),
-        "tower_defense.json holds Weed Killing! - Easy ({WEED_KILLING_EASY})"
-    );
-    let record = read_json(&content_dir().join("quests/warrior.json"));
-    let fastvi_row = (record["records"].as_array().unwrap().iter())
-        .find(|row| row["id"] == u64::from(FASTVI_LEGEND))
-        .expect("the Fastville record");
-    assert!(
-        (fastvi_row["objectives"].as_array().unwrap().iter())
-            .any(|goal| goal["kind"] == "finish_minigame" && goal["minigame_id"] == WEED_KILLING_EASY),
-        "Legend of Fastville's table step is game {WEED_KILLING_EASY}"
-    );
-    assert_eq!(
-        shipped_quest(ASKING_OLD_FOLKS).prerequisite_quest_ids,
-        [WARRIOR_W16]
-    );
+    assert!(tables["games"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|game| game["game_id"] == WEED_KILLING_EASY));
+    assert!(tables["tables"].as_array().unwrap().iter().any(|table| {
+        table["npc"] == click["actor_guid"]
+            && table["games"].as_array().unwrap().contains(&play["minigame_id"])
+    }));
 }

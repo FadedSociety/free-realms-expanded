@@ -446,12 +446,10 @@ fn learning_soccer_star_unlocks_and_activates_profile_52() {
         "a replayed Learn selection",
     );
     let before = saved(&player.game);
-    let again = player.learn();
-    assert!(!again.changed, "a second Learn changes nothing");
-    assert!(
-        String::from_utf8_lossy(&again.replies.concat()).contains("You already know that job"),
-        "the trainer refuses a known job"
-    );
+    let menu = player.menu();
+    assert!(find_menu_option(&menu, BECOME_A_SOCCER_STAR).is_none());
+    assert!(menu_option(&menu, TALK_LABEL) > 0);
+    assert_refused(&mut player, &npc_select(LANDON, learn), "the retired lesson");
     assert_eq!(saved(&player.game), before);
     for definition in STARTER {
         assert_eq!(owned(&player.game, definition), 1, "no second outfit");

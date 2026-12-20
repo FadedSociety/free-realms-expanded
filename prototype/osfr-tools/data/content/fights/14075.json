@@ -7,20 +7,18 @@
   "icon_id": 881,
   "difficulty": 4,
   "entry": {
-    "min_combat_level": 9
+    "min_combat_level": 9,
+    "interact": {"npc_guid": 100003000005}
   },
   "place": {
     "zone": 1219,
     "arena": "bw_briar_patch",
-    "arrive": [
-      212.6,
-      -6.92,
-      116.61
-    ],
-    "exit_door": [
-      126.99,
-      -8.0,
-      429.67
+    "arrive": [220.913, -7.371, 106.348],
+    "heading": [-0.362, 0, 0.932],
+    "exit_door": [126.99, -8.0, 429.67],
+    "exit_requires_use": true,
+    "rooms": [
+      {"id": "bridge_gate", "box": [166, -15, 283, 186, 15, 286], "blocked_by": "vortex"}
     ]
   },
   "rules": {
@@ -38,406 +36,249 @@
   },
   "kinds": {
     "briar_patch_wolf": {
-      "definition_id": 1407501,
-      "name": "Briar Patch Wolf",
-      "name_id": 7156,
-      "model_id": 142,
-      "rank": "normal"
+      "definition_id": 1407501, "name": "Briar Patch Wolf", "name_id": 7156, "model_id": 176,
+      "rank": "elite", "nameplate": "prominent", "scale": 1.35, "max_health": 24000, "damage": 240,
+      "power_up_table": "briar_wolf",
+      "behaviour": {"notice": 13, "move_speed": 6, "chase_limit": 35, "stance": {"move": "chase", "attack": "bite"}}
     },
-    "mutated_tree_soldier": {
-      "definition_id": 1407502,
-      "name": "Mutated Tree Soldier",
-      "name_id": 434079,
-      "model_id": 478,
-      "rank": "normal"
+    "pink_plant": {
+      "definition_id": 1407502, "name": "Man-Eating Plant", "name_id": 4424, "model_id": 88,
+      "texture_alias": "brownpink", "rank": "minion", "nameplate": "hidden", "scale": 0.6,
+      "behaviour": {"notice": 14, "chase_limit": 35}
     },
-    "vicious_vinewolf": {
-      "definition_id": 2872,
-      "name": "Vicious Vinewolf",
-      "name_id": 103401,
-      "model_id": 142,
-      "rank": "normal"
+    "purple_plant": {
+      "definition_id": 1407503, "name": "Man-Eating Plant", "name_id": 4424, "model_id": 88,
+      "texture_alias": "greenpurple", "rank": "minion", "nameplate": "hidden", "scale": 0.6,
+      "behaviour": {"notice": 14, "chase_limit": 35}
+    },
+    "briar_patch_bear": {
+      "definition_id": 1407504, "name": "Briar Patch Bear", "name_id": 7146, "model_id": 91,
+      "rank": "normal", "nameplate": "hidden", "tags": ["ambush"], "behaviour": {"notice": 16, "chase_limit": 40}
+    },
+    "mutated_shepard": {
+      "definition_id": 1407505, "name": "Mutated Shepard", "name_id": 7624, "model_id": 478,
+      "rank": "elite", "nameplate": "prominent", "target_radius": 1.5,
+      "behaviour": {"notice": 13, "chase_limit": 35}
+    },
+    "nettalie": {
+      "definition_id": 1407506, "name": "Nettalie", "name_id": 7212, "model_id": 134,
+      "texture_alias": "Default1", "rank": "elite", "nameplate": "prominent", "scale": 1.45,
+      "behaviour": {"notice": 14, "chase_limit": 30}
+    },
+    "vortex": {
+      "definition_id": 1407507, "name": "Nettalie", "name_id": 7212, "model_id": 271,
+      "rank": "object", "side": "ally", "nameplate": "hidden"
+    },
+    "azure_channel": {
+      "definition_id": 1407508, "name": "Azure", "name_id": 6455, "model_id": 383,
+      "rank": "normal", "side": "ally", "nameplate": "hidden", "scale": 1.1
+    },
+    "cauldron_beam": {
+      "definition_id": 1407509, "name": "Cauldron", "name_id": 35490, "model_id": 271,
+      "rank": "object", "side": "ally", "nameplate": "hidden"
+    },
+    "cauldron": {
+      "definition_id": 1407510, "name": "Cauldron", "name_id": 35490, "model_id": 432,
+      "rank": "object", "nameplate": "normal", "target_radius": 1.25, "max_health": 15000,
+      "behaviour": {
+        "notice": 60, "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {"id": "heal_azure", "when": {"every": {"ms": 2000}}, "if": [{"target_within": 60}], "do": [{"heal": {"who": "boss", "pct": 5}}]}
+        ]
+      }
     },
     "azure": {
-      "definition_id": 1407525,
-      "name": "Azure",
-      "name_id": 6455,
-      "model_id": 383,
-      "rank": "dungeon_boss",
-      "boss": true
+      "definition_id": 1407525, "name": "Azure", "name_id": 6455, "model_id": 383,
+      "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "normal",
+      "scale": 1.1, "max_health": 65000, "damage": 365,
+      "behaviour": {
+        "notice": 48, "chase_limit": 70, "stance": {"move": "keep_away", "min": 4, "max": 12, "attack": "azure_zap"},
+        "rules": [
+          {"id": "burst", "when": {"every": {"ms": 12000, "first_ms": 2000}}, "if": [{"target_within": 8}], "do": [{"attack": {"id": "azure_burst"}}]}
+        ]
+      }
     }
   },
   "actors": {
-    "g1": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        196.0,
-        -7.97,
-        141.37
-      ],
-      "heading": 2.191,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        198.66,
-        -8.7,
-        141.77
-      ],
-      "heading": 2.355,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        193.4,
-        -8.52,
-        142.66
-      ],
-      "heading": 2.162,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        196.56,
-        -9.07,
-        144.51
-      ],
-      "heading": 2.385,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        192.75,
-        -13.68,
-        200.75
-      ],
-      "heading": -1.925,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        187.98,
-        -14.17,
-        200.11
-      ],
-      "heading": 1.476,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        191.22,
-        -13.9,
-        202.97
-      ],
-      "heading": 2.799,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        191.45,
-        -13.62,
-        195.61
-      ],
-      "heading": 0.132,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        195.6,
-        -15.08,
-        231.61
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        193.17,
-        -15.23,
-        234.97
-      ],
-      "heading": 2.516,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        196.11,
-        -15.25,
-        227.19
-      ],
-      "heading": -0.115,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        197.38,
-        -15.1,
-        235.45
-      ],
-      "heading": -2.709,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        176.66,
-        -5.26,
-        290.89
-      ],
-      "heading": -3.03,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        174.8,
-        -6.68,
-        278.39
-      ],
-      "heading": -3.096,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        175.0,
-        -4.32,
-        294.25
-      ],
-      "heading": -3.119,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        175.2,
-        -5.71,
-        286.31
-      ],
-      "heading": -3.094,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        169.83,
-        -4.1,
-        325.79
-      ],
-      "heading": 2.899,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        167.97,
-        -4.43,
-        327.99
-      ],
-      "heading": 2.784,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        170.87,
-        -4.72,
-        330.31
-      ],
-      "heading": 3.063,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        170.39,
-        -3.33,
-        321.6
-      ],
-      "heading": 2.79,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        151.75,
-        -8.08,
-        376.81
-      ],
-      "heading": 2.742,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "briar_patch_wolf",
-      "at": [
-        150.38,
-        -9.09,
-        380.05
-      ],
-      "heading": 2.742,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g23": {
-      "definition": "mutated_tree_soldier",
-      "at": [
-        154.14,
-        -7.23,
-        374.26
-      ],
-      "heading": 3.032,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g24": {
-      "definition": "vicious_vinewolf",
-      "at": [
-        145.18,
-        -9.1,
-        378.59
-      ],
-      "heading": 2.307,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "azure",
-      "at": [
-        130.0,
-        -7.19,
-        426.41
-      ],
-      "heading": -2.853,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.1
-    }
+    "trail_01": {"definition": "purple_plant", "at": [202.618, -10.131, 153.457], "tags": ["opening"]},
+    "trail_02": {"definition": "pink_plant", "at": [202.088, -10.394, 160.055], "tags": ["opening"]},
+    "trail_03": {"definition": "purple_plant", "at": [201.492, -10.703, 163.861], "tags": ["opening"]},
+    "trail_04": {"definition": "pink_plant", "at": [197.852, -11.158, 166.78], "tags": ["opening"]},
+    "trail_05": {"definition": "pink_plant", "at": [194.044, -11.566, 169.681], "tags": ["opening"]},
+    "trail_06": {"definition": "purple_plant", "at": [172.406, -12.515, 167.264], "tags": ["opening"]},
+    "trail_07": {"definition": "pink_plant", "at": [174.588, -12.926, 172.286], "tags": ["opening"]},
+    "trail_08": {"definition": "purple_plant", "at": [182.154, -13.307, 179.186], "tags": ["opening"]},
+    "trail_09": {"definition": "pink_plant", "at": [190.916, -13.736, 197.148], "tags": ["opening"]},
+    "trail_10": {"definition": "pink_plant", "at": [181.232, -14.914, 200.055], "tags": ["opening"]},
+    "trail_11": {"definition": "purple_plant", "at": [188.311, -15.496, 217.677], "tags": ["opening"]},
+    "trail_12": {"definition": "pink_plant", "at": [196.564, -15.194, 221.936], "tags": ["opening"]},
+    "trail_13": {"definition": "pink_plant", "at": [197.958, -14.931, 228.79], "tags": ["opening"]},
+    "trail_14": {"definition": "purple_plant", "at": [202.611, -14.384, 233.208], "tags": ["opening"]},
+    "trail_15": {"definition": "pink_plant", "at": [189.349, -14.962, 237.155], "tags": ["opening"]},
+    "trail_16": {"definition": "pink_plant", "at": [187.034, -14.206, 243.994], "tags": ["opening"]},
+    "trail_17": {"definition": "purple_plant", "at": [181.793, -12.921, 249.079], "tags": ["opening"]},
+    "trail_18": {"definition": "pink_plant", "at": [184.282, -12.136, 259.002], "tags": ["opening"]},
+    "trail_19": {"definition": "pink_plant", "at": [191.935, -9.895, 275.335], "tags": ["opening"]},
+    "trail_20": {"definition": "purple_plant", "at": [187.646, -8.7, 278.6], "tags": ["opening"]},
+    "trail_21": {"definition": "pink_plant", "at": [183.889, -7.998, 279.302], "tags": ["opening"]},
+    "trail_22": {"definition": "pink_plant", "at": [171.022, -5.646, 280.903], "tags": ["opening"]},
+    "trail_23": {"definition": "purple_plant", "at": [171.093, -5.974, 277.022], "tags": ["opening"]},
+    "trail_24": {"definition": "pink_plant", "at": [171.525, -6.873, 273.352], "tags": ["opening"]},
+    "trail_25": {"definition": "pink_plant", "at": [169.851, -7.293, 267.525], "tags": ["opening"]},
+    "trail_26": {"definition": "purple_plant", "at": [171.526, -7.868, 260.04], "tags": ["opening"]},
+    "trail_27": {"definition": "pink_plant", "at": [173.144, -10.941, 252.78], "tags": ["opening"]},
+    "wolf_waterfall": {"definition": "briar_patch_wolf", "at": [154.982, -15.465, 202.804], "tint_alias": "base_brown", "heading": 1.57, "tags": ["opening"]},
+    "wolf_camp": {"definition": "briar_patch_wolf", "at": [177.817, -8.045, 132.337], "tint_alias": "base_brown", "heading": 0.8, "tags": ["opening"]},
+    "wolf_path": {"definition": "briar_patch_wolf", "at": [177.312, -9.314, 269.001], "tint_alias": "base_brown", "heading": 3.14, "tags": ["opening"]},
+    "vortex": {"definition": "vortex", "at": "vortex", "pose": {"effect": 5092}},
+    "nettalie": {"definition": "nettalie", "at": [176, -6.896, 279], "heading": 3.14, "dormant": true},
+    "azure_channel": {"definition": "azure_channel", "at": [127, -5.597, 450], "heading": 3.14},
+    "cauldron_beam": {"definition": "cauldron_beam", "at": "cauldron", "dormant": true, "pose": {"effect": 15193, "effect_from": "azure_channel"}},
+    "cauldron": {"definition": "cauldron", "at": "cauldron", "dormant": true},
+    "boss": {"definition": "azure", "at": [154.665, -8.683, 451.625], "heading": -2.853, "dormant": true}
   },
   "points": {
-    "w1": [
-      [
-        133.49,
-        -7.63,
-        428.52
-      ],
-      [
-        133.49,
-        -7.42,
-        425.06
-      ]
-    ]
+    "vortex": [[176, -6.224, 284]],
+    "bridge": [[147, -8.676, 385]],
+    "cauldron": [[126.621, -6.438, 442.262]]
   },
   "waves": [
     {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
+      "id": "flanks",
       "spawn": [
-        {
-          "definition": "vicious_vinewolf",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "mutated_tree_soldier",
-          "count": 1,
-          "at": "w1"
-        }
+        {"definition": "briar_patch_bear", "at": [222.964, -13.839, 245.564]},
+        {"definition": "briar_patch_bear", "at": [221.235, -13.777, 255.08]},
+        {"definition": "briar_patch_bear", "at": [230.389, -13.027, 258.333]},
+        {"definition": "briar_patch_bear", "at": [235.289, -13.028, 253.691]},
+        {"definition": "briar_patch_bear", "at": [240.068, -12.736, 256.045]},
+        {"definition": "briar_patch_bear", "at": [245.093, -11.982, 258.685]},
+        {"definition": "briar_patch_bear", "at": [253.533, -10.836, 263.945]},
+        {"definition": "briar_patch_bear", "at": [245.85, -10.536, 272.57]},
+        {"definition": "briar_patch_bear", "at": [152.232, -8.739, 251.681]},
+        {"definition": "briar_patch_bear", "at": [128.572, -8.78, 261.762]},
+        {"definition": "briar_patch_bear", "at": [130.536, -8.756, 257.604]},
+        {"definition": "briar_patch_bear", "at": [123.069, -8.756, 251.816]},
+        {"definition": "briar_patch_bear", "at": [109.731, -8.742, 250.109]},
+        {"definition": "pink_plant", "at": [209.918, -14.241, 250.496], "tags": ["ambush"]},
+        {"definition": "purple_plant", "at": [238.156, -11.839, 263.859], "tags": ["ambush"]},
+        {"definition": "pink_plant", "at": [250.246, -11.292, 268.693], "tags": ["ambush"]},
+        {"definition": "pink_plant", "at": [119.34, -8.756, 257.368], "tags": ["ambush"]},
+        {"definition": "purple_plant", "at": [117.409, -8.756, 259.051], "tags": ["ambush"]},
+        {"definition": "mutated_shepard", "at": [252.758, -10.755, 270.88], "tags": ["ambush"]},
+        {"definition": "mutated_shepard", "at": [115.422, -8.756, 255.999], "tags": ["ambush"]},
+        {"definition": "mutated_shepard", "at": [195.08, -12.098, 185.393], "tags": ["ambush"]},
+        {"definition": "mutated_shepard", "at": [195.822, -11.711, 173.507], "tags": ["ambush"]}
+      ]
+    },
+    {
+      "id": "clearing",
+      "when": {"wave_left": {"wave": "flanks", "left": 22, "after_ms": 2000}},
+      "spawn": [
+        {"definition": "briar_patch_bear", "at": [169.343, -7.164, 268.703]},
+        {"definition": "briar_patch_bear", "at": [170.474, -7.705, 264.582]},
+        {"definition": "briar_patch_bear", "at": [193.525, -14.897, 241.116]},
+        {"definition": "briar_patch_bear", "at": [204.031, -14.611, 236.034]},
+        {"definition": "briar_patch_bear", "at": [209.724, -11.945, 206.792]},
+        {"definition": "briar_patch_bear", "at": [203.58, -12.794, 208.728]},
+        {"definition": "briar_patch_bear", "at": [214.683, -10.808, 199.533]},
+        {"definition": "briar_patch_bear", "at": [204.518, -12.373, 194.689]},
+        {"definition": "briar_patch_bear", "at": [192.742, -13.55, 198.806]},
+        {"definition": "briar_patch_bear", "at": [176.935, -15.707, 210.471]},
+        {"definition": "briar_patch_bear", "at": [169.817, -16.19, 197.56]},
+        {"definition": "briar_patch_bear", "at": [172.479, -16.021, 208.53]},
+        {"definition": "briar_patch_bear", "at": [180.212, -15.653, 212.861]},
+        {"definition": "pink_plant", "at": [176.452, -11.8, 250.057], "tags": ["ambush"]},
+        {"definition": "purple_plant", "at": [179.091, -12.657, 246.04], "tags": ["ambush"]},
+        {"definition": "pink_plant", "at": [174.001, -10.418, 258.541], "tags": ["ambush"]},
+        {"definition": "pink_plant", "at": [185.536, -14.526, 238.31], "tags": ["ambush"]},
+        {"definition": "purple_plant", "at": [202.917, -14.096, 231.239], "tags": ["ambush"]},
+        {"definition": "pink_plant", "at": [182.801, -15.311, 210.722], "tags": ["ambush"]}
+      ]
+    },
+    {
+      "id": "cauldron_room",
+      "spawn": [
+        {"definition": "mutated_shepard", "at": [147.221, -8.575, 398.921], "tags": ["final_shepards"]},
+        {"definition": "mutated_shepard", "at": [162.296, -8.724, 420.486], "tags": ["final_shepards"]},
+        {"definition": "mutated_shepard", "at": [126.866, -6.981, 425.261], "tags": ["final_shepards"]},
+        {"definition": "mutated_shepard", "at": [82.514, -8.658, 426.676], "tags": ["final_shepards"]},
+        {"definition": "mutated_shepard", "at": [154, -8.762, 438], "tags": ["final_shepards"]},
+        {"definition": "mutated_shepard", "at": [219, -8.718, 433], "tags": ["final_shepards"]},
+        {"definition": "pink_plant", "at": [132.268, -8.016, 432.662]},
+        {"definition": "purple_plant", "at": [130, -8.347, 432.5]},
+        {"definition": "pink_plant", "at": [126.789, -8.337, 432.301]},
+        {"definition": "purple_plant", "at": [124.227, -8.378, 431.918]}
       ]
     }
   ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 7009,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 7009, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 130533, "target": {"definition": "mutated_shepard"}, "count": 10, "bonus": true}
   ],
   "script": [
     {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
+      "id": "trap", "when": {"player_within": {"point": "vortex", "m": 18}}, "once": true,
+      "if": [{"tag_alive": {"tag": "opening", "min": 0, "max": 0}}],
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
+        {"on": "actor:azure_channel", "say": {"text_id": 22674, "how": "red"}},
+        {"spawn_wave": {"id": "flanks"}},
+        {"on": "actor:azure_channel", "say": {"text_id": 3273, "how": "red"}, "wait_ms": 4000},
+        {"on": "actor:vortex", "say": {"text_id": 14582, "how": "green"}}
       ]
+    },
+    {
+      "id": "guardian", "when": {"tag_dead": {"tag": "ambush", "left": 0}}, "once": true,
+      "do": [{"wake": {"tag": "actor:nettalie"}}]
+    },
+    {
+      "id": "open_passage", "when": {"died": {"tag": "actor:nettalie"}}, "once": true,
+      "do": [{"on": "actor:vortex", "leave": {}}, {"phase": {"n": 1}}]
+    },
+    {
+      "id": "cross_bridge", "when": {"player_within": {"point": "bridge", "m": 16}}, "once": true,
+      "if": [{"phase": 1}],
+      "do": [
+        {"spawn_wave": {"id": "cauldron_room"}},
+        {"wake": {"tag": "actor:cauldron"}},
+        {"wake": {"tag": "actor:cauldron_beam"}},
+        {"on": "actor:azure_channel", "animation": {"id": 1113}},
+        {"on": "actor:azure_channel", "say": {"text_id": 35517, "how": "red"}}
+      ]
+    },
+    {
+      "id": "boss_in", "when": {"tag_dead": {"tag": "final_shepards", "left": 2}}, "once": true,
+      "do": [
+        {"on": "actor:cauldron_beam", "leave": {}},
+        {"on": "actor:azure_channel", "leave": {}},
+        {"wake": {"tag": "actor:boss"}},
+        {"phase": {"n": 2}},
+        {"on": "actor:boss", "say": {"text_id": 35915, "how": "red"}}
+      ]
+    },
+    {
+      "id": "channel_disrupted", "when": {"died": {"tag": "actor:cauldron"}}, "once": true,
+      "if": [{"phase": 1}],
+      "do": [
+        {"on": "actor:cauldron_beam", "leave": {}},
+        {"on": "actor:azure_channel", "say": {"text_id": 3275, "how": "red"}}
+      ]
+    },
+    {
+      "id": "cauldron_broken", "when": {"died": {"tag": "actor:cauldron"}}, "once": true,
+      "if": [{"phase": 2}],
+      "do": [{"on": "actor:boss", "say": {"text_id": 3275, "how": "red"}}]
     }
   ],
   "rewards": {
-    "coins": 25,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75762, 75763, 75764, 75765, 75766, 75767, 75768, 75769, 75770, 75771, 75772, 75773],
+      "43": [75883, 75884, 75885, 75886, 75887, 75888, 75889, 75890, 75891, 75892, 75893, 75894],
+      "11": [76108, 76109, 76110, 76111, 76112, 76113, 76114, 76115, 76116, 76117, 76118, 76119],
+      "2": [76238, 76239, 76240, 76241, 76242, 76243, 76244, 76245, 76246, 76247, 76248, 76249],
+      "32": [76348, 76349, 76350, 76351, 76352, 76353, 76354, 76355, 76356, 76357, 76358, 76359],
+      "12": [76426, 76429, 76430, 76433, 76434, 76437, 76438, 76441]
+    },
     "job_xp": 50,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
@@ -476,38 +317,14 @@
     "drops": []
   },
   "source": [
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Mutated Tree Soldier: model 478 (treesoldier_mushroom.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Azure: model 383 (human_briarpatchboss_m.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 20: scene bw_briar_patch, 6 groups standing at the start, 1 coming later, the boss Azure last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5078, 74131, icon 881 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_briar_patch needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14075*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/briar_patch.json, its notes page and the fork battle; under the id (14075) quests name."
-    },
+    {"kind": "video", "evidence": "aqvZX0lVUhY 48 and 80 s: 37 coins by each fallen wolf. 404 s: Kanja Ninja Shoulderguard with tenth Shepard. 458–460 s: 255 coins as Azure falls, not a wheel spin."},
+    {"kind": "wiki", "evidence": "Briar Patch.md Rewards: 255 coins members only, 176 on the wheel. Give a bonus piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple. Item-table tier IV, gender-independent slots."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.12–14: level, start, 27 approach and four cauldron plants, three wolf minibosses, 26 bears, eleven more plants, eight of ten Shepard positions, cauldron and Azure. BJX Resources/Battles.json 20 and Zones/bw_briar_patch.json: scene 1219, card and exit."},
+    {"kind": "client", "evidence": "Global.Text 5078, 74131, 4424, 7146, 7156, 7212, 7624, 35490, 6455, 7009, 130533; speeches 22674, 3273, 14582, 35517, 35915, 3275. Models.txt and actor descriptors: 176 wolf base_brown, 88 maneatingplant brownpink/greenpurple, 91 bear_normal brownbear default, 478 treesoldier_mushroom, 134 floren Default1 (floren_autumn), 432 sg_cauldron_01, 383 human_briarpatchboss_m. GCNK bw_briar_patch_0_0 and _4_0 terrain, boulders at z284, fences at z294, sh_bridge_02 at x155 z368."},
+    {"kind": "video", "evidence": "aqvZX0lVUhY 0–26 s: two goals, small mixed plant packs. 28–48, 62–80 and 88–102 s: three brown Briar Patch Wolves, the last amid plants. 110–120 s: approach purple vortex, red then green dialogue, flank dots before clearing fills. 124–238 s: bears, plants and four mushroom-covered Mutated Shepards. 240–268 s: 4/10, gold-leaf Nettalie, vortex fades on defeat."},
+    {"kind": "video", "evidence": "aqvZX0lVUhY 274–280 s: bridge, Shepards and Rise! 304–342 s: bonus 6/10 to 8/10, plants, purple arc to cauldron. Azure calls at 344 s, attacks by 358 s; 9/10 at 360 s. Cauldron down 384 s, bonus checked 404 s, Azure bar appears 410 s; blue burst and lock 418 s, burst 442 s. Zero bar 456–462 s, goal checked 458 s. M7GnE6cNlBc 40–70 s: bar rises while cauldron stands, levels off on destruction; cached FR_Place_Briar_Patch.html tips identify healing."},
+    {"kind": "reconstructed", "evidence": "(R) Clear then approach, two-second reinforcement split, Nettalie after both groups and Azure at eight Shepards reflect the recorded route, not proven trigger predicates. Last two Shepards remain optional. Two missing final positions estimated from 280–284 s radar and 344–404 s side pulls; duplicate p.12 x132.268 separated along the same row. Heights sampled on the scene mesh. Vortex bounds, bridge trigger, plant variants, sizes, facings, pre-fight caster position, composite 5092 (vertical purple vortex), 15193 (purple energy beam) and cast slot 1113 approximate the frames."},
+    {"kind": "reconstructed", "evidence": "(R) Wolf 1245 hit about 5% at 30 s, incoming 240 at 62 s. Azure HP estimated from M7GnE6cNlBc 72–84 s bar loss and 2869 hits; healing near 5% per two seconds at 46–54 s. Cauldron health estimated from 374–384 s, Azure burst damage 365 at 442 s. Rank scaling, damage, reach, cooldowns, knockouts, score, coins and XP need native comparison."},
     {
       "kind": "wiki",
       "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_briar_patch_1cd5f5.html); the generator's default was 15"

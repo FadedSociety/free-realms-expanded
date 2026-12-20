@@ -41,6 +41,8 @@ pub const JOIN_LABEL_ID: u32 = 385_979;
 pub const INVITE_LABEL_ID: u32 = 427_559;
 /// "End".
 pub const END_LABEL_ID: u32 = 118_044;
+/// "I'm ready to party!" (Global.Text): the member trip, not an invitation or a booking.
+pub const VISIT_LABEL_ID: u32 = 422_691;
 /// (R) A dialog row id with 'P' in its top byte, clear of the NPC rows (1..=5, 300, 301, 310 and
 /// up) and mail's 'M' rows; the low byte is the choice.
 const RESPONSE_TAG: i32 = 0x5000_0000;
@@ -53,15 +55,17 @@ pub enum Choice {
     Join,
     Invite,
     End,
+    Visit,
     Goodbye,
 }
 
-const CHOICES: [Choice; 5] = [
+const CHOICES: [Choice; 6] = [
     Choice::Private,
     Choice::FriendsAndGroup,
     Choice::Join,
     Choice::Invite,
     Choice::End,
+    Choice::Visit,
 ];
 
 impl Choice {
@@ -81,6 +85,7 @@ impl Choice {
             Choice::Join => JOIN_LABEL_ID,
             Choice::Invite => INVITE_LABEL_ID,
             Choice::End => END_LABEL_ID,
+            Choice::Visit => VISIT_LABEL_ID,
             Choice::Goodbye => return goodbye_dialogue_choice(),
         };
         dialogue_choice_row(self.response(), label)

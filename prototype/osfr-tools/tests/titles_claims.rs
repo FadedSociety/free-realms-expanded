@@ -155,6 +155,10 @@ fn read_u64(bytes: &[u8], cursor: &mut usize) -> u64 {
 /// Independent parser for the row consumed by native reader `00a040e0`.
 fn decode_claim_rows(packet: &[u8], count_offset: usize) -> Vec<WireClaimItem> {
     assert_eq!(packet[count_offset - 1], 1, "success byte");
+    claim_rows(packet, count_offset)
+}
+
+fn claim_rows(packet: &[u8], count_offset: usize) -> Vec<WireClaimItem> {
     let count =
         u32::from_le_bytes(packet[count_offset..count_offset + 4].try_into().unwrap()) as usize;
     assert!(count <= 256);
@@ -428,6 +432,13 @@ fn achievement_title_selects_and_persists_while_forged_id_changes_nothing() {
     let selected = send(&mut gateway, &progression_extras::title_select_request(77));
     assert_eq!(selected.trace[0].handler, "titles");
     let replies = inner_packets(&selected);
+    let mut public = vec![35, 0, 40, 0];
+    public.extend([77u32, 2, 100, 9].map(u32::to_le_bytes).concat());
+    public.extend(gateway.snapshot().character.guid.to_le_bytes());
+    assert_eq!(selected.nearby, [public.clone()]);
+    assert!(replies.contains(&public));
+    let duplicate = send(&mut gateway, &progression_extras::title_select_request(77));
+    assert!(duplicate.nearby.is_empty() && !duplicate.gameplay_changed);
     assert_eq!(&replies[0][..6], &[152, 0, 3, 0, 0, 0]);
     assert_eq!(
         i32::from_le_bytes(replies[0][6..10].try_into().unwrap()),
@@ -465,6 +476,18 @@ fn achievement_title_selects_and_persists_while_forged_id_changes_nothing() {
     let forged = send(&mut fresh, &progression_extras::title_select_request(78));
     assert!(inner_packets(&forged).is_empty());
     assert_eq!(fresh.snapshot(), before);
+    assert_eq!(fresh.public_look().unwrap().active_title, 77);
+    assert_eq!(fresh.player_presentation(false).unwrap().active_title, [77, 2, 100, 9]);
+    let clear = send(&mut fresh, &progression_extras::title_select_request(0));
+    public[4..20].fill(0);
+    assert_eq!(clear.nearby, [public]);
+    assert_eq!(fresh.player_presentation(false).unwrap().active_title, [0; 4]);
+    assert_eq!(&inner_packets(&clear)[0][30..34], &0u32.to_le_bytes());
+    assert_eq!(fresh.public_look().unwrap().active_title, 0);
+    let mut cleared = fixture.gateway(fresh.snapshot().gameplay);
+    assert_eq!(cleared.public_look().unwrap().active_title, 0);
+    send(&mut cleared, &progression_extras::title_select_request(77));
+    assert_eq!(cleared.public_look().unwrap().active_title, 77);
 }
 
 #[test]
@@ -735,6 +758,9 @@ fn job_rank_completion_awards_a_data_bound_title_and_select_request_equips_it() 
     gateway.set_role(AccountRole::Admin);
 
     let title_id = adventurer_title_id();
+    let select = progression_extras::title_select_request(title_id);
+    assert!(inner_packets(&send(&mut gateway, &select)).is_empty());
+    assert_eq!(gateway.public_look().unwrap().active_title, 0);
 
     let earned = send(&mut gateway, &chat::local_request("realm level 20"));
     let earned_packets = inner_packets(&earned);
@@ -790,7 +816,7 @@ fn definition_row_matches_the_client_reader_and_the_pinned_fixture() {
 }
 
 #[test]
-fn achievement_item_reward_is_issued_to_the_claim_window_by_gameplay() {
+fn achievement_item_reward_survives_a_full_bag_then_pays_once_after_reconnect() {
     let fixture = Fixture::new();
     enable_adventurer_claim_reward(&fixture);
     let mut state = fixture.state();
@@ -809,24 +835,46 @@ fn achievement_item_reward_is_issued_to_the_claim_window_by_gameplay() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].entries, [[1, 8, 0]]);
 
-    let paid = send(
-        &mut gateway,
-        &progression_extras::claim_request(0x7777, &rows[0].ids).unwrap(),
-    );
+    // A real earned claim, but with no slot for a new stack. A refusal must
+    // leave the row visible (108/4 replaces the list) and the tracker reusable.
+    let mut saved = gateway.snapshot().gameplay.unwrap();
+    let mut ledger = progression_extras::ProgressionExtras::load(saved.progression_extras.take()).unwrap();
+    let before = ledger.state();
+    let inventory = Inventory::load(&fixture.content, Some(saved.inventory.clone())).unwrap();
+    let full = RewardState::new(inventory, saved.profiles.clone().unwrap(), saved.inventory.items.len());
+    let bindings = progression_extras::AchievementBindings::load(&fixture.content).unwrap();
+    let request = progression_extras::claim_request(0x7777, &rows[0].ids).unwrap();
+    let refused = ledger.handle(&request, &full, &bindings).unwrap();
+    assert!(!refused.changed && refused.reward_state.is_none());
+    assert_eq!(refused.replies[0][8], 0);
+    assert_eq!(claim_rows(&refused.replies[0], 9), rows);
+    assert_eq!(ledger.state(), before);
+    saved.progression_extras = Some(ledger.state());
+    let mut gateway = fixture.gateway(Some(saved));
+    let paid = send(&mut gateway, &request);
     assert!(
         inner_packets(&paid)
             .iter()
             .any(|packet| packet.starts_with(&[108, 0, 4, 0, 0x77, 0x77, 0, 0, 1]))
     );
     assert_eq!(item_count(&gateway.snapshot(), 8), 1);
+    // A legacy completion can predate its title binding. Restore the missing
+    // title without re-creating the item whose receipt was saved.
+    let mut paid_state = gateway.snapshot().gameplay.unwrap();
+    paid_state.progression_extras.as_mut().unwrap().titles = Default::default();
+    let mut fresh = fixture.gateway(Some(paid_state));
+    assert_eq!(pending_claim_count(&mut fresh), 0);
+    assert!(fresh.snapshot().gameplay.unwrap().progression_extras.unwrap()
+        .titles.contains(adventurer_title_id()));
+    let replay = send(&mut fresh, &request);
+    assert_eq!(inner_packets(&replay)[0][8], 0);
+    assert_eq!(item_count(&fresh.snapshot(), 8), 1);
 }
 
-/// A full claim inbox must defer the achievement award, never fail the reward
-/// transaction that moved the counter: the same settlement runs inside the
-/// shared-field tick, where an `Err` would freeze every player in the instance.
-/// The moved counter is re-observed by the next authoritative transaction.
+/// An inbox refusal must not undo the XP, completion or title, including in
+/// a shared tick. Freeing one slot settles the missing claim without a relog.
 #[test]
-fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction() {
+fn settlement_capacity_failure_defers_only_delivery_until_a_slot_opens() {
     let fixture = Fixture::new();
     enable_adventurer_claim_reward(&fixture);
     let mut state = fixture.state();
@@ -848,7 +896,7 @@ fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction(
     }
     assert_eq!(pending_claim_count(&mut gateway), 256);
 
-    // The request commits the job XP; only the achievement award is deferred.
+    // The request commits the job XP and title; only item delivery is deferred.
     let earned = send(&mut gateway, &chat::local_request("realm level 20"));
     assert!(
         !inner_packets(&earned).is_empty(),
@@ -876,8 +924,8 @@ fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction(
         .as_ref()
         .unwrap();
     assert!(
-        !extras.titles.contains(title_id),
-        "a deferred award must not add the title"
+        extras.titles.contains(title_id),
+        "a full inbox must not revoke the earned title"
     );
     assert_eq!(
         pending_claim_count(&mut gateway),
@@ -885,8 +933,7 @@ fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction(
         "a deferred award must not queue a claim"
     );
 
-    // Claim one row so the retry has capacity; a reconnect's login sync is the
-    // later authoritative transaction that observes the moved counter again.
+    // The replacement list in the claim response must already show the new row.
     let rows = decode_claim_rows(
         &inner_packets(&send(&mut gateway, &ClaimWindow::list_request()))
             .pop()
@@ -902,7 +949,15 @@ fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction(
             .iter()
             .any(|packet| packet.starts_with(&[108, 0, 4, 0, 0x99, 0x99, 0, 0, 1]))
     );
-    assert_eq!(pending_claim_count(&mut gateway), 255);
+    let packets = inner_packets(&paid);
+    let answer = packets.iter().find(|p| p.starts_with(&[108, 0, 4, 0])).unwrap();
+    let waiting = decode_claim_rows(answer, 9);
+    assert_eq!(waiting.len(), 256);
+    let new_claims: Vec<_> = waiting.iter().filter(|row| !rows.contains(row)).collect();
+    assert_eq!(new_claims.len(), 1);
+    assert_eq!(new_claims[0].entries, [[1, 8, 0]]);
+    assert!(!packets.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
+    assert_eq!(pending_claim_count(&mut gateway), 256);
     let saved = gateway.snapshot();
 
     let path = fixture.content.join("deferred-award-save.json");
@@ -916,12 +971,12 @@ fn settlement_capacity_failure_defers_the_award_without_failing_the_transaction(
         .unwrap();
     assert!(
         titles.contains(title_id),
-        "the reconnect did not award the deferred level-20 title"
+        "the reconnect lost the earned title"
     );
     assert_eq!(
         pending_claim_count(&mut fresh),
         256,
-        "the reconnect queued the deferred achievement claim"
+        "the reconnect must not duplicate the deferred achievement claim"
     );
 }
 

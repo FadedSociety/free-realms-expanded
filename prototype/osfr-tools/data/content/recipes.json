@@ -6406,7 +6406,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Copper Ore x5 and Singing Coal x3."
+          "evidence": "Fanbyte fr_minigame_Copper_Bar_13f36227: Ingredients Copper Ore x5 Singing Coal x3; Products Copper Bar x5."
         },
         {
           "kind": "legacy",
@@ -6508,7 +6508,7 @@
       ],
       "output": {
         "definition_id": 21789,
-        "count": 1
+        "count": 5
       },
       "experience_points": 55,
       "field_sources": {
@@ -6542,7 +6542,7 @@
         },
         "output.count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Gold Bar: Ore x5 plus flux x3 per bar. Product is one singular named Bar."
+          "evidence": "Fanbyte fr_minigame_Gold_Bar_6c662bac: Ingredients Gold Ore x5 Briarblaze x3; Products Gold Bar x5."
         },
         "recipe_id": {
           "kind": "legacy",
@@ -6566,7 +6566,7 @@
         },
         "ingredients[0].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Gold Bar: Ore x5 plus flux x3 per bar.; Gold Ore count 5."
+          "evidence": "Fanbyte fr_minigame_Gold_Bar_6c662bac: Ingredients Gold Ore x5 Briarblaze x3; Products Gold Bar x5."
         },
         "ingredients[1].definition_id": {
           "kind": "legacy",
@@ -6574,7 +6574,7 @@
         },
         "ingredients[1].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Gold Bar: Ore x5 plus flux x3 per bar.; Briarblaze count 3."
+          "evidence": "Fanbyte fr_minigame_Gold_Bar_6c662bac: Ingredients Gold Ore x5 Briarblaze x3; Products Gold Bar x5."
         }
       },
       "source": [
@@ -6588,7 +6588,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Gold Bar: Ore x5 plus flux x3 per bar."
+          "evidence": "Fanbyte fr_minigame_Gold_Bar_6c662bac: Ingredients Gold Ore x5 Briarblaze x3; Products Gold Bar x5."
         },
         {
           "kind": "reconstructed",
@@ -6619,7 +6619,7 @@
       ],
       "output": {
         "definition_id": 21787,
-        "count": 1
+        "count": 5
       },
       "experience_points": 53,
       "field_sources": {
@@ -6653,7 +6653,7 @@
         },
         "output.count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Iron Bar: Ore x5 plus flux x3 per bar. Product is one singular named Bar."
+          "evidence": "Fanbyte fr_minigame_Iron_Bar_b68b3729: Ingredients Iron Ore x5 Cinder Skub x3; Products Iron Bar x5."
         },
         "recipe_id": {
           "kind": "legacy",
@@ -6677,7 +6677,7 @@
         },
         "ingredients[0].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Iron Bar: Ore x5 plus flux x3 per bar.; Iron Ore count 5."
+          "evidence": "Fanbyte fr_minigame_Iron_Bar_b68b3729: Ingredients Iron Ore x5 Cinder Skub x3; Products Iron Bar x5."
         },
         "ingredients[1].definition_id": {
           "kind": "legacy",
@@ -6685,7 +6685,7 @@
         },
         "ingredients[1].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Iron Bar: Ore x5 plus flux x3 per bar.; Cinder Skub count 3."
+          "evidence": "Fanbyte fr_minigame_Iron_Bar_b68b3729: Ingredients Iron Ore x5 Cinder Skub x3; Products Iron Bar x5."
         }
       },
       "source": [
@@ -6699,7 +6699,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Iron Bar: Ore x5 plus flux x3 per bar."
+          "evidence": "Fanbyte fr_minigame_Iron_Bar_b68b3729: Ingredients Iron Ore x5 Cinder Skub x3; Products Iron Bar x5."
         },
         {
           "kind": "reconstructed",
@@ -6730,7 +6730,7 @@
       ],
       "output": {
         "definition_id": 21788,
-        "count": 1
+        "count": 5
       },
       "experience_points": 50,
       "field_sources": {
@@ -6764,7 +6764,7 @@
         },
         "output.count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Silver Bar: Ore x5 plus flux x3 per bar. Product is one singular named Bar."
+          "evidence": "Fanbyte fr_minigame_Silver_Bar_3d8bd347: Ingredients Silver Ore x5 Braze x3; Products Silver Bar x5."
         },
         "recipe_id": {
           "kind": "legacy",
@@ -6788,7 +6788,7 @@
         },
         "ingredients[0].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Silver Bar: Ore x5 plus flux x3 per bar.; Silver Ore count 5."
+          "evidence": "Fanbyte fr_minigame_Silver_Bar_3d8bd347: Ingredients Silver Ore x5 Braze x3; Products Silver Bar x5."
         },
         "ingredients[1].definition_id": {
           "kind": "legacy",
@@ -6796,7 +6796,7 @@
         },
         "ingredients[1].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Silver Bar: Ore x5 plus flux x3 per bar.; Braze count 3."
+          "evidence": "Fanbyte fr_minigame_Silver_Bar_3d8bd347: Ingredients Silver Ore x5 Braze x3; Products Silver Bar x5."
         }
       },
       "source": [
@@ -6810,7 +6810,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Silver Bar: Ore x5 plus flux x3 per bar."
+          "evidence": "Fanbyte fr_minigame_Silver_Bar_3d8bd347: Ingredients Silver Ore x5 Braze x3; Products Silver Bar x5."
         },
         {
           "kind": "reconstructed",
@@ -6899,7 +6899,7 @@
         },
         "ingredients[0].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Tin Bar: Ore x5 plus flux x3 per bar.; Tin Ore count 5."
+          "evidence": "Fanbyte fr_minigame_Tin_Bar_a6ef707c: Ingredients Tin Ore x5 Rosin Rock x3; Products Tin Bar x5."
         },
         "ingredients[1].definition_id": {
           "kind": "legacy",
@@ -6907,7 +6907,7 @@
         },
         "ingredients[1].count": {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Tin Bar: Ore x5 plus flux x3 per bar.; Rosin Rock count 3."
+          "evidence": "Fanbyte fr_minigame_Tin_Bar_a6ef707c: Ingredients Tin Ore x5 Rosin Rock x3; Products Tin Bar x5."
         }
       },
       "source": [
@@ -6921,7 +6921,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "local freerealms-wiki Miner, oldid=46068; ore recipes are five ore plus three flux per bar; Tin Bar: Ore x5 plus flux x3 per bar."
+          "evidence": "Fanbyte fr_minigame_Tin_Bar_a6ef707c: Ingredients Tin Ore x5 Rosin Rock x3; Products Tin Bar x5."
         },
         {
           "kind": "reconstructed",
@@ -7603,6 +7603,71 @@
         "count": 1
       },
       "experience_points": 230
+    },
+    {
+      "key": "blacksmith.metal_cactoid_illusion",
+      "job": "blacksmith",
+      "name": "Metal Cactoid Illusion",
+      "recipe_id": 205,
+      "recipe_item_definition_id": null,
+      "job_profile_id": 16,
+      "required_job_rank": 1,
+      "minigame_type_id": 8,
+      "minigame_id": 1047,
+      "ingredients": [
+        {
+          "definition_id": 21785,
+          "count": 5
+        },
+        {
+          "definition_id": 54,
+          "count": 3
+        },
+        {
+          "definition_id": 53,
+          "count": 5
+        },
+        {
+          "definition_id": 910227,
+          "count": 10
+        }
+      ],
+      "output": {
+        "definition_id": 38819,
+        "count": 1
+      },
+      "experience_points": 0,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_minigame:Chrome_Cactoid_Device, archived 20240525053819: Easy, four ingredients, one device, no listed coins, stars or wheel."
+        },
+        {
+          "kind": "video",
+          "evidence": "IHu-jEnCfKE 0:04 and DVH6j30M69w 2:10 pair Metal Cactoid Illusion with Chrome Cactoid Device on the same tracker."
+        }
+      ],
+      "field_sources": {
+        "key": {"kind": "reconstructed", "evidence": "(R) Original unresolved recipe key."},
+        "name": {"kind": "client", "evidence": "Global.Text 1813, 26635 and 439754."},
+        "job": {"kind": "wiki", "evidence": "Fanbyte Blacksmith: Grunt Work teaches this recipe."},
+        "recipe_id": {"kind": "reconstructed", "evidence": "(R) Next local recipe after 204; not the minigame id."},
+        "job_profile_id": {"kind": "client", "evidence": "Blacksmith profile 16."},
+        "required_job_rank": {"kind": "reconstructed", "evidence": "(R) Red Stonehammer's introductory level-one order, difficulty 1."},
+        "minigame_type_id": {"kind": "client", "evidence": "MiniGameData.txt 1047 type 8."},
+        "minigame_id": {"kind": "client", "evidence": "MiniGameData.txt 1047, title 1813."},
+        "ingredients[0].definition_id": {"kind": "client", "evidence": "Copper Bar, name 104."},
+        "ingredients[0].count": {"kind": "wiki", "evidence": "Chrome Cactoid Device: Copper Bar x5."},
+        "ingredients[1].definition_id": {"kind": "client", "evidence": "Chugawug Belt Strap, name 928."},
+        "ingredients[1].count": {"kind": "wiki", "evidence": "Chrome Cactoid Device: Chugawug Belt Strap x3."},
+        "ingredients[2].definition_id": {"kind": "client", "evidence": "Ball of Pixie Shoelaces, name 929."},
+        "ingredients[2].count": {"kind": "wiki", "evidence": "Chrome Cactoid Device: Ball of Pixie Shoelaces x5."},
+        "ingredients[3].definition_id": {"kind": "reconstructed", "evidence": "(R) Valley mining output 910227, Sunstone name 847."},
+        "ingredients[3].count": {"kind": "wiki", "evidence": "Chrome Cactoid Device: Sunstone x10."},
+        "output.definition_id": {"kind": "reconstructed", "evidence": "(R) Device text 33946/33947, not pet 33890. Item number from neighboring Sunstone rows."},
+        "output.count": {"kind": "wiki", "evidence": "Chrome Cactoid Device: one device."},
+        "experience_points": {"kind": "wiki", "evidence": "Chrome Cactoid Device: zero stars on the three goal rows. The quest pays separately."}
+      }
     },
     {
       "key": "blacksmith.chrome_drakeling",
@@ -8817,10 +8882,6 @@
           "kind": "reconstructed",
           "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
-        "candidate_recipe_item_definition_id": {
-          "kind": "legacy",
-          "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: candidate pattern item definition 2523; Comment='Frenzy Fighter Hammer Recipe'."
-        },
         "candidate_required_job_rank": {
           "kind": "legacy",
           "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: MinProfileRank 20."
@@ -8830,12 +8891,12 @@
           "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "recipe_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "data/release/item-table.json: Type 5 Class 58 pattern 2523 has Unknown36 (Param1) 28, the recipe index (Research Piece 040)."
         },
         "recipe_item_definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "kind": "legacy",
+          "evidence": "ClientItemDefinitions.json revision 9e082025391177d5a33ee18c714ddd06b457a695: 2523 'Frenzy Fighter Hammer Recipe', NameId 1582, Param1 28."
         },
         "job_profile_id": {
           "kind": "reconstructed",
@@ -8890,8 +8951,8 @@
           "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         }
       },
-      "recipe_id": 180,
-      "recipe_item_definition_id": null,
+      "recipe_id": 28,
+      "recipe_item_definition_id": 2523,
       "job_profile_id": 16,
       "required_job_rank": 16,
       "ingredients": [
@@ -11663,10 +11724,6 @@
           "kind": "reconstructed",
           "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30541 (MinProfileRank 16); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
-        "candidate_recipe_item_definition_id": {
-          "kind": "legacy",
-          "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: candidate pattern item definition 49384; Comment='Void Woven Wand Recipe'."
-        },
         "candidate_required_job_rank": {
           "kind": "legacy",
           "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: MinProfileRank 20."
@@ -11676,12 +11733,12 @@
           "evidence": "MiniGameData row 369 is TYPE 8 'Forging: Void Woven Wand' (name 386119), the recipe's own forging row (P-quest-games; the 2026-11-07 reconstruction had borrowed 365)."
         },
         "recipe_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30541 (MinProfileRank 16); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "data/release/item-table.json: Type 5 Class 58 pattern 49384 has Unknown36 (Param1) 68, the recipe index (Research Piece 040)."
         },
         "recipe_item_definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30541 (MinProfileRank 16); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "legacy",
+          "evidence": "ClientItemDefinitions.json revision 9e082025391177d5a33ee18c714ddd06b457a695: 49384 'Void Woven Wand Recipe', NameId 384405, Param1 68."
         },
         "job_profile_id": {
           "kind": "reconstructed",
@@ -11736,8 +11793,8 @@
           "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30541 (MinProfileRank 16); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         }
       },
-      "recipe_id": 202,
-      "recipe_item_definition_id": null,
+      "recipe_id": 68,
+      "recipe_item_definition_id": 49384,
       "job_profile_id": 16,
       "required_job_rank": 16,
       "ingredients": [

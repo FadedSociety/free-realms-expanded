@@ -78,8 +78,8 @@ pub(super) fn queue_delivery(
     Ok(())
 }
 
-/// (R) Inspect shows only unlocked jobs with ranks and the active job's worn items; no look
-/// (no profiles loaded) means no Inspect entry. The same snapshot feeds AddPc for later viewers.
+/// Inspect shows job ranks, equipped items and the selected title; no look
+/// (no profiles loaded) means no Inspect entry.
 pub(super) fn refresh_public_look(world: &mut SharedWorld, guid: u64, gateway: &Gateway) {
     match gateway.public_look() {
         Some(look) => {
@@ -351,8 +351,8 @@ pub(super) fn field_recipient_matches(
 /// already received that player's AddPc.
 pub(super) fn live_outfit_packet(packet: &[u8]) -> bool {
     // 35/7 reader 0x0091af50; 35/6 is T027's existing equipment-change prefix; 35/39 is a style
-    // card's look change (reader 0x0091aff0).
-    matches!(packet, [35, 0, 6 | 7 | 39, 0, ..])
+    // card's look change (reader 0x0091aff0); 35/40 sets or clears the actor's title.
+    matches!(packet, [35, 0, 6 | 7 | 39 | 40, 0, ..])
 }
 
 impl Server {

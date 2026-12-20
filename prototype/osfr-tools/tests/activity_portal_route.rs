@@ -199,6 +199,156 @@ fn play_needs_a_combat_job_then_starts_the_battle_once() {
     assert!(chat_text(&again).contains("Finish what you are doing"));
 }
 
+fn preview_game() -> Gameplay {
+    static ROOT: std::sync::LazyLock<PathBuf> = std::sync::LazyLock::new(|| {
+        let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("battle-preview-{}", std::process::id()));
+        content_copy::copy_release(&dir);
+        dir
+    });
+    Gameplay::load(ROOT.as_path(), None).unwrap()
+}
+
+fn battle_preview() -> (Gameplay, CharacterState, Vec<u8>) {
+    let mut game = preview_game();
+    let file = battles();
+    let marker = &field_battle_fixture::battle(&file, BATTLE)["spawner"];
+    let mut player = character();
+    player.position = field_battle_fixture::position(&marker["position"]);
+    game.initialize_world(&player, 500).unwrap();
+    let switch = field_battle_fixture::switch_job(COMBAT_JOB);
+    game.handle_in_world(&switch, &player, 600).unwrap();
+    let click = field_battle_fixture::interact(marker["guid"].as_u64().unwrap());
+    (game, player, click)
+}
+
+fn preview_go(game: &mut Gameplay, player: &CharacterState, click: &[u8], now: u64) -> Vec<u8> {
+    let before = game.state();
+    let opened = game.handle_in_world(click, player, now).unwrap();
+    assert!(!opened.changed && opened.zoning.is_none());
+    assert_eq!(game.state(), before, "a preview grants no progress");
+    let card = opened.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+    field_battle_fixture::go(card)
+}
+
+#[test]
+fn battle_preview_rejects_unrelated_controls_and_reenters_after_quit() {
+    let (mut game, player, click) = battle_preview();
+    let go = preview_go(&mut game, &player, &click, 700);
+    let mut wrong = go.clone();
+    wrong[4] ^= 1;
+    let mut stale = go.clone();
+    stale[8] ^= 1;
+    let mut extra = go.clone();
+    extra.push(0);
+    for packet in [&go[..4], &go[..11], &go[..19], &extra, &wrong, &stale] {
+        let refused = game.handle_in_world(packet, &player, 800).unwrap();
+        assert!(refused.zoning.is_none() && !refused.changed);
+    }
+    let mut wrong_leave = wrong[..12].to_vec();
+    wrong_leave[2] = 109;
+    game.handle_in_world(&wrong_leave, &player, 900).unwrap();
+
+    let zone = game.handle_in_world(&go, &player, 1_000).unwrap().zoning.unwrap();
+    let arena = CharacterState { zone_id: zone.zone_id, position: zone.position, ..player.clone() };
+    game.initialize_world(&arena, 1_100).unwrap();
+    let active = game.state();
+    let duplicate = game.handle_in_world(&go, &arena, 1_200).unwrap();
+    assert!(duplicate.zoning.is_none() && !duplicate.changed);
+    assert_eq!(game.state(), active);
+
+    let mut leave = vec![41, 0, 109, 0, 0, 0, 0, 0];
+    leave.extend(&go[8..12]);
+    let quit = game.handle_in_world(&leave, &arena, 1_300).unwrap();
+    let origin = quit.zoning.unwrap();
+    assert_eq!((origin.zone_id, origin.position), (player.zone_id, player.position));
+    // Leaving an unfinished run closes the hub and reports a loss, not a win.
+    let end = quit.replies.iter().find(|p| p.starts_with(&[41, 0, 121, 0])).unwrap();
+    assert_eq!(end[4..12], go[4..12]);
+    let result = quit.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+    assert_eq!(result[15], 0);
+    assert!(quit.replies.iter().any(|p| p.starts_with(&[39, 0, 19])));
+    assert!(quit.granted_items.is_empty());
+    game.initialize_world(&player, 1_400).unwrap();
+    let fresh = preview_go(&mut game, &player, &click, 1_500);
+    assert_ne!(fresh[8..12], go[8..12]);
+    for packet in [&leave, &go] {
+        let ignored = game.handle_in_world(packet, &player, 1_600).unwrap();
+        assert!(ignored.zoning.is_none() && !ignored.changed);
+    }
+    assert!(game.handle_in_world(&fresh[..12], &player, 1_700).unwrap().zoning.is_some());
+}
+
+#[test]
+fn battle_preview_cannot_outlive_a_session_or_start_over_another_offer() {
+    let (mut game, player, click) = battle_preview();
+    let go = preview_go(&mut game, &player, &click, 700);
+    game.reset_session();
+    assert!(game.handle_in_world(&go, &player, 800).unwrap().zoning.is_none());
+    game.initialize_world(&player, 900).unwrap();
+    let go = preview_go(&mut game, &player, &click, 920);
+    game.initialize_world(&player, 940).unwrap();
+    assert!(game.handle_in_world(&go, &player, 960).unwrap().zoning.is_none());
+    let go = preview_go(&mut game, &player, &click, 1_000);
+    let chess = game.handle_in_world(&play(515), &player, 1_100).unwrap();
+    assert!(chess.replies.iter().any(|p| p.starts_with(&[39, 0, 16])));
+    let busy = game.handle_in_world(&go, &player, 1_200).unwrap();
+    assert!(busy.zoning.is_none() && chat_text(&busy).contains("Finish what you are doing"));
+    game.handle_in_world(&[26, 0, 42, 0], &player, 1_300).unwrap();
+    assert!(game.handle_in_world(&go, &player, 1_400).unwrap().zoning.is_none());
+    assert!(game.handle_in_world(&play(BATTLE), &player, 1_500).unwrap().zoning.is_some());
+}
+
+#[test]
+fn busy_entrance_go_leaves_chess_playable_and_requires_a_new_card() {
+    // An entrance and a roaming Hooligan both offer to switch a non-combat job on Go.
+    for (guid, position) in [
+        (100_003_000_070, [428.47, 71.53, 1840.53]),
+        (131_000_102_004, [-1779.455, -28.88, 562.833]),
+    ] {
+        let mut game = preview_game();
+        let player = CharacterState { position, ..character() };
+        game.initialize_world(&player, 500).unwrap();
+        let click = field_battle_fixture::interact(guid);
+        let old = preview_go(&mut game, &player, &click, 600);
+        let chess = game.handle_in_world(&play(515), &player, 700).unwrap();
+        let offer = chess.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        let instance = i32::from_le_bytes(offer[3..7].try_into().unwrap());
+        let control = |sub| [&[39, 0, sub][..], &offer[3..7], &[255; 8]].concat();
+        let movie = |text| osfr_tools::chess::payload_packet(instance, text).unwrap();
+        game.handle_in_world(&control(5), &player, 800).unwrap();
+        game.handle_in_world(&movie("OnConnectMsg"), &player, 900).unwrap();
+        game.handle_in_world(&movie("OnStartGameMsg\t0"), &player, 1_000).unwrap();
+
+        let before = game.state();
+        let busy = game.handle_in_world(&old, &player, 1_100).unwrap();
+        assert!(!busy.changed && busy.zoning.is_none() && busy.scene_zoning.is_none());
+        assert!(busy.granted_items.is_empty());
+        assert!(!chat_text(&busy).is_empty());
+        assert!(busy.replies.iter().all(|p| p.starts_with(&[15, 0, 3, 0])),
+            "no hub termination, HUD unlock, result, removal or replacement card");
+        assert_eq!(game.state(), before);
+        let moved = game.handle_in_world(&movie("OnMoveMsg\t52\t36"), &player, 1_200).unwrap();
+        assert!(moved.replies.iter().any(|p| p.starts_with(&[39, 0, 14])
+            && p[19..].starts_with(b"OnChessEventMsg\t31\t")), "the same table accepted e2-e4");
+        let quit = game.handle_in_world(&control(6), &player, 1_300).unwrap();
+        assert!(quit.replies.iter().any(|p| p.starts_with(&[39, 0, 19]) && p[3..7] == offer[3..7]));
+
+        assert!(game.handle_in_world(&old, &player, 1_400).unwrap().zoning.is_none());
+        let fresh = preview_go(&mut game, &player, &click, 1_500);
+        assert_ne!(fresh[8..12], old[8..12]);
+        let stale_leave = [&[41, 0, 109, 0, 0, 0, 0, 0][..], &old[8..12]].concat();
+        for stale in [&old, &stale_leave] {
+            let ignored = game.handle_in_world(stale, &player, 1_600).unwrap();
+            assert!(!ignored.changed && ignored.zoning.is_none());
+        }
+        let entered = game.handle_in_world(&fresh, &player, 1_700).unwrap();
+        assert!(entered.zoning.is_some(), "{}", chat_text(&entered));
+        let (_, run, _) = game.joinable_run().unwrap();
+        assert_eq!(run.to_le_bytes(), fresh[8..12]);
+    }
+}
+
 #[test]
 fn forged_and_unlisted_ids_neither_zone_nor_change_anything() {
     let mut game = game();

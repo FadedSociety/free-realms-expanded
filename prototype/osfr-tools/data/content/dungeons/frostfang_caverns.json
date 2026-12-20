@@ -23,13 +23,26 @@
                     "evidence": "(R) fights/14027.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14027,
+                "goal": "bonus",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/14027.json goal 'bonus', dEZ9xaerhXg 0s and Global.Text 139544"
+                  }
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14027.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat the giant bat!': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14027.json: investigate the cavern and optionally defeat the giant bat (dEZ9xaerhXg, opening panel)."
               }
             ]
           }

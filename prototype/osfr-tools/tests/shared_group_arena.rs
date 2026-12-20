@@ -169,7 +169,9 @@ fn join(rig: &mut Rig, starter: u64, joiner: u64) -> i32 {
         rig.host(move |s| s.test_location(joiner).is_some_and(|row| row.1 == run))
     });
     rig.ready(joiner);
-    rig.pump(Duration::from_millis(600));
+    let messages = &rig.inbox[Rig::seat(joiner)];
+    assert_eq!(spawns(messages, SUMMONER), 1, "missing or duplicate join burst");
+    assert!(!hp_updates(messages, SUMMONER).is_empty(), "missing join health");
     let (instance, arena) = arena_of(rig, starter).expect("the accept opened a shared arena");
     assert_eq!(instance, run);
     assert_eq!(arena.members, BTreeSet::from([starter, joiner]));
@@ -316,6 +318,17 @@ fn a_win_pays_every_member_once_and_a_close_returns_only_that_member() {
     rig.until("B's results", |rig| game_overs(&rig.inbox[1]) > 0);
     rig.pump(Duration::from_millis(500));
     let (a_inbox, b_inbox) = (rig.take(0), rig.take(1));
+    for inbox in [&a_inbox, &b_inbox] {
+        let updates: Vec<_> = inbox.iter().filter(|m| m.starts_with(&[39, 0, 68])).collect();
+        assert_eq!(updates.len(), 1, "each winner gets one personal award card");
+        // Header (15), six metadata words, member byte, first bundle's success byte.
+        let update = updates[0];
+        assert_eq!(field_battle_fixture::i32_at(update, 41) as u32,
+            field_battle_fixture::u32_field(&row, "reward_coins"), "wheel coins counted twice");
+        assert_eq!(field_battle_fixture::i32_at(update, 45) as u32, WIN_XP);
+        assert!(field_battle_fixture::i32_at(update, 40 + 2 * 69 + 61) > 0, "lost wheel preview");
+        assert!(inbox.iter().take_while(|m| !m.starts_with(&[39, 0, 18])).any(|m| m == update));
+    }
     assert_eq!(game_overs(&a_inbox), 1, "A's results once");
     assert_eq!(
         game_overs(&b_inbox),

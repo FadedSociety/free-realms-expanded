@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14001.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14001.json goal 'main': defeat Taka the Shadow (930047), not the Shadow Talon Masters."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14001,
+                "goal": "bonus",
+                "count": 10,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/14001.json goal 'bonus': ten individual cage rescues. The panel gives the count; interaction and exact locations are inferred."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14001.json (scripts/dungeon_fights.py); not mapped: bonus 'Release the 10 Caged Birds.': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14001.json using the two goals visible in ueiE9mSpkIY at 70s. Only defeating Taka is required."
               }
             ]
           }
@@ -280,12 +293,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "sg_cliffs_of_insanity",
+          "reason": null,
           "source": [
             {
+              "kind": "client",
+              "evidence": "sg_cliffs_of_insanity.gzne and the matching terrain tiles and sg_cliffs_of_insanity_0_0.gcnk: delivery cages, camp and summit flags."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Danger Peaks.md has no exact instance scene-name field."
+              "evidence": "(R) entrances.json gate 100003000012 leads to fights/14001.json, instance zone 1235. The route follows the minimaps in lvJ-3qHxVNg and ueiE9mSpkIY."
             }
           ]
         },
@@ -327,12 +344,12 @@
             },
             {
               "label": "Panel shows",
-              "value": "Video shows \"Goals (1)\" with only the Taka goal, in the frames recorded from the start of the run. No bonus line or bird counter is visible in any of them. | [video 92VCAHXkLGQ/00000, 00002, 00022, 00026]",
+              "value": "The group run shows Goals (2): defeat Taka and release ten caged birds. The other recordings show Goals (1), with Taka only.",
               "reason": null,
               "source": [
                 {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Danger Peaks.md > Goals > Panel shows; cited [video 92VCAHXkLGQ/00000, 00002, 00022, 00026]"
+                  "evidence": "ueiE9mSpkIY 70–144s; lvJ-3qHxVNg 0–12s and 198–200s; 92VCAHXkLGQ 0–26s."
                 }
               ]
             },
@@ -368,12 +385,46 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Cage delivery and the bend",
+              "value": "A courier talks to a ninja between the cages. Two groups of pale ninjas stand along the trail before the bend lined with cages.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "lvJ-3qHxVNg 0–56s; ueiE9mSpkIY 154–160s; 92VCAHXkLGQ 24–26s shows the Shadow Talon Ninja name and separate Bad Ninjas quest counter."
+                }
+              ]
+            },
+            {
+              "label": "Master and camps",
+              "value": "A Shadow Talon Master stands ahead of a group on the rise. Two Ninja Tents can be destroyed, one on the approach and another in the camp beyond the bend.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "lvJ-3qHxVNg 60–74s, 80–92s and 116–134s."
+                }
+              ]
+            },
+            {
+              "label": "Summit",
+              "value": "Beyond the gate are a large group, a second Master with guards, and three ninjas at the flags. Taka the Shadow stands under a beam further up the trail. His health bar empties as the goal checks off.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "lvJ-3qHxVNg 142–158s, 166–178s and 182–200s. Orange burst at 186s."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Danger Peaks.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) This is the route in lvJ-3qHxVNg, not a sequence of mandatory waves. fights/14001.json uses 950001 for the ninjas and 950004 for the Masters. Exact pack sizes, poses, tent replenishment and attack timing are estimates."
             }
           ]
         },
@@ -399,12 +450,12 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 537,
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Danger Peaks.md does not map Boss to a model ID."
+                    "kind": "client",
+                    "evidence": "Models.txt 537: human_m_ninja_shadowtalon_taka.agr; Global.Text 15570: Taka the Shadow."
                   }
                 ]
               },
@@ -569,12 +620,12 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 537,
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Danger Peaks.md does not map Boss to a model ID."
+                    "kind": "client",
+                    "evidence": "Models.txt 537: human_m_ninja_shadowtalon_taka.agr; Global.Text 15570: Taka the Shadow."
                   }
                 ]
               },
@@ -2062,12 +2113,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "When Taka falls, the main goal checks off and a door appears back down the path toward the flags. Other red markers remain.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "lvJ-3qHxVNg 198–200s: empty Taka bar, completed goal and visible door. The recording does not show using the door."
               }
             ]
           },

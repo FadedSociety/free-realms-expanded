@@ -9,6 +9,8 @@
 
 #[path = "support/card_duelist.rs"]
 mod card_duelist;
+#[path = "support/card_packets.rs"]
+mod card_packets;
 
 use card_duelist::{
     CARD_DUELIST, CHARACTER, Fixture, POE, POES_BEST_DECK, accept, at, card_duelist_as, coins,
@@ -25,9 +27,9 @@ use std::{fs, path::Path};
 const POES_TOURNAMENT_ROW: u32 = 499;
 const POES_TRICK_ROW: u32 = 491;
 const WIN: i32 = SinglePlayerRecord::WON;
-const SKIRMISH: i32 = 3;
-const SCENARIO: i32 = 2;
-const TUTORIAL: i32 = 1;
+const SKIRMISH: i32 = SinglePlayerRecord::SKIRMISH;
+const SCENARIO: i32 = SinglePlayerRecord::SCENARIO;
+const TUTORIAL: i32 = SinglePlayerRecord::TUTORIAL;
 /// The shipped `launch.duel` purse and the Card Duelist rate in `job_xp_curve.json`.
 const WIN_COINS: u32 = 25;
 const DUEL_XP: u32 = 466;
@@ -60,16 +62,20 @@ fn instance_of(out: &Outcome) -> i32 {
 
 fn record(phase: i32, game_type: i32, result: i32, started: i32) -> SinglePlayerRecord {
     SinglePlayerRecord {
-        account: 1,
+        account: osfr_tools::card_service::account_id(CHARACTER),
         phase,
         game_type,
         result,
         started,
+        scenario: None,
     }
 }
 
 fn start(game: &mut Gameplay, game_type: i32, started: i32, now: u64) {
-    let record = record(SinglePlayerRecord::STARTED, game_type, 0, started);
+    let mut record = record(SinglePlayerRecord::STARTED, game_type, 0, started);
+    if game_type == SCENARIO {
+        record.scenario = game.card_scenario();
+    }
     let out = game.card_single_player(CHARACTER, &record, now).unwrap();
     assert!(out.is_none(), "a start record pays nothing");
 }
@@ -81,8 +87,19 @@ fn finish(
     started: i32,
     now: u64,
 ) -> Option<(Win, Outcome)> {
-    let record = record(SinglePlayerRecord::ENDED, game_type, result, started);
+    let mut record = record(SinglePlayerRecord::ENDED, game_type, result, started);
+    if game_type == SCENARIO {
+        record.scenario = game.card_scenario();
+    }
     game.card_single_player(CHARACTER, &record, now).unwrap()
+}
+
+fn open_window(game: &mut Gameplay, instance: i32, now: u64) {
+    let ticket = send(game, &at(POE), &client(37, instance), now);
+    let ticket = card_packets::ticket_in(&ticket.replies).to_string();
+    let started = send(game, &at(POE), &client(5, instance), now + 1);
+    assert!(started.replies.iter().any(|p| p.starts_with(&[39, 0, 17])));
+    assert_eq!(game.redeem_card_ticket(&ticket, "", now + 2), Some(Ok(CHARACTER)));
 }
 
 /// A Card Duelist on Poe's quest 3040011 (asks for MiniGameData 507) who has pressed Play on `row`
@@ -107,11 +124,7 @@ fn launched_run(row: u32) -> (Fixture, Gameplay, i32) {
     accept(&mut game, &poe, POES_BEST_DECK, 2_010);
     let played = send(&mut game, &poe, &play(row), 3_000);
     let instance = instance_of(&played);
-    let ticket = send(&mut game, &poe, &client(37, instance), 3_100);
-    assert!(
-        ticket.replies.iter().any(|p| p.starts_with(&[39, 0, 0x28])),
-        "the launch ticket answers the 39/37"
-    );
+    open_window(&mut game, instance, 3_100);
     // The fixture's content directory is deleted with it, and the game reads it when it pays XP.
     (fixture, game, instance)
 }
@@ -196,14 +209,11 @@ fn a_deck_picked_from_its_npc_launches_and_credits_the_quest() {
     let choice = card_duelist::menu_option(&menu, label);
     let picked = send(&mut game, &poe, &card_duelist::npc_select(POE, choice), 3_010);
     let instance = instance_of(&picked);
-    let ticket = send(&mut game, &poe, &client(37, instance), 3_100);
-    assert!(
-        ticket.replies.iter().any(|p| p.starts_with(&[39, 0, 0x28])),
-        "the run survived the menu: its 39/37 gets a ticket"
-    );
+    open_window(&mut game, instance, 3_100);
+    assert_eq!(game.card_scenario(), Some(8), "Poe's Tournament, not his Resource deck");
 
-    start(&mut game, SKIRMISH, 1_793_000_000, 10_000);
-    let (win, _) = finish(&mut game, SKIRMISH, WIN, 1_793_000_000, 10_000 + FLOOR_MS + 5_000)
+    start(&mut game, SCENARIO, 1_793_000_000, 10_000);
+    let (win, _) = finish(&mut game, SCENARIO, WIN, 1_793_000_000, 10_000 + FLOOR_MS + 5_000)
         .expect("a win after the floor settles");
     assert_eq!(win.minigame_id, 507);
     assert_eq!(counts(&game, POES_BEST_DECK), [1], "MiniGameData 507 was credited");
@@ -219,6 +229,7 @@ fn a_scenario_win_credits_the_row_it_was_launched_from() {
     // Row 491 is MiniGameData 504 (Poe's Trick Deck), not the 507 the quest asks for.
     assert_eq!(win.minigame_id, 504);
     assert_eq!(counts(&game, POES_BEST_DECK), [0]);
+    assert_eq!(game.state().earned_cards.copies.get(&100_010_192), Some(&1), "Boot Stomp");
     assert_eq!(
         coins(&game) - coins_before,
         WIN_COINS,
@@ -230,7 +241,7 @@ fn a_scenario_win_credits_the_row_it_was_launched_from() {
 /// because its record names no deck.
 #[test]
 fn a_deck_prize_pays_once_for_its_scenario_and_never_for_a_skirmish() {
-    let (_fixture, mut game) = launched(POES_TOURNAMENT_ROW);
+    let (fixture, mut game) = launched(POES_TOURNAMENT_ROW);
     start(&mut game, SKIRMISH, 1_793_000_001, 1_000_000);
     assert!(finish(&mut game, SKIRMISH, WIN, 1_793_000_001, 1_600_000).is_some());
     assert!(game.earned_cards().is_empty(), "a skirmish is not the deck's fight");
@@ -238,12 +249,56 @@ fn a_deck_prize_pays_once_for_its_scenario_and_never_for_a_skirmish() {
     assert!(finish(&mut game, SCENARIO, WIN, 1_793_000_002, 2_600_000).is_some());
     let prize = game.earned_cards();
     assert_eq!(prize.len(), 3);
-    let saved = serde_json::to_string(&game.state()).unwrap();
-    let back: osfr_tools::gameplay::GameplayState = serde_json::from_str(&saved).unwrap();
-    assert_eq!(back.earned_cards.beaten.len(), 1, "the prize is in the save");
+    let mut game = fixture.reload_serialized(&game);
+    let cards = game.state().earned_cards;
+    assert!(cards.beaten.contains(&507), "the prize is in the save");
+    assert_eq!(cards.copies.get(&100_010_191), Some(&1), "Poe's Hero");
+    assert!(game.card_window().is_none(), "a save never carries the login");
+    let run = instance_of(&send(&mut game, &at(POE), &play(POES_TOURNAMENT_ROW), 2_700_000));
+    open_window(&mut game, run, 2_700_100);
     start(&mut game, SCENARIO, 1_793_000_003, 3_000_000);
     assert!(finish(&mut game, SCENARIO, WIN, 1_793_000_003, 3_600_000).is_some());
     assert_eq!(game.earned_cards(), prize, "once per deck");
+}
+
+#[test]
+fn another_challenge_cannot_spend_sams_first_win() {
+    let (_fixture, mut game) = launched(498);
+    assert_eq!(game.card_scenario(), Some(4), "Sam's Tournament Deck");
+    let before = (coins(&game), profile_xp(&game, CARD_DUELIST));
+    let mut wrong = record(SinglePlayerRecord::STARTED, SCENARIO, 0, 100);
+    wrong.scenario = Some(3); // Sam's Resource Deck
+    assert!(game.card_single_player(CHARACTER, &wrong, 4_000).unwrap().is_none());
+    wrong.phase = SinglePlayerRecord::ENDED;
+    wrong.result = WIN;
+    assert!(game.card_single_player(CHARACTER, &wrong, 70_000).unwrap().is_none());
+    assert_eq!((coins(&game), profile_xp(&game, CARD_DUELIST)), before);
+    assert!(game.state().earned_cards.is_empty());
+    start(&mut game, SCENARIO, 101, 80_000);
+    let (win, _) = finish(&mut game, SCENARIO, WIN, 101, 140_000).unwrap();
+    assert_eq!(win.minigame_id, 503);
+    assert_eq!(game.state().earned_cards.copies.get(&100_010_187), Some(&1));
+}
+
+#[test]
+fn a_replacement_offer_is_not_an_authenticated_window() {
+    let (_fixture, mut game, first) = launched_run(POES_TRICK_ROW);
+    let old = game.card_window().unwrap();
+    send(&mut game, &at(POE), &client(6, first), 4_000);
+    send(&mut game, &at(POE), &client(7, first), 4_100);
+    let second = instance_of(&send(&mut game, &at(POE), &play(POES_TOURNAMENT_ROW), 5_000));
+    assert!(game.card_window().is_none());
+    let before = coins(&game);
+    start(&mut game, SCENARIO, 1, 6_000);
+    assert!(finish(&mut game, SCENARIO, WIN, 1, 70_000).is_none());
+    assert_eq!(coins(&game), before);
+    assert_eq!(counts(&game, POES_BEST_DECK), [0]);
+    assert!(game.earned_cards().is_empty());
+    open_window(&mut game, second, 71_000);
+    assert_ne!(game.card_window(), Some(old));
+    start(&mut game, SCENARIO, 2, 72_000);
+    assert!(finish(&mut game, SCENARIO, WIN, 2, 132_000).is_some());
+    assert_eq!(counts(&game, POES_BEST_DECK), [1]);
 }
 
 #[test]

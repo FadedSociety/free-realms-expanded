@@ -412,7 +412,9 @@ fn find_due(
     limit: u64,
 ) -> Option<(u64, AmbientUpdate)> {
     for at in start..start.saturating_add(limit) {
-        let updates = table.due_for_known(known, |guid| models.get(&guid).copied(), at - 1, at);
+        let updates = table.due_for_known(
+            known, |guid| models.get(&guid).copied(), at - 1, at, |_, _, _, _| false,
+        );
         if let Some(update) = updates.into_iter().find(|update| want(update)) {
             return Some((at, update));
         }
@@ -594,6 +596,107 @@ fn t552_conversation_turns_and_idle_rows_reach_every_viewer() {
     );
     assert!(idle.is_none(), "a posed child keeps its pose: no idle loop");
 
+    let _ = fs::remove_dir_all(scratch);
+}
+
+#[test]
+fn t552_snowhill_pairs_and_approach_greetings_are_local_to_each_viewer() {
+    if !super::tests::test_support::bin_test_target("t552")
+        || !super::t020_group_routing::fixtures_present()
+    {
+        return;
+    }
+    let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t552-snowhill");
+    let version = json::read(&server.options.reference.join("manifest.json"));
+    let keys = [keys[0], keys[1]];
+    let ice = [119.2, 22.0, 385.0];
+    let above = [119.2, 36.0, 385.0];
+    for (key, at) in keys.into_iter().zip([ice, above]) {
+        load_world_view(&mut server, key, at, version["client_version"].as_str().unwrap());
+        register_pose(&mut server, key, at);
+    }
+    let (boy, skater) = (100_000_033_619, 100_000_033_618);
+    let known = BTreeSet::from([boy, skater]);
+    tick_window(&mut server, keys, &known, 5_950, 6_000);
+    let question = osfr_tools::chat::string_say(skater, 36758);
+    let near = bodies(&mut server, keys[0], 6_000);
+    let far = bodies(&mut server, keys[1], 6_000);
+    assert!(near.contains(&question));
+    assert_eq!(ambient_for(&near, skater), [(skater, 3106)]);
+    assert!(look_at_for(&near, skater).is_empty(), "not addressed to the viewer");
+    assert!(!far.contains(&question));
+    assert!(ambient_for(&far, skater).is_empty());
+
+    register_pose(&mut server, keys[1], ice);
+    tick_window(&mut server, keys, &known, 6_000, 11_000);
+    for key in keys {
+        let next = bodies(&mut server, key, 11_000);
+        assert!(!next.contains(&question), "late arrival must not restart the pair");
+        assert!(next.contains(&osfr_tools::chat::string_say(boy, 36759)));
+        assert_eq!(ambient_for(&next, boy), [(boy, 3101)]);
+    }
+
+    let frostpetal = 9_000_000_093;
+    let welcome = osfr_tools::chat::string_say(frostpetal, 5650);
+    let hill = [72.9, 20.6, 331.2];
+    let known = BTreeSet::from([frostpetal]);
+    let mut greet = |at, positions: [[f32; 3]; 2], expected: [bool; 2]| {
+        for (key, position) in keys.into_iter().zip(positions) {
+            register_pose(&mut server, key, position);
+        }
+        tick_with_known(&mut server, keys, &known, at);
+        for (key, greeted) in keys.into_iter().zip(expected) {
+            let seen = bodies(&mut server, key, at);
+            assert_eq!(seen.contains(&welcome), greeted, "at {at}");
+            assert_eq!(ambient_for(&seen, frostpetal).contains(&(frostpetal, 3101)), greeted);
+        }
+    };
+    greet(12_000, [hill, ice], [true, false]);
+    greet(13_000, [hill, hill], [false, true]);
+    greet(131_999, [ice, hill], [false, false]);
+    greet(132_000, [hill, hill], [true, false]);
+    greet(255_000, [hill, hill], [false, false]);
+    let _ = fs::remove_dir_all(scratch);
+}
+
+#[test]
+fn t552_gulsh_warns_each_arrival_but_not_the_bridge_or_a_lingering_player() {
+    if !super::tests::test_support::bin_test_target("t552")
+        || !super::t020_group_routing::fixtures_present()
+    {
+        return;
+    }
+    let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t552-gulsh");
+    let version = json::read(&server.options.reference.join("manifest.json"));
+    let near = [-1321.0, -38.0, 309.3];
+    let bridge = [-1321.0, -17.0, 309.3];
+    let keys = [keys[0], keys[1]];
+    for (key, at) in keys.into_iter().zip([near, bridge]) {
+        load_world_view(&mut server, key, at, version["client_version"].as_str().unwrap());
+        register_pose(&mut server, key, at);
+    }
+    let gulsh = 9_500_000_492;
+    let chest = 9_500_001_012;
+    let known = BTreeSet::from([gulsh, chest]);
+    let warning = osfr_tools::chat::string_say(gulsh, 141706);
+    let mut check = |at: u64, positions: [[f32; 3]; 2], expected: [bool; 2]| {
+        for (key, position) in keys.into_iter().zip(positions) {
+            register_pose(&mut server, key, position);
+        }
+        tick_window(&mut server, keys, &known, at - 3_000, at);
+        let heard = keys.map(|key| {
+            let packets = bodies(&mut server, key, at);
+            assert!(ambient_for(&packets, chest).is_empty(), "the closed vault chest opened");
+            packets.contains(&warning)
+        });
+        assert_eq!(heard, expected, "at {at}");
+    };
+    check(5_000, [near, bridge], [true, false]);
+    check(9_000, [near, near], [false, true]);
+    check(13_000, [bridge, near], [false, false]);
+    check(17_000, [near, near], [false, false]);
+    check(140_000, [bridge, near], [false, false]);
+    check(144_000, [near, near], [true, false]);
     let _ = fs::remove_dir_all(scratch);
 }
 

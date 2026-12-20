@@ -1,22 +1,27 @@
 //! W148: native vendor SELL (165/5) and its 165/6 completion, at the service layer and routed
-//! through the gateway. Synthetic content only; no player data, names or chat.
+//! through the gateway. Synthetic fixtures and shipped item rows; no player data or chat.
 //!
 //! Recovered client facts (see `coin_shop::transaction_complete` and
 //! `npc_interaction::check_coin_store`): the completion's first dword is the result (`00c78220`
 //! tests it against 1), and the V2 merchant window sells with the null session merchant GUID
 //! (`00c77030`). Everything else asserted here is server policy (R).
 
+#[path = "common/content_copy.rs"]
+mod content_copy;
+#[path = "support/scratch.rs"]
+mod scratch;
 #[path = "common/gateway_vendor.rs"]
 mod gateway_vendor;
 #[path = "common/resale.rs"]
 mod resale;
 
 use gateway_vendor::{
-    NOW, coin_buy_packet, count_definition, inner_packets, interact, inventory_of, login,
+    NOW, buy_back_packet, coin_buy_packet, count_definition, inner_packets, interact, inventory_of, login,
     merchant_status, select, sell_packet, send, vendor_buy_packet, wrap,
 };
 use osfr_tools::{
     account_store::AccountRole,
+    character_store::CharacterState,
     coin_shop::{self, CoinShop, CoinShopOutcome, StoreCatalogue},
     gameplay::{Gameplay, GameplayState},
     gateway::Gateway,
@@ -282,6 +287,172 @@ fn native_sell_changes_exactly_one_stack_and_the_coin_balance() {
         i32::from_le_bytes(balance[4..8].try_into().unwrap()),
         after_sell.coins as i32
     );
+}
+
+/// Hess sells the rank-14 Welding Apron. A rank-20 Adventurer cannot substitute for
+/// the Blacksmith; an eligible Blacksmith need not be the currently selected job.
+#[test]
+fn vendor_gear_checks_the_same_owned_job_in_the_window_and_both_buys() {
+    const HESS: u64 = 9_500_000_034;
+    const APRON: i32 = 75_831;
+    const BLACKSMITH: i32 = 16;
+    let scratch = scratch::Scratch::new("vendor-gear");
+    let release = content_dir().with_file_name("release");
+    for name in [
+        "inventory.json",
+        "item-table.json",
+        "item-table-supplement.json",
+        "profiles.json",
+        "job_xp_curve.json",
+    ] {
+        content_copy::hard_link_or_copy(&release.join(name), &scratch.path().join(name));
+    }
+    let content = content_dir();
+    let mut menu = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json")).unwrap();
+    let position = menu.location(HESS).unwrap().1;
+    let character = CharacterState {
+        guid: 7,
+        zone_id: 0,
+        position,
+        rotation: [0.; 3],
+    };
+    let choice = menu
+        .interact(HESS, 0, position, None)
+        .unwrap()
+        .options
+        .into_iter()
+        .find(|row| row.action == NpcAction::Shop)
+        .unwrap()
+        .id as u32;
+    let profiles = osfr_tools::profiles::Profiles::load(scratch.path(), None).unwrap();
+    let mut state = Gameplay::load(scratch.path(), None).unwrap().state();
+    state.inventory.coins = 10_000;
+    for rank in [13, 14] {
+        let jobs = state.profiles.as_mut().unwrap();
+        jobs.active = 1;
+        jobs.unlocked.insert(BLACKSMITH);
+        jobs.experience.insert(1, profiles.curve(1).xp_for(20));
+        jobs.experience.insert(BLACKSMITH, profiles.curve(BLACKSMITH).xp_for(rank));
+        let mut game = Gameplay::load(scratch.path(), Some(state.clone())).unwrap();
+        game.handle_in_world(&interact(HESS), &character, NOW).unwrap();
+        let opened = game.handle_in_world(&select(HESS, choice), &character, NOW).unwrap();
+        let list = opened.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+        let group = decode_coin_merchant_list_165_10(list).unwrap();
+        let apron = group.entries.iter().find(|row| row.item_id == APRON as u32).unwrap();
+        assert_eq!(apron.can_buy, rank == 14);
+        assert_eq!(apron.tint_value, 253);
+        let before = game.inventory_state().clone();
+        let coin = coin_buy_packet(HESS, group.fields[0], APRON, 1);
+        let direct = game.handle_in_world(&coin, &character, NOW).unwrap();
+        let receipt = completions(&direct.replies).remove(0);
+        let legacy = game.handle_in_world(&vendor_buy_packet(42, APRON, 1), &character, NOW).unwrap();
+        let reply = legacy.replies.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap();
+        assert_eq!(merchant_status(reply), u32::from(rank == 14));
+        if rank == 13 {
+            assert_eq!(receipt.result, coin_shop::RESULT_FAILURE);
+            assert_eq!(game.inventory_state(), &before);
+        } else {
+            assert_eq!((receipt.result, receipt.definition, receipt.tint), (RESULT_OK, APRON, 253));
+            let bag = game.inventory_state();
+            let held = bag.items.iter().find(|item| item.id == receipt.leading_item).unwrap();
+            assert_eq!((held.definition_id, held.tint, held.count), (APRON, 253, 2));
+            assert_eq!(bag.coins, before.coins - 2 * receipt.price);
+        }
+    }
+}
+
+#[test]
+fn vendor_gear_partial_buyback_tracks_the_sold_stack_and_its_replacement() {
+    const SHARD: i32 = 75_634;
+    let release = content_dir().with_file_name("release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    inventory.grant_coins(10_000).unwrap();
+    let catalogue = StoreCatalogue::load(&content_dir().join("stores.json")).unwrap();
+    let mut shop = CoinShop::new(
+        &release, inventory, catalogue, 100, None, osfr_tools::station_cash::Wallet::default(),
+    ).unwrap();
+    // A fixed-color row can echo its icon but cannot choose a different dye.
+    let mut request = coin_buy_packet(9_500_000_034, 1, SHARD, 4);
+    request[20..24].copy_from_slice(&244_i32.to_le_bytes());
+    assert_eq!(shop.handle(&request).unwrap().result_code, coin_shop::RESULT_INVALID_TINT);
+    request[20..24].copy_from_slice(&243_i32.to_le_bytes());
+    let bought = shop.handle(&request).unwrap();
+    let receipt = parse_completion(bought.replies.last().unwrap());
+    assert_eq!((receipt.result, receipt.definition, receipt.tint), (RESULT_OK, SHARD, 243));
+    let original = receipt.leading_item;
+    assert_eq!(bought.granted, [(original, 4)]);
+    let mut before = shop.inventory().state().clone();
+    assert_eq!(before.coins, 10_000 - 4 * 1_504);
+    // An earlier stack of the same item and tint must not absorb the return.
+    let mut other = before.items[0].clone();
+    other.id = original + 1;
+    other.count = 1;
+    before.items.insert(0, other);
+    before.next_instance_id = Some(i64::from(original) + 2);
+    shop.sync_inventory(Inventory::load(&release, Some(before.clone())).unwrap());
+    let sale = shop.sell(original, 3).unwrap();
+    let sold = parse_completion(sale.replies.last().unwrap());
+    assert_eq!((sold.leading_item, sold.tint, sold.remaining, sold.price), (original, 243, 3, 150));
+    let partial = buy_back_packet(sold.transaction, 1);
+    let after_sale = shop.inventory().state().clone();
+    let mut dyed = after_sale.clone();
+    dyed.items[1].tint = 244;
+    let mut worn = after_sale.clone();
+    worn.equipment.push(osfr_tools::inventory::EquippedItem {
+        profile_id: 16,
+        slot: 12,
+        category: 12,
+        item_id: original,
+    });
+    for changed in [dyed, worn] {
+        shop.sync_inventory(Inventory::load(&release, Some(changed.clone())).unwrap());
+        assert_eq!(
+            shop.handle(&partial).unwrap().result_code,
+            coin_shop::RESULT_SERVICE_UNAVAILABLE
+        );
+        assert_eq!(shop.inventory().state(), &changed);
+    }
+    shop.sync_inventory(Inventory::load(&release, Some(after_sale)).unwrap());
+    assert_eq!(shop.handle(&partial).unwrap().granted, [(original, 1)]);
+    assert_eq!(shop.inventory().state().coins, before.coins + 300);
+    assert_eq!(shop.buy_back(sold.transaction).unwrap().granted, [(original, 2)]);
+    assert_eq!(shop.inventory().state(), &before);
+
+    // Legacy snapshots have no saved counter. Selling the highest ID must still
+    // retire it before a partial return allocates the replacement.
+    let mut legacy = before.clone();
+    let highest = original + 2;
+    legacy.items[1].id = highest;
+    legacy.next_instance_id = None;
+    shop.sync_inventory(Inventory::load(&release, Some(legacy)).unwrap());
+    let full = shop.sell(highest, 4).unwrap();
+    let first = shop.handle(&buy_back_packet(full.transaction_id, 2)).unwrap();
+    let replacement = first.granted[0].0;
+    assert!(replacement > highest);
+    assert_eq!(shop.sell(highest, 1).unwrap().result_code, coin_shop::RESULT_INVALID_ITEM);
+    assert_eq!(shop.buy_back(full.transaction_id).unwrap().granted, [(replacement, 2)]);
+    let saved = shop.inventory().state();
+    assert_eq!(saved.coins, before.coins);
+    assert_eq!(saved.items[0], before.items[0]);
+    assert_eq!(
+        (saved.items[1].id, saved.items[1].tint, saved.items[1].count),
+        (replacement, 243, 4)
+    );
+
+    // A partial sale's balance and units survive a save. Its unspent buy-back
+    // allowance, unlike the bag and wallet, is local to the old session.
+    let pending = shop.sell(replacement, 3).unwrap();
+    shop.handle(&buy_back_packet(pending.transaction_id, 1)).unwrap();
+    let bytes = serde_json::to_vec(shop.inventory().state()).unwrap();
+    let saved: InventoryState = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(saved.coins, before.coins + 300);
+    assert_eq!((saved.items[1].count, saved.items[1].tint), (2, 243));
+    let restored = Inventory::load(&release, Some(saved.clone())).unwrap();
+    let mut reconnect = CoinShop::load(&release, &content_dir(), true, restored, None, None)
+        .unwrap()
+        .unwrap();
+    assert_eq!(reconnect.buy_back(pending.transaction_id).unwrap().result_code, coin_shop::RESULT_FAILURE);
+    assert_eq!(reconnect.inventory().state(), &saved);
 }
 
 #[test]

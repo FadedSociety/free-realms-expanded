@@ -98,61 +98,104 @@
       "prerequisite_quest_ids": [
         3090001
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 36316,
+          "node_type": "quest-injured-bixie-q3090002",
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19: as a Medic, First Aid on ten knocked-out bixies inside Bixie Hive (0/10). No clear condition."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 36316-17, 387198: help the injured bixies using First Aid. The displayed 0/10 and wiki take precedence over the alternate twelve in 15586."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One distinct prone patient per nearby First Aid cast; a click prompts the player. The input, patient mix and positions are not recovered."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000161,
+          "text_string_id": 387980,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387980-81 return to Nurse Naia; 9859 acknowledges the revivals."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 18902,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19: Amateur Medic Pants."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 32654 and item-table.json 18902."
+                }
+              ]
+            },
+            {
+              "definition_id": 18696,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19: Amateur Medic Gloves."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 32451 and item-table.json 18696."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 47
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 47 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090002)"
+              "evidence": "fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19: 47 stars, Amateur Medic Pants and Gloves; no listed coins."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1: unlock to level 5 (Sanctuary), row 2; name 'Medic: Operation: Revival'; title id cell ucdt 511442475 / ugdt 3987711664"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1: unlock to level 5 (Sanctuary), row 2; name 'Medic: Operation: Revival'; title id cell ucdt 511442475 / ugdt 3987711664"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3090002 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 1; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19 and Category_Medic_FR_Job_a48cfcb9.html:56-59: member chapter after the exam, before House Call."
         },
         {
           "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 24852 (lab/reports/locale-id-to-text.json)."
+          "evidence": "Global.Text 10164, 24852, 36415, 103331, 387980, 9859: Nurse Naia sends the Medic to Queensfields and debriefs at Sanctuary."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest key 3090002. Use the explicit Naia report and not the Gordon text at 36416-18."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 11,
+      "members_only": true,
+      "description_string_id": 36415,
+      "end_text_string_id": 9859
     },
     {
       "id": 3090003,
@@ -161,26 +204,60 @@
       "intro_text_string_id": 24853,
       "giver_npc_id": 9000000161,
       "prerequisite_quest_ids": [
-        3090001
+        3090002
       ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
+          "npc_id": 9000000073,
+          "text_string_id": 70489,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70489, 387988: speak with the doctor at the Sanctuary hospital; he sends the medic to Greyli."
+            }
+          ],
+          "dialogue_string_id": 387988,
+          "lines": [
+            {
+              "text_id": 387988
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
           "npc_id": 9500000488,
           "text_string_id": 22993,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1, row 3; objective texts 'Perform a House Call to Greyli in Queensfields.' (342789579) and 'As a medic, talk to Greyli Dustywings' (1387828253). The target is Greyli Dustywings 9500000488, a legacy_data spawn in npcs/sanctuary.json."
-            },
+              "evidence": "Global.Text 22993-94 and 22997: Greyli explains his fear of shots at the mansion outside Sanctuary."
+            }
+          ],
+          "dialogue_string_id": 22997,
+          "lines": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T197: 3090002 (Operation: Revival, Bixie Hive) is unavailable and stays disabled, so this chapter follows the completed exam as the task requires. The single talk is the whole local step; the client completion line 1171210927 is neutral."
-            },
+              "text_id": 22997
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000073,
+          "text_string_id": 76402,
+          "source": [
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 22993 'As a medic, talk to Greyli Dustywings': client hash 1387828253 = Global.Text 22993, the talk step cited here."
+              "evidence": "Global.Text 76402, 9616: report to Doctor Gordon about Greyli’s fear of shots."
+            }
+          ],
+          "dialogue_string_id": 9616,
+          "lines": [
+            {
+              "text_id": 9616
             }
           ]
         }
@@ -215,77 +292,34 @@
           },
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_House_Call_8e5a9cbf.html:11-23: 47 stars, Amateur Medic Boots and Cap."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) T197: row 3 reward cell is unknown. Ten coins use the existing W110/T194 referral fallback and 20 Medic (profile 11) job XP follows the same policy. No item, membership bonus or random loot is inferred."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "L926: job XP 47 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090003)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "The reward items are the wiki's reward cells (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_medic_house_call_c716a1); this replaces the earlier note that no item is granted."
+              "evidence": "(R) Retain the prior ten-coin payout; no coin value recovered."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1: unlock to level 5 (Sanctuary), row 3; name 'Medic: House Call'; title id cell ucdt 3150122236 / ugdt 1362261935"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1: unlock to level 5 (Sanctuary), row 3; name 'Medic: House Call'; title id cell ucdt 3150122236 / ugdt 1362261935"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3090003 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "fr_quest_Medic_House_Call_8e5a9cbf.html:11-23: members after Operation: Revival. Nurse Naia → Doctor Gordon → Greyli Dustywings → Doctor Gordon; followed by Palatable Pills."
         },
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: row 3 names Nurse Naia as the giver; the client text (1406705376, 2451581503, 2531400609) has Doctor Gordon handing the case over. Naia is the spawned hospital quest giver."
+          "evidence": "Global.Text 22989, 24853, 22990, 24266: House Call briefing and conclusion."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T197 giver fix: the previous giver 9000000419 is not spawned in any data/content/npcs row (npcs_unresolved.json lists it as 'Nurse Naia (wiki). Gordon is named in the text'), so the quest could not be offered. Corrected to Nurse Naia 9000000161, the spawned legacy_data hospital quest giver."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T197 prerequisite: the guide's row 3 follows row 2 (Bixie Hive, 3090002), which stays disabled; this chapter now follows the completed exam 3090001."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T197: historical coin/XP payout is unknown; 10 coins and 20 Medic XP are the W110/T194 referral fallback. The existing quest grant key pays it once."
-        },
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 1, row 3; the completion line 'By helping out with Doctor Gordon's workload, [player] found out why Greyli has been avoiding the hosptal.' is client locale hash 1171210927 = Global.Text 24266. end_text_string_id is that recovered completion line; the offer intro stays 0 because the title block's T-1 slot 22988 is empty and no unambiguous intro line is recovered."
-        },
-        {
-          "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 24853 (lab/reports/locale-id-to-text.json)."
+          "evidence": "(R) Quest key 3090003. Use Gordon at the Sanctuary hospital rather than the Seaside actor of the same name."
         }
       ],
       "description_string_id": 22990,
       "end_text_string_id": 24266,
-      "enabled": true
+      "enabled": true,
+      "members_only": true
     },
     {
       "id": 3090004,
@@ -939,12 +973,12 @@
               "evidence": "As a medic, get the Medical Supplies from the hooligans! (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_medic_supply_recovery_4c9e1a)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) L1222: the wiki's walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into the dungeon Tavern Cellar to 'fight your way to the supplies'; that is fights/14043.json (door tavern_cellar in entrances.json), whose own kinds are the Hooligan Brawler 1404301 (6 per run) and Cal 1404313; only they drop the supplies (its Hooligan Archer 930012 also fights in 14021, so it drops nothing here)"
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Supply_Recovery_5c58564d.html: use the cellar door behind The Roadhouse, fight to the supplies and leave Tavern Cellar once they are recovered."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: the wiki's walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into the dungeon Tavern Cellar to 'fight your way to the supplies'; that is fights/14043.json (door tavern_cellar in entrances.json), whose own kinds are the Hooligan Brawler 1404301 (6 per run) and Cal 1404313; only they drop the supplies (its Hooligan Archer 930012 also fights in 14021, so it drops nothing here); a quest drop with no bag item"
+              "evidence": "(R) In Tavern Cellar (14043), Hooligan Initiates (1404301) and Cal (1404313) can award quest credit for supplies 96000008 without adding an inventory item. The walkthrough does not identify the exact drop sources."
             }
           ],
           "item_id": 96000008,
@@ -1320,11 +1354,78 @@
       "prerequisite_quest_ids": [
         3090011
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 73814,
+          "npc_id": 9500000873,
+          "dialogue_string_id": 73801,
+          "lines": [
+            {
+              "text_id": 73801
+            }
+          ],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Find Blatt near the Robgoblin Treasure Trove (quests.merged.json wiki:fr_quest_medic_clover_s_crisis_79fe72)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73814 names Blatt, 73797. His reply 73801 says he left the medic gear in the Trove before Hildegarde took over."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 73816,
+          "node_type": "quest-clovers-gear-q3090012",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "As a Medic collect six pieces of Clover's gear in the Robgoblin Treasure Trove (quests.merged.json wiki:fr_quest_medic_clover_s_crisis_79fe72)."
+            },
+            {
+              "kind": "video",
+              "evidence": "qCG_K2piQgE 24-30s: the Medic reaches a sparkling blue sack and the Trove gear counter shows 1/6. The same objective reads 3/6 at 130s and 4/6 at 144s before Hildegarde falls."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count the Trove's Clover's Gear nodes (Global.Text 130637, fight 14041), not Hildegarde's Spellbook or the separate Medic Materials collection."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 73818,
+          "npc_id": 9000000052,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Return to Clover (quests.merged.json wiki:fr_quest_medic_clover_s_crisis_79fe72)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 76094,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Antibiotic Medic Pants (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_medic_clover_s_crisis_79fe72, item 76094)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 225
           },
@@ -1354,43 +1455,86 @@
           "evidence": "(R) quest id 3090012 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Tummies_in_Turmoil_310ec998.html and fr_quest_Medic_Achieve_Level_10_9373e5f7.html place Clover's Crisis between these two chapters."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 11; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 73782-73785: Clover describes Blatt's theft and thanks the player for recovering his equipment."
         }
       ],
       "description_string_id": 73784,
       "intro_text_string_id": 73782,
       "end_text_string_id": 73785,
-      "enabled": false
+      "enabled": true,
+      "job": 11
     },
     {
       "id": 3090013,
       "title_string_id": 387532,
       "intro_text_string_id": 387531,
+      "description_string_id": 388005,
+      "end_text_string_id": 387534,
       "giver_npc_id": 9000000052,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3090012
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 387592,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Achieve_Level_10_9373e5f7.html: speak to Beth Callahan in Queensfields."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387531 sends the player to Beth; 387592 is the same talk objective as the Medic level-20 gate."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
+          "profile_id": 11,
+          "level": 10,
+          "text_string_id": 387545,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Achieve_Level_10_9373e5f7.html: reach level 10 as a Medic after speaking to Beth."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 73818,
+          "npc_id": 9000000052,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Achieve_Level_10_9373e5f7.html: return to Clover."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "quests.merged.json wiki:fr_quest_medic_achieve_level_10_5c53fa: five coins, no items or stars listed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -1405,43 +1549,89 @@
           "evidence": "(R) quest id 3090013 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Achieve_Level_10_9373e5f7.html links Clover's Crisis as the previous quest and Beth's Tasks as a follow-up."
         },
         {
           "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the wiki offer line matches client id 387531 (0.99) (lab/reports/locale-id-to-text.json)."
+          "evidence": "Clover's offer 387531, description 388005, and closing 387534 match the Medic rank and the lesson on Vitamins."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 11
     },
     {
       "id": 3090014,
-      "title_string_id": null,
+      "title_string_id": 388668,
+      "intro_text_string_id": 388667,
+      "description_string_id": 388661,
+      "end_text_string_id": 388670,
       "giver_npc_id": 9000000023,
       "prerequisite_quest_ids": [
         3090013
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388319,
+          "in_fight": 12350,
+          "model_id": 1304101,
+          "count": 20,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Defeat 20 Ravenous Wolves at Sheep Watch (quests.merged.json wiki:fr_quest_contract_beth_s_tasks_955329)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Sheep Watch entrance 13041 counts as 12350. Count its Ravenous Wolf waves (1304101) only, not the two alphas."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388733,
+          "in_fight": 14029,
+          "kinds": [
+            1402901,
+            1402902,
+            1402903,
+            1402907
+          ],
+          "count": 25,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Defeat 25 Rebellious Bixies at Sweetwater Climb (quests.merged.json wiki:fr_quest_contract_beth_s_tasks_955329)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388316 pairs the Farnum wolves and Sweetwater bixies. Locale key 649233492 distinguishes Pollentine from the rebel bixies she instructs."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count hostile Rebel Bixie Warriors, Mages, Elites and Drones at Sweetwater Climb. No evidence that defeating Pollentine herself advances Beth's counter."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388281,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Return to Beth Callahan in Queensfields (quests.merged.json wiki:fr_quest_contract_beth_s_tasks_955329)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 45,
           "items": [],
           "job_xp": {
             "11": 175
@@ -1449,7 +1639,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 175 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090014)"
+              "evidence": "quests.merged.json wiki:fr_quest_contract_beth_s_tasks_955329: 45 coins and 175 Medic stars."
             }
           ]
         }
@@ -1468,98 +1658,236 @@
           "evidence": "(R) quest id 3090014 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 388667-388668 and 388670: Beth's call for help at Farnum's Farm and Sweetwater Climb, Contract: Beth's Tasks, and her thanks. 388661 and 388281 give the shared description and return to Beth."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "quests.merged.json wiki:fr_quest_contract_beth_s_tasks_955329: repeatable Medic contract after Medic: Achieve Level 10."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Level 10 follows the prerequisite. The wiki gives no repeat interval; use the 24-hour interval of the other repeatable combat contracts."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 11,
+      "min_level": 10,
+      "repeatable": true,
+      "repeat_hours": 24
     },
     {
       "id": 3090015,
-      "title_string_id": null,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true,
+      "title_string_id": 92488,
+      "intro_text_string_id": 92487,
+      "description_string_id": 92489,
+      "end_text_string_id": 92490,
       "giver_npc_id": 9000000052,
       "prerequisite_quest_ids": [
         3090013
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 70489,
+          "npc_id": 9000000073,
+          "dialogue_string_id": 388007,
+          "lines": [
+            {
+              "text_id": 388007
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 92487–90, 92522 and 92524: exercise, Vitamins, and Gordon’s hooligans southeast of Queensfields. 388007 supplies Gordon’s warning."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 2,
+          "text_string_id": 92522,
+          "ability_id": 62561,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 92522, 24061: Vitamins. Medic Wound + Vitamins kit, super 62561; self-cast, not a target or kill."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 92524,
+          "model_id": 4154,
+          "in_fight": 14017,
+          "count": 3,
+          "with": {
+            "job": 11
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_A_Strong_Supplement_416c9823: Clover after level 10, Gordon, Vitamins, three Delinquents, report to Gordon before Flu Season."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) fr_mob_Hooligan_Delinquent_15d76351 places them in Hooligan Brawling Club! Definition 4154 only, not the distinct Brawlers by the fire."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 76402,
+          "npc_id": 9000000073,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_A_Strong_Supplement_416c9823: Clover after level 10, Gordon, Vitamins, three Delinquents, report to Gordon before Flu Season."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 18719,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_item_Pro_Medic_Cap_4cdb5086: Pro Medic Cap, item 18719, name 32474."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 188
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090015)"
+              "evidence": "fr_quest_Medic_A_Strong_Supplement_416c9823: 188 Medic stars and one Pro Medic Cap, no listed coin reward."
             }
           ]
         }
       ],
       "source": [
         {
+          "kind": "client",
+          "evidence": "Global.Text 92487–90, 92522 and 92524: exercise, Vitamins, and Gordon’s hooligans southeast of Queensfields. 388007 supplies Gordon’s warning."
+        },
+        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 15; name 'Medic: A Strong Supplement'; title id cell none found"
+          "evidence": "fr_quest_Medic_A_Strong_Supplement_416c9823: Clover after level 10, Gordon, Vitamins, three Delinquents, report to Gordon before Flu Season."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090015 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) title_string_id is null because this row has no unambiguous ucdt title ID; page title is 'Medic: A Strong Supplement'"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Earlier title linked by giver, exact ordered tasks and recipients. Use the client title. Medic rank 10 from the preceding gate."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090016,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true,
       "title_string_id": 73828,
+      "intro_text_string_id": 73827,
+      "description_string_id": 73829,
+      "end_text_string_id": 73830,
       "giver_npc_id": 9000000073,
       "prerequisite_quest_ids": [
         3090015
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 76761,
+          "npc_id": 9000000161,
+          "dialogue_string_id": 388063,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Flu_Season_7841eaf4.html: Speak to Nurse Naia before the mayor."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73827, 76761 and 388063: Naia sends you to Mayor Crystalline for the list."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 388063
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 73833,
+          "npc_id": 9000000143,
+          "dialogue_string_id": 73835,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73832-73835: the mayor supplies the list and warns about cold exposure."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Flu_Season_7841eaf4.html: As a Medic, speak with Mayor Crystalline."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 73835
+            }
+          ]
+        },
+        {
+          "kind": "finish_minigame",
+          "id": 3,
+          "text_string_id": 73838,
+          "minigame_id": 268,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Resources/MiniGameData.txt:269 row 268 TYPE 1, name 73828, description 115882; Global.Text 73838 timed treatment."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_minigame_Medic_Flu_Season_7a7e8235.html: find Fritti, Hank, Mr. Twinkle and Loryn within two minutes. Win one run."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 73840,
+          "npc_id": 9000000143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73840 Return to Mayor Crystalline; 73830 is the closing line."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 13,
           "items": [],
           "job_xp": {
             "11": 188
@@ -1567,7 +1895,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090016)"
+              "evidence": "fr_quest_Medic_Flu_Season_7841eaf4.html Goals: 13 coins and 188 Medic stars; no item."
             }
           ]
         }
@@ -1575,57 +1903,70 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 16; name 'Medic: Flu Season'; title id cell ucdt 3063039943 / ugdt 3459783688"
+          "evidence": "Global.Text 73827-73830; 75983 is a success notice, not a step."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 16; name 'Medic: Flu Season'; title id cell ucdt 3063039943 / ugdt 3459783688"
+          "evidence": "fr_quest_Medic_Flu_Season_7841eaf4.html: members only, Doctor Gordon in Sanctuary, between A Strong Supplement and A Blustery Blunder."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090016 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Rank 10 from the preceding lesson. Mayor Crystalline offers challenge 268 after giving the list."
         }
       ],
-      "description_string_id": 73829,
-      "intro_text_string_id": 73827,
-      "end_text_string_id": 73830,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090017,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true,
       "title_string_id": 74026,
+      "intro_text_string_id": 74025,
+      "description_string_id": 74027,
+      "end_text_string_id": 74028,
       "giver_npc_id": 9000000143,
       "prerequisite_quest_ids": [
         3090016
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 74034,
+          "node_type": "quest-snowhill-records-q3090017",
+          "quantity": 12,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74034 find scattered Medical Records; 74041 Snowhill Records."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_A_Blustery_Blunder_923adfd5.html Goals and walkthrough: 0/12. Tip: main town between mayor and archway, not uphill."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One dedicated quest-only page pool. Twelve ground sites in Snowhill; no inventory or combat drop."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 74036,
+          "npc_id": 9000000143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74036 Bring the pages to Mayor Crystalline. 74028 closing reply."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 13,
           "items": [],
           "job_xp": {
             "11": 188
@@ -1633,7 +1974,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090017)"
+              "evidence": "fr_quest_Medic_A_Blustery_Blunder_923adfd5.html Goals: 13 coins, 188 Medic stars, no item."
             }
           ]
         }
@@ -1641,45 +1982,18 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 17; name 'Medic: A Blustery Blunder'; title id cell ucdt 2220865843 / ugdt 4169948548"
+          "evidence": "Global.Text 74025-74028. 74033 is summary, 74035 hint, 430701 reminder, 75982 completion notice; none is an additional goal."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 17; name 'Medic: A Blustery Blunder'; title id cell ucdt 2220865843 / ugdt 4169948548"
+          "evidence": "fr_quest_Medic_A_Blustery_Blunder_923adfd5.html: members only; Mayor Crystalline, after Flu Season and before Into the Bristlewood."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090017 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Profile 11 rank 10 from the preceding Medic gate."
         }
       ],
-      "description_string_id": 74027,
-      "intro_text_string_id": 74025,
-      "end_text_string_id": 74028,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090018,
@@ -1688,8 +2002,35 @@
       "prerequisite_quest_ids": [
         3090017
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74070,
+          "npc_id": 9000000071,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74070–74071: find Docaloc in Briarwood."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 13,
+          "items": [],
+          "job_xp": {
+            "11": 188
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Into_the_Bristlewood_c16577d2: 13 coins, 188 stars. No item listed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -1704,34 +2045,21 @@
           "evidence": "(R) quest id 3090018 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 74063–74066: Mayor Crystalline sends the Medic to aid the chugawugs; Docaloc receives the player."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 17; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Into_the_Bristlewood_c16577d2: members, Medic 10; follows Blustery Blunder, before Virtuous Venom."
         }
       ],
       "description_string_id": 74065,
       "intro_text_string_id": 74063,
       "end_text_string_id": 74066,
-      "enabled": false
+      "enabled": true,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true
     },
     {
       "id": 3090019,
@@ -1740,11 +2068,67 @@
       "prerequisite_quest_ids": [
         3090018
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 74078,
+          "kinds": [
+            950144,
+            930028,
+            1405701,
+            1405702,
+            1405703,
+            2714
+          ],
+          "count": 15,
+          "in_fight": 14057,
+          "with": {
+            "job": 11
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74078–74079: as a Medic, collect samples of venom from the spiders in Arachnia’s Lair."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Virtuous_Venom_f692701e: obtain 15 samples and return to Docaloc."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count one update per spider in fight 14057 including Spiderlings and the Queen, not eggs, webs, or the rescue cocoon. Exact rate and species list not documented."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 22613,
+          "npc_id": 9000000071,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 22613: return to Docaloc."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10824,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Medic Triangle Shard (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_medic_virtuous_venom_06428b)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 188
           },
@@ -1752,6 +2136,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090019)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coins listed; award the listed stars and shard once."
             }
           ]
         }
@@ -1770,54 +2158,110 @@
           "evidence": "(R) quest id 3090019 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 74072–74075: Docaloc's offer, title, venom request, and thanks."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 18; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Virtuous_Venom_f692701e: members, Medic 10, after Into the Bristlewood."
         }
       ],
       "description_string_id": 74074,
       "intro_text_string_id": 74072,
       "end_text_string_id": 74075,
-      "enabled": false
+      "enabled": true,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true
     },
     {
       "id": 3090020,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true,
       "title_string_id": 74713,
+      "intro_text_string_id": 74712,
+      "description_string_id": 74714,
+      "end_text_string_id": 74715,
       "giver_npc_id": 9000000071,
       "prerequisite_quest_ids": [
         3090019
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 74718,
+          "node_type": "quest-dewpetal-leaves-q3090020",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74717-19, 74721, 130638: gather Dewpetal Leaves among the flora of Bristlewood Glade as a Medic."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: Six bundles (0/6). The arithmetic joke at 74715 is not a counter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Personal 26/8 pickups in fight 13007. No harvesting board, generic Leaves item, Vilebloom kills or clear."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 22613,
+          "npc_id": 9000000071,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: Return to Docaloc (Global.Text 22613)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 7122,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: Pro Medic Saw. Item ID: tests/fixtures/quest_wiki_facts.json and data/release/item-table.json."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Historical series reward, as for the retired Shockrod in 3090024. Fandom 4359 rev 42682 (2016) marks the Saw no longer obtainable. Not evidence of a final-era grant."
+                }
+              ]
+            },
+            {
+              "definition_id": 18338,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: Pro Medic Shirt. Item ID: tests/fixtures/quest_wiki_facts.json and data/release/item-table.json."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 188
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 188 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090020)"
+              "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: 188 Medic stars and listed equipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coins listed. Pay once on final turn-in, separately from dungeon rewards."
             }
           ]
         }
@@ -1825,55 +2269,62 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 20; name 'Medic: Dewpetal Tea'; title id cell ucdt 3568377214 / ugdt 2837653171"
+          "evidence": "Global.Text 74712-15: Docaloc requests leaves and jokes about the count; 75979 is third-person news, not his response."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 20; name 'Medic: Dewpetal Tea'; title id cell ucdt 3568377214 / ugdt 2837653171"
+          "evidence": "fr_quest_Medic_Dewpetal_Tea_6b1dea17.html: Docaloc, members only, between Virtuous Venom and Achieve Level 15."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090020 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 19; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Medic.md row 20: profile 11 level 10 from the band and preceding active quest. Quest-local leaves, not generic item 77549."
         }
       ],
-      "description_string_id": 74714,
-      "intro_text_string_id": 74712,
-      "end_text_string_id": 74715,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090021,
+      "job": 11,
+      "min_level": 10,
+      "members_only": true,
       "title_string_id": 387567,
+      "intro_text_string_id": 387566,
+      "description_string_id": 387568,
+      "end_text_string_id": 387569,
       "giver_npc_id": 9000000071,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3090020
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 387592,
+          "npc_id": 9000000023,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387566, 387592: speak to Beth Callahan."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
+          "text_string_id": 387572,
+          "profile_id": 11,
+          "level": 15,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387571–72: reach Medic level 15 and return to Docaloc."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 6,
           "items": [],
           "job_xp": {
             "11": 6
@@ -1881,53 +2332,22 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 6 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090021)"
+              "evidence": "FR Quest: Medic: Achieve Level 15 (5e95e487): members, speak to Beth Callahan and reach level 15, return to Docaloc. 6 coins and 6 Medic stars."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 21; name 'Medic: Achieve Level 15'; title id cell ucdt 2409273051 / ugdt 261868907"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 21; name 'Medic: Achieve Level 15'; title id cell ucdt 2409273051 / ugdt 261868907"
+          "evidence": "FR Quest: Medic: Achieve Level 15 (5e95e487): members, speak to Beth Callahan and reach level 15, return to Docaloc. 6 coins and 6 Medic stars."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090021 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Medic.md rows 19–21 and fr_quest_Medic_Achieve_Level_15_5e95e487.html: Docaloc offers the gate after Dewpetal Tea. This is a quest pickup, not a harvesting minigame."
         }
       ],
-      "description_string_id": 387568,
-      "intro_text_string_id": 387566,
-      "end_text_string_id": 387569,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090022,
@@ -1976,155 +2396,366 @@
     },
     {
       "id": 3090023,
+      "job": 11,
+      "min_level": 15,
+      "members_only": true,
       "title_string_id": 93132,
+      "intro_text_string_id": 93131,
+      "description_string_id": 93133,
+      "end_text_string_id": 93134,
       "giver_npc_id": 9000000071,
       "prerequisite_quest_ids": [
         3090021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 93160,
+          "npc_id": 9000000071,
+          "dialogue_string_id": 93191,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 93191
+            },
+            {
+              "text_id": 93350
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93191, 93350: Docaloc explains how the three volunteers can be hit together."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 2,
+          "text_string_id": 93162,
+          "ability_id": 62003,
+          "target_actor_kind_id": 1409801,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93162: Use your Shock Paddles on the soldiers! Global.Text 3800: Medic ability 62003 and kit 62559."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One simultaneous hit on the three volunteers in fight 14098 follows Docaloc’s explanation (93350)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 93166,
+          "npc_id": 9000000071,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93166."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 18652,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "FR Quest: Medic: Shock Paddles and You (378ea0dd), FR Minigame (64c73b29): Docaloc starts the members-only lesson. Use Shock Paddles on the soldiers, then speak to Docaloc. All-Star Medic Gloves and 360 Medic stars."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090023)"
+              "evidence": "FR Quest: Medic: Shock Paddles and You (378ea0dd), FR Minigame (64c73b29): Docaloc starts the members-only lesson. Use Shock Paddles on the soldiers, then speak to Docaloc. All-Star Medic Gloves and 360 Medic stars."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 23; name 'Medic: Shock Paddles and You'; title id cell ucdt 4196272573 / ugdt 2278005321"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 23; name 'Medic: Shock Paddles and You'; title id cell ucdt 4196272573 / ugdt 2278005321"
+          "evidence": "FR Quest: Medic: Shock Paddles and You (378ea0dd), FR Minigame (64c73b29): Docaloc starts the members-only lesson. Use Shock Paddles on the soldiers, then speak to Docaloc. All-Star Medic Gloves and 360 Medic stars."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3090023 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 21; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 93131–34, 93159–66. Item 18652: NameId 32407."
         }
       ],
-      "description_string_id": 93133,
-      "intro_text_string_id": 93131,
-      "end_text_string_id": 93134,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090024,
+      "job": 11,
+      "min_level": 15,
+      "members_only": true,
       "title_string_id": 74725,
+      "intro_text_string_id": 74724,
+      "description_string_id": 74726,
+      "end_text_string_id": 74727,
       "giver_npc_id": 9000000071,
       "prerequisite_quest_ids": [
         3090023
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 74730,
+          "node_type": "quest-vale-private-wurble",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74730: rescue Private Wurble as a Medic. Name 130646."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 74732,
+          "node_type": "quest-vale-private-derp",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74732: rescue Private Derp as a Medic. Name 130648."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 74734,
+          "node_type": "quest-vale-private-zurpee",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74734: rescue Private Zurpee as a Medic. Name 130667."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 74736,
+          "node_type": "quest-vale-private-tubtom",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74736: rescue Private Tubtom as a Medic. Name 130650."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 5,
+          "text_string_id": 74740,
+          "node_type": "quest-vale-private-goloboo",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74740: rescue Private Goloboo as a Medic. Name 130651."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 6,
+          "text_string_id": 74742,
+          "node_type": "quest-vale-private-moblop",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74742: rescue Private Moblop as a Medic. Name 130653."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 7,
+          "text_string_id": 74744,
+          "node_type": "quest-vale-private-flubtum",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74744: rescue Private Flubtum as a Medic. Name 130655."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 8,
+          "text_string_id": 22613,
+          "npc_id": 9000000071,
+          "dialogue_string_id": 388101,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 388101
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388101: Docaloc confirms their safe return and relays Clover’s message."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 9,
+          "text_string_id": 73767,
+          "npc_id": 9000000052,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73767 and 74727: Clover acknowledges the message in Sanctuary."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 7060,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "FR Quest: Medic: The Missing Patrol (d754b562): members, seven named rescues as a Medic, report to Docaloc and speak to Clover. All-Star Medic Shockrod and 360 Medic stars. FR Mob: Private Flubtum: quest-only."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090024)"
+              "evidence": "FR Quest: Medic: The Missing Patrol (d754b562): members, seven named rescues as a Medic, report to Docaloc and speak to Clover. All-Star Medic Shockrod and 360 Medic stars. FR Mob: Private Flubtum: quest-only."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 24; name 'Medic: The Missing Patrol'; title id cell ucdt 1975071322 / ugdt 3651554390"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 24; name 'Medic: The Missing Patrol'; title id cell ucdt 1975071322 / ugdt 3651554390"
+          "evidence": "FR Quest: Medic: The Missing Patrol (d754b562): members, seven named rescues as a Medic, report to Docaloc and speak to Clover. All-Star Medic Shockrod and 360 Medic stars. FR Mob: Private Flubtum: quest-only."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74724–27, 74729–44. Item 7060: NameId 13747."
+        },
+        {
+          "kind": "video",
+          "evidence": "Lym1bCP6xsE / mScP1WiTQ6o: Tubtom replies at 14s (130645); Flubtum is still available at 52–54s with the bonus already checked."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090024 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 23; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Each private is a separate personal rescue in the same stage. No combat victory or artifact bonus required."
         }
       ],
-      "description_string_id": 74726,
-      "intro_text_string_id": 74724,
-      "end_text_string_id": 74727,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090025,
+      "job": 11,
+      "min_level": 15,
+      "members_only": true,
       "title_string_id": 74768,
+      "intro_text_string_id": 74767,
+      "description_string_id": 74769,
+      "end_text_string_id": 74770,
       "giver_npc_id": 9000000052,
       "prerequisite_quest_ids": [
         3090024
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 74774,
+          "node_type": "quest-stolen-paddles-q3090025",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74773-75 and 130672: collect boxes of stolen shock paddles as a Medic in Darvon’s Descent."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Shocking_Developments_8fa899db.html: 0/5; boxes unmarked on the mini-map. The early box can be collected again on a fresh trip."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Personal 26/8 pickups in fight 14079. Not the paddle lesson, a spell cast, a pixie rescue, a changeling drop or a Darvon kill."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 73818,
+          "npc_id": 9000000052,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Shocking_Developments_8fa899db.html: Return to Clover (Global.Text 73818)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 18287,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Shocking_Developments_8fa899db.html: All-Star Medic Jacket. Item ID: tests/fixtures/quest_wiki_facts.json and data/release/item-table.json."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "11": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090025)"
+              "evidence": "fr_quest_Medic_Shocking_Developments_8fa899db.html: 360 Medic stars and listed equipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coins listed. Pay once on final turn-in, separately from dungeon rewards."
             }
           ]
         }
@@ -2132,57 +2763,70 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 25; name 'Medic: Shocking Developments'; title id cell ucdt 321435442 / ugdt 3538708750"
+          "evidence": "Global.Text 74727, 74767-70: Clover requests his missing equipment after the patrol and thanks the player. 75977 is completion news."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 25; name 'Medic: Shocking Developments'; title id cell ucdt 321435442 / ugdt 3538708750"
+          "evidence": "fr_quest_Medic_Shocking_Developments_8fa899db.html: Clover, members only, between The Missing Patrol and Omitted Admission."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090025 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Medic.md row 25: profile 11 level 15 from the preceding gate. Fight 14079, not the door catalogue id 13014."
         }
       ],
-      "description_string_id": 74769,
-      "intro_text_string_id": 74767,
-      "end_text_string_id": 74770,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090026,
+      "job": 11,
+      "min_level": 15,
+      "members_only": true,
       "title_string_id": 74783,
+      "intro_text_string_id": 74782,
+      "description_string_id": 74784,
+      "end_text_string_id": 74785,
       "giver_npc_id": 9000000052,
       "prerequisite_quest_ids": [
         3090025
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 70489,
+          "npc_id": 9000000073,
+          "dialogue_string_id": 388103,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70489 Speak with Doctor Gordon; 388103 is Gordon's letter handoff. 74782 talks about him in the third person."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html explicitly lists Gordon first and credits the test joke to Gordon; fr_mob_Clover_7ff6cb57.html puts Clover beside him in Sanctuary."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 74788,
+          "npc_id": 9000000072,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74788 Speak to Doctor Callahan; 74787 letter summary, 74789 Seaside location hint, 74785 Callahan waives the exam."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: second and final goal Speak to Doctor Callahan."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 13,
           "items": [],
           "job_xp": {
             "11": 360
@@ -2190,7 +2834,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/medic.json, record 3090026)"
+              "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html Goals: 13 coins and 360 Medic stars; no item."
             }
           ]
         }
@@ -2198,45 +2842,18 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 26; name 'Medic: Omitted Admission'; title id cell ucdt 735775189 / ugdt 446557402"
+          "evidence": "Global.Text 74782-74785, 75976: recommendation accepted. No exam or tracked letter item."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 4: level 15 to 20 (shock paddles, the patrol and the school letter), row 26; name 'Medic: Omitted Admission'; title id cell ucdt 735775189 / ugdt 446557402"
+          "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: members only; Clover in Sanctuary, between Shocking Developments and Achieve Level 20."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3090026 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Profile 11 rank 15 from 3090021 and the intervening patrol chapters. No additional rank gate in this quest."
         }
       ],
-      "description_string_id": 74784,
-      "intro_text_string_id": 74782,
-      "end_text_string_id": 74785,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090027,
@@ -2245,7 +2862,7 @@
       "title_string_id": 387577,
       "giver_npc_id": 9000000072,
       "prerequisite_quest_ids": [
-        3090006
+        3090026
       ],
       "objectives": [
         {
@@ -2331,8 +2948,8 @@
           "evidence": "T743 giver and turn-in: Doctor Callahan 9000000072 (npcs/seaside.json, legacy_data). Global.Text 387576 is his first-person offer speech (the quest intro), 387578 the card description and 387579 the level-20 turn-in line (the end text); lab/reports/locale-id-to-text.json. quest-lines/quests.json q3090027 lists the same giver; quest-lines/dialogs.json swaps the 387576/387578 slots and the client roles win."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T743 prerequisite: the chain's real predecessor 3090026 (Omitted Admission) has no giver row (9000000280 is a batch key with no NPC) and stays disabled, so this chapter follows the last enabled Medic quest 3090006, as T257 did for Warrior W4. The skipped Medic steps 3090007-3090026 keep their records."
+          "kind": "client",
+          "evidence": "Global.Text 387576 presupposes Omitted Admission (3090026); 387592, 387591 then require Beth, Medic rank 20 and return to Callahan."
         },
         {
           "kind": "reconstructed",
@@ -2526,8 +3143,87 @@
       "prerequisite_quest_ids": [
         3090029
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74844,
+          "npc_id": 9500000546,
+          "dialogue_string_id": 75932,
+          "lines": [
+            {
+              "text_id": 75932
+            }
+          ],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Medic: Risky Research (fr_quest_Medic_Risky_Research_997e2c83.html): meet Acade Vulgari on the beach."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74844-74845 name Acade and the Cray Caves entrance. In 75932 (en_us_data.dat key 2019598021) the researcher explains why the lab samples spoil and asks to set off."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 74849,
+          "node_type": "quest-cray-eggs-q3090030",
+          "quantity": 5,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Risky_Research_997e2c83.html: guide and protect Acade while he collects five Cray eggs, all in the upper Cray Caves before the crevice."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74843 and 74849 specify escorting Acade while he gathers the eggs; 75974 confirms protection of Acade, not a dungeon victory."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count Acade's egg collection in Cray Caves (14064) through a quest-specific node type."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 75929,
+          "npc_id": 9000000072,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Return to Doctor Callahan (quests.merged.json wiki:fr_quest_medic_risky_research_ec3e99)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 18437,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Medic Boots (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_medic_risky_research_ec3e99, item 18437)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Risky_Research_997e2c83.html lists the boots only, with no coins or stars."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2542,34 +3238,19 @@
           "evidence": "(R) quest id 3090030 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "quests.merged.json wiki:fr_quest_medic_risky_research_ec3e99: Doctor Callahan in Seaside, after Medic: No Pain, No Gain and before Medic: A Frosty Remedy."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 29; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 74834-74837: Callahan sends a student to protect Acade, then awards the school's boots."
         }
       ],
       "description_string_id": 74836,
       "intro_text_string_id": 74834,
       "end_text_string_id": 74837,
-      "enabled": false
+      "enabled": true,
+      "job": 11
     },
     {
       "id": 3090031,
@@ -2578,8 +3259,69 @@
       "prerequisite_quest_ids": [
         3090030
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 76127,
+          "node_type": "quest-ice-lotus-q3090031",
+          "quantity": 7,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_A_Frosty_Remedy_51ef7604.html: collect seven Ice Lotus samples as a Medic throughout Snowy Canyon, including one atop the first cave."
+            },
+            {
+              "kind": "video",
+              "evidence": "sHDuYVkwNvs at 16s and 24s: the A Frosty Remedy tracker directs the player to Snowy Canyon and shows the Medic Ice Lotus goal at 0/7."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76127 names the hills of Snowy Canyon in Snowhill; 76128 is the short Medic collection goal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count individual Ice Lotus pickups in Snowy Canyon (14034) through a quest-specific node type."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 75929,
+          "npc_id": 9000000072,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Return to Doctor Callahan (quests.merged.json wiki:fr_quest_medic_a_frosty_remedy_7f34c5)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 18852,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Medic Helmet (tests/fixtures/quest_wiki_facts.json wiki:fr_quest_medic_a_frosty_remedy_7f34c5, item 18852)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_A_Frosty_Remedy_51ef7604.html lists the helmet only, with no coins or stars."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2594,44 +3336,141 @@
           "evidence": "(R) quest id 3090031 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "quests.merged.json wiki:fr_quest_medic_a_frosty_remedy_7f34c5: Doctor Callahan in Seaside, after Medic: Risky Research."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 30; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 76046-76049: Callahan requests Ice Lotus for Boiling Fever, then offers protection against the cold."
         }
       ],
       "description_string_id": 76048,
       "intro_text_string_id": 76046,
       "end_text_string_id": 76049,
-      "enabled": false
+      "enabled": true,
+      "job": 11
     },
     {
       "id": 3090032,
+      "job": 11,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 76151,
       "giver_npc_id": 9000000072,
       "prerequisite_quest_ids": [
         3090031
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 76176,
+          "npc_id": 9500000195,
+          "dialogue_string_id": 76193,
+          "lines": [{"text_id": 76193}],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76176 and 76193: find Private Gailug in Briarwood; she requests First Aid and the stolen weapon crates. 72001-02 instead concern a Merry Vale vacation."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_mob_Private_Gailug_ce4a7f20.html places her outside the Trail of Betrayal in Nettleseed."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 76179,
+          "node_type": "quest-wounded-chugawug-q3090032",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76179, 76193, 130695-96: heal the wounded chugawugs as a Medic; Wounded Chugawug Soldier thanks the player and leaves."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html: heal four wounded chugawugs, not the Tower Captains escorted in the dungeon walkthrough."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Treat each soldier at its personal quest site in Trail of Betrayal 13050. No kill, escort or dungeon-win credit."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 76181,
+          "node_type": "quest-weapon-crate-q3090032",
+          "quantity": 4,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76181, 76193 and 130697: recover the Stolen Weapons as a Medic; Gailug identifies weapon crates and the actor name is Weapon Crate."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html: recover four, most near the end. Exiting and re-entering is an alternative to clearing the dungeon."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Gailug asks for both tasks together, so the two personal counters share a stage."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 46807,
+          "npc_id": 9500000195,
+          "dialogue_string_id": 76204,
+          "lines": [{"text_id": 76204}],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "quests.merged.json wiki:fr_quest_medic_just_what_the_doctor_ordered_5df33d: return to Private Gailug before speaking to Doctor Callahan."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 46807 names Gailug. Assign 76204 to her report: the speaker knows the betrayed chugawugs and thanks the player for helping her friends; Callahan's 76153 confirms Gailug sent word."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 74788,
+          "npc_id": 9000000072,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html: speak to Doctor Callahan (Global.Text 74788)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 10825,
+              "count": 1,
+              "source": [{"kind": "wiki", "evidence": "quest_wiki_facts.json wiki:fr_quest_medic_just_what_the_doctor_ordered_5df33d: All-Star Medic Triangle Shard."}]
+            },
+            {
+              "definition_id": 19024,
+              "count": 1,
+              "source": [{"kind": "wiki", "evidence": "quest_wiki_facts.json wiki:fr_quest_medic_just_what_the_doctor_ordered_5df33d: All-Star Medic Backpack."}]
+            }
+          ],
+          "job_xp": {},
+          "source": [{"kind": "wiki", "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html lists the shard and backpack only, no coins or stars."}]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2646,45 +3485,76 @@
           "evidence": "(R) quest id 3090032 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04.html: members' Medic quest after A Frosty Remedy, before Paying Your Student Debts. Callahan offers it in Seaside."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 76150-53: Callahan's offer, title, description and closing. 141047 is his encouragement to help Gailug. 76195 is a separate refusal; the quest page explicitly allows solo re-entry."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Medic 11, rank 20 from the school chain's Achieve Level 20 gate 3090027."
         }
       ],
       "description_string_id": 76152,
       "intro_text_string_id": 76150,
       "end_text_string_id": 76153,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090033,
+      "job": 11,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 72972,
       "intro_text_string_id": 76264,
+      "description_string_id": 76266,
+      "end_text_string_id": 76267,
       "giver_npc_id": 9000000072,
       "prerequisite_quest_ids": [
         3090032
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "item_id": 77,
+          "quantity": 1,
+          "text_string_id": 76284,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76283-85: buy the diploma using Doctor Callahan's merchant option. Item 77 has name 93620, quest restriction 93621 and cost 100."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html: Callahan sells only the Seaside School of Combat Medicine Diploma, for 100 coins."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000072,
+          "text_string_id": 74788,
+          "source": [{"kind": "wiki", "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html: speak to Doctor Callahan after receiving the diploma."}]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 48323,
+              "count": 1,
+              "source": [{"kind": "wiki", "evidence": "quest_wiki_facts.json wiki:fr_quest_medic_paying_your_student_debts_eb8977: Callahan's Cutter."}]
+            }
+          ],
+          "job_xp": {},
+          "source": [{"kind": "wiki", "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html lists the Cutter only, no coins or stars. The diploma is purchased, not awarded."}]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2699,31 +3569,19 @@
           "evidence": "(R) quest id 3090033 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 32; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
           "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 76264 (lab/reports/locale-id-to-text.json)."
+          "evidence": "Global.Text 72972 is the Medic title, not adjacent 76265 (Brawler). 76264 and 76266-67 are Callahan's tuition demand, description and graduation speech."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Medic_Paying_Your_Student_Debts_90887f99.html: members' Medic finale after Just What the Doctor Ordered. The diploma is a no-trade, no-sale item (fr_item_Seaside_School_of_Combat_Medicine_Diploma_a192c0bc.html)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Medic 11, rank 20 from 3090027. The quest asks the graduate to receive the diploma, not surrender it."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3090034,

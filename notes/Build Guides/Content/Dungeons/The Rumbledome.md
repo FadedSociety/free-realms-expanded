@@ -30,7 +30,7 @@ Part of [[Content]] › [[Dungeons]]. Tags: **[client]** = game locale text (`lo
 | Seen playing at | Archer 13, Medic 20, Warrior 20 | [video olPW8aULhW0/00050, PQwyCEP7uWM/00018, MGbXhwbWFV4/00016] |
 | Members only | Unknown. The wiki page lists no members-only bonus. | [wiki] |
 | Unlocking quest | None. Quests send players in (see Related quests). | [client] |
-| Group size | Unknown. Every recording shows one player. There are **no** "Complete the Rumbledome encounter" or "Group: Rumbledome" strings in the client; the only Rumbledome trophy text is "Complete the Rumbledome TCG Questline." (`loc 125173215`). | [client: no match] [video] |
+| Group size | At least two players can share the PvE fight. The cap is unknown. This is not the Card Duelist trophy or a PvP duel. | [video olPW8aULhW0/00050, 00098] [client] |
 | Job switch | The entry window carries "Click Here to Change Jobs." | [video MGbXhwbWFV4/00004] |
 
 ## Goals
@@ -44,7 +44,7 @@ Part of [[Content]] › [[Dungeons]]. Tags: **[client]** = game locale text (`lo
 
 ## Enemies and boss
 
-Order seen in one Warrior 20 run (timer on screen): arena start, Bronzeknuckles at 0:34 to 1:22, a Gladiator at 1:47, Silverfist at 1:59 to 2:25, a crowd of small enemies at 2:35, Gladiators to 3:21, Goldcrusher at 3:59 to 4:17, goal ticked and fade at 4:41. [video MGbXhwbWFV4/00034 to 00196]
+The Warrior recording cuts between rounds. Use the video timestamps, not the edited in-game clock: Bronzeknuckles, flame warning, **two** Gladiators, Silverfist, shock warning, **three** Gladiators, Goldcrusher. The Medic recording also shows three Gladiators after the blue discharge. [video MGbXhwbWFV4/00034, 00062, 00076–00082, 00104, 00114–00130, 00154; PQwyCEP7uWM/00040–00046]
 
 | Role | Who | Notes | Sources |
 |---|---|---|---|
@@ -68,11 +68,11 @@ Order seen in one Warrior 20 run (timer on screen): arena start, Bronzeknuckles 
 
 | Reward | Detail | Sources |
 |---|---|---|
-| Coins | "You receive 22 coins" appears at the end of a Medic 20 run. A Warrior 20 run shows "You receive ? coins" after Bronzeknuckles (amount unreadable). Whether 22 is a flat fee, a share or a scaled value is unknown. | [video PQwyCEP7uWM/00072, 00074, MGbXhwbWFV4/00062] |
+| Coins | The Warrior receives 4 coins after Bronzeknuckles. The Medic receives 22 coins at the end. No fixed rate or scaling rule is established. | [video MGbXhwbWFV4/00060, PQwyCEP7uWM/00072] |
 | Wiki reward list | Coins; Backward Baseball Cap; Stitched Wristbands; Strapped Skull Shirt; Tattered Short Sleeve Shirt; Stitched Pants; Knee High Combat Boots; "Level 1 Combat Gear for Archer, Brawler, Medic, Ninja, Warrior & Wizard". No prize wheel table, no members bonus and no star figure on the page. | [wiki] |
 | Client names for those items | Backward Baseball Cap (`loc 612314083`), Stitched Wristbands (`794123706`), Strapped Skull Shirt (`1140981251`), Stitched Pants (`2479454943`) match the wiki. **Tattered Short-sleeve Shirt** (`loc 3427185857`) and **Knee-high Combat Boots** (`loc 2716866594`) are the client spellings. | [client] |
 | Level 1 combat gear | The client has no "Level 1 Combat Gear" string. Which exact pieces the gear is, and whether they come from a prize wheel, is unknown. | [client: no match] |
-| Results screen | Not captured. The Warrior run fades out on the goal tick and the Medic run goes to a blurred transition, so no "YOU WIN!" screen, score table or wheel was seen. | [video MGbXhwbWFV4/00196, PQwyCEP7uWM/00074] |
+| Results screen | The Archer receives a Strapped Skull Shirt, uses a glowing exit inside the gate and sees “YOU WIN!” with The Rumbledome title. The outdoor scene follows. This is not evidence of a guaranteed shirt or wheel. | [video olPW8aULhW0/00098–00106, 00122] |
 | Trophies | None for this fight (see Requirements). Separate "Bronze / Silver / Gold / Epic Rumbledome Trophy" items exist (`loc 3023334233`, `1294785100`, `2514704957`, `1752705635`); their source is unknown, and the Card Duelist trophy "rumble-Rumble-RUMBLEDOME!" is awarded for "Complete the Rumbledome TCG Questline." | [client] [video 2nq801iM8kU/00202] |
 | Related drops | Finnerty's quest wants the "rare, valuable bottles that the spectators throw into the Rumbledome arena" (`loc 101685310`, `1766084512`). | [client] |
 
@@ -102,9 +102,9 @@ NPCs: [[Dorn Geargrinder]], [[Golmie Greasebeard]], [[Headmaster Merk]], [[Rumbl
 ## Gaps
 
 - The entry window level line and the star difficulty.
-- Results screen, coin and star payout, the prize wheel (if any) and the exact level 1 combat gear.
+- Coin scaling, star payout, the prize wheel (if any) and the exact level 1 combat gear.
 - Whether Kraig and Krissy are part of this battle, and their stage.
-- Wave sizes, Gladiator count, and the time and order of trap activation.
-- Group size, and whether the battle is members-only.
+- Exact spawn transforms, trap cadence, displacement and the variations between runs.
+- Maximum group size, and whether the battle is members-only.
 - Rules and rewards for the Rumbledome Duel! mode.
 - Which dev-note abilities belong to Bronzeknuckles, Silverfist and Goldcrusher (only a few names carry a boss label).

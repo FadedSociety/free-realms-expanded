@@ -17495,8 +17495,49 @@
       "location_evidence": [
         "Not stated; his quests return to him \"in Wugachug\" (907537110, 3324083695)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958565,
+          "title": "Can You Bear It?",
+          "title_string_id": 74246,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Can_You_Bear_It_03dfb3b1.html"
+            }
+          ]
+        },
+        {
+          "quest_id": 3958566,
+          "title": "The Plans, Boss!",
+          "title_string_id": 74333,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_The_Plans_Boss_6c1ffa98.html"
+            }
+          ]
+        },
+        {
+          "quest_id": 3958538,
+          "title": "Sasparilla Thieves",
+          "title_string_id": 389209,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Sasparilla_Thieves_14edf174.html"
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958565,
+        3958566,
+        3958538
+      ],
       "quests_given_text": [
         "The bixie line: \"Head into Sweetwater Climb and find the rebel bixies' plans. Return them to Tugaboom.\" (540921527; plans text 1433520097); \"Some rebel bixies have been spotted ... fleeing from Sweetwater Climb with stolen sasparilla. Catch them and return the sasparilla to Tugaboom in Wugachug.\" (3324083695); the bear: \"Defeat the dominant bear in Sweetwater Climb and then return to Tugaboom in Wugachug.\" (907537110; 3040363584, 4206464614); the choychoy fix: \"Tugaboom wants you to talk to Greenthumb at the Pixie Nursery\" (1501524061, 3987681489), \"Give the choychoy to Tugaboom\" (2327699372), \"add the new choychoy mixture to some stolen sasparilla\" (3669785893), \"test the new choychoy infused sasparilla on a captured bixie\" (1866823757, 3661949954); \"Return the Half Eaten Honey Lunch to Tugaboom\" (3750904202, fits the Bugawug honey). Quest titles not found. See Sweetwater Climb."
       ],
@@ -17675,8 +17716,8 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 41; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Sasparilla_Thieves_14edf174.html"
           }
         ],
         "quest_ids_given": [
@@ -17802,11 +17843,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:429; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1663 (ModelId=65, ModelFileName=chugawug_m_greenwood_soldier.adr, NameId=385972)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate greeting identified for Tugaboom; keep the quest dialogue rather than borrowing another speaker’s greeting."
+          }
         ]
       },
       "heading": 0.135593,
       "model_id": 65,
-      "model_file_name": "chugawug_m_greenwood_soldier.adr"
+      "model_file_name": "chugawug_m_greenwood_soldier.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
       "npc_id": 9500001002,

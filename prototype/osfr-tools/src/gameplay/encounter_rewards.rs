@@ -74,14 +74,14 @@ impl Gameplay {
         self.apply_encounter(result, out)
     }
 
-    /// Apply one encounter reward. A reward that cannot be represented is
+    /// Return settled coins and stars, after boosts. An unrepresentable reward is
     /// refused whole for this player and leaves the rest of the outcome alone;
     /// inventory/item refusals keep the existing atomic `grant_bundle` rule.
     pub(super) fn apply_encounter_reward(
         &mut self,
         reward: crate::encounter::EncounterReward,
         out: &mut Outcome,
-    ) -> io::Result<()> {
+    ) -> io::Result<Option<(u32, u32)>> {
         // L087: a live coin booster raises the coins here; `award_job_xp` raises the stars.
         let boost = self.consumable_effects.boost();
         let coins = boost.coins(reward.coins);
@@ -100,31 +100,83 @@ impl Gameplay {
             }
             _ => reward.job_xp,
         };
+        let stars = boost.stars(job_xp);
         let coins_fit = self.inventory.can_grant_coins(coins);
         let xp_fit = job_xp == 0
             || self
                 .profiles
                 .as_ref()
-                .is_some_and(|profiles| profiles.can_add_experience(boost.stars(job_xp)));
+                .is_some_and(|profiles| profiles.can_add_experience(stars));
         if !coins_fit || !xp_fit {
             eprintln!(
                 "encounter reward refused: coins={} job_xp={}",
                 reward.coins, job_xp
             );
             out.replies.push(chat::system(REWARD_UNREPRESENTABLE));
-            return Ok(());
+            return Ok(None);
         }
         self.grant_reward(coins, &reward.items, out)?;
+        if let Some((pile, collector)) = reward.coin_pickup {
+            if let Some(engine) = self.encounter.as_mut() {
+                engine.record_paid_coins(coins, 0);
+            }
+            out.replies.push(crate::kart_rewards::reward_bundle_toast(pile, collector, coins, 0)?);
+        }
         if job_xp > 0 {
             self.award_job_xp(job_xp, out)?;
         }
+
+        // A wheel prize and a power-up drop can both be immediate gifts. Only a
+        // successful grant should trigger the bag scan, once for the whole payout.
+        let mut gifted = self.mystery_chests.as_ref().is_some_and(|table| {
+            reward.items.iter().any(|&(item, _)| table.is_gift(item))
+        });
         // A chance drop lands only if the bag takes it whole; a full bag loses
         // the drop, never the win's coins, prize or XP (T658).
         for &drop in &reward.bonus_items {
             if self.inventory.accepts_reward_bundle(&[drop]) {
                 self.grant_reward(0, &[drop], out)?;
+                gifted |= self.mystery_chests.as_ref().is_some_and(|table| table.is_gift(drop.0));
             }
         }
-        Ok(())
+        if gifted && let Some(engine) = &self.encounter {
+            self.open_gifts(engine.me(), out);
+        }
+        Ok(Some((coins, stars)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::encounter::EncounterReward;
+
+    #[test]
+    fn wheel_and_power_up_packs_open_for_the_acting_player_only_on_grant() {
+        let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut game = Gameplay::load(&release, None).unwrap();
+        let mut engine = EncounterEngine::load(&crate::content::bundled_content(), None).unwrap();
+        engine.set_player_guid(77);
+        game.encounter = Some(engine);
+        let pack = (10_482, 1);
+        for reward in [
+            EncounterReward { items: vec![pack], ..Default::default() },
+            EncounterReward { bonus_items: vec![pack], ..Default::default() },
+        ] {
+            let mut out = Outcome::default();
+            game.apply_encounter_reward(reward, &mut out).unwrap();
+            let mut toasts = out.replies.iter().filter(|p| p.starts_with(&[50, 0, 1]));
+            let toast = toasts.next().expect("one gift opening");
+            assert_eq!(crate::le::u64(toast, 48), Some(77));
+            assert_eq!(crate::le::i32(toast, 85), Some(3));
+            assert!(toasts.next().is_none());
+        }
+
+        // A gift left in the bag must not get a new roll on an unrelated drop.
+        game.inventory.grant(0, pack.0, 1).unwrap();
+        let mut out = Outcome::default();
+        let other = EncounterReward { bonus_items: vec![(11_002, 1)], ..Default::default() };
+        game.apply_encounter_reward(other, &mut out).unwrap();
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[50, 0, 1])));
     }
 }

@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "id": 14117,
+  "kind": "dungeon",
+  "title_id": 5100080,
+  "description_id": 5100081,
+  "icon_id": 674,
+  "difficulty": 1,
+  "entry": {
+    "min_combat_level": 0
+  },
+  "place": {
+    "zone": 1285,
+    "arena": "sg_newbiezone_showdown",
+    "arrive": [
+      454,
+      -27.66,
+      131
+    ],
+    "exit_door": [
+      386,
+      -28.89,
+      221
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "lookout": {
+      "definition_id": 930060,
+      "name": "Hooligan",
+      "name_id": 5100401,
+      "model_id": 203,
+      "rank": "normal",
+      "boss": false,
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 9
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "collin": {
+      "definition_id": 930046,
+      "name": "Collin",
+      "name_id": 5100267,
+      "model_id": 476,
+      "rank": "elite",
+      "boss": false,
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 10
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "mac": {
+      "definition_id": 920002,
+      "name": "Mac",
+      "name_id": 5100344,
+      "model_id": 3897,
+      "rank": "boss",
+      "boss": true,
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 10
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    }
+  },
+  "actors": {
+    "crate_left": {
+      "definition": "lookout",
+      "at": [
+        452,
+        -28.35,
+        143
+      ]
+    },
+    "crate_right": {
+      "definition": "lookout",
+      "at": [
+        457,
+        -27.87,
+        140
+      ]
+    },
+    "bend": {
+      "definition": "lookout",
+      "at": [
+        436,
+        -27.79,
+        156
+      ]
+    },
+    "pass": {
+      "definition": "lookout",
+      "at": [
+        410,
+        -31.32,
+        155
+      ]
+    },
+    "collin": {
+      "definition": "collin",
+      "at": [
+        404,
+        -32.47,
+        168
+      ]
+    },
+    "sentry": {
+      "definition": "lookout",
+      "at": [
+        407,
+        -29.63,
+        185
+      ]
+    },
+    "sentry_left": {
+      "definition": "lookout",
+      "at": [
+        402,
+        -30.02,
+        182
+      ]
+    },
+    "mac": {
+      "definition": "mac",
+      "at": [
+        387,
+        -28.89,
+        215
+      ]
+    }
+  },
+  "objectives": [
+    {
+      "id": "defeat_mac",
+      "kind": "defeat",
+      "text_id": 5100372,
+      "target": {
+        "actor": "mac"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "mac_challenges",
+      "when": {
+        "player_within": {
+          "point": "campfire",
+          "m": 14
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 38431
+          },
+          "on": "actor:mac"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 0,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75094,
+        "name_id": 131978,
+        "icon_id": 3153,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75381,
+        "name_id": 131125,
+        "icon_id": 1194,
+        "job": 2
+      },
+      {
+        "item_id": 76225,
+        "name_id": 133233,
+        "icon_id": 5407,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 75064,
+        "name_id": 131948,
+        "icon_id": 3221,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75316,
+        "name_id": 131060,
+        "icon_id": 1194,
+        "job": 11
+      },
+      {
+        "item_id": 76095,
+        "name_id": 133103,
+        "icon_id": 5353,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 75154,
+        "name_id": 132038,
+        "icon_id": 3157,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75511,
+        "name_id": 131255,
+        "icon_id": 1194,
+        "job": 12
+      },
+      {
+        "item_id": 76409,
+        "name_id": 133417,
+        "icon_id": 5068,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 75124,
+        "name_id": 132008,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75446,
+        "name_id": 131190,
+        "icon_id": 1194,
+        "job": 32
+      },
+      {
+        "item_id": 76335,
+        "name_id": 133343,
+        "icon_id": 5465,
+        "job": 32
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 75004,
+        "name_id": 131888,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75186,
+        "name_id": 130930,
+        "icon_id": 1194,
+        "job": 35
+      },
+      {
+        "item_id": 75749,
+        "name_id": 132757,
+        "icon_id": 2407,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75034,
+        "name_id": 131918,
+        "icon_id": 3130,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75251,
+        "name_id": 130995,
+        "icon_id": 1194,
+        "job": 43
+      },
+      {
+        "item_id": 75870,
+        "name_id": 132878,
+        "icon_id": 5654,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "wheel_coins": 26
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "client",
+      "evidence": "Global.Text 5100080/5100081 card, 5100372 goal, 5100344 Mac, 5100267 Collin, 5100401 Hooligan; 4420105/4420111 opening stage. Keep definition 920002 so the boss knockout advances 910011 to Return to Bartle, not the wheel or entrance."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Fanbyte fr_place_Cobblestone_Showdown, Tier 1: four named items per job, Battle Item Mystery Pack (10482) and 26 coins. JrQj6bJmXhE 386-436 s and tL5gtHPAa5g 390-548 s: crate camp, tunnel, Mac at the cages at the second fire, 38431, single goal, wheel, return."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) This integrated roster needs one native load of sg_newbiezone_showdown. Positions sampled from scene mesh. Guard counts, identities along the route, detection, ranks and XP reconstructed. Collin inferred from Mac’s line and the NewbieZone Collin flag (5100334). The side packs are not extra objectives. Opening reward stays with Bartle."
+    }
+  ],
+  "points": {
+    "campfire": [
+      [
+        385.55,
+        -28.89,
+        215.18
+      ]
+    ]
+  }
+}

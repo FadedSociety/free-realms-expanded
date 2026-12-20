@@ -172,13 +172,12 @@ impl Pack {
         let bearing = self.bearing;
         self.bearing += self.step;
         let [x, y, z] = self.center;
-        // A loaded arena grid must cover the approach, not just the destination. Try a
+        // Loaded floor data must cover the approach, not just the destination. Try a
         // shorter approach before falling back to the authored point at a cliff or void.
-        let grid = self.ground.0.as_ref().is_some_and(|(t, zone)| t.grid(*zone).is_some());
         let (sin, cos) = bearing.sin_cos();
         let mut at = self.center;
-        if !grid {
-            // Many random encounters ship no height grid. Interpolate toward the authored
+        if !self.ground.has_floor_data() {
+            // Many random encounters ship no floor data. Interpolate toward the authored
             // floor height, without extrapolating a slope beyond the source point.
             let t = self.radius / horizontal_distance(self.center, authored).max(self.radius);
             return [x + self.radius * cos, y + (authored[1] - y) * t, z + self.radius * sin];
@@ -372,8 +371,10 @@ impl EncounterEngine {
                 .extend(enemy_health(a.guid, health, a.max_health));
             guids.push(a.guid);
         }
-        out.replies.push(instance_relevance(&guids, false));
-        out.replies.push(objective(2, d.objective_id, 0));
+        out.replies.extend(instance_relevance(&guids, false));
+        if !d.completion_only {
+            out.replies.push(objective(2, d.objective_id, 0));
+        }
         out.changed = true;
     }
 }

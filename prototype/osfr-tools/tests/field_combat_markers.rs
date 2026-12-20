@@ -1,6 +1,6 @@
 //! T879: field enemies and battle spawners show a kind-3 "Combat" marker (35/10), sent right
-//! after the actor's 35/2. rc-0136: a field enemy sends the compact row (guid, kind) live sent
-//! for every fighting actor; a battle spawner keeps the full, named row. The rows are content (`combat_marker` in `field_enemies.json` and
+//! after the actor's 35/2. Fighting actors send a compact row (guid, kind); battle starters,
+//! including linked field actors, send the full, named row. The rows are content (`combat_marker` in `field_enemies.json` and
 //! `field_battles.json`, per-actor override or `"off"`), so every expectation is read from the
 //! shipped files. Every path that spawns a field enemy is driven through the production engine:
 //! the zone-ready batch, a quest unlock, a respawn, and the shared-field `initialization`; the
@@ -9,7 +9,7 @@
 //! Client rules: the 35/10 handler skips a guid the client has not spawned (`00984960`), a full
 //! record needs an image key that resolves to a minimap image (`01025670`), and the marker dies
 //! with the actor (so no 35/11). The decoder is `support/quest_marker_packets.rs`.
-use osfr_tools::world::NpcVisibility;
+use osfr_tools::{startup_world::parse_add_npc, world::NpcVisibility};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs};
 
@@ -21,7 +21,7 @@ mod json_support;
 mod quest_marker_packets;
 
 use field_enemy_fixture::{Fixture, content_dir, spawned};
-use quest_marker_packets::{Marker, compact_rows, markers, spawn_index};
+use quest_marker_packets::{Marker, compact_rows, cursors, markers, spawn_index};
 
 /// The shipped battle whose spawner the battle tests use.
 const BATTLE: u32 = 96;
@@ -91,6 +91,32 @@ fn marker_after_spawn(packets: &[Vec<u8>], guid: u64) -> Option<Marker> {
     })
 }
 
+fn assert_starter(packets: &[Vec<u8>], row: &Value, shared: &Value) -> [f32; 3] {
+    let guid = row["guid"].as_u64().unwrap();
+    let mine = |p: &&Vec<u8>| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes();
+    let mut adds = packets.iter().filter(mine);
+    let npc = parse_add_npc(adds.next().expect("starter spawn")).unwrap();
+    assert!(adds.next().is_none(), "one body per starter");
+    assert_eq!(npc.npc_name, row["name"].as_str().unwrap());
+    assert_eq!(npc.name_string_id, row["name_id"].as_i64().unwrap() as i32);
+    assert_eq!(npc.model_id, row["model_id"].as_i64().unwrap() as i32);
+    assert_eq!(npc.texture_alias, row["texture_alias"].as_str().unwrap());
+    assert_eq!((npc.disposition, npc.is_interactable, npc.interact_range), (1, 1, 100));
+    assert_eq!((npc.active_profile, npc.nameplate_image_id), (0, 11970));
+    assert_eq!((npc.hide_nameplate, npc.unknown_flag_41, npc.name_scale), (0, 0, 0.0));
+    assert_eq!(
+        marker_after_spawn(packets, guid),
+        Some(expected(shared, guid, i64::from(npc.name_string_id)))
+    );
+    let hover: Vec<_> = cursors(packets).into_iter().filter(|row| row.0 == guid).collect();
+    assert_eq!(hover, [(guid, Some(1), false)], "one starter cursor");
+    assert!(!packets.iter().any(|p| {
+        (p.starts_with(&[35, 0, 5, 0]) && p[4..12] == guid.to_le_bytes())
+            || (p.starts_with(&[35, 0, 35, 0]) && p[12..20] == guid.to_le_bytes())
+    }), "no HP bar or HP statement for a starter");
+    [npc.position[0], npc.position[1], npc.position[2]]
+}
+
 fn rewrite(fixture: &Fixture, edit: impl FnOnce(&mut Value)) {
     let mut file: Value = json_support::read(fixture.field_path());
     edit(&mut file);
@@ -135,25 +161,86 @@ fn a_quest_unlocked_enemy_is_marked_when_it_appears() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|row| row["quest_ids"] != json!([]))
-        .expect("the shipped content has a quest-gated enemy");
+        .find(|row| {
+            row["quest_ids"] != json!([])
+                && row["instance_enemy"] == true
+                && row["attacks_in_overworld"] == false
+        })
+        .expect("the shipped content has a quest-gated starter");
     let guid = row["guid"].as_u64().unwrap();
     let quest = row["quest_ids"][0].as_u64().unwrap() as u32;
     let mut engine = Fixture::shipped().load();
+    engine.load_field_battles(&content_dir().join("field_battles.json")).unwrap();
     engine.on_zone_ready(11, 0).unwrap();
-    let packets = engine.set_active_quests(&BTreeSet::from([quest])).replies;
-    assert_eq!(
-        marker_after_spawn(&packets, guid),
-        Some(enemy_marker(&file["combat_marker"], guid))
-    );
+    let quests = BTreeSet::from([quest]);
+    let packets = engine.set_active_quests(&quests).replies;
+    let at = assert_starter(&packets, row, &file["combat_marker"]);
+    let mut field = engine.take_shared_fields().unwrap();
+    field.set_active_quests(&BTreeSet::new(), &BTreeSet::new());
+    assert!(field.initialization(guid).unwrap().is_empty());
+    field.set_active_quests(&quests, &BTreeSet::new());
+    let packets = field.initialization(guid).unwrap();
+    assert_eq!(assert_starter(&packets, row, &file["combat_marker"]), at);
+}
+
+#[test]
+fn a_walking_starter_keeps_its_pose_and_position_for_a_late_observer() {
+    let fixture = Fixture::copied();
+    let file = field_file();
+    let mut row = file["enemies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["instance_enemy"] == true && r["attacks_in_overworld"] == false)
+        .unwrap()
+        .clone();
+    let guid = row["guid"].as_u64().unwrap();
+    row["quest_ids"] = json!([]);
+    row["spawn_area"] = json!({
+        "id": "starter-walk", "centre": row["position"], "radius": 5.0, "count": 1
+    });
+    rewrite(&fixture, |file| {
+        let rows = file["enemies"].as_array_mut().unwrap();
+        *rows.iter_mut().find(|r| r["guid"] == guid).unwrap() = row.clone();
+    });
+    let marker = &file["combat_marker"];
+    let mut engine = fixture.load();
+    engine.load_field_battles(&content_dir().join("field_battles.json")).unwrap();
+    let ready = engine.on_zone_ready(11, 0).unwrap();
+    let home = assert_starter(&ready.replies, &row, marker);
+    let mut field = engine.take_shared_fields().unwrap();
+    let observer = engine.field_participant(8, [home[0] + 20., home[1], home[2]], true);
+    let (motion, _) = engine.shared_motion(&mut field, &[observer], 1000, 100).unwrap();
+    let walking = |packets: &[Vec<u8>]| packets.iter().any(|p| {
+        p.starts_with(&[35, 0, 8, 0])
+            && p[4..12] == guid.to_le_bytes()
+            && p[12..16] == 2_i32.to_le_bytes()
+    });
+    assert!(walking(&motion.replies), "the existing observer gets loc_walk");
+    let joined = field.initialization(guid).unwrap();
+    let now = assert_starter(&joined, &row, marker);
+    assert_ne!(now, home);
+    assert_eq!(Some(now), field.position(guid));
+    assert!(walking(&joined), "the late observer gets the same loc_walk");
 }
 
 #[test]
 fn a_respawned_enemy_gets_its_marker_again() {
-    const WOLF: u64 = 131_000_102_001;
+    // Exercise a real outdoor combat spawn on the synthetic map. The shipped
+    // Farnum wolves start an instance instead of dying in the overworld.
+    const WOLF: u64 = 100;
     let file = field_file();
-    assert!(field_enemy_fixture::shipped_row(WOLF).is_some());
-    let mut engine = Fixture::shipped().load();
+    let fixture = Fixture::copied();
+    rewrite(&fixture, |data| {
+        data["spawn_groups"] = json!([]);
+        data["enemies"] = json!([{
+            "guid": WOLF, "definition_id": 400, "name": "Synthetic wolf",
+            "model_id": 3, "name_id": 100, "texture_alias": "", "position": [0, 0, 0],
+            "max_health": 100, "damage": 7, "boss": false, "aggro_range": 8,
+            "respawn_seconds": 30, "attacks_in_overworld": true
+        }]);
+    });
+    let mut engine = fixture.load();
     engine.on_zone_ready(11, 0).unwrap();
     let home = engine
         .field_teleport_targets()
@@ -183,10 +270,15 @@ fn a_respawned_enemy_gets_its_marker_again() {
             break;
         }
     }
+    let packets = back.expect("the wolf respawns");
     assert_eq!(
-        marker_after_spawn(&back.expect("the wolf respawns"), WOLF),
+        marker_after_spawn(&packets, WOLF),
         Some(enemy_marker(&file["combat_marker"], WOLF))
     );
+    let npc = parse_add_npc(&packets[spawn_index(&packets, WOLF).unwrap()]).unwrap();
+    assert_eq!((npc.disposition, npc.unknown_flag_41), (0, 1));
+    assert!(packets.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == WOLF.to_le_bytes()));
+    assert!(packets.iter().any(|p| p.starts_with(&[35, 0, 35, 0]) && p[12..20] == WOLF.to_le_bytes()));
 }
 
 #[test]

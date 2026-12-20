@@ -1,0 +1,375 @@
+{
+  "schema_version": 1,
+  "id": 14066,
+  "kind": "battle",
+  "title_id": 73711,
+  "description_id": 73951,
+  "icon_id": 311,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 5,
+    "starter": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        -396.8,
+        -86.12,
+        2217.5
+      ],
+      "roam": 5
+    }
+  },
+  "place": {
+    "zone": 1245,
+    "arena": "bw_random_encounter_01",
+    "arrive": [
+      173,
+      0.39,
+      185
+    ],
+    "heading": [-0.8944, 0, 0.4472],
+    "exit_door": [
+      145,
+      0.34,
+      159
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "w58_nettleseed_nibbler_l5_enemy": {
+      "definition_id": 930015,
+      "name": "Nettleseed Nibbler",
+      "name_id": 45945,
+      "model_id": 3250,
+      "rank": "normal",
+      "damage": 69,
+      "nameplate": "prominent",
+      "power_up_table": "nettleseed_nibbler",
+      "behaviour": {
+        "preset": "field_roamer",
+        "notice": 8
+      }
+    }
+  },
+  "actors": {
+    "nibbler_1": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        164,
+        -0.54,
+        192
+      ]
+    },
+    "nibbler_2": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        142,
+        -0.88,
+        191
+      ]
+    },
+    "nibbler_3": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        138,
+        -1.61,
+        189
+      ]
+    },
+    "nibbler_4": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        111,
+        0.18,
+        193
+      ]
+    },
+    "nibbler_5": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        104,
+        1.87,
+        158
+      ]
+    },
+    "nibbler_6": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        113,
+        0.71,
+        146
+      ]
+    },
+    "nibbler_7": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        115,
+        0.63,
+        150
+      ]
+    },
+    "nibbler_8": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        144,
+        1.45,
+        132
+      ]
+    },
+    "nibbler_9": {
+      "definition": "w58_nettleseed_nibbler_l5_enemy",
+      "at": [
+        170,
+        0.9,
+        163
+      ]
+    }
+  },
+  "objectives": [
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 73947,
+      "target": {
+        "all": true
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 0,
+    "job_xp": 107,
+    "wheel": [
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 75410,
+        "name_id": 131154,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75377,
+        "name_id": 131121,
+        "icon_id": 549,
+        "job": 2
+      },
+      {
+        "item_id": 75097,
+        "name_id": 131981,
+        "icon_id": 3217,
+        "job": 2
+      },
+      {
+        "item_id": 76226,
+        "name_id": 133234,
+        "icon_id": 2480,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76096,
+        "name_id": 133104,
+        "icon_id": 2346,
+        "job": 11
+      },
+      {
+        "item_id": 75067,
+        "name_id": 131951,
+        "icon_id": 3145,
+        "job": 11
+      },
+      {
+        "item_id": 75345,
+        "name_id": 131089,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75312,
+        "name_id": 131056,
+        "icon_id": 549,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76410,
+        "name_id": 133418,
+        "icon_id": 2428,
+        "job": 12
+      },
+      {
+        "item_id": 75157,
+        "name_id": 132041,
+        "icon_id": 3253,
+        "job": 12
+      },
+      {
+        "item_id": 75540,
+        "name_id": 131284,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75507,
+        "name_id": 131251,
+        "icon_id": 549,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 76336,
+        "name_id": 133344,
+        "icon_id": 2508,
+        "job": 32
+      },
+      {
+        "item_id": 75127,
+        "name_id": 132011,
+        "icon_id": 3129,
+        "job": 32
+      },
+      {
+        "item_id": 75475,
+        "name_id": 131219,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75442,
+        "name_id": 131186,
+        "icon_id": 549,
+        "job": 32
+      },
+      {
+        "item_id": 75007,
+        "name_id": 131891,
+        "icon_id": 3111,
+        "job": 35
+      },
+      {
+        "item_id": 75215,
+        "name_id": 130959,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75182,
+        "name_id": 130926,
+        "icon_id": 549,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75750,
+        "name_id": 132758,
+        "icon_id": 2379,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 75037,
+        "name_id": 131921,
+        "icon_id": 3123,
+        "job": 43
+      },
+      {
+        "item_id": 75280,
+        "name_id": 131024,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75247,
+        "name_id": 130991,
+        "icon_id": 549,
+        "job": 43
+      },
+      {
+        "item_id": 75871,
+        "name_id": 132879,
+        "icon_id": 4961,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 54
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 311 (icon_ui_combatstart_panelgraphicbriarwood.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "video",
+      "evidence": "KLx739bZjNs 0:30, 0:52, 1:02 and 1:08: red hits of 65, 71, 69 and 71. (R) Use 69 as the unmodified hit; the recorded Ninja's defense is unknown."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 73711, 73951, 73947 and 45945; enemies.json 930015 uses model 3250 (maneatingplant.adr), the Nettleseed field starter."
+    },
+    {
+      "kind": "video",
+      "evidence": "KLx739bZjNs 0:00-1:48: scattered red dots among the two eastern pink caps and western yellow cap, snapping weeds, 1/9 at 0:14, 8/9 at 1:28, last KO then Return to Private Chaggis and win. No shambler boss."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Sanctuary BJX Battles.json 51: card icon 313, zone 1245. The missing mushroom model and generated waves do not match the recording."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) KLx739bZjNs: face along the first 4 seconds of movement. The runner reaches the door at 1:46, last map fix near (145,159)."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Nettleseed Nibblers! (revision 10367), data/content/dungeons/nettleseed_nibblers.json: level 5, difficulty 3, 107 Stars, six job wheels with 54 coin slot. 34 coins is members only, not a base award."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Entry approximates the first filmed position, not a captured zone-in. Pre-aggro markers and combat stops registered to bw_random_encounter_01 at about 0.58 px/m; each height sampled on the scene mesh. Individual positions, local roam and combat tuning are estimates. This scene needs one native load."
+    }
+  ]
+}

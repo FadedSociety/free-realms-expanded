@@ -10,12 +10,26 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 14066,
+                "goal": "main",
+                "count": 9,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "KLx739bZjNs 0:14-1:48: nine Nettleseed Nibblers through victory."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): fight 14066 is not shipped and no single fork battle exists for the scene (held: mushroom_shambler: model 478 is treesoldier_mushroom.adr, which no client pack holds)."
+                "evidence": "(R) Goals map onto fights/14066.json. The recorded targets are the field starter's weeds, not the fork's unavailable mushroom shambler."
               }
             ]
           }

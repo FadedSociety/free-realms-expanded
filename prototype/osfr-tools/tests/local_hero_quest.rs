@@ -10,7 +10,7 @@
 //!
 //! These tests drive the production in-world router (`Gameplay::handle_in_world` ->
 //! `gameplay/npc.rs` -> `QuestEngine`), the 41/108 Go and 41/109 leave of the battle and the
-//! production shared-field seams, never engine internals. The starter, its fight and the
+//! unrelated Hooligans' own instance, never engine internals. The starter, its fight and the
 //! arena's arrival spot are read from the shipped data, not pinned here.
 //!
 //! Client wire evidence used here:
@@ -34,6 +34,8 @@
 mod archer_entry;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 
 use archer_entry::recruit_spawn;
 use npc_quest_chain::*;
@@ -44,7 +46,6 @@ use osfr_tools::{
     gameplay::{Gameplay, Outcome},
     quest_engine::QuestStatus,
 };
-use std::collections::BTreeSet;
 
 const QUEST: u32 = 3_000_024;
 const COURIER: u64 = 9_000_000_444;
@@ -67,9 +68,8 @@ const DEFEAT_OBJECTIVE: u32 = 1;
 const TALK_OBJECTIVE: u32 = 2;
 /// The `entrances.json` row whose battle is Local Hero's goal.
 const THUG_ENTRANCE: &str = "thugawug_thug";
-/// Two of the always-on level-3 930050 Hooligans of `starting_highroad_hooligans`
-/// (data/content/field_enemies.json): the old goal's kind, which no longer counts.
-const LIVE_HOOLIGANS: [u64; 2] = [131_000_102_004, 131_000_102_005];
+/// The Highroad Hooligan selector: the old goal's kind, not the Thugawug Thug.
+const LIVE_HOOLIGAN: u64 = 131_000_102_004;
 const ATTACK_CHOICE: i32 = 103;
 const A: u64 = 101;
 const B: u64 = 202;
@@ -113,7 +113,7 @@ fn thug_battle() -> ThugBattle {
 fn battle_fixture() -> Fixture {
     let fixture = Fixture::new();
     copy_tree(&content_dir().join("fights"), &fixture.path().join("fights"));
-    for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json"] {
+    for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json", "status_effects.json"] {
         fixture.copy_content(file);
     }
     fixture
@@ -360,30 +360,23 @@ fn the_royal_courier_offers_local_hero_to_every_job() {
 fn five_hooligan_kills_advance_the_hunt_once() {
     let fixture = battle_fixture();
 
-    // The field Hooligans the old goal counted are just field enemies now, killed in the
-    // production shared field by a second player on the quest.
+    // Kills inside a Hooligan's own instance cannot replace the Thugawug battle.
     let (mut hunter, mut hunter_now) = start_local_hero(&fixture, B);
-    let hunter_at = courier_character(B);
-    let mut field = hunter
-        .take_shared_fields()
-        .expect("the opening field is available");
-    let known = BTreeSet::from(LIVE_HOOLIGANS);
-    for target in LIVE_HOOLIGANS {
-        let (out, next) =
-            kill_shared_target(&mut hunter, &mut field, &known, &hunter_at, target, hunter_now);
-        hunter_now = next;
-        assert_eq!(field.health(target), Some(0));
+    let field = read_json(&content_dir().join("field_enemies.json"));
+    let row = field["enemies"].as_array().unwrap().iter()
+        .find(|row| row["guid"] == LIVE_HOOLIGAN).unwrap();
+    let at = character_at_for(B, 0, serde_json::from_value(row["position"].clone()).unwrap());
+    let mut arena = quest_battle::enter(&mut hunter, &at, LIVE_HOOLIGAN, QUEST, &mut hunter_now);
+    for _ in 0..2 {
+        let out = quest_battle::kill(&mut hunter, &mut arena, &mut hunter_now);
         assert!(
             !objective_update(&out, QUEST, DEFEAT_OBJECTIVE, 1)
                 && !objective_complete(&out, QUEST, DEFEAT_OBJECTIVE),
             "a 930050 kill produces no Local Hero objective packet"
         );
     }
-    assert_eq!(
-        first_two(&hunter),
-        [0, 0],
-        "field Hooligans no longer count"
-    );
+    quest_battle::leave(&mut hunter, &arena, &mut hunter_now);
+    assert_eq!(first_two(&hunter), [0, 0], "Hooligans no longer count");
 
     let (mut game, mut now) = start_local_hero(&fixture, A);
     let courier = courier_character(A);

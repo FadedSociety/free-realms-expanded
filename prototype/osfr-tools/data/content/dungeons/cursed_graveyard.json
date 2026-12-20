@@ -323,16 +323,7 @@
             }
           ]
         },
-        "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
-          "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Cursed Graveyard.md has no exact instance scene-name field."
-            }
-          ]
-        },
+        "instance_scene_name": {"value": "sg_stillwater_crossing_combat", "reason": null, "source": [{"kind": "reconstructed", "evidence": "(R) 5Su_nfQZyHU 16–24,60–76 s radar matches the Stillwater combat map, its fence, gate, and tall stacked gravestone."}]},
         "goals": {
           "value": [
             {

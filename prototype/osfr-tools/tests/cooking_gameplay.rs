@@ -1,6 +1,8 @@
 //! Private packet simulation. User saves and native client are never touched.
 #[path = "common/cooking_movie.rs"]
 mod movie;
+#[path = "common/field_battle_fixture.rs"]
+mod battle;
 use movie::{send, wrap};
 use osfr_tools::{
     cooking::payload_packet,
@@ -57,15 +59,6 @@ fn select(g: &mut Gateway, id: i32) {
     b.extend(id.to_le_bytes());
     send(g, &b, 1000);
 }
-fn position(g: &mut Gateway, p: [f32; 3]) {
-    let mut b = 125u16.to_le_bytes().to_vec();
-    b.extend(1u64.to_le_bytes());
-    for v in p.into_iter().chain([0.0, 0.0, 1.0]) {
-        b.extend(v.to_le_bytes());
-    }
-    b.extend([0, 0]);
-    send(g, &b, 1000);
-}
 fn count(g: &Gateway, id: i32) -> u32 {
     g.snapshot()
         .gameplay
@@ -106,7 +99,7 @@ fn fixture(stage: u32) -> (Gateway, PathBuf, PathBuf) {
             }
         }
     }
-    let engine = OpeningEngine::load(&content, state.opening.clone()).unwrap();
+    let engine = opening_with_world_givers(&content, &state);
     let giver = engine
         .actors()
         .iter()
@@ -120,14 +113,22 @@ fn fixture(stage: u32) -> (Gateway, PathBuf, PathBuf) {
     (g, content, reference)
 }
 
+fn opening_with_world_givers(
+    content: &std::path::Path,
+    state: &osfr_tools::gameplay::GameplayState,
+) -> OpeningEngine {
+    let mut engine = OpeningEngine::load(content, state.opening.clone()).unwrap();
+    let npcs = osfr_tools::content::npc_content(content);
+    let world = osfr_tools::world::NpcVisibility::load(&npcs).unwrap();
+    osfr_tools::opening_world::share_world_npcs(&mut engine, &world);
+    engine
+}
+
 #[test]
 #[ignore = "requires private versioned Cooking content; no native launch"]
 fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     let (mut g, content, reference) = fixture(910004);
-    let mut engine = OpeningEngine::load(&content, g.snapshot().gameplay.unwrap().opening).unwrap();
-    let npcs = osfr_tools::content::npc_content(&content);
-    let world = osfr_tools::world::NpcVisibility::load(&npcs).unwrap();
-    osfr_tools::opening_world::share_world_npcs(&mut engine, &world);
+    let engine = opening_with_world_givers(&content, &g.snapshot().gameplay.unwrap());
     let giver = engine.active_stage().unwrap().giver_guid;
     let leaf = engine
         .actors()
@@ -148,11 +149,14 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
         .unwrap()
         .clone();
     let initial = g.snapshot();
-    position(&mut g, [0.0; 3]);
+    let [x, y, z] = initial.character.position;
+    let remote = [x + 25.0, y, z];
+    let mut now = 1000;
+    battle::walk(&mut g, 1, remote, &mut now);
     let before = g.snapshot();
     interact(&mut g, giver);
     assert_eq!(g.snapshot(), before);
-    position(&mut g, initial.character.position);
+    battle::walk(&mut g, 1, initial.character.position, &mut now);
     let mut accept = vec![26, 0, 10, 0];
     accept.extend(giver.to_le_bytes());
     accept.extend(1i32.to_le_bytes());
@@ -162,7 +166,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
         bundle.extend(child);
     }
     let before = g.snapshot();
-    assert!(g.handle_at(&bundle, 1000).is_err());
+    assert!(g.handle_at(&bundle, now).is_err());
     assert_eq!(g.snapshot(), before);
     interact(&mut g, giver);
     assert_eq!((count(&g, 2862), count(&g, 2900)), (4, 4));
@@ -170,21 +174,23 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     interact(&mut g, giver);
     assert_eq!(g.snapshot(), accepted);
     // Accepted alone cannot gather out of order or launch the station.
-    position(&mut g, leaf.position);
+    battle::walk(&mut g, 1, leaf.position, &mut now);
     let before = g.snapshot();
     interact(&mut g, leaf.guid);
     assert_eq!(g.snapshot(), before);
-    position(&mut g, station.position);
+    battle::walk(&mut g, 1, station.position, &mut now);
     let before = g.snapshot();
     interact(&mut g, station.guid);
     assert_eq!(g.snapshot(), before);
     select(&mut g, 45); // Selecting also sees the original starter shirt already equipped.
-    position(&mut g, [0.0; 3]);
+    battle::walk(&mut g, 1, remote, &mut now);
     let before = g.snapshot();
     interact(&mut g, leaf.guid);
     assert_eq!(g.snapshot(), before);
-    position(&mut g, leaf.position);
-    select(&mut g, 1);
+    battle::walk(&mut g, 1, leaf.position, &mut now);
+    // The reference character has a complete Brawler outfit but no Adventurer equipment.
+    select(&mut g, 43);
+    assert_eq!(g.snapshot().gameplay.unwrap().profiles.unwrap().active, 43);
     let before = g.snapshot();
     interact(&mut g, leaf.guid);
     assert_eq!(g.snapshot(), before);
@@ -198,7 +204,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
         interact(&mut g, leaf.guid);
     }
     assert_eq!(g.snapshot(), before);
-    position(&mut g, fruit.position);
+    battle::walk(&mut g, 1, fruit.position, &mut now);
     for _ in 0..4 {
         interact(&mut g, fruit.guid);
     }
@@ -219,8 +225,9 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     let before = gated.snapshot();
     interact(&mut gated, station.guid);
     assert_eq!(gated.snapshot(), before);
-    position(&mut g, station.position);
-    select(&mut g, 1);
+    battle::walk(&mut g, 1, station.position, &mut now);
+    select(&mut g, 43);
+    assert_eq!(g.snapshot().gameplay.unwrap().profiles.unwrap().active, 43);
     let before = g.snapshot();
     interact(&mut g, station.guid);
     assert_eq!(g.snapshot(), before);
@@ -236,10 +243,10 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
             .is_some()
     );
     let before = g.snapshot();
-    select(&mut g, 1);
+    select(&mut g, 43);
     interact(&mut g, leaf.guid);
     assert_eq!(g.snapshot(), before);
-    movie::start(&mut g, 1000);
+    movie::start(&mut g, now);
     let playing = g.snapshot();
     let old_id = movie::instance(&g);
     let mut restarted =
@@ -258,29 +265,36 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     assert_eq!((count(&restarted, 2862), count(&restarted, 35)), (4, 0));
     interact(&mut restarted, station.guid);
     assert!(movie::instance(&restarted) > old_id);
-    send(&mut restarted, &[26, 0, 42, 0], 1000);
+    send(&mut restarted, &[26, 0, 42, 0], now);
     assert_eq!((count(&restarted, 2862), count(&restarted, 35)), (4, 0));
-    let early = payload_packet(movie::instance(&g), "FRServer_GameWon\t900\t0").unwrap();
+    // The movie sends the active instance and -1, not the default recipe's game ID.
+    let mut win = payload_packet(movie::instance(&g), "FRServer_GameWon\t900\t0").unwrap();
+    win[11..15].copy_from_slice(&(-1i32).to_le_bytes());
     let before = g.snapshot();
-    assert!(g.handle_at(&wrap(&early), 1000).is_err());
+    // Only bundles propagate gameplay errors. Standalone refusals are traced.
+    g.set_trace_enabled(true);
+    let early = send(&mut g, &win, now);
+    assert_eq!(early.trace[0].outcome, "rejected");
+    assert_eq!(early.trace[0].reason.as_deref(), Some("cooking victory before six rounds"));
     assert_eq!(g.snapshot(), before);
-    movie::rounds(&mut g, 1000);
-    let win = payload_packet(movie::instance(&g), "FRServer_GameWon\t900\t0").unwrap();
+    movie::rounds(&mut g, now);
     let before = g.snapshot();
     let mut bundle = vec![0, 25];
     for child in [wrap(&win), wrap(&[39, 0, 14])] {
         bundle.push(child.len() as u8);
         bundle.extend(child);
     }
-    assert!(g.handle_at(&bundle, 1000).is_err());
+    assert!(g.handle_at(&bundle, now).is_err());
     assert_eq!(g.snapshot(), before);
     // Movement during the movie cannot remotely complete the transaction.
-    position(&mut g, [0.0; 3]);
+    battle::walk(&mut g, 1, remote, &mut now);
     let before = g.snapshot();
-    assert!(g.handle_at(&wrap(&win), 1000).is_err());
+    let distant = send(&mut g, &win, now);
+    assert_eq!(distant.trace[0].outcome, "rejected");
+    assert!(distant.trace[0].reason.as_deref().unwrap().contains("completion is outside"));
     assert_eq!(g.snapshot(), before);
-    position(&mut g, station.position);
-    send(&mut g, &win, 1000);
+    battle::walk(&mut g, 1, station.position, &mut now);
+    send(&mut g, &win, now);
     assert_eq!(
         (
             count(&g, 2862),
@@ -314,7 +328,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
             .completed,
         1
     );
-    send(&mut g, &win, 1000);
+    send(&mut g, &win, now);
     assert_eq!(g.snapshot(), won);
     let path = std::env::temp_dir().join(format!(
         "osfr-cooking-integration-{}.json",
@@ -328,16 +342,21 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     for n in [movie::instance(&g), -1, -1] {
         ack.extend(n.to_le_bytes());
     }
-    assert!(send(&mut g, &ack, 1000).replies.is_empty());
+    assert!(send(&mut g, &ack, now).replies.is_empty());
     assert_eq!(g.snapshot(), won);
-    for bad in [vec![26, 0, 42], vec![26, 0, 42, 0, 0]] {
-        assert!(g.handle_at(&wrap(&bad), 1000).is_err());
-        assert_eq!(g.snapshot(), won);
+    // A truncated opcode cannot close the movie; an overlong close reaches
+    // the movie handler but must be rejected without clearing the win.
+    if let Ok(short) = g.handle_at(&wrap(&[26, 0, 42]), now) {
+        assert!(!short.state_changed && short.replies.is_empty());
     }
-    let closed = send(&mut g, &[26, 0, 42, 0], 1000);
+    assert_eq!(g.snapshot(), won);
+    let long = send(&mut g, &[26, 0, 42, 0, 0], now);
+    assert_eq!(long.trace[0].outcome, "rejected");
+    assert_eq!(g.snapshot(), won);
+    let closed = send(&mut g, &[26, 0, 42, 0], now);
     assert!(closed.state_changed && closed.replies.is_empty());
     assert_eq!(g.state().zone_id, 0);
-    position(&mut g, initial.character.position);
+    battle::walk(&mut g, 1, initial.character.position, &mut now);
     interact(&mut g, giver);
     assert_eq!(count(&g, 14794), 1);
     assert_eq!(count(&g, 35), 1);
@@ -347,7 +366,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     login(&mut restored);
     assert_eq!((count(&restored, 35), count(&restored, 2862)), (1, 0));
     let saved = restored.snapshot();
-    send(&mut restored, &win, 1000);
+    send(&mut restored, &win, now);
     assert_eq!(restored.snapshot(), saved);
 }
 
@@ -355,7 +374,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
 #[ignore = "requires private versioned Cooking content; no native launch"]
 fn private_repeat_chef_supplies_once_and_old_campaign_compatibility() {
     let (mut g, content, reference) = fixture(910013);
-    let engine = OpeningEngine::load(&content, g.snapshot().gameplay.unwrap().opening).unwrap();
+    let engine = opening_with_world_givers(&content, &g.snapshot().gameplay.unwrap());
     let giver = engine.active_stage().unwrap().giver_guid;
     interact(&mut g, giver);
     assert_eq!((count(&g, 2862), count(&g, 2900)), (4, 4));

@@ -391,6 +391,12 @@ pub struct DerbyPickup {
     pub response_parameters_bits: [u32; 3],
 }
 
+impl DerbyPickup {
+    fn position(&self) -> [f32; 3] {
+        std::array::from_fn(|k| f32::from_bits(self.position_bits[k]))
+    }
+}
+
 /// (R) When power-ups appear. The capture has nothing on the floor at the start, the first 12.4 s
 /// after Go, then more a few seconds apart, and a spot's pickup back after it is taken.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1363,6 +1369,7 @@ pub struct DerbyService {
     game_id: i32,
     /// The row's MiniGameData name, shown on the offer and the results.
     name_id: i32,
+    pub(crate) panel_image_id: i32,
     rules: DerbyRules,
     phase: DerbyPhase,
     drivers: BTreeMap<ParticipantKey, Driver>,
@@ -1545,6 +1552,7 @@ impl DerbyService {
             instance_id,
             game_id,
             name_id: DEMO_DERBY_LOBBY_NAME_ID,
+            panel_image_id: 9869, // Wildwood demolition (Images.txt)
             rules,
             phase: DerbyPhase::Lobby,
             drivers,
@@ -1796,7 +1804,7 @@ impl DerbyService {
         put_i32(&mut packet, self.instance_id);
         put_i32(&mut packet, -1);
         put_i32(&mut packet, self.game_id);
-        for value in [self.name_id, 0, 0, 1, 0, DEMO_DERBY_TYPE_ID] {
+        for value in [self.name_id, self.panel_image_id, 0, 1, 0, DEMO_DERBY_TYPE_ID] {
             put_i32(&mut packet, value);
         }
         packet.push(0);
@@ -2426,16 +2434,17 @@ impl DerbyService {
             f32::from_bits(position_bits[2]),
         ];
         let driver = &self.drivers[&sender];
+        let Some(at) = driver.pose.as_ref().and_then(pose_position) else { return Ok(Vec::new()) };
+        let offset2 = distance_squared(at, position);
         if driver.recovery.is_some()
             || self.pose_jumps.get(&sender).is_some_and(|until| *until > now_ms)
             || !driver.pose_at_ms.is_some_and(|at| now_ms.saturating_sub(at) <= self.rules.max_pose_age_ms)
-            || !driver.pose.as_ref().and_then(pose_position).is_some_and(|at| {
-                distance_squared(at, position) <= self.rules.pickup_radius.powi(2)
-            })
+            || !offset2.is_finite() || offset2 > self.rules.pickup_radius.powi(2)
         {
             return Ok(Vec::new());
         }
-        self.collect_pickup_at(sender, position, now_ms)
+        // A report can confirm proximity, not move the centre of the collection volume.
+        self.collect_pickup_at(sender, at, now_ms)
     }
 
     fn collect_pickup_at(
@@ -2449,13 +2458,11 @@ impl DerbyService {
             .pickups
             .values()
             .filter_map(|pickup| {
-                let p = [
-                    f32::from_bits(pickup.position_bits[0]),
-                    f32::from_bits(pickup.position_bits[1]),
-                    f32::from_bits(pickup.position_bits[2]),
-                ];
+                let p = pickup.position();
                 let d2 = distance_squared(p, position);
-                (d2.is_finite() && d2 <= radius2).then_some((d2, pickup.id))
+                (d2.is_finite() && d2 <= radius2 && self.driving_surface.as_ref()
+                    .is_none_or(|s| !barriers::separated(&s.barriers, position, p)))
+                    .then_some((d2, pickup.id))
             })
             .min_by(|left, right| left.0.total_cmp(&right.0));
         let Some((_, id)) = nearest else {
@@ -2717,20 +2724,6 @@ impl DerbyService {
         }
         actions.extend(self.drive_npcs(now_ms)?);
         if self.phase == DerbyPhase::Running {
-            if self.npc_driving.is_some() && !self.pickups.is_empty() && self.npc_stepped_ms == Some(now_ms) {
-                let mut positions = [None; MAX_DERBY_DRIVERS];
-                for (slot, driver) in positions.iter_mut().zip(self.drivers.values()) {
-                    if !driver.state.human && driver.state.connected && driver.state.health > 0
-                        && driver.recovery.is_none() && driver.pose_at_ms == Some(now_ms)
-                    {
-                        *slot = driver.pose.as_ref().and_then(pose_position)
-                            .map(|at| (driver.state.key, at));
-                    }
-                }
-                for (key, at) in positions.into_iter().flatten() {
-                    actions.extend(self.collect_pickup_at(key, at, now_ms)?);
-                }
-            }
             let due: Vec<_> = self.drivers.iter().filter_map(|(&key, driver)| {
                 match driver.recovery? {
                     Recovery::ResetAt(at) if at <= now_ms => Some((key, false)),
@@ -2759,6 +2752,7 @@ impl DerbyService {
                     driver.pose = pose;
                 }
                 driver.previous_npc_pose = None;
+                driver.npc_contact_approach = None;
                 driver.human_contact_origin = None;
                 driver.human_ram_velocity = [0.0; 3];
                 driver.npc_target = None;
@@ -2774,9 +2768,13 @@ impl DerbyService {
                 ));
                 driver.state.health = self.rules.start_health;
                 self.pose_jumps.remove(&key);
+                // Relocation ends the old overlap, not the interval between paid hits.
+                for (&(a, b), (_, touch)) in &mut self.contact_times {
+                    if a == key || b == key { *touch = None; }
+                }
+                self.npc_contacts.retain(|&car, (_, other, _)| car != key && *other != key);
                 if !human {
                     driver.state.boost = BOOST_CAPACITY;
-                    self.npc_contacts.remove(&key);
                     if let Some(pose) = pose {
                         self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
                     }
@@ -3086,9 +3084,12 @@ impl DerbyService {
             let lane_to_target = fresh_target && target.is_some_and(|(_, at)|
                 tactics::bumper_line(from, [sx, sz], at, 0.8 * radius)
                     && surface.is_none_or(|s| !barriers::separated(&s.barriers, from, at)));
+            // A lone survivor can otherwise park on the last opponent's reset column
+            // indefinitely. Use the normal exit manoeuvre, never a hit or a teleport.
+            let obstruction = new_contact.or_else(|| self.pending_reset_at(from, now_ms));
             let line = driver.driving_line.course(from, prior_heading, target.map(|(_, at)| at), rival_facing,
                 target.is_some_and(|(j, _)| driver.npc_target == Some(keys[j])),
-                new_contact, fresh_target, lane_to_target, driver.sim_speed, radius, npc, step_ms);
+                obstruction, fresh_target, lane_to_target, driver.sim_speed, radius, npc, step_ms);
             let release = match line {
                 DrivingLine::Exit { bearing, reverse, .. } => Some((bearing, reverse)),
                 _ => None,
@@ -3120,7 +3121,13 @@ impl DerbyService {
                 motion.dodge_ready_at = now_ms.saturating_add(u64::from(self.tactics.dodge_cooldown_ms));
             }
             let traction = traction && dodge.is_none() && !motion.skidding;
-            if traction && let Some(goal) = repair.or_else(|| target.map(|(_, at)| at)).or_else(|| release.map(|_| from)) {
+            let supply = if traction && fresh_target && release.is_none() && shoulder.is_none()
+                && self.tactics.reaction_window_ms != 0 && !self.pickups.is_empty()
+            {
+                target.and_then(|(_, at)| self.supply_on_run(driver, from, at, now_ms, npc.speed_mps))
+            } else { None };
+            let pickup = repair.or(supply);
+            if traction && let Some(goal) = pickup.or_else(|| target.map(|(_, at)| at)).or_else(|| release.map(|_| from)) {
                 let dx = goal[0] - from[0];
                 let dz = goal[2] - from[2];
                 let gap = dx.hypot(dz);
@@ -3134,7 +3141,7 @@ impl DerbyService {
                     if via.is_none() { shoulder = None; }
                     via
                 } else { None };
-                let attacking = repair.is_none() && release.is_none() && via.is_none() && !too_high;
+                let attacking = pickup.is_none() && release.is_none() && via.is_none() && !too_high;
                 if let Some((bearing, _)) = release {
                     wanted = if reverse { bearing + std::f32::consts::PI } else { bearing };
                 } else if let Some(p) = via {
@@ -3380,6 +3387,18 @@ impl DerbyService {
             }
         }
         self.rival_contacts(&keys[..count], &positions[..count], &incoming[..count], now_ms, &mut actions)?;
+        // Collect only on an actual simulation step, not on another room tick at
+        // the same timestamp or on the placement that ends a reset animation.
+        if self.phase == DerbyPhase::Running && !self.pickups.is_empty() {
+            for (i, &key) in keys[..count].iter().enumerate() {
+                let driver = &self.drivers[&key];
+                if !driver.state.human && driver.state.connected && driver.state.health > 0
+                    && driver.recovery.is_none() && let Some(at) = positions[i]
+                {
+                    actions.extend(self.collect_pickup_at(key, at, now_ms)?);
+                }
+            }
+        }
         Ok(actions)
     }
 

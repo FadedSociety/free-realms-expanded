@@ -132,6 +132,10 @@ fn every_ability_resolves_at_every_tier_on_the_ladder() {
                     );
                 }
                 assert_eq!(strike.energy_cost, ability.cost);
+                // A Warrior can change weapons mid-quest. Credit Kick once per basic
+                // cast, even for a cleave or a multi-hit attack.
+                let kicks = strike.credit_ids.iter().filter(|&&id| id == 62004).count();
+                assert_eq!(kicks, usize::from(k.job == 32 && slot == 0), "{} tier {tier}", ability.key);
                 swept.insert((ability.ability_id, tier));
             }
         }
@@ -473,7 +477,7 @@ fn the_third_ability_needs_the_weapon_and_level_twenty() {
 }
 
 #[test]
-fn a_basic_hits_only_the_selected_enemy_or_the_nearest() {
+fn single_target_basics_hit_only_the_selected_enemy_or_the_nearest() {
     let enemies = [body(100, 0.0, 2.0), body(101, 0.0, 3.0), body(102, 0.0, -1.0)];
     for id in ["brawler/glancing_blow+leg_sweep", "brawler/wallop+ready_to_rumble"] {
         for (selected, expected) in [(None, 102), (Some(101), 101)] {
@@ -483,6 +487,17 @@ fn a_basic_hits_only_the_selected_enemy_or_the_nearest() {
             assert_eq!(hit.hits.iter().map(|h| h.0).collect::<Vec<_>>(), [expected]);
         }
     }
+}
+
+#[test]
+fn cheapshot_hammer_wild_swing_hits_the_front_pack_without_spending_energy() {
+    let mut brawler = caster(43, 10, 3, 5);
+    brawler.heading = [0.0, 0.0, 1.0];
+    brawler.energy = 0;
+    let enemies = [body(100, 0.0, 2.0), body(101, 2.0, 3.0), body(102, 0.0, -1.0), body(103, 0.0, 7.0)];
+    let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
+    let hit = resolve(kit("brawler/wild_swing+sucker_punch"), 0, &brawler, &targets).unwrap();
+    assert_eq!(hit.hits, [(100, 776), (101, 776)]);
 }
 
 #[test]
@@ -646,6 +661,7 @@ fn the_loader_refuses_broken_tables() {
     assert!(parse(&|c| c["kits"]["ninja/flame_flash+dragonstrike"]["super"] = "zap".into()).is_err(), "a basic as a super");
     assert!(parse(&|c| c["kits"]["medic/incision+triage"]["items"]["1"] = c["kits"]["wizard/zap+lightning_blast"]["items"]["1"].clone()).is_err(), "an item in two kits");
     assert!(parse(&|c| c["classes"]["basic_plain"]["tier_damage"][0] = 0.into()).is_err());
+    assert!(parse(&|c| c["abilities"]["ember_arrow"]["wire"] = "".into()).is_err());
     assert!(parse(&|c| c["schema_version"] = 2.into()).is_err());
     assert!(parse(&|c| c["traits"]["2"][0]["on"] = "sneeze".into()).is_err(), "unknown trait trigger");
     // Without the kit file the engine keeps its older job skills.
@@ -721,6 +737,120 @@ fn a_super_costs_100_and_energy_returns_at_4_a_second() {
 }
 
 #[test]
+fn wizard_circles_refuse_a_distant_target_without_spending_the_nearby_cast() {
+    let f = Fixture::new(100_000, 0, false);
+    f.patch("field_enemies.json", |data| {
+        data["enemies"][2]["position"][2] = 40.into();
+    });
+    for (item_id, skill) in [(75154, "firestorm"), (75179, "mass_transfigure")] {
+        let mut e = f.load(12, 16);
+        e.equip_weapon(12, WeaponFacts { item_id, ..Default::default() });
+        let far = e.cast_slot(1, 102, [0.; 3], 12, 1000).unwrap();
+        assert_eq!(refusal(&far), Some(288));
+        assert!(dealt(&far).is_empty() && far.abilities_used.is_empty());
+        let cast = e.cast_slot(1, 100, [0.; 3], 12, 1000).unwrap();
+        assert_eq!(energy(&cast), Some(0));
+        assert_eq!(cast.abilities_used[0].0, table().ability(skill).unwrap().ability_id);
+        let victims: std::collections::BTreeSet<_> = kit_fixture::hits(&cast).iter().map(|h| h.1).collect();
+        assert_eq!(victims, [100, 101].into_iter().collect());
+        if skill == "mass_transfigure" {
+            assert!(e.has_status(100, "transfigure", 1000));
+            assert!(!e.has_status(102, "transfigure", 1000));
+        }
+    }
+}
+
+#[test]
+fn forged_challenge_heals_only_after_surviving_the_taunt() {
+    let f = Fixture::new(100_000, 0, false);
+    let mut engine = f.load(43, 20);
+    engine.equip_weapon(43, WeaponFacts { item_id: 910201, ..Default::default() });
+    let skill = table().ability("brawler_s_challenge").unwrap();
+    let window = u64::from(skill.riders.iter().find(|r| r.status == "taunt").unwrap().ms);
+    let due = 1_000 + window;
+    let at = [0.; 3];
+    let hurt = engine.player_health().1 / 2;
+    engine.receive_arena_damage(hurt, 900);
+    let before = engine.player_health();
+    let out = engine.cast_slot(1, 100, at, 43, 1_000).unwrap();
+    assert!(!dealt(&out).is_empty());
+    assert!(engine.has_status(100, "taunt", due - 1));
+    assert_eq!(engine.player_health(), before, "no up-front heal");
+
+    let mut knocked_out = engine.clone();
+    knocked_out.receive_arena_damage(u32::MAX, 1_100);
+    assert_eq!(knocked_out.player_health().0, 0);
+    knocked_out.heal_full();
+    knocked_out.receive_arena_damage(hurt, 1_200);
+    let mut switched = engine.clone();
+    switched.set_player_job(11, 20);
+    switched.set_player_job(43, 20);
+    let healed = |out: &osfr_tools::encounter::EncounterOutcome| {
+        out.replies.iter().filter(|p| p.starts_with(&[35, 0, 35, 0])
+            && p[4..12] == 1u64.to_le_bytes() && p[12..20] == 1u64.to_le_bytes()).count()
+    };
+    assert_eq!(healed(&engine.tick(at, 43, due - 100).unwrap()), 0);
+    let hp = engine.player_health().0;
+    assert_eq!(healed(&engine.tick(at, 43, due).unwrap()), 1);
+    assert_eq!(engine.player_health().0, (hp + 4_750).min(before.1));
+    for mut other in [engine, knocked_out, switched] {
+        assert_eq!(healed(&other.tick(at, 43, due + 500).unwrap()), 0);
+    }
+}
+
+#[test]
+fn helpers_keep_their_cast_origin_and_lifetime_but_not_an_inactive_job() {
+    let f = Fixture::new(100_000, 0, false);
+    for (profile, item_id) in [(11, 75064), (2, 75100)] {
+        let mut e = f.load(profile, 8);
+        e.equip_weapon(profile, WeaponFacts { item_id, ..Default::default() });
+        let cast = e.cast_slot(1, 0, [0.; 3], profile, 1000).unwrap();
+        assert_eq!(energy(&cast), Some(0));
+        assert!(dealt(&cast).is_empty());
+        // A rejected basic cannot redirect the pending helpers.
+        assert!(e.cast_slot(0, 999, [100.; 3], profile, 2000).unwrap().replies.is_empty());
+        assert!(dealt(&e.tick([0.; 3], profile, 2900).unwrap()).is_empty());
+        let first = kit_fixture::hits(&e.tick([0.; 3], profile, 3000).unwrap());
+        assert_eq!(first.iter().map(|h| h.1).collect::<Vec<_>>(), [101, 100]);
+        let mut switched = e.clone();
+        switched.set_player_job(43, 8);
+        assert_eq!(refusal(&switched.cast_slot(1, 0, [0.; 3], profile, 5000).unwrap()), Some(286));
+        assert!(dealt(&switched.tick([0.; 3], 43, 5000).unwrap()).is_empty());
+        // A late tick catches up only the six remaining pairs in the 15 s window.
+        assert_eq!(dealt(&e.tick([0.; 3], profile, 18000).unwrap()).len(), 12);
+        assert!(dealt(&e.tick([0.; 3], profile, 20000).unwrap()).is_empty());
+    }
+}
+
+#[test]
+fn firebomb_triples_damage_not_rings_energy_or_kill_credit() {
+    let weapon = WeaponFacts { item_id: 75029, power: 5, ..Default::default() };
+    let f = Fixture::new(100_000, 0, false);
+    let mut e = f.load(35, 16);
+    e.equip_weapon(35, weapon.clone());
+    let out = e.cast_slot(1, 101, [0.; 3], 35, 1000).unwrap();
+    let hits = kit_fixture::hits(&out);
+    let effects: Vec<_> = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 16, 0]))
+        .map(|p| (u64::from_le_bytes(p[4..12].try_into().unwrap()), i32::from_le_bytes(p[20..24].try_into().unwrap())))
+        .collect();
+    assert_eq!(effects.len(), 4);
+    assert!(effects.contains(&(1, 16118)), "one MIRV at the Archer");
+    for guid in 100..103 {
+        assert!(effects.contains(&(guid, 15377)), "one ring at {guid}");
+        assert_eq!(hits.iter().filter(|h| h.1 == guid).count(), 3);
+    }
+    assert!(out.replies.contains(&wire::animation(1, 1051111, false)));
+    assert_eq!(energy(&out), Some(0));
+    assert_eq!(out.abilities_used, [(62542, Some(400)), (62019, Some(400))]);
+    let weak = Fixture::new(1, 0, false);
+    let mut e = weak.load(35, 16);
+    e.equip_weapon(35, weapon);
+    let out = e.cast_slot(1, 101, [0.; 3], 35, 1000).unwrap();
+    assert_eq!(out.kills.len(), 3);
+    assert_eq!(kit_fixture::hits(&out).len(), 3, "no repeat hit on a fallen target");
+}
+
+#[test]
 fn casts_and_kills_name_the_ability() {
     let f = Fixture::new(1, 0, false);
     let mut e = f.load(35, 1);
@@ -783,6 +913,47 @@ fn captured_cast_uses_the_bar_tier_once_not_once_per_damage_roll() {
     let out = lower.cast_slot(0, 100, [0.0; 3], 2, 1000).unwrap();
     assert_eq!(out.replies[0], wire::cast(1, 1, 4894));
     assert!(!out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])), "no tier-five launch");
+}
+
+#[test]
+fn ember_arrow_draws_once_and_launches_only_at_the_six_forward_victims() {
+    let f = Fixture::new(100_000, 0, false);
+    std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    f.patch("field_enemies.json", |v| {
+        let enemies = v["enemies"].as_array_mut().unwrap();
+        for (id, x, z) in [(103, -1, 4), (104, 0, 4), (105, 1, 4), (106, 0, -1), (107, 0, 16)] {
+            let mut enemy = enemies[1].clone();
+            enemy["guid"] = id.into();
+            enemy["position"] = serde_json::json!([x, 0, z]);
+            enemies.push(enemy);
+        }
+    });
+    let mut e = f.load(35, 16);
+    e.equip_weapon(35, WeaponFacts { item_id: 75029, power: 5, ..Default::default() });
+    let out = e.cast_slot(0, 104, [0.; 3], 35, 1000).unwrap();
+    assert_eq!(out.replies[0], wire::cast(1, 1, 62541), "not Barrage");
+    let launch = &out.replies[1];
+    assert_eq!(&launch[..4], &[36, 0, 4, 0]);
+    assert_eq!(launch[12..16], 6_u32.to_le_bytes());
+    let (rows, data) = launch[16..].split_at(6 * 32);
+    let targets: Vec<_> = rows.chunks_exact(32)
+        .map(|row| u64::from_le_bytes(row[20..28].try_into().unwrap())).collect();
+    assert_eq!(targets[0], 104, "lead with selection");
+    let hits = kit_fixture::hits(&out);
+    for guid in 100..106 {
+        assert!(targets.contains(&guid));
+        assert!(hits.iter().any(|h| h.1 == guid));
+    }
+    assert!(hits.iter().all(|h| targets.contains(&h.1)));
+    assert_eq!(data[8..12], 1102_i32.to_le_bytes());
+    assert_eq!(&data[143..163], b"arrow_projectile.adr");
+    assert_eq!(data[70..74], 15479_i32.to_le_bytes());
+    assert_eq!(data[200..204], data[70..74]);
+    assert_eq!(data[26..30], 5415_i32.to_le_bytes());
+    assert_eq!(data[204..208], data[26..30]);
+    assert!(!out.replies[2..].iter().any(|p| matches!(p.get(..4),
+        Some([36, 0, 3 | 4, 0] | [35, 0, 8 | 16, 0])
+    )), "no duplicate draw or loose effects");
 }
 
 #[test]

@@ -76,6 +76,25 @@ fn a_multi_target_cast_bruises_each_surviving_victim() {
 }
 
 #[test]
+fn precision_keeps_its_fraction_until_marksmanship_has_doubled_the_arrow() {
+    let f = Fixture::new(100_000, 0, false);
+    let bow = WeaponFacts { item_id: 75029, power: 5, ..Default::default() };
+    // Force only the roll. The shipped passives, weapon ladder and hit packets
+    // should give the two numbers shown together at TjpDl22Lwpk 137.3 s.
+    for (chance, expected) in [(0, 2490), (100, 4981)] {
+        configure(&f, "35", "precision", |t| t["passive"]["crit"] = json!(chance));
+        let mut e = f.load(35, 16);
+        e.equip_weapon(35, bow.clone());
+        let out = e.cast_slot(0, 101, HERE, 35, 1000).unwrap();
+        assert_eq!(hits(&out)[0], (1, 101, expected));
+    }
+    // Below level 10 only the ordinary 1.5 multiplier applies.
+    let mut e = f.load(35, 9);
+    let out = e.cast_slot(0, 101, HERE, 35, 1000).unwrap();
+    assert_eq!(dealt(&out), [1343; 3]); // 853 × 1.05 × 1.5
+}
+
+#[test]
 fn each_critical_hit_grants_energy_after_the_cast_cost() {
     let f = Fixture::new(100_000, 0, false);
     configure(&f, "2", "ultimate_power", |t| {

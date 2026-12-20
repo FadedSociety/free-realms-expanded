@@ -10,12 +10,56 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 13076,
+                "goal": "main",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "eKu9opRtAKU 328–410 s: killing Venoxa opens the exit."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13076,
+                "goal": "garros",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "eKu9opRtAKU 8,236 s: Defeat Garros listed from the start and checked at his death."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 3,
+                "fight_id": 13076,
+                "goal": "bonus",
+                "count": 6,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "eKu9opRtAKU 30/46/62/96/122/134 s: six tarantula tunnels, credited separately from the spiders."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
+                "kind": "video",
+                "evidence": "eKu9opRtAKU 8–422 s: descending ramp, six webbed tunnels, left branch for Garros, temple dais and exit. NPOUNxzd-wI independently matches the same minimap."
+              },
+              {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/13076.json (scripts/dungeon_fights.py)."
               }
             ]
           }
@@ -286,12 +330,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "gw_buried_temple",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Precursor Ruins.md has no exact instance scene-name field."
+              "kind": "video",
+              "evidence": "eKu9opRtAKU 8–422 s: descending ramp, six webbed tunnels, left branch for Garros, temple dais and exit. NPOUNxzd-wI independently matches the same minimap."
+            },
+            {
+              "kind": "client",
+              "evidence": "gw_buried_temple.gzne, area 6024, Resources/SKY/sky_buried_temple.xml and the artifact dais at (189.76,73.25,339.34)."
             }
           ]
         },

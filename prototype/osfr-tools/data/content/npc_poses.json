@@ -6,7 +6,9 @@
     "spawns: per-actor choices. animation_id 1 keeps loc_stand (the client then fidgets on its own, 00970b60). keep_height gives a body the floor would move the evidence that its authored height is right; every other body is set onto the floor at load.",
     "props: client models that are things, not bodies (no walk, run, emote, fidget or combat clip in their own .adr); they keep the height they were placed at, because the warpstones of the original server stand 0.8-1.0 m and its radio 1.6 m above the floor (startup/snapshot.json): the origin of a prop is not its foot. Bodies are set onto the floor.",
     "Evidence: the model clips (client), video frames where quoted, the 2014 prop placements (fires, bedrolls) for camp rows; everything else is (R), inferred from the model's own clips and the row's role.",
-    "L1219 (A46): the pixie-child sit row (models 241, 12, 242, 11 on loop 2110) is gone: the client draws that loop from fairy_children_amb_sit_loop.gr2, which no host serves (lab/reports/dead-assets-20261105/dead.tsv); the bodies stand on loc_stand with fairy_children_loc_fidget_01-04 (R)"
+    "Troll peasants 166 and 167 use their own stand and fidgets. All three pick loops (2130, 2140, 2160) are missing from the PC packs and lab/reports/dead-assets-20261105/dead.tsv lists each as unavailable.",
+    "L1219 (A46): the pixie-child sit row (models 241, 12, 242, 11 on loop 2110) is gone: the client draws that loop from fairy_children_amb_sit_loop.gr2, which no host serves (lab/reports/dead-assets-20261105/dead.tsv); the bodies stand on loc_stand with fairy_children_loc_fidget_01-04 (R)",
+    "The PC packs lack farmer shoveling, chugawug sweeping, ghost dwarf mining, cow grazing, hog eating, ewe grazing, monkey turntable and penguin surf sit (lab/reports/dead-assets-20261105/dead.tsv). Keep the installed hoeing and mining loops; let the other bodies use their own stand and fidgets."
   ],
   "models": [
     {
@@ -55,10 +57,9 @@
       "model_file_name": "chugawug_m_miner_01.adr",
       "role": "miner",
       "animation_ids": [
-        2100,
-        2120
+        2100
       ],
-      "source": "(R) the chugawug miner's own mining and sweeping loops; its conveyor loop needs a conveyor, so it is not a default. Clips: 2100 chugawug_miner_amb_mining_loop; 2120 chugawug_miner_amb_sweeping_loop"
+      "source": "(R) the chugawug miner's own mining loop. Clips: 2100 chugawug_miner_amb_mining_loop"
     },
     {
       "model_ids": [
@@ -74,40 +75,14 @@
     },
     {
       "model_ids": [
-        10
-      ],
-      "model_file_name": "ghostdwarf_m_miner_01.adr",
-      "role": "miner",
-      "animation_ids": [
-        2100
-      ],
-      "source": "(R) the ghost dwarf miner's own mining loop (dwarfghost_mine); slash and scare are attacks. Clips: 2100 dwarfghost_amb_mine_loop"
-    },
-    {
-      "model_ids": [
-        166,
-        167
-      ],
-      "model_file_name": "troll_peasant_01.adr, troll_peasant_02.adr",
-      "role": "miner",
-      "animation_ids": [
-        2130,
-        2140,
-        2160
-      ],
-      "source": "(R) the troll peasant's own pick swings (sideways, rock, ground); fire, crouch and scared are scene loops. Clips: 2130 trolls_amb_pick_sideways_loop; 2140 trolls_amb_pick_rock_loop; 2160 trolls_amb_pick_ground_loop"
-    },
-    {
-      "model_ids": [
         488
       ],
       "model_file_name": "chugawug_farmer_m.adr",
       "role": "farmer",
       "animation_ids": [
-        2100,
-        2110
+        2100
       ],
-      "source": "(R) the chugawug farmer's own hoeing and shoveling loops. Clips: 2100 chugawug_farmer_amb_hoeing_loop; 2110 chugawug_farmer_amb_shoveling_loop"
+      "source": "(R) the chugawug farmer's own hoeing loop. Clips: 2100 chugawug_farmer_amb_hoeing_loop"
     },
     {
       "model_ids": [
@@ -119,42 +94,6 @@
         2100
       ],
       "source": "(R) the chugawug farmer's own hoeing loop. Clips: 2100 chugawug_farmer_amb_hoeing_loop"
-    },
-    {
-      "model_ids": [
-        145
-      ],
-      "model_file_name": "cow.adr",
-      "role": "grazer",
-      "animation_ids": [
-        2100
-      ],
-      "source": "(R) a cow grazes: the model's only idle loop, standeat. Clips: 2100 cow_amb_standeat_loop"
-    },
-    {
-      "model_ids": [
-        137,
-        139
-      ],
-      "model_file_name": "pig.adr, warthog.adr",
-      "role": "grazer",
-      "animation_ids": [
-        2100
-      ],
-      "source": "(R) a hog eats: the model's own hog_eat loop. Clips: 2100 hog_amb_eat_loop"
-    },
-    {
-      "model_ids": [
-        3240,
-        350,
-        348
-      ],
-      "model_file_name": "ewe.adr, ewe_shaved.adr",
-      "role": "grazer",
-      "animation_ids": [
-        2110
-      ],
-      "source": "(R) a sheep grazes: the model's own eatheaddown loop. Clips: 2110 ewe_amb_eatheaddown_loop"
     },
     {
       "model_ids": [
@@ -243,28 +182,6 @@
         2100
       ],
       "source": "(R) the rock-star guitarist's own strum loop. Clips: 2100 human_rockstar_m_amb_strum"
-    },
-    {
-      "model_ids": [
-        4618
-      ],
-      "model_file_name": "monkey_m_shuffle.adr",
-      "role": "band",
-      "animation_ids": [
-        2100
-      ],
-      "source": "(R) the DJ monkey's own turntable loop. Clips: 2100 monkey_emo_turntable"
-    },
-    {
-      "model_ids": [
-        1787
-      ],
-      "model_file_name": "penguin_surfer_01.adr",
-      "role": "surfer",
-      "animation_ids": [
-        2100
-      ],
-      "source": "(R) the surfer penguin's only idle loop, sitting on its board. Clips: 2100 penguin_amb_surf_sit_idle"
     },
     {
       "model_ids": [
@@ -495,9 +412,17 @@
       "guid": 9500000443,
       "name": "Barin Battlerock",
       "keep_height": "Legacy spawn height (npcs/*.json placement legacy_data), 0.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
+      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28); P44 (R) idle at crates, no mining face.",
+      "animation_id": 1
     },
     {
+      "guid": 9500000445,
+      "name": "Baxi Sparkletoes",
+      "keep_height": "The sidewalk is 0.74 m above the height grid; preserve the reference height on grid-only installs.",
+      "source": "FabledRealms_0_-20.gcnk, sg_shop_sidewalk_02.adr: both rendered and collision surfaces at Y -14.264."
+    },
+    {
+
       "guid": 9500000448,
       "name": "Bellis",
       "keep_height": "stands level with the 2014 placement wc_table_02.adr (2.2 m away, -0.02 m), 0.8 m above the baked floor: that is its floor, which the bake has no collision for",
@@ -3430,6 +3355,48 @@
       "name": "Murphy",
       "keep_height": "Hot Springs grotto floor, 7.7 m above the baked terrain: the bake lacks the grotto floor he stands on (R)",
       "source": "L1218 native height check (client-baseline-20261115T072602Z)"
+    },
+    {
+      "guid": 100000004837,
+      "name": "Captive pixie",
+      "keep_height": "Paired to cage 4836, 1.58 m above its origin and 0.21 m horizontally. Preserve the suspended Legacy height rather than projecting onto the floor.",
+      "source": "P41, FabledRealms spawn pair 4836/4837 (R)"
+    },
+    {
+      "guid": 100000002360,
+      "name": "Bilbio Strongarm",
+      "animation_id": 1,
+      "source": "P44 (R): by crates, no rock in striking range; use standing idle."
+    },
+    {
+      "guid": 100000002748,
+      "name": "Bristlewood miner",
+      "animation_id": 2100,
+      "source": "P38–39 (R): model 15 mining loop like Gub Cargil; not the generic sweeping loop."
+    },
+    {
+      "guid": 100000002749,
+      "name": "Bristlewood miner",
+      "animation_id": 2100,
+      "source": "P38–39 (R): model 15 mining loop like Gub Cargil; not the generic sweeping loop."
+    },
+    {
+      "guid": 100000002750,
+      "name": "Bristlewood miner",
+      "animation_id": 2100,
+      "source": "P38–39 (R): model 15 mining loop like Gub Cargil; not the generic sweeping loop."
+    },
+    {
+      "guid": 100000002751,
+      "name": "Bristlewood miner",
+      "animation_id": 2100,
+      "source": "P38–39 (R): model 15 mining loop like Gub Cargil; not the generic sweeping loop."
+    },
+    {
+      "guid": 5642803637794112217,
+      "name": "Lost Kitten",
+      "keep_height": "Quest pickup 729 sits in wheelbarrow 1254787642, not on the ground under its tray.",
+      "source": "(R) Little Lost Kitten walkthrough, fourth search at Farmer Murglot’s patch."
     }
   ],
   "props": [

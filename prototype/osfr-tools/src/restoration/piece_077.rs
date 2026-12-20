@@ -1042,8 +1042,8 @@ pub struct WarpRegistry {
     /// Marker id -> the warpstone that must be found before it travels (the comic alias 153).
     /// Boxed: the registry is cloned with every staged packet, so it stays small.
     requires: Box<BTreeMap<i32, i32>>,
-    /// EV: marker id -> the `event_calendar.json` event it is listed for (Halloween Harry's
-    /// Atlas icon), and the events running now; a row whose event is not running is neither in
+    /// EV: marker id -> the `event_calendar.json` event it is listed for (Halloween Harry or
+    /// Candi Ivy), and the events running now; a row whose event is not running is neither in
     /// the `57` table nor travelled to.
     events: BTreeMap<i32, String>,
     running: BTreeSet<String>,
@@ -1106,6 +1106,20 @@ impl WarpRegistry {
             atlas: Some(undiscovered),
             ..Self::default()
         }
+    }
+
+    /// The merchant marker uses the local stone's safe arrival (R), except
+    /// Snowhill where we have a captured arrival for the stall itself.
+    pub(crate) fn merchant_visit(&mut self, stone: i32) -> bool {
+        if self.destination(155).is_none() || !self.destination(stone).is_some_and(|d| d.is_warpstone) {
+            return false;
+        }
+        self.requires.insert(155, stone);
+        true
+    }
+
+    fn merchant_landing(&self) -> Option<i32> {
+        self.requires.get(&155).copied().filter(|&id| id != 3)
     }
 
     /// EV: the markers that exist only for an event (marker id -> event key).
@@ -1172,7 +1186,7 @@ impl WarpRegistry {
             row.notification_type != WARPSTONE_NOTIFICATION || self.attuned.contains(&row.id)
         };
         let listed = self.definitions.iter().filter(|row| self.listed(row.id));
-        let rows: Vec<_> = match self.atlas {
+        let mut rows: Vec<_> = match self.atlas {
             None => (listed.filter(|row| self.attuned.contains(&row.id)).cloned()).collect(),
             Some(Undiscovered::Hidden) => (listed.filter(|row| found(row)).cloned()).collect(),
             Some(Undiscovered::Disabled) => listed
@@ -1186,6 +1200,13 @@ impl WarpRegistry {
                 })
                 .collect(),
         };
+        if let Some(stone) = self.merchant_landing()
+            && let Some(site) = self.definitions.iter().find(|row| row.id == stone)
+            && let Some(pin) = rows.iter_mut().find(|row| row.id == 155)
+        {
+            (pin.x, pin.y, pin.z, pin.heading) = (site.x, site.y, site.z, site.heading);
+            pin.atlas_name.clone_from(&site.atlas_name);
+        }
         point_of_interest_reply_message(&rows)
     }
 
@@ -1235,7 +1256,7 @@ impl WarpRegistry {
         let opcode = u16::from_le_bytes(inner.get(..2)?.try_into().ok()?);
         let body = &inner[2..];
         let result = match opcode {
-            POINT_OF_INTEREST_DEFINITION_REQUEST_OPCODE => self.definition_request(body),
+            POINT_OF_INTEREST_DEFINITION_REQUEST_OPCODE => self.definition_request(body, ctx.zone_id),
             ZONE_TELEPORT_REQUEST_OPCODE => self.zone_teleport(body, ctx, now_ms, world),
             ZONE_SAFE_TELEPORT_REQUEST_OPCODE => self.safe_teleport(body, ctx, now_ms, world),
             WORLD_TELEPORT_REQUEST_OPCODE => self.friend_teleport(body, ctx, now_ms, world),
@@ -1244,8 +1265,12 @@ impl WarpRegistry {
         Some(result.unwrap_or_else(WarpReply::refused))
     }
 
-    fn definition_request(&self, body: &[u8]) -> Result<WarpReply, WarpRejection> {
+    fn definition_request(&self, body: &[u8], zone_id: u32) -> Result<WarpReply, WarpRejection> {
         expect_exact(body, 0).map_err(WarpRejection::MalformedRequest)?;
+        // As at world entry, do not replace another scene's table with open-world pins.
+        if zone_id != OPEN_WORLD_ZONE {
+            return Ok(WarpReply::default());
+        }
         Ok(WarpReply {
             replies: vec![self.definitions_message()],
             ..WarpReply::default()
@@ -1262,7 +1287,7 @@ impl WarpRegistry {
     ) -> Result<WarpReply, WarpRejection> {
         let request = ZoneTeleportRequest::decode(body).map_err(WarpRejection::MalformedRequest)?;
         let id = request.destination_id;
-        let destination = (self.destination(id).filter(|_| self.listed(id)))
+        let mut destination = (self.destination(id).filter(|_| self.listed(id)))
             .ok_or(WarpRejection::UnknownDestination(id))?
             .clone();
         let marker = !destination.is_warpstone;
@@ -1285,6 +1310,13 @@ impl WarpRegistry {
         self.check_context(ctx)?;
         self.check_cooldown(self.last_travel_ms, self.rules.cooldown_ms, now_ms)?;
         self.last_travel_ms = Some(now_ms);
+        if id == 155
+            && let Some(landing) = self.merchant_landing().and_then(|stone| self.destination(stone))
+        {
+            destination.position = landing.position;
+            destination.rotation = landing.rotation;
+            destination.facing_known = landing.facing_known;
+        }
         let mut to = arrive_at_destination(&destination, ctx, world);
         // A marker inside a cave keeps its own height; a warpstone stands on the ground.
         let stored = destination.position[1];

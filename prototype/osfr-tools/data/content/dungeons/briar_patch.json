@@ -23,13 +23,30 @@
                     "evidence": "(R) fights/14075.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14075,
+                "goal": "bonus",
+                "count": 10,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "aqvZX0lVUhY 0, 240, 342 and 404 s: Mutated Shepards 0/10, 4/10, 8/10 and complete before Azure."
+                  }
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
+                "kind": "video",
+                "evidence": "aqvZX0lVUhY 0–458 s: defeat Azure and bonus Mutated Shepards are visible together from the start; Nettalie opens the passage without adding a third goal."
+              },
+              {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14075.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat the Mutated Shepards before Azure is defeated!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14075.json: Azure and ten optional Mutated Shepards."
               }
             ]
           }
@@ -330,12 +347,12 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "bw_briar_patch",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Briar Patch.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "bw_briar_patch.gzne and bw_briar_patch_4_0.gcnk: the fenced passage, sh_bridge_02 and standards around the cauldron platform."
             }
           ]
         },
@@ -403,12 +420,25 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Approach and trap",
+              "value": "Man-Eating Plants and three Briar Patch Wolves, then bears, more plants and four Mutated Shepards at the vortex ambush.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "aqvZX0lVUhY 0–112 s approach, 114–120 s trap, 124–240 s clearing and 4/10."}]
+            },
+            {
+              "label": "Nettalie and Azure",
+              "value": "Defeating Nettalie clears the barrier. Cross the bridge to the remaining Shepards, the cauldron and Azure. Azure can fight before the bonus is complete.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "aqvZX0lVUhY 246–280 s gate and bridge, 342–404 s Azure attacks during the bonus, 458 s primary complete."}]
+            }
+          ],
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Briar Patch.md does not define phase/wave ordering or triggers."
+              "kind": "video",
+              "evidence": "aqvZX0lVUhY 0–462 s; M7GnE6cNlBc 40–70 s shows Azure recovering while the cauldron remains."
             }
           ]
         },

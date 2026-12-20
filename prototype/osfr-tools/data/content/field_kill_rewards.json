@@ -219,17 +219,6 @@
       ]
     },
     {
-      "definition_id": 3592,
-      "coins": 0,
-      "job_xp": 0,
-      "source": [
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Frostfang Snarler (definition 3592) is a quest-gated kill target (F722, review of T699): its defeat reports to the quest and pays no field coins or job XP, so the quest actor cannot be farmed on its respawn. Local policy, not recovered 2014 reward data."
-        }
-      ]
-    },
-    {
       "definition_id": 4857,
       "coins": 0,
       "job_xp": 0,
@@ -250,32 +239,94 @@
           "evidence": "(R) Gloam Creature (definition 920001) is a quest-gated kill target (T730, following F722 for T699's rows): its defeat reports to the quest and pays no field coins or job XP, so the quest actor cannot be farmed on its respawn. Local policy, not recovered 2014 reward data."
         }
       ]
-    }
-  ],
-  "quest_drops": [
+    },
     {
-      "definition_id": 930050,
-      "item_id": 96000002,
-      "chance": 50,
-      "quest_id": 3957502,
+      "definition_id": 1307640,
+      "coins": 0,
+      "job_xp": 0,
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: 'hooligan' drops the item this step counts; the chance is a local value."
+          "evidence": "(R) Under Pressure: quest-only Roughriders report each defeat without repeatable coins or job XP, following the Skullz Brawler policy."
         }
       ]
     },
     {
-      "definition_id": 930060,
+      "definition_id": 1307643,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sarkin's camp defense uses short-respawn Tarantula Ambushers. Each defeat counts for the quest without repeatable coins or job XP."
+        }
+      ]
+    },
+    {
+      "definition_id": 1307647,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Griff's quest-only Ridgerider Loyals report defeats without repeatable coins or job XP."
+        }
+      ]
+    },
+    {
+      "definition_id": 1307648,
+      "coins": 0,
+      "job_xp": 0,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Amaran reports his own defeat separately from the Loyals, with no repeatable coins or job XP."
+        }
+      ]
+    }
+  ],
+  "quest_drops": [
+    {
+      "definition_id": 1404301,
       "item_id": 96000002,
       "chance": 50,
       "quest_id": 3957502,
       "source": [
         {
+          "kind": "client",
+          "evidence": "Global.Text 46224/46226: Tavern Cellar hooligans; 384287/384291 drop mail on death, 384286 Pick up Letters, 46768 Stolen Pile of Mail."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Return to Sender (fr_quest_Return_to_Sender_a364d29c): stolen piles only appear during this quest; retrieve ten, then return to Serge."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: 'hooligan' drops the item this step counts; the chance is a local value."
+          "evidence": "(R) Keep the provisional 50% roll on Cellar Initiates (1404301) and Archers (930012). Use the death position, mail_01.adr (27, stamped envelopes), cursor 17 and arena pickup reach. Small interact loop 5192 inferred from similar pickups; exact model, effect, reach and odds not confirmed by footage."
         }
-      ]
+      ],
+      "in_fight": 14043
+    },
+    {
+      "definition_id": 930012,
+      "item_id": 96000002,
+      "chance": 50,
+      "quest_id": 3957502,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 46224/46226: Tavern Cellar hooligans; 384287/384291 drop mail on death, 384286 Pick up Letters, 46768 Stolen Pile of Mail."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Return to Sender (fr_quest_Return_to_Sender_a364d29c): stolen piles only appear during this quest; retrieve ten, then return to Serge."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the provisional 50% roll on Cellar Initiates (1404301) and Archers (930012). Use the death position, mail_01.adr (27, stamped envelopes), cursor 17 and arena pickup reach. Small interact loop 5192 inferred from similar pickups; exact model, effect, reach and odds not confirmed by footage."
+        }
+      ],
+      "in_fight": 14043
     },
     {
       "definition_id": 1300319,
@@ -295,7 +346,8 @@
           "kind": "reconstructed",
           "evidence": "(R) The boss's drop follows him into the dungeon's own fight (scripts/dungeon_fights.py): definition 1237001 was the clearing battle's copy, which met the player in its first and only wave."
         }
-      ]
+      ],
+      "in_fight": 12370
     },
     {
       "definition_id": 930072,
@@ -307,7 +359,8 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: 'Wraith' drops the item this step counts; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 13072
     },
     {
       "definition_id": 950061,
@@ -317,9 +370,10 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1217: the goal line is client 93021 ('Retrieve the stolen supplies from the wolves by defeating them.'), beside 93020 'Defeat wolves in Frostfang Caverns' in the quest's own block (93003-93023); the wolves are fights/14027.json (the Frostfang Caverns dungeon) kind frostfang_wolf, definition 950061, 12 of them per run (10 placed, 2 in wave w1), which matches the wiki's 0/12; the chance is a local value."
+          "evidence": "(R) lab/tools/quest_wire.py: (R) L1217: the goal line is client 93021 ('Retrieve the stolen supplies from the wolves by defeating them.'), beside 93020 'Defeat wolves in Frostfang Caverns' in the quest's own block (93003-93023); the wolves are fights/14027.json (the Frostfang Caverns dungeon) kind frostfang_wolf, definition 950061, 41 across five packs in Dungeons_Battles Doc pp.96–99. The drop chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14027
     },
     {
       "definition_id": 1407501,
@@ -331,43 +385,47 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 18217 'Gather haunches of meat' (18218 'Gather haunches of meat from the wolves in the Briar Patch.'); the wiki's help says 'You will need to knock out three Briar Patch Wolves to get the updates', and the Briar Patch dungeon is fights/14075.json, kind briar_patch_wolf, definition 1407501, 8 per run; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14075
     },
     {
       "definition_id": 930038,
       "item_id": 96000007,
-      "chance": 50,
+      "chance": 100,
       "quest_id": 3958507,
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; the chance is a local value."
+          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; credit the first qualifying defeat."
         }
-      ]
+      ],
+      "in_fight": 14006
     },
     {
       "definition_id": 930008,
       "item_id": 96000007,
-      "chance": 50,
+      "chance": 100,
       "quest_id": 3958507,
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; the chance is a local value."
+          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; credit the first qualifying defeat."
         }
-      ]
+      ],
+      "in_fight": 14006
     },
     {
       "definition_id": 950015,
       "item_id": 96000007,
-      "chance": 50,
+      "chance": 100,
       "quest_id": 3958507,
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; the chance is a local value."
+          "evidence": "(R) lab/tools/quest_wire.py: (R) L1220: the goal line is client 91222 (91223 'One of those cray wandering about probably has it...'); the wiki's help says 'The Cray Marauders battle is just north of Ancient's Wall. Defeat at least one cray inside this battle to receive the update', and that battle is fights/14006.json (title 73977 'Cray Marauders'): Cray Marauder 930038 x12, Cray Snapper 930008 x2, Cray Marauder Captain 950015; credit the first qualifying defeat."
         }
-      ]
+      ],
+      "in_fight": 14006
     },
     {
       "definition_id": 1404301,
@@ -377,9 +435,10 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: the wiki's walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into the dungeon Tavern Cellar to 'fight your way to the supplies'; that is fights/14043.json (door tavern_cellar in entrances.json), whose own kinds are the Hooligan Brawler 1404301 (6 per run) and Cal 1404313; only they drop the supplies (its Hooligan Archer 930012 also fights in 14021, so it drops nothing here); the chance is a local value."
+          "evidence": "(R) The wiki walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into Tavern Cellar to 'fight your way to the supplies'. Keep the local quest_wire.py selection inside fight 14043 only: Hooligan Initiate 1404301 and Cal 1404313. The exact kinds and chance are not confirmed."
         }
-      ]
+      ],
+      "in_fight": 14043
     },
     {
       "definition_id": 1404313,
@@ -389,9 +448,10 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: the wiki's walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into the dungeon Tavern Cellar to 'fight your way to the supplies'; that is fights/14043.json (door tavern_cellar in entrances.json), whose own kinds are the Hooligan Brawler 1404301 (6 per run) and Cal 1404313; only they drop the supplies (its Hooligan Archer 930012 also fights in 14021, so it drops nothing here); the chance is a local value."
+          "evidence": "(R) The wiki walkthrough (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Supply_Recovery_5c58564d.html) sends you through the cellar door at the back of The Roadhouse into Tavern Cellar to 'fight your way to the supplies'. Keep the local quest_wire.py selection inside fight 14043 only: Hooligan Initiate 1404301 and Cal 1404313. The exact kinds and chance are not confirmed."
         }
-      ]
+      ],
+      "in_fight": 14043
     },
     {
       "definition_id": 1402901,
@@ -403,7 +463,8 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: Terrence's offer on the wiki (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Medic_on_a_Mission_*.html) says the thieving bixies 'live at the top of Sweetwater Climb', and the card says 'Recover the last of the Medical Supplies in Sweetwater Climb'; that is fights/14029.json (door sweetwater_climb in entrances.json), whose Rebel Bixie Warrior 1402901, Mage 1402902, Elite 1402903 and boss Rebel Mage Pollentine 1402919 fight nowhere else, so they drop the supplies; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14029
     },
     {
       "definition_id": 1402902,
@@ -415,7 +476,8 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: Terrence's offer on the wiki (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Medic_on_a_Mission_*.html) says the thieving bixies 'live at the top of Sweetwater Climb', and the card says 'Recover the last of the Medical Supplies in Sweetwater Climb'; that is fights/14029.json (door sweetwater_climb in entrances.json), whose Rebel Bixie Warrior 1402901, Mage 1402902, Elite 1402903 and boss Rebel Mage Pollentine 1402919 fight nowhere else, so they drop the supplies; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14029
     },
     {
       "definition_id": 1402903,
@@ -427,7 +489,8 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: Terrence's offer on the wiki (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Medic_on_a_Mission_*.html) says the thieving bixies 'live at the top of Sweetwater Climb', and the card says 'Recover the last of the Medical Supplies in Sweetwater Climb'; that is fights/14029.json (door sweetwater_climb in entrances.json), whose Rebel Bixie Warrior 1402901, Mage 1402902, Elite 1402903 and boss Rebel Mage Pollentine 1402919 fight nowhere else, so they drop the supplies; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14029
     },
     {
       "definition_id": 1402919,
@@ -439,7 +502,8 @@
           "kind": "reconstructed",
           "evidence": "(R) lab/tools/quest_wire.py: (R) L1222: Terrence's offer on the wiki (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Medic_Medic_on_a_Mission_*.html) says the thieving bixies 'live at the top of Sweetwater Climb', and the card says 'Recover the last of the Medical Supplies in Sweetwater Climb'; that is fights/14029.json (door sweetwater_climb in entrances.json), whose Rebel Bixie Warrior 1402901, Mage 1402902, Elite 1402903 and boss Rebel Mage Pollentine 1402919 fight nowhere else, so they drop the supplies; the chance is a local value."
         }
-      ]
+      ],
+      "in_fight": 14029
     }
   ]
 }

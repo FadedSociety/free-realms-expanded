@@ -184,6 +184,16 @@ pub struct RewardGrant {
     pub source: Vec<SourceTag>,
 }
 
+/// Supplies and instruction delivered once on acceptance, never part of the turn-in payout.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestAcceptance {
+    #[serde(default)]
+    pub recipe_ids: Vec<u32>,
+    #[serde(default)]
+    pub items: Vec<ItemGrant>,
+}
+
 /// (R) T787: an authored bound on one settled minigame result. Every unset field is
 /// unconstrained; a requirement with no bound at all is refused (it would only flip the
 /// objective kind and could never credit), and a bound on a fact the producer does not
@@ -208,6 +218,12 @@ pub(crate) const MAX_MINIGAME_ELAPSED_SECONDS: u32 = 86_400;
 /// One derby results list (`derby::MAX_DERBY_DRIVERS`): the most placements a match
 /// can report.
 pub(crate) const MAX_MINIGAME_PLACEMENT: u8 = crate::derby::MAX_DERBY_DRIVERS as u8;
+
+/// Only these settled movies have authored score goals. Their numbers are
+/// client-reported, never facts for a server-measured result requirement.
+pub(crate) fn reports_movie_score(id: u32) -> bool {
+    matches!(id, 79 | 137 | 180 | 188)
+}
 
 impl MinigameRequirement {
     pub(crate) fn valid(&self) -> bool {
@@ -237,6 +253,7 @@ pub(crate) enum AnyOfFamily {
     /// Combat design section 12: "defeat any of these kinds" as plain `defeat` leaves.
     Defeat,
     CompleteDungeon,
+    FinishMinigame,
 }
 
 /// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
@@ -252,6 +269,7 @@ pub enum AnyOfTarget {
     Defeat { model_id: u32 },
     /// One terminal battle win, under the same id as the plain goal.
     CompleteDungeon { encounter_id: u32 },
+    FinishMinigame { minigame_id: u32 },
 }
 
 impl AnyOfTarget {
@@ -262,6 +280,7 @@ impl AnyOfTarget {
             Self::GatherResource { .. } => AnyOfFamily::GatherResource,
             Self::Defeat { .. } => AnyOfFamily::Defeat,
             Self::CompleteDungeon { .. } => AnyOfFamily::CompleteDungeon,
+            Self::FinishMinigame { .. } => AnyOfFamily::FinishMinigame,
         }
     }
 
@@ -269,6 +288,7 @@ impl AnyOfTarget {
     fn target_id(&self) -> Option<u64> {
         match self {
             Self::Defeat { model_id } => (*model_id != 0).then_some(u64::from(*model_id)),
+            Self::FinishMinigame { minigame_id } => (*minigame_id != 0).then_some(u64::from(*minigame_id)),
             Self::CompleteDungeon { encounter_id } => {
                 (*encounter_id != 0).then_some(u64::from(*encounter_id))
             }
@@ -442,6 +462,16 @@ fn is_zero_u64(value: &u64) -> bool {
     *value == 0
 }
 
+/// Facts from the five-level Artifact Hunt, distinct from a whole-run win.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArtifactCount {
+    Started,
+    Levels,
+    BestLevel,
+    Bowls,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ContentGoal {
@@ -567,6 +597,13 @@ pub enum ContentGoal {
         /// id-only objective the server has always credited.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         require: Option<MinigameRequirement>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        artifact_count: Option<ArtifactCount>,
+        /// A veto on a settled movie win, not a server-measured score.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        min_movie_score: Option<u32>,
+        #[serde(default)]
+        perfect_smash: bool,
         source: Vec<SourceTag>,
     },
     /// (R) T788: the owner's pet performs a trick the client names by id. `trick_id` is a
@@ -584,6 +621,18 @@ pub enum ContentGoal {
     },
     VisitPosition {
         id: u32,
+        zone_id: u32,
+        position: [f32; 3],
+        radius: f32,
+        source: Vec<SourceTag>,
+    },
+    TrickOrTreat {
+        id: u32,
+        source: Vec<SourceTag>,
+    },
+    EmoteAt {
+        id: u32,
+        phrase_id: u32,
         zone_id: u32,
         position: [f32; 3],
         radius: f32,
@@ -667,6 +716,8 @@ impl ContentGoal {
             | Self::PerformPetTrick { id, .. }
             | Self::EquipItem { id, .. }
             | Self::VisitPosition { id, .. }
+            | Self::TrickOrTreat { id, .. }
+            | Self::EmoteAt { id, .. }
             | Self::ClientReported { id, .. }
             | Self::InteractActor { id, .. }
             | Self::CompleteDungeon { id, .. }
@@ -690,6 +741,8 @@ pub struct Quest {
     /// Numeric profile id from jobs.json; no inferred gate from the quest file name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub job: Option<i32>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub members_only: bool,
     /// W104 publication flag: hollow quests are `false` and never offered.
     #[serde(default = "enabled_by_default")]
     pub enabled: bool,
@@ -718,6 +771,8 @@ pub struct Quest {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prerequisite_any_quest_ids: Vec<u32>,
     pub objectives: Vec<ContentGoal>,
+    #[serde(default, deserialize_with = "QuestAcceptance::read_optional", skip_serializing_if = "Option::is_none")]
+    pub acceptance: Option<QuestAcceptance>,
     pub rewards: Vec<RewardGrant>,
     pub source: Vec<SourceTag>,
 }
@@ -739,6 +794,45 @@ pub enum LiveEvent {
 impl Default for LiveEvent {
     fn default() -> Self {
         Self::Admin(false)
+    }
+}
+
+impl QuestAcceptance {
+    // Serde structs also accept positional arrays. An authored grant and each ItemGrant must
+    // name their fields; absent/null remains the ordinary no-grant representation.
+    fn read_optional<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Option<Self>, D::Error> {
+        let Some(raw) = Option::<Value>::deserialize(input)? else { return Ok(None) };
+        if !raw.is_object() || raw.get("items").and_then(Value::as_array)
+            .is_some_and(|items| items.iter().any(|item| !item.is_object()))
+        {
+            return Err(serde::de::Error::custom("acceptance and its item rows must be objects"));
+        }
+        serde_json::from_value(raw).map(Some).map_err(serde::de::Error::custom)
+    }
+
+    /// Validate authored shape and provenance; catalogue references are checked by each consumer.
+    pub fn validate(&self, quest_id: u32, repeatable: bool) -> Result<(), ContentError> {
+        let bad = |detail: &str| ContentError::InvalidRecord {
+            record: format!("quest {quest_id} acceptance"),
+            detail: detail.into(),
+        };
+        if repeatable || (self.items.is_empty() && self.recipe_ids.is_empty()) {
+            return Err(bad("acceptance needs a nonrepeatable quest and at least one item or recipe"));
+        }
+        let mut recipes = HashSet::new();
+        if self.recipe_ids.iter().any(|&id| id == 0 || !recipes.insert(id)) {
+            return Err(bad("acceptance recipe ids must be positive and distinct"));
+        }
+        let mut items = HashSet::new();
+        for item in &self.items {
+            if item.definition_id <= 0 || !items.insert(item.definition_id)
+                || !(1..=i32::MAX as u32).contains(&item.count)
+            {
+                return Err(bad("acceptance needs distinct positive item ids and valid counts"));
+            }
+            check_sources(&format!("quest {quest_id} acceptance item {}", item.definition_id), &item.source)?;
+        }
+        Ok(())
     }
 }
 
@@ -1125,6 +1219,9 @@ impl ContentDb {
                     detail: detail.into(),
                 });
             }
+            if let Some(grant) = &row.acceptance {
+                grant.validate(row.id, row.repeatable)?;
+            }
             for goal in &row.objectives {
                 check_goal_sources(&owner, goal)?;
             }
@@ -1252,6 +1349,12 @@ impl ContentDb {
             for goal in &row.objectives {
                 validate_goal(&owner, goal, &zones, &npcs, &pois, &items, &job_profiles)?;
             }
+            if let Some(grant) = &row.acceptance {
+                for item in &grant.items {
+                    reference(&owner, "acceptance.items.definition_id", item.definition_id,
+                        items.contains(&item.definition_id.to_string()))?;
+                }
+            }
             for reward in &row.rewards {
                 validate_reward(&owner, reward, &items, &job_profiles)?;
             }
@@ -1353,6 +1456,8 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::PerformPetTrick { id, source, .. }
         | ContentGoal::EquipItem { id, source, .. }
         | ContentGoal::VisitPosition { id, source, .. }
+        | ContentGoal::TrickOrTreat { id, source, .. }
+        | ContentGoal::EmoteAt { id, source, .. }
         | ContentGoal::ClientReported { id, source, .. }
         | ContentGoal::InteractActor { id, source, .. }
         | ContentGoal::CompleteDungeon { id, source, .. }
@@ -1547,8 +1652,20 @@ fn validate_goal(
         ContentGoal::FinishMinigame {
             minigame_id,
             require,
+            artifact_count,
+            min_movie_score,
+            perfect_smash,
             ..
         } => {
+            if min_movie_score.is_some_and(|n| !reports_movie_score(*minigame_id) || require.is_some() || !(1..=MAX_MINIGAME_SCORE).contains(&n)) {
+                return Err(shape("min_movie_score needs a positive movie threshold without a server result bound"));
+            }
+            if *perfect_smash && (*minigame_id != 185 || require.is_some()) {
+                return Err(shape("perfect_smash requires Fried Starnut Stick without a server result bound"));
+            }
+            if artifact_count.is_some() && (*minigame_id != 57 || require.is_some()) {
+                return Err(shape("artifact_count requires ungraded Artifact Hunt"));
+            }
             if *minigame_id == 0 {
                 return Err(ContentError::InvalidRecord {
                     record: owner.to_owned(),
@@ -1599,6 +1716,7 @@ fn validate_goal(
                     // the reachability gate resolves a defeat leaf's kind.
                     AnyOfTarget::GatherResource { .. }
                     | AnyOfTarget::Defeat { .. }
+                    | AnyOfTarget::FinishMinigame { .. }
                     | AnyOfTarget::CompleteDungeon { .. } => {}
                 }
             }
@@ -1608,6 +1726,8 @@ fn validate_goal(
         ContentGoal::GatherResource { .. }
         | ContentGoal::CraftRecipe { .. }
         | ContentGoal::VisitPosition { .. }
+        | ContentGoal::TrickOrTreat { .. }
+        | ContentGoal::EmoteAt { .. }
         | ContentGoal::ClientReported { .. } => Ok(()),
         ContentGoal::InteractActor { .. } => validate_interact_actor(goal).map_err(shape),
         ContentGoal::CompleteDungeon { encounter_id, .. } => {

@@ -1,9 +1,10 @@
-//! Party planners and their venues (the early-2010 party update, PB3). A planner NPC books a
+//! Party planners and their venues (the early-2010 party update, PB3). Members can visit the
+//! venue in the open world without booking it. Separately, a planner NPC books a
 //! party instance of its venue for a host, private or for the host's friends and group; the host
 //! invites guests, who arrive through the invite or through the planner while the party runs. A
 //! party ends after a set time or when its host leaves, and everyone goes back where they came
 //! from. This module is the venue table (`party_venues.json`) and a pure registry of live parties:
-//! no I/O after the load, no clock, no sessions. The gateway (`party_routing.rs`) owns the
+//! no I/O after the load, no clock, no session objects. The gateway (`party_routing.rs`) owns the
 //! instances, the transfers and the props; `wire` holds the packets.
 //!
 //! # Evidence
@@ -18,6 +19,8 @@
 //!   9500000172, so no new NPC row is drawn for her.
 //! * The client's own text: the planners' lines 422717 (Preston), 422818 (Courtney) and 422690
 //!   (Mandy), titles 422710, 425220 and 422677, the ticket names 422707, 422705 and 422667.
+//!   Row 422691 accepts a trip; 425221 distinguishes a member's planner trip from a friend's
+//!   teleport. The Ooey Gooey Love lines 427331, 427354 and 427366 name all three member parties.
 //! * The world geometry still holds the 2010 party areas (`lab/reports/world-objects-20261015`):
 //!   `evnt_private_party_ropes_01` around a clearing behind `sg_bixiewood_sign_01` at
 //!   (-1198, 20, 494); two `evnt_world_private_party_tree_01` tree houses at (-700, -11, 522) and
@@ -38,6 +41,7 @@
 pub mod wire;
 
 use crate::{
+    players::SessionId,
     startup_world::{self, NpcSpawn},
     world::{self, InstanceId},
 };
@@ -274,6 +278,17 @@ impl Party {
     }
 }
 
+/// A party can end after a guest starts zoning but before the client reports Loaded. The
+/// return belongs only to that login and only while it is still in the ended instance.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PendingReturn {
+    pub session: SessionId,
+    pub who: u64,
+    pub from: InstanceId,
+    pub back: Back,
+    pub why: &'static str,
+}
+
 /// The live parties of one server and the venue table they book from. Session-only: a restart
 /// ends every party (its instances are gone too).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -281,8 +296,9 @@ pub struct Parties {
     venues: Option<Arc<Venues>>,
     live: Vec<Party>,
     next: u32,
-    /// Each character's open booking dialog: the planner it clicked.
-    prompts: BTreeMap<u64, u64>,
+    /// Planner and expiry of each session's open dialog.
+    prompts: BTreeMap<SessionId, (u64, u64)>,
+    returns: Vec<PendingReturn>,
 }
 
 impl Parties {
@@ -316,16 +332,31 @@ impl Parties {
         self.live.iter().find(|party| party.has_guest(who))
     }
 
-    pub fn open_prompt(&mut self, who: u64, planner: u64) {
-        self.prompts.insert(who, planner);
+    pub fn open_prompt(&mut self, session: SessionId, planner: u64, now_ms: u64) {
+        // (R) A planner confirmation is good for one minute, not a permanent travel permit.
+        self.prompts.insert(session, (planner, now_ms.saturating_add(60_000)));
     }
 
-    pub fn prompt(&self, who: u64) -> Option<u64> {
-        self.prompts.get(&who).copied()
+    pub fn close_prompt(&mut self, session: SessionId, now_ms: u64) -> Option<u64> {
+        let (planner, expires) = self.prompts.remove(&session)?;
+        (now_ms < expires).then_some(planner)
     }
 
-    pub fn close_prompt(&mut self, who: u64) -> Option<u64> {
-        self.prompts.remove(&who)
+    pub fn defer_return(&mut self, pending: PendingReturn) {
+        self.returns.push(pending);
+    }
+
+    /// Forget stale menus and release returns once their session loads or disconnects.
+    pub fn tick(
+        &mut self,
+        now_ms: u64,
+        joined: &BTreeSet<SessionId>,
+        connected: impl Fn(SessionId) -> bool,
+    ) -> Vec<PendingReturn> {
+        self.prompts.retain(|id, (_, expires)| now_ms < *expires && joined.contains(id));
+        self.returns
+            .extract_if(.., |r| joined.contains(&r.session) || !connected(r.session))
+            .collect()
     }
 
     /// The next unused party guid; a full counter wraps past live guids.
@@ -402,6 +433,14 @@ impl Parties {
         }
         party.invited.insert(guest);
         Ok(party.guid)
+    }
+
+    /// Revoke invitations without sending decline notices or removing admitted guests.
+    pub fn retain_invites(&mut self, mut keep: impl FnMut(u64, u64) -> bool) {
+        for party in &mut self.live {
+            let host = party.host;
+            party.invited.retain(|&guest| keep(host, guest));
+        }
     }
 
     /// A declined invite is gone; the guest may still be invited again.

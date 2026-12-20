@@ -9,13 +9,12 @@
 //! home that is not listed here has not been audited.
 #![allow(dead_code)] // each suite uses a subset
 
-use serde_json::Value;
 
 /// Spawn-area id and centre, in `data/content/field_enemies.json` order: the 12
 /// W102 starter camps first; the two T889 tent camps are last.
 pub const VERIFIED_CENTRES: [(&str, [f32; 3]); 32] = [
     ("W102-F1", [-1899.204, -50.59, 307.902]),
-    ("W102-F2", [-1887.867, -51.14, 291.159]),
+    ("W102-F2", [-1886.0, -52.0, 297.0]),
     ("W102-F3", [-1962.89, -46.92, 284.723]),
     ("W102-H1", [-1779.455, -28.88, 562.833]),
     ("W102-H2", [-1792.921, -29.33, 579.55]),
@@ -35,7 +34,7 @@ pub const VERIFIED_CENTRES: [(&str, [f32; 3]); 32] = [
     ("MID-Q1", [-608.0, -2.2, 172.0]),
     ("MID-Q2", [-608.0, -2.1, 160.0]),
     ("HIGH-F3", [-2136.0, -40.2, 516.0]),
-    ("HIGH-F2", [-2148.0, -37.8, 516.0]),
+    ("HIGH-F2", [-2148.0, -38.5, 520.0]),
     ("HIGH-T3", [-512.0, 6.1, 1214.0]),
     ("HIGH-T2", [-512.0, 5.5, 1226.0]),
     ("ELITE-T1", [-408.0, 0.1, 1362.0]),
@@ -70,21 +69,3 @@ pub const fn verified_centre(area: &str) -> [f32; 3] {
     panic!("not an audited field camp centre");
 }
 
-/// A pinned row with its placement masked. T415 moved every camp whose area is
-/// not a W102 starter area, so its position, centre, reference spawn and
-/// provenance text are left out; a stat, level, area or group change still
-/// changes the digest. Any other row is returned unchanged.
-pub fn placement_masked(row: &Value) -> Value {
-    let mut row = row.clone();
-    if row["spawn_area"]["id"]
-        .as_str()
-        .is_some_and(|area| !area.starts_with("W102-"))
-    {
-        let fields = row.as_object_mut().unwrap();
-        for key in ["position", "reference_spawn_guid", "source"] {
-            fields.remove(key);
-        }
-        row["spawn_area"].as_object_mut().unwrap().remove("centre");
-    }
-    row
-}

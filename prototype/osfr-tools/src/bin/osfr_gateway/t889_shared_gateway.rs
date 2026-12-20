@@ -1,5 +1,5 @@
 //! T889: what two clients on one shared gateway get from a field enemy click, from the derby
-//! trainer and from the kart race NPC. Every packet takes the socket path
+//! trainer, from the kart race NPC and from Pirate's Plunder's line. Every packet takes the socket path
 //! (`Session::dispatch_message`, the shared-field step) through `test_support::Table`; nothing
 //! calls an internal.
 #[path = "fishing_fixtures.rs"]
@@ -24,7 +24,8 @@ const HOOLIGAN_AT: [f32; 3] = [-2033.0, -34.1, 634.0];
 const ARCHER: u64 = 100000004675;
 const ARCHER_AT: [f32; 3] = [-2090.0, -25.9, 694.0];
 const WOLF: u64 = 131000102001;
-const WOLF_AT: [f32; 3] = [-1899.204, -50.59, 307.902];
+const THUG: u64 = 100000003966;
+const THUG_AT: [f32; 3] = [502.4146, 3.399731, 2168.283];
 const MAD_JACK: u64 = 9000000391;
 const MAD_JACK_AT: [f32; 3] = [-2253.199, -17.16412, 590.1331];
 const JOHNNY: u64 = 9500000911;
@@ -66,8 +67,8 @@ fn player(
     (character, saved)
 }
 
-/// Two clients at `at`, one on each of `jobs`, entered and settled.
-fn table(tag: &str, at: [f32; 3], jobs: [i32; 2]) -> Option<Table> {
+/// Clients at `at`, one on each of `jobs`, entered and settled.
+fn table<const N: usize>(tag: &str, at: [f32; 3], jobs: [i32; N]) -> Option<Table> {
     if !test_support::bin_test_target("t889") {
         return None;
     }
@@ -83,8 +84,8 @@ fn table(tag: &str, at: [f32; 3], jobs: [i32; 2]) -> Option<Table> {
     Some(table)
 }
 
-fn near_wolf(metres: f32) -> [f32; 3] {
-    [WOLF_AT[0] + metres, WOLF_AT[1], WOLF_AT[2]]
+fn near_thug(metres: f32) -> [f32; 3] {
+    [THUG_AT[0] + metres, THUG_AT[1], THUG_AT[2]]
 }
 
 fn menu(replies: &[Vec<u8>]) -> bool {
@@ -98,35 +99,30 @@ fn health(table: &Table, guid: u64) -> u32 {
 }
 
 #[test]
-fn both_clients_of_one_gateway_open_the_fight_with_a_field_enemy_click() {
-    let Some(mut table) = table("t889-fight", near_wolf(1.0), [BRAWLER, BRAWLER]) else {
+fn both_clients_can_open_the_wolf_instance_but_neither_can_hit_its_starter() {
+    let Some(mut table) = table("t889-fight", [-1898.204, -50.59, 307.902], [BRAWLER, BRAWLER]) else {
         return;
     };
     for index in 0..2 {
         let now = 2_000 + index as u64 * 1_000;
         let before = health(&table, WOLF);
         let opened = table.send(index, &npc(8, WOLF, None), now);
-        assert!(
-            menu(&opened),
-            "client {index}: the click answers the Attack menu"
-        );
+        assert!(!menu(&opened));
+        assert!(opened.iter().any(|p| p.starts_with(&[41, 0, 107, 0])));
         table.send(index, &npc(10, WOLF, Some(103)), now + 100);
-        assert!(
-            health(&table, WOLF) < before,
-            "client {index}: the Attack choice hurts the wolf"
-        );
+        assert_eq!(health(&table, WOLF), before, "a stale Attack must not hit a starter");
     }
 }
 
 #[test]
 fn a_job_without_a_basic_attack_is_told_why_on_the_shared_field() {
-    let Some(mut table) = table("t889-nobasic", near_wolf(1.0), [BRAWLER, NO_BASIC]) else {
+    let Some(mut table) = table("t889-nobasic", near_thug(1.0), [BRAWLER, NO_BASIC]) else {
         return;
     };
-    let before = health(&table, WOLF);
+    let before = health(&table, THUG);
     // Client 1 is on a job with no basic attack; it used to get silence for the Attack choice.
-    assert!(menu(&table.send(1, &npc(8, WOLF, None), 2_000)));
-    let refused = table.send(1, &npc(10, WOLF, Some(103)), 2_100);
+    assert!(menu(&table.send(1, &npc(8, THUG, None), 2_000)));
+    let refused = table.send(1, &npc(10, THUG, Some(103)), 2_100);
     assert!(
         says(&refused, SWITCH_JOB),
         "the Attack choice says why: {refused:?}"
@@ -136,7 +132,7 @@ fn a_job_without_a_basic_attack_is_told_why_on_the_shared_field() {
     for word in [1_i32, 0, 0] {
         cast.extend(word.to_le_bytes());
     }
-    cast.extend(WOLF.to_le_bytes());
+    cast.extend(THUG.to_le_bytes());
     let refused = table.send(1, &cast, 2_200);
     assert_eq!(
         refused,
@@ -144,22 +140,22 @@ fn a_job_without_a_basic_attack_is_told_why_on_the_shared_field() {
         "the cast answers the client's own failure"
     );
     assert_eq!(
-        health(&table, WOLF),
+        health(&table, THUG),
         before,
         "a refused attack hurts nothing"
     );
     // The other client's fight is untouched by it.
-    table.send(0, &npc(10, WOLF, Some(103)), 3_000);
-    assert!(health(&table, WOLF) < before, "the brawler still fights");
+    table.send(0, &npc(10, THUG, Some(103)), 3_000);
+    assert!(health(&table, THUG) < before, "the brawler still fights in Sunstone");
 }
 
 #[test]
 fn a_click_beyond_reach_says_to_move_closer() {
-    let Some(mut table) = table("t889-reach", near_wolf(8.0), [BRAWLER, BRAWLER]) else {
+    let Some(mut table) = table("t889-reach", near_thug(8.0), [BRAWLER, BRAWLER]) else {
         return;
     };
     for index in 0..2 {
-        let replies = table.send(index, &npc(8, WOLF, None), 2_000 + index as u64);
+        let replies = table.send(index, &npc(8, THUG, None), 2_000 + index as u64);
         assert!(!menu(&replies), "client {index}: no menu from 8 m");
         assert!(
             says(&replies, MOVE_CLOSER),
@@ -271,11 +267,8 @@ fn the_wildwood_turnstile_offers_the_race_and_the_derby() {
     assert!(fish_option(&menu, RACE_LABEL).is_none(), "{menu:?}");
 }
 
-/// The Legacy Hooligan (4667) and Hooligan Archer (4675) bodies the playtest clicked were passive
-/// extra spawns: a blue nameplate and `unknown_runtime_guid` on a click. Each now has a hostile
-/// field enemy with the same GUID, which hides the passive copy; both clients can fight it.
 #[test]
-fn the_tent_hooligans_are_hostile_field_enemies_both_clients_can_fight() {
+fn both_clients_see_one_clickable_hooligan_per_body_without_field_health() {
     for (body, at) in [(HOOLIGAN, HOOLIGAN_AT), (ARCHER, ARCHER_AT)] {
         let Some(mut table) = table("t889-tent", [at[0] + 1.0, at[1], at[2]], [BRAWLER, BRAWLER])
         else {
@@ -283,8 +276,6 @@ fn the_tent_hooligans_are_hostile_field_enemies_both_clients_can_fight() {
         };
         table.tick(2_000);
         for index in 0..2 {
-            // One 35/2 AddNpc for the GUID, and it is the hostile one (disposition word 0, red);
-            // the passive Legacy copy is hidden, not drawn a second time as a blue prop.
             let added: Vec<_> = table.seen[index]
                 .iter()
                 .filter(|reply| {
@@ -294,21 +285,21 @@ fn the_tent_hooligans_are_hostile_field_enemies_both_clients_can_fight() {
             assert_eq!(added.len(), 1, "client {index} is shown {body} once");
             assert_eq!(
                 i32::from_le_bytes(added[0][77..81].try_into().unwrap()),
-                0,
-                "client {index} is shown {body} as hostile"
+                1,
+                "client {index} should not see a hostile copy of {body}"
             );
             let now = 3_000 + index as u64 * 1_000;
             let before = health(&table, body);
             let opened = table.send(index, &npc(8, body, None), now);
-            assert!(
-                menu(&opened),
-                "client {index}: the click answers {body}'s Attack menu: {opened:?}"
-            );
+            assert!(opened.iter().any(|p| p.starts_with(&[41, 0, 107, 0])));
+            let card = opened.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+            assert_eq!(&card[51..55], &674_i32.to_le_bytes(), "Hooligan panel for {body}");
             table.send(index, &npc(10, body, Some(103)), now + 100);
-            assert!(
-                health(&table, body) < before,
-                "client {index}: the Attack choice hurts {body}"
-            );
+            assert_eq!(health(&table, body), before);
+            assert!(!table.seen[index].iter().any(|p| {
+                (p.starts_with(&[35, 0, 5, 0]) || p.starts_with(&[35, 0, 35, 0]))
+                    && p[4..12] == body.to_le_bytes()
+            }));
         }
     }
 }
@@ -340,6 +331,63 @@ fn the_collection_plant_near_the_hooligan_tent_is_shown_and_gathered_by_both_cli
     }
 }
 
+/// Opt-in, no timing assertions on a shared host. Includes one movement per client, staged
+/// gameplay, interest, server-side saves, client ticks and queue drains; not kernel UDP latency.
+#[test]
+#[ignore = "private content load probe; use --nocapture --test-threads=1"]
+fn busy_gateway_sweep() {
+    use std::time::Instant;
+    fn measure<const N: usize>() {
+        let Some(mut clients) = table("busy-gateway", TURNSTILE_AT, [BRAWLER; N]) else {
+            return;
+        };
+        let poses: Vec<_> = clients.keys.iter().map(|key| {
+            let state = clients.server.sessions[key].gateway.state();
+            [0.125, 0.0].map(|dx| {
+                let mut body = vec![125, 0];
+                body.extend(state.guid.to_le_bytes());
+                let mut position = state.position;
+                position[0] += dx;
+                for value in position.into_iter().chain(state.rotation) {
+                    body.extend(value.to_le_bytes());
+                }
+                body.extend([2, 255]);
+                body
+            })
+        }).collect();
+        let mut samples = Vec::with_capacity(40);
+        for step in 0..42 {
+            let now = 2_000 + step as u64 * 50;
+            let start = Instant::now();
+            for (index, frames) in poses.iter().enumerate() {
+                clients.send(index, &frames[step % 2], now);
+            }
+            for index in 0..N {
+                tick_client(&mut clients, index, now);
+            }
+            clients.tick(now);
+            let elapsed = start.elapsed().as_micros();
+            if step >= 2 {
+                samples.push(elapsed);
+            }
+            for key in &clients.keys {
+                let position = clients.server.sessions[key].gateway.state().position;
+                assert_eq!(position[0], TURNSTILE_AT[0] + [0.125, 0.0][step % 2]);
+            }
+            for seen in &mut clients.seen {
+                seen.clear();
+            }
+        }
+        samples.sort_unstable();
+        println!("busy clients={N} ticks={} p50_us={} p95_us={} max_us={} over_50ms={}",
+            samples.len(), samples[19], samples[37], samples[39],
+            samples.iter().filter(|&&us| us > 50_000).count());
+    }
+    measure::<2>();
+    measure::<6>();
+    measure::<16>();
+}
+
 /// One `Session::tick` of client `index`, as `Server::step` runs it.
 pub(super) fn tick_client(table: &mut Table, index: usize, now: u64) {
     let key = table.keys[index];
@@ -362,6 +410,74 @@ fn lobby_request(sub: u8, words: &[u32]) -> Vec<u8> {
         packet.extend(word.to_le_bytes());
     }
     packet
+}
+
+#[test]
+fn soccer_lobby_starts_one_match_with_two_or_six_players() {
+    use osfr_tools::soccer_entry::SOCCER_LOBBY;
+
+    fn start<const N: usize>() {
+        let gate = 9_500_001_022;
+        let Some(mut table) = table("frx243", [-154.305, -5.306, 248.930], [BRAWLER; N]) else {
+            return;
+        };
+        for index in 0..N {
+            let guid = index as u64 + 1;
+            let id = table.server.sessions[&table.keys[index]].id;
+            let first = ["April", "Beth", "Colin", "Dana", "Eli", "Fiona"][index];
+            let world = &mut table.server.world;
+            world.identities.insert(guid, SocialIdentity {
+                account_id: guid + 10_000,
+                character_guid: guid,
+                name: SocialName::new(first, "Tester").unwrap(),
+            });
+            world.active_sessions.insert(guid, id);
+            world.joined.insert(id);
+            let opened = table.send(index, &npc(8, gate, None), 2_000);
+            let lobby = fish_option(&opened, 3212).expect("Soccer Lobby");
+            let list = table.send(index, &npc(10, gate, Some(lobby)), 2_100);
+            assert!(list.iter().any(|r| r.starts_with(&[101, 0, 6])));
+        }
+        // Six seats, Snowhill, manual start (the captured 102/2 settings).
+        let create = lobby_request(5, &[1, 0, SOCCER_LOBBY, 3, 16, 3, 17, 31, 13, 15]);
+        table.send(0, &create, 3_000);
+        let room = table.server.world.rooms.room_of(1).unwrap();
+        let id = room.id;
+        assert_eq!(room.capacity, 6);
+        table.send(1, &lobby_request(1, &[id, DERBY_LOBBY]), 3_050);
+        assert!(table.server.world.rooms.room_of(2).is_none());
+        for index in 1..N {
+            table.send(index, &lobby_request(1, &[id, SOCCER_LOBBY]), 3_100);
+        }
+        table.send(0, &lobby_request(3, &[id, SOCCER_LOBBY]), 3_200);
+        room_routing::tick(&mut table.server, 8_300);
+        for index in (0..N).rev() {
+            let guid = index as u64 + 1;
+            assert!(table.server.world.tables[&id].seated(guid));
+            assert_eq!(table.server.world.rooms.watching(guid), None);
+            tick_client(&mut table, index, 8_350);
+            let zone = table.drain(index, 8_350);
+            assert!(zone.iter().any(|p| p.starts_with(&[31, 0])), "seat {index}");
+            table.send(index, &[13, 0], 8_400);
+            let loaded = table.send(index, &[10, 0], 8_401);
+            let offer = loaded.iter().find(|p| p.starts_with(&[39, 0, 16])).expect("soccer offer");
+            assert_eq!(&offer[11..15], &43i32.to_le_bytes());
+            assert_eq!(table.server.sessions[&table.keys[index]].gateway.hosted_table(), Some(u64::from(id)));
+        }
+        let membership = &table.server.membership;
+        let arena = membership.player_location(1).unwrap().instance_id;
+        assert_ne!(arena, 0);
+        for guid in 1..=N as u64 {
+            let member = membership.player_location(guid).unwrap();
+            assert!(member.ready);
+            assert_eq!(member.instance_id, arena, "one private pitch for the room");
+        }
+        table.server.world.leave_rooms(2);
+        let game = &table.server.world.tables[&id];
+        assert!(!game.seated(2) && game.seated(1));
+    }
+    start::<2>();
+    start::<6>();
 }
 
 /// The Demo Derby Lobby over the socket path: both clients open the list at the gate, one creates
@@ -516,4 +632,251 @@ fn a_start_that_times_out_on_its_only_driver_leaves_no_table_and_frees_them() {
     assert!(out.iter().any(|reply| reply.starts_with(&[39, 0, 19])), "the client's game goes");
     assert!(!gateway(&table).gameplay().unwrap().derby_active(), "the driver is out");
     assert_eq!(gateway(&table).hosted_table(), None);
+}
+
+/// A client's UpdateShipPhysics (94/16, 113 bytes after the header): its ship at `at`, bow north,
+/// standing still, as `00ca7350` writes it.
+fn ship_report(guid: u64, at: [f32; 3]) -> Vec<u8> {
+    let mut packet = vec![94, 0, 16, 0];
+    packet.extend(guid.to_le_bytes());
+    packet.extend([0; 9]);
+    let rows = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    for value in rows.into_iter().chain([at[0], at[1], at[2], 1.0]) {
+        packet.extend(f32::to_le_bytes(value));
+    }
+    packet.extend([0; 32]);
+    packet
+}
+
+#[test]
+fn two_clients_sail_one_pirates_match_from_the_line() {
+    sail_one_pirates_match::<2>("t889-pirates-partial");
+}
+
+#[test]
+fn four_clients_sail_one_pirates_match_from_the_line() {
+    sail_one_pirates_match::<4>("t889-pirates-four");
+}
+
+#[test]
+fn five_clients_sail_one_pirates_match_from_the_line() {
+    sail_one_pirates_match::<5>("t889-pirates-full");
+}
+
+/// A full queue starts immediately. A partial one waits; both run the real
+/// shared gateway, character transactions, roster and per-session relays.
+fn sail_one_pirates_match<const N: usize>(tag: &str) {
+    let Some(mut table) = table(tag, MAD_JACK_AT, [BRAWLER; N]) else {
+        return;
+    };
+    let has = |replies: &[Vec<u8>], head: &[u8]| replies.iter().any(|r| r.starts_with(head));
+    for index in 0..N {
+        let (guid, id) = (index as u64 + 1, table.server.sessions[&table.keys[index]].id);
+        let identity = SocialIdentity {
+            account_id: guid + 10_000,
+            character_guid: guid,
+            name: SocialName::new(["Alpha", "Beta", "Gamma", "Delta", "Echo"][index], "Tester").unwrap(),
+        };
+        table.server.world.identities.insert(guid, identity);
+        table.server.world.active_sessions.insert(guid, id);
+        table.server.world.joined.insert(id);
+    }
+    let content = osfr_tools::ship_combat::Content::load(&std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"))
+        .unwrap()
+        .expect("the shipped arenas");
+    let rules = content.queue.clone().expect("the shipped queue");
+    let mut request = vec![141, 0, 1, 0];
+    request.extend(1_u64.to_le_bytes());
+    let listed = table.exchange_complete(0, &request, 1_900);
+    let headers = |packets: &[Vec<u8>]| packets.iter()
+        .map(|p| (p.len(), p[..p.len().min(4)].to_vec())).collect::<Vec<_>>();
+    let list = listed.iter().find(|p| p.starts_with(&[141, 0, 2, 0]))
+        .unwrap_or_else(|| panic!("expected queue list, received {:?}", headers(&listed)));
+    let list = osfr_tools::matchmaking::QueueListResponse::decode(list).unwrap();
+    let slot = list.rows.iter().position(|row| row.queue_id() == rules.queue_id).expect("Plunder");
+    let row = &list.rows[slot];
+    // IZ4GPcc7vXk at 104 s: Room for 4 more; Min Players 1, Max Players 5.
+    assert_eq!(row.wire_dwords[3..=4], [1, 5]);
+    let stats = |table: &mut Table, now| {
+        use osfr_tools::matchmaking::{QueueStatsRequest, QueueStatsResponse};
+        let request = QueueStatsRequest { session_key: 29 }.encode();
+        let replies = table.exchange_complete(0, &request, now);
+        let packet = replies.iter().find(|p| p.starts_with(&[141, 0, 14, 0])).expect("queue stats");
+        let counts = QueueStatsResponse::decode(packet).unwrap();
+        assert_eq!(counts.session_key, 29);
+        (counts.values_a[slot], counts.values_b[slot])
+    };
+    for index in 0..N {
+        let play = if index == 0 {
+            let mut join = vec![141, 0, 3, 0];
+            join.extend([0; 12]);
+            join.extend(rules.queue_id.to_le_bytes());
+            join
+        } else {
+            test_support::portal_play(1059)
+        };
+        let joined = table.send(index, &play, 2_000 + index as u64);
+        let row = joined.iter().find(|r| r.starts_with(&[141, 0, 4, 0]))
+            .unwrap_or_else(|| panic!("expected join, received {:?}", headers(&joined)));
+        assert_eq!(row[4 + 12..4 + 16], rules.queue_id.to_le_bytes(), "client {index}: the queue");
+        assert_eq!(row[4 + 16..4 + 24], (index as u64 + 1).to_le_bytes(), "client {index}: its own");
+        if index == 0 {
+            let mut cancel = vec![141, 0, 6, 0];
+            cancel.extend(&row[4..12]);
+            assert!(!has(&table.send(1, &cancel, 2_000), &[141, 0, 5, 0]));
+            assert!(has(&table.send(0, &cancel, 2_000), &[141, 0, 5, 0]));
+            let again = table.send(0, &play, 2_000);
+            let replacement = again.iter().find(|p| p.starts_with(&[141, 0, 4, 0])).unwrap();
+            assert_ne!(replacement[4..12], row[4..12], "rejoin gets a new request");
+        }
+    }
+    assert_eq!(stats(&mut table, 2_050), (N as u32, 0));
+    let formed = if N == rules.max_players {
+        2_100
+    } else {
+        let deadline = 2_000 + u64::from(rules.wait_seconds) * 1000;
+        room_routing::tick(&mut table.server, deadline - 1);
+        assert!(table.server.world.tables.is_empty(), "partial queue waits");
+        deadline
+    };
+    room_routing::tick(&mut table.server, formed);
+    assert!(table.server.world.pirate_queue.is_empty());
+    let ids: Vec<u32> = table.server.world.tables.keys().copied().collect();
+    assert_eq!(ids.len(), 1, "one match for both");
+    let id = ids[0];
+    for index in 0..N {
+        assert!(has(&table.drain(index, formed), &[141, 0, 5, 0]), "client {index}: the row clears");
+        assert!(table.server.world.tables[&id].seated(index as u64 + 1));
+    }
+    let arena = match table.server.world.tables.get(&id) {
+        Some(osfr_tools::hosted_table::HostedTable::Pirates(pirates)) => pirates.fleet.arena,
+        other => panic!("not a pirates match: {other:?}"),
+    };
+    let place = content.arenas[arena].clone();
+    let scene = place.scene.as_bytes();
+    let mut starts = Vec::new();
+    for index in 0..N {
+        tick_client(&mut table, index, formed + 50);
+        let zoned = table.drain(index, formed + 50);
+        assert!(zoned.iter().any(|r| r.windows(scene.len()).any(|w| w == scene)), "client {index}: into {}", place.scene);
+        let mut loaded = table.exchange_complete(index, &[13, 0], formed + 100);
+        loaded.extend(table.exchange_complete(index, &[10, 0], formed + 101));
+        let offer = loaded.iter().find(|r| r.starts_with(&[39, 0, 16])).expect("the offer on load").clone();
+        let mut go = vec![39, 0, 5];
+        go.extend(&offer[3..7]);
+        go.extend([255; 8]);
+        starts.push(table.exchange_complete(index, &go, formed + 200 + index as u64));
+    }
+    for (index, start) in starts.iter().enumerate() {
+        let ships: Vec<u64> = (start.iter().filter(|r| r.starts_with(&[94, 0, 9, 0])))
+            .map(|r| u64::from_le_bytes(r[4..12].try_into().unwrap()))
+            .collect();
+        for guid in 1..=N as u64 {
+            assert_eq!(ships.iter().filter(|&&ship| ship == guid).count(), 1, "client {index}: {ships:?}");
+        }
+        let tints = [0xffd7_7373_u32, 0xffa0_e1be, 0xff91_afe6, 0xffff_dca0, 0xffb4_a0d2];
+        for (player, tint) in tints.iter().take(N).enumerate() {
+            let guid = (player as u64 + 1).to_le_bytes();
+            assert!(start.iter().any(|p| p.starts_with(&[94, 0, 8, 0])
+                && p[4..12] == guid && p[12..16] == 0x18_u32.to_le_bytes()
+                && p.ends_with(&tint.to_le_bytes())), "client {index}: player {player} flag and name");
+        }
+        let count = start.iter().find(|r| r.starts_with(&[94, 0, 7, 0])).expect("SetPlayerCount");
+        assert_eq!(count[4..8], (N as u32).to_le_bytes(), "human players");
+        assert_eq!(count[8..12], ((place.docks.len() - N) as u32).to_le_bytes(), "AI fill only vacant docks");
+    }
+    // No player can begin the countdown before the last report.
+    let ready = [94, 0, 3, 0, 0x1a, 0, 0, 0];
+    let state = |replies: &[Vec<u8>], value: u32| {
+        let mut packet = vec![94, 0, 2, 0];
+        packet.extend(value.to_le_bytes());
+        replies.iter().any(|r| *r == packet)
+    };
+    for index in 0..N - 1 {
+        let heard = table.send(index, &ready, formed + 300 + index as u64);
+        assert!(!state(&heard, 5), "must wait for the last client");
+    }
+    let last = table.send(N - 1, &ready, formed + 400);
+    assert!(state(&last, 5));
+    for index in 0..N - 1 {
+        assert!(state(&table.drain(index, formed + 400), 5), "client {index}: shared readiness");
+    }
+    let countdown = u64::from(content.countdown_seconds) * 1000;
+    let playing = formed + 400 + countdown + 100;
+    for index in 0..N {
+        tick_client(&mut table, index, playing);
+    }
+    for index in 0..N {
+        let heard = table.drain(index, playing);
+        assert!(state(&table.seen[index], 10) || state(&heard, 10), "client {index}: Playing");
+    }
+    // Client 1 sails from its pad; client 2 sees the ship where client 1's client put it.
+    let home = place.docks[0].bank;
+    table.send(0, &ship_report(1, home), playing + 100);
+    let seen = table.drain(1, playing + 100);
+    let relayed = seen.iter().find(|r| r.starts_with(&[94, 0, 16, 0])).expect("client 2 hears client 1's ship");
+    assert_eq!(relayed[4..12], 1_u64.to_le_bytes());
+    let mut turn = ship_report(1, home);
+    turn[53..57].copy_from_slice(&1.0_f32.to_le_bytes());
+    turn[61..65].copy_from_slice(&0.0_f32.to_le_bytes());
+    table.send(0, &turn, playing + 120);
+    assert!(table.drain(1, playing + 120).iter().any(|p| p.starts_with(&[94, 0, 16, 0]) && p[53..65] == turn[53..65]), "stationary heading");
+    turn[53..57].copy_from_slice(&f32::NAN.to_le_bytes());
+    table.send(0, &turn, playing + 130);
+    assert!(!has(&table.drain(1, playing + 130), &[94, 0, 16, 0, 1, 0, 0, 0]), "invalid basis stays local");
+    table.send(1, &ship_report(2, place.docks[1].bank), playing + 150);
+    // A chest client 1 takes is gone for client 2 too.
+    let chest = place.pickups[0];
+    let leg = (chest[0] - home[0]).hypot(chest[2] - home[2]) / content.treasure.max_speed;
+    let later = playing + 100 + (leg.ceil() as u64 + 1) * 1000;
+    let took = table.send(0, &ship_report(1, chest), later);
+    let gone = |replies: &[Vec<u8>]| has(replies, &[94, 0, 29, 0, 1, 0, 0, 0]);
+    assert!(gone(&took), "client 1 takes chest 1");
+    for index in 1..N {
+        assert!(gone(&table.drain(index, later)), "client {index} sees the chest go");
+    }
+    // Client 2 departs without ending the match for the others.
+    let left = table.server.world.leave_rooms(2);
+    assert!(!left.is_empty(), "client 1 is told");
+    assert!(table.server.world.tables[&id].seated(1));
+    assert!(!table.server.world.tables[&id].seated(2));
+    if N > 2 {
+        // One client advances the match to Game Over. The others can close
+        // immediately, without another supervision tick on their own session.
+        let over = playing + (content.zone_config["PlayTime"] * 1000.0) as u64;
+        tick_client(&mut table, 0, over);
+        for index in (0..N).filter(|&i| i != 1) {
+            let heard = table.drain(index, over);
+            assert!(state(&heard, 12), "client {index}: results");
+            let close = [94, 0, 3, 0, 0, 8, 0, 0];
+            let ended = table.send(index, &close, over + 10);
+            assert!(state(&ended, 13), "client {index}: exiting");
+            assert_eq!(ended.iter().filter(|p| p.starts_with(&[39, 0, 45])).count(), 1,
+                       "client {index}: one wheel");
+            assert!(!has(&table.send(index, &close, over + 20), &[39, 0, 45]));
+            table.send(index, &[26, 0, 42, 0], over + 30);
+            tick_client(&mut table, index, over + 5_000);
+            assert!(table.server.sessions[&table.keys[index]].gateway.hosted_table().is_none());
+        }
+        assert!(!table.server.world.tables.contains_key(&id), "last close releases the fleet");
+        // Back at the dock, the same session can request another match, without retaining a seat.
+        table.exchange_complete(0, &[13, 0], over + 5_100);
+        table.exchange_complete(0, &[10, 0], over + 5_101);
+        let seconds = if N == rules.max_players { 0 } else { rules.wait_seconds };
+        assert_eq!(stats(&mut table, over + 5_200), (0, seconds));
+        let replay = table.send(0, &test_support::portal_play(1059), over + 5_300);
+        assert!(has(&replay, &[141, 0, 4, 0]), "can queue again after collecting the prize");
+        assert_eq!(stats(&mut table, over + 5_400), (1, seconds));
+        return;
+    }
+    // Leave via the actual client quit path. The last exit must not pay a wheel.
+    for index in (0..N).rev().filter(|&i| i != 1) {
+        let quit = table.send(index, &[26, 0, 42, 0], later + 100);
+        assert!(state(&quit, 13));
+        tick_client(&mut table, index, later + 200);
+        let heard = table.drain(index, later + 200);
+        assert!(!has(&heard, &[39, 0, 45]));
+        let Some(osfr_tools::hosted_table::HostedTable::Pirates(game)) = table.server.world.tables.get(&id) else { panic!("still on end screen") };
+        assert!(!game.fleet.sailor(index as u64 + 1).unwrap().settled, "forfeit cannot settle");
+    }
 }

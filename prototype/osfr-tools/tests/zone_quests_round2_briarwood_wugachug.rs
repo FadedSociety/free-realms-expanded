@@ -22,20 +22,19 @@
 mod npc_quest_chain;
 #[path = "support/quest_records.rs"]
 mod quest_records;
-#[path = "support/quest_target_sets.rs"]
-mod quest_target_sets;
+
 
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, ZoneQuest, ZoneQuests, active_job, assert_no_offer,
     assert_packet_changes_nothing, coins, content_dir, counts, offer, profile_xp, quest_end_reply,
-    quest_reply, quest_status, reference_content, saved, seed_active_profile, seed_quest,
+    quest_reply, quest_status, saved, seed_active_profile, seed_quest,
 };
 use osfr_tools::{
     gameplay::Gameplay,
     quest_engine::{CharacterEligibility, QuestEngine, QuestStatus},
 };
 use quest_records::shipped_quest;
-use quest_target_sets::Targets;
+
 
 const PETRA: u64 = 9_000_000_428;
 const ANDREW: u64 = 9_000_000_009;
@@ -175,7 +174,7 @@ fn each_quest_is_offered_walked_and_paid_once() {
         assert_eq!(profile_xp(&game, case.job), xp_before + quest.profile_xp);
 
         // Done is done: the giver offers nothing again (Andrew, the Buyer's turn-in, now offers
-        // IOU, the next quest of the band) and a repeated 49/14 pays nothing.
+        // Missing Wallet, the next quest of the band) and a repeated 49/14 pays nothing.
         let paid = coins(&game);
         assert_no_offer(
             &mut game,
@@ -340,15 +339,45 @@ fn the_loader_binds_each_giver_and_turn_in() {
     }
 }
 
-/// The nine quests of the two wiring lists that stay off, and the one blocker the server can
-/// check: `Some(item)` is a gather target no server mining or harvesting game yields. The rest
-/// are in `notes/Autopilot/T669.md`: a giver nobody draws, a client-reported step, an item the
-/// catalogue lacks, a recipe without an id. The tenth, Chef 3050025, went live in d7b0b831
-/// ("55 more quests", 2026-11-09), and Miner: Biggest is Best 3100025 in the round-4 batch
-/// (one finish of Gold Mining 99 stands for the tile chain, (R)).
 #[test]
-// Named when ten rows were off; five have since gone live.
-fn the_other_ten_stay_off_until_their_blocker_lifts() {
+fn gailug_opens_both_trail_counters_before_the_report() {
+    use osfr_tools::quest_engine::QuestEvent::{CollectNode, TalkToNpc};
+    const QUEST: u32 = 3_090_032;
+    const GAILUG: u64 = 9_500_000_195;
+    const CALLAHAN: u64 = 9_000_000_072;
+    const SOLDIER: &str = "quest-wounded-chugawug-q3090032";
+    const CRATE: &str = "quest-weapon-crate-q3090032";
+
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut state = fixture.game(None).state();
+    seed_quest(&mut state, QUEST, QuestStatus::Active, &[0; 5]);
+    let mut engine = QuestEngine::from_split_content(
+        &fixture.quest_catalogue(), CHARACTER, CharacterEligibility::default(), state.npc_quests,
+    ).unwrap();
+    let pick = |key: &str| CollectNode { node_type: key.to_owned() };
+    let talk = |npc_id| TalkToNpc { npc_id };
+    engine.on_event(pick(SOLDIER)).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [0; 5]);
+    engine.on_event(talk(GAILUG)).unwrap();
+    assert!(engine.wants_node(SOLDIER) && engine.wants_node(CRATE));
+    for _ in 0..4 {
+        engine.on_event(pick(CRATE)).unwrap();
+    }
+    assert!(engine.wants_node(SOLDIER) && !engine.wants_node(CRATE));
+    engine.on_event(talk(GAILUG)).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 0, 4, 0, 0]);
+    for _ in 0..4 {
+        engine.on_event(pick(SOLDIER)).unwrap();
+    }
+    engine.on_event(talk(CALLAHAN)).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 4, 4, 0, 0]);
+    engine.on_event(talk(GAILUG)).unwrap();
+    engine.on_event(talk(CALLAHAN)).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 4, 4, 1, 1]);
+}
+
+#[test]
+fn only_the_unresolved_row_stays_off() {
     // L1207: Fisherman: Hungry Chugs (3070019) went live; its Bag of Spices is a quest node beside
     // Gunther (R) and its Fanged Grouper is item 68092, the fanged_grouper catch.
     assert!(shipped_quest(3_070_019).enabled, "Hungry Chugs went live in L1207");
@@ -357,24 +386,5 @@ fn the_other_ten_stay_off_until_their_blocker_lifts() {
     for id in [3_000_043, 3_000_044] {
         assert!(shipped_quest(id).enabled, "{id} went live in L1209");
     }
-    const OFF: [(u32, Option<u32>); 5] = [
-        (3_090_019, None),
-        (3_090_020, Some(77_549)),
-        (3_090_023, None),
-        (3_090_032, None),
-        (3_100_027, None),
-    ];
-    let targets = Targets::load(&content_dir(), &reference_content()).unwrap();
-    for (quest, gather) in OFF {
-        assert!(
-            !shipped_quest(quest).enabled,
-            "quest {quest} is enabled, not blocked"
-        );
-        if let Some(item) = gather {
-            assert!(
-                !targets.gather.contains(&item),
-                "gather {item} is now produced: quest {quest} may be wireable"
-            );
-        }
-    }
+    assert!(!shipped_quest(3_100_027).enabled);
 }

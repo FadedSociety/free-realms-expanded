@@ -291,7 +291,7 @@ fn the_marker_is_drawable_and_the_portal_publishes_sheep_watch() {
     assert_eq!(u32_field(row, "difficulty"), DIFFICULTY);
     assert_eq!(u32_field(row, "required_combat_level"), 0);
     assert_eq!(u32_field(row, "reward_coins"), REWARD_COINS);
-    assert_eq!(i32_field(row, "icon_id"), -1);
+    assert_eq!(i32_field(row, "icon_id"), 9552);
     assert_eq!(i32_field(row, "nameplate_image_id"), NAMEPLATE);
     assert_eq!(row["spawner"]["boss"], false);
     assert_eq!(u32_field(&row["spawner"], "max_health"), 1);
@@ -1291,17 +1291,10 @@ fn the_arena_reports_the_recovered_enemy_kinds_on_every_defeat() {
     );
 }
 
-/// 9. The shipped `Brawler: Delinquent Dilemma` goal (`data/content/quests/brawler.json:405`,
-/// quest 3030007) counts four defeats of the recovered Alpha Wolf kind
-/// `930050`. Delinquent Dilemma is offered and accepted through the real
-/// NPC route (26/8 -> 26/10 Talk -> 26/6 row -> 49/1 -> 49/2); only its
-/// completed prerequisite is a reconnect-style save seam. After a
-/// `game_store` reconnect at the marker, the real marker -> Go -> 36/10 route
-/// advances its two Sheep Watch Alphas 1/4 then 2/4, and the three Wolves
-/// (`930071`) do not touch that goal. With the local `1235001`-`1235005` ids
-/// the counter would stay at 0.
+/// A real Jones offer and reconnect followed by a Sheep Watch clear must not
+/// advance Delinquent Dilemma. This used to count Alpha Wolves as Delinquents.
 #[test]
-fn an_arena_defeat_credits_a_goal_keyed_to_the_enemy_kind() {
+fn an_arena_defeat_outside_the_club_cannot_advance_jones() {
     let fixture = Fixture::new();
     let file = battles();
     let row = battle(&file, SHEEP_WATCH);

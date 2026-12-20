@@ -313,6 +313,38 @@ fn position_updates_character_but_camera_does_not() {
 }
 
 #[test]
+fn resetting_a_pending_transfer_returns_to_the_origin_unless_spectate_restored_it() {
+    use osfr_tools::{encounter::ZoneTransition, players::ZoneInstance};
+
+    let reference = Reference::new(VERSION, None);
+    let mut gateway = reference.ready();
+    gateway.handle(&packet(10, &[])).unwrap();
+    let origin = gateway.state().clone();
+    let scene = ZoneTransition {
+        zone_id: origin.zone_id,
+        name: "test zone".into(),
+        sky: "sky".into(),
+        geometry_id: 5,
+        position: [20.0, 2.0, 30.0],
+        rotation: [0.0, 0.0, 1.0],
+        tutorial: false,
+    };
+    let target = ZoneInstance::from_world(origin.zone_id, 1).unwrap();
+    gateway.stage_instance_transfer(target, scene, 100).unwrap();
+    gateway.handle(&packet(13, &[])).unwrap();
+    let mut spectator = gateway.clone();
+    gateway.reset_session();
+    assert_eq!(gateway.state(), &origin);
+    assert_eq!(gateway.snapshot().character, origin);
+
+    let back = [11.0, 2.0, 13.0];
+    spectator
+        .restore_saved_pose(origin.zone_id, back, origin.rotation)
+        .unwrap();
+    assert_eq!(spectator.snapshot().character.position, back);
+}
+
+#[test]
 fn reset_session_drops_a_staged_jump_relay() {
     let reference = Reference::new(VERSION, None);
     let mut gateway = reference.ready();

@@ -370,6 +370,44 @@ fn instance_list_rows_carry_the_snapshot_after_factory_plot_id() {
 }
 
 #[test]
+fn directory_projection_updates_every_matching_record_and_keeps_the_rest() {
+    let first = instance_record();
+    let mut second = first.clone();
+    second.instance_guid = 3;
+    let mut private = first.clone();
+    private.instance_guid = 4;
+    private.is_locked = true;
+    let list = InstanceList {
+        records: vec![first.clone(), private.clone(), second],
+        owner_guid: 1,
+    };
+    let mut packet = vec![127, 0];
+    packet.extend(list.encode().unwrap());
+    let apply = |row: &mut PlayerHousingInstanceInfo| {
+        if row.is_locked {
+            return false;
+        }
+        row.house_name = format!("House {}", row.instance_guid);
+        row.can_vote = true;
+        true
+    };
+    let updated = project_directory(&packet, apply).unwrap().unwrap();
+    let result = InstanceList::decode(&updated[2..]).unwrap();
+    assert_eq!(result.records[0].house_name, "House 2");
+    assert_eq!(result.records[1], private);
+    assert_eq!(result.records[2].house_name, "House 3");
+    let zone = ZoneData {
+        flag_a: true, flag_b: false, head_size_tenths: 10, instance: first,
+    };
+    let zone_inner = HousingPacket::ZoneData(zone.clone()).encode_inner().unwrap();
+    let updated = project_directory(&zone_inner, apply).unwrap().unwrap();
+    assert_eq!(HousingPacket::decode_inner(&updated).unwrap(), HousingPacket::ZoneData(ZoneData {
+        instance: result.records[0].clone(),
+        ..zone
+    }));
+}
+
+#[test]
 fn placement_denied_is_one_string_and_refuses_trailing() {
     let denied = PlacementDenied {
         message: "no space".to_string(),

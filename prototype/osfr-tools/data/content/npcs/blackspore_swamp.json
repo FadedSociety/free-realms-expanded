@@ -5283,6 +5283,22 @@
           ]
         },
         {
+          "quest_id": 3110011,
+          "title": "Ninja: Troubled Waters",
+          "title_string_id": 78869,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_mob_Chloe_28e4d623.html and fr_quest_Ninja_Troubled_Waters_86134683.html: Chloe starts Troubled Waters in Blackspore Swamp."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78868–69: Chloe sends the player to Frostpetal in Snowhill."
+            }
+          ]
+        },
+        {
           "quest_id": 3957565,
           "title": "The Hunt for Mudshell",
           "title_string_id": 140224,
@@ -5297,6 +5313,10 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958618, "title": "Foul Foes", "title_string_id": 418941, "relation": "gives",
+          "source": [{"kind": "client", "evidence": "Global.Text 418940–3 and 418954: the Blackspore assignment ends with Chloe's farewell and Kazuo's thanks."}]
         }
       ],
       "quest_ids_given": [
@@ -5305,10 +5325,12 @@
         3110007,
         3110009,
         3110010,
-        3957565
+        3110011,
+        3957565,
+        3958618
       ],
       "quests_given_text": [
-        "Ninja: Silence is Golden... and Deadly (target): E4 continues the stealth training with Chloe in Blackspore (1346410582); Ninja: Strike from the Shadows; Ninja: Handle with Care (timed hidden-bag test, 2 of 3 difficulty icons); Ninja: Achieve Level 5; Ninja: Nothing to Sneeze At; Ninja: That's the Spirit; plus Mudshell turn-in (The Hunt for Mudshell) and probably the Bergram hunt turn-in (Ninja, Mudshell, Bergram Stumpfinger's Ghost)"
+        "Ninja: Silence is Golden... and Deadly (target): E4 continues the stealth training with Chloe in Blackspore (1346410582); Ninja: Strike from the Shadows; Ninja: Handle with Care (timed hidden-bag test, 2 of 3 difficulty icons); Ninja: Achieve Level 5; Ninja: Nothing to Sneeze At; Ninja: That's the Spirit; Ninja: Troubled Waters; plus Mudshell turn-in (The Hunt for Mudshell) and probably the Bergram hunt turn-in (Ninja, Mudshell, Bergram Stumpfinger's Ghost)"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -5717,6 +5739,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row B2; mapped that page label to the preceding batch content key"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Chloe_28e4d623.html: Starts Ninja: Troubled Waters."
           }
         ],
         "quest_ids_given": [
@@ -5827,6 +5853,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row B2; mapped that page label to the preceding batch content key"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 3110011 is the local key for Ninja: Troubled Waters, listed under Starts on fr_mob_Chloe_28e4d623.html."
           }
         ],
         "quests_given_text": [
@@ -7318,10 +7348,49 @@
               "evidence": "There's Silver in Those Hills (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_there_s_silver_in_those_hills_8ab960)."
             }
           ]
+        },
+        {
+          "quest_id": 3958527,
+          "title": "Free for the Taking",
+          "title_string_id": 90639,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Free for the Taking: collect the mining tools (0/10), then return to Dalton. (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_free_for_the_taking_a706cd)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958528,
+          "title": "The Eye of Necrosis",
+          "title_string_id": 71184,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "The Eye of Necrosis (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_eye_of_necrosis_4f956f)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958529,
+          "title": "Breaking a Few Eggs",
+          "title_string_id": 71152,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Breaking a Few Eggs (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_breaking_a_few_eggs_9f60f1)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3950431
+        3950431,
+        3958527,
+        3958528,
+        3958529
       ],
       "quests_given_text": [
         "The Mining Operation (Donovan sends the player here: 2173197478, 3706288412); Free for the Taking (inferred: \"Gather abandoned tools around the Quagmire Quarry\", 2813311574, 2141129067); The Eye of Necrosis (inferred: speaker wants to send the gem to Donovan, 3438722063, 1983003654); Breaking a Few Eggs (inferred: 2217731672); \"Dalton needs some assistance in mining the surrounding hills for Silver\" (474375314); \"Deliver Dalton's earnings\" (29029614). A Medic contract line names him (3373569827: \"spider infestation ... Grave Elemental\"), which supports Medic Contract: Cheap Clients"
@@ -8433,10 +8502,62 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958523,
+          "title": "Darci's Deficiencies",
+          "title_string_id": 78765,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Darci's Deficiencies (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_darci_s_deficiencies_db85c5)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958524,
+          "title": "Favors for Favors",
+          "title_string_id": 90201,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Favors for Favors (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_favors_for_favors_dfdb68)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958525,
+          "title": "Combating the Cray",
+          "title_string_id": 90586,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Combating the Cray (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_combating_the_cray_a79544)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958526,
+          "title": "The Mining Operation",
+          "title_string_id": 90310,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "The Mining Operation (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_mining_operation_52065a)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3958508
+        3958508,
+        3958523,
+        3958524,
+        3958525,
+        3958526
       ],
       "quests_given_text": [
         "The Road to Mire's Edge (arrival; \"Speak to Donovan Shadeweaver\" 1730471579); Easy Money; Darci's Deficiencies; Favors for Favors; Combating the Cray; The Mining Operation (wiki lists all six as his; see the series table). Named but not giving: The Eye of Necrosis (mentioned), The Last Laugh (Sirdo's squirrels aimed at him)"
@@ -10668,14 +10789,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AEthan portrait https://zam.zamimg.com/images/4/f/4f31050fa22845b40bb2f72721d8bfe6.th96.png: Nameplate over a winged child with swept purple hair, red vest and yellow sash, despite the race field reading Human."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AEthan"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AEthan portrait https://zam.zamimg.com/images/4/f/4f31050fa22845b40bb2f72721d8bfe6.th96.png: Nameplate over a winged child with swept purple hair, red vest and yellow sash, despite the race field reading Human."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AEthan"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -10685,8 +10814,8 @@
           }
         ]
       },
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr",
+      "model_id": 12,
+      "model_file_name": "fairychild_m_pointyhair.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -11017,6 +11146,7 @@
       "reference_ids": [],
       "name": "Evander",
       "name_reason": null,
+      "greeting_reason": "Global.Text 140558 is a delivery objective, not a greeting. No independent greeting identified for Evander; Ned was a different merchant.",
       "name_string_id": 5102202,
       "name_string_ids": [
         {
@@ -11102,6 +11232,12 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 140558 is a delivery objective, not a greeting. No independent greeting identified for Evander; Ned was a different merchant."
           }
         ],
         "id_kind": [
@@ -14101,6 +14237,7 @@
       "reference_ids": [],
       "name": "Hannibal",
       "name_reason": null,
+      "greeting_reason": "Global.Text 77209 is a delivery objective, not a greeting. No independent greeting identified for Hannibal; Tolliver was a different merchant.",
       "name_string_id": 379969307,
       "name_string_ids": [
         {
@@ -14188,6 +14325,12 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 77209 is a delivery objective, not a greeting. No independent greeting identified for Hannibal; Tolliver was a different merchant."
           }
         ],
         "id_kind": [
@@ -14914,10 +15057,11 @@
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe",
+      "vendor_stock": "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs and hammers; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
-        "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe"
+        "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs and hammers; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe"
       ],
       "services_reason": null,
       "position": [
@@ -15189,6 +15333,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Blackspore Swamp.md#Part E. Merchants and vendors, row 90; source cell: [client name] [wiki Hess]"
+          }
+        ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 1:26-2:04: Hess merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
           }
         ],
         "vendor_stock_reason": [
@@ -15749,11 +15903,50 @@
               "evidence": "title_string_id corrected from raw locale hash 3668281995 to Global.Text id 74996 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3958532,
+          "title": "Dwarven Expertise",
+          "title_string_id": 385045,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Dwarven Expertise (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_dwarven_expertise_19b8ac)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958534,
+          "title": "Consumed by the Past",
+          "title_string_id": 385055,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Consumed by the Past (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_consumed_by_the_past_511dee)."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958535,
+          "title": "Dead Ends",
+          "title_string_id": 385063,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Dead Ends (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_dead_ends_4874ba)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3160022,
-        3160023
+        3160023,
+        3958532,
+        3958534,
+        3958535
       ],
       "quests_given_text": [
         "Wizard: Things Left Unfinished; Wizard: Filling in the Gaps; Wizard: Crystal Clear Delivery (receives the crystals, Wizard); Dwarven Expertise; Consumed by the Past; Dead Ends; with Testing a Theory and Block Loblog's Bog Log (see the series table)"
@@ -16300,11 +16493,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:316; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1549 (ModelId=662, ModelFileName=human_f_iliya.agr, NameId=45777)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 385036 closes Rumor Has it... and 385044 opens Dwarven Expertise. Neither is a general greeting."
+          }
         ]
       },
       "heading": -2.438533,
       "model_id": 662,
-      "model_file_name": "human_f_iliya.agr"
+      "model_file_name": "human_f_iliya.agr",
+      "greeting_reason": "No separate greeting identified. Keep Iliya's research dialogue on the relevant quest cards."
     },
     {
       "npc_id": 9500000036,
@@ -17155,9 +17355,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2449.0,
-        -31.7,
-        1188.0
+        -2450.25,
+        -31.796,
+        1190.17
       ],
       "position_w": null,
       "rotation": [
@@ -17177,7 +17377,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 16 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row sat at the Mire's Edge hub. The wiki (FR_Mob Lon Blackforest) says \"In the Sinking Graveyard\"; moved beside the Sinking Graveyard solved point of Lord William IV (video index -2446.6, 1191.8). No server capture exists for him; moved 344.5 m south-east from [-2140.728632, -32.948, 1034.280086] to [-2449.0, -31.7, 1188.0], world editor /api/probe: stand.y -31.7 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Chosen POI id 16 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row sat at the Mire's Edge hub. The wiki (FR_Mob Lon Blackforest) says \"In the Sinking Graveyard\"; moved beside the Sinking Graveyard solved point of Lord William IV (video index -2446.6, 1191.8). No server capture exists for him; moved 344.5 m south-east from [-2140.728632, -32.948, 1034.280086] to [-2449.0, -31.7, 1188.0], world editor /api/probe: stand.y -31.7 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 2.5 m from [-2449.0, -31.7, 1188.0] to [-2450.25, -31.796, 1190.17] to clear node:921 (drake bogwart). Studio /api/probe terrain, 4.0 deg, 8/8 directions open. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -18436,9 +18636,9 @@
       ],
       "services_reason": null,
       "position": [
-        -2389.5,
-        -23.775,
-        1233.5
+        -2391.75,
+        -23.692,
+        1229.6
       ],
       "position_w": null,
       "rotation": [
@@ -18458,7 +18658,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 119 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): Lucinda stood in the gateway of the Bone Bog Cemetery gate (2014 placement bs_gate_01.adr at -2386.2, -23.9, 1237.9; probe: north-side movement blocked) with the Banshee and Pumpkin Prince rows on the same anchor (owner 2026-11-12: \"the girl sitting outside the cemetery gate\"). Location text: \"Just outside Bone Bog Cemetery\". The graves and the fence arc lie at higher z, so outside is lower z (west); the Vampires vs. Werewolves crowd of world_events events.2 stands at z 1210 to 1228; moved 4.8 m west from [-2388.24088, -23.4435, 1238.162153] to [-2389.5, -23.775, 1233.5], world editor /api/probe: stand.y -23.775 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Chosen POI id 119 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): Lucinda stood in the gateway of the Bone Bog Cemetery gate (2014 placement bs_gate_01.adr at -2386.2, -23.9, 1237.9; probe: north-side movement blocked) with the Banshee and Pumpkin Prince rows on the same anchor (owner 2026-11-12: \"the girl sitting outside the cemetery gate\"). Location text: \"Just outside Bone Bog Cemetery\". The graves and the fence arc lie at higher z, so outside is lower z (west); the Vampires vs. Werewolves crowd of world_events events.2 stands at z 1210 to 1228; moved 4.8 m west from [-2388.24088, -23.4435, 1238.162153] to [-2389.5, -23.775, 1233.5], world editor /api/probe: stand.y -23.775 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 4.5 m from [-2389.5, -23.775, 1233.5] to [-2391.75, -23.692, 1229.6] to clear node:357 (bone). Studio /api/probe terrain, 11.6 deg, 8/8 directions open. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -18934,14 +19134,29 @@
         "Iliya's partner; dark-coated wizard who turns on the player"
       ],
       "roles": [
-        "ambient"
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "Mire's Edge tables with Iliya; later in the sunken graveyard (\"Search for Lukov in the sunken graveyard\", 663769936)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958531,
+          "title": "Testing a Theory",
+          "title_string_id": 71164,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Testing a Theory (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_testing_a_theory_50a128)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958531
+      ],
       "quests_given_text": [
         "Target of Consumed by the Past (\"Confront Lukov\"); his theory drives Testing a Theory (1793066016); in video he speaks as an enemy-style NPC (\"a functioning precursor relic, able to channel the very spark of life itself\")"
       ],
@@ -19142,6 +19357,10 @@
         ],
         "roles": [
           {
+            "kind": "wiki",
+            "evidence": "Fanbyte Testing a Theory (wiki:fr_quest_testing_a_theory_50a128): speak to Lukov in Blackspore Swamp to start."
+          },
+          {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Blackspore Swamp.md#Part A. Mire's Edge: Donovan's camp and the Blackspore Swamp Series, row 33; source cell: [client] [video `8F4ZomE2kxI/00308`, `8F4ZomE2kxI/00312`, `8F4ZomE2kxI/00334`]"
           },
@@ -19319,11 +19538,27 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:315; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1548 (ModelId=404, ModelFileName=human_m_wizard_01.agr, NameId=78458)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 71163 and 71166 are quest dialogue, not a general greeting."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 385053: Iliya asks where Lukov went at the end of Block Loblog’s Bog Log. Remove his camp appearance for this player at that hand-in."
+          }
         ]
       },
       "heading": 2.417731,
       "model_id": 404,
-      "model_file_name": "human_m_wizard_01.agr"
+      "model_file_name": "human_m_wizard_01.agr",
+      "greeting_reason": "No separate greeting identified. Lukov's lines belong to Testing a Theory or the later confrontation.",
+      "quest_gate": {
+        "until_completed": 3958533
+      }
     },
     {
       "npc_id": 9500000043,
@@ -27799,8 +28034,8 @@
       ],
       "services_reason": null,
       "position": [
-        -2102.37,
-        -33.13169,
+        -2101.65,
+        -33.2,
         1072.624
       ],
       "position_w": null,
@@ -27815,7 +28050,7 @@
       "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:293; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1526 (ModelId=4574, ModelFileName=human_f_merchant_chef_caucasian.agr, NameId=5102508).",
+      "position_reason": "(R) Shift 0.72 m east of the legacy point and use local ground height: the legacy spot intersects sg_cooking_table_nodes_01.adr in FabledRealms_16_-36.gcnk. Legacy baseline: FabledRealms.lua:293, NPC 1526.",
       "source": [
         {
           "kind": "client",
@@ -28103,6 +28338,10 @@
           {
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:293; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1526 (ModelId=4574, ModelFileName=human_f_merchant_chef_caucasian.agr, NameId=5102508)."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shift 0.72 m east of the legacy point and use local ground height: the legacy spot intersects sg_cooking_table_nodes_01.adr in FabledRealms_16_-36.gcnk."
           }
         ],
         "position_reason": [
@@ -29006,8 +29245,23 @@
       "location_evidence": [
         "Mire's Edge, \"around the corner\" from the arrival point (\"five feet to my right\", 1669970701, 1686494653)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958530,
+          "title": "Rumor Has it...",
+          "title_string_id": 385034,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Rumor has it... (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rumor_has_it_7d3806)."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958530
+      ],
       "quests_given_text": [
         "Rumor has it... (client 3132811192, 3624267318: sends the player to offer services to Iliya and Lukov); runs the payday errand of Easy Money (\"deliver their earnings\", 1058315728); appears in Dead Ends (wiki)"
       ],
@@ -34716,7 +34970,7 @@
       "enemy_kind": null,
       "location_evidence": [
         "Blackspore during Luau, Pet and Winter parties (client party announcements 3509451673, 817894565, 26642336)",
-        "Wiki: Blackspore Swamp, Sanctuary, Seaside and Snowhill during parties; video nameplates in 13 frames (-MqKL9895kc/00028, no Seaside zone shown)"
+        "Blizzardus Snow, -MqKL9895kc (2013-09-20): Sanctuary at 00:28, Seaside at 01:00, Blackspore riverbank at 02:04–02:06. Only the last stop is this actor."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -34733,44 +34987,23 @@
       ],
       "services_reason": null,
       "position": [
-        -2139.5,
-        -33.0,
-        1043.5
+        -1752.0,
+        -33.3,
+        1042.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3485278377731611,
+        -0.70710678,
         0.0,
-        0.9372984296888399
+        0.70710678
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 16,
-          "poi_name": "Blackspore",
-          "match_score": 10
-        },
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        },
-        {
-          "poi_id": 3,
-          "poi_name": "Snowhill",
-          "match_score": 8
-        },
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 16 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-09: the POI spiral spot was 2-4 m under the hillside (probe stand.y -30.732, slope 41 deg); moved onto the flat 3.6 m from Cragara 9500000014, probe stand.y -33.0, slope 0 (world editor /api/probe). (R) Landing 2026-11-10: the quest stack drew Petra 9000000428 0.64 m from the review spot; moved 1.4 m to the free flat 3.9 m from Cragara 9500000014 and 1.8 m from Petra, probe stand.y -33.0, slope 0, every direction walkable (world editor /api/probe).",
+      "position_reason": "(R) -MqKL9895kc 02:04–02:06: the player approaches Tiger from the water and gets the interaction prompt at X -1754.7 Z 1042.2. Tiger is a few steps ahead on the dry bank. Height sampled from zone_0.hgt; the actor transform is not captured.",
       "source": [
         {
           "kind": "client",
@@ -35392,81 +35625,77 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
+            "kind": "video",
+            "evidence": "The placement index (2026-10-29) groups Tiger by name at Seaside (-261.4, -1224.4), not this stop. Separate Blackspore solve: -MqKL9895kc 124s and 126s minimaps against FabledRealms, player X/Z -1763.4/1045.8 then -1754.7/1042.2 (correlation 0.945 and 0.952)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Bank just beyond the 126s interaction point. Terrain -33.3 above the water plane -33.54."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The minimap locates the viewer, not Tiger's exact feet."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured actor position."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face the approach from the water, towards negative X."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "-MqKL9895kc 124–126s: Blackspore riverbank, Tiger nameplate and prompt."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "Blizzardus Snow, Free Realms: Tiger the Party Animal Locations (2013-09-20), final stop."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Two close sightings and a continuous approach in one recording."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI fallback; each filmed stop has a different minimap."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No startup AddNpc capture for this body."
           }
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000774 (same name)"
+            "kind": "video",
+            "evidence": "-MqKL9895kc 28s, 60s and 126s: straw hat, blue vest and yellow skirt, as at the Luau sale in yBwnL7jnweI 34s."
           }
         ],
         "model_file_name": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000774 (same name)"
+            "kind": "client",
+            "evidence": "Models.txt 1799 human_m_tiger_the_party_animal_luau.agr; 1813 is the pet party and 1963 the holiday variant."
           }
         ]
       },
-      "model_id": 1963,
-      "model_file_name": "human_m_tiger_the_party_animal_holiday.agr"
+      "model_id": 1799,
+      "model_file_name": "human_m_tiger_the_party_animal_luau.agr"
     },
     {
       "npc_id": 9500000070,
@@ -39954,10 +40183,23 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958533,
+          "title": "Block Loblog's Bog Log",
+          "title_string_id": 385051,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Block Loblog's Bog Log (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_block_loblog_s_bog_log_d93465)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3958053
+        3958053,
+        3958533
       ],
       "quests_given_text": [
         "Block Loblog's Bog Log (3658867434); Ore Survey (title 895558724/220237431: \"ore samples from the Haunted Mines\" 4001717865, 1092605653); Dwarven Expertise hand-off (Iliya sends the player to ask him about a large crystal, 1480136506, 1509407713); \"Speak with Vrock at the Quagmire Quarry\" (3951189232)"
@@ -41912,46 +42154,271 @@
         "Pixie Male, quest giver (fanbyte wiki)"
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "East of the tunnel leading to Blackspore Swamp, west of Crossroads proper"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [],
-      "quests_accepted": [],
+      "quests_given": [
+        {
+          "quest_id": 3010016,
+          "title": "Archer: Archer Test",
+          "title_string_id": 77709,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77708-77709: Bullseye asks the recruit for trophies."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19 and freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:56-58 place Archer Test at Bullseye."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010017,
+          "title": "Archer: Achieve Level 10",
+          "title_string_id": 387314,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:11-20: Bullseye's offer matches Global.Text 387313."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010019,
+          "title": "Archer: Paralyzing Poison",
+          "title_string_id": 77734,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:11-21: Bullseye's offer matches Global.Text 77733."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010020,
+          "title": "Archer: A Piercing Attack",
+          "title_string_id": 77807,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:11-19: Bullseye's offer matches Global.Text 77806; the hand-in is to Bilter."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010030,
+          "title": "Archer: Achieve Level 20",
+          "title_string_id": 387345,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:11,15: Bullseye sends the Archer to Eddie and asks for a return at level 20."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387344-387346: Bullseye's offer, title and summary."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use the same Bullseye as New Challenges at western Blackspore, not a second body for the level-20 page's conflicting Briarwood label."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010032,
+          "title": "Archer: Building a Better Bow",
+          "title_string_id": 78468,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010033,
+          "title": "Archer: Can You Hit a Bullseye?",
+          "title_string_id": 78485,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+            }
+          ],
+          "relation": "gives"
+        }
+      ],
+      "quest_ids_given": [
+        3010016,
+        3010017,
+        3010019,
+        3010020,
+        3010030,
+        3010032,
+        3010033
+      ],
+      "quests_given_text": [
+        "Archer: Archer Test (after taking back Vicki’s bow in Archer: I Quit!).",
+        "Archer: Achieve Level 10",
+        "Archer: Paralyzing Poison",
+        "Archer: A Piercing Attack",
+        "Archer: Achieve Level 20",
+        "Archer: Building a Better Bow",
+        "Archer: Can You Hit a Bullseye?"
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3010015,
+          "title": "Archer: I Quit!",
+          "title_string_id": 77667,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77673 Talk to Bullseye; 77669 thanks the player for Vicki’s bow."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_I_Quit_2ccf936f.html:11-20: talk to Bullseye at the western Blackspore entrance."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010016,
+          "title": "Archer: Archer Test",
+          "title_string_id": 77709,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19: return to Bullseye after collecting six barnacles."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010017,
+          "title": "Archer: Achieve Level 10",
+          "title_string_id": 387314,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:16: return to Bullseye, not Eddie."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010019,
+          "title": "Archer: Paralyzing Poison",
+          "title_string_id": 77734,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:16: return to Bullseye with ten pink azaleas."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010029,
+          "title": "Archer: New Challenges",
+          "title_string_id": 78460,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_New_Challenges_de019749.html:11-15: Orson sends the Archer to Bullseye."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115710 Speak with Bullseye; 78462 closes the smuggling report."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010030,
+          "title": "Archer: Achieve Level 20",
+          "title_string_id": 387345,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:15: return to Bullseye after both level 20 and talking to Eddie."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78349 Return to Bullseye; 387347 welcomes the Archer back."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010032,
+          "title": "Archer: Building a Better Bow",
+          "title_string_id": 78468,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010033,
+          "title": "Archer: Can You Hit a Bullseye?",
+          "title_string_id": 78485,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+            }
+          ]
+        }
+      ],
       "quests_accepted_reason": null,
-      "vendor_stock": null,
+      "vendor_stock": "Unbreakable Bow String after collecting six Ruthenium clusters for Archer: Building a Better Bow.",
       "vendor_stock_reason": null,
       "services": [],
       "services_reason": null,
       "position": [
-        -2166.25,
-        -29.546,
-        1080.13
+        -1888,
+        -38.545,
+        584
       ],
       "position_w": 1.0,
       "rotation": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0,
+        0.707107,
+        0,
+        0.707107
       ],
       "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement_source": "reconstructed_landmark",
       "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 16,
-          "poi_name": "Blackspore",
-          "match_score": 10
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 0.7 m north-east from [-2166.748, -29.4871, 1079.633] to [-2166.25, -29.546, 1080.13], world editor /api/probe: stand.y -29.546 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
-      "heading": 0.0,
+      "position_reason": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered.",
+      "heading": 1.570796,
       "model_id": 425,
       "model_file_name": "fairy_m_bullseye.agr",
       "source": [
@@ -41962,6 +42429,22 @@
         {
           "kind": "client",
           "evidence": "client npc_name Global.Text 434619"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 101077, 115610 and 115709: outside the western entrance to Blackspore. 103355: the cave east of Cobblestone. FabledRealms_8_-32.gcnk: tunnel pair, two outer bw_brazier_01 and fence gap."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Bullseye_5b00d526.html:20–26: between Crossroads and the tunnel. Compass wording reversed relative to client map."
+        },
+        {
+          "kind": "video",
+          "evidence": "6I_I0vxJn7I 114–122s and h_4Hyb0W8Cg 168–172s: cobbles, split fence and paired braziers just before the skull gate; not a positive NPC sighting."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
         }
       ],
       "field_sources": {
@@ -42057,6 +42540,10 @@
           {
             "kind": "wiki",
             "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ABullseye (Wayback 20241005131433) quests given"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
           }
         ],
         "enemy_kind": [
@@ -42073,44 +42560,98 @@
         ],
         "quests_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_given"
+            "kind": "wiki",
+            "evidence": "The cited Fanbyte quest pages name Bullseye in their To Start lines; Global.Text 77708, 387313, 77733, 77806 and 387344 match the offers."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quest_ids_given"
+            "evidence": "(R) quests/archer.json keys for Bullseye's offers, including 3010030 after Orson's New Challenges."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Archer finale 3010032–33 (78468 and 78485)."
           }
         ],
         "quests_given_text": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_given_text"
+            "kind": "client",
+            "evidence": "Global.Text 77709, 387314, 77734, 77807 and 387345."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_accepted"
+            "kind": "client",
+            "evidence": "Global.Text 77673, 78349 and 115710 direct the bow, barnacles, rank, flowers and smuggling report hand-ins to Bullseye."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
           }
         ],
         "quests_accepted_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 77673 and 78349 explicitly name Bullseye."
+          }
+        ],
+        "greeting_reason": [
+          {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_accepted_reason"
+            "evidence": "(R) No independent ambient line established. Global.Text 387313, 77733 and 77806 are offers, 387316 and 77736 are hand-ins."
           }
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for vendor_stock"
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
           }
         ],
         "vendor_stock_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for vendor_stock_reason"
+            "kind": "client",
+            "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
           }
         ],
         "services": [
@@ -42127,12 +42668,20 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "centroid of legacy spawns at the same wiki place: Bart Purpleton, Chloe, Dalton, Darci Flitterstride, Hennessey, Iliya, Landon, Lukov"
+            "kind": "client",
+            "evidence": "Global.Text 101077, 115610 and 115709: outside the western entrance to Blackspore. 103355: the cave east of Cobblestone. FabledRealms_8_-32.gcnk: tunnel pair, two outer bw_brazier_01 and fence gap."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bullseye_5b00d526.html:20–26: between Crossroads and the tunnel. Compass wording reversed relative to client map."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 114–122s and h_4Hyb0W8Cg 168–172s: cobbles, split fence and paired braziers just before the skull gate; not a positive NPC sighting."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) the giver stands among the NPCs the wiki puts at the same place"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "position_w": [
@@ -42144,31 +42693,31 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "capture_match": [
@@ -42180,13 +42729,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) Facing the road from the fence opening near the braziers. World floor Y -38.545, approach clear at [-1883,-38.617,584]; precise transform not recovered."
           }
         ],
         "model_id": [
@@ -42201,7 +42750,8 @@
             "evidence": "(R) The client model named after this NPC (fairy_m_bullseye.agr); the row drew fairy_druid_m.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
           }
         ]
-      }
+      },
+      "greeting_reason": "(R) No independent ambient greeting established. Global.Text 77669 accepts Vicki’s bow, 77708 offers Archer Test, 93302 reminds the recruit and 77711 closes the test."
     },
     {
       "npc_id": 9600000011,
@@ -42584,27 +43134,35 @@
       "services": [],
       "services_reason": "(R) No distinct service is recorded for this prop.",
       "position": [
-        -2281.716,
-        -33.08498,
-        1119.706
+        -2280.368,
+        -33.525196,
+        1111.774
       ],
       "position_w": null,
       "rotation": [
         0.0,
+        -0.21277732628767274,
         0.0,
-        0.0,
-        1.0
+        0.9771007161075409
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record).",
+      "position_reason": "(R) Quest anchor follows the single bound Legacy tripod 100000001588. Its spawn handles ordinary hunts; this key handles quest steps. Y grounded on the collision mesh.",
       "source": [
         {
           "kind": "reconstructed",
           "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:355; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1588 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=414265)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Tyrone: Legacy X/Z, Studio /api/floor Y -33.525196 at center and ±0.35 m in both axes (FRX-91 terrain.log); Legacy Y -32.81955 floated 0.706 m."
         }
       ],
       "field_sources": {
@@ -42767,11 +43325,11 @@
         "position": [
           {
             "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:354; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1587 (ModelId=1660, ModelFileName=human_m_tyrone_shadowshard.agr, NameId=413856)."
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:355; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1588 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=414265)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) 4 m from NPC 9000000224, the person whose quests name this dig site."
+            "evidence": "(R) Tyrone: Legacy X/Z, Studio /api/floor Y -33.525196 at center and ±0.35 m in both axes (FRX-91 terrain.log); Legacy Y -32.81955 floated 0.706 m."
           }
         ],
         "position_w": [
@@ -42782,8 +43340,8 @@
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:355; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1588 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=414265)."
           }
         ],
         "placement": [
@@ -42795,13 +43353,13 @@
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000001588. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000001588. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_candidates": [
@@ -42819,13 +43377,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000001588. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 682), placed beside the person the quest sends you to. His camp and dig site in Blackspore, south of the Ancient's Wall (Tyrone Shadowshard's record)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:355; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1588 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=414265)."
           }
         ],
         "model_id": [
@@ -42847,10 +43405,343 @@
           }
         ]
       },
-      "heading": 0.0,
+      "heading": -0.428833,
       "model_id": 310,
       "model_file_name": "sg_archaeologist_tool_node_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9500002004,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Lukov",
+      "name_reason": null,
+      "name_string_id": 78458,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 78458
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Blackspore Swamp",
+      "zone_id": 1,
+      "zone_reason": null,
+      "region_pages": [
+        "Blackspore Swamp"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Lukov searching the Sinking Graveyard"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Fanbyte Consumed by the Past: first find Lukov in the Sinking Graveyard northeast of Quagmire Quarry; the battle is further east."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Quest step only; return to Iliya to finish.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "services": [],
+      "services_reason": "The regional row lists no distinct service.",
+      "position": [
+        -2401.75,
+        -23.962,
+        1231.56
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.58388017,
+        0.0,
+        0.81183985
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) BJX Battles.lua:85 lies on the path between the western headstones and the large eastern one. Reuse that hint for the search, not the battle. No world footage; exact point and facing unknown.",
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385458, 385453: search for Lukov, then take his news to Iliya."
+        }
+      ],
+      "heading": 1.247,
+      "model_id": 404,
+      "model_file_name": "human_m_wizard_01.agr",
+      "greeting_reason": "Lukov speaks Global.Text 385453 on the search step, not as a general greeting.",
+      "quest_gate": {
+        "quest": 3958534,
+        "objectives": [
+          1
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Consumed by the Past, first meeting in the Sinking Graveyard."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms fabledrealms_16_-40.gcnk: measured ground at X -2401.75 Z 1231.56 is Y -23.962. This establishes the floor, not the original actor position."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) First meeting inferred at the western graveyard path, BJX Battles.lua:85; height from FabledRealms terrain."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy Npcs.json 1548: Lukov, model 404, name 78458."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385458, 385453: search for Lukov, then take his news to Iliya."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385458, 385453: search for Lukov, then take his news to Iliya."
+          }
+        ]
+      }
     }
   ]
 }

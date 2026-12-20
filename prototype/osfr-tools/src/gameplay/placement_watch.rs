@@ -117,6 +117,173 @@ impl PlacementWatch {
 }
 
 impl Gameplay {
+    fn save_placements(&self, mut records: Vec<crate::world::Placement>) -> io::Result<()> {
+        records.sort_by_key(|r| r.guid);
+        let file = crate::world::PlacementFile {
+            schema_version: 1,
+            records,
+        };
+        let text = serde_json::to_string_pretty(&file).map_err(invalid)?;
+        // Atomic (temp + fsync + rename): a crash mid-write must not leave a corrupt file
+        // that every later login fails to load.
+        crate::character_store::replace_bytes(&self.placements_path(), (text + "\n").as_bytes())
+    }
+
+    /// `realm place <model id> [name text id] [at <x> <z>]`: an NPC where you
+    /// stand (facing your way), or on the ground at x, z (facing you). It is
+    /// saved to `npc_placements.json` and appears at once.
+    pub(super) fn place_npc(
+        &mut self,
+        model: &str,
+        rest: &[&str],
+        raw_rest: &[&str],
+        character: &CharacterState,
+        out: &mut Outcome,
+    ) -> io::Result<String> {
+        const USAGE: &str =
+            "Usage: realm place <model id> [name text id] [at <x> <z>] [named <literal name>]";
+        let Some(model_id) = model.parse::<u32>().ok().filter(|m| *m > 0) else {
+            return Ok(USAGE.into());
+        };
+        if character.zone_id != crate::world::OPEN_WORLD_ZONE {
+            return Ok(
+                "Placing NPCs works in the main world (zone 0) for now. Nothing changed.".into(),
+            );
+        }
+        let (mut name_string_id, mut at, mut literal) = (0_u32, None, None);
+        let mut words = rest.iter().enumerate();
+        while let Some((index, word)) = words.next() {
+            if *word == "named" {
+                let name = raw_rest.get(index + 1..).unwrap_or_default().join(" ");
+                if name.is_empty() || name.len() > 64 {
+                    return Ok(USAGE.into());
+                }
+                literal = Some(name);
+                break;
+            }
+            if *word == "at" {
+                let mut number = || {
+                    words
+                        .next()
+                        .and_then(|(_, w)| w.trim_end_matches(',').parse::<f32>().ok())
+                };
+                match (number(), number()) {
+                    (Some(x), Some(z)) if x.is_finite() && z.is_finite() => at = Some((x, z)),
+                    _ => return Ok(USAGE.into()),
+                }
+            } else if let Ok(id) = word.parse::<u32>() {
+                name_string_id = id;
+            } else {
+                return Ok(USAGE.into());
+            }
+        }
+        let me = character.position;
+        let (position, heading) = match at {
+            Some((x, z)) => {
+                let Some(ground) = self.ground_height(character.zone_id, x, z) else {
+                    return Ok(format!(
+                        "No terrain heights at x {x:.0}, z {z:.0}; stand there and use realm place without 'at'."
+                    ));
+                };
+                ([x, ground, z], (me[0] - x).atan2(me[2] - z))
+            }
+            // Where you stand, on the ground under you: teleports leave you
+            // 0.5 m up. Ground far below means a bridge or roof; keep yours.
+            None => {
+                let mut at = me;
+                if let Some(ground) = self
+                    .ground_height(character.zone_id, me[0], me[2])
+                    .filter(|g| (g - me[1]).abs() <= 6.0)
+                {
+                    at[1] = ground;
+                }
+                (at, character.rotation[0].atan2(character.rotation[2]))
+            }
+        };
+        let mut records = match self.load_placements() {
+            Ok(records) => records,
+            Err(error) => {
+                return Ok(format!(
+                    "Could not read the placements: {error}. Nothing changed."
+                ));
+            }
+        };
+        let Some(guid) = records
+            .iter()
+            .map(|r| r.guid)
+            .max()
+            .unwrap_or(crate::world::PLACEMENT_GUID_BASE)
+            .max(crate::world::PLACEMENT_GUID_BASE)
+            .checked_add(1)
+        else {
+            return Ok("No placement GUID is left above the highest one. Nothing changed.".into());
+        };
+        let placement = crate::world::Placement {
+            guid,
+            model_id,
+            name_string_id,
+            name: literal,
+            position,
+            heading,
+            scale: 1.0,
+            extra: serde_json::Map::from_iter([(
+                "source".to_owned(),
+                serde_json::json!([{"kind": "reconstructed", "evidence": "(R) placed with the Studio placer"}]),
+            )]),
+        };
+        records.push(placement.clone());
+        if let Err(error) = self.save_placements(records.clone()) {
+            return Ok(format!(
+                "Could not save the placement: {error}. Nothing changed."
+            ));
+        }
+        self.apply_own_placement_write(&records, character, out)?;
+        Ok(format!(
+            "Placed NPC {guid}: model {model_id}, name {name_string_id}, at x {:.1}, y {:.2}, z {:.1}. realm unplace {guid} removes it.",
+            position[0], position[1], position[2]
+        ))
+    }
+
+    /// `realm unplace <guid|nearest>`: delete a placed NPC.
+    pub(super) fn unplace_npc(
+        &mut self,
+        which: &str,
+        character: &CharacterState,
+        out: &mut Outcome,
+    ) -> io::Result<String> {
+        let mut records = match self.load_placements() {
+            Ok(records) => records,
+            Err(error) => {
+                return Ok(format!(
+                    "Could not read the placements: {error}. Nothing changed."
+                ));
+            }
+        };
+        let me = character.position;
+        let guid = if which == "nearest" {
+            records
+                .iter()
+                .min_by(|a, b| {
+                    flat_distance(a.position, me).total_cmp(&flat_distance(b.position, me))
+                })
+                .map(|r| r.guid)
+        } else {
+            which.parse::<u64>().ok()
+        };
+        let Some(guid) = guid.filter(|g| records.iter().any(|r| r.guid == *g)) else {
+            return Ok(format!(
+                "No placed NPC {which}; realm placements lists them."
+            ));
+        };
+        records.retain(|r| r.guid != guid);
+        if let Err(error) = self.save_placements(records.clone()) {
+            return Ok(format!(
+                "Could not save the placements: {error}. Nothing changed."
+            ));
+        }
+        self.apply_own_placement_write(&records, character, out)?;
+        Ok(format!("Removed placed NPC {guid}."))
+    }
     pub(super) fn placements_path(&self) -> PathBuf {
         self.live_dir().join("npc_placements.json")
     }

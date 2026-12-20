@@ -80,8 +80,12 @@ mod live_events;
 mod matchmaking_route;
 mod minigame_credit;
 mod movie;
+mod harley;
+mod mitch;
+mod noggle_pads;
 mod npc;
 mod npc_quests;
+mod opening_quests;
 mod npc_turnin;
 mod occupation;
 mod offer_extras;
@@ -120,14 +124,6 @@ use self::coin_authoring::unloaded;
 use self::npc::{dialogue_packet, quest_offer_packet_with};
 use crate::station_cash::EarnSource;
 
-#[derive(Clone)]
-struct DisappearingActor {
-    guid: u64,
-    stage_id: u32,
-    index: usize,
-    required: u32,
-}
-
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DisappearBinding {
@@ -148,6 +144,12 @@ pub struct GameplayState {
     /// Trina's current run and its settled challenges. Old saves have no receipts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub twelve_days: Option<live_events::Presents>,
+    /// Time of Fenwink's last starter batch, independent of abandonment and trading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub truffle_batch_ms: Option<u64>,
+    /// Harvested dressing actor GUID to regrowth time (Unix milliseconds) for this character.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub plant_regrowth_ms: BTreeMap<u64, u64>,
     /// Numeric client recipe ids accepted/learned by this character.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub learned_recipes: BTreeSet<u32>,
@@ -256,7 +258,7 @@ pub struct Gameplay {
     /// L098 (R): the running craft came from its Games window row, so it completes anywhere.
     games_window_craft: bool,
     type8_tick_ms: Option<u64>,
-    disappearing_actors: Vec<DisappearingActor>,
+    disappearing_actors: BTreeSet<u64>,
     /// Campaign actors drawn by the world (`opening_world::share_world_npcs`).
     opening_twins: BTreeSet<u64>,
     /// Developer-only chat commands stay off unless the launcher opts in.
@@ -284,6 +286,7 @@ pub struct Gameplay {
     soccer_content: Option<Arc<crate::soccer_entry::Content>>,
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
     soccer: Option<Box<crate::soccer_entry::Session>>,
+    soccer_room: Option<Box<soccer_session::SoccerRoom>>,
     /// T022 (R): single-player chess rows and this session's table. The table
     /// is session-only, but its daily reward ledger is restored from
     /// `GameplayState::chess`, so a reconnect cannot reset the cap.
@@ -303,6 +306,7 @@ pub struct Gameplay {
     ship_combat: Option<Arc<crate::ship_combat::Content>>,
     /// L963: the open Pirate's Plunder match (session-local); boxed like the Tower Defense run.
     pirates: Option<Box<pirates_arena::PirateArena>>,
+    pirates_link: Box<pirates_arena::PiratesLink>, // the World's queued matches; never saved
     garage: Option<Box<kart_garage::Garage>>,
     character_name: String,
     /// T765: the session's Trading Card Game launches (type-16 runs and one-time tickets).
@@ -326,6 +330,11 @@ pub struct Gameplay {
     fishing: crate::fishing_service::FishingService,
     /// W171/T524 (R): this player's ore, mushroom, quest and collection nodes; never saved.
     gathering_nodes: Option<crate::harvest_nodes::GatheringNodes>,
+    harley: Option<Box<harley::Escort>>,
+    mitch: Option<Box<mitch::Disguise>>,
+    quest_escort: Option<Box<quest_pickups::QuestEscort>>,
+    grexan: Option<Box<quest_pickups::grexan::Rescues>>,
+    noggle_flight: Option<noggle_pads::Flight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
@@ -334,10 +343,12 @@ pub struct Gameplay {
     /// Derby loads from the session's package, not the NPC catalogue fallback.
     derby_content_dir: PathBuf,
     mystery_chests: Option<Arc<MysteryChests>>,
-    pending_chest: Option<i32>,
+    pending_chest: Option<crate::mystery_chest_loot::Confirmation>,
     /// T538: the world tick's queued dance-off join hook; transient, never saved.
     dance_off: dance_off::TickState,
     npc_visibility: Option<crate::world::NpcVisibility>,
+    // Keep absolute deadlines until the first scene supplies the new session clock.
+    pending_plant_regrowth: BTreeMap<u64, u64>,
     /// T507: per-model ambient animation rows; immutable content loaded at
     /// start. Not in `realm reload`'s commit list, so a table edit needs a restart.
     npc_ambient: Option<std::sync::Arc<crate::npc_ambient::NpcAmbient>>,
@@ -345,6 +356,7 @@ pub struct Gameplay {
     coin_edits_watch: placement_watch::PlacementWatch, // T525 coin overlay; never saved
     event_watch: live_events::EventWatch, // T418 events.json and the event calendar; never saved
     twelve_days: Option<live_events::Presents>,
+    truffle_batch_ms: Option<u64>,
     npc_interaction: Option<NpcInteraction>,
     /// Last NPC Talk packet, retained only for the opt-in offer experiment.
     last_npc_dialogue: Option<(u32, u64, u64, Vec<u8>)>,
@@ -357,6 +369,8 @@ pub struct Gameplay {
     /// Packets sent when the pending quest row is chosen. Empty means "send the
     /// 49/1 offer"; a turn-in holds its 49/13 end screen here.
     pending_choice_packets: Vec<Vec<u8>>,
+    /// Open storage in this scene only: the banker's content key or a placed vault's actor guid.
+    bank_target: Option<u64>,
     /// Inline rather than shared: purchases follow the gateway's staged Gameplay commit.
     npc_coin_shop: Option<crate::coin_shop::CoinShop>,
     npc_quests: Option<crate::quest_engine::QuestEngine>,
@@ -397,6 +411,8 @@ pub struct Gameplay {
     pets: crate::pets::PetService,
     /// W178 titles and claim history, staged with the rest of this character.
     progression_extras: crate::progression_extras::ProgressionExtras,
+    /// Staged with this request only; the host settles it alongside the character save.
+    pub(crate) gift_settlement: Option<crate::gifts::claim::Settlement>,
     /// Data-driven achievement counters and exact title-name bindings.
     achievement_bindings: Arc<crate::progression_extras::AchievementBindings>,
     /// The last overworld region the player stood in (`gameplay/progression.rs`); never saved.
@@ -695,6 +711,7 @@ impl Gameplay {
         let saved_wheel_spins = state.as_ref().map(|s| s.wheel_spins.clone()).unwrap_or_default();
         let saved_sc_wallet = state.as_ref().and_then(|s| s.sc_wallet.clone());
         let twelve_days = state.as_ref().and_then(|s| s.twelve_days);
+        let truffle_batch_ms = state.as_ref().and_then(|s| s.truffle_batch_ms);
         let saved_housing = state.as_ref().and_then(|s| s.housing.clone());
         let saved_item_bar = state.as_ref().and_then(|s| s.item_bar.clone());
         let saved_look = state.as_ref().and_then(|s| s.appearance.clone());
@@ -723,6 +740,7 @@ impl Gameplay {
             kart_entry,
             saved_npc_quests,
             mut learned_recipes,
+            pending_plant_regrowth,
         ) = match state {
             Some(state) => (
                 Some(state.inventory),
@@ -741,6 +759,7 @@ impl Gameplay {
                 state.kart_entry,
                 state.npc_quests,
                 state.learned_recipes,
+                state.plant_regrowth_ms,
             ),
             None => (
                 None,
@@ -759,6 +778,7 @@ impl Gameplay {
                 None,
                 None,
                 BTreeSet::new(),
+                BTreeMap::new(),
             ),
         };
         let mut profiles = if presence.has(directory, "profiles", content_presence::PROFILES) {
@@ -795,7 +815,7 @@ impl Gameplay {
         // Only an explicitly versioned, hash-bound campaign enables the new
         // original hammer objective and once-only tutorial material grants.
         let enabled = directory.join("forging-campaign.json");
-        let (forging, disappearing_actors) = if presence.minigame(
+        let (forging, mut disappearing_actors) = if presence.minigame(
             directory,
             "forging",
             "forging-campaign.json",
@@ -842,7 +862,6 @@ impl Gameplay {
             }
             let proof: serde_json::Value = serde_json::from_slice(&proof).map_err(invalid)?;
             let mut seen = BTreeSet::new();
-            let mut disappearing = Vec::new();
             for binding in bindings {
                 if !seen.insert(binding.actor_guid) || !engine.actors().iter().any(|a|
                     a.guid == binding.actor_guid && a.kind == "resource"
@@ -853,12 +872,9 @@ impl Gameplay {
                     .iter()
                     .find(|e| e.quest_id == binding.stage_id)
                     .ok_or_else(|| invalid("disappearing actor stage missing"))?;
-                let (index, goal) = entry
-                    .objectives
-                    .iter()
-                    .enumerate()
-                    .find(|(_, g)| g.id == binding.objective_id)
-                    .ok_or_else(|| invalid("disappearing actor objective missing"))?;
+                if !entry.objectives.iter().any(|g| g.id == binding.objective_id) {
+                    return Err(invalid("disappearing actor objective missing"));
+                }
                 let matched = proof["stages"]
                     .as_array()
                     .into_iter()
@@ -877,17 +893,11 @@ impl Gameplay {
                         "disappearing actor does not match interaction objective",
                     ));
                 }
-                disappearing.push(DisappearingActor {
-                    guid: binding.actor_guid,
-                    stage_id: binding.stage_id,
-                    index,
-                    required: goal.required,
-                });
             }
-            (Some(Forging::load(directory, forging)?), disappearing)
+            (Some(Forging::load(directory, forging)?), seen)
         } else {
             dormant.forging = forging;
-            (None, Vec::new())
+            (None, BTreeSet::new())
         };
         // Cooking changes future gathering requirements. An explicit campaign
         // marker binds that compatibility transition to the new opening hash.
@@ -949,6 +959,7 @@ impl Gameplay {
             derby_session::restore_saved_derby_job(saved, &mut profiles);
         }
         let recipe_catalog = crate::recipes::RecipeCatalog::load_runtime(directory)?;
+        recipe_catalog.restore_pattern_ids(&mut learned_recipes);
         // (R) The opening campaign historically has no recovered recipe-learn
         // packet sequence. Seed its two supplied starter patterns, the client
         // Copper Bar recipe (row 4) and the opening station's synthetic smelting
@@ -977,8 +988,24 @@ impl Gameplay {
         } else {
             None
         };
+        // The private escort owns both the home and the valley representation.
+        if let Some(view) = &mut npc_visibility {
+            view.exclude_actor_guids([harley::HARLEY]);
+        }
         let opening_twins = (opening.as_mut().zip(npc_visibility.as_ref()))
             .map_or_else(BTreeSet::new, |(o, v)| crate::opening_world::share_world_npcs(o, v));
+        // Only the local copper prop is tutorial scenery (-zp-94_-ImE 02:24,
+        // A_LhgXB7bS4 13:12). The Chef plants are wild even in a campaign
+        // package that does not include the regional spawn tables.
+        if let Some(engine) = &opening {
+            for actor in engine.actors() {
+                if matches!(actor.action, Some(crate::opening::OpeningTrigger::Gather { resource_id: 1003 }))
+                    && !opening_twins.contains(&actor.guid)
+                {
+                    disappearing_actors.insert(actor.guid);
+                }
+            }
+        }
         let collections =
             collection_pickup::load(npc_content, &progression_extras, &mut npc_visibility, |id| {
                 inventory.has_definition(id)
@@ -1200,15 +1227,14 @@ impl Gameplay {
             for npc in interaction.set_card_packs(packs) {
                 npc_event(serde_json::json!({"event": "card_pack_unknown_npc", "content_key": npc}));
             }
-            let sites = crate::artifact_hunt::load_dig_sites(npc_content)?;
+            let mut sites = crate::artifact_hunt::load_dig_sites(npc_content)?;
             // A site whose game the hunt does not offer could start nothing: it gets no row.
             let offered = |game: u32| {
                 let hunt = artifact_hunt.as_ref();
                 i32::try_from(game).is_ok_and(|g| hunt.is_some_and(|h| h.spec_for(Some(g)).is_some()))
             };
-            let sites = sites.iter().filter(|s| offered(s.game_id));
-            let sites = sites.map(|s| (s.npc_id, s.game_id, s.name_id)).collect();
-            for npc in interaction.set_dig_sites(sites) {
+            sites.retain(|site| offered(site.game_id));
+            for npc in interaction.set_dig_sites(&sites, npc_visibility.as_ref()) {
                 npc_event(serde_json::json!({"event": "dig_site_unknown_npc", "content_key": npc}));
             }
         }
@@ -1287,12 +1313,15 @@ impl Gameplay {
             coin_edits_watch: placement_watch::PlacementWatch::default(),
             event_watch: Default::default(),
             twelve_days,
+            truffle_batch_ms,
+            pending_plant_regrowth,
             npc_interaction,
             last_npc_dialogue: None,
             pending_quest_choice: None,
             direct_quests: false,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
+            bank_target: None,
             npc_coin_shop,
             npc_quests: None,
             saved_npc_quests,
@@ -1320,6 +1349,7 @@ impl Gameplay {
             pets: crate::pets::PetService::new(crate::pets::PetService::bundled_content()?)?
                 .with_earn_rules_in(directory),
             progression_extras,
+            gift_settlement: None,
             achievement_bindings,
             achievement_session: Box::default(),
             collections,
@@ -1365,6 +1395,7 @@ impl Gameplay {
             activities,
             soccer_content,
             soccer: None,
+            soccer_room: None,
             chess,
             checkers: crate::checkers::CheckersTable::fresh()?.with_rewards(crate::minigame::MinigameRewards::load(npc_content)?),
             music,
@@ -1374,6 +1405,7 @@ impl Gameplay {
             tower_defense,
             ship_combat,
             pirates: None,
+            pirates_link: Box::default(),
             garage: None,
             character_name: String::new(),
             card_launches,
@@ -1386,6 +1418,11 @@ impl Gameplay {
             fishing_spots,
             fishing: Default::default(),
             gathering_nodes,
+            harley: None,
+            mitch: None,
+            quest_escort: None,
+            grexan: None,
+            noggle_flight: None,
             world_station_rules,
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1429,8 +1466,8 @@ impl Gameplay {
     }
 
     /// What other players may see on Inspect (W143): unlocked jobs with their
-    /// ranks and the active job's worn items. Coins, quests, stats and titles
-    /// are never included (R).
+    /// ranks, the active job's worn items and the selected title. Coins,
+    /// quests, stats and other owned titles are never included (R).
     pub fn public_look(&self) -> Option<crate::player_radial::PublicLook> {
         let profiles = self.profiles.as_ref()?;
         let active = profiles.state().active;
@@ -1460,6 +1497,7 @@ impl Gameplay {
                 .map(|&id| (id, self.job_level(id) as i32))
                 .collect(),
             active_profile: active,
+            active_title: self.progression_extras.titles().active().unwrap_or(0),
             items,
         })
     }
@@ -1485,7 +1523,11 @@ impl Gameplay {
         &mut self,
         after: crate::inventory::InventoryState,
     ) -> io::Result<Vec<Vec<u8>>> {
-        self.inventory.adopt_state(after)
+        let mut replies = self.inventory.adopt_state(after)?;
+        if let Some(engine) = &mut self.npc_quests {
+            engine.sync_inventory_turnins(self.inventory.state(), &mut replies);
+        }
+        Ok(replies)
     }
 
     pub fn trade_inventory(&self) -> Option<crate::trade::TradeInventory> {
@@ -1495,20 +1537,30 @@ impl Gameplay {
             .iter()
             .filter_map(|item| {
                 let (no_trade, max_stack) = self.inventory.trade_flags(item.definition_id)?;
+                // (R) Type 7 belongs to card exchange, not the character trade window.
                 let definition = crate::trade::TradeItemDefinition {
-                    no_trade,
+                    no_trade: no_trade || self.inventory.presentation(item.definition_id)
+                        .is_ok_and(|shown| shown.item_type == 7),
                     max_stack,
                 };
                 Some((item.definition_id, definition))
             })
             .collect();
-        crate::trade::TradeInventory::new(
+        let mut inventory = crate::trade::TradeInventory::new(
             state.clone(),
             definitions,
             self.pets.equipped_instances(state),
             state.bag_capacity(),
         )
-        .ok()
+        .ok()?;
+        for binding in self.item_bar.bindings() {
+            if state.items.iter().any(|item| {
+                item.id == binding.item_instance_id && item.definition_id == binding.definition_id
+            }) {
+                inventory.on_item_bar.insert(binding.item_instance_id);
+            }
+        }
+        Some(inventory)
     }
 
     /// T027: whether an equip names an inactive job (whose 35/6 must not reach
@@ -1543,17 +1595,23 @@ impl Gameplay {
     pub fn state(&self) -> GameplayState {
         let progression_extras =
             (!self.progression_extras.is_empty()).then(|| self.progression_extras.state());
+        let mut plant_regrowth_ms = self.pending_plant_regrowth.clone();
+        if let Some(view) = &self.npc_visibility {
+            plant_regrowth_ms.extend(view.plant_regrowth());
+        }
         let mut state = GameplayState {
             inventory: self.inventory.state().clone(),
             quests: self.quests.state().clone(),
             combat: self.combat.state(),
             npc_quests: self.npc_quest_state(),
             twelve_days: self.twelve_days,
+            truffle_batch_ms: self.truffle_batch_ms,
+            plant_regrowth_ms,
             learned_recipes: self.learned_recipes.clone(),
             profiles: self.saved_profile_state(),
             identity_fingerprint: self.identity_fingerprint.clone(),
             opening: self.opening.as_ref().map(|o| o.state().clone()),
-            encounter: self.encounter.as_ref().map(|e| e.state().clone()),
+            encounter: self.encounter.as_ref().map(EncounterEngine::saved_encounter),
             smelting: self.smelting.as_ref().map(|s| s.state().clone()),
             forging: self.forging.as_ref().map(|s| s.state().clone()),
             cooking: self.cooking.as_ref().map(|s| s.state().clone()),
@@ -1657,6 +1715,13 @@ impl Gameplay {
     }
 
     pub fn reset_session(&mut self) {
+        self.harley = None;
+        if self.mitch.is_some() {
+            self.end_mitch(&mut Outcome::default());
+        }
+        self.quest_escort = None;
+        self.grexan = None;
+        self.noggle_flight = None;
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1678,6 +1743,9 @@ impl Gameplay {
         // only the cast in flight is dropped.
         self.fishing.reset_all();
         self.world_challenge.reset();
+        if let Some(view) = &mut self.npc_visibility {
+            view.set_challenge_giver_hidden(None);
+        }
         self.offer_extras.boosts.reset();
     }
 
@@ -1688,6 +1756,7 @@ impl Gameplay {
 
     /// L012: a reconnect drops the match (no result, no reward) and returns to that pose.
     pub fn abandon_soccer_for_reconnect(&mut self, c: &CharacterState) -> Option<CharacterState> {
+        self.soccer_room = None;
         Some(self.soccer.take()?.return_character(c))
     }
 
@@ -1734,6 +1803,13 @@ impl Gameplay {
         self.profiles
             .as_ref()
             .map(|_| self.inventory.definitions_packet())
+    }
+
+    pub(crate) fn needs_personal_tick(&self) -> bool {
+        self.mitch.is_some() || self.harley.is_some() || self.npc_quests.as_ref().is_some_and(|quests| {
+            [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
+                .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
+        })
     }
 
     pub fn is_opening(&self) -> bool {
@@ -1812,9 +1888,17 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        self.bank_target = None;
+        if !self.pending_plant_regrowth.is_empty() && let Some(view) = &mut self.npc_visibility {
+            view.resume_plants(std::mem::take(&mut self.pending_plant_regrowth), now_ms);
+        }
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
+        self.noggle_flight = None;
+        self.harley = None;
+        // Login catch-up is not a new in-world celebration.
+        self.achievement_session.player = None;
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
             return Ok(Outcome {
                 replies,
@@ -1822,10 +1906,12 @@ impl Gameplay {
             });
         }
         if let Some(soccer) = self.soccer.as_mut() {
-            return Ok(Outcome {
-                replies: soccer.loaded_replies(),
-                ..Outcome::default()
-            });
+            let replies = match &self.soccer_room {
+                Some(room) if !room.lost && room.lent.is_some() => soccer.hosted_loaded()?,
+                Some(_) => Vec::new(),
+                None => soccer.loaded_replies(),
+            };
+            return Ok(Outcome { replies, ..Outcome::default() });
         }
         if let Some(kart) = self.kart_entry.as_ref().filter(|k| k.active()) {
             return Ok(Outcome {
@@ -1835,6 +1921,9 @@ impl Gameplay {
         }
         let Some(before) = self.opening.as_ref().map(OpeningEngine::journal_entries) else {
             let mut out = self.initialization(character.position)?;
+            self.end_mitch(&mut out);
+            self.tick_mitch(character, now_ms, &mut out)?;
+            self.tick_harley(character, now_ms, &mut out)?;
             out.replies.extend(self.customization_data());
             self.append_npc_quest_login_sync(&mut out)?;
             self.npc_location_event(character, &mut out)?;
@@ -1891,11 +1980,11 @@ impl Gameplay {
             .push(self.profiles()?.activation(profile, &self.inventory)?);
         out.replies.extend(self.customization_data());
         out.replies.extend(self.ability_activation_for(profile)?);
-        let result = self
-            .opening_mut()?
-            .on_position(character.zone_id, character.position)?;
-        self.apply_opening(result, &mut out)?;
-        self.opening_equipment_events(&mut out)?;
+        if !self.in_rehearsal() {
+            let result = self.opening_mut()?.on_position(character.zone_id, character.position)?;
+            self.apply_opening(result, &mut out)?;
+            self.opening_equipment_events(&mut out)?;
+        }
         let result = self.opening()?.initialization(self.dev_tools);
         self.apply_opening(result, &mut out)?;
         if !self.encounter()?.active() {
@@ -1913,8 +2002,22 @@ impl Gameplay {
         self.sync_world_stage(&mut out)?;
         self.sync_field_quests(&mut out)?;
         self.sync_player_level(&mut out);
-        let result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
+        let mut result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
+        if !self.in_rehearsal() {
+            for (id, required) in [(3958551, 1), (3958563, 4), (3958644, 1)] {
+                if self.npc_quests.as_ref().and_then(|q| q.progress(id)).is_some_and(|p| {
+                    p.status == crate::quest_engine::QuestStatus::Active
+                        && p.counts.iter().take(required).any(|&n| n == 0)
+                }) {
+                    self.encounter_mut()?.enter_quest_fight(id, now_ms, &mut result);
+                }
+            }
+        }
         self.apply_encounter(result, &mut out)?;
+        self.tick_quest_escort(character, now_ms, &mut out)?;
+        self.end_mitch(&mut out);
+        self.tick_mitch(character, now_ms, &mut out)?;
+        self.tick_harley(character, now_ms, &mut out)?;
         self.append_journal_updates(&before, &mut out)?;
         self.append_npc_quest_login_sync(&mut out)?;
         self.npc_location_event(character, &mut out)?;
@@ -1932,27 +2035,21 @@ impl Gameplay {
     }
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
-        let owned_movement = self.blocks(|gates| gates.location);
-        if owned_movement {
+        self.check_bank_reach(character);
+        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
             return Ok(Outcome::default());
         }
         let mut out = Outcome::default();
-        let visited = self.warp.visit(&self.warp_context(character));
-        out.changed |= visited.changed;
-        out.replies.extend(visited.replies);
-        out.replies
-            .extend(visited.notices.iter().map(|text| chat::system(text)));
+        self.achievement_session.player = Some(character.guid);
+        self.step_on_noggle_pad(character, now_ms, &mut out);
+        self.step_mitch(character, now_ms, &mut out)?;
+        self.visit_warpstones(&self.warp_context(character), &mut out);
         self.visit_collection_places(character, &mut out)?;
         // gateway.rs calls this only after movement validation accepted/clamped
         // the pose. Engine checks active objectives indexed by current zone.
-        self.npc_quest_event(
-            crate::quest_engine::QuestEvent::VisitPosition {
-                zone_id: character.zone_id,
-                position: character.position,
-            },
-            &mut out,
-        )?;
+        self.npc_location_event(character, &mut out)?;
         self.follow_pet(character, now_ms, &mut out);
+        self.note_escort_step(character);
         let Some(before) = self.opening.as_ref().map(OpeningEngine::journal_entries) else {
             let result = self.on_position(character.position, now_ms)?;
             out.changed |= result.changed;
@@ -1998,12 +2095,18 @@ impl Gameplay {
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
         let fishing = self.supervise_fishing(character, now_ms)?;
-        let fishing = self.supervise_pirates(fishing, now_ms)?;
+        let fishing = self.supervise_pirates(fishing, character, now_ms)?;
         let mut out = self.tick_world(character, now_ms)?;
+        // A cooldown expiring on the same tick as an event ends must not resurrect a pickup.
+        if self.tick_live_events(now_ms, Some((character.zone_id, &mut out)))
+            && let Some(view) = self.npc_visibility.as_mut()
+        {
+            out.replies.extend(view.refresh()?);
+        }
+        self.tick_snowman(now_ms, &mut out)?;
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
-        self.tick_live_events(now_ms, Some(&mut out)); // quest gates; an ended event's quests leave
         self.tick_consumable_effects(character.guid, now_ms, &mut out);
         out.replies.splice(0..0, fishing.replies);
         out.scene_zoning = fishing.scene_zoning.or(out.scene_zoning.take());
@@ -2013,6 +2116,9 @@ impl Gameplay {
     }
 
     fn tick_world(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
+        if let Some(out) = self.hosted_soccer_step(character)? {
+            return Ok(out);
+        }
         if self.soccer.is_some() {
             let mut staged = self.clone();
             let result = staged.soccer_mut()?.tick(now_ms)?;
@@ -2044,11 +2150,7 @@ impl Gameplay {
             *self = staged;
             return Ok(out);
         }
-        if self
-            .derby
-            .as_ref()
-            .is_some_and(crate::derby_gateway::DerbyGateway::active)
-        {
+        if self.derby_active() {
             return self.tick_derby(character, now_ms);
         }
         if self.kart_entry.as_ref().is_some_and(|k| k.active()) {
@@ -2120,7 +2222,10 @@ impl Gameplay {
             encounter.set_player_guid(character.guid);
             let result = encounter.tick(character.position, profiles.active(), now_ms)?;
             self.apply_encounter(result, &mut out)?;
+            self.tick_quest_escort(character, now_ms, &mut out)?;
         }
+        self.tick_mitch(character, now_ms, &mut out)?;
+        self.tick_harley(character, now_ms, &mut out)?;
         self.refresh_power_up_slot(held.as_deref(), &mut out)?;
         self.sync_tracked_target(character, &mut out);
         Ok(out)
@@ -2157,7 +2262,14 @@ impl Gameplay {
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
         self.offer_extras.boosts.inbound(inner);
+        let lesson = self.active_lesson();
         let mut out = self.handle_in_world_inner(inner, character, now_ms)?;
+        if out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some() {
+            self.end_mitch(&mut out);
+        }
+        if let Some(quest) = lesson && out.zoning.is_some() && self.active_lesson() != lesson {
+            self.clear_training_bar(quest, &mut out)?;
+        }
         self.sync_activity_list(&mut out);
         self.sync_tracked_target(character, &mut out);
         self.sync_client_objectives(&mut out);
@@ -2183,10 +2295,17 @@ impl Gameplay {
             return;
         };
         let npc = |id: u64| {
-            let npcs = self.npc_interaction.as_ref()?;
-            npcs.location(id).map(|(_, position)| position)
+            self.npc_interaction
+                .as_ref()
+                .and_then(|npcs| npcs.location(id).map(|(_, position)| position))
+                .or_else(|| {
+                    // A station can be a terrain binding with no regional NPC record.
+                    self.clicked_station(id)
+                        .filter(|station| station.zone_id == crate::world::OPEN_WORLD_ZONE)
+                        .map(|station| station.position)
+                })
         };
-        let enemy = |kind: u32| self.encounter.as_ref()?.field_enemy_site(kind);
+        let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
         let poi = |id: u32| engine.poi_location(id);
         let battle = |id: u32| self.encounter.as_ref()?.battle_marker(id);
         let battle_enemy = |kind: u32| self.encounter.as_ref()?.battle_marker_for_enemy(kind);
@@ -2199,7 +2318,14 @@ impl Gameplay {
         };
         let selected = engine.state().selected_quest_id;
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
-        let wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        self.pin_harley(&mut wanted);
+        if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
+            && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
+        {
+            pin.guid = mitch::MITCH;
+            pin.position = position;
+        }
         out.replies.extend(self.tracked_pin.update(wanted));
     }
 
@@ -2218,7 +2344,7 @@ impl Gameplay {
         if let Some(out) = self.admin_move_request(inner, character.guid)? {
             return Ok(out);
         }
-        if let Some(out) = self.handle_progression_extras(inner)? {
+        if let Some(out) = self.handle_progression_extras(inner, character.guid)? {
             return Ok(out);
         }
         if let Some(out) = self.handle_card_game(inner, character, now_ms)? {
@@ -2347,7 +2473,6 @@ impl Gameplay {
             stage.is_some_and(|s| s.accepted)
         };
         let mut staged = self.clone();
-        let hidden_before = staged.hidden_actor_guids();
         let accepted_before: Vec<_> = [910004, 910006, 910013, 910015]
             .into_iter()
             .filter(|id| accepted(&staged, *id))
@@ -2392,14 +2517,7 @@ impl Gameplay {
                 }
             }
         }
-        for guid in staged.hidden_actor_guids().difference(&hidden_before) {
-            // Native PlayerUpdateRemovePlayer: subtype3, one entity, GUID,
-            // then the same zero-valued removal fields as the combat oracle.
-            let mut remove = vec![35, 0, 3, 0, 1, 0];
-            remove.extend(guid.to_le_bytes());
-            remove.extend([0; 17]);
-            out.replies.push(remove);
-        }
+        staged.refresh_opening_pickups(self, character.zone_id, &mut out)?;
         staged.append_journal_updates(&before, &mut out)?;
         *self = staged;
         Ok(out)
@@ -2407,7 +2525,7 @@ impl Gameplay {
 
     /// W178: title list/select and claim list/apply/definition requests. Claim
     /// rewards are server-owned; request ids only choose queued rows.
-    fn handle_progression_extras(&mut self, inner: &[u8]) -> io::Result<Option<Outcome>> {
+    fn handle_progression_extras(&mut self, inner: &[u8], guid: u64) -> io::Result<Option<Outcome>> {
         if !inner.starts_with(&[108, 0]) && !inner.starts_with(&[152, 0]) {
             return Ok(None);
         }
@@ -2415,7 +2533,7 @@ impl Gameplay {
         let rewards = RewardState::new(self.inventory.clone(), self.reward_profiles(), capacity)
             .with_boost(self.consumable_effects.boost());
         let mut staged = self.progression_extras.clone();
-        let change = staged.handle(inner, &rewards)?;
+        let change = staged.handle(inner, &rewards, &self.achievement_bindings)?;
         if !change.handled {
             return Ok(None);
         }
@@ -2424,6 +2542,11 @@ impl Gameplay {
             changed: change.changed,
             ..Outcome::default()
         };
+        if staged.titles().active() != self.progression_extras.titles().active() {
+            let update = staged.titles().actor_update(guid);
+            out.nearby.push(update.clone());
+            out.replies.push(update);
+        }
         if let Some(next) = change.reward_state {
             let before = self.inventory.state().clone();
             let next_profiles = if let Some(profiles) = &self.profiles
@@ -2455,13 +2578,19 @@ impl Gameplay {
     /// the state changed so the staged clone (which holds the node timers) is kept.
     fn tick_gathering_nodes(&mut self, now_ms: u64, out: &mut Outcome) -> io::Result<()> {
         let busy = self.activity_busy();
-        let Some(nodes) = self.gathering_nodes.as_mut() else {
+        let Some(visibility) = self.npc_visibility.as_mut() else {
             return Ok(());
         };
-        let changes = nodes.sync(now_ms, busy);
-        let Some(visibility) = self.npc_visibility.as_mut().filter(|_| !changes.is_empty()) else {
+        let spent = self.encounter.as_ref()
+            .and_then(|e| e.state().active.as_ref())
+            .map(|run| &run.material_nodes);
+        let released = self.npc_quests.as_ref().map_or(&[][..], |q| q.state().rescues.as_slice());
+        let changes = self.gathering_nodes.as_mut()
+            .map(|nodes| nodes.sync_with_spent(now_ms, busy, spent, released))
+            .unwrap_or_default();
+        if !visibility.regrow_plants(now_ms) && changes.is_empty() {
             return Ok(());
-        };
+        }
         apply_node_changes(visibility, changes);
         out.replies.extend(visibility.refresh()?);
         out.changed = true;
@@ -2495,7 +2624,9 @@ impl Gameplay {
                 .handle_collection_node(character, target, now_ms)
                 .map(Some);
         }
-        if let Some(outcome) = self.pick_up_quest_node(inner, character, target, now_ms)? {
+        if let Some(outcome) = self.pick_up_quest_node(
+            quest_pickups::NodeAction::Interact(inner), character, target, now_ms,
+        )? {
             return Ok(Some(outcome));
         }
         let Some(nodes) = self.gathering_nodes.as_ref().filter(|n| n.is_node(target)) else {
@@ -2548,7 +2679,9 @@ impl Gameplay {
         }
         // L936: the node switches the player into its job before the run's reward snapshot.
         staged.begin_gather_in_job(gather, game, character.guid, now_ms, &mut out)?;
-        *self = staged;
+        if out.changed {
+            *self = staged;
+        }
         Ok(Some(out))
     }
 
@@ -2876,6 +3009,7 @@ impl Gameplay {
                     }
                 }
             }
+            ["rehearsal", args @ ..] => self.developer_rehearsal(args, character, out),
             ["win"] => self.developer_win(now_ms, out)?,
             ["pirates", rest @ ..] => self.developer_pirates(rest, character, out)?,
             ["garage"] => self.begin_garage(character, out)?,
@@ -2997,6 +3131,7 @@ impl Gameplay {
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        self.bank_target = None;
         if let Some(opening) = self.opening.as_mut() {
             opening.set_location_without_events(character.zone_id, relocation.position)?;
         }
@@ -3004,6 +3139,7 @@ impl Gameplay {
             out.replies
                 .extend(visibility.update(character.zone_id, relocation.position)?);
         }
+        self.end_mitch(out);
         out.relocation = Some(relocation);
         Ok(())
     }
@@ -3062,7 +3198,13 @@ impl Gameplay {
             return Ok(None);
         };
         if inner.starts_with(&[76, 0]) {
-            let replies = soccer.handle_client(character.guid, inner, now_ms)?;
+            let replies = match &mut self.soccer_room {
+                Some(room) if room.lent.is_some() && !room.lost && character.guid == soccer.human => {
+                    soccer.play_hosted(inner, now_ms, &mut room.relay)?
+                }
+                Some(_) => Vec::new(),
+                None => soccer.handle_client(character.guid, inner, now_ms)?,
+            };
             return Ok(Some(Outcome {
                 replies,
                 ..Outcome::default()
@@ -3072,6 +3214,9 @@ impl Gameplay {
             || inner.starts_with(&[41, 0, 109, 0])
             || inner.starts_with(&[26, 0, 42, 0])
         {
+            if self.soccer_room.as_ref().is_some_and(|room| room.entering || room.lost || room.lent.is_none()) {
+                return Ok(Some(Outcome::default()));
+            }
             let result = soccer.handle_lifecycle(character.guid, inner, now_ms)?;
             let mut out = Outcome {
                 replies: result.replies,
@@ -3106,6 +3251,9 @@ impl Gameplay {
         let Some(session) = self.soccer.take() else {
             return Ok(());
         };
+        if self.soccer_room.is_some() {
+            self.leave_activity_job(None, character.guid, out)?;
+        }
         if self.encounter.is_none() {
             return Ok(());
         }
@@ -3248,13 +3396,6 @@ impl Gameplay {
         Ok(())
     }
 
-    /// The client replaces its whole destination table with each 57.
-    fn append_warp_definitions(&self, character: &CharacterState, out: &mut Outcome) {
-        if character.zone_id == piece_077::OPEN_WORLD_ZONE {
-            out.replies.push(self.warp.definitions_message());
-        }
-    }
-
     /// `goto x z` (onto the ground), `goto x y z` or `goto mark <name>`;
     /// `None` leaves the argument to the actor-name teleport.
     fn goto_place(
@@ -3322,7 +3463,7 @@ impl Gameplay {
         } else {
             first.to_owned()
         };
-        (self.dev_tools || self.role_commands)
+        (self.dev_tools || (self.role_commands && first != "rehearsal"))
             && crate::account_store::can_run_realm_command(self.role, &key)
     }
 
@@ -3404,174 +3545,6 @@ impl Gameplay {
         self.load_live_events();
         self.reload_coin_edits()?;
         Ok(())
-    }
-
-    fn save_placements(&self, mut records: Vec<crate::world::Placement>) -> io::Result<()> {
-        records.sort_by_key(|r| r.guid);
-        let file = crate::world::PlacementFile {
-            schema_version: 1,
-            records,
-        };
-        let text = serde_json::to_string_pretty(&file).map_err(invalid)?;
-        // Atomic (temp + fsync + rename): a crash mid-write must not leave a corrupt file
-        // that every later login fails to load.
-        crate::character_store::replace_bytes(&self.placements_path(), (text + "\n").as_bytes())
-    }
-
-    /// `realm place <model id> [name text id] [at <x> <z>]`: an NPC where you
-    /// stand (facing your way), or on the ground at x, z (facing you). It is
-    /// saved to `npc_placements.json` and appears at once.
-    fn place_npc(
-        &mut self,
-        model: &str,
-        rest: &[&str],
-        raw_rest: &[&str],
-        character: &CharacterState,
-        out: &mut Outcome,
-    ) -> io::Result<String> {
-        const USAGE: &str =
-            "Usage: realm place <model id> [name text id] [at <x> <z>] [named <literal name>]";
-        let Some(model_id) = model.parse::<u32>().ok().filter(|m| *m > 0) else {
-            return Ok(USAGE.into());
-        };
-        if character.zone_id != crate::world::OPEN_WORLD_ZONE {
-            return Ok(
-                "Placing NPCs works in the main world (zone 0) for now. Nothing changed.".into(),
-            );
-        }
-        let (mut name_string_id, mut at, mut literal) = (0_u32, None, None);
-        let mut words = rest.iter().enumerate();
-        while let Some((index, word)) = words.next() {
-            if *word == "named" {
-                let name = raw_rest.get(index + 1..).unwrap_or_default().join(" ");
-                if name.is_empty() || name.len() > 64 {
-                    return Ok(USAGE.into());
-                }
-                literal = Some(name);
-                break;
-            }
-            if *word == "at" {
-                let mut number = || {
-                    words
-                        .next()
-                        .and_then(|(_, w)| w.trim_end_matches(',').parse::<f32>().ok())
-                };
-                match (number(), number()) {
-                    (Some(x), Some(z)) if x.is_finite() && z.is_finite() => at = Some((x, z)),
-                    _ => return Ok(USAGE.into()),
-                }
-            } else if let Ok(id) = word.parse::<u32>() {
-                name_string_id = id;
-            } else {
-                return Ok(USAGE.into());
-            }
-        }
-        let me = character.position;
-        let (position, heading) = match at {
-            Some((x, z)) => {
-                let Some(ground) = self.ground_height(character.zone_id, x, z) else {
-                    return Ok(format!(
-                        "No terrain heights at x {x:.0}, z {z:.0}; stand there and use realm place without 'at'."
-                    ));
-                };
-                ([x, ground, z], (me[0] - x).atan2(me[2] - z))
-            }
-            // Where you stand, on the ground under you: teleports leave you
-            // 0.5 m up. Ground far below means a bridge or roof; keep yours.
-            None => {
-                let mut at = me;
-                if let Some(ground) = self
-                    .ground_height(character.zone_id, me[0], me[2])
-                    .filter(|g| (g - me[1]).abs() <= 6.0)
-                {
-                    at[1] = ground;
-                }
-                (at, character.rotation[0].atan2(character.rotation[2]))
-            }
-        };
-        let mut records = match self.load_placements() {
-            Ok(records) => records,
-            Err(error) => {
-                return Ok(format!(
-                    "Could not read the placements: {error}. Nothing changed."
-                ));
-            }
-        };
-        let Some(guid) = records
-            .iter()
-            .map(|r| r.guid)
-            .max()
-            .unwrap_or(crate::world::PLACEMENT_GUID_BASE)
-            .max(crate::world::PLACEMENT_GUID_BASE)
-            .checked_add(1)
-        else {
-            return Ok("No placement GUID is left above the highest one. Nothing changed.".into());
-        };
-        let placement = crate::world::Placement {
-            guid,
-            model_id,
-            name_string_id,
-            name: literal,
-            position,
-            heading,
-            scale: 1.0,
-            extra: serde_json::Map::from_iter([(
-                "source".to_owned(),
-                serde_json::json!([{"kind": "reconstructed", "evidence": "(R) placed with the Studio placer"}]),
-            )]),
-        };
-        records.push(placement.clone());
-        if let Err(error) = self.save_placements(records.clone()) {
-            return Ok(format!(
-                "Could not save the placement: {error}. Nothing changed."
-            ));
-        }
-        self.apply_own_placement_write(&records, character, out)?;
-        Ok(format!(
-            "Placed NPC {guid}: model {model_id}, name {name_string_id}, at x {:.1}, y {:.2}, z {:.1}. realm unplace {guid} removes it.",
-            position[0], position[1], position[2]
-        ))
-    }
-
-    /// `realm unplace <guid|nearest>`: delete a placed NPC.
-    fn unplace_npc(
-        &mut self,
-        which: &str,
-        character: &CharacterState,
-        out: &mut Outcome,
-    ) -> io::Result<String> {
-        let mut records = match self.load_placements() {
-            Ok(records) => records,
-            Err(error) => {
-                return Ok(format!(
-                    "Could not read the placements: {error}. Nothing changed."
-                ));
-            }
-        };
-        let me = character.position;
-        let guid = if which == "nearest" {
-            records
-                .iter()
-                .min_by(|a, b| {
-                    flat_distance(a.position, me).total_cmp(&flat_distance(b.position, me))
-                })
-                .map(|r| r.guid)
-        } else {
-            which.parse::<u64>().ok()
-        };
-        let Some(guid) = guid.filter(|g| records.iter().any(|r| r.guid == *g)) else {
-            return Ok(format!(
-                "No placed NPC {which}; realm placements lists them."
-            ));
-        };
-        records.retain(|r| r.guid != guid);
-        if let Err(error) = self.save_placements(records.clone()) {
-            return Ok(format!(
-                "Could not save the placements: {error}. Nothing changed."
-            ));
-        }
-        self.apply_own_placement_write(&records, character, out)?;
-        Ok(format!("Removed placed NPC {guid}."))
     }
 
     fn marks_path(&self) -> PathBuf {
@@ -3857,7 +3830,7 @@ impl Gameplay {
                 return Ok(out);
             }
             if inner.starts_with(&[39, 0]) {
-                self.route_movie(movie, inner, character, &mut out)?;
+                self.route_movie(movie, inner, character, now_ms, &mut out)?;
                 return Ok(out);
             }
             if inner.starts_with(&[26, 0, 13, 0])
@@ -4064,12 +4037,19 @@ impl Gameplay {
                                 crate::quest_engine::QuestEvent::GatherResource {
                                     resource_id,
                                     quantity,
+                                    game_id: None,
                                 },
                                 &mut out,
                             )?;
                         }
                         if let Some(items) = self.local_gather_drop(resource_id, before) {
                             self.grant_reward(0, items, &mut out)?;
+                            if self.opening_twins.contains(&guid)
+                                && let Some((plant, ..)) = self.npc_table().and_then(|v| v.dressing(guid))
+                            {
+                                let seconds = (!self.opening()?.wants_actor(guid)).then_some(plant.regrow_seconds);
+                                self.plant_picked(character.guid, guid, now_ms, seconds, &mut out)?;
+                            }
                         }
                     }
                     self.opening_equipment_events(&mut out)?;
@@ -4141,31 +4121,31 @@ impl Gameplay {
                 if let Some(outcome) = self.use_power_up_request(slot, character, now_ms, None)? {
                     return Ok(outcome);
                 }
-                let ability = self
-                    .abilities()?
-                    .job_slot(active_profile, slot, self.job_level(active_profile))
-                    .cloned();
-                if let Some(ability) = ability {
+                if let Some((ability, required_kind)) = self.job_cast_slot(active_profile, slot) {
                     if inner.len() == 24
                         && inner[12..16] == 0_i32.to_le_bytes()
                         && let Some(target) = le::u64(inner, 16)
                     {
-                        if !self.abilities()?.weapon_matches(
-                            &self.inventory,
-                            active_profile,
-                            slot,
-                            self.job_level(active_profile),
+                        if !crate::abilities::equipped_weapon_matches(
+                            &self.inventory, active_profile, ability.weapon_class,
                         ) {
                             self.encounter_mut()?
                                 .refuse_weapon(active_profile, slot, now_ms);
                             return Ok(out);
                         }
-                        let result = self.encounter_mut()?.job_ability(
-                            &ability,
-                            target,
-                            character.position,
-                            active_profile,
-                            now_ms,
+                        let ability = ability.clone();
+                        if ability.definition_id == quest_pickups::FIRST_AID
+                            && let Some(treatment) = self.cast_on_bixie(&ability, character, now_ms)?
+                        {
+                            return Ok(treatment);
+                        }
+                        if ability.definition_id == quest_pickups::FIREBALL
+                            && let Some(thaw) = self.cast_on_yaren(&ability, slot, character, target, now_ms)?
+                        {
+                            return Ok(thaw);
+                        }
+                        let result = self.encounter_mut()?.job_ability_on(
+                            &ability, Some(target), character.position, active_profile, now_ms, required_kind,
                         )?;
                         self.apply_encounter(result, &mut out)?;
                     }
@@ -4243,25 +4223,6 @@ impl Gameplay {
             1002 if self.cooking.is_some() && active == 45 => Some(&[(2875, 1)]),
             _ => None,
         }
-    }
-
-    fn actor_hidden(&self, guid: u64) -> bool {
-        self.disappearing_actors.iter().any(|a| {
-            a.guid == guid
-                && self.opening.as_ref().is_some_and(|o| {
-                    o.state().stages.get(&a.stage_id).is_some_and(|p| {
-                        p.accepted && p.counts.get(a.index).is_some_and(|n| *n >= a.required)
-                    })
-                })
-        })
-    }
-
-    fn hidden_actor_guids(&self) -> BTreeSet<u64> {
-        self.disappearing_actors
-            .iter()
-            .filter(|a| self.actor_hidden(a.guid))
-            .map(|a| a.guid)
-            .collect()
     }
 
     fn opening_equipment_events(&mut self, out: &mut Outcome) -> io::Result<()> {
@@ -4349,20 +4310,42 @@ impl Gameplay {
     }
 
     fn apply_encounter(&mut self, result: EncounterOutcome, out: &mut Outcome) -> io::Result<()> {
+        if self.mitch.is_some() && (result.zoning.is_some() || self.activity_busy()) {
+            self.end_mitch(out);
+        }
+        self.retire_quest_escort(out);
+        let before_results = out.replies.len();
         out.changed |= result.changed;
-        out.group_heal = result.group_heal.or(out.group_heal.take());
         out.replies.extend(result.replies);
+        if let Some((actor, text)) = result.dialogue {
+            out.replies.push(self.encounter_dialogue(actor, text)?);
+        }
         if let Some(feedback) = result.feedback {
             out.replies.push(chat::system(&feedback));
         }
+        self.sync_dungeon_materials(out)?;
+        // Keep the actual combat packets, never grant loot, quest/achievement credit or
+        // party effects from a rehearsal (including kills and pickups before the win).
+        if self.in_rehearsal() {
+            out.zoning = result.zoning.or(out.zoning.take());
+            return Ok(());
+        }
+        out.group_heal = result.group_heal.or(out.group_heal.take());
         // Only job XP, a kill or a completed run can move the achievement
         // counters; a plain hit or a coin-only reward skips the scan.
         let counters_before = (result.rewards.iter().any(|reward| reward.job_xp > 0)
             || !result.defeated.is_empty()
             || result.completed.is_some())
         .then(|| self.achievement_counters());
+        let mut victory = None;
         for reward in result.rewards {
-            self.apply_encounter_reward(reward, out)?;
+            let wheel = reward.victory_wheel_coins;
+            if let Some((coins, stars)) = self.apply_encounter_reward(reward, out)?
+                && let Some(wheel) = wheel
+            {
+                // The wheel displays its own landing, not a second base award.
+                victory = Some((coins - wheel, stars));
+            }
         }
         self.credit_combat(
             result.defeated,
@@ -4372,6 +4355,14 @@ impl Gameplay {
             result.facts,
             out,
         )?;
+        // Clear and win can arrive together. Build the card after personal credit,
+        // but send it before GameOver. Leave can already have closed the battle.
+        if let Some((coins, stars)) = victory
+            && let Some(battle) = self.encounter.as_ref().filter(|e| e.active())
+            && let Some(update) = battle.victory_display(coins, stars)?
+        {
+            out.replies.insert(before_results, update);
+        }
         if let Some(id) = result.completed {
             let result = self
                 .opening_mut()?
@@ -4731,59 +4722,6 @@ impl Gameplay {
         if let Some(definition) = combat.defeated {
             let quest = self.quests.enemy_defeated(definition)?;
             self.apply_quest(quest, out)?;
-        }
-        Ok(())
-    }
-
-    fn quest_command(&mut self, command: &str, now_ms: u64, out: &mut Outcome) -> io::Result<()> {
-        let mut staged = self.quests.clone();
-        match staged.handle_command(command, now_ms) {
-            Ok(quest) => {
-                self.quests = staged;
-                self.apply_quest(quest, out)?;
-            }
-            Err(error) => out
-                .replies
-                .push(chat::system(&format!("Cannot do that yet: {error}"))),
-        }
-        Ok(())
-    }
-
-    fn apply_quest(&mut self, quest: QuestOutcome, out: &mut Outcome) -> io::Result<()> {
-        out.changed |= quest.changed;
-        out.replies.extend(quest.replies);
-        out.replies
-            .extend(quest.messages.iter().map(|message| chat::system(message)));
-        for reward in quest.rewards {
-            let mut inventory = self.inventory.clone();
-            let mut quests = self.quests.clone();
-            let coins = self.consumable_effects.boost().coins(reward.coins);
-            // A boys' or girls' reward piece goes only to that wearer.
-            let mut items = reward.items.clone();
-            items.retain(|&(id, _)| inventory.reward_fits_gender(id, self.gender));
-            match inventory.grant_bundle(coins, &items) {
-                Ok(result) => {
-                    if reward.quest_id != 0 {
-                        quests.acknowledge_reward(reward.quest_id)?;
-                    }
-                    self.inventory = inventory;
-                    self.quests = quests;
-                    out.changed |= result.changed;
-                    out.replies.extend(result.replies);
-                    for (item_id, quantity) in items.iter().copied().filter(|(_, n)| *n > 0) {
-                        self.npc_quest_event(
-                            crate::quest_engine::QuestEvent::CollectItem {
-                                item_id,
-                                quantity: quantity.min(1_000_000),
-                            },
-                            out,
-                        )?;
-                    }
-                }
-                Err(error) => out.replies.push(chat::system(&format!(
-                    "Cannot collect this reward yet: {error}. Quest reward remains pending."
-                ))),
-            }
         }
         Ok(())
     }

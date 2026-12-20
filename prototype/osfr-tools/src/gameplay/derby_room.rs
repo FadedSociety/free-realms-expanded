@@ -10,16 +10,24 @@ pub const DERBY_SEAT_LOST: &str = "The derby started without you.";
 
 impl Gameplay {
     /// A new room's limits from its host's options. `Ok(None)`: a two-seat board game. `Err`: the
-    /// lobby is the derby's and the options do not make a match.
+    /// options do not make a supported match.
     pub(crate) fn lobby_limits(
         &self,
         lobby_type: u32,
         options: &[(u32, u32)],
     ) -> Result<Option<Limits>, ()> {
+        if lobby_type == crate::soccer_entry::SOCCER_LOBBY {
+            self.soccer_content.as_ref().ok_or(())?;
+            return crate::soccer_entry::lobby_limits(options).map(Some);
+        }
         match &self.derby {
             Some(derby) => derby.lobby_limits(lobby_type, options),
             None => Ok(None),
         }
+    }
+
+    pub(crate) fn can_host_soccer(&self) -> bool {
+        self.soccer_content.is_some() && self.warp_blocker().is_none() && self.hosted_table().is_none()
     }
 
     /// Whether `lobby_type` is the derby's lobby here.
@@ -34,7 +42,7 @@ impl Gameplay {
         Some(DerbySeat {
             guid,
             name,
-            look: self.kart_entry.as_ref().and_then(|kart| kart.chosen_look(2)),
+            look: self.kart_entry.as_ref().and_then(|kart| kart.owned_look(&self.inventory, 2)),
             next_instance: derby.next_instance(),
             previous_grid_xz: derby.previous_grid_xz,
         })

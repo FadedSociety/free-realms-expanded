@@ -139,18 +139,29 @@ pub fn broadcast_text(packet: &[u8]) -> Option<String> {
 /// (0x009012b0), nonzero an emote (0x00b0e190), so a speech line must send it clear. The second
 /// bool is `OnReceiveSay`'s chat-logged argument (R, set).
 pub fn string_say(speaker: u64, string_id: i32) -> Vec<u8> {
-    actor_say(speaker, string_id, false)
+    actor_say(speaker, string_id, None)
+}
+
+/// PacketShowSystemMessage (103). Reader 008d5d20; dispatcher 009471a0 resolves
+/// the localized line and passes it to 008edba0 without an actor's name.
+pub(crate) fn notice(string_id: i32, style: i32) -> Vec<u8> {
+    let mut packet = Vec::with_capacity(14);
+    packet.extend(103_u16.to_le_bytes());
+    packet.extend(string_id.to_le_bytes());
+    packet.extend(0_i32.to_le_bytes()); // ImageSetId, no icon
+    packet.extend(style.to_le_bytes()); // 0089b950: 0 red, 1 green, 3 yellow
+    packet
 }
 
 /// With the third flag set, the same 15/4 also queues "speaker: line" on the HUD.
 /// IDA 0x00b14350: colour 3 is 0x00FF00; 0x00a94900 sends `SystemMessage`.
-pub(crate) fn actor_say(speaker: u64, string_id: i32, green: bool) -> Vec<u8> {
+pub(crate) fn actor_say(speaker: u64, string_id: i32, hud_colour: Option<i32>) -> Vec<u8> {
     let mut packet = Vec::with_capacity(43);
     packet.extend([15, 0, 4, 0]);
     packet.extend(speaker.to_le_bytes());
     packet.extend(string_id.to_le_bytes());
-    packet.extend([0, 1, u8::from(green)]);
-    packet.extend(if green { 3_i32 } else { 0 }.to_le_bytes());
+    packet.extend([0, 1, u8::from(hud_colour.is_some())]);
+    packet.extend(hud_colour.unwrap_or_default().to_le_bytes());
     packet.extend([0; 8 + 8 + 4]);
     packet
 }

@@ -243,16 +243,20 @@ pub struct PropertyDefinition {
     pub build_areas: Vec<[f32; 6]>,
 }
 
+fn in_build_area(areas: &[[f32; 6]], position: [f32; 3]) -> bool {
+    areas.iter().any(|area| {
+        position[0] >= area[0]
+            && position[0] <= area[3]
+            && position[1] >= area[1]
+            && position[1] <= area[4]
+            && position[2] >= area[2]
+            && position[2] <= area[5]
+    })
+}
+
 impl PropertyDefinition {
     pub(crate) fn contains(&self, position: [f32; 3]) -> bool {
-        self.build_areas.iter().any(|area| {
-            position[0] >= area[0]
-                && position[0] <= area[3]
-                && position[1] >= area[1]
-                && position[1] <= area[4]
-                && position[2] >= area[2]
-                && position[2] <= area[5]
-        })
+        in_build_area(&self.build_areas, position)
     }
 
     pub(crate) fn validate(&self) -> Result<(), HousingError> {
@@ -544,9 +548,8 @@ pub struct FixtureInstance {
     pub tint_id: i32,
 }
 
-/// RECONSTRUCTED ownership record. Property ids are never silently reassigned; a second grant for a
-/// property already owned by someone else is rejected. A grant carries the full property definition
-/// so a restored server cannot create a lot whose limits or build areas are missing.
+/// RECONSTRUCTED ownership record. Each character can own one instance of each property.
+/// A lot guid belongs to exactly one such pair, including when a save predates guid derivation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PropertyGrant {
     pub owner_guid: u64,
@@ -661,7 +664,7 @@ impl Lot {
 #[derive(Clone, Debug)]
 pub struct Housing {
     properties: BTreeMap<i32, PropertyDefinition>,
-    grants: BTreeMap<u64, PropertyGrant>,
+    grants: BTreeMap<u64, (u64, i32)>,
     lots: BTreeMap<u64, Lot>,
 }
 
@@ -722,34 +725,26 @@ impl Housing {
         } else {
             grant.lot_guid
         };
-        if let Some(existing) = self.grants.get(&lot_guid) {
-            if existing.owner_guid == grant.owner_guid
-                && existing.property.property_id == property.property_id
-            {
-                return Ok(());
-            }
+        let property_id = property.property_id;
+        let owner_property = (grant.owner_guid, property_id);
+        if self.grants.get(&lot_guid) == Some(&owner_property) {
+            return Ok(());
+        }
+        // Don't overwrite a visitor copy (which would be discarded on leave), or mint a
+        // second instance when an older save holds this property under another guid.
+        if self.lots.contains_key(&lot_guid)
+            || self.grants.values().any(|&key| key == owner_property)
+        {
             return Err(HousingError::PropertyAlreadyOwned);
         }
-        let property_id = property.property_id;
         let zone_id = property.zone_id;
         let name_id = property.name_id;
         let max_fixtures = property.max_fixtures;
         let max_landmarks = property.max_landmarks;
         // A row already registered wins over the grant's copy: its build areas bound the lot.
-        let property = self
-            .properties
-            .entry(property_id)
-            .or_insert(property)
-            .clone();
+        let property = self.properties.entry(property_id).or_insert(property);
         let build_areas = property.build_areas.clone();
-        self.grants.insert(
-            lot_guid,
-            PropertyGrant {
-                owner_guid: grant.owner_guid,
-                property,
-                lot_guid,
-            },
-        );
+        self.grants.insert(lot_guid, owner_property);
         self.lots.insert(
             lot_guid,
             Lot {
@@ -783,8 +778,8 @@ impl Housing {
 
     /// Test and migration hook: replace a lot's fixture set without inventing a placement. The lot
     /// itself must already exist, the replacement must keep the lot's identity, and its property
-    /// fields must validate. The content table is realigned, so placement limits and build areas can
-    /// never disagree with the lot that persists them.
+    /// fields must validate. Limits and build areas belong to this instance, not to other owners
+    /// of the same property type.
     pub fn replace_saved_fixtures(
         &mut self,
         house_guid: u64,
@@ -799,7 +794,7 @@ impl Housing {
             name_id: snapshot.name_id,
             max_fixtures: snapshot.max_fixtures,
             max_landmarks: snapshot.max_landmarks,
-            build_areas: snapshot.build_areas.clone(),
+            build_areas: snapshot.build_areas,
         };
         property
             .validate()
@@ -809,16 +804,16 @@ impl Housing {
             .get_mut(&house_guid)
             .ok_or(HousingError::LotNotFound)?;
         if lot.lot_guid != snapshot.lot_guid
+            || lot.owner_guid != snapshot.owner_guid
             || lot.property_id != property.property_id
             || lot.zone_id != snapshot.zone_id
             || lot.name_id != snapshot.name_id
         {
             return Err(HousingError::CorruptSnapshot);
         }
-        lot.owner_guid = snapshot.owner_guid;
         lot.max_fixtures = snapshot.max_fixtures;
         lot.max_landmarks = snapshot.max_landmarks;
-        lot.build_areas = snapshot.build_areas;
+        lot.build_areas = property.build_areas;
         lot.fixtures = snapshot
             .fixtures
             .into_iter()
@@ -836,7 +831,6 @@ impl Housing {
             .collect();
         lot.locked = snapshot.locked;
         lot.surfaces = snapshot.surfaces;
-        self.properties.insert(property.property_id, property);
         Ok(())
     }
 
@@ -844,6 +838,9 @@ impl Housing {
     /// lot), with the same fixture and property checks as a restore. The property row is added
     /// only when this process has none for it; no grant is recorded, so the copy owns nothing.
     pub fn admit_lot(&mut self, snapshot: LotSnapshot) -> Result<(), HousingError> {
+        if self.grants.contains_key(&snapshot.lot_guid) {
+            return Err(HousingError::PropertyAlreadyOwned);
+        }
         let property = PropertyDefinition {
             property_id: snapshot.property_id,
             zone_id: snapshot.zone_id,
@@ -872,7 +869,9 @@ impl Housing {
     /// T872: drop a visitor's copy. Only `admit_lot` copies come through here (the service tracks
     /// them), never a lot this character owns.
     pub fn forget_lot(&mut self, house_guid: u64) {
-        self.lots.remove(&house_guid);
+        if !self.grants.contains_key(&house_guid) {
+            self.lots.remove(&house_guid);
+        }
     }
 
     pub fn set_locked(
@@ -970,7 +969,7 @@ impl Housing {
     /// RECONSTRUCTED visitor policy: owners and level-1 visitors may enter unlocked lots. Only
     /// owners and level-3 editors pass `can_enter`, which gates every edit operation.
     pub fn can_visit(&self, actor_guid: u64, house_guid: u64) -> Result<(), HousingError> {
-        let lot = self.clone_lot(house_guid)?;
+        let lot = self.lots.get(&house_guid).ok_or(HousingError::LotNotFound)?;
         if actor_guid == 0 {
             return Err(HousingError::InvalidOwner);
         }
@@ -984,6 +983,17 @@ impl Housing {
             Some(level) if *level >= PERMISSION_CAN_VISIT => Ok(()),
             _ => Err(HousingError::NotPermitted),
         }
+    }
+
+    /// Read the live, GUID-ordered placements without copying a lot on every movement report.
+    pub(crate) fn visit_fixtures(
+        &self,
+        actor_guid: u64,
+        house_guid: u64,
+    ) -> Option<(&BTreeMap<u64, SavedFixture>, &PropertyDefinition)> {
+        self.can_visit(actor_guid, house_guid).ok()?;
+        let lot = self.lots.get(&house_guid)?;
+        Some((&lot.fixtures, self.properties.get(&lot.property_id)?))
     }
 
     /// Client request 127/1 and placement request 127/2 are in the housing guide. Immediate commit
@@ -1005,15 +1015,11 @@ impl Housing {
         if fixture_definition_id <= 0 || item_instance_id == 0 {
             return Err(HousingError::InvalidPlacement);
         }
-        let property = self
-            .properties
-            .get(&staged_lot.property_id)
-            .ok_or(HousingError::InvalidProperty)?;
-        if staged_lot.fixtures.len() as u32 >= property.max_fixtures {
+        if staged_lot.fixtures.len() as u32 >= staged_lot.max_fixtures {
             return Err(HousingError::FixtureLimitReached);
         }
         validate_transform(&transform)?;
-        if !property.contains(transform.position) {
+        if !in_build_area(&staged_lot.build_areas, transform.position) {
             return Err(HousingError::OutsideBuildArea);
         }
         if staged_lot.fixtures.values().any(|fixture| {
@@ -1140,11 +1146,7 @@ impl Housing {
             return Err(HousingError::UnknownFixture);
         }
         validate_transform(&transform)?;
-        let property = self
-            .properties
-            .get(&staged_lot.property_id)
-            .ok_or(HousingError::InvalidProperty)?;
-        if !property.contains(transform.position) {
+        if !in_build_area(&staged_lot.build_areas, transform.position) {
             return Err(HousingError::OutsideBuildArea);
         }
         let mut staged_inventory = inventory.clone();
@@ -1193,11 +1195,7 @@ impl Housing {
                     instance_id: command.placed.item_instance_id,
                 });
             }
-            let property = self
-                .properties
-                .get(&staged_lot.property_id)
-                .ok_or(HousingError::InvalidProperty)?;
-            if !property.contains(command.placed.transform.position) {
+            if !in_build_area(&staged_lot.build_areas, command.placed.transform.position) {
                 return Err(HousingError::OutsideBuildArea);
             }
             let fixture = self
@@ -1218,11 +1216,7 @@ impl Housing {
         if staged_lot.fixtures.len() as u32 >= staged_lot.max_fixtures {
             return Err(HousingError::FixtureLimitReached);
         }
-        let property = self
-            .properties
-            .get(&staged_lot.property_id)
-            .ok_or(HousingError::InvalidProperty)?;
-        if !property.contains(command.placed.transform.position) {
+        if !in_build_area(&staged_lot.build_areas, command.placed.transform.position) {
             return Err(HousingError::OutsideBuildArea);
         }
         let fixture_guid = if command.placed.fixture_guid == 0 {
@@ -1272,7 +1266,7 @@ impl Housing {
             if !lots.insert(lot.lot_guid) {
                 return Err(HousingError::CorruptSnapshot);
             }
-            if !properties.insert(lot.property_id) {
+            if !properties.insert((lot.owner_guid, lot.property_id)) {
                 return Err(HousingError::DuplicateProperty {
                     property_id: lot.property_id,
                 });
@@ -1332,17 +1326,8 @@ impl Housing {
             property
                 .validate()
                 .map_err(|_| HousingError::CorruptSnapshot)?;
-            properties
-                .entry(lot.property_id)
-                .or_insert(property.clone());
-            grants.insert(
-                lot.lot_guid,
-                PropertyGrant {
-                    owner_guid: lot.owner_guid,
-                    property,
-                    lot_guid: lot.lot_guid,
-                },
-            );
+            properties.entry(lot.property_id).or_insert(property);
+            grants.insert(lot.lot_guid, (lot.owner_guid, lot.property_id));
         }
         let staged = Housing {
             properties,
@@ -1367,9 +1352,16 @@ impl Housing {
     /// path exists for the deployed local snapshot and is not a second persistence owner.
     pub fn save_state(&self, path: &Path) -> Result<(), HousingError> {
         self.validate_snapshot()?;
+        // Restore treats every saved row as a grant. A visitor's temporary copy must not
+        // become permanent ownership on this standalone path either.
         let document = SnapshotDocument {
             schema_version: SNAPSHOT_SCHEMA_VERSION,
-            properties: self.snapshot_lots(),
+            properties: self
+                .lots
+                .values()
+                .filter(|lot| self.grants.contains_key(&lot.lot_guid))
+                .map(Lot::snapshot)
+                .collect(),
         };
         let bytes =
             serde_json::to_vec_pretty(&document).map_err(|_| HousingError::CorruptSnapshot)?;

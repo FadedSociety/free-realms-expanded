@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 103031,
   "description_id": 103748,
-  "icon_id": 310,
+  "icon_id": 660,
   "difficulty": 3,
   "entry": {
     "min_combat_level": 5,
@@ -588,6 +588,7 @@
     "wheel_coins": 54
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 660 (icon_ui_combatstart_panelgraphic_bandithideout.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 103031 'Thugamug' (title), 103748 (card), objective 103750; icon 310."

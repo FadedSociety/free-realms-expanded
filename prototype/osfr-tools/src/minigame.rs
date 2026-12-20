@@ -250,11 +250,28 @@ pub struct GameRewards {
     pub source: String,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum ForgingMetric {
+    LongestChain,
+    Score,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ForgingGoal {
+    metric: ForgingMetric,
+    minimum: u32,
+    coins: u32,
+}
+
 /// A recipe's craft payout: its coins (the stars are the recipe's `experience_points`) and wheel.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeRewards {
     pub recipe: String,
+    #[serde(default)]
+    forging_goals: Vec<ForgingGoal>,
     #[serde(default)]
     pub name: String,
     #[serde(default)]
@@ -263,6 +280,49 @@ pub struct RecipeRewards {
     pub wheel: Wheel,
     #[serde(default)]
     pub source: String,
+}
+
+impl RecipeRewards {
+    fn check_forging_goals(&self) -> io::Result<()> {
+        let goals = &self.forging_goals;
+        if goals.is_empty() {
+            return Ok(());
+        }
+        if !self.recipe.starts_with("blacksmith.") || goals.len() > MAX_GOALS {
+            return Err(invalid("invalid forging goal list"));
+        }
+        let mut total = self.coins;
+        for (i, goal) in goals.iter().enumerate() {
+            let range = match goal.metric {
+                ForgingMetric::LongestChain => 3..=100, // up to a 10 by 10 board
+                ForgingMetric::Score => 1..=1_000_000_000,
+            };
+            total = total.saturating_add(goal.coins);
+            if !range.contains(&goal.minimum)
+                || goal.coins == 0
+                || total > MAX_REWARD_AMOUNT
+                || goals[..i].iter().any(|g| g.metric == goal.metric && g.minimum == goal.minimum)
+            {
+                return Err(invalid(format!("invalid forging goal {i} for {}", self.recipe)));
+            }
+        }
+        Ok(())
+    }
+
+    /// Only called on the server's LevelComplete -> Won transition, never on movie statistics.
+    pub(crate) fn forging_coins(&self, longest_chain: u32, score: u32) -> u32 {
+        let mut coins = self.coins;
+        for goal in &self.forging_goals {
+            let actual = match goal.metric {
+                ForgingMetric::LongestChain => longest_chain,
+                ForgingMetric::Score => score,
+            };
+            if actual >= goal.minimum {
+                coins += goal.coins;
+            }
+        }
+        coins
+    }
 }
 
 #[derive(Deserialize)]
@@ -318,6 +378,7 @@ impl MinigameRewards {
         let mut recipes = BTreeMap::new();
         for recipe in file.recipes {
             recipe.wheel.validate()?;
+            recipe.check_forging_goals()?;
             if recipe.recipe.is_empty() || recipe.coins > MAX_REWARD_AMOUNT {
                 return Err(invalid("invalid recipe reward row"));
             }

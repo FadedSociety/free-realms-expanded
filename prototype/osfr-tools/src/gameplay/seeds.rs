@@ -3,6 +3,11 @@
 use super::*;
 
 impl Gameplay {
+    /// Deterministic checkers replies without replacing the board or its rewards.
+    pub fn seed_checkers(&mut self, seed: u64) {
+        self.checkers.reseed(seed);
+    }
+
     /// Deterministic chess replies.
     pub fn seed_chess(&mut self, seed: u64) {
         if let Some(chess) = &mut self.chess {

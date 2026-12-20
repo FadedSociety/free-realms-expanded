@@ -24,7 +24,7 @@ Part of [[Content]] › [[Dungeons]]. Tags: **[client]** = game locale text (`lo
 | Requirement | Value | Sources |
 |---|---|---|
 | Combat job level | **None** (difficulty 2: "recommended levels 3 and higher, but can be entered by anyone"). No level-3 string exists in the client. | [wiki: Dungeons] [client] |
-| Seen playing at | Unknown. A level 9 Adventurer is seen near the entrance only. | [video E3B3SJJEwdg/00020] |
+| Seen playing at | Level 10 Warrior, solo, five knockouts on the badge. | [video 7TGb7TmbrqQ/0s] |
 | Members only | No. The wiki lists a members-only coin bonus of 49. | [wiki] |
 | Unlocking quest | None. See Related quests. | [client] |
 | Group size | Unknown. "Complete the Highroad Hijinx encounter with a full group." (`loc 155359927`) and "Group: Highroad Hijinx" (`loc 2945366355`) exist. | [client] |
@@ -34,7 +34,7 @@ Part of [[Content]] › [[Dungeons]]. Tags: **[client]** = game locale text (`lo
 | Goal | Exact text | Sources |
 |---|---|---|
 | Main | **"Defeat Mac!"** (`loc 2047956942`). Forms: "Defeat Mac" (`loc 1288948682`, `3605224824`, `3904269033`), "Defeat Mac and free Cobblestone Village." (`loc 4085590485`), "Enter Highroad Hijinx and defeat the hooligan leader, Mac ..." (`loc 937491440`). | [client] [wiki] |
-| Bonus | **"Bonus: Destroy the Hooligan Weapon Racks!"** with 4 racks. Client string: "Destroy the Hooligan Weapon Racks!" (`loc 1629425973`). Objects: "Hooligan Weapon Rack" (`loc 3406934742`, `2258771851`) and "Weapon Rack" (`loc 182924876`, `3312155595`). The count 4 is wiki only. | [client] [wiki: "(4)"] |
+| Bonus | **"Bonus: Destroy the Hooligan Weapon Racks!"** with 4 racks. Client string: "Destroy the Hooligan Weapon Racks!" (`loc 1629425973`). Objects: "Hooligan Weapon Rack" (`loc 3406934742`, `2258771851`) and "Weapon Rack" (`loc 182924876`, `3312155595`). The counter starts at 0/4. | [client] [video 7TGb7TmbrqQ/0s] |
 | Internal group | "Highroad Hijinx Bonus Objective" (`loc 1433206929`) | [client] |
 | Win text | "Win Combat Encounter Highroad Hijinx" (`loc 781082547`) | [client] |
 | Side objective | "Defeat the Hooligan Archers" (`loc 2014310689`) | [client] |
@@ -43,8 +43,8 @@ Part of [[Content]] › [[Dungeons]]. Tags: **[client]** = game locale text (`lo
 
 | Role | Who | Notes | Sources |
 |---|---|---|---|
-| Boss | **Mac**, the hooligan leader | No standalone "Mac" name string was isolated in the locale. Ability names: "highroad hijinx - boss ability" (`loc 2707651349`), "highroad hijinx - boss extra attack" (`loc 1458381214`). | [client] [wiki] |
-| Mini-boss | "Miniboss Highroad Hijinx" (`loc 3133419751`) | Name of an internal group. The wiki lists **Collin** among the enemies, and the client has "Collin" (`loc 1234760838`, `2319316379`, `3682099516`) plus a hooligan line "Oy! What did you chumps do to Collin?" (`loc 3590798864`). That Collin is probably the mini-boss, but no text says so. | [client] [wiki] |
+| Boss | **Mac**, the hooligan leader | Mac (`Global.Text 15368`) challenges the player about Collin and has a boss bar. Ability names: "highroad hijinx - boss ability" (`loc 2707651349`), "highroad hijinx - boss extra attack" (`loc 1458381214`). | [client] [video 7TGb7TmbrqQ/182–196s] |
+| Mini-boss | **Collin** | At the side tent, before rack two. He talks about the Snowspurs and Twinkletoes (`Global.Text 38426–27`). | [video 7TGb7TmbrqQ/68–78s] |
 | Enemies | **Hooligans**, **Hooligan-At-Arms** (`loc 269568503`, `2696120455`), **Hooligan Archers** (`loc 1462834276`, `3404998699`, `3622875133`, `3956749070`) | Archer ability name: "highroad hijinx hooligan archer - basepop archer primary attack" (`loc 2671940460`), "Sniper Shot for Hooligan Archer" (`1095494644`). Hooligan Archers are not in the wiki list. | [client] [wiki] |
 | Friendly NPCs | None known | | |
 
@@ -94,12 +94,15 @@ NPCs: [[Mac]], [[Collin]], [[Kazuo]], [[Henry]], [[Maple Sugarleaf]], [[Vicki]],
 ## Conflicts
 
 1. **Leader name in a quest.** The radio-prank quest (`loc 925272355`) says the hooligan camp's leader is "Cal", while every goal string and the dungeon description name Mac. Cal is the leader of [[Tavern Cellar]]. The goal text wins.
-2. **Collin.** The wiki treats Collin as an enemy. The client has a "NewbieZone Collin" flag grant (`loc 279606014`, `2030778605`) that points to a tutorial character. These may be two different Collins.
+2. **Collin.** The recording confirms a hostile Collin. It does not establish whether he is the tutorial character.
 3. **Enemy list.** The wiki lists Hooligans and Hooligan-At-Arms. The client also names Hooligan Archers for this dungeon.
+
+## Recorded route
+
+[Freddy Speedypants, Highroad Hijinx](https://www.youtube.com/watch?v=7TGb7TmbrqQ). The Warrior heads downhill, uses the first rack by the boulder (34–42 s), climbs to Collin’s tent and uses the second (80 s), then passes another camp to the third (114 s). At the waterfall, the chest warns that enemies are nearby (146 s). It opens with a gold flash and awards 24 coins (160 s). Rack four is beside Mac’s camp (180–182 s). **Basic Attack Warrior Tunic** appears before Mac falls. Mac’s defeat opens the exit.
 
 ## Gaps
 
-- No video of the fight. Goal panel, counters, boss bar, results screen and star payout (only the wiki's 118 cap) are unseen.
-- Where the 4 weapon racks stand, and whether they affect the boss.
+- Exact formation and tent behavior, whether racks affect Mac, star scaling (wiki cap 118), Mystery Pack identity and group loot.
 - The Mac and mini-boss abilities beyond two internal ability names.
 - Group size.

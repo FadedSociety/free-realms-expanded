@@ -1737,7 +1737,7 @@ fn a_timed_out_race_still_reports_the_abort_for_saving() {
     );
     let entry = game.state().kart_entry.unwrap();
     assert!(entry.active.is_none());
-    assert_eq!(entry.race.unwrap().phase, RacePhase::Aborted);
+    assert!(entry.race.is_none());
     // L936: the abort leaves the player a Kart Driver; nothing restores the prior job.
     assert_eq!(game.state().profiles.unwrap().active, KART_JOB);
 }
@@ -1827,7 +1827,7 @@ fn the_client_quit_mid_race_ends_it_unpaid_in_the_kart_job_and_a_replay_changes_
     let after = game.state();
     let entry = after.kart_entry.clone().unwrap();
     assert!(entry.active.is_none());
-    assert_eq!(entry.race.unwrap().phase, RacePhase::Aborted);
+    assert!(entry.race.is_none());
     assert_eq!(
         after.inventory, before_race.inventory,
         "a quit pays nothing"

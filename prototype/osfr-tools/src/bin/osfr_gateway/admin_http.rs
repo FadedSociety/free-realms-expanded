@@ -151,6 +151,7 @@ struct StaffSession {
     account: u64,
     name: String,
     expires: Instant,
+    grant: Option<wire::grants::Pending>,
 }
 
 /// What the HTTP threads share.
@@ -171,6 +172,7 @@ struct Shared {
     icons: Option<admin::icons::Icons>,
     /// The item tables, loaded on first use (item search, names in audit rows, mail attachments).
     catalogue: std::sync::OnceLock<Option<osfr_tools::inventory::Inventory>>,
+    item_links: std::sync::OnceLock<osfr_tools::character_admin::ItemLinks>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -246,6 +248,7 @@ pub(super) fn open(config: Config, options: &Options) -> Result<Option<Box<Admin
             .client
             .map(|install| admin::icons::Icons::new(install, options.content.clone())),
         catalogue: std::sync::OnceLock::new(),
+        item_links: std::sync::OnceLock::new(),
     });
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
@@ -722,6 +725,8 @@ fn api(shared: &Shared, request: &Request, rest: &str, peer: IpAddr) -> Answer {
         ("POST", ["players", id, "inventory", op @ ("add" | "remove")]) => {
             wire::inventory_edit(shared, &caller, request, id, op)
         }
+        ("POST", ["players", id, "grants", "preview"]) => wire::grants::preview(shared, &caller, request, id),
+        ("POST", ["players", id, "grants"]) => wire::grants::confirm(shared, &caller, request, id),
         ("POST", ["players", id, "coins"]) => wire::coins(shared, &caller, request, id),
         ("POST", ["players", id, "quests"]) => wire::quests(shared, &caller, request, id),
         ("POST", ["players", id, "jobs"]) => wire::jobs(shared, &caller, request, id),
@@ -729,7 +734,8 @@ fn api(shared: &Shared, request: &Request, rest: &str, peer: IpAddr) -> Answer {
         ("GET", ["items"]) => wire::items(shared, &caller, request),
         ("GET", ["names"]) => wire::names(shared, &caller),
         ("GET", ["players", id, "mail"]) => wire::mailbox(shared, &caller, id),
-        ("GET", ["mail", "jobs"]) => wire::mail_jobs(&caller),
+        ("GET", ["mail", "jobs"]) => wire::mail_jobs(shared, &caller),
+        ("GET", ["mail", "limits"]) => wire::mail_limits(&caller),
         ("POST", ["mail"]) => wire::send_mail(shared, &caller, request),
         ("POST", ["players", id, "move"]) => wire::move_player(shared, &caller, request, id),
         ("GET", ["spawns"]) => wire::scenery(shared, &caller),
@@ -845,6 +851,7 @@ fn login(shared: &Shared, request: &Request, peer: IpAddr) -> Answer {
             account,
             name: handle.clone(),
             expires,
+            grant: None,
         });
     }
     let staff = Staff {

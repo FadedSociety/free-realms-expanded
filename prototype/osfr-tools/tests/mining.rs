@@ -627,6 +627,10 @@ fn win_grants_one_reconstructed_output_transaction_and_replay_is_monotonic() {
         .handle(&client_payload(id, "FRServer_GameOver"))
         .unwrap();
     assert!(over.replies.iter().any(|p| p[0..3] == [39, 0, 18]));
+    let mut restored = fixture.load(Some(engine.state().clone()));
+    let replay = restored.handle(&client_payload(id, "FRServer_GameOver")).unwrap();
+    assert!(replay.replies.is_empty(), "a saved result cannot credit score objectives again");
+    assert_eq!(restored.state().completed, 1);
     engine
         .handle(&client_payload(id, "FRServer_GameClose"))
         .unwrap();
@@ -770,12 +774,15 @@ fn verify_reports_are_checked_against_the_board_and_ignored_zero_values() {
         ))
         .unwrap();
     assert!(!ok.changed);
-    assert!(engine
+    let stopped = engine
         .handle(&client_payload(
             id,
             &format!("OnVerifyMsg\t{},{},999", LEFT, TOP + 2),
         ))
-        .is_err());
+        .unwrap();
+    assert!(has_text(&stopped, "OnGameStoppedMsg"));
+    assert!(!engine.active());
+    assert_eq!(engine.state().completed, 0);
 }
 
 #[test]

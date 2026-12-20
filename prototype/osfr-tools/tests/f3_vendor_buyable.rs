@@ -97,10 +97,55 @@ fn a_vendor_row_the_login_list_lacks_becomes_buyable_and_the_buy_pays_and_delive
     );
 }
 
+#[test]
+fn hess_opens_on_the_welding_apron_and_charges_only_for_available_colors() {
+    const HESS: u64 = 9_500_000_034;
+    const APRON: i32 = 75_831;
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "hess-dyes", HESS, "blackspore_swamp.json");
+    let mut gateway = connect_with(
+        fixture.reference(), fixture.character(), fixture.content(), fixture.state(5_000, false),
+    );
+    send(&mut gateway, &interact(HESS));
+    let opened = send(&mut gateway, &select(HESS, fixture.option()));
+    let window = opened.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+    let list = decode_coin_merchant_list_165_10(window).unwrap();
+    // AANbmfy98CE 1:26, 1:46 and 1:54: the recipe cards are last, not first.
+    let rows = &list.entries;
+    assert_eq!((rows[0].item_id, rows[0].available_tint_group_id), (APRON as u32, 1));
+    assert_eq!((rows[13].item_id, rows[13].icon_id, rows[13].available_tint_group_id), (75634, 3720, 0));
+    assert_eq!(rows[18..].iter().map(|row| row.item_id).collect::<Vec<_>>(), [75577, 75576, 49382, 2519]);
+    assert_eq!((rows[18].icon_id, rows[19].icon_id), (3182, 3182));
+    assert_ne!(rows[18].tint_value, rows[19].tint_value);
+    send(&mut gateway, &[165, 0, 8, 0]);
+    let request = |item, tint: i32| {
+        let mut packet = coin_buy_packet(HESS, list.fields[0], item, 1);
+        packet[20..24].copy_from_slice(&tint.to_le_bytes());
+        packet
+    };
+    let before = inventory_of(&gateway);
+    for (item, tint) in [(APRON, -1), (APRON, 227), (75634, 228)] {
+        let replies = send(&mut gateway, &request(item, tint));
+        let result = gateway_vendor::completions(&replies);
+        assert_eq!(result[0].result, osfr_tools::coin_shop::RESULT_INVALID_TINT);
+        assert_eq!(inventory_of(&gateway), before);
+    }
+    for tint in [228_i32, 261] {
+        let replies = send(&mut gateway, &request(APRON, tint));
+        let receipt = replies.iter().find(|p| p.starts_with(&[165, 0, 6, 0])).unwrap();
+        assert_eq!(&receipt[40..44], &tint.to_le_bytes());
+    }
+    let bag = inventory_of(&gateway);
+    assert_eq!(bag.coins, before.coins - 2 * 902);
+    for tint in [228, 261] {
+        assert!(bag.items.iter().any(|i| i.definition_id == APRON && i.tint == tint && i.count == 1));
+    }
+}
+
+const WUG: u64 = 9_500_000_475;
+
 /// Quest text 436178/436183 asks the player to buy Basic Topsoil, not just greet Wug.
 #[test]
 fn farmer_wug_sells_topsoil_through_the_coin_window() {
-    const WUG: u64 = 9_500_000_475;
     const SOIL: i32 = 78_660;
     let fixture = VendorFixture::for_vendor(&fixture_root(), "wug-soil", WUG, "sanctuary.json");
     let mut gateway = connect_with(
@@ -128,6 +173,57 @@ fn farmer_wug_sells_topsoil_through_the_coin_window() {
         assert_eq!(count_definition(&after, SOIL), count_definition(&before, SOIL) + 1);
     }
 }
+
+/// Wug sells Rainleaf Seed (category 302, NoSale), not the Chef board's Bundle of Rainleaf.
+#[test]
+fn farmer_wugs_seed_needs_its_own_stack_and_cannot_be_cashed_in_as_produce() {
+    use gateway_vendor::{completions, sell_packet};
+    use osfr_tools::coin_shop::{
+        RESULT_INVALID_MERCHANT, RESULT_SERVICE_UNAVAILABLE, RESULT_SUCCESS,
+    };
+
+    const SEED: i32 = 38_719;
+    const BUNDLE: i32 = 2_884;
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "wug-seed", WUG, "sanctuary.json");
+    let mut state = fixture.state(100, true);
+    state.inventory.items[0].definition_id = BUNDLE;
+    let spare = state.inventory.items[1].id;
+    let mut gateway = connect_with(fixture.reference(), fixture.character(), fixture.content(), state);
+    send(&mut gateway, &interact(WUG));
+    let opened = send(&mut gateway, &select(WUG, fixture.option()));
+    let window = opened.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+    let list = decode_coin_merchant_list_165_10(window).unwrap();
+    assert!(list.entries.iter().any(|r| r.item_id as i32 == SEED && r.can_buy));
+    assert!(!list.entries.iter().any(|r| r.item_id as i32 == BUNDLE));
+    send(&mut gateway, &[165, 0, 8, 0]);
+    let buy = coin_buy_packet(WUG, list.fields[0], SEED, 2);
+    let full = inventory_of(&gateway);
+    let refused = completions(&send(&mut gateway, &buy));
+    assert_eq!(refused[0].result, RESULT_SERVICE_UNAVAILABLE);
+    assert_eq!(inventory_of(&gateway), full, "no debit or merge into the Chef bundle");
+
+    send(&mut gateway, &sell_packet(0, spare, 1));
+    let before = inventory_of(&gateway);
+    let paid = completions(&send(&mut gateway, &buy));
+    assert_eq!(paid[0].result, RESULT_SUCCESS);
+    let bought = inventory_of(&gateway);
+    assert_eq!(bought.coins, before.coins - 2 * paid[0].price);
+    assert_eq!(count_definition(&bought, BUNDLE), 1);
+    assert_eq!(count_definition(&bought, SEED), 2);
+    let seed = bought.items.iter().find(|item| item.definition_id == SEED).unwrap();
+    let sale = completions(&send(&mut gateway, &sell_packet(0, seed.id, 1)));
+    assert_eq!(sale[0].result, RESULT_SERVICE_UNAVAILABLE);
+    assert_eq!(inventory_of(&gateway), bought);
+
+    let save = gateway.snapshot();
+    let mut rejoined = connect_with(
+        fixture.reference(), save.character, fixture.content(), save.gameplay.unwrap(),
+    );
+    let stale = completions(&send(&mut rejoined, &buy));
+    assert_eq!(stale[0].result, RESULT_INVALID_MERCHANT);
+    assert_eq!(inventory_of(&rejoined), bought, "a stale purchase cannot debit twice");
+}
+
 /// rc-0137 recheck (run 20261112T020333Z): with the shipped `bank.json` the bank answered every
 /// 165/8 with its 11 upgrade rows alone, and the client swaps its whole dynamic list for each
 /// 165/9 (`00c76100`), so Andrea's rows were never buyable and no 165/4 came. The client's order
@@ -186,6 +282,7 @@ fn the_coin_shop_window_buys_a_priced_row_with_no_vendor_open() {
         fixture.content(),
         fixture.state(1_000, false),
     );
+    gateway.set_game_rules(Default::default());
     let before = inventory_of(&gateway);
     // One of the rows L1172 moved from the Marketplace to coins for this window, a static row
     // no NPC stocks: the Camp Chatty Banner, 50 coins in the shipped `stores.json`.
@@ -193,7 +290,7 @@ fn the_coin_shop_window_buys_a_priced_row_with_no_vendor_open() {
     let replies = send(&mut gateway, &coin_buy_packet(0, u32::MAX, banner, 1));
     assert!(replies.iter().any(|reply| reply.starts_with(&[165, 0, 6, 0])), "answered");
     let after = inventory_of(&gateway);
-    assert_eq!(after.coins, before.coins - 50, "the banner is paid");
+    assert_eq!(after.coins, before.coins - 45, "the active member pays the banner quote");
     assert_eq!(
         count_definition(&after, banner),
         count_definition(&before, banner) + 1,
@@ -207,7 +304,8 @@ fn the_coin_shop_window_buys_a_priced_row_with_no_vendor_open() {
     // Crafted window buys for rows the window does not list are refused and cost nothing:
     // Andrea's part (vendor-only), a coin row in no list and at no vendor (49), and the Super Coin
     // booster (Station Cash only).
-    for item in [PART, 49, 81] {
+    // An unlisted ingredient can still have a resale price. That does not grant a buy.
+    for item in [PART, 49, 81, 2871, 2872, 2873, 2874, 2891, 2892, 2901, 2903, 2905, 2907] {
         send(&mut gateway, &coin_buy_packet(0, u32::MAX, item, 1));
         let now = inventory_of(&gateway);
         assert_eq!(now.coins, after.coins, "{item} costs nothing");
@@ -216,6 +314,59 @@ fn the_coin_shop_window_buys_a_priced_row_with_no_vendor_open() {
     // A vendor's own buy (its GUID and window record) still needs the vendor open.
     send(&mut gateway, &coin_buy_packet(ANDREA, 7, PART, 1));
     assert_eq!(inventory_of(&gateway).coins, after.coins, "no Andrea window is open");
+}
+
+#[test]
+fn a_disabled_recipe_requires_the_vendor_even_while_its_button_is_unlocked() {
+    const RECIPE: i32 = 2_514;
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "f3-locked", ANDREA, "briarwood.json");
+    fixture.stock_price_coins(&[(RECIPE, PRICE)]);
+    let mut gateway = connect_with(
+        fixture.reference(), fixture.character(), fixture.content(), fixture.state(100, false),
+    );
+    for open in [false, true] {
+        if open {
+            send(&mut gateway, &interact(ANDREA));
+            send(&mut gateway, &select(ANDREA, fixture.option()));
+        }
+        let update = send(&mut gateway, &[165, 0, 8, 0]);
+        let list = update.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap();
+        let (_, _, flags) = dynamic_records(list).into_iter().find(|r| r.0 == RECIPE).unwrap();
+        assert_eq!(flags[0] == 0, open);
+        let before = inventory_of(&gateway);
+        let replies = send(&mut gateway, &coin_buy_packet(0, u32::MAX, RECIPE, 1));
+        assert_eq!(gateway_vendor::completions(&replies)[0].result, osfr_tools::coin_shop::RESULT_INVALID_ITEM);
+        assert_eq!(inventory_of(&gateway), before);
+    }
+}
+
+#[test]
+fn window_uses_store_cost_and_live_membership_not_the_old_captured_cost() {
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState};
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "f3-price", ANDREA, "briarwood.json");
+    let bowl = 8;
+    let inventory = osfr_tools::inventory::Inventory::load(fixture.content(), None).unwrap();
+    assert_eq!(inventory.definition_coin_price(bowl), Some(15), "not the old 5-coin row");
+    let mut gateway = connect_with(
+        fixture.reference(),
+        fixture.character(),
+        fixture.content(),
+        fixture.state(100, false),
+    );
+    for (membership, price) in [
+        (MembershipState::new(true, None), 13),
+        (MembershipState::new(true, Some(0)), 15),
+        (MembershipState::new(false, None), 15),
+    ] {
+        gateway.set_game_rules(GameRuleSet::new(membership, Default::default()));
+        let before = inventory_of(&gateway);
+        let replies = send(&mut gateway, &coin_buy_packet(0, u32::MAX, bowl, 1));
+        let paid = gateway_vendor::completions(&replies);
+        assert_eq!((paid[0].result, paid[0].price), (osfr_tools::coin_shop::RESULT_SUCCESS, price));
+        let after = inventory_of(&gateway);
+        assert_eq!(after.coins, before.coins - price);
+        assert_eq!(count_definition(&after, bowl), count_definition(&before, bowl) + 1);
+    }
 }
 
 /// P-banking (L1161) stores banked units on the item record, so a record whose every unit is in

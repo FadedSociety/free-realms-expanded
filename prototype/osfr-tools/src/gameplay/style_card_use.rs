@@ -30,6 +30,10 @@ impl StyleCards {
         }
     }
 
+    pub(super) fn has_saved_look(&self) -> bool {
+        self.appearance.is_some()
+    }
+
     pub(super) fn saved_look(&self) -> Option<Look> {
         self.appearance.clone()
     }

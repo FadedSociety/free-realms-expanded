@@ -9,8 +9,8 @@
 //! the file when its quest catalogue binds or its live folder changes, then polls
 //! it once a second with the placement watch, so another session's open needs no
 //! relog. A missing, malformed or oversized file closes every event. A closed
-//! event is never disabled: an active quest still advances and turns in (the
-//! gates are `QuestEngine::offer_denial` and `accept`). No packet is added: the
+//! event is never disabled: an active quest can still turn in and ordinary steps
+//! advance, but event-only pickups require the event to be open. No packet is added: the
 //! offer is the existing 49/1 (client reader 0x00c7bb60) and each command answers
 //! with one `chat::system` line.
 //!
@@ -29,6 +29,8 @@ use crate::world_events::WorldEventCommand;
 use std::fs;
 
 mod presents;
+mod truffles;
+pub(super) use truffles::Batch as TruffleBatch;
 pub use presents::Presents;
 
 const EVENTS_FILE: &str = "events.json";
@@ -70,6 +72,8 @@ fn read_events(path: &Path) -> io::Result<BTreeSet<u32>> {
     Ok(events.open)
 }
 
+const MERCHANT_HOUR_MS: u64 = 3_600_000;
+
 /// What this session has applied of `events.json` and the event calendar. Never saved.
 #[derive(Clone, Default)]
 pub(super) struct EventWatch {
@@ -85,9 +89,69 @@ pub(super) struct EventWatch {
     unsettled: bool,
     /// A new daily quest can open at midnight without changing the active season.
     local_day: Option<i64>,
+    merchant_hour: Option<u64>,
+    // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
+    snowballs_until: u64,
+    toppling: Option<(u64, u64)>,
 }
 
 impl Gameplay {
+    // Zk_zh3FS1_s 1:08–1:18: one or two coals at impact. No floor pickup.
+    // (R) Buff lifetime, roll odds, throw motion and recovery times are inferred.
+    pub(super) fn snowball_click(
+        &mut self, player: u64, target: u64, name_id: i32, at: [f32; 3], now: u64,
+    ) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        if !self.event_running("snow_days") {
+            return Ok(out);
+        }
+        if name_id == 422872 {
+            self.event_watch.snowballs_until = now.saturating_add(30_000);
+            out.replies.push(chat::system("Anti-Snowman Snowballs ready! Aim at a Snowman Invader."));
+            return Ok(out);
+        }
+        if now >= self.event_watch.snowballs_until {
+            out.replies.push(chat::system("Grab Anti-Snowman Snowballs from a pile near the Gifting Tree."));
+            return Ok(out);
+        }
+        if self.event_watch.toppling.is_some() {
+            return Ok(out);
+        }
+        let mut roll = [0];
+        getrandom::getrandom(&mut roll).map_err(|_| invalid("snowman drop unavailable"))?;
+        let quantity = 1 + u32::from(roll[0] & 1);
+        if !self.inventory.accepts_reward_bundle(&[(70454, quantity)]) {
+            out.replies.push(chat::system("Make room in your bag for Snowman Coal."));
+            return Ok(out);
+        }
+        // handle_npc_packet emits the inventory delta once, including Everett's credit.
+        let grant = self.inventory.grant(0, 70454, quantity)?;
+        let throw = crate::encounter::animation(player, 6219, false);
+        out.nearby.push(throw.clone());
+        out.replies.push(throw);
+        out.replies.push(crate::abilities::effect_packets::encode_play_composite_effect(target, 5236, at));
+        out.replies.push(crate::encounter::animation(target, 1150, false));
+        out.replies.extend(grant.replies);
+        out.granted_items.extend(grant.granted);
+        out.changed = true;
+        self.event_watch.toppling = Some((target, now.saturating_add(700)));
+        Ok(out)
+    }
+
+    // Leave the invader in view for its death animation. The ordinary per-player
+    // dressing cooldown then hides it and restores it only while in season.
+    pub(super) fn tick_snowman(&mut self, now: u64, out: &mut Outcome) -> io::Result<()> {
+        let Some((guid, due)) = self.event_watch.toppling else { return Ok(()) };
+        if now >= due {
+            self.event_watch.toppling = None;
+            if let Some(view) = self.npc_visibility.as_mut() {
+                view.pick(guid, now.saturating_add(4_000));
+                out.replies.extend(view.refresh()?);
+            }
+        }
+        Ok(())
+    }
+
     /// Pin the clock seasonal content and event quests are judged at (`None`: the wall clock).
     pub fn set_event_clock(&mut self, unix_ms: Option<u64>) {
         self.event_watch.clock = unix_ms;
@@ -103,14 +167,15 @@ impl Gameplay {
     /// Open the admin's events and the running calendar events, hold the seasons in the NPC
     /// view, and (on a tick, when `out` can carry the answer) clear what ended events left in
     /// the journal. Idempotent: it reads state, not transitions, so a character that was
-    /// offline when an event ended is cleaned on its first tick.
-    fn apply_events(&mut self, unix_ms: u64, mut out: Option<&mut Outcome>) {
+    /// offline when an event ended is cleaned on its first tick. Returns whether the Atlas changed.
+    fn apply_events(&mut self, unix_ms: u64, mut out: Option<&mut Outcome>) -> bool {
+        let mut atlas_changed = false;
         self.follow_shop_events(unix_ms);
         let window = self.present_window(unix_ms);
         if let (Some((run, _)), Some(out)) = (window, out.as_deref_mut()) {
             self.reset_old_presents(run, out);
         }
-        let watch = &self.event_watch;
+        let watch = &mut self.event_watch;
         let mut open = watch.admin_open.clone();
         let mut ended = BTreeSet::new();
         let mut on_end = event_calendar::OnEnd::default();
@@ -139,24 +204,21 @@ impl Gameplay {
             if let Some(visibility) = self.npc_visibility.as_mut() {
                 visibility.set_event_modes(areas.hand_modes().clone());
             }
-            // EV: this player's gathering and quest nodes and event Atlas markers follow the same
-            // gate. Event rows coming and going are world state, never a save: the nodes settle
-            // in the NPC view here (busy, so no run's bookkeeping moves; at the clock's origin, so
-            // no regrow timer is spent) and its next pass sends them, as the event's people; a
-            // moved marker sends its new 57.
+            // Reconcile spawns only after the matching quest gates and journal have settled.
             let events: BTreeSet<String> = (areas.calendar().active_at(areas, unix_ms).into_iter())
                 .map(str::to_owned)
                 .collect();
-            if let (Some(nodes), Some(view)) = (self.gathering_nodes.as_mut(), self.npc_visibility.as_mut()) {
+            if let Some(nodes) = self.gathering_nodes.as_mut() {
                 nodes.set_running_events(&events);
-                crate::harvest_nodes::apply_node_changes(view, nodes.sync(0, true));
             }
-            if let (true, Some(out)) = (self.warp.set_running_events(&events), out.as_deref_mut()) {
-                out.replies.push(self.warp.definitions_message());
+            if !events.contains("snow_days") {
+                watch.snowballs_until = 0;
+                watch.toppling = None;
             }
+            atlas_changed = self.warp.set_running_events(&events);
         }
         let Some(engine) = self.npc_quests.as_mut() else {
-            return;
+            return atlas_changed;
         };
         let ignored: Vec<u32> = (engine.set_open_events(&open).into_iter())
             .filter(|id| watch.admin_open.contains(id))
@@ -165,7 +227,7 @@ impl Gameplay {
             npc_event(serde_json::json!({"event": "live_events_ignored", "ids": ignored}));
         }
         let Some(out) = out else {
-            return;
+            return atlas_changed;
         };
         let (mut dropped, mut forgot, mut waiting) = (Vec::new(), false, false);
         for id in ended {
@@ -198,6 +260,7 @@ impl Gameplay {
                 }));
             }
         }
+        atlas_changed
     }
 
     /// B2: event shop stock follows the same gate. The shop hears which of its `live_event` keys
@@ -314,15 +377,35 @@ impl Gameplay {
         self.tick_live_events(0, None);
     }
 
+    /// Checkout can arrive between the UTC boundary and the next one-second poll.
+    /// Leave the stock, actor and Atlas refresh to that poll, including its client replies.
+    pub(super) fn expire_stale_merchant_menu(&mut self) {
+        if let Some(hour) = self.event_watch.merchant_hour
+            && self.event_watch.clock.unwrap_or_else(unix_now_ms) / MERCHANT_HOUR_MS != hour
+            && let Some(menu) = &mut self.npc_interaction
+        {
+            menu.close_visiting_menu();
+        }
+    }
+
     /// Apply a changed `events.json` to the quest engine, at most one stat per
     /// second. A refused file closes every event; it and any id that is not a
     /// live event are logged once per file version. World state only: no
     /// packet and no save for the admin's list; an idle tick is one comparison. The same
     /// second's poll follows the event calendar (see the module note).
-    pub(super) fn tick_live_events(&mut self, now_ms: u64, out: Option<&mut Outcome>) {
+    /// Returns whether the solo viewer needs a node refresh, including on a stationary tick.
+    pub(super) fn tick_live_events(
+        &mut self,
+        now_ms: u64,
+        viewer: Option<(u32, &mut Outcome)>,
+    ) -> bool {
         if !self.event_watch.file.due(now_ms) {
-            return;
+            return false;
         }
+        let (show_atlas, mut out) = match viewer {
+            Some((zone, out)) => (zone == crate::world::OPEN_WORLD_ZONE, Some(out)),
+            None => (false, None),
+        };
         // The same second's check of repeatable quests coming due (`quest_repeat.rs`).
         if let Some(engine) = self.npc_quests.as_mut() {
             engine.tick_repeats();
@@ -344,6 +427,29 @@ impl Gameplay {
             }
         };
         let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
+        // (R) One hour per town, no gap. UTC slots keep reconnects, restarts and
+        // concurrent players on the same visit, independent of session uptime.
+        let hour = unix_ms / MERCHANT_HOUR_MS;
+        let previous = self.event_watch.merchant_hour.replace(hour);
+        let rotated = previous != Some(hour);
+        let mut atlas_changed = false;
+        if rotated {
+            let stops = npc_interaction::MERCHANT_STOPS;
+            let (id, stone, town) = stops[(hour % stops.len() as u64) as usize];
+            if let Some(view) = self.npc_visibility.as_mut() {
+                view.merchant_visit(id);
+            }
+            if let Some(menu) = self.npc_interaction.as_mut() {
+                menu.merchant_visit(id, hour / stops.len() as u64);
+            }
+            self.expire_visiting_stock(out.as_deref_mut());
+            atlas_changed = self.warp.merchant_visit(stone);
+            if atlas_changed && previous.is_some() && let Some(out) = out.as_deref_mut() {
+                out.replies.push(chat::system(&format!(
+                    "The Mysterious Merchant has appeared in {town}!"
+                )));
+            }
+        }
         if let Some(areas) = self.event_watch.seasons.as_mut() {
             moved |= areas.poll(unix_ms);
             let day = areas.local_minute(unix_ms).div_euclid(1_440);
@@ -351,9 +457,17 @@ impl Gameplay {
                 moved |= areas.calendar().is_running(presents::EVENT, areas, unix_ms);
             }
         }
+        let mut refresh = rotated;
         if moved || out.is_some() && self.event_watch.unsettled {
-            self.apply_events(unix_ms, out);
+            atlas_changed |= self.apply_events(unix_ms, out.as_deref_mut());
+            refresh |= self.sync_node_gates(true);
         }
+        // A 57 replaces the entire table. Publish only the final state for this tick,
+        // and only in the open world; returning there sends the current table on entry.
+        if show_atlas && atlas_changed && let Some(out) = out {
+            out.replies.push(self.warp.definitions_message());
+        }
+        refresh
     }
 
     /// The `realm event` arm. T458's `start <key>` and `stop <key>` only stage the world event
@@ -363,9 +477,15 @@ impl Gameplay {
         match args {
             ["start", key] => out.world_event = Some(WorldEventCommand::Start(key.to_string())),
             ["stop", key] => out.world_event = Some(WorldEventCommand::Stop(key.to_string())),
-            _ => out
-                .replies
-                .push(chat::system(&self.live_event_command(args)?)),
+            _ => {
+                let before = self.npc_visibility_revision();
+                out.replies.push(chat::system(&self.live_event_command(args)?));
+                if self.npc_visibility_revision() != before
+                    && let Some(view) = self.npc_visibility.as_mut()
+                {
+                    out.replies.extend(view.refresh()?);
+                }
+            }
         }
         Ok(())
     }

@@ -42,6 +42,8 @@ pub struct TradeInventory {
     pub definitions: BTreeMap<i32, TradeItemDefinition>,
     /// (R) Pet equipment is separate from `InventoryState::equipment` in this prototype.
     pub equipped_on_pet: BTreeSet<i32>,
+    /// The item bar binds instances, not all stacks of the same definition or tint.
+    pub on_item_bar: BTreeSet<i32>,
     /// Maximum occupied item rows. The original bag limit is not recovered (R).
     pub bag_capacity: usize,
 }
@@ -57,10 +59,25 @@ impl TradeInventory {
             state,
             definitions,
             equipped_on_pet,
+            on_item_bar: BTreeSet::new(),
             bag_capacity,
         };
         validate_trade_inventory(&result)?;
         Ok(result)
+    }
+
+    fn hidden_rows(&self) -> usize {
+        self.state.items.len() - self.state.bag_stacks()
+    }
+
+    fn visible_limit(&self) -> usize {
+        self.bag_capacity - self.hidden_rows()
+    }
+
+    /// Recheck the exact row the other player saw, including reservations made since the offer.
+    pub fn permits(&self, offer: &ItemMove) -> bool {
+        validate_offer_item(self, offer.item_id, offer.count)
+            .is_ok_and(|item| item.definition_id == offer.definition_id && item.tint == offer.tint)
     }
 }
 
@@ -211,7 +228,7 @@ struct Session {
     opened_ms: u64,
     /// Set once both accepted and the exchange validated; until `settled` nothing may change.
     settlement: Option<TradeSettlement>,
-    offers: [BTreeMap<i32, u32>; 2],
+    offers: [BTreeMap<i32, ItemMove>; 2],
     coins: [u32; 2],
     counter: u32,
     locked: [bool; 2],
@@ -327,7 +344,7 @@ impl TradeService {
     }
 
     /// True when `invite` would admit this pair right now (both online and registered, in reach,
-    /// neither busy, target not ignoring the inviter). The radial offers its Trade entry only
+    /// neither busy, neither ignoring the other). The radial offers its Trade entry only
     /// when this holds, so a menu never offers what cannot work.
     pub fn can_invite(
         &self,
@@ -358,8 +375,7 @@ impl TradeService {
         {
             return Err(TradeError::PlayerBusy);
         }
-        let target = social.profile(invitee).ok_or(TradeError::UnknownPlayer)?;
-        if target.ignored.contains_key(&inviter) {
+        if social.ignores_either(inviter, invitee) {
             // (R) Match the client's ignore check and prevent silent invite loss.
             return Err(TradeError::Ignored);
         }
@@ -431,8 +447,8 @@ impl TradeService {
                 self.message(invite.inviter, rejected_packet(responder_name)?)?,
             ]);
         }
-        if !self.in_reach(players, from, to) {
-            // The inviter walked away while the toast was open (R): withdraw it; both are online.
+        if social.ignores_either(invite.inviter, invite.invitee) || !self.in_reach(players, from, to) {
+            // Reach or privacy changed while the toast was open; both are online.
             return Ok(self.close_pending(session_id, invite, ENDED));
         }
 
@@ -475,21 +491,21 @@ impl TradeService {
         self.online_player(players, social, guid)?;
         let session = self.open_session(session_id)?;
         let index = session.index(guid)?;
-        let previous = session.offers[index].get(&item_id).copied().unwrap_or(0);
-        if previous == quantity {
+        let previous = session.offers[index].get(&item_id);
+        if previous.map_or(0, |offer| offer.count) == quantity {
             return Ok(Vec::new());
         }
+        let new_row = previous.is_none();
         let item = if quantity > 0 {
             let player = self.players.get(&guid).ok_or(TradeError::UnknownPlayer)?;
-            validate_offer_item(&player.inventory, item_id, quantity)?;
-            let mut item = player
-                .inventory
-                .state
-                .items
-                .iter()
-                .find(|item| item.id == item_id)
-                .cloned()
-                .ok_or(TradeError::UnknownItem)?;
+            let item = validate_offer_item(&player.inventory, item_id, quantity)?;
+            // Sub 13 carries only a count. Changing identity requires removing and re-adding.
+            if previous.is_some_and(|offer| {
+                offer.definition_id != item.definition_id || offer.tint != item.tint
+            }) {
+                return Err(TradeError::UntradableItem);
+            }
+            let mut item = item.clone();
             item.count = quantity;
             // (R) The row represents only the offered available quantity, not stored/consumed units.
             item.consumed_count = 0;
@@ -509,17 +525,17 @@ impl TradeService {
             .ok_or(TradeError::UnknownSession)?;
         let unlocked = clear_acceptance(session);
         session.counter = counter;
-        if quantity == 0 {
-            session.offers[index].remove(&item_id);
+        if let Some(item) = &item {
+            session.offers[index].insert(item_id, item_move(item, quantity));
         } else {
-            session.offers[index].insert(item_id, quantity);
+            session.offers[index].remove(&item_id);
         }
         let participants = session.players;
         let mut out = self.lock_reset_messages(participants, session_id, unlocked)?;
         for (recipient_index, recipient) in participants.into_iter().enumerate() {
             let side = u8::from(recipient_index == index);
             let bytes = match &item {
-                Some(item) if previous == 0 => {
+                Some(item) if new_row => {
                     update_add_item_packet(session_id, counter, side, item)?
                 }
                 Some(_) => update_item_count_packet(session_id, counter, side, item_id, quantity)?,
@@ -572,6 +588,23 @@ impl TradeService {
         Ok(out)
     }
 
+    fn invalid_offer(&self, session: &Session) -> Option<TransferFailure> {
+        for (source, guid) in session.players.iter().enumerate() {
+            if self.players.get(guid).is_none_or(|player| {
+                session.coins[source] > player.inventory.state.coins
+                    || !session.offers[source]
+                        .values()
+                        .all(|offer| player.inventory.permits(offer))
+            }) {
+                return Some(TransferFailure {
+                    source,
+                    kind: TransferFailureKind::Invalid,
+                });
+            }
+        }
+        None
+    }
+
     /// Record a lock using the client's current counter (an unlock needs none). Both locks start
     /// the client-side 10 s timer.
     pub fn set_lock(
@@ -594,6 +627,9 @@ impl TradeService {
         }
         if session.locked[index] == locked {
             return Ok(Vec::new());
+        }
+        if locked && let Some(failure) = self.invalid_offer(session) {
+            return Ok(self.close_active(session_id, failure.statuses()));
         }
         let session = self
             .sessions
@@ -661,19 +697,12 @@ impl TradeService {
         if session.accepted[index] {
             return Ok(TradeOutcome::default());
         }
-        let [first, second] = session.players;
-        let staged_from = [
-            self.players
-                .get(&first)
-                .ok_or(TradeError::UnknownPlayer)?
-                .inventory
-                .clone(),
-            self.players
-                .get(&second)
-                .ok_or(TradeError::UnknownPlayer)?
-                .inventory
-                .clone(),
-        ];
+        if !self.pair_ok(players, social, session.players) {
+            return Ok(plain(self.close_active(session_id, ENDED)));
+        }
+        if let Some(failure) = self.invalid_offer(session) {
+            return Ok(plain(self.close_active(session_id, failure.statuses())));
+        }
         let session = self
             .sessions
             .get_mut(&session_id)
@@ -682,7 +711,9 @@ impl TradeService {
         if !session.accepted.iter().all(|value| *value) {
             return Ok(TradeOutcome::default());
         }
-        let [staged_first, staged_second] = staged_from;
+        let [staged_first, staged_second] = session
+            .players
+            .map(|guid| self.players[&guid].inventory.clone());
         match stage_swap(session_id, session, staged_first, staged_second) {
             Ok(settlement) => {
                 session.settlement = Some(settlement.clone());
@@ -709,13 +740,32 @@ impl TradeService {
     ) -> Result<Vec<TradeMessage>, TradeError> {
         let settlement = self
             .sessions
-            .get(&session_id)
-            .and_then(|session| session.settlement.clone())
+            .get_mut(&session_id)
+            .and_then(|session| session.settlement.take())
             .ok_or(TradeError::UnknownSession)?;
         if committed {
-            for side in &settlement.sides {
+            // A newly received definition may not have been in the recipient's catalogue.
+            // Keep it tradable immediately, without waiting for another inventory change.
+            for (index, side) in settlement.sides.iter().enumerate() {
+                let recipient = settlement.sides[1 - index].guid;
+                for offer in &side.gave {
+                    if let Some(definition) = self.players[&side.guid]
+                        .inventory
+                        .definitions
+                        .get(&offer.definition_id)
+                        .copied()
+                        && let Some(player) = self.players.get_mut(&recipient)
+                    {
+                        player.inventory.definitions.insert(offer.definition_id, definition);
+                    }
+                }
+            }
+            for side in settlement.sides {
                 if let Some(player) = self.players.get_mut(&side.guid) {
-                    player.inventory.state = side.after.clone();
+                    let inventory = &mut player.inventory;
+                    let visible_limit = inventory.visible_limit();
+                    inventory.state = side.after;
+                    inventory.bag_capacity = visible_limit.saturating_add(inventory.hidden_rows());
                 }
             }
         }
@@ -964,7 +1014,7 @@ impl TradeService {
                         | TradeError::InvalidQuantity => {
                             let session = self.sessions.get(&session_id).ok_or(error)?;
                             let index = session.index(guid)?;
-                            let total = session.offers[index].get(&item).copied().unwrap_or(0);
+                            let total = session.offers[index].get(&item).map_or(0, |offer| offer.count);
                             let bytes = update_item_count_packet(
                                 session_id,
                                 session.counter,
@@ -1046,7 +1096,7 @@ impl TradeService {
 
     fn pair_ok(&self, players: &PlayerRegistry, social: &SocialService, who: [u64; 2]) -> bool {
         match who.map(|guid| self.online_player(players, social, guid)) {
-            [Ok(a), Ok(b)] => self.in_reach(players, a, b),
+            [Ok(a), Ok(b)] => !social.ignores_either(who[0], who[1]) && self.in_reach(players, a, b),
             _ => false,
         }
     }
@@ -1232,7 +1282,7 @@ fn validate_offer_item(
     inventory: &TradeInventory,
     item_id: i32,
     quantity: u32,
-) -> Result<(), TradeError> {
+) -> Result<&InventoryItem, TradeError> {
     let item = inventory
         .state
         .items
@@ -1250,7 +1300,8 @@ fn validate_offer_item(
     let available = item
         .count
         .checked_sub(used)
-        .ok_or(TradeError::InvalidQuantity)?;
+        .ok_or(TradeError::InvalidQuantity)?
+        .saturating_sub(u32::from(inventory.on_item_bar.contains(&item_id)));
     if definition.no_trade
         || item.rental.is_some()
         || inventory
@@ -1269,7 +1320,7 @@ fn validate_offer_item(
     {
         return Err(TradeError::InvalidQuantity);
     }
-    Ok(())
+    Ok(item)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1312,20 +1363,11 @@ fn stage_swap(
     // (R) Stage both owners on copies; the originals ride along as the settlement's `before`.
     let before = [first.state.clone(), second.state.clone()];
     let mut staged = [first, second];
+    let visible_limit = staged.each_ref().map(TradeInventory::visible_limit);
     let invalid = |source| TransferFailure {
         source,
         kind: TransferFailureKind::Invalid,
     };
-    for source in 0..2 {
-        if session.coins[source] > staged[source].state.coins {
-            return Err(invalid(source));
-        }
-        for (&item_id, &quantity) in &session.offers[source] {
-            if validate_offer_item(&staged[source], item_id, quantity).is_err() {
-                return Err(invalid(source));
-            }
-        }
-    }
 
     let mut offered: [Vec<(InventoryItem, TradeItemDefinition)>; 2] = [Vec::new(), Vec::new()];
     let mut gave: [Vec<ItemMove>; 2] = [Vec::new(), Vec::new()];
@@ -1337,7 +1379,8 @@ fn stage_swap(
             .coins
             .checked_sub(session.coins[source])
             .ok_or(invalid(source))?;
-        for (&item_id, &quantity) in &session.offers[source] {
+        for (&item_id, offer) in &session.offers[source] {
+            let quantity = offer.count;
             let Some(index) = staged[source]
                 .state
                 .items
@@ -1351,14 +1394,17 @@ fn stage_swap(
             let Some(&definition) = staged[source].definitions.get(&item.definition_id) else {
                 return Err(invalid(source));
             };
-            gave[source].push(item_move(&item, quantity));
+            gave[source].push(offer.clone());
             if quantity == item.count {
-                staged[source].state.items.remove(index);
+                // Floor legacy saves before retiring an id, including on one-way gifts.
+                let state = &mut staged[source].state;
+                if state.next_instance_id.is_none() {
+                    state.next_instance_id = Some(next_item_id(state));
+                }
+                state.items.remove(index);
             } else {
                 let owned = &mut staged[source].state.items[index];
                 owned.count = owned.count.checked_sub(quantity).ok_or(invalid(source))?;
-                owned.consumed_count = owned.consumed_count.min(owned.count);
-                owned.stored_count = owned.stored_count.min(owned.count - owned.consumed_count);
             }
             item.count = quantity;
             item.consumed_count = 0;
@@ -1369,6 +1415,8 @@ fn stage_swap(
 
     for source in 0..2 {
         let target = 1 - source;
+        // An outgoing stack may have become fully banked. Its formerly visible slot is free.
+        staged[target].bag_capacity = visible_limit[target].saturating_add(staged[target].hidden_rows());
         let total = staged[target]
             .state
             .coins
@@ -1385,8 +1433,9 @@ fn stage_swap(
     }
 
     for source in 0..2 {
+        // Merging into a fully banked stack can consume a bag slot without adding a row.
         if Inventory::validate_state(&staged[source].state).is_err()
-            || staged[source].state.items.len() > staged[source].bag_capacity
+            || staged[source].state.bag_stacks() > visible_limit[source]
         {
             // (R) No capacity-specific status exists; report the affected offer as invalid.
             return Err(invalid(1 - source));
@@ -1464,31 +1513,18 @@ fn receive_item(
         });
     }
     // (R) Item instance ids are local to this inventory; transfer allocates a new destination id.
-    incoming.id = allocate_item_id(&mut target.state).ok_or(TransferFailureKind::Invalid)?;
-    let id = incoming.id;
+    let next = next_item_id(&target.state);
+    let id = i32::try_from(next).map_err(|_| TransferFailureKind::Invalid)?;
+    target.state.next_instance_id = Some(next + 1);
+    incoming.id = id;
     target.state.items.push(incoming);
     Ok(id)
 }
 
-fn allocate_item_id(state: &mut InventoryState) -> Option<i32> {
-    let max_live = state.items.iter().map(|item| item.id).max().unwrap_or(0);
-    let next = state.next_instance_id.unwrap_or(i64::from(max_live) + 1);
-    let mut candidate = i32::try_from(next)
-        .ok()
-        .filter(|next| *next > max_live)
-        .unwrap_or(1);
-    for _ in 0..=state.items.len() {
-        if !state.items.iter().any(|item| item.id == candidate) {
-            state.next_instance_id = Some(i64::from(max_live.max(candidate)) + 1);
-            return Some(candidate);
-        }
-        candidate = if candidate == i32::MAX {
-            1
-        } else {
-            candidate + 1
-        };
-    }
-    None
+fn next_item_id(state: &InventoryState) -> i64 {
+    state.next_instance_id.unwrap_or_else(|| {
+        i64::from(state.items.iter().map(|item| item.id).max().unwrap_or(0)) + 1
+    })
 }
 
 fn invite_packet(

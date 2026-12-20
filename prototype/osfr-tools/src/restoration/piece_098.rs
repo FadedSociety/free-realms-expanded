@@ -22,7 +22,7 @@
 //!
 //! RECONSTRUCTED here: this loader slice, its limits and its refusal of malformed input.
 //! NOT implemented, and deliberately left as gaps: Granny transform-curve evaluation,
-//! GCNK collision semantics (the collision blob is only bounds-checked), the `GCNK` v2-v4
+//! GCNK collision semantics (the collision blob is only bounds-checked), the `GCNK` v2-v3
 //! runtime-object layout (the pinned reader throws there), model material parameter
 //! decoding, GPU upload, skinning and rendering. Nothing here runs the native client.
 //!
@@ -260,7 +260,8 @@ pub struct TerrainObject {
     pub scale: f32,
     pub material_name: Option<String>,
     pub tint_alias: Option<String>,
-    pub object_id: i32,
+    /// Only versions 5 and 6 have a numeric placement id.
+    pub object_id: Option<i32>,
     pub unknown12_entries: usize,
 }
 
@@ -318,11 +319,16 @@ fn read_terrain_object(cursor: &mut Cursor<'_>, version: i32) -> Result<TerrainO
         tint_alias = Some(tint);
     }
     cursor.skip(4, "GCNK object separator")?;
-    if version <= 4 {
-        // The pinned reader has no recovered layout for v2-v4 runtime objects.
-        return Err(LoadError::UnsupportedVersion { version });
-    }
-    let object_id = cursor.i32("GCNK object id")?;
+    let object_id = match version {
+        // v4 has a terminated key here, usually empty (Sheep Watch) but not
+        // always: Stillwater Crossing has bs_gravestone_03.adr_4401455764.
+        4 => {
+            cursor.string("GCNK object key")?;
+            None
+        }
+        5 | 6 => Some(cursor.i32("GCNK object id")?),
+        _ => return Err(LoadError::UnsupportedVersion { version }),
+    };
     cursor.i32("GCNK object unknown")?;
     let mut unknown12_entries = 0;
     if version > 2 {
@@ -508,15 +514,16 @@ pub fn load_terrain(bytes: &[u8]) -> Result<TerrainTile, LoadError> {
 
     let height_bits = chunk.i32("GCNK height map bits")?;
     let mut height_map = None;
-    if height_bits > 0 && version > 4 {
+    if height_bits > 0 && version >= 4 {
         let size = chunk.i32("GCNK height map size")?;
         if size < 0 || height_bits > 64 {
             return Err(LoadError::Inconsistent("GCNK height map"));
         }
-        chunk.skip(
-            size as usize * size as usize * height_bits as usize / 2,
-            "GCNK height map payload",
-        )?;
+        let bytes = (size as usize)
+            .checked_mul(size as usize)
+            .and_then(|area| area.checked_mul(height_bits as usize))
+            .ok_or(LoadError::Limit("GCNK height map"))?;
+        chunk.skip(bytes / 2, "GCNK height map payload")?;
         height_map = Some(HeightMap {
             bits_per_pixel: height_bits,
             size,

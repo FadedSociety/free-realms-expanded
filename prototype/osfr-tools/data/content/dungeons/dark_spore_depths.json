@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14024.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14024.json main: defeat Necrolaceous (Global.Text 92413)."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14024,
+                "goal": "bonus",
+                "count": 5,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/14024.json bonus: remove five distinct Necro Spores (Global.Text 130721)."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14024.json (scripts/dungeon_fights.py); not mapped: bonus 'Remove five Necro Spores from Dark Spore Depths!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14024.json. Only Necrolaceous is required for completion; the five spores are optional."
               }
             ]
           }
@@ -284,12 +297,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "bw_mo_mushrooms",
+          "reason": null,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Assets_manifest.txt:76343 lists bw_mo_mushrooms.gzne.z; lab/extracted/client-assets/catalog.tsv:90794 identifies Assets_007.pack entry 2922."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Dark Spore Depths.md has no exact instance scene-name field."
+              "evidence": "(R) entrances.json routes the Dark Spore Depths gate to fight 14024, zone 1232. The scene outline matches the minimap in OrfNBeSJByM."
             }
           ]
         },
@@ -368,12 +385,45 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "First rim and hollow",
+              "value": "The party passes the capped enemies, fights a knight, drops to the lower path and reaches a Fungus Golem, Necro Spore and chest.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "OrfNBeSJByM 0–138s. The chest is blocked while the player is under attack at 112–120s."}
+              ]
+            },
+            {
+              "label": "Bridge and side branch",
+              "value": "The party returns upstairs, crosses the bridge, fights another knight and takes the branch past the braziers to a knight and golem.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "OrfNBeSJByM 140–276s."}
+              ]
+            },
+            {
+              "label": "Fork and west chamber",
+              "value": "The party doubles back, fights through the crowded fork and reaches overlapping Necro Spores. The run ends in defeat before the rear chamber is cleared.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "OrfNBeSJByM 288–456s. Two skulls at 424–428s; Try Again at 454–456s."}
+              ]
+            },
+            {
+              "label": "Necrolaceous",
+              "value": "Defeat the knights to bring out Necrolaceous.",
+              "reason": null,
+              "source": [
+                {"kind": "client", "evidence": "Global.Text 4656 and 20237. The boss fight is not in OrfNBeSJByM."}
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Dark Spore Depths.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) The filmed path is one party's route, not a required order or a sequence of timed waves. The knight condition is from the client."
             }
           ]
         },
@@ -400,11 +450,11 @@
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "No captured model ID; the fight uses a visual match.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Dark Spore Depths.md does not map Boss to a model ID."
+                    "evidence": "(R) The large gold-capped shambler in Necrolaceous.jpg and Global.Text 92480 support model 72 (necrowartzombie_02.adr) in fights/14024.json, not the sword-wielding knight."
                   }
                 ]
               },
@@ -546,11 +596,11 @@
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "No captured model ID; the fight uses a visual match.",
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Dark Spore Depths.md does not map Boss to a model ID."
+                    "evidence": "(R) The large gold-capped shambler in Necrolaceous.jpg and Global.Text 92480 support model 72 (necrowartzombie_02.adr) in fights/14024.json, not the sword-wielding knight."
                   }
                 ]
               },

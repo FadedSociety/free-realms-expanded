@@ -426,6 +426,31 @@ fn xp_follows_the_quest_job_not_the_active_job() {
 }
 
 #[test]
+fn brazenfist_referral_pays_brawler_after_relogging_as_an_adventurer() {
+    const REFERRAL: u32 = 3_030_004;
+    const SAMANTHA: u64 = 9_000_000_189;
+    const CARLOS: u64 = 9_000_000_042;
+    let fixture = Fixture::for_character(CHARACTER);
+    let mut game = seeded(&fixture, BRAWLER, &[ADVENTURER, BRAWLER]);
+    let samantha = character_at(SAMANTHA);
+    offer(&mut game, &samantha, SAMANTHA, REFERRAL, 1_000);
+    accept(&mut game, &samantha, REFERRAL, 1_010);
+
+    // The captured opening inventory has no Adventurer outfit for a 26/13 switch.
+    let mut state = game.state();
+    seed_active_profile(&mut state, ADVENTURER, &[BRAWLER]);
+    let mut game = fixture.game(Some(state));
+    let carlos = character_at(CARLOS);
+    let before = profile_xp(&game, ADVENTURER);
+    talk_step(&mut game, &carlos, CARLOS, 1_020, "Talk to Carlos");
+    assert_eq!(counts(&game, REFERRAL), [1]);
+    release_end_screen(&mut game, &carlos, REFERRAL, CARLOS, 140_533, 25, 1_030);
+    finish_quest(&mut game, &carlos, REFERRAL, BRAWLER, 6, 25, 1_040);
+    assert_eq!(active_job(&game), ADVENTURER);
+    assert_eq!(profile_xp(&game, ADVENTURER), before);
+}
+
+#[test]
 fn job_locked_quest_is_not_offered() {
     let fixture = Fixture::for_character(CHARACTER);
     let mut game = seeded(&fixture, ADVENTURER, &[1, BRAWLER]);
@@ -1022,7 +1047,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
     let content = content_dir();
     // (file, quest id, giver, prerequisites, reward coins, reward item ids, job gate, profile, XP).
     // Coins and items are the wiki's (lab/tools/quest_rewards.py, 2026-11-09).
-    let expected: [(&str, u32, u64, &[u32], u32, &[u32], Option<i32>, i32, u32); 32] = [
+    let expected: &[(&str, u32, u64, &[u32], u32, &[u32], Option<i32>, i32, u32)] = &[
         // L1057: the Kart line's next link, gated like the rest of it.
         (
             "kart_driver.json",
@@ -1162,13 +1187,12 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             KART_DRIVER,
             30,
         ),
-        // T732: two Wildwood round-3 quests. Each is a one-Talk referral; the
-        // predecessor stubs are still disabled, so neither gains a prerequisite.
+        // Challenging T.R. follows Ready to Redline at Wildwood.
         (
             "kart_driver.json",
             3_080_007,
             9_500_000_164,
-            &[],
+            &[3_080_006],
             5,
             &[],
             Some(KART_DRIVER),
@@ -1355,26 +1379,63 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             BRAWLER,
             32, // L926: wiki stars
         ),
-        // T724: Brawler: IOU! (M8), a playtest entry behind the band gate (min_level 5 replaces the
-        // disabled 3030026 prerequisite); the small-quest coin rung plus the wiki's Pro Brawler Shirt.
+        // Highroad's introduction is independent of the Cobblestone chain.
+        (
+            "brawler.json",
+            3_030_010,
+            MERIGOLD,
+            &[],
+            0,
+            &[75_857, 75_854],
+            Some(BRAWLER),
+            BRAWLER,
+            75,
+        ),
+        (
+            "brawler.json", 3_030_020, 9_000_000_428, &[], 0, &[75_032, 75_862, 75_859],
+            Some(BRAWLER), BRAWLER, 63,
+        ),
+        // Andrew's wallet, money and IOU follow Finding a Buyer in sequence.
+        (
+            "brawler.json",
+            3_030_025,
+            9_000_000_009,
+            &[3_030_024],
+            0,
+            &[10_821],
+            Some(BRAWLER),
+            BRAWLER,
+            125,
+        ),
+        (
+            "brawler.json",
+            3_030_026,
+            9_000_000_009,
+            &[3_030_025],
+            0,
+            &[9_506],
+            Some(BRAWLER),
+            BRAWLER,
+            125,
+        ),
         (
             "brawler.json",
             3_030_027,
             9_000_000_009,
-            &[],
+            &[3_030_026],
             5,
             &[9_532],
             Some(BRAWLER),
             BRAWLER,
             25,
         ),
-        // T669: Brawler: Finding a Buyer (M5) behind the same band gate and T660's Achieve Level 5;
+        // Petra needs the Silver Dust before sending the Brawler to Andrew.
         // Petra offers it; the small-quest coin rung plus the wiki's Pro Brawler Pants.
         (
             "brawler.json",
             3_030_024,
             9_000_000_428,
-            &[3_030_021],
+            &[3_030_023],
             5,
             &[9_637],
             Some(BRAWLER),
@@ -1431,6 +1492,9 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             3_000_033 | 3_000_034 => "(R) T377:",
             3_030_004 | 3_030_005 => "(R) T252:",
             3_030_009 => "(R) T331:",
+            3_030_010 => "(R) Hewey:",
+            3_030_020 => "(R) Prey:",
+            3_030_025 | 3_030_026 => "(R) Andrew:",
             3_030_027 => "(R) T724:",
             3_030_024 | 3_050_026 => "(R) T669:",
             3_100_003 => "(R) T334:",
@@ -1450,7 +1514,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             })
         })
     };
-    for (file, quest_id, giver, prerequisites, coins, items, job, profile, xp) in expected {
+    for &(file, quest_id, giver, prerequisites, coins, items, job, profile, xp) in expected {
         let document: Value =
             serde_json::from_slice(&fs::read(content.join("quests").join(file)).unwrap()).unwrap();
         let record = document["records"]
@@ -1566,9 +1630,23 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             if file == "chef.json" && [3_050_007, 3_050_016].contains(&id) {
                 continue;
             }
-            // T660: Brawler: Achieve Level 5 is the same kind of level gate (job gate 43, coins
-            // only, no XP); tests/zone_quests_blackspore.rs covers it.
+            if file == "brawler.json" && matches!(id, 3_030_007 | 3_030_008 | 3_030_011..=3_030_014 | 3_030_022 | 3_030_023 | 3_030_036 | 3_030_038..=3_030_040 | 3_030_042) {
+                let stars = match id {
+                    3_030_007 | 3_030_011 | 3_030_012 => 50,
+                    3_030_008 | 3_030_013 | 3_030_014 | 3_030_022 => 63,
+                    3_030_036 => 375,
+                    3_030_038..=3_030_040 => 360,
+                    3_030_042 => 263,
+                    _ => 125,
+                };
+                assert_eq!(record["job"], BRAWLER);
+                assert_eq!(record["rewards"][0]["job_xp"], json!({"43": stars}), "quest {id}");
+                continue;
+            }
+            // The stars belong to Fernando's contract, not Petra's rank milestone.
             if (file, id) == ("brawler.json", 3_030_021) {
+                assert_eq!(record["job"], BRAWLER);
+                assert_eq!(record["rewards"][0]["job_xp"], json!({}));
                 continue;
             }
             // T662/T668: Ninja: Achieve Level 10 and Achieve Level 5 are level gates (job gate 2,
@@ -1577,10 +1655,49 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             if file == "ninja.json" && [3_110_007, 3_110_013].contains(&id) {
                 continue;
             }
-            // T665: the Ninja gates Ice Troll Rampage (3110023) and Achieve Level 20 (3110024)
-            // carry job gate 2 and pay no job XP (coins, and Ice Troll Rampage's wiki items);
-            // tests/zone_quests_snowhill_dartmoor.rs covers them.
-            if file == "ninja.json" && [3_110_023, 3_110_024].contains(&id) {
+            if file == "ninja.json" && matches!(id, 3_110_011 | 3_110_012) {
+                assert_eq!(record["job"], 2);
+                let (coins, stars) = if id == 3_110_011 { (0, json!({"2": 100})) } else { (13, json!({})) };
+                assert_eq!(record["rewards"][0]["coins"], coins);
+                assert_eq!(record["rewards"][0]["job_xp"], stars);
+                continue;
+            }
+            if file == "ninja.json" && id == 3_110_022 {
+                assert_eq!(record["job"], 2);
+                assert_eq!(record["rewards"][0]["job_xp"], json!({"2": 189}));
+                continue;
+            }
+            if file == "ninja.json" && matches!(id, 3_110_023 | 3_110_024) {
+                assert_eq!(record["job"], 2);
+                if id == 3_110_023 {
+                    assert_eq!(record["rewards"][0]["job_xp"], json!({"2": 593}));
+                    assert_eq!(record["rewards"][0]["coins"], 0);
+                }
+                continue;
+            }
+            if file == "ninja.json" && matches!(id, 3_110_014 | 3_110_019) {
+                assert_eq!(record["job"], 2);
+                let xp = if id == 3_110_014 { 175 } else { 250 };
+                assert_eq!(record["rewards"][0]["job_xp"], json!({"2": xp}));
+                assert_eq!(record["rewards"][0]["coins"], 30);
+                continue;
+            }
+            if file == "ninja.json" && matches!(id, 3_110_005 | 3_110_006 | 3_110_009 | 3_110_010) {
+                // Chloe’s cave, bags Hive and spirits. Both filmed cards show 88 stars.
+                assert_eq!(record["job"], 2);
+                let xp = if id >= 3_110_009 { 88 } else { 125 };
+                assert_eq!(record["rewards"][0]["job_xp"], json!({"2": xp}), "quest {id}");
+                continue;
+            }
+            let dungeon_job = match (file, id) {
+                ("brawler.json", 3_030_041 | 3_030_043 | 3_958_573) => Some(43),
+                ("ninja.json", 3_958_601..=3_958_608 | 3_958_610..=3_958_618) => Some(2),
+                _ => None,
+            };
+            if let Some(job) = dungeon_job {
+                assert_eq!(record["job"], job, "{file}: quest {id} job");
+                assert!(record["rewards"].as_array().unwrap().iter()
+                    .all(|r| r["job_xp"].as_object().unwrap().is_empty()), "quest {id}: unexpected XP");
                 continue;
             }
             // L926: wiki stars. A record outside the table pays no XP, or exactly one profile's
@@ -1608,6 +1725,10 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             let wired = record["source"].as_array().into_iter().flatten().any(|tag| {
                 tag["evidence"].as_str().is_some_and(|text| text.contains("bulk-wired by"))
             });
+            if file == "chef.json" && matches!(id, 3_050_021 | 3_050_022) {
+                assert_eq!(record["job"], 45, "Chef handoff {id}");
+                continue;
+            }
             assert!(
                 wired || record.get("job").is_none(),
                 "{file}: quest {id} gained an unexpected job gate"

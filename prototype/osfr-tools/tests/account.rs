@@ -94,7 +94,11 @@ fn creation(first: &str, temporary: &str) -> NativeCreation {
         first_name: first.into(),
         last_name: "Record".into(),
         temporary_first_name: temporary.into(),
-        temporary_last_name: "TempRecord".into(),
+        temporary_last_name: if temporary.is_empty() {
+            String::new()
+        } else {
+            "TempRecord".into()
+        },
         choices,
     }
 }
@@ -547,6 +551,42 @@ fn every_new_name_part_is_letters_joined_by_single_separators() {
         );
     }
     assert_eq!(store, before);
+}
+
+#[test]
+fn creation_never_splices_name_pairs_or_reserves_a_partial_alias() {
+    let temp = TempDir::new();
+    let resources = resources(&temp.0.join("creator"));
+    let mut store = AccountStore::new();
+    let id = account(&mut store, 1, 1);
+    let before = store.clone();
+    for (first, last, temporary_first, temporary_last) in [
+        ("", "", "", ""),
+        ("Ari", "", "", "Vale"),
+        ("", "Vale", "Ari", ""),
+        ("Ari", "", "Sage", "Lake"),
+        ("", "Vale", "Sage", "Lake"),
+        ("Ari", "Vale", "Sage Lake", ""),
+        ("Ari", "Vale", "", "Sage Lake"),
+    ] {
+        let request = NativeCreation {
+            first_name: first.into(),
+            last_name: last.into(),
+            temporary_first_name: temporary_first.into(),
+            temporary_last_name: temporary_last.into(),
+            ..creation("", "")
+        };
+        let reply = create_character(&mut store, id, request, &resources);
+        assert_eq!(reply.status, CharacterCreateStatus::InvalidName);
+        assert_eq!(store, before);
+    }
+    assert_eq!(
+        check_name(&store, 1, "Sage", "Lake").status,
+        NameCheckStatus::Available
+    );
+    let created = create_character(&mut store, id, creation("Ari", ""), &resources);
+    assert_eq!(created.status, CharacterCreateStatus::Created);
+    assert_eq!(created.guid, 1);
 }
 
 // L058: the creator's picker joins a first name and a last-name prefix and suffix from the client's

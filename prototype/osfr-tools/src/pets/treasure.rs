@@ -4,8 +4,9 @@
 //! The pet hunts while it stands settled beside a still owner (the T455 settle): after a random
 //! wait it rolls `find_chance`, sniffs, digs, and the chest appears between the pet and its owner.
 //! The tier (Common, Rare, Elite) and the contents are rolled when the chest appears, from the
-//! service's own generator (OS entropy in production), never from anything the client sends. The
-//! pet's cooldown starts at that moment and is saved with the roster (`Pet::treasure_found_at`, wall
+//! service's own generator (OS entropy in production), never from anything the client sends. A
+//! bonus roll indexes just the eligible items at open time; the tier item stays as the fallback.
+//! The pet's cooldown starts at the find and is saved with the roster (`Pet::treasure_found_at`, wall
 //! clock), so a re-summon, a zone change or a reconnect rolls nothing again. The chest is session-only:
 //! it lives `lifetime_ms`, a zone change removes it, a reconnect has none.
 //!
@@ -156,6 +157,15 @@ pub(super) struct TreasureConfig {
 }
 
 impl TreasureConfig {
+    fn in_reach(&self, owner: [f32; 3], target: [f32; 3]) -> bool {
+        let distance_squared: f64 = owner
+            .into_iter()
+            .zip(target)
+            .map(|(a, b)| (f64::from(a) - f64::from(b)).powi(2))
+            .sum();
+        distance_squared <= f64::from(self.open_range).powi(2)
+    }
+
     pub(super) fn valid(&self) -> bool {
         let within =
             |value: f32, low: f32, high: f32| value.is_finite() && (low..=high).contains(&value);
@@ -214,6 +224,7 @@ struct Chest {
     expires_ms: u64,
     coins: u32,
     item: Option<ItemGrant>,
+    bonus_roll: Option<u64>,
     name_id: i32,
 }
 
@@ -256,10 +267,10 @@ impl TreasureRefusal {
 }
 
 impl Chest {
-    fn grant(&self) -> RewardGrant {
+    fn grant(&self, bonus: Option<ItemGrant>) -> RewardGrant {
         RewardGrant {
             coins: self.coins,
-            items: self.item.iter().cloned().collect(),
+            items: bonus.or_else(|| self.item.clone()).into_iter().collect(),
             job_xp: BTreeMap::new(),
             sc: 0,
             display: RewardDisplay {
@@ -328,7 +339,12 @@ impl PetService {
             return wire;
         };
         let mut hunt = Hunt::Idle;
-        if self.may_hunt(config, &active, busy, now_ms, wall_secs) {
+        // A clicked destination also counts as settled, even across the map.
+        // The ZAM Pet Treasure guide says to keep the pet near its owner;
+        // use the chest's interaction range (R), not a list of exclusive sites.
+        if config.in_reach(owner, active.position)
+            && self.may_hunt(config, &active, busy, now_ms, wall_secs)
+        {
             hunt = match active.treasure {
                 Hunt::Idle => Hunt::Waiting {
                     roll_at_ms: self.next_roll(config, now_ms),
@@ -456,13 +472,28 @@ impl PetService {
         now_ms: u64,
         wall_secs: u64,
     ) -> Option<Vec<u8>> {
+        // An intervening drop can put the chest below the owner. Never spend
+        // the cooldown on a chest its owner cannot reach from the find spot.
+        let position = chest_position(active.position, owner, config.spawn_distance, ground);
+        if !config.in_reach(owner, position) {
+            return None;
+        }
         let tier = pick_weighted(
             config.tiers.iter().map(|tier| (tier, tier.weight)),
             &mut self.treasure.rng,
         )?;
-        let item = self.roll_item(config, tier);
+        let rng = &mut self.treasure.rng;
+        let bonus_roll = config
+            .bonus
+            .as_ref()
+            .filter(|bonus| rng.next_f64() < f64::from(bonus.chance))
+            .map(|_| rng.next_u64());
+        let item = pick_weighted(tier.items.iter().map(|row| (row, row.weight)), rng)
+            .map(|row| ItemGrant {
+                definition_id: row.definition_id,
+                count: row.count,
+            });
         let guid = CHEST_GUID_TAG | u64::from(NEXT_CHEST.fetch_add(1, Ordering::Relaxed));
-        let position = chest_position(active.position, owner, config.spawn_distance, ground);
         let spawn = spawn_packet(guid, tier, config, position)?;
         pet_mut(&mut self.roster, active.pet_id)
             .ok()?
@@ -474,38 +505,22 @@ impl PetService {
             expires_ms: now_ms.saturating_add(config.lifetime_ms),
             coins: tier.coins,
             item,
+            bonus_roll,
             name_id: tier.name_id,
         });
         Some(spawn)
     }
 
-    /// The prize: the bonus item with its chance, else one item of the tier by weight.
-    fn roll_item(&mut self, config: &TreasureConfig, tier: &TreasureTier) -> Option<ItemGrant> {
-        let rng = &mut self.treasure.rng;
-        if let Some(bonus) = &config.bonus {
-            if rng.next_f64() < f64::from(bonus.chance) {
-                let at = rng.next_u64() % bonus.items.len().max(1) as u64;
-                let definition_id = *bonus.items.get(at as usize)?;
-                return Some(ItemGrant {
-                    definition_id,
-                    count: 1,
-                });
-            }
-        }
-        pick_weighted(tier.items.iter().map(|row| (row, row.weight)), rng).map(|row| ItemGrant {
-            definition_id: row.definition_id,
-            count: row.count,
-        })
-    }
-
-    /// What the owner gets for opening chest `guid` from `position`, or why not. Read-only, so a
-    /// refusal changes nothing; the caller pays the grant and then calls `clear_treasure`.
+    /// The ledger can change between digging and opening. Apply the saved bonus roll to
+    /// the current eligible items, with equal odds per item, not per collection. An exhausted
+    /// bonus pool pays the ordinary tier prize. A refused open never advances the stream.
     pub fn open_treasure(
         &self,
         guid: u64,
         owner: u64,
         position: [f32; 3],
         now_ms: u64,
+        bonus_eligible: impl Fn(i32) -> bool,
     ) -> Result<RewardGrant, TreasureRefusal> {
         let chest = self
             .treasure
@@ -516,22 +531,27 @@ impl PetService {
         if chest.owner != owner {
             return Err(TreasureRefusal::NotYours);
         }
-        let range = self
+        let config = self
             .content
             .treasure
             .as_ref()
-            .map_or(0.0, |config| f64::from(config.open_range));
-        let reach: f64 = chest
-            .position
-            .iter()
-            .zip(position)
-            .map(|(at, player)| (f64::from(*at) - f64::from(player)).powi(2))
-            .sum();
-        // A non-finite position is too far.
-        if !reach.is_finite() || reach > range * range {
-            return Err(TreasureRefusal::TooFar);
-        }
-        Ok(chest.grant())
+            .filter(|config| config.in_reach(position, chest.position))
+            .ok_or(TreasureRefusal::TooFar)?;
+        let bonus = chest.bonus_roll.and_then(|roll| {
+            let mut eligible = config
+                .bonus
+                .as_ref()?
+                .items
+                .iter()
+                .copied()
+                .filter(|&id| bonus_eligible(id));
+            let index = roll.checked_rem(eligible.clone().count() as u64)?;
+            Some(ItemGrant {
+                definition_id: eligible.nth(index as usize)?,
+                count: 1,
+            })
+        });
+        Ok(chest.grant(bonus))
     }
 
     /// Remove the live chest, if any (an open that was paid, an expiry or a zone change): its 35/3,

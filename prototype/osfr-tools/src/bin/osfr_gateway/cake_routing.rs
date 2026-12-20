@@ -5,11 +5,10 @@
 //! for the sessions near each one. The rules (the roll, the window, the lifetime) live in the
 //! library; this finds poses and recipients and queues packets.
 //!
-//! (R) A session that comes into range after the spawn is not shown the cake (it lives 60 s), and
-//! one that left range before the despawn keeps the actor until its next scene load. A refused
-//! click is silent. The cap and the cake table are `placed_cakes.json`'s.
+//! Item-bar props follow nearby viewers; venue cakes already arrive with the party snapshot.
+//! A refused click is silent. The cap and the cake table are `placed_cakes.json`'s.
 use super::*;
-use osfr_tools::placed_cakes::{Action, Catalogue, Click, PlacedCakes};
+use osfr_tools::placed_cakes::{Action, Catalogue, Click, PlacedCakes, Placement};
 
 /// The world's live cakes and the table they are placed from. Session-only: never saved.
 #[derive(Clone, Debug, Default)]
@@ -33,14 +32,43 @@ pub(super) fn load(options: &Options) -> io::Result<Cakes> {
 }
 
 /// Queue one inner packet on `session`; a queue that refuses is logged and skips only it.
-fn send(session: &mut Session, inner: &[u8]) {
+fn send(session: &mut Session, inner: &[u8]) -> bool {
     if let Err(error) = session.queue_shared_message(&wrap_application(inner)) {
         event(json!({
             "event": "cake_send_refused",
             "session": session.id.0,
             "reason": error.to_string()
         }));
+        return false;
     }
+    true
+}
+
+/// An aimed spray or throw must not consume an item for a stale or unknown actor.
+pub(super) fn refuse_unseen_target(
+    owner: &mut Session,
+    inner: &[u8],
+    world: &SharedWorld,
+    now_ms: u64,
+) -> bool {
+    let Some(target) = owner.gateway.gameplay()
+        .and_then(|game| game.aimed_party_target(inner, owner.character_guid))
+    else {
+        return false;
+    };
+    let knows = |guid| world.players.presentation_of(owner.id, guid).is_some();
+    if let Some(player) = world.players.get(owner.id)
+        && (knows(target)
+            || owner.known_npcs.contains(&target)
+            || world.cakes.live.visible_to(target, owner.id, player.zone, now_ms)
+            || world.boomboxes.visible_to(target, owner.id, player.zone, now_ms)
+            || world.pets.iter().any(|(&guid, pet)| pet.actor_guid == target && knows(guid))
+            || world.rides.iter().any(|(&guid, ride)| ride.actor_guid == target && knows(guid)))
+    {
+        return false;
+    }
+    send(owner, &osfr_tools::abilities::unsupported_cast_failure());
+    true
 }
 
 /// The session `id`: the one being dispatched (it is not in `sessions`) or a stored one.
@@ -68,23 +96,53 @@ fn pose(owner: &Session, world: &SharedWorld) -> Option<(ZoneInstance, [f32; 3],
 
 pub(super) enum Staged {
     Place(i32),
+    Display(ZoneInstance, Placement),
     Click(Click),
 }
 
 /// Inventory and companion changes belong to the clicker's normal save/queue transaction.
 /// A refused grant, full bag or failed save must not burn the shared click window.
 pub(super) fn stage(
+    owner: &mut Session,
+    gateway: &mut Gateway,
+    outcome: &mut GatewayOutcome,
+    world: &SharedWorld,
+    now_ms: u64,
+) -> Result<Option<Staged>, ()> {
+    match outcome.shared_cake.take() {
+        None => Ok(None),
+        Some(Action::Place { row }) => Ok(Some(Staged::Place(row))),
+        Some(Action::Click { guid }) => Ok(stage_click(owner, gateway, outcome, world, now_ms, guid)),
+        Some(Action::PlaceOnce { row }) => {
+            // A display spends a stack unit. Discard the whole staged request on refusal:
+            // cancelling just the recast would lose the item and credit a use objective.
+            let placement = pose(owner, world).zip(world.cakes.table.get(row))
+                .and_then(|((zone, at, heading), prop)| {
+                    let display = world.cakes.live
+                        .prepare(prop, owner.character_guid, zone, at, heading, now_ms).ok()?;
+                    Some(Staged::Display(zone, display))
+                });
+            if placement.is_none() {
+                send(owner, &osfr_tools::abilities::unsupported_cast_failure());
+                return Err(());
+            }
+            Ok(placement)
+        }
+    }
+}
+
+fn stage_click(
     owner: &Session,
     gateway: &mut Gateway,
     outcome: &mut GatewayOutcome,
     world: &SharedWorld,
     now_ms: u64,
+    guid: u64,
 ) -> Option<Staged> {
-    let guid = match outcome.shared_cake.take()? {
-        Action::Place { row } => return Some(Staged::Place(row)),
-        Action::Click { guid } => guid,
-    };
     let (zone, at, _) = pose(owner, world)?;
+    if !world.cakes.live.visible_to(guid, owner.id, zone, now_ms) {
+        return None;
+    }
     let who = owner.character_guid;
     let click = world.cakes.live.click(guid, who, zone, at, now_ms).ok()?;
     let game = gateway.gameplay_mut()?;
@@ -109,11 +167,16 @@ pub(super) fn apply(
     sessions: &mut SessionMap,
     world: &mut SharedWorld,
     now_ms: u64,
-    action: Staged,
+    action: Option<Staged>,
 ) {
     match action {
-        Staged::Place(row) => place(owner, sessions, world, now_ms, row),
-        Staged::Click(click) => world.cakes.live.commit_click(click),
+        None => {}
+        Some(Staged::Place(row)) => place(owner, sessions, world, now_ms, row),
+        Some(Staged::Display(zone, display)) => {
+            let placed = world.cakes.live.commit_place(display);
+            show(owner, sessions, world, zone, placed);
+        }
+        Some(Staged::Click(click)) => world.cakes.live.commit_click(click),
     }
 }
 
@@ -134,9 +197,9 @@ fn place(
             .cakes
             .live
             .place(&cake, placer, zone, at, heading, now_ms);
-        placed.ok().map(|placed| (zone, at, placed))
+        placed.ok().map(|placed| (zone, placed))
     });
-    let Some((zone, at, placed)) = placed else {
+    let Some((zone, placed)) = placed else {
         let refused = owner
             .gateway
             .gameplay_mut()
@@ -146,20 +209,42 @@ fn place(
         }
         return;
     };
-    for id in world.players.nearby_sessions(zone, at) {
-        if let Some(session) = session_of(owner, sessions, world, id) {
-            placed.spawn.iter().for_each(|packet| send(session, packet));
+    show(owner, sessions, world, zone, placed);
+}
+
+fn show(
+    owner: &mut Session,
+    sessions: &mut SessionMap,
+    world: &mut SharedWorld,
+    zone: ZoneInstance,
+    placed: osfr_tools::placed_cakes::Placed,
+) {
+    let mut viewers = world.players.nearby_sessions(zone, placed.position);
+    viewers.retain(|&id| {
+        let Some(session) = session_of(owner, sessions, world, id) else { return false };
+        if !send(session, &placed.spawn[0]) {
+            return false;
         }
-    }
+        for packet in &placed.spawn[1..] {
+            send(session, packet);
+        }
+        true
+    });
+    world.cakes.live.track(placed, viewers);
 }
 
 /// Once per simulation tick. With no live cake the library returns at once.
 pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u64) {
+    let mut deliver = |id, packet: &[u8]| {
+        world.session_keys.get(&id)
+            .and_then(|key| sessions.get_mut(key))
+            .is_some_and(|session| send(session, packet))
+    };
+    world.cakes.live.sync_views(&world.players, now_ms, &mut deliver);
     for (zone, at, packets) in world.cakes.live.tick(now_ms) {
         for id in world.players.nearby_sessions(zone, at) {
-            let session = world.session_keys.get(&id);
-            if let Some(session) = session.and_then(|key| sessions.get_mut(key)) {
-                packets.iter().for_each(|packet| send(session, packet));
+            for packet in &packets {
+                deliver(id, packet);
             }
         }
     }
@@ -176,6 +261,12 @@ mod tests {
     const BOSS: i32 = 7974;
     /// The bundled files the rig's content directory needs for a cake: the item rows and the table.
     const FILES: [&str; 2] = ["consumables.json", "placed_cakes.json"];
+    const RELEASE: [&str; 4] = [
+        FILES[0],
+        FILES[1],
+        "../release/item-table.json",
+        "../release/item-table-supplement.json",
+    ];
     /// The boss cake's four outcomes (`placed_cakes.json`): models 2055, 1944, 1702 and (B1) 22.
     const BOSSES: [i32; 4] = [2055, 1944, 1702, 22];
     const CLICKER: u64 = 2;
@@ -293,10 +384,7 @@ mod tests {
 
     #[test]
     fn frx123_dispenser_retries_a_failed_save_and_grants_just_one_per_window() {
-        let files = [
-            FILES[0], FILES[1], "../release/item-table.json", "../release/item-table-supplement.json",
-        ];
-        let Some(mut rig) = Rig::with_files("snow-machine", 76643, &files) else { return };
+        let Some(mut rig) = Rig::with_files("snow-machine", 76643, &RELEASE) else { return };
         rig.scene.world.cakes = load(&rig.options).unwrap();
         let guid = cake_guid(&rig.press(3_000));
         let before = rig.saved();
@@ -317,6 +405,127 @@ mod tests {
         assert_eq!(total(&rig), 1);
         rig.exchange(&click(guid), 9_001);
         assert_eq!(total(&rig), 2);
+    }
+
+    #[test]
+    fn sandscale_firework_spends_only_when_the_display_can_be_published() {
+        let files = [FILES[0], FILES[1], "../release/item-table-supplement.json"];
+        let Some(mut rig) = Rig::with_files("cactus-firework", 38825, &files) else { return };
+        rig.scene.world.cakes = load(&rig.options).unwrap();
+        let before = rig.saved();
+        let live = std::mem::take(&mut rig.scene.world.cakes.live);
+        let refused = rig.press(3_000);
+        assert_eq!(count_of(&refused, 36, 1), 1);
+        assert!(about_cake(&refused).is_empty());
+        assert_eq!(rig.saved(), before);
+
+        rig.scene.world.cakes.live = live;
+        let viewer = rig.viewer(2, 2.0);
+        let owner = rig.press(3_001);
+        assert_eq!(rig.count(38825), None);
+        assert_eq!(count_of(&owner, 38, 4), 1);
+        let display = about_cake(&owner);
+        assert_eq!(subs(&display), [2]);
+        assert_eq!(about_cake(&rig.drain(viewer, 3_001)), display);
+    }
+
+    #[test]
+    fn frx276_full_bag_does_not_spend_the_dispenser_window_or_mint_a_hidden_reward() {
+        use osfr_tools::inventory::BAG_STACKS;
+
+        let Some(mut rig) = Rig::with_files("full-dispenser", 76643, &RELEASE) else { return };
+        rig.scene.world.cakes = load(&rig.options).unwrap();
+        let near = rig.player(2, CLICKER, 2.0);
+        let game = rig.scene.session.gateway.gameplay_mut().unwrap();
+        let mut bag = game.inventory_state().clone();
+        let unit = bag.items.iter().find(|item| item.id == rig.instance).unwrap().clone();
+        for _ in bag.bag_stacks()..BAG_STACKS {
+            let next = bag.next_instance_id.unwrap();
+            bag.items.push(osfr_tools::inventory::InventoryItem {
+                id: i32::try_from(next).unwrap(),
+                ..unit.clone()
+            });
+            bag.next_instance_id = Some(next + 1);
+        }
+        game.adopt_trade_inventory(bag).unwrap();
+        let guid = cake_guid(&rig.press(3_000));
+        rig.drain(near, 3_000);
+        let before = rig.saved();
+        let denied = rig.exchange(&click(guid), 4_000);
+        let reason = b"Make room in your bag first.";
+        assert!(denied.iter().any(|p| p.windows(reason.len()).any(|w| w == reason)));
+        assert_eq!(rig.saved(), before);
+        rig.send_as(near, &click(guid), 4_001).unwrap();
+        assert_eq!(count_of(&rig.drain(near, 4_001), 38, 2), 1);
+        rig.send_as(near, &click(guid), 4_002).unwrap();
+        assert!(rig.drain(near, 4_002).is_empty());
+        let game = rig.scene.sessions[&near].gateway.gameplay().unwrap();
+        let balls = game.inventory_state().items.iter()
+            .filter(|item| matches!(item.definition_id, 76628 | 76629))
+            .map(|item| item.count).sum::<u32>();
+        assert_eq!(balls, 1);
+    }
+
+    #[test]
+    fn frx276_a_stored_slice_is_spent_once_and_its_effect_ends_after_one_minute() {
+        let Some(mut rig) = Rig::with_files("stored-slice", 48104, &RELEASE) else { return };
+        let near = rig.player(2, CLICKER, 2.0);
+        rig.drain(near, 2_500);
+        let first = rig.press(3_000);
+        assert_eq!(count_of(&first, 38, 16), 1);
+        assert_eq!(rig.count(48104), None);
+        assert_eq!(models(&rig.drain(near, 3_000)), models(&first));
+        assert_eq!(count_of(&rig.press(3_001), 38, 16), 0);
+        rig.scene.tick(&rig.options, 62_999);
+        assert_eq!(count_of(&rig.drain_owner(62_999), 38, 17), 0);
+        rig.scene.tick(&rig.options, 63_000);
+        assert_eq!(count_of(&rig.drain_owner(63_000), 38, 17), 1);
+    }
+
+    #[test]
+    fn frx276_string_refuses_unseen_targets_without_spending_then_sprays_once() {
+        use osfr_tools::item_bar::use_wire::{Target, encode_client_request_start_ability};
+
+        let Some(mut rig) = Rig::with_files("aimed-string", 67962, &RELEASE) else { return };
+        let near = rig.player(2, CLICKER, 2.0);
+        let far = rig.viewer(3, 900.0);
+        rig.drain_owner(2_500);
+        rig.drain(near, 2_500);
+        let aim = |guid| encode_client_request_start_ability(2, 0, Target::Guid(guid));
+        let before = rig.saved();
+        for target in [7_000_000_003, u64::MAX] {
+            let denied = rig.exchange(&aim(target), 3_000);
+            assert_eq!(count_of(&denied, 36, 1), 1);
+            assert_eq!(rig.saved(), before);
+        }
+        let used = rig.exchange(&aim(CLICKER), 3_001);
+        let seen = rig.drain(near, 3_001);
+        for messages in [&used, &seen] {
+            let beam = inners(messages).into_iter()
+                .find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+            assert_eq!(guid_at(beam, 4), CLICKER);
+            assert_eq!(&beam[16..20], &15826_i32.to_le_bytes());
+            assert_eq!(guid_at(beam, 20), rig.scene.session.character_guid);
+        }
+        assert_eq!(rig.count(67962), None);
+        assert_eq!(count_of(&rig.drain(far, 3_001), 35, 41), 0);
+        assert_eq!(count_of(&rig.exchange(&aim(CLICKER), 3_002), 35, 41), 0);
+        rig.scene.tick(&rig.options, 8_001);
+        assert_eq!(count_of(&rig.drain_owner(8_001), 35, 42), 1);
+    }
+
+    #[test]
+    fn frx276_a_late_player_can_click_only_after_the_actor_arrives() {
+        let Some(mut rig) = rig("late-click") else { return };
+        let guid = cake_guid(&rig.press(3_000));
+        let late = rig.player(2, CLICKER, 2.0);
+        rig.drain(late, 3_100);
+        rig.send_as(late, &click(guid), 3_200).unwrap();
+        assert!(models(&rig.drain(late, 3_200)).is_empty());
+        rig.tick(3_250);
+        assert_eq!(subs(&about_cake(&rig.drain(late, 3_250))), [2, 12]);
+        rig.send_as(late, &click(guid), 3_300).unwrap();
+        assert_eq!(models(&rig.drain(late, 3_300)).len(), 1);
     }
 
     #[test]
@@ -361,10 +570,21 @@ mod tests {
         assert_eq!(rig.scene.world.cakes.live, live);
         assert_eq!(rig.count(BOSS), Some(1));
 
-        // (R) A session that arrives after the spawn is not shown the cake.
-        let (late, _) = rig.viewer_as(4, 3.0, 0);
+        // Arrivals learn the same actor and cursor, without replaying the placement fireworks.
+        let late = rig.viewer(4, 3.0);
         rig.tick(3_600);
-        assert!(about_cake(&rig.drain(late, 3_600)).is_empty());
+        let show = about_cake(&rig.drain(late, 3_600));
+        assert_eq!(show, about_cake(&owner)[..2]);
+        rig.tick(3_650);
+        assert!(about_cake(&rig.drain(late, 3_650)).is_empty());
+        rig.move_viewer(late, 900.0);
+        rig.tick(3_700);
+        let gone = about_cake(&rig.drain(late, 3_700));
+        assert_eq!(subs(&gone), [3]);
+        assert_eq!(guid_at(&gone[0].1, 6), cake_guid(&owner));
+        rig.move_viewer(late, 3.0);
+        rig.tick(3_750);
+        assert_eq!(about_cake(&rig.drain(late, 3_750)), show);
     }
 
     #[test]

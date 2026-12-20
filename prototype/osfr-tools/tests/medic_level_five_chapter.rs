@@ -50,16 +50,6 @@ fn npc_character_for(guid: u64, npc_id: u64) -> CharacterState {
     character_at_for(guid, SANCTUARY, content_position("sanctuary.json", npc_id))
 }
 
-/// Wire dword 1 of a 49/1 offer: the quest-start intro locale id.
-fn offer_intro_text_id(outcome: &Outcome, quest_id: u32) -> u32 {
-    let offer = outcome
-        .replies
-        .iter()
-        .find(|packet| has_family(packet, 49, 1, Some(quest_id)))
-        .expect("49/1 offer");
-    u32::from_le_bytes(offer[10..14].try_into().unwrap())
-}
-
 fn medic_record(quest_id: u32) -> Value {
     let document = read_json(&content_dir().join("quests/medic.json"));
     document["records"]
@@ -117,30 +107,7 @@ fn complete_exam(game: &mut Gameplay, naia: &CharacterState, now: &mut u64) {
     finish_quest(game, naia, EXAM, MEDIC, EXAM_COINS, EXAM_XP, *now);
 }
 
-fn complete_house_call(
-    game: &mut Gameplay,
-    naia: &CharacterState,
-    greyli: &CharacterState,
-    now: &mut u64,
-) {
-    *now += 10;
-    offer(game, naia, NAIA, HOUSE_CALL, *now);
-    *now += 10;
-    accept(game, naia, HOUSE_CALL, *now);
-    *now += 10;
-    let talked = talk(game, greyli, GREYLI, *now);
-    assert!(
-        talked.changed,
-        "the House Call talk must complete the objective"
-    );
-    assert_eq!(pending_turnin(game), Some(HOUSE_CALL));
-    *now += 10;
-    release_end_screen(game, greyli, HOUSE_CALL, GREYLI, HOUSE_END_TEXT, *now);
-    *now += 10;
-    finish_quest(game, greyli, HOUSE_CALL, MEDIC, HOUSE_COINS, HOUSE_XP, *now);
-}
-
-/// Learn Medic, complete the exam and House Call, and return the three actor
+/// Learn Medic, complete the exam, Revival and House Call, and return the three actor
 /// states plus the game. `guid` owns the quest and reward ledger.
 fn medic_ready(
     fixture: &Fixture,
@@ -157,7 +124,8 @@ fn medic_ready(
     let mut game = fixture.game_as(guid, Some(state));
     learn_medic(&mut game, &naia, now);
     complete_exam(&mut game, &naia, now);
-    complete_house_call(&mut game, &naia, &greyli, now);
+    complete_revival(fixture, &mut game, &naia, now);
+    complete_house_call(&mut game, &naia, &gordon, &greyli, now);
     (game, naia, greyli, gordon)
 }
 
@@ -410,7 +378,8 @@ fn gordon_offers_palatable_pills_after_house_call_only_to_medics() {
     );
 
     // House Call unlocks exactly one 49/1, for 3090004.
-    complete_house_call(&mut game, &naia, &npc_character(GREYLI), &mut now);
+    complete_revival(&fixture, &mut game, &naia, &mut now);
+    complete_house_call(&mut game, &naia, &gordon, &npc_character(GREYLI), &mut now);
     now += 10;
     let offered = offer(&mut game, &gordon, GORDON, PILLS, now);
     assert_eq!(offer_intro_text_id(&offered, PILLS), PILL_INTRO_TEXT);
@@ -715,7 +684,8 @@ fn refusals_and_reconnect_change_nothing() {
         "the missing-prereq refusal changed the save"
     );
 
-    complete_house_call(&mut game, &naia, &greyli, &mut now);
+    complete_revival(&fixture, &mut game, &naia, &mut now);
+    complete_house_call(&mut game, &naia, &gordon, &greyli, &mut now);
     accept_pills(&mut game, &gordon, &mut now);
 
     // Wrong NPC: Greyli cannot advance the Naia hand-off.
@@ -887,16 +857,14 @@ fn surgical_precision_stays_disabled() {
     for record in document["records"].as_array().unwrap() {
         let id = record["id"].as_u64().unwrap();
         // T743 enables Callahan's Seaside level-20 gate and T542 the Jobs-window
-        // Become a Medic; L1202 enables No Pain, No Gain (3090029), the quest after that gate;
-        // L1222 enables Surgical Precision, Supply Recovery and Medic on a Mission
-        // (3090008-3090010); L1228 enables Tummies in Turmoil after them
-        // (`LAST_LIVE_AFTER_SURGICAL`); the rest stay off.
-        let after_gate = 3_090_029;
+        // Become a Medic; Callahan's school continues through Paying Your Student Debts;
+        // Surgical Precision leads through Clover's level gate to Beth's Tasks.
         if id >= 3_090_007
             && !(u64::from(SURGICAL_PRECISION)..=u64::from(LAST_LIVE_AFTER_SURGICAL)).contains(&id)
             && id != u64::from(LEVEL_TWENTY)
             && id != u64::from(BECOME_A_MEDIC)
-            && id != after_gate
+            && !PATROL_CHAPTERS.contains(&id)
+            && !AFTER_LEVEL_TWENTY.contains(&id)
         {
             assert_eq!(
                 record["enabled"].as_bool(),

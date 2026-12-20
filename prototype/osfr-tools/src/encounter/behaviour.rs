@@ -66,6 +66,15 @@ pub struct Behaviour {
     pub leash: f32,
     pub run_from: f32,
     pub rest_animation: i32,
+    /// Walk from home to this point and back until the dungeon guard engages.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) patrol_to: Option<[f32; 3]>,
+    /// Damage per bite against a stray gatherable ally. Omit for player-only pursuit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) flock_hit: Option<u32>,
+    /// A stationary spawner's mouth, used only by `summon` at `self`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) summon_outlet: Option<SummonOutlet>,
     /// Free text for content authors.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
@@ -87,6 +96,17 @@ pub struct Behaviour {
     /// What the loader built from the fields above.
     #[serde(skip)]
     pub(super) brain: Compiled,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct SummonOutlet {
+    pub animation: i32,
+    pub effect: i32,
+    pub forward_m: f32,
+    /// Height of the mouth above an embedded spawner's pivot, before grounding.
+    #[serde(default)]
+    pub up_m: f32,
 }
 
 /// The loaded form of a behaviour. It never takes part in comparing two behaviours: it is
@@ -116,6 +136,12 @@ pub(super) struct BrainData {
     pub(super) attach: BTreeMap<u64, String>,
     /// Default for every copy of this enemy, before local rules and stance overrides.
     by_definition: BTreeMap<i32, Role>,
+}
+
+impl BrainData {
+    pub(super) fn has_role(&self, definition: i32) -> bool {
+        self.by_definition.contains_key(&definition)
+    }
 }
 
 /// (R) How a summon and a relocation look. The defaults are this build's choices for the
@@ -185,6 +211,9 @@ impl Default for Behaviour {
             leash: 12.0,
             run_from: 10.0,
             rest_animation: 1401,
+            patrol_to: None,
+            flock_hit: None,
+            summon_outlet: None,
             note: None,
             stance: None,
             rules: Vec::new(),
@@ -314,15 +343,15 @@ pub(super) fn slug(name: &str) -> String {
 pub(super) fn resolve_behaviour(
     actor: &Actor,
     presets: &BTreeMap<String, Behaviour>,
+    data: &Arc<BrainData>,
 ) -> Result<Behaviour, String> {
-    let data = presets.values().next().map(|p| p.brain.data.clone());
     let named = |name: &str| {
         presets.get(name).cloned().ok_or(format!(
             "{} ({}): unknown behaviour preset '{name}'",
             actor.name, actor.guid
         ))
     };
-    let base = if let Some(role) = data.as_ref().and_then(|d| d.by_definition.get(&actor.definition_id)) {
+    let base = if let Some(role) = data.by_definition.get(&actor.definition_id) {
         named(&role.preset)?
     } else if actor.skittish {
         presets.get("skittish").cloned().unwrap_or(Behaviour {
@@ -334,7 +363,7 @@ pub(super) fn resolve_behaviour(
     };
     // `attach` in `behaviours.json` wins over the row: content owned elsewhere can be given
     // a behaviour without editing its file.
-    let attached = data.as_ref().and_then(|d| d.attach.get(&actor.guid));
+    let attached = data.attach.get(&actor.guid);
     match (attached, &actor.behaviour) {
         (Some(name), _) => named(name),
         (None, None) => Ok(base),
@@ -354,9 +383,8 @@ pub(super) fn resolve_behaviour(
         )),
     }
     .and_then(|mut b| {
-        if let Some(data) = &data {
-            b.brain.data = data.clone();
-        }
+        // Inline stances can use named attacks even when the preset table is empty.
+        b.brain.data = data.clone();
         b.brain.tags = b.tags.clone();
         b.brain.tags.extend(actor.tags.iter().cloned());
         b.brain.tags.push(slug(&actor.name));
@@ -386,6 +414,22 @@ impl Behaviour {
         for (name, value) in distances {
             if !value.is_finite() || value < 0.0 || value > 1000.0 {
                 return Err(format!("behaviour {name} {value} must be 0..1000"));
+            }
+        }
+        if let Some(to) = self.patrol_to
+            && (!valid_position(to) || self.move_speed == 0. || self.mode == Mode::Stationary)
+        {
+            return Err("patrol_to needs a valid destination and a moving actor".into());
+        }
+        if self.flock_hit == Some(0) {
+            return Err("flock_hit must be positive".into());
+        }
+        if let Some(outlet) = self.summon_outlet {
+            if self.mode != Mode::Stationary || outlet.animation <= 0 || outlet.effect <= 0
+                || !(0.0..=self.chase_limit).contains(&outlet.forward_m)
+                || !(0.0..=self.chase_limit).contains(&outlet.up_m)
+            {
+                return Err("summon_outlet needs a stationary actor, positive animation and effect ids, and forward_m and up_m within chase_limit".into());
             }
         }
         if self.reach > self.chase_limit {
@@ -503,19 +547,51 @@ pub(super) fn read_presets(
 impl EncounterEngine {
     /// Load `behaviours.json` presets (also a hot reload).
     pub fn load_behaviours(&mut self, path: &Path) -> io::Result<()> {
+        if self.in_rehearsal() {
+            return Err(invalid("restart the rehearsal to reload its behaviours"));
+        }
         let (presets, data) = read_presets(path)?;
         let previous = std::mem::replace(&mut self.behaviour_presets, presets);
         let previous_data = std::mem::replace(&mut self.brain_state.data, data);
         if let Err(error) = self.rebuild_behaviours() {
             self.behaviour_presets = previous;
             self.brain_state.data = previous_data;
-            self.rebuild_behaviours()?;
+            // The resolved map is only replaced on success. Rebuilding against the
+            // empty startup catalogue would blame the first valid custom attack.
             return Err(error);
         }
         Ok(())
     }
 
+    pub(super) fn actor_behaviour(
+        &self,
+        actor: &Actor,
+        presets: &BTreeMap<String, Behaviour>,
+        data: &Arc<BrainData>,
+        arena: bool,
+    ) -> io::Result<Behaviour> {
+        let mut behaviour = resolve_behaviour(actor, presets, data).map_err(|e| invalid(&e))?;
+        // rc-0136: an arena enemy at the default pace uses its kind's run speed.
+        if arena && behaviour.move_speed == Behaviour::default().move_speed
+            && let Some(speeds) = self.scale.catalogue().by_kind(actor.definition_id)
+                .and_then(|d| d.speeds.as_ref())
+        {
+            behaviour.move_speed = speeds.run;
+        }
+        Ok(behaviour)
+    }
+
     pub(super) fn rebuild_behaviours(&mut self) -> io::Result<()> {
+        for fight in self.fight_state.fights.values() {
+            for (name, actor) in &fight.actors {
+                let Some(roll) = &actor.rolling else { continue };
+                if !self.brain_state.data.attacks.get(&roll.attack).is_some_and(|a| {
+                    a.kind == brain::AttackKind::Burst && !a.at_target() && a.windup_ms == 0 && a.travel_ms == 0
+                }) {
+                    return Err(invalid(&format!("fight {}/actors/{name}/rolling: expected immediate contact burst", fight.id)));
+                }
+            }
+        }
         let actors = self
             .content
             .dungeons
@@ -528,18 +604,9 @@ impl EncounterEngine {
             .collect();
         let mut resolved = BTreeMap::new();
         for actor in actors {
-            let mut behaviour =
-                resolve_behaviour(actor, &self.behaviour_presets).map_err(|e| invalid(&e))?;
-            // rc-0136 (owner: the hut battle's hooligans "walk slowly"): an arena enemy left at
-            // the default pace chases at its kind's run speed (`enemies.json` `speeds`).
-            let run = (self.scale.catalogue().by_kind(actor.definition_id))
-                .and_then(|d| d.speeds.as_ref())
-                .map(|s| s.run);
-            if let Some(run) = run.filter(|_| arena.contains(&actor.guid)) {
-                if behaviour.move_speed == Behaviour::default().move_speed {
-                    behaviour.move_speed = run;
-                }
-            }
+            let behaviour = self.actor_behaviour(
+                actor, &self.behaviour_presets, &self.brain_state.data, arena.contains(&actor.guid),
+            )?;
             resolved.insert(actor.guid, behaviour);
         }
         // Old summoner battles (`summon_below_percent` on the helpers): each helper gets its
@@ -547,6 +614,11 @@ impl EncounterEngine {
         // the ladder as rules. A skittish one fights beside its helpers, flees when alone and
         // is shielded while they stand, as before.
         for d in &self.content.dungeons {
+            if let Some(fight) = self.fight_state.fights.get(&d.id) {
+                for actor in &d.enemies {
+                    fight.check_actor_routes(actor, &resolved[&actor.guid])?;
+                }
+            }
             let ladder: BTreeSet<u32> = d
                 .enemies
                 .iter()
@@ -590,6 +662,15 @@ impl EncounterEngine {
                 if skittish && b.brain.shield.is_none() {
                     b.brain.shield = Some("summoned".into());
                 }
+            }
+        }
+        // A hot reload may replace the default route with a shorter loop.
+        for (guid, memory) in &mut self.arena.brains {
+            if memory.route_leg.is_some()
+                && let (Some(old), Some(new)) = (self.behaviour_of.get(guid), resolved.get(guid))
+                && memory.stance(old.program()).movement != memory.stance(new.program()).movement
+            {
+                memory.route_leg = None;
             }
         }
         self.behaviour_of = Arc::new(resolved);

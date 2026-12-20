@@ -161,7 +161,7 @@ fn fizzlesticks_offers_the_first_wizard_chapter_to_an_eligible_wizard() {
 
 #[test]
 fn the_spell_book_and_glasses_steps_advance_and_turn_in_once() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let book_search = content_position("wilds.json", SQUEE);
     let glasses_search = content_position("wilds.json", NURBLE);
@@ -174,25 +174,11 @@ fn the_spell_book_and_glasses_steps_advance_and_turn_in_once() {
     accept(&mut game, &character, BOOK, now);
     assert_eq!(counts(&game, BOOK), vec![0, 0]);
 
-    // The other chapter's search area is out of range for this step.
-    assert_visit_changes_nothing(&mut game, glasses_search, now + 1, "out-of-range visit");
-    assert_eq!(counts(&game, BOOK), vec![0, 0]);
-
-    // The camp search area completes the first ordered step only.
-    now += 10;
-    let searched = visit(&mut game, book_search, now);
-    assert!(searched.changed);
-    assert_eq!(counts(&game, BOOK), vec![1, 0]);
+    assert_visit_changes_nothing(&mut game, glasses_search, now + 1, "junkpile visit");
+    assert_visit_changes_nothing(&mut game, book_search, now + 2, "old camp shortcut");
+    assert_eq!(counts(&game, BOOK), [0, 0]);
+    recover_book(&mut game, &character, &mut now);
     assert_eq!(pending_turnin(&game), None);
-    assert!(
-        !searched
-            .replies
-            .iter()
-            .any(|packet| packet.starts_with(&[49, 0, 13, 0])),
-        "the search is not the turn-in"
-    );
-    // A duplicate visit changes nothing.
-    assert_visit_changes_nothing(&mut game, book_search, now + 1, "duplicate visit");
 
     // A talk to the wrong Robgoblin Camp NPC changes nothing.
     now += 10;
@@ -261,7 +247,7 @@ fn the_spell_book_and_glasses_steps_advance_and_turn_in_once() {
     accept(&mut game, &character, GLASSES, now);
     assert_eq!(counts(&game, GLASSES), vec![0, 0]);
 
-    // The spell-book search area is out of range for the junkpile step.
+    // Visiting Squee cannot complete the junkpile step either.
     assert_visit_changes_nothing(&mut game, book_search, now + 1, "wrong-area visit");
     assert_eq!(counts(&game, GLASSES), vec![0, 0]);
 
@@ -320,7 +306,7 @@ fn the_spell_book_and_glasses_steps_advance_and_turn_in_once() {
 
 #[test]
 fn forged_or_missing_objective_events_change_nothing() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let book_search = content_position("wilds.json", SQUEE);
     let glasses_search = content_position("wilds.json", NURBLE);
@@ -390,8 +376,7 @@ fn forged_or_missing_objective_events_change_nothing() {
     assert_eq!(profile_xp(&game, WIZARD), xp_before);
 
     // Complete the chapter properly, then replay every old packet.
-    now += 10;
-    assert!(visit(&mut game, book_search, now).changed);
+    recover_book(&mut game, &character, &mut now);
     now += 10;
     assert!(talk(&mut game, &character, FIZZLESTICKS, now).changed);
     now += 10;
@@ -434,22 +419,20 @@ fn forged_or_missing_objective_events_change_nothing() {
 
 #[test]
 fn a_mid_chapter_reconnect_resumes_the_saved_progress() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
-    let book_search = content_position("wilds.json", SQUEE);
     let glasses_search = content_position("wilds.json", NURBLE);
     let mut now = 4_000;
     let mut game = wizard_game(&fixture);
-    let starting_coins = coins(&game);
-    let starting_xp = profile_xp(&game, WIZARD);
 
     now += 10;
     offer(&mut game, &character, FIZZLESTICKS, BOOK, now);
     now += 10;
     accept(&mut game, &character, BOOK, now);
-    now += 10;
-    assert!(visit(&mut game, book_search, now).changed);
-    assert_eq!(counts(&game, BOOK), vec![1, 0]);
+    recover_book(&mut game, &character, &mut now);
+    // The saved wallet includes arena pickups; coins() excludes only this session's piles.
+    let starting_coins = game.inventory_state().coins;
+    let starting_xp = profile_xp(&game, WIZARD);
 
     // Disconnect after the first objective.
     let mid_bytes = saved(&game);
@@ -638,17 +621,15 @@ fn a_malformed_wizard_record_fails_at_load() {
 /// transactional, and a retry with good content resumes the chapter.
 #[test]
 fn a_refused_rebind_keeps_the_bound_catalogue_and_saved_progress() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
-    let book_search = content_position("wilds.json", SQUEE);
     let mut now = 6_000;
     let mut game = wizard_game(&fixture);
     now += 10;
     offer(&mut game, &character, FIZZLESTICKS, BOOK, now);
     now += 10;
     accept(&mut game, &character, BOOK, now);
-    now += 10;
-    assert!(visit(&mut game, book_search, now).changed);
+    recover_book(&mut game, &character, &mut now);
     let in_progress = saved(&game);
 
     // The corrupt record is read-only and reused for both refused binds.
@@ -823,9 +804,7 @@ fn assert_load_refused(fixture: &Fixture, quest: Value, label: &str, expected: &
     assert_eq!(saved(&game), saved(&fixture.game(None)));
 }
 
-/// Content assertions: exactly the two chapter records are enabled, every target is a
-/// drawable `legacy_data` Robgoblin Camp actor, and the search areas are anchored to real
-/// spawn ground.
+/// The first chapter names a combat target, the second a drawable camp search anchor.
 #[test]
 fn enabled_wizard_chapter_records_are_complete_and_drawable() {
     let document = read_json(&content_dir().join("quests/wizard.json"));
@@ -833,34 +812,8 @@ fn enabled_wizard_chapter_records_are_complete_and_drawable() {
     let enabled: Vec<&Value> = records
         .iter()
         .filter(|record| record["enabled"].as_bool().unwrap_or(false))
-        // T723 enables Osgood's level gates and Helping a Friend (tests/zone_quests_sanctuary_round3.rs);
-        // T667 enables Reach Level 5 (tests/zone_quests_wilds_part2.rs); this test covers
-        // Fizzlesticks' Robgoblin Camp chapter. T542's Become a Wizard (3160035) is the
-        // Jobs-window record, not part of that chapter shape. 3160026 went live with the bulk
-        // quest wiring and is not part of it either. Combat quests wave 2 wires Lightning Bolt!
-        // through Student Profits (3160006-3160009, tests/zone_quests_wilds_part2.rs). L1210 wires
-        // Sven's line after 3160026: Sven's Job Offer through Reach Level 20 (3160027-3160030).
-        .filter(|record| {
-            ![
-                3_160_006,
-                3_160_007,
-                3_160_008,
-                3_160_009,
-                3_160_026,
-                3_160_027,
-                3_160_028,
-                3_160_029,
-                3_160_030,
-                3_160_010,
-                3_160_011, // L1207: Contract: Troll Magic, Natali's band, not this chapter
-                3_160_017,
-                3_160_019,
-                3_160_024,
-                u64::from(BECOME_A_WIZARD),
-                u64::from(BEING_A_BETTER_WIZARD),
-            ]
-            .contains(&record["id"].as_u64().unwrap())
-        })
+        // This chapter covers the book, glasses and spell book, not later trainers.
+        .filter(|record| [BOOK, GLASSES, STICKY].iter().any(|id| record["id"] == *id))
         .collect();
     assert_eq!(
         enabled
@@ -920,10 +873,6 @@ fn enabled_wizard_chapter_records_are_complete_and_drawable() {
         Some(u64::from(BOOK_END_TEXT))
     );
     assert_eq!(book["prerequisite_quest_ids"], serde_json::json!([]));
-    assert_eq!(book["objectives"][0]["kind"], "visit_position");
-    assert_eq!(book["objectives"][0]["zone_id"].as_u64(), Some(0));
-    let radius = book["objectives"][0]["radius"].as_f64().unwrap();
-    assert!((4.0..=8.0).contains(&radius), "the camp search radius");
     assert_eq!(book["objectives"][1]["kind"], "talk_to_npc");
     assert_eq!(book["objectives"][1]["npc_id"].as_u64(), Some(FIZZLESTICKS));
 
@@ -955,8 +904,7 @@ fn enabled_wizard_chapter_records_are_complete_and_drawable() {
         Some(FIZZLESTICKS)
     );
 
-    // The two search areas are anchored to the ground of drawable camp NPCs, and stay
-    // outside the 12 m Fizzlesticks talk ring so neither step completes on acceptance.
+    // The remaining search must be outside the Fizzlesticks talk ring.
     let npcs = read_json(&content_dir().join("npcs/wilds.json"));
     let regional = |content_key: u64| -> &Value {
         let rows: Vec<&Value> = npcs["records"]
@@ -993,20 +941,11 @@ fn enabled_wizard_chapter_records_are_complete_and_drawable() {
     let distance = |a: [f32; 3], b: [f32; 3]| -> f32 {
         (a.iter().zip(b).map(|(x, y)| (x - y) * (x - y)).sum::<f32>()).sqrt()
     };
-    for (record, anchor, name) in [(book, SQUEE, "spell-book"), (glasses, NURBLE, "glasses")] {
-        let point: [f32; 3] =
-            serde_json::from_value(record["objectives"][0]["position"].clone()).unwrap();
-        let radius = record["objectives"][0]["radius"].as_f64().unwrap() as f32;
-        let anchor_ground = content_position("wilds.json", anchor);
-        assert!(
-            distance(point, anchor_ground) < 0.001,
-            "the {name} search area must sit on the {anchor} spawn ground"
-        );
-        assert!(
-            distance(point, fizzlesticks_ground) > 12.0 + radius,
-            "the {name} search area must be outside the talk ring plus its radius"
-        );
-    }
+    let point: [f32; 3] =
+        serde_json::from_value(glasses["objectives"][0]["position"].clone()).unwrap();
+    let radius = glasses["objectives"][0]["radius"].as_f64().unwrap() as f32;
+    assert!(distance(point, content_position("wilds.json", NURBLE)) < 0.001);
+    assert!(distance(point, fizzlesticks_ground) > 12.0 + radius);
 
     // T303 enables the Nurble cleaning errand: two ordered Talks and the same 5/25
     // first-chapter reward as the two records before it.
@@ -1046,13 +985,12 @@ fn enabled_wizard_chapter_records_are_complete_and_drawable() {
 
 #[test]
 fn two_wizards_progress_independently() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let first_character = avatar_at(FIZZLESTICKS);
     let second_character = CharacterState {
         guid: SECOND_CHARACTER,
         ..first_character.clone()
     };
-    let book_search = content_position("wilds.json", SQUEE);
     let mut now = 5_000;
     let mut first = wizard_game(&fixture);
     let mut second = fixture.game_as(SECOND_CHARACTER, Some(wizard_state(&fixture)));
@@ -1070,21 +1008,18 @@ fn two_wizards_progress_independently() {
         assert_eq!(counts(game, BOOK), vec![0, 0]);
     }
 
-    // One player's search never enters the other's state.
-    now += 10;
-    assert!(visit(&mut first, book_search, now).changed);
+    // One player's kill never enters the other's state.
+    recover_book(&mut first, &first_character, &mut now);
     assert_eq!(counts(&first, BOOK), vec![1, 0]);
     assert_eq!(counts(&second, BOOK), vec![0, 0]);
     assert_eq!(pending_offer(&second), None);
 
-    // The second player's own search and turn-in pay only that character.
-    now += 10;
-    assert!(visit(&mut second, book_search, now).changed);
+    recover_book(&mut second, &second_character, &mut now);
     assert_eq!(counts(&second, BOOK), vec![1, 0]);
     let second_coins = coins(&second);
     assert!(
         talk(&mut second, &second_character, FIZZLESTICKS, now + 1).changed,
-        "the second Wizard completes the same search step independently"
+        "the second Wizard completes the same defeat step independently"
     );
     assert_eq!(counts(&second, BOOK), vec![1, 1]);
     assert_eq!(counts(&first, BOOK), vec![1, 0]);

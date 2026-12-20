@@ -10,12 +10,47 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 14082,
+                "goal": "waves",
+                "count": 10,
+                "source": [
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 141115: Defeat the Floren!"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "Yoxys3l0-vg 0–134s: ten red contacts at entry through the last Corrupted Floren."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14082,
+                "goal": "nature",
+                "count": 10,
+                "source": [
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 141120: Restore Nature!"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "Yoxys3l0-vg 124–146s: 9/10 to 10/10 on the final green globe after the primary check."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Entrance 13091 leads to 14082 in the green clearing. Distinct nature objective, not a second set of attackers."
               }
             ]
           }

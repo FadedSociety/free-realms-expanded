@@ -30,7 +30,7 @@
       "model_id": 4010,
       "job": "blacksmith",
       "interact_range": 12.0,
-      "source": "Models.txt 4010 gw_anvil_01.adr; npc_spawns_extra.json Spectrum Anvil."
+      "source": "Models.txt 4010 gw_anvil_01.adr; Sunstone Anvil and Scrapsmith Anvil in npc_spawns_extra.json."
     }
   ]
 }

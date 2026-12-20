@@ -108,14 +108,36 @@ impl Content {
 
     /// The base fixture plus the production six-combat-job rows the T368 matrix
     /// needs: the shipped `opening-abilities.json` and `field_kill_rewards.json`
-    /// (its definition-3156 override pays 5 active-job XP) and the captured T010
-    /// starter weapon definitions and outfits. Nothing is granted; the real
-    /// starter gate still decides ownership.
+    /// and the captured T010 starter weapon definitions and outfits. Nothing
+    /// is granted; the real starter gate still decides ownership.
     fn six_job() -> Self {
         let content = Self::new();
-        for file in ["opening-abilities.json", "field_kill_rewards.json"] {
+        // Keep the shared-field XP test separate from the live Farnum selectors.
+        // The NPC package makes this scratch map the session's own field.
+        for file in [
+            "opening-abilities.json",
+            "field_kill_rewards.json",
+            "job_abilities.json",
+            "zones.json",
+            "npc_spawns_extra.json",
+            "client_areas.json",
+            "event_calendar.json",
+            "stores.json",
+            "vendors.json",
+        ] {
             fs::copy(data().join(file), content.0.join(file)).unwrap();
         }
+        copy_dir(&data().join("npcs"), &content.0.join("npcs"));
+        json::write_pretty(
+            &content.0.join("field_enemies.json"),
+            &serde_json::json!({"schema_version": 1, "enemies": [{
+                "guid": TRAINING_WOLF, "definition_id": 3156, "position": [0.0, 0.0, 0.0],
+                "model_id": 3, "name_id": 100, "name": "Training wolf", "texture_alias": "",
+                "level": 1, "max_health": 100, "damage": 7, "boss": false,
+                "respawn_seconds": 45, "aggro_range": 8.0, "leash_radius": 12.0,
+                "attacks_in_overworld": true
+            }]}),
+        );
         install_starter_weapon_definitions(&content.0);
         install_starter_outfits(&content.0);
         content
@@ -850,11 +872,11 @@ fn an_ordinary_player_learns_each_trainers_job_once_and_only_switches_to_a_compl
             );
         }
 
-        // The same choice again is refused with a line, changing nothing.
+        // Retire the lesson even if selection failed and this job isn't active.
         let before_again = gameplay_json(&gateway);
-        click(&mut gateway, trainer.npc, 3_000);
-        let again = choose(&mut gateway, trainer.npc, choice, 3_100).unwrap();
-        assert!(said(&bodies(&again), "already know"), "{}", trainer.job);
+        let menu = click(&mut gateway, trainer.npc, 3_000);
+        assert!(option_with_label(&menu, trainer.label_string_id).is_none(), "{}", trainer.job);
+        let _ = choose(&mut gateway, trainer.npc, choice, 3_100);
         assert_eq!(
             gameplay_json(&gateway),
             before_again,
@@ -1386,32 +1408,7 @@ const FIELD_XP: u32 = 5;
 /// Warrior slot 2 (`Kick`, 62005) unlocks at rank 5 in `job_abilities.json`.
 const WARRIOR_LEVEL_FIVE: i32 = 62_005;
 
-/// The shipped level-1 `starting_farnum_wolves` actor the matrix fights. The
-/// field fixture `Gameplay::load` populates is the bundled `field_enemies.json`
-/// while the test content has no `npcs/` marker; this reads the same row.
-fn farnum_wolf() -> (u64, [f32; 3]) {
-    let field: Value =
-        serde_json::from_slice(&fs::read(data().join("field_enemies.json")).unwrap()).unwrap();
-    let group = field["spawn_groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == "starting_farnum_wolves")
-        .expect("the shipped starting_farnum_wolves group");
-    let guid = group["members"][0].as_u64().unwrap();
-    let actor = field["enemies"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|actor| actor["guid"].as_u64() == Some(guid))
-        .expect("the shipped starting wolf actor");
-    assert_eq!(actor["definition_id"], 3156);
-    assert_eq!(actor["level"], 1);
-    (
-        guid,
-        serde_json::from_value(actor["position"].clone()).unwrap(),
-    )
-}
+const TRAINING_WOLF: u64 = 1_790_002;
 
 fn shipped_abilities(content: &Content) -> OpeningAbilities {
     let mut abilities = OpeningAbilities::load(&content.0).unwrap();
@@ -1449,11 +1446,11 @@ fn xp(state: &GameplayState, profile: i32) -> u32 {
         .unwrap_or(0)
 }
 
-fn wolf_character(guid: u64, wolf: [f32; 3]) -> CharacterState {
+fn wolf_character(guid: u64) -> CharacterState {
     CharacterState {
         guid,
         zone_id: 0,
-        position: [wolf[0] + 1.0, wolf[1], wolf[2]],
+        position: [1.0, 0.0, 0.0],
         rotation: [0.0, 0.0, 1.0],
     }
 }
@@ -1471,11 +1468,12 @@ fn wolf_session(content: &Content, state: GameplayState, character: &CharacterSt
 /// The ordinary 36/10 basic, encoded and decoded with the production client
 /// codec, against the server's field wolf until it dies. Every request must
 /// produce exactly one positive authoritative hit.
-fn kill_wolf(game: &mut Gameplay, character: &CharacterState, wolf: u64) {
+fn kill_wolf(game: &mut Gameplay, character: &CharacterState) {
+    let wolf = TRAINING_WOLF;
     let mut field = game.take_shared_fields().expect("the field enemies load");
     let wolf_hp = field
         .health(wolf)
-        .expect("the starting wolf is on the field");
+        .expect("the training wolf is on the field");
     let known = BTreeSet::from([wolf]);
     // Writer `0x00a342e0`, action-bar path `0x00a35150`: bar 1, slot 0,
     // target mode 0 (GUID). The client reader is the same recovered codec.
@@ -1523,7 +1521,6 @@ fn all_six_combat_jobs_learn_activate_fight_and_gain_xp() {
     let npcs = npc_rows();
     let rows = trainers(&content);
     let abilities = shipped_abilities(&content);
-    let (wolf, wolf_at) = farnum_wolf();
     let mut ninja_after_kill = None;
 
     for profile in [2, 11, 12, 32, 35, 43] {
@@ -1591,7 +1588,7 @@ fn all_six_combat_jobs_learn_activate_fight_and_gain_xp() {
         );
 
         let snapshot = gateway.snapshot();
-        let character = wolf_character(snapshot.character.guid, wolf_at);
+        let character = wolf_character(snapshot.character.guid);
         let mut game = wolf_session(&content, snapshot.gameplay.unwrap(), &character);
         let before = game.state();
         assert_eq!(
@@ -1603,7 +1600,7 @@ fn all_six_combat_jobs_learn_activate_fight_and_gain_xp() {
             !game.may_run("level") && !game.may_run("give"),
             "the matrix uses no developer command"
         );
-        kill_wolf(&mut game, &character, wolf);
+        kill_wolf(&mut game, &character);
         let paid = game.state();
         assert_eq!(
             xp(&paid, profile),
@@ -1629,7 +1626,7 @@ fn all_six_combat_jobs_learn_activate_fight_and_gain_xp() {
     // unlocked or trained. The character save carries the unlock, active job
     // and starter weapon, so the trainer is not required after a reconnect.
     let paid_state = ninja_after_kill.expect("the Ninja case ran");
-    let character = wolf_character(1, wolf_at);
+    let character = wolf_character(1);
     let save_path = content.0.join("t368-reconnect.json");
     game_store::save(
         &save_path,
@@ -1676,7 +1673,7 @@ fn all_six_combat_jobs_learn_activate_fight_and_gain_xp() {
         "the Archer switch activates"
     );
     assert_eq!(game.state().profiles.as_ref().unwrap().active, 35);
-    kill_wolf(&mut game, &character, wolf);
+    kill_wolf(&mut game, &character);
     let paid = game.state();
     assert_eq!(
         xp(&paid, 35),

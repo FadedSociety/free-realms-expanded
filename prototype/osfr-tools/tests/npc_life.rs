@@ -82,6 +82,31 @@ fn region(game: &Gameplay, zone: u32, p: [f32; 3]) -> String {
         .map_or_else(|| format!("zone {zone}"), |region| region.name.clone())
 }
 
+#[test]
+fn mining_uses_fixed_transforms_without_freezing_bodies_or_overriding_map_objects() {
+    let game = shipped();
+    let table = game.npc_table().unwrap();
+    let mut copper = false;
+    let mut body = false;
+    let mut bound = false;
+    for (_, spawn) in table.drawn_spawns() {
+        if spawn.terrain_object_id != 0 {
+            bound |= spawn.model_id == 280 && spawn.has_tilt == 0;
+        } else if table.life().is_prop(spawn.model_id) {
+            assert_eq!((spawn.movement_type, spawn.has_tilt), (0, 1), "{}", spawn.actor_id);
+            let [x, _, z, _] = spawn.rotation;
+            if x != 0.0 || z != 0.0 {
+                assert!((spawn.tilt[0].sin() - x).abs() < 0.001);
+                assert!((spawn.tilt[0].cos() - z).abs() < 0.001);
+            }
+            copper |= spawn.model_id == 259;
+        } else {
+            body |= spawn.movement_type == 2 && spawn.has_tilt == 0;
+        }
+    }
+    assert!(copper && body && bound);
+}
+
 /// The shipped content stands on the floor at rest: every drawn body is within half a metre of
 /// it, and the load-time snap (the same rule, `scripts/npc_floor.py` offline) moves nothing.
 #[test]
@@ -308,6 +333,10 @@ fn every_drawn_model_is_a_body_or_a_listed_prop_by_its_own_clips() {
         .map(|(_, spawn)| spawn.model_id)
         .chain(captured.map(|spawn| spawn["model_id"].as_i64().unwrap() as i32))
         .collect();
+    // The ADR names all three pick loops, but none of their GR2 files shipped in the packs.
+    for (_, spawn) in table.drawn_spawns().filter(|(_, s)| matches!(s.model_id, 166 | 167)) {
+        assert!(!matches!(spawn.animation_id, 2130 | 2140 | 2160), "troll {}", spawn.actor_id);
+    }
     let mut wrong = Vec::new();
     let mut dump = String::new();
     for model in drawn {
@@ -698,8 +727,8 @@ struct Body {
     pos: [f32; 3],
     guessed: bool,
     drawn: bool,
-    /// The Wilds zone-centre pile is another review's (its heights and spots are re-derived there).
-    exempt: bool,
+    /// Only undrawn Wilds placeholders lack a world spot to inspect.
+    wilds_centroid: bool,
 }
 
 /// Every body the world draws, at the position it is drawn from: the regional row, or the
@@ -752,7 +781,7 @@ fn drawn_bodies(hidden: bool) -> Vec<Body> {
                     pos: xyz(source),
                     guessed: reconstructed,
                     drawn,
-                    exempt: file == "wilds"
+                    wilds_centroid: file == "wilds"
                         && row["placement_source"] == "reconstructed_zone_center",
                 });
             }
@@ -767,7 +796,7 @@ fn drawn_bodies(hidden: bool) -> Vec<Body> {
                 pos: xyz(row),
                 guessed: false,
                 drawn: true,
-                exempt: false,
+                wilds_centroid: false,
             });
         }
     }
@@ -783,13 +812,20 @@ fn guessed_bodies_do_not_pile_on_one_point() {
     let mut piles = Vec::new();
     for a in bodies
         .iter()
-        .filter(|b| b.guessed && !b.exempt && REVIEWED_FILES.contains(&b.file.as_str()))
+        .filter(|b| b.guessed && (b.drawn || !b.wilds_centroid) && REVIEWED_FILES.contains(&b.file.as_str()))
     {
         for b in bodies.iter().filter(|b| {
-            b.id != a.id && !b.exempt && (b.drawn || REVIEWED_FILES.contains(&b.file.as_str()))
+            b.id != a.id && (b.drawn || (!b.wilds_centroid && REVIEWED_FILES.contains(&b.file.as_str())))
         }) {
             let near = (a.pos[0] - b.pos[0]).hypot(a.pos[2] - b.pos[2]);
             if near < 3.5 && (a.pos[1] - b.pos[1]).abs() < 3.0 {
+                // FRX-33: only the unresolved Verda/Hildegarde centroid pair, at
+                // no less than their existing separation (also in npc_placement).
+                if a.wilds_centroid && b.wilds_centroid && near >= 2.138
+                    && (a.id.min(b.id), a.id.max(b.id)) == (9_500_000_933, 9_500_000_963)
+                {
+                    continue;
+                }
                 piles.push(format!(
                     "{} {:?} ({}) and {} {:?} are {near:.2} m apart at {:?}",
                     a.id, a.name, a.file, b.id, b.name, a.pos

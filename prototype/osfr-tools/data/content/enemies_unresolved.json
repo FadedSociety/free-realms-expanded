@@ -22227,28 +22227,29 @@
       "definition_id": 950107,
       "enemy_id": "pca_operative",
       "kind": "PCA Operative",
-      "model_id": 519,
-      "adr": "human_m_hooligan_brawler_03.agr",
+      "model_id": 881,
+      "adr": "human_m_courier_evil.agr",
       "models_txt": {
         "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
-        "line": 520,
+        "line": 882,
         "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
-        "model_id": 519,
-        "filename": "human_m_hooligan_brawler_03.agr",
+        "model_id": 881,
+        "filename": "human_m_courier_evil.agr",
         "row_scale": "0.000000",
         "description": ""
       },
       "catalog": {
         "path": "lab/extracted/client-assets/catalog.tsv",
-        "line": 57546,
-        "extracted_path": "Assets_002.pack",
-        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9"
+        "line": 57540,
+        "extracted_path": "pack_14/000562.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": null
       },
       "catalog_status": "present",
       "name_binding_status": "R",
-      "match_method": "reference_npc_row_plus_client_locale",
+      "match_method": "video_variant_plus_client_locale",
       "matched_tokens": [],
-      "binding_evidence": "The reference server's NPC row gives this name id and model id together (the row's own source cites it); client locale 383059 reads 'PCA Operative', Models.txt line 520 maps 519 to human_m_hooligan_brawler_03.agr, and the extracted client catalogue holds that file. No capture shows this actor (R).",
+      "binding_evidence": "(R) Vg1ixZ21KyI 4/10/12/52/54s shows PCA Operatives in mixed human and winged courier pairs. Global.Text 383059 names the role. Models.txt line 882 maps the human variant to 881; the second body in 14040 is 877. Not a captured server model ID.",
       "capture": null
     },
     {
@@ -22591,28 +22592,28 @@
       "definition_id": 950004,
       "enemy_id": "shadow_talon_master",
       "kind": "Shadow Talon Master",
-      "model_id": 4094,
-      "adr": "human_m_ninja_shadowtalon_jintaka.agr",
+      "model_id": 393,
+      "adr": "human_m_ninja_shadowtalon_05.agr",
       "models_txt": {
         "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
-        "line": 3276,
+        "line": 394,
         "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
-        "model_id": 4094,
-        "filename": "human_m_ninja_shadowtalon_jintaka.agr",
+        "model_id": 393,
+        "filename": "human_m_ninja_shadowtalon_05.agr",
         "row_scale": "0.000000",
         "description": ""
       },
       "catalog": {
         "path": "lab/extracted/client-assets/catalog.tsv",
-        "line": 65159,
-        "extracted_path": "Assets_003.pack",
+        "line": 76061,
+        "extracted_path": "Assets_005.pack",
         "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9"
       },
       "catalog_status": "present",
       "name_binding_status": "R",
-      "match_method": "reference_npc_row_plus_client_locale",
+      "match_method": "video_variant_plus_client_locale",
       "matched_tokens": [],
-      "binding_evidence": "The reference server's NPC row gives this name id and model id together (the row's own source cites it); client locale 39871 reads 'Shadow Talon Master', Models.txt line 3276 maps 4094 to human_m_ninja_shadowtalon_jintaka.agr, and the extracted client catalogue holds that file. No capture shows this actor (R).",
+      "binding_evidence": "(R) lvJ-3qHxVNg 60\u201374 and 156\u2013158 s show the Masters separately from Taka. Locale 39871 and Models.txt line 394 identify the selected Shadow Talon variant. The exact outfit is inferred.",
       "capture": null
     },
     {

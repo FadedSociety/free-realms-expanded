@@ -31,6 +31,8 @@ use gateway_vendor::{
 use vendor_fixture::{REPRESENTATIVE_ITEM, REPRESENTATIVE_VENDOR, SEEDED_ITEM, VendorFixture};
 
 const BUY_TRANSACTION: u32 = 108_901;
+// The loopback profile is a member: Melninster's item 76427 lists at 752, billed at 676.
+const MEMBER_PRICE: u32 = 676;
 
 fn options(fixture: &VendorFixture, state: PathBuf) -> Options {
     let mut options = test_support::options(state);
@@ -204,7 +206,7 @@ fn a_failed_vendor_save_changes_nothing_and_preserves_buy_back_state() {
         .inventory;
     assert_eq!(
         committed.coins,
-        before_inventory.coins - fixture.price(),
+        before_inventory.coins - MEMBER_PRICE,
         "the retried purchase was served from the failed transaction's cache"
     );
     assert_eq!(
@@ -225,7 +227,7 @@ fn a_failed_vendor_save_changes_nothing_and_preserves_buy_back_state() {
         .inventory;
     assert_eq!(
         after_buy_back.coins,
-        before_inventory.coins - fixture.price() - fixture.sell_price(),
+        before_inventory.coins - MEMBER_PRICE - fixture.sell_price(),
         "the failed purchase consumed or repriced the buy-back sale"
     );
     assert_eq!(
@@ -277,7 +279,7 @@ fn control_a_working_save_commits_the_same_purchase() {
         .clone();
     assert_eq!(
         after_inventory.coins,
-        before_inventory.coins - fixture.price(),
+        before_inventory.coins - MEMBER_PRICE,
         "the control purchase did not spend the authoritative price"
     );
     assert_eq!(

@@ -409,6 +409,17 @@ impl AccountStore {
                 "admin role required",
             ));
         }
+        // Only self-demotion can leave no remote administrator. Check under the
+        // caller's account-store lock; local offline recovery remains independent.
+        if actor_account_id == target_account_id
+            && role != AccountRole::Admin
+            && !self.data.roles.iter().any(|(&id, &r)| id != actor_account_id && r == AccountRole::Admin)
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "grant another account admin before stepping down",
+            ));
+        }
         self.set_account_role_offline(target_account_id, role)
     }
 

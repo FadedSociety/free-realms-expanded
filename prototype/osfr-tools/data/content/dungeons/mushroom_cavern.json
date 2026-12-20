@@ -19,8 +19,21 @@
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/13032.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "Uf9-gNfwEI4 0–172: Defeat Marasmius! completes on his defeat, with other enemies still alive."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13032,
+                "goal": "bonus",
+                "count": 6,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "Uf9-gNfwEI4 0–228: Collect all of the Sprouting Budlings! remains at 0/6 through exit."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13032.json (scripts/dungeon_fights.py); not mapped: bonus 'Collect all of the Sprouting Budlings!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/13032.json: Marasmius and six optional Sprouting Budlings."
               }
             ]
           }
@@ -331,9 +344,13 @@
             },
             {
               "label": "Count",
-              "value": "6 Sprouting Budlings (wiki only; no video seen). | [wiki]",
+              "value": "6 Sprouting Budlings | [video] [wiki]",
               "reason": null,
               "source": [
+                {
+                  "kind": "video",
+                  "evidence": "Uf9-gNfwEI4 0–228: 0/6 on the second goal row."
+                },
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Mushroom Cavern.md > Goals > Count; cited [wiki]"
@@ -589,9 +606,13 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"372 Stars or less\" (wiki wording). No video. | [wiki]",
+                "value": "339 Stars on the battle card; the guide quotes \"372 Stars or less\". | [video] [wiki]",
                 "reason": null,
                 "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "2cKVOrWqWQU 60: Mushroom Cavern card, 339 stars."
+                  },
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Mushroom Cavern.md > Rewards > Stars; cited [wiki]"

@@ -145,6 +145,9 @@ fn saved_state(quests: &[(u32, QuestStatus, u32)]) -> QuestState {
         selected_quest_id: None,
         auto_switch_selected: false,
         repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
     }
 }
 

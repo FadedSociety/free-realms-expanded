@@ -1,10 +1,11 @@
-//! T517: byte-level codec tests for the housing rating directory stub.
+//! Housing rating directory codec checks, including the T517 entry probe.
 //!
 //! Layouts come from the 2014 client: request writer `0x00abfe70` (strings through `0x00911c30`),
 //! reply reader `0x00c85530`, list reader `0x00c84e90` and record reader `0x00c83d90`. The
 //! meaning of the reply's three strings is reconstructed (R); their order is the client's.
 use osfr_tools::housing_rating::{
-    CandidateInfoReply, CandidateInfoRequest, CandidateRatingInfo, HOUSING_SYSTEM, MAX_STRING,
+    Browse, CandidateInfoReply, CandidateInfoRequest, CandidateRatingInfo, DirectoryEntry,
+    DirectoryRequest, HOUSING_SYSTEM, MAX_STRING, Page, encode_page,
 };
 
 /// One wire string: u32 byte length then UTF-8 bytes (client `0x00911c30`).
@@ -22,6 +23,115 @@ fn request(system: &str, candidate_id: &str, owner: u64, correlation: u64) -> Ve
     inner.extend(owner.to_le_bytes());
     inner.extend(correlation.to_le_bytes());
     inner
+}
+
+fn body(sub: u8) -> Vec<u8> {
+    let mut packet = vec![174, 0, sub];
+    packet.extend(string("Housing"));
+    packet
+}
+
+#[test]
+fn directory_writers_have_distinct_guid_positions_and_exact_boundaries() {
+    let mut publish = body(6);
+    for text in ["42", "client name", "Tree House"] {
+        publish.extend(string(text));
+    }
+    publish.extend(77u64.to_le_bytes());
+    for text in ["untrusted snapshot", "garden", "trees"] {
+        publish.extend(string(text));
+    }
+    let mut remove = body(7);
+    remove.extend(string("42"));
+    let mut search = vec![174, 0, 12];
+    search.extend(99u64.to_le_bytes());
+    search.extend(string("Housing"));
+    search.extend(string(" tree "));
+    let mut featured = body(20);
+    featured.extend(88u64.to_le_bytes());
+    let mut browse = body(3);
+    browse.extend(3i32.to_le_bytes());
+    browse.extend(1i32.to_le_bytes());
+    browse.extend(17i32.to_le_bytes());
+    browse.extend(string("key"));
+    for (mut packet, expected) in [
+        (publish, DirectoryRequest::Publish {
+            house: 42, owner: 77, name: "Tree House", description: "garden", keywords: "trees",
+        }),
+        (remove, DirectoryRequest::Remove { house: 42 }),
+        (search, DirectoryRequest::Search { correlation: 99, query: "tree" }),
+        (featured, DirectoryRequest::Featured { correlation: 88 }),
+        (browse, DirectoryRequest::Browse(Browse::New)),
+        (request("Housing", "42", 77, 9), DirectoryRequest::Info {
+            owner: 77, house: Some(42), correlation: 9,
+        }),
+    ] {
+        assert_eq!(DirectoryRequest::decode(&packet), Some(expected));
+        for end in 0..packet.len() {
+            assert!(DirectoryRequest::decode(&packet[..end]).is_none());
+        }
+        packet.push(0);
+        assert!(DirectoryRequest::decode(&packet).is_none());
+    }
+}
+
+#[test]
+fn malformed_votes_and_unknown_modes_never_select_a_house() {
+    let vote = |id: &str, rating: f32| {
+        let mut packet = body(8);
+        for text in [id, "comment", "77"] {
+            packet.extend(string(text));
+        }
+        packet.extend(rating.to_le_bytes());
+        packet
+    };
+    assert_eq!(DirectoryRequest::decode(&vote("42", 5.0)),
+        Some(DirectoryRequest::Vote { house: 42, voter: 77, stars: 5 }));
+    for rating in [f32::NAN, f32::INFINITY, -1.0, 0.0, 3.5, 6.0] {
+        assert!(DirectoryRequest::decode(&vote("42", rating)).is_none());
+    }
+    for id in ["0", "+42", "-42", "42 ", "", "18446744073709551616"] {
+        assert!(DirectoryRequest::decode(&vote(id, 4.0)).is_none());
+    }
+    for (mode, count) in [(4i32, 0i32), (-1, 0), (1, -1), (2, i32::MAX)] {
+        let mut packet = body(3);
+        packet.extend(mode.to_le_bytes());
+        packet.extend(count.to_le_bytes());
+        assert!(DirectoryRequest::decode(&packet).is_none());
+    }
+}
+
+#[test]
+fn browse_has_keys_and_total_search_has_neither_and_featured_is_one_record() {
+    let row = DirectoryEntry {
+        house: 42, owner: 88, owner_name: "Alice", name: "Condo", keywords: "forest",
+        description: "Peaceful", rating: 3.5, votes: 2,
+    };
+    let mut expected = string("42");
+    expected.extend(string("Alice"));
+    expected.extend(string("Condo"));
+    expected.extend(88u64.to_le_bytes());
+    for text in ["", "forest", "Peaceful"] {
+        expected.extend(string(text));
+    }
+    expected.extend(3.5f32.to_le_bytes());
+    expected.extend(2f32.to_le_bytes());
+    for (kind, sub) in [(Page::Browse, 5), (Page::Search, 13), (Page::Featured, 22)] {
+        let mut bytes = vec![174, 0, sub];
+        bytes.extend(9u64.to_le_bytes());
+        bytes.extend(string("Housing"));
+        if sub != 22 {
+            bytes.extend(1i32.to_le_bytes());
+        }
+        if sub == 5 {
+            bytes.extend(0i32.to_le_bytes());
+        }
+        bytes.extend(&expected);
+        if sub == 5 {
+            bytes.extend(51i32.to_le_bytes());
+        }
+        assert_eq!(encode_page(kind, 9, std::slice::from_ref(&row), 51).unwrap(), bytes);
+    }
 }
 
 #[test]

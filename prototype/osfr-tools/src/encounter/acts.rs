@@ -18,14 +18,13 @@
 //! - A signal goes to every brain of the run at its next decision and to the director. The
 //!   fight raises one for the brains alone with `raise_signal`.
 use super::arena_ai::{health_pct, tags_alive, tags_of};
-use super::behaviour::slug;
+use super::behaviour::{SummonOutlet, slug};
 use super::brain::{Act, Flags, Memory, Place, TargetRule, View, Who};
 use super::*;
 
 /// (R) The disposition of an enemy that gave up: the talk-to value the cave guide spawns with.
 const YIELDED_DISPOSITION: i32 = 2;
-/// (R) What a knocked-down enemy plays while it waits to stand up again (com_stunned).
-const DOWN_ANIMATION: i32 = 1401;
+
 
 /// The engine field `brain_state`: what `behaviours.json` and `attacks.json` hold besides
 /// the presets (attacks, looks, the open-world rules, `attach`). It outlives `reset_session`;
@@ -108,8 +107,7 @@ impl EncounterEngine {
                 self.arena.moving.remove(&guid);
                 self.field_sim.moving.remove(&guid);
                 out.replies.push(animation(guid, 1, true));
-                out.replies
-                    .push(wire::disposition(guid, YIELDED_DISPOSITION));
+                set_disposition(guid, YIELDED_DISPOSITION, field, out);
             }
             Act::Drop(table) => {
                 if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
@@ -182,13 +180,16 @@ impl EncounterEngine {
                 // The actor owns the marker, including on rejoin. Removal ends its loop.
                 out.replies.push(wire::attach(actor.guid, 3, effect, 0));
             }
-            let mut memory = if health < actor.max_health {
-                Memory::resumed(actor.guid, health_pct(health, actor.max_health))
-            } else {
-                Memory::seeded(actor.guid)
-            };
+            // A repeated zone-ready redraws live actors. It is not another spawn:
+            // keep their one-shot rules and the next release time of each spawner.
+            let memory = self.arena.brains.entry(actor.guid).or_insert_with(|| {
+                if health < actor.max_health {
+                    Memory::resumed(actor.guid, health_pct(health, actor.max_health))
+                } else {
+                    Memory::seeded(actor.guid)
+                }
+            });
             memory.spawned(now_ms);
-            self.arena.brains.insert(actor.guid, memory);
         }
     }
 
@@ -226,13 +227,14 @@ impl EncounterEngine {
             self.field_sim.homing.remove(&guid);
             return Death::Die;
         }
+        self.arena.interrupt_windups(|l| l.guid == guid, out);
         self.arena.verdict = None;
-        self.arena
-            .brains
-            .entry(guid)
-            .or_insert_with(|| Memory::seeded(guid))
-            .died();
-        self.think(guid, now_ms, out);
+        // Legacy ladders are compiled separately from authored rules. At zero HP
+        // they'd wake every remaining helper just to remove it again.
+        if self.behaviour_of.get(&guid).is_some_and(|b| !b.rules.is_empty()) {
+            self.memory(guid, false).died();
+            self.think(guid, now_ms, out);
+        }
         let death = self.arena.verdict.take().unwrap_or(Death::Die);
         if death != Death::Survive {
             self.arena.fallen.insert(guid, now_ms);
@@ -273,12 +275,17 @@ impl EncounterEngine {
         }
         s.health = (u64::from(max_health) * u64::from(pct) / 100).max(1) as u32;
         let health = s.health;
-        self.memory(guid, false).down_until = now_ms.saturating_add(u64::from(after_ms));
+        let memory = self.memory(guid, false);
+        memory.down_until = now_ms.saturating_add(u64::from(after_ms));
+        memory.prone = after_ms > 0;
         self.arena.moving.remove(&guid);
         self.arena.kiting.remove(&guid);
-        out.replies.push(animation(guid, 1, true));
         if after_ms > 0 {
-            out.replies.push(animation(guid, DOWN_ANIMATION, false));
+            // Hold com_death_static_01 once the com_knock_down one-shot finishes.
+            out.replies.push(animation(guid, 1152, true));
+            out.replies.push(animation(guid, 1402, false));
+        } else {
+            out.replies.push(animation(guid, 1, true));
         }
         out.replies.extend(enemy_health(guid, health, max_health));
         true
@@ -616,7 +623,7 @@ impl EncounterEngine {
             }
             called.push((a.clone(), s.position));
         }
-        self.show_raised(caller, &called, true, out);
+        self.show_raised(caller, &called, true, None, out);
     }
 
     /// The packets of helpers appearing: the caller's cast, then per helper its puff (when
@@ -626,15 +633,21 @@ impl EncounterEngine {
         caller: u64,
         called: &[(Actor, [f32; 3])],
         mound: bool,
+        outlet: Option<SummonOutlet>,
         out: &mut EncounterOutcome,
     ) {
         if called.is_empty() {
             return;
         }
-        let visuals = self.brain_data().visuals.clone();
-        out.replies
-            .push(animation(caller, visuals.summon_animation, false));
-        let mut guids = Vec::new();
+        let visuals = &self.brain_state.data.visuals;
+        let cast = outlet.map_or(visuals.summon_animation, |o| o.animation);
+        out.replies.push(animation(caller, cast, false));
+        if let Some(outlet) = outlet {
+            // PlayClient 00931ec6: zero XYZ queues a one-shot on the actor, so the
+            // emitter follows its facing. One spray per cast, not one per helper.
+            out.replies.push(composite_effect(caller, outlet.effect, [0.0; 3]));
+        }
+        let mut guids = Vec::with_capacity(called.len());
         for (a, position) in called {
             if mound {
                 out.replies
@@ -647,7 +660,7 @@ impl EncounterEngine {
                 .push(animation(a.guid, visuals.spawn_animation, false));
             guids.push(a.guid);
         }
-        out.replies.push(instance_relevance(&guids, false));
+        out.replies.extend(instance_relevance(&guids, false));
     }
 
     /// `summon`: raise `count` helpers of `kind` from the fight's sleeping actors, or from
@@ -684,11 +697,16 @@ impl EncounterEngine {
             }
             if s.dormant && s.health > 0 {
                 pool.push((0, a));
-            } else if s.health == 0 && a.summon_below_percent.is_some() {
-                if let Some(fell) = self.arena.fallen.get(&a.guid) {
-                    if now_ms.saturating_sub(*fell) >= reuse_after {
-                        pool.push((1 + *fell, a));
-                    }
+            } else if s.health == 0 {
+                let replenishing = a.dormant && a.rank == Some(Rank::Minion)
+                    && a.tags.iter().any(|tag| tag == "replenishing");
+                // A restored run has no corpse timers or visible corpses. Ordinary
+                // dormant waves and finite broods must stay dead even after a relog.
+                let fell = self.arena.fallen.get(&a.guid).copied();
+                if (replenishing || a.summon_below_percent.is_some())
+                    && fell.map_or(replenishing, |t| now_ms.saturating_sub(t) >= reuse_after)
+                {
+                    pool.push((1 + fell.unwrap_or_default(), a));
                 }
             }
         }
@@ -697,7 +715,11 @@ impl EncounterEngine {
         if pool.is_empty() {
             return;
         }
-        let centre = match at {
+        let outlet = match at {
+            Place::Own => self.behaviour_of.get(&caller).and_then(|b| b.summon_outlet),
+            _ => None,
+        };
+        let mut centre = match at {
             Place::Target => target.unwrap_or(from),
             Place::Ring | Place::Points => home,
             _ => from,
@@ -708,9 +730,21 @@ impl EncounterEngine {
             _ => radius,
         };
         let ground = self.ground();
-        let turn = self.arena.roll() * std::f32::consts::TAU;
+        let turn = if let Some(outlet) = outlet {
+            // AddNpc faces (sin heading, cos heading). Start the pair across the
+            // mouth instead of putting one drone behind the spawner.
+            let heading = roster.iter().find(|a| a.guid == caller)
+                .and_then(|a| a.heading).unwrap_or_default();
+            let (x, z) = heading.sin_cos();
+            centre[0] += x * outlet.forward_m;
+            centre[1] += outlet.up_m;
+            centre[2] += z * outlet.forward_m;
+            -heading
+        } else {
+            self.arena.roll() * std::f32::consts::TAU
+        };
         let n = pool.len() as f32;
-        let mut called = Vec::new();
+        let mut called = Vec::with_capacity(pool.len());
         for (i, (_, a)) in pool.iter().enumerate() {
             let angle = turn + std::f32::consts::TAU * i as f32 / n;
             let position = ground.snapped([
@@ -724,6 +758,13 @@ impl EncounterEngine {
             s.dormant = false;
             s.health = a.max_health;
             s.position = position;
+            // A reused helper can die again before the next director tick.
+            if let Some(run) = self.run.run.as_mut()
+                && let Some(slot) = run.slot_of(a.guid)
+                && run.lives[slot] == director::Life::Dead
+            {
+                run.lives[slot] = director::Life::Alive;
+            }
             self.arena.fallen.remove(&a.guid);
             self.arena.forget(a.guid);
             self.arena.attacks.remove(&a.guid);
@@ -734,7 +775,7 @@ impl EncounterEngine {
             }
             called.push(((*a).clone(), position));
         }
-        self.show_raised(caller, &called, mound, out);
+        self.show_raised(caller, &called, mound, outlet, out);
     }
 
     /// `become`: the sleeping actor of kind `definition` takes this enemy's place at
@@ -790,10 +831,10 @@ impl EncounterEngine {
         out.replies.push(self.spawn(next, position, 0));
         out.replies
             .extend(enemy_health(next.guid, health, next.max_health));
-        if next.boss {
+        if next.shows_boss_bar(health) {
             out.replies.push(boss_display(next.guid, true));
         }
-        out.replies.push(instance_relevance(&[next.guid], false));
+        out.replies.extend(instance_relevance(&[next.guid], false));
         true
     }
 
@@ -818,6 +859,7 @@ impl EncounterEngine {
                 .is_some_and(|b| b.brain.tags.iter().any(|x| x == tag));
             // (R) 30 m: a pack is a camp, not the whole zone.
             if tagged
+                && !f.is_starter()
                 && f.present
                 && f.state.health > 0
                 && f.motion == FieldMotion::Idle
@@ -931,8 +973,8 @@ impl EncounterEngine {
         }
     }
 
-    /// `set`: only the named fields change. Speed and disposition have their own packets;
-    /// a new size, name or model is shown by spawning the actor again in place (R).
+    /// `set`: speed, size and disposition have in-place updates. A name or model change
+    /// still requires a new appearance.
     fn set_flags(&mut self, guid: u64, set: &Flags, field: bool, out: &mut EncounterOutcome) {
         let flags = &mut self.memory(guid, field).flags;
         macro_rules! take {
@@ -944,10 +986,8 @@ impl EncounterEngine {
         }
         take!(invulnerable, untargetable, speed, scale, name_id, model_id, disposition);
         let flags = flags.clone();
-        if let Some(speed) = set.speed {
-            out.replies.push(wire::speed(guid, speed));
-        }
-        if set.scale.is_some() || set.name_id.is_some() || set.model_id.is_some() {
+        let replace = set.name_id.is_some() || set.model_id.is_some();
+        if replace {
             if let Some((actor, s)) = self.enemy(guid) {
                 let (mut shown, position, health) = (actor.clone(), s.position, s.health);
                 shown.scale = flags.scale.or(shown.scale);
@@ -957,16 +997,45 @@ impl EncounterEngine {
                 out.replies
                     .push(self.spawn(&shown, position, flags.disposition.unwrap_or(0)));
                 out.replies.extend(enemy_health(guid, health, shown.max_health));
-                if shown.boss {
+                if shown.shows_boss_bar(health) {
                     out.replies.push(boss_display(guid, true));
                 }
-                out.replies.push(match flags.disposition.unwrap_or(0) {
-                    0 => instance_relevance(&[guid], false),
-                    _ => relevance(&[guid], false),
-                });
+                if flags.disposition.unwrap_or(0) != 0 {
+                    out.replies.push(relevance(&[guid], false));
+                } else if field {
+                    let marker = self.field_sim.enemies.iter()
+                        .find(|f| f.actor.guid == guid).and_then(|f| f.marker);
+                    out.replies.extend(field_marker::enemy(guid, marker));
+                    out.replies.push(relevance(&[guid], false));
+                } else {
+                    out.replies.extend(instance_relevance(&[guid], false));
+                }
             }
-        } else if let Some(value) = set.disposition {
-            out.replies.push(wire::disposition(guid, value));
+        } else {
+            // Removing and immediately adding the same GUID can leave an invisible attacker.
+            if let Some(scale) = set.scale {
+                out.replies.push(crate::consumable_effects::encode_update_scale(guid, scale));
+            }
+            if let Some(value) = set.disposition {
+                set_disposition(guid, value, field, out);
+            }
         }
+        // Replacing the model resets the client to its spawn speed.
+        if let Some(speed) = if replace { flags.speed } else { set.speed } {
+            out.replies.push(wire::speed(guid, speed));
+        }
+    }
+}
+
+fn set_disposition(guid: u64, value: i32, field: bool, out: &mut EncounterOutcome) {
+    out.replies.push(wire::disposition(guid, value));
+    if field {
+        return;
+    }
+    if value == 0 {
+        out.replies.extend(field_marker::instance_dots(&[guid]));
+    } else {
+        // 0093227D clears the map by guid; zero leaves overhead icons alone.
+        out.replies.extend(crate::quest_markers::encode_remove_notifications(&[(guid, 0)]));
     }
 }

@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 93269,
   "description_id": 101360,
-  "icon_id": 310,
+  "icon_id": 660,
   "difficulty": 2,
   "entry": {
     "min_combat_level": 3,
@@ -226,6 +226,7 @@
     "wheel_coins": 2
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 660 (icon_ui_combatstart_panelgraphic_bandithideout.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 93269 'Thugawug Bandits!' (title), 101360 (card), objective 101373; icon 310."

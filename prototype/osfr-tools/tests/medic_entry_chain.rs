@@ -1,7 +1,7 @@
 //! F236/T197: the Medic entry chapter — So You Want to be a Medic? (3090001),
-//! House Call (3090003) and Take Your Vitamins (3090005).
+//! Operation: Revival (3090002), House Call (3090003) and Take Your Vitamins (3090005).
 //!
-//! The chapter is content-only; these tests drive the production in-world router
+//! These tests drive the production in-world router
 //! (`Gameplay::handle_in_world` -> `gameplay/npc.rs` -> `QuestEngine`), the same
 //! path the gateway calls for every in-world request, instead of engine internals.
 //! Medic is learned through Nurse Naia's ordinary trainer menu and activated with
@@ -26,11 +26,8 @@
 //! to its Legacy built-content spawn (FabledRealms.lua:1083, Npcs.json Id=2339);
 //! the content test pins that.
 //!
-//! The final Talk of House Call and Take Your Vitamins is at Greyli. The engine
-//! opens the 49/13 at the actor whose Talk completed the last objective
-//! (`QuestEngine::on_event`, named-objective-target rule), so the 49/14 is sent
-//! from there; the client text has no return-to-the-giver step for either quest.
-//! This is the same recovered rule the T194 Archer Oath chapter uses at Hilforn.
+//! The 49/13 speaker is the final Talk target: Naia after the Hive, Gordon
+//! after the visit to Greyli, and Greyli for Take Your Vitamins.
 //!
 //! The shared fixture and packet helpers live in `tests/support/npc_quest_chain.rs`.
 
@@ -44,8 +41,9 @@ use medic_entry::*;
 use npc_quest_chain::*;
 use osfr_tools::{
     character_store::CharacterState,
+    game_rules::{GameRuleSet, MembershipState},
     game_store,
-    gameplay::{Gameplay, Outcome},
+    gameplay::Gameplay,
     quest_engine::QuestStatus,
 };
 
@@ -83,44 +81,34 @@ fn send_error(
     assert_eq!(saved(game), before, "{label}: a refusal changed the save");
 }
 
-/// Wire dword 1 of a 49/1 offer: the quest-start intro locale id.
-fn offer_intro_text_id(outcome: &Outcome, quest_id: u32) -> u32 {
-    let offer = outcome
-        .replies
-        .iter()
-        .find(|packet| has_family(packet, 49, 1, Some(quest_id)))
-        .expect("49/1 offer");
-    u32::from_le_bytes(offer[10..14].try_into().unwrap())
-}
-
 /// Wire dword 3 of a 49/13 end screen: the NPC end-text locale id.
 fn end_text_id(packet: &[u8]) -> u32 {
     u32::from_le_bytes(packet[18..22].try_into().unwrap())
 }
 
-/// rc-0136: every offer in this chapter says the quest's own text, not the client's default
-/// "Can you help me?" (intro 0). House Call and Take Your Vitamins carry the offer lines the
-/// quest table matched to the client (24853, 24855); the Exam has no offer line in the client
-/// strings, so its offer says its description (23049, R).
-fn offer_checked(
-    game: &mut Gameplay,
-    character: &CharacterState,
-    target: u64,
-    quest_id: u32,
-    now: u64,
-) -> Outcome {
-    let offered = offer(game, character, target, quest_id, now);
-    let expected = match quest_id {
-        HOUSE_CALL => 24_853,
-        VITAMINS => 24_855,
-        _ => 23_049,
-    };
-    assert_eq!(
-        offer_intro_text_id(&offered, quest_id),
-        expected,
-        "quest {quest_id}: the 49/1 intro is the quest's own line"
+fn assert_member_gate(game: &mut Gameplay, naia: &CharacterState, quest: u32, now: &mut u64) {
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), Default::default()));
+    assert_no_offer(game, naia, NAIA, now, "nonmember Medic at Naia");
+    *now += 10;
+    assert_packet_changes_nothing(
+        game,
+        naia,
+        &quest_reply(quest, true),
+        *now,
+        "nonmember accept",
     );
-    offered
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(true, None), Default::default()));
+}
+
+fn reward_counts(game: &Gameplay, items: [i32; 2]) -> [u32; 2] {
+    items.map(|id| {
+        game.inventory_state()
+            .items
+            .iter()
+            .filter(|item| item.definition_id == id)
+            .map(|item| item.count)
+            .sum()
+    })
 }
 
 fn learn_medic(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
@@ -182,37 +170,6 @@ fn complete_exam(game: &mut Gameplay, character: &CharacterState, now: &mut u64)
     finish_quest(game, character, EXAM, MEDIC, EXAM_COINS, EXAM_XP, *now);
 }
 
-fn complete_house_call(game: &mut Gameplay, now: &mut u64) {
-    let naia = npc_character(NAIA);
-    let greyli = npc_character(GREYLI);
-    *now += 10;
-    offer_checked(game, &naia, NAIA, HOUSE_CALL, *now);
-    *now += 10;
-    accept(game, &naia, HOUSE_CALL, *now);
-    assert_eq!(medic_xp(game), EXAM_XP);
-
-    *now += 10;
-    let talked = talk(game, &greyli, GREYLI, *now);
-    assert!(
-        talked.changed,
-        "the House Call talk must complete the objective"
-    );
-    assert_eq!(counts(game, HOUSE_CALL), vec![1]);
-    assert_eq!(pending_turnin(game), Some(HOUSE_CALL));
-    *now += 10;
-    release_end_screen(game, &greyli, HOUSE_CALL, GREYLI, HOUSE_END_TEXT, *now);
-    *now += 10;
-    finish_quest(
-        game,
-        &greyli,
-        HOUSE_CALL,
-        MEDIC,
-        HOUSE_COINS,
-        HOUSE_XP,
-        *now,
-    );
-}
-
 fn complete_vitamins(game: &mut Gameplay, now: &mut u64) {
     let gordon = npc_character(GORDON);
     let greyli = npc_character(GREYLI);
@@ -227,7 +184,7 @@ fn complete_vitamins(game: &mut Gameplay, now: &mut u64) {
     offer_checked(game, &gordon, GORDON, VITAMINS, *now);
     *now += 10;
     accept(game, &gordon, VITAMINS, *now);
-    assert_eq!(medic_xp(game), EXAM_XP + HOUSE_XP);
+    assert_eq!(medic_xp(game), EXAM_XP + REVIVAL_XP + HOUSE_XP);
 
     *now += 10;
     let talked = talk(game, &greyli, GREYLI, *now);
@@ -238,9 +195,6 @@ fn complete_vitamins(game: &mut Gameplay, now: &mut u64) {
     assert_eq!(counts(game, VITAMINS), vec![1]);
     assert_eq!(pending_turnin(game), Some(VITAMINS));
     *now += 10;
-    // No completion line is recovered for 3090005; the guide supplies none and
-    // the locale block only has Greyli's in-dialogue thank-you. Keep 0 and mark
-    // the gap rather than invent an end-screen id.
     // A23 (L1190): this quest now says the stock turn-in line 416261 (R).
     release_end_screen(game, &greyli, VITAMINS, GREYLI, 416_261, *now);
     *now += 10;
@@ -307,25 +261,18 @@ fn naia_offers_the_medic_exam_only_to_medics() {
     learn_medic(&mut game, &naia, &mut now);
     offer_checked(&mut game, &naia, NAIA, EXAM, now + 10);
 
-    // House Call stays behind the exam prerequisite.
-    assert!(
-        !game
-            .state()
-            .npc_quests
-            .as_ref()
-            .unwrap()
-            .quests
-            .contains_key(&HOUSE_CALL),
-        "House Call must wait for the exam"
-    );
+    let quests = game.state().npc_quests.unwrap().quests;
+    assert!(!quests.contains_key(&REVIVAL), "Revival must wait for the exam");
+    assert!(!quests.contains_key(&HOUSE_CALL), "House Call must wait for Revival");
 }
 
 #[test]
 fn exam_and_house_call_complete_in_order() {
     let fixture = Fixture::new();
-    let mut game = fixture.game(None);
+    let mut game = chapter_game(&fixture);
     let mut now = 2_000;
     let naia = npc_character(NAIA);
+    let gordon = npc_character(GORDON);
     let greyli = npc_character(GREYLI);
     learn_medic(&mut game, &naia, &mut now);
     let coins_before = coins(&game);
@@ -359,44 +306,40 @@ fn exam_and_house_call_complete_in_order() {
     assert_eq!(coins(&game), coins_before + EXAM_COINS);
     assert_eq!(medic_xp(&game), EXAM_XP);
 
-    // House Call becomes offered; the objective is at Greyli.
-    now += 10;
-    offer_checked(&mut game, &naia, NAIA, HOUSE_CALL, now);
-    now += 10;
-    accept(&mut game, &naia, HOUSE_CALL, now);
-    now += 10;
-    let visited = talk(&mut game, &greyli, GREYLI, now);
-    assert!(visited.changed);
-    assert_eq!(counts(&game, HOUSE_CALL), vec![1]);
-    assert_eq!(pending_turnin(&game), Some(HOUSE_CALL));
+    assert_member_gate(&mut game, &naia, REVIVAL, &mut now);
+    let revival_items = [18_902, 18_696];
+    let before = reward_counts(&game, revival_items);
+    complete_revival(&fixture, &mut game, &naia, &mut now);
+    assert_eq!(reward_counts(&game, revival_items), before.map(|n| n + 1));
     assert_eq!(coins(&game), coins_before + EXAM_COINS);
-    now += 10;
-    release_end_screen(&mut game, &greyli, HOUSE_CALL, GREYLI, HOUSE_END_TEXT, now);
-    now += 10;
-    finish_quest(
-        &mut game,
-        &greyli,
-        HOUSE_CALL,
-        MEDIC,
-        HOUSE_COINS,
-        HOUSE_XP,
-        now,
-    );
-
-    assert_eq!(coins(&game), coins_before + EXAM_COINS + HOUSE_COINS);
-    assert_eq!(medic_xp(&game), EXAM_XP + HOUSE_XP);
-
-    // A duplicated 49/14 pays nothing.
+    assert_eq!(medic_xp(&game), EXAM_XP + REVIVAL_XP);
     now += 10;
     assert_packet_changes_nothing(
         &mut game,
-        &greyli,
+        &naia,
+        &quest_end_reply(REVIVAL),
+        now,
+        "duplicate Revival turn-in",
+    );
+
+    assert_member_gate(&mut game, &naia, HOUSE_CALL, &mut now);
+    let house_items = [2_239, 18_754];
+    let before = reward_counts(&game, house_items);
+    complete_house_call(&mut game, &naia, &gordon, &greyli, &mut now);
+    assert_eq!(reward_counts(&game, house_items), before.map(|n| n + 1));
+    assert_eq!(coins(&game), coins_before + EXAM_COINS + HOUSE_COINS);
+    assert_eq!(medic_xp(&game), EXAM_XP + REVIVAL_XP + HOUSE_XP);
+
+    now += 10;
+    assert_packet_changes_nothing(
+        &mut game,
+        &gordon,
         &quest_end_reply(HOUSE_CALL),
         now,
         "duplicate House Call turn-in",
     );
     assert_eq!(coins(&game), coins_before + EXAM_COINS + HOUSE_COINS);
-    assert_eq!(medic_xp(&game), EXAM_XP + HOUSE_XP);
+    assert_eq!(medic_xp(&game), EXAM_XP + REVIVAL_XP + HOUSE_XP);
 }
 
 #[test]
@@ -411,6 +354,7 @@ fn take_your_vitamins_requires_house_call() {
     let coins_before = coins(&game);
 
     complete_exam(&mut game, &naia, &mut now);
+    complete_revival(&fixture, &mut game, &naia, &mut now);
     assert_eq!(coins(&game), coins_before + EXAM_COINS);
 
     // The prerequisite is missing: Gordon offers nothing.
@@ -431,7 +375,7 @@ fn take_your_vitamins_requires_house_call() {
             .contains_key(&VITAMINS)
     );
 
-    complete_house_call(&mut game, &mut now);
+    complete_house_call(&mut game, &naia, &gordon, &greyli, &mut now);
     let coins_after_house = coins(&game);
     let xp_after_house = medic_xp(&game);
     assert_eq!(coins_after_house, coins_before + EXAM_COINS + HOUSE_COINS);
@@ -516,9 +460,10 @@ fn medic_xp_goes_to_medic_not_the_active_job() {
     let greyli = npc_character(GREYLI);
     learn_medic(&mut game, &naia, &mut now);
     complete_exam(&mut game, &naia, &mut now);
-    complete_house_call(&mut game, &mut now);
+    complete_revival(&fixture, &mut game, &naia, &mut now);
+    complete_house_call(&mut game, &naia, &gordon, &greyli, &mut now);
     let medic_before = medic_xp(&game);
-    assert_eq!(medic_before, EXAM_XP + HOUSE_XP);
+    assert_eq!(medic_before, EXAM_XP + REVIVAL_XP + HOUSE_XP);
 
     // T278 enables 3090004, offered first at Gordon; accepting it exposes the
     // vitamins branch without paying the pills reward.
@@ -590,7 +535,14 @@ fn refusals_and_replay_change_nothing() {
     assert_eq!(counts(&game, EXAM), vec![0]);
     assert_eq!(saved(&game), before, "the wrong NPC changed the save");
 
-    // Forged accept for a quest offered by another giver changes nothing.
+    // Neither a later step nor a quest from another giver can be accepted.
+    assert_packet_changes_nothing(
+        &mut game,
+        &naia,
+        &quest_reply(REVIVAL, true),
+        now + 1,
+        "forged Revival accept",
+    );
     assert_packet_changes_nothing(
         &mut game,
         &naia,
@@ -707,8 +659,15 @@ fn refusals_and_replay_change_nothing() {
         offered
             .replies
             .iter()
-            .any(|packet| has_family(packet, 49, 1, Some(HOUSE_CALL))),
-        "House Call must follow the completed exam"
+            .any(|packet| has_family(packet, 49, 1, Some(REVIVAL))),
+        "Operation: Revival must follow the completed exam"
+    );
+    assert_packet_changes_nothing(
+        &mut game,
+        &naia,
+        &quest_reply(HOUSE_CALL, true),
+        now + 3,
+        "cannot accept House Call in place of Revival",
     );
 }
 
@@ -726,18 +685,12 @@ fn relog_preserves_completed_history() {
     learn_medic(&mut game, &naia, &mut now);
     complete_exam(&mut game, &naia, &mut now);
 
-    // Start House Call and disconnect while the 49/13 is held.
-    now += 10;
-    offer_checked(&mut game, &naia, NAIA, HOUSE_CALL, now);
-    now += 10;
-    accept(&mut game, &naia, HOUSE_CALL, now);
-    now += 10;
-    let talked = talk(&mut game, &greyli, GREYLI, now);
-    assert!(talked.changed);
-    assert_eq!(pending_turnin(&game), Some(HOUSE_CALL));
+    complete_revival(&fixture, &mut game, &naia, &mut now);
+    let gordon = npc_character(GORDON);
+    hold_house_call(&mut game, &naia, &gordon, &greyli, &mut now);
 
     let save_path = fixture.path().join("gameplay-save.json");
-    let character = naia.clone();
+    let character = gordon;
     let held = game.state();
     let snapshot = game_store::Snapshot {
         character: character.clone(),
@@ -753,7 +706,8 @@ fn relog_preserves_completed_history() {
     );
     game = fixture.game(loaded.gameplay);
     assert_eq!(quest_status(&game, HOUSE_CALL), QuestStatus::Active);
-    assert_eq!(counts(&game, HOUSE_CALL), vec![1]);
+    assert_eq!(counts(&game, REVIVAL), [10, 1]);
+    assert_eq!(counts(&game, HOUSE_CALL), [1, 1, 1]);
     assert_eq!(pending_turnin(&game), Some(HOUSE_CALL));
     assert_eq!(
         game.state()
@@ -761,14 +715,14 @@ fn relog_preserves_completed_history() {
             .as_ref()
             .unwrap()
             .pending_turnin_actor,
-        Some(GREYLI),
+        Some(GORDON),
         "the held end-screen speaker survives the envelope"
     );
 
     // Resume: the reconnect visibility batch re-sends the held 49/13 with the
     // speaker's 35/2, then the 49/14 settles the saved pending turn-in. The open
     // dialogue itself is session state and is correctly gone after a reconnect.
-    let visibility_character = character_at(0, content_position("sanctuary.json", GREYLI));
+    let visibility_character = character_at(0, content_position("sanctuary.json", GORDON));
     let packets = game
         .update_npc_visibility(&visibility_character)
         .expect("relog NPC visibility");
@@ -778,8 +732,8 @@ fn relog_preserves_completed_history() {
         .expect("the held end screen is re-sent after relog");
     assert_eq!(
         u64::from_le_bytes(end[6..14].try_into().unwrap()),
-        GREYLI,
-        "the re-sent end screen must name Greyli"
+        GORDON,
+        "the re-sent end screen must name Gordon"
     );
     assert_eq!(
         end_text_id(end),
@@ -804,9 +758,9 @@ fn relog_preserves_completed_history() {
     assert_eq!(
         final_coins,
         EXAM_COINS + HOUSE_COINS + VITAMIN_COINS,
-        "the three chapter rewards"
+        "Revival grants no coins"
     );
-    assert_eq!(final_xp, EXAM_XP + HOUSE_XP + VITAMIN_XP);
+    assert_eq!(final_xp, EXAM_XP + REVIVAL_XP + HOUSE_XP + VITAMIN_XP);
 
     // Reconnect with the finished chapter: history and balances survive.
     let expected = game.state();
@@ -820,7 +774,7 @@ fn relog_preserves_completed_history() {
     assert_eq!(loaded.gameplay.as_ref(), Some(&expected));
     game = fixture.game(loaded.gameplay);
     assert_eq!(saved(&game), final_bytes, "reload changed the save bytes");
-    for quest_id in [EXAM, HOUSE_CALL, VITAMINS] {
+    for quest_id in [EXAM, REVIVAL, HOUSE_CALL, VITAMINS] {
         assert_eq!(
             quest_status(&game, quest_id),
             QuestStatus::Completed,
@@ -848,18 +802,18 @@ fn relog_preserves_completed_history() {
     );
 
     // Old packets pay nothing after the reload.
-    for quest_id in [EXAM, HOUSE_CALL, VITAMINS] {
-        let greyli = npc_character(GREYLI);
+    for (quest_id, actor) in [(EXAM, NAIA), (REVIVAL, NAIA), (HOUSE_CALL, GORDON), (VITAMINS, GREYLI)] {
+        let character = npc_character(actor);
         assert_packet_changes_nothing(
             &mut game,
-            &greyli,
+            &character,
             &quest_end_reply(quest_id),
             now + 1,
             "replayed turn-in after relog",
         );
         assert_packet_changes_nothing(
             &mut game,
-            &greyli,
+            &character,
             &quest_reply(quest_id, true),
             now + 2,
             "replayed accept after relog",
@@ -875,7 +829,7 @@ fn two_medics_progress_independently() {
     let fixture = Fixture::new();
     let first_character = npc_character(NAIA);
     let second_character = npc_character_for(SECOND_CHARACTER, NAIA);
-    let mut first = fixture.game(None);
+    let mut first = chapter_game(&fixture);
     let mut second = fixture.game_as(SECOND_CHARACTER, None);
     let mut now = 7_000;
     learn_medic(&mut first, &first_character, &mut now);
@@ -908,6 +862,30 @@ fn two_medics_progress_independently() {
     );
     assert_eq!(medic_xp(&first), EXAM_XP);
     assert_eq!(medic_xp(&second), EXAM_XP);
+
+    now += 30;
+    offer_checked(&mut first, &first_character, NAIA, REVIVAL, now);
+    now += 10;
+    accept(&mut first, &first_character, REVIVAL, now);
+    let mut state = first.state();
+    seed_quest(&mut state, REVIVAL, QuestStatus::Active, &[9, 0]);
+    first = fixture.game(Some(state));
+    let before = saved(&first);
+    complete_revival(&fixture, &mut second, &second_character, &mut now);
+    assert_eq!(saved(&first), before, "another Medic's payout changed this save");
+    assert_eq!(counts(&first, REVIVAL), [9, 0]);
+    assert_eq!(counts(&second, REVIVAL), [10, 1]);
+    assert_eq!(medic_xp(&second), EXAM_XP + REVIVAL_XP);
+    assert_no_offer(&mut first, &first_character, NAIA, &mut now, "only nine patients");
+    assert_eq!(pending_turnin(&first), None);
+    assert_packet_changes_nothing(
+        &mut first,
+        &first_character,
+        &quest_end_reply(REVIVAL),
+        now + 1,
+        "premature Revival turn-in",
+    );
+    assert_eq!(medic_xp(&first), EXAM_XP);
 }
 
 #[test]

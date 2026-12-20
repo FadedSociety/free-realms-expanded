@@ -37,6 +37,14 @@ pub(super) fn minigame(sub: u8, _instance: i32, id: u32) -> Vec<u8> {
     }
     b
 }
+/// 41/121 ends the native encounter hub (as in a mid-race quit). A Lua-only cancellation
+/// leaves Ui.IsInHub() set, disabling the Atlas even after combat and zoning have ended.
+pub(super) fn terminate(id: u32, instance: i32) -> Vec<u8> {
+    let mut packet = encounter_header(121, id, instance);
+    packet.push(0);
+    packet
+}
+
 /// A run left before its results still ends on the client: its game over (39/18), then the
 /// remove (39/19, exact header only), as a finished run's end does. 39/19 alone left the client's
 /// minigame manager open (it logged `LeaveMiniGame` with no `OnGameOver`) and every menu locked
@@ -59,9 +67,9 @@ pub(super) fn objective(sub: u8, id: i32, value: i32) -> Vec<u8> {
     b.extend(value.to_le_bytes());
     b
 }
-pub(super) fn objective_complete(id: i32) -> Vec<u8> {
+pub(super) fn objective_complete(id: i32, points: u32) -> Vec<u8> {
     let mut b = objective(3, id, 0);
-    b.extend(OBJECTIVE_AWARD_SCORE.to_le_bytes());
+    b.extend(points.to_le_bytes());
     b
 }
 pub(super) fn rules(combat: bool) -> Vec<u8> {
@@ -170,6 +178,19 @@ fn attack(
     }
     b
 }
+/// 35/4 (008e5e90, 00963ad0): absolute destination, facing, vertical impulse.
+/// Leave movement to the client's collision solver and normal position reports.
+pub(super) fn knockback(guid: u64, id: i32, end: [f32; 3], face: [f32; 3]) -> Vec<u8> {
+    let mut b = header(35, 4);
+    b.extend(guid.to_le_bytes());
+    b.extend(id.to_le_bytes());
+    for v in end.into_iter().chain([1.]).chain(face).chain([0., 0.]) {
+        b.extend(v.to_le_bytes());
+    }
+    b
+}
+
+
 /// 35/8 SetAnimation (client reader `0x008e5dd0`); also world events' writer.
 /// Public because the gateway binary (and its embedded test harnesses) is a
 /// separate crate from this library and must not add a fourth copy (T507).
@@ -182,15 +203,27 @@ pub fn animation(guid: u64, id: i32, base: bool) -> Vec<u8> {
     b
 }
 pub(super) fn movement(guid: u64, p: [f32; 3], heading: [f32; 3]) -> Vec<u8> {
+    movement_state(guid, p, heading, 1)
+}
+pub(super) fn movement_state(guid: u64, p: [f32; 3], heading: [f32; 3], state: u8) -> Vec<u8> {
     // Movement is standalone opcode125, not a BasePlayerUpdate subpacket.
     let mut b = 125_u16.to_le_bytes().to_vec();
     b.extend(guid.to_le_bytes());
     for v in p.into_iter().chain(heading) {
         b.extend(v.to_le_bytes());
     }
-    b.extend([1, 0]); // Community NPC movement state; position/heading are authoritative.
+    b.extend([state, 0]);
     b
 }
+/// A 35/12 row with no cursor byte (has-cursor and trailing flag both zero).
+pub(super) fn clear_hover(guid: u64) -> Vec<u8> {
+    let mut b = header(35, 12);
+    b.extend(1_i32.to_le_bytes());
+    b.extend(guid.to_le_bytes());
+    b.extend([0, 0]);
+    b
+}
+
 /// 35/12 for one actor: its hover cursor, which is what lets the client click it or press X
 /// (`npc_presentation.rs` has the reader). Flag byte 0, as `relevance` sends (R).
 pub(super) fn hover(guid: u64, cursor: u8) -> Vec<u8> {
@@ -206,7 +239,7 @@ const COMBAT_CURSOR: u8 = 1;
 const TALK_CURSOR: u8 = 5;
 const FIGHT_CURSOR: u8 = 11;
 
-/// 35/12 for open-world enemies (and a guide first, with the talk cursor).
+/// 35/12 for open-world enemies and battle starters (and a guide first, with the talk cursor).
 pub(super) fn relevance(guids: &[u64], guide: bool) -> Vec<u8> {
     relevance_with(guids, guide, COMBAT_CURSOR)
 }
@@ -214,8 +247,10 @@ pub(super) fn relevance(guids: &[u64], guide: bool) -> Vec<u8> {
 /// L1213 (A43): 35/12 for the enemies of an instance fight. Live gave them cursor 11 (p12: all
 /// 52 Bixie Soldier, Battlemage and wave-wolf rows). With it and the live reach (`reach`), the
 /// client keeps its press-X prompt off them and a click attacks (native, 2026-11-14).
-pub(super) fn instance_relevance(guids: &[u64], guide: bool) -> Vec<u8> {
-    relevance_with(guids, guide, FIGHT_CURSOR)
+/// The guide needs a talk cursor but never an enemy dot. Send both batches after AddNpc.
+pub(super) fn instance_relevance(guids: &[u64], guide: bool) -> impl Iterator<Item = Vec<u8>> + '_ {
+    field_marker::instance_dots(&guids[usize::from(guide)..])
+        .chain(std::iter::once(relevance_with(guids, guide, FIGHT_CURSOR)))
 }
 
 fn relevance_with(guids: &[u64], guide: bool, cursor: u8) -> Vec<u8> {
@@ -279,9 +314,9 @@ pub fn zone_begin_packet(zone: &ZoneTransition) -> Vec<u8> {
 }
 
 /// AddNpc `interact_range` (+133) for an engine actor: the guide 12 m, an instance enemy 100, an
-/// open-world enemy 0, the rest (the exit door, captives, talkers, pickups) 3 m. The client's
-/// press-X prompt picks the nearest interactive actor whose range covers the player (`sub_BAF6E0`
-/// 00baf6e0 reads it at actor +0x1818); the Kaboomers' 3 m drew it over them (owner, rc-0137),
+/// open-world enemy 0, captives, talkers and pickups 3. The X prompt's distance test is separate:
+/// 00baf6e0 reads actor +0x1818 (AddNpc float +237 or the session default).
+/// The Kaboomers' 3 drew the prompt over them (owner, rc-0137),
 /// and so did every dungeon enemy whose hit comes from its rank (owner 2026-11-13: "add an
 /// identifier for enemies spawned in dungeons and inside instances"). `enemy` is that marker.
 /// L1213 (A43): an instance enemy with reach 0 could not be clicked at all (the click walked the
@@ -304,16 +339,35 @@ pub(super) const OBJECT_REACH: i32 = 3;
 /// Live's AddNpc reach for an instance hostile (p12).
 const INSTANCE_ENEMY_REACH: i32 = 100;
 
+pub(super) struct SpawnMotion {
+    pub stand: i32,
+    pub speed: f32,
+}
+
+pub(super) const STANDING: SpawnMotion = SpawnMotion { stand: 1, speed: 3.0 };
+
+/// The same friendly disposition and interaction range as a world battle marker
+/// (`content_spawn_template`), retaining this actor's name, texture, scale and motion.
+pub(super) fn spawn_starter(template: &[u8], a: &Actor, position: [f32; 3]) -> Vec<u8> {
+    let mut packet = spawn_actor(template, a, position, 1, None, 100, STANDING);
+    // Last five AddNpc words follow the variable strings. As for static entrances,
+    // ActiveProfile must not take precedence over the crossed-swords NameplateImageId.
+    let end = packet.len();
+    packet[end - 20..end - 16].fill(0);
+    packet[end - 4..].copy_from_slice(&default_battle_icon().to_le_bytes());
+    packet
+}
+
 pub(super) fn spawn_actor(
     template: &[u8],
     a: &Actor,
     position: [f32; 3],
     disposition: i32,
     enemy_name_scale: Option<f32>,
-    instance: bool,
-    stand_animation: i32,
+    interact_range: i32,
+    motion: SpawnMotion,
 ) -> Vec<u8> {
-    let enemy = enemy_name_scale.is_some();
+    use director::fight::EnemyPlate;
     let mut b = template.to_vec();
     b[4..12].copy_from_slice(&a.guid.to_le_bytes());
     b[12..16].copy_from_slice(&a.name_id.to_le_bytes());
@@ -325,23 +379,44 @@ pub(super) fn spawn_actor(
     for (i, v) in position.into_iter().enumerate() {
         b[37 + i * 4..41 + i * 4].copy_from_slice(&v.to_le_bytes());
     }
+    if let Some(heading) = a.heading {
+        let (x, z) = heading.sin_cos();
+        for (word, value) in b[53..69].chunks_exact_mut(4).zip([x, 0., z, 0.]) {
+            word.copy_from_slice(&value.to_le_bytes());
+        }
+    }
     b[69..73].copy_from_slice(&0_i32.to_le_bytes());
     b[77..81].copy_from_slice(&disposition.to_le_bytes());
-    b[128..132].copy_from_slice(&3.0_f32.to_le_bytes());
-    b[133..137].copy_from_slice(&reach(disposition, enemy, instance).to_le_bytes());
+    // Both Bullseye and the Hooligan carry their own bows in the ActorSet.
+    // The combat packet must also select the Archer wield group.
+    if matches!(a.model_id, 425 | 520) {
+        b[102..106].copy_from_slice(&11_i32.to_le_bytes());
+    }
+    b[128..132].copy_from_slice(&motion.speed.to_le_bytes());
+    b[133..137].copy_from_slice(&interact_range.to_le_bytes());
     b[137..141].copy_from_slice(&2_i32.to_le_bytes());
     b[141..145].copy_from_slice(&3_i32.to_le_bytes());
-    b[145..149].copy_from_slice(&stand_animation.to_le_bytes());
+    b[145..149].copy_from_slice(&motion.stand.to_le_bytes());
     // AddNpc flag 41 (+273 in the decoded record) sets actor +0x141 bit 0
     // at 0092f94a. ProxiedCharacter__Process tests MSB-first bit 15 at
     // 00974682 to show the model-anchored HP bar even without selection.
-    b[173] = u8::from(enemy);
+    // Scenery can hide its label without ever requesting a combat bar.
+    if a.nameplate.is_some() || enemy_name_scale.is_some() {
+        b[110] = u8::from(a.nameplate == Some(EnemyPlate::Hidden));
+    }
+    b[173] = 0;
     if let Some(scale) = enemy_name_scale {
-        // Override flag 41's double-sized label (0092FA16 -> actor+0xF3C, 0097414B).
-        b[326..330].copy_from_slice(&scale.to_le_bytes());
+        // p12 Frostfang: ordinary wolves hide their names, only the Alpha forces its bar.
+        // An explicit native plate leaves the client to size the text (0097414B).
+        b[173] = u8::from(matches!(a.nameplate, None | Some(EnemyPlate::Prominent)));
+        let name_scale = if a.nameplate.is_none() { scale } else { 0.0 };
+        b[326..330].copy_from_slice(&name_scale.to_le_bytes());
     }
     b[233..237].copy_from_slice(&2_i32.to_le_bytes());
     replace_string(&mut b, 106, &a.name);
+    if !a.tint_alias.is_empty() {
+        replace_string(&mut b, 85, &a.tint_alias);
+    }
     replace_string(&mut b, 81, &a.texture_alias);
     b
 }
@@ -398,18 +473,22 @@ impl EncounterEngine {
         }
     }
 
-    /// PlayClient (0x0093083b) plays 35/3's composite at the removed actor's current
-    /// position. The arena shares that removal, so no separate effect packet is needed.
-    pub(super) fn enemy_death_packet(&self, guid: u64, delay_ms: u32) -> Vec<u8> {
-        let mut removal = templates::Death::default();
-        if let Some(effect_id) = self.fight_run().and_then(|run| {
+    pub(super) fn enemy_death_packets(&self, guid: u64, delay_ms: u32, replies: &mut Vec<Vec<u8>>) {
+        let burst = self.fight_run().and_then(|run| {
             let fight = run.definition();
             let slot = &fight.roster[run.slot_of(guid)?];
             fight.resolved.get(&slot.kind)?.death_effect_id
-        }) {
-            removal.effect_id = effect_id;
+        });
+        if let Some(effect) = burst {
+            // 35/3 clears pending effects (0096b520) and its own burst can miss on first use.
+            // Queue 35/16 AFTER removal: zero XYZ keeps it on the fading actor until its
+            // emitters load (0096bb80). Suppress the inline effect even on a warm client.
+            let removal = templates::Death { effect_id: 0, ..Default::default() };
+            replies.push(death_with(&removal, guid, delay_ms));
+            replies.push(composite_effect(guid, effect, [0.0; 3]));
+        } else {
+            replies.push(death(guid, delay_ms));
         }
-        death_with(&removal, guid, delay_ms)
     }
 
     /// The loaded wire data: templates, the death effect, the hit effects, packet 62 records.
@@ -424,7 +503,10 @@ impl EncounterEngine {
 pub struct PlayerHit {
     pub attacker: u64,
     pub target: u64,
+    /// Resolved damage including any excess on a lethal hit.
     pub dealt: u32,
+    /// Only the live 35/35 statement shows negative remaining HP (p12 t=408.8).
+    pub overkill: u32,
     /// The target's health after the hit, and its maximum.
     pub health: u32,
     pub max_health: u32,
@@ -449,7 +531,7 @@ pub fn player_hit(h: &PlayerHit) -> Vec<Vec<u8>> {
     packets.push(attack(
         h.attacker,
         h.target,
-        h.dealt,
+        h.dealt.min(i32::MAX as u32),
         h.health,
         h.max_health,
         h.effect.unwrap_or(0),
@@ -513,9 +595,14 @@ pub struct Tag {
 pub enum How {
     #[default]
     Bubble,
+    White,
     Green,
     Red,
     System,
+    /// Speakerless, localized system notifications rather than actor dialogue.
+    NoticeRed,
+    NoticeGreen,
+    NoticeYellow,
 }
 
 /// One line an actor says: a client string id, or literal text when there is none.
@@ -731,7 +818,18 @@ pub fn detach(guid: u64, tag: i32) -> Vec<u8> {
 /// and no listener, the shape our server has already shown natively.
 pub fn say(guid: u64, line: &Line) -> Vec<u8> {
     match (line.text_id, &line.text) {
-        (Some(id), _) => crate::chat::actor_say(guid, id, line.how == How::Green),
+        (Some(id), _) => {
+            let colour = match line.how {
+                How::NoticeRed => return crate::chat::notice(id, 0),
+                How::NoticeGreen => return crate::chat::notice(id, 1),
+                How::NoticeYellow => return crate::chat::notice(id, 3),
+                How::White => Some(0), // 00b14cd9: 0180123c, 0xFFFFFF
+                How::Red => Some(1),
+                How::Green => Some(3),
+                How::Bubble | How::System => None,
+            };
+            crate::chat::actor_say(guid, id, colour)
+        }
         (None, text) => crate::chat::system(text.as_deref().unwrap_or_default()),
     }
 }
@@ -801,12 +899,13 @@ impl EncounterEngine {
     pub(in crate::encounter) fn spawn(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
         let (enemy, instance) = (disposition == 0, self.active());
         let scale = enemy.then_some(self.wire_state.data.enemy_name_scale);
-        spawn_actor(&self.content.template, a, position, disposition, scale, instance, 1)
-    }
-
-    /// A hostile-flagged actor that is not an enemy (the exit door, made friendly at once): it
-    /// keeps its press-X prompt.
-    pub(in crate::encounter) fn spawn_object(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
-        spawn_actor(&self.content.template, a, position, disposition, None, false, 1)
+        let range = reach(disposition, enemy, instance);
+        // The native movement queue advances at actor +0x3ec. A slower AddNpc
+        // leaves the model behind its first chase steps until it snaps forward.
+        let mut motion = STANDING;
+        if instance && enemy && let Some(b) = self.behaviour_of.get(&a.guid) {
+            motion.speed = b.move_speed;
+        }
+        spawn_actor(&self.content.template, a, position, disposition, scale, range, motion)
     }
 }

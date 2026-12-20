@@ -127,11 +127,15 @@ fn clean_shaven_changes_self_data_and_add_pc_and_survives_relog() {
 
     let outcome = gateway.handle_at(&wrap(&request(10, CARD)), 1_000).unwrap();
     assert!(outcome.gameplay_changed && outcome.state_changed);
-    assert_eq!(
-        outcome.nearby,
-        [expected_change()],
-        "the viewers get the 35/39"
-    );
+    assert_eq!(outcome.nearby.len(), 2);
+    assert_eq!(outcome.nearby[0], expected_change(), "the viewers get the 35/39");
+    let trophy = &outcome.nearby[1];
+    assert_eq!(&trophy[..4], &[35, 0, 16, 0]);
+    assert_eq!(&trophy[4..12], &1u64.to_le_bytes());
+    assert_eq!(&trophy[20..24], &15895i32.to_le_bytes(), "Stylist bronze trophy");
+    let mut complete = vec![150, 0, 3, 0, 0, 0];
+    complete.extend(1090519292u32.to_le_bytes());
+    assert!(contains(&outcome.replies, &complete), "the player earned Stylist");
     assert!(
         contains(&outcome.replies, &wrap(&expected_change())),
         "and so does the player"

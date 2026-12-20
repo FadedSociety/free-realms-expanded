@@ -1,10 +1,11 @@
-//! Original Cooking GFx protocol with reconstructed six-phase tuning.
+//! Original Cooking GFx protocol with reconstructed phase tuning.
 //!
 //! The caller must stage this clonable service together with inventory, apply
 //! `transaction` atomically, and persist before committing either state. The
 //! Movie reports are validated, not simulated. Game46 selection and phase tuning
 //! remain reconstructed; recipe rewards come from the local catalog.
 use crate::activity_portal::OfferText;
+use crate::recipe_book::{assign_stat, has_ingredients};
 use crate::recipes::{CraftingJob, RecipeCatalog, RecipeFile};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -22,6 +23,39 @@ const MAX_PAYLOAD: usize = 4096;
 const FIRST_INSTANCE: i32 = 46_000_001;
 const STAGES: [i32; 6] = [1, 2, 3, 6, 17, 7];
 const INGREDIENTS: [i32; 6] = [10, 24, 40, 49, 46, 46];
+
+// Indices in the validated cooking.json phase templates, in movie order.
+// The soup and goulash use the same five operations but prepare the leaf
+// and fruit in opposite orders. Keep the existing six-round reconstruction
+// for recipes whose full sequence or stage tuning is not supported here.
+struct PhasePlan {
+    templates: &'static [usize],
+    leaf: i32,
+    fruit: i32,
+}
+
+impl CookingState {
+    fn plan(&self) -> PhasePlan {
+        // Version 1 runs were always offered all six rows, even for these recipes.
+        match (self.version, self.active_recipe_key.as_deref()) {
+            (2, Some("chef.savory_spiralmint_soup")) => PhasePlan {
+                templates: &[1, 2, 3, 4, 5],
+                leaf: 26,  // Spiralmint
+                fruit: 39, // Bumbleberry
+            },
+            (2, Some("chef.glerga_s_gourmet_goulash")) => PhasePlan {
+                templates: &[2, 1, 3, 4, 5],
+                leaf: 24,  // Rainleaf
+                fruit: 41, // Stainberry
+            },
+            _ => PhasePlan {
+                templates: &[0, 1, 2, 3, 4, 5],
+                leaf: INGREDIENTS[1],
+                fruit: INGREDIENTS[2],
+            },
+        }
+    }
+}
 
 #[derive(Clone, Debug, Deserialize)]
 struct Content {
@@ -50,18 +84,23 @@ struct Phase {
     data: [i32; 11],
 }
 impl Phase {
-    fn row(&self, game_id: i32) -> String {
+    fn row(&self, game_id: i32, sequence: i32, plan: &PhasePlan) -> String {
         let mut values = vec![
             self.id,
             game_id,
-            self.sequence,
+            sequence,
             self.duration,
             self.objective_id,
             self.start_id,
             self.end_id,
             self.stage_type,
         ];
-        values.extend(self.data);
+        values.push(match self.stage_type {
+            2 => plan.leaf,
+            3 => plan.fruit,
+            _ => self.data[0],
+        });
+        values.extend_from_slice(&self.data[1..]);
         values
             .iter()
             .map(i32::to_string)
@@ -205,7 +244,7 @@ impl Cooking {
     }
 
     pub fn validate_state(state: &CookingState) -> io::Result<()> {
-        if state.version != 1
+        if !matches!(state.version, 1 | 2)
             || state.next_instance_id < FIRST_INSTANCE
             || state.completed > (state.next_instance_id - FIRST_INSTANCE) as u32
             || state
@@ -230,8 +269,12 @@ impl Cooking {
             {
                 return Err(invalid("invalid saved cooking run"));
             }
+            let rounds = state.plan().templates.len();
+            if a.round_stats[rounds..].iter().flatten().any(Option::is_some) {
+                return Err(invalid("saved cooking round outside recipe"));
+            }
             let mut unfinished = false;
-            for round in &a.round_stats {
+            for round in &a.round_stats[..rounds] {
                 for (kind, value) in round.iter().enumerate() {
                     if let Some(value) = value {
                         if (kind == 3 && *value > 3600.0) || (kind != 3 && value.fract() != 0.0) {
@@ -263,7 +306,7 @@ impl Cooking {
                 return Err(invalid("invalid saved cooking victory"));
             }
             if a.phase == CookingPhase::Won {
-                validate_totals(a)?;
+                validate_totals(a, rounds)?;
             }
         }
         Ok(())
@@ -302,7 +345,7 @@ impl Cooking {
             .ok_or_else(|| invalid("unknown cooking recipe"))?;
         if !learned
             || recipe.job_rank.is_some_and(|required| job_rank < required)
-            || !has_ingredients(&recipe.consumes, available)
+            || !has_ingredients(recipe.consumes.iter().copied(), available)
         {
             return Err(invalid(
                 "cooking recipe is locked or ingredients are missing",
@@ -312,6 +355,7 @@ impl Cooking {
         let next = id
             .checked_add(1)
             .ok_or_else(|| invalid("cooking instance IDs exhausted"))?;
+        self.state.version = 2;
         self.state.next_instance_id = next;
         self.state.active_recipe_key = Some(recipe_key.to_owned());
         self.state.active = Some(CookingRun {
@@ -337,6 +381,18 @@ impl Cooking {
             .as_deref()
             .unwrap_or(&self.content.recipe.key);
         &self.recipes[key]
+    }
+
+    pub(crate) fn perfect_fruit_smash(&self) -> bool {
+        // GameData.STAT_ROUND_PERFECT_ACTIONS is 2. Other rounds and the
+        // whole-game total include perfect hits that were not fruit smashes.
+        const PERFECT: usize = 2;
+        self.state.active.as_ref().is_some_and(|run| {
+            run.phase == CookingPhase::Won
+                && self.state.plan().templates.iter().zip(&run.round_stats).any(|(&i, stats)| {
+                    STAGES[i] == 3 && stats[PERFECT].is_some_and(|n| n >= 1.0)
+                })
+        })
     }
 
     fn selected_game_id(&self) -> i32 {
@@ -446,6 +502,8 @@ impl Cooking {
             return Ok(CookingOutcome::default());
         };
         let mut out = CookingOutcome::default();
+        let plan = self.state.plan();
+        let rounds = plan.templates.len();
         let fields: Vec<_> = message.split('\t').collect();
         match fields.as_slice() {
             ["OnConnectMsg"] | ["FRServer_Connect"] => {}
@@ -459,12 +517,10 @@ impl Cooking {
                     return Ok(out);
                 }
                 let mut messages = vec![format!("OnGameDataMsg\t{game_id}")];
-                messages.extend(
-                    self.content
-                        .phases
-                        .iter()
-                        .map(|p| format!("OnPhaseDataMsg\t{}", p.row(game_id))),
-                );
+                messages.extend(plan.templates.iter().enumerate().map(|(index, &template)| {
+                    let row = self.content.phases[template].row(game_id, index as i32 + 1, &plan);
+                    format!("OnPhaseDataMsg\t{row}")
+                }));
                 messages.push("OnDataComplete".into());
                 out.replies = messages
                     .iter()
@@ -486,7 +542,10 @@ impl Cooking {
                 if !value.is_finite() || !(0.0..=1_000_000_000.0).contains(&value) {
                     return Err(invalid("invalid cooking statistic"));
                 }
-                if let Some(round) = STAGES.iter().position(|s| *s == stage).filter(|_| kind < 4) {
+                if let Some(round) = plan.templates.iter()
+                    .position(|&i| STAGES[i] == stage)
+                    .filter(|_| kind < 4)
+                {
                     if a.round_stats[..round]
                         .iter()
                         .any(|r| r.iter().any(Option::is_none))
@@ -499,7 +558,7 @@ impl Cooking {
                     }
                     assign_stat(&mut a.round_stats[round][kind], value)?;
                 } else if stage == -1 && (4..=7).contains(&kind) {
-                    if a.round_stats.iter().any(|r| r.iter().any(Option::is_none))
+                    if a.round_stats[..rounds].iter().flatten().any(Option::is_none)
                         || (kind != 4 && value.fract() != 0.0)
                         || (kind == 4 && value > 21_600.0)
                     {
@@ -526,12 +585,12 @@ impl Cooking {
                     return Ok(out);
                 }
                 if a.phase != CookingPhase::Playing
-                    || a.round_stats.iter().any(|r| r.iter().any(Option::is_none))
+                    || a.round_stats[..rounds].iter().flatten().any(Option::is_none)
                     || a.game_stats.iter().any(Option::is_none)
                 {
-                    return Err(invalid("cooking victory before six rounds"));
+                    return Err(invalid("cooking victory before recipe completion"));
                 }
-                validate_totals(a)?;
+                validate_totals(a, rounds)?;
                 a.phase = CookingPhase::Won;
                 a.score = score;
                 next.completed = next
@@ -581,7 +640,7 @@ impl Cooking {
             ["FRServer_StopLevel", level, won] => {
                 // The original StopLevel has the same final-field quote bug.
                 let won = won.strip_suffix(')').unwrap_or(won);
-                if !(1..=6).contains(&level.parse::<u32>().map_err(invalid)?)
+                if !(1..=rounds).contains(&level.parse::<usize>().map_err(invalid)?)
                     || !matches!(won, "0" | "1")
                 {
                     return Err(invalid("invalid cooking stop"));
@@ -743,20 +802,12 @@ fn validate_content(c: &Content, recipes: &HashMap<String, Recipe>) -> io::Resul
     Ok(())
 }
 
-fn assign_stat(slot: &mut Option<f64>, value: f64) -> io::Result<()> {
-    if slot.is_some_and(|old| old != value) {
-        return Err(invalid("cooking statistic replay changed value"));
-    }
-    *slot = Some(value);
-    Ok(())
-}
-fn validate_totals(a: &CookingRun) -> io::Result<()> {
+fn validate_totals(a: &CookingRun, rounds: usize) -> io::Result<()> {
     // CookingGameClient.onWin reports the sum of each action category after
-    // six roundCompleted calls. The final timer is a cumulative stopwatch.
+    // the recipe's last round. The final timer is a cumulative stopwatch.
     let missing = || invalid("missing cooking statistics");
     for kind in 0..3 {
-        let expected = a
-            .round_stats
+        let expected = a.round_stats[..rounds]
             .iter()
             .map(|r| r[kind])
             .sum::<Option<f64>>()
@@ -765,8 +816,7 @@ fn validate_totals(a: &CookingRun) -> io::Result<()> {
             return Err(invalid("inconsistent cooking action totals"));
         }
     }
-    let rounds: f64 = a
-        .round_stats
+    let rounds: f64 = a.round_stats[..rounds]
         .iter()
         .map(|r| r[3])
         .sum::<Option<f64>>()
@@ -914,17 +964,6 @@ fn load_recipes(directory: &Path) -> io::Result<HashMap<String, Recipe>> {
         return Err(invalid("recipe table has no Chef recipes"));
     }
     Ok(recipes)
-}
-
-fn has_ingredients(required: &[(i32, u32)], available: &[(i32, u32)]) -> bool {
-    required.iter().all(|(definition, needed)| {
-        available
-            .iter()
-            .filter(|(id, _)| id == definition)
-            .map(|(_, count)| u64::from(*count))
-            .sum::<u64>()
-            >= u64::from(*needed)
-    })
 }
 
 fn header_with_game(sub: u8, id: i32, game_id: i32) -> Vec<u8> {

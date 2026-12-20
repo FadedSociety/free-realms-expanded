@@ -1,3 +1,6 @@
+#[path = "support/ninja_chloe.rs"]
+mod chloe;
+
 use osfr_tools::{
     character_store::CharacterState,
     gameplay::{Gameplay, GameplayState, Outcome},
@@ -81,6 +84,9 @@ fn completed_chapter(
         selected_quest_id: None,
         auto_switch_selected: false,
         repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
     }
 }
 

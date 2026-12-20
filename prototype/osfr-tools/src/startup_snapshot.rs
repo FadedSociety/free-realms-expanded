@@ -376,7 +376,7 @@ impl StartupSnapshot {
                     .collect::<Vec<_>>();
                 startup_messages::build_journal_set(&entries)
             }
-            40 => self.build_coin_store(),
+            40 => self.build_coin_store(|_| true),
             41 => world::build_welcome_screen(&self.world.welcome_screen),
             42 => catalogues::build_opcode_14_marker(),
             43 => startup_messages::build_done_sending_preload_characters(),
@@ -458,7 +458,7 @@ impl StartupSnapshot {
         ))
     }
 
-    fn build_coin_store(&self) -> Vec<u8> {
+    pub(crate) fn build_coin_store(&self, in_season: impl Fn(i32) -> bool) -> Vec<u8> {
         let static_items = self
             .catalogues
             .coin_store
@@ -475,6 +475,7 @@ impl StartupSnapshot {
             .coin_store
             .dynamic_items
             .iter()
+            .filter(|entry| in_season(entry.id))
             .map(|entry| catalogues::CoinStoreEntry {
                 id: entry.id,
                 unknown_words: entry.unknown_words,

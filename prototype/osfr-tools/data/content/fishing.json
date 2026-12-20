@@ -374,7 +374,9 @@
       "source": "area and roster: client locale; levels: wiki; schools: L933 (R) positions (scene coordinates, y at the water surface -0.9) and models from the Sanctuary community fork BubbaJoeX 1ff876a src/Resources/Fishing.json pond sh_fishing_medpond (AGPL-3.0 data, credited in NOTICE). Models 1597, 1605, 1609 and 1617 are sg_2fish_trout_big, sg_2fish_trout_med, sg_3fish_trout_big and sg_3fish_trout_med in the client Models.txt (description: fishing models). Checked against the client terrain of this scene (osfr-terrain 2 m height grid of its .gcnk chunks): all 4 positions are over submerged ground, 5.1 to 8.4 m below that water surface (the fork's WaterHeight).",
       "junk": [
         "plastic_bag",
-        "rusty_can"
+        "rusty_can",
+        "soggy_stick_of_dynamite",
+        "stick_of_dynamite"
       ]
     },
     {
@@ -1752,6 +1754,54 @@
       "icon_id": 4423,
       "source_tags": {
         "junk": "(R) Client item table row (name, icon); the live game's junk rates are unknown, this weight is a reconstruction. Junk seen: notes Fisherman.md 'Other catches', video 0LCKMQz3zMs t=246, 272."
+      }
+    },
+    {
+      "key": "soggy_stick_of_dynamite",
+      "name": "Soggy Stick of Dynamite",
+      "name_id": 99964,
+      "type_id": 68002,
+      "minimum_level": 1,
+      "rarity": 1,
+      "difficulty": 1,
+      "selection_weight": 40,
+      "weight_kg": [
+        0.2,
+        1.0
+      ],
+      "size_weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "icon_id": 4436,
+      "source_tags": {
+        "junk": "410514/410516: Basin dynamite. Client items 68002 (soggy) and 68003 (dry). (R) Rate and size use the other quest junk; use the fishing stick icon 4436 for both catch cards as 68003 has no icon of its own."
+      }
+    },
+    {
+      "key": "stick_of_dynamite",
+      "name": "Stick of Dynamite",
+      "name_id": 99965,
+      "type_id": 68003,
+      "minimum_level": 1,
+      "rarity": 1,
+      "difficulty": 1,
+      "selection_weight": 40,
+      "weight_kg": [
+        0.2,
+        1.0
+      ],
+      "size_weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "icon_id": 4436,
+      "source_tags": {
+        "junk": "410514/410516: Basin dynamite. Client items 68002 (soggy) and 68003 (dry). (R) Rate and size use the other quest junk; use the fishing stick icon 4436 for both catch cards as 68003 has no icon of its own."
       }
     }
   ],

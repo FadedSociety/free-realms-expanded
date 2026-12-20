@@ -30,8 +30,8 @@
 //!
 //! ## Check reply (38/30)
 //!
-//! `i32 itemId, i32 categoryId(243), i32 bundleId(5021), i32 titleStringId(436474),
-//! i32 bodyStringId(436472), u8 success`. Lua `InventoryHandler.OnIsItemUsable` receives
+//! `i32 itemId, i32 categoryId(243), i32 bundleId(5021), i32 titleStringId,
+//! i32 bodyStringId, u8 success`. Lua `InventoryHandler.OnIsItemUsable` receives
 //! `(success, guid, catId, bundleId, titleStrId, bodyStrId)`; `success == 1` routes the dialog's
 //! Okay button to `EquipScreen.UseImmediateActivationItem(guid)`, any other value routes to the
 //! marketplace bundle instead.
@@ -87,10 +87,12 @@ pub const REWARD_KIND_MYSTERY_CHEST: i32 = 16;
 pub const CHECK_REPLY_CATEGORY_ID: i32 = 243;
 /// Marketplace bundle carried in the check reply.
 pub const CHECK_REPLY_BUNDLE_ID: i32 = 5021;
-/// Dialog title string id carried in the check reply.
+/// Confirmation title and body in the client locale.
 pub const CHECK_REPLY_TITLE_STRING_ID: i32 = 436474;
-/// Dialog body string id carried in the check reply.
 pub const CHECK_REPLY_BODY_STRING_ID: i32 = 436472;
+// Global.Text: the failure button visits the store, not the one-use confirmation.
+const KEY_REQUIRED_TITLE: i32 = 436473;
+const KEY_REQUIRED_BODY: i32 = 436467;
 /// Reward bundle entry type for a plain item.
 pub const ENTRY_TYPE_ITEM: i32 = 1;
 
@@ -140,12 +142,17 @@ pub fn parse_request(bytes: &[u8]) -> io::Result<Option<Request>> {
 /// `success == true` (byte 1) makes the dialog's Okay button send the use request for this
 /// instance; `false` routes Okay to the marketplace bundle instead.
 pub fn check_reply(item_id: i32, success: bool) -> Vec<u8> {
+    let (title, body) = if success {
+        (CHECK_REPLY_TITLE_STRING_ID, CHECK_REPLY_BODY_STRING_ID)
+    } else {
+        (KEY_REQUIRED_TITLE, KEY_REQUIRED_BODY)
+    };
     crate::item_bar::use_wire::encode_immediate_activation_check(
         item_id,
         CHECK_REPLY_CATEGORY_ID,
         CHECK_REPLY_BUNDLE_ID,
-        CHECK_REPLY_TITLE_STRING_ID,
-        CHECK_REPLY_BODY_STRING_ID,
+        title,
+        body,
         success,
     )
 }
@@ -153,13 +160,14 @@ pub fn check_reply(item_id: i32, success: bool) -> Vec<u8> {
 /// Builds the `50/1` reward bundle that opens the Mystery Chest panel for one item.
 ///
 /// Coins and XP stay zero (item-only grant), the multiplier is exactly `1.0`, the reward kind is
-/// [`REWARD_KIND_MYSTERY_CHEST`] and the bundle carries a single quantity-1 item entry.
+/// [`REWARD_KIND_MYSTERY_CHEST`] and the bundle carries one entry for the granted stack.
 /// `tint` and `icon_tint` are passed through untouched so `-1` keeps the originaldata sentinel.
 pub fn item_reward(
     source_guid: u64,
     player_guid: u64,
     item_id: i32,
     definition_id: i32,
+    quantity: u32,
     tint: i32,
     icon_tint: i32,
     icon_id: i32,
@@ -170,6 +178,9 @@ pub fn item_reward(
     }
     if definition_id <= 0 {
         return Err(invalid("reward item definition id must be positive"));
+    }
+    if quantity == 0 || quantity > i32::MAX as u32 {
+        return Err(invalid("reward quantity must be a positive i32"));
     }
 
     let mut bytes = Vec::with_capacity(114);
@@ -197,7 +208,7 @@ pub fn item_reward(
     bytes.extend_from_slice(&icon_id.to_le_bytes());
     bytes.extend_from_slice(&icon_tint.to_le_bytes());
     bytes.extend_from_slice(&name_id.to_le_bytes());
-    bytes.extend_from_slice(&1i32.to_le_bytes()); // quantity
+    bytes.extend_from_slice(&quantity.to_le_bytes());
     bytes.extend_from_slice(&definition_id.to_le_bytes());
     bytes.extend_from_slice(&tint.to_le_bytes());
     bytes.extend_from_slice(&0i32.to_le_bytes()); // empty description

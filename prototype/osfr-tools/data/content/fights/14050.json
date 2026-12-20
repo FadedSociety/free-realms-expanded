@@ -4,463 +4,432 @@
   "kind": "dungeon",
   "title_id": 162,
   "description_id": 5667,
-  "icon_id": 673,
+  "icon_id": 893,
   "difficulty": 4,
-  "entry": {
-    "min_combat_level": 9,
-    "interact": {
-      "npc_guid": 100000046210
-    }
-  },
+  "entry": {"min_combat_level": 9, "interact": {"npc_guid": 100003000022}},
   "place": {
     "zone": 1233,
     "arena": "bw_hidden_valley",
-    "arrive": [
-      145.23,
-      -31.15,
-      440.92
-    ],
-    "exit_door": [
-      331.15,
-      -4.45,
-      145.77
-    ]
+    "arrive": [319, -2.7, 109],
+    "heading": [-0.67, 0, 0.742],
+    "exit_door": [188, -13.6, 201],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 15,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
     "general_grexan": {
       "definition_id": 950132,
       "name": "General Grexan",
       "name_id": 5357,
-      "model_id": 99,
+      "model_id": 77,
       "rank": "dungeon_boss",
-      "boss": true
+      "nameplate": "normal",
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "overhead_effect_id": 5486,
+      "scale": 1.6,
+      "target_radius": 1.25,
+      "max_health": 34000,
+      "damage": 294,
+      "power_up_table": "grexan_boss",
+      "behaviour": {
+        "notice": 20,
+        "move_speed": 6,
+        "reach": 3.5,
+        "rules": [
+          {
+            "id": "saddles",
+            "when": {"engaged": {}},
+            "once": true,
+            "do": [
+              {"say": {"text_id": 23027, "how": "bubble"}},
+              {"say": {"text_id": 23027, "how": "red"}},
+              {"say": {"text_id": 23043, "how": "bubble"}},
+              {"say": {"text_id": 23043, "how": "red"}},
+              {"summon": {"kind": "brood", "count": 2, "at": "self", "radius": 4, "wait_ms": 1350}}
+            ]
+          },
+          {
+            "id": "spiders",
+            "when": {"every": {"ms": 10000, "first_ms": 10000}},
+            "max": 2,
+            "do": [
+              {"say": {"text_id": 23043, "how": "bubble"}},
+              {"say": {"text_id": 23043, "how": "red"}},
+              {"summon": {"kind": "brood", "count": 3, "at": "self", "radius": 4, "wait_ms": 1350}}
+            ]
+          },
+          {"id": "fist_slam", "when": {"every": {"ms": 11000, "first_ms": 6400}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "big_slam"}}]}
+        ]
+      }
     },
-    "grexan_s_wood_spider": {
-      "definition_id": 950130,
-      "name": "Grexan's Wood Spider",
-      "name_id": 23044,
-      "model_id": 412,
-      "rank": "normal"
+    "spiderling": {
+      "definition_id": 950144,
+      "name": "Spiderling",
+      "name_id": 3594,
+      "model_id": 743,
+      "rank": "minion",
+      "nameplate": "normal",
+      "scale": 0.48,
+      "max_health": 2200,
+      "damage": 86,
+      "wake_effect_id": 16334,
+      "death_effect_id": 16322,
+      "behaviour": {"notice": 17, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}
     },
     "troll_naturalist": {
       "definition_id": 3135,
       "name": "Troll Naturalist",
       "name_id": 5234,
+      "model_id": 168,
+      "rank": "normal",
+      "nameplate": "normal",
+      "max_health": 13000,
+      "damage": 86
+    },
+    "sleepy_trainer": {
+      "definition_id": 1405098,
+      "name": "Sleepy Trainer",
+      "name_id": 390643,
       "model_id": 77,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "normal",
+      "max_health": 7100,
+      "damage": 86,
+      "behaviour": {"notice": 15, "move_speed": 5.5, "reach": 2.8}
     },
     "troll_spider_trainer": {
       "definition_id": 3148,
       "name": "Troll Spider Trainer",
       "name_id": 5135,
       "model_id": 77,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "normal",
+      "max_health": 7100,
+      "damage": 86,
+      "behaviour": {"notice": 15, "move_speed": 5.5, "reach": 2.8}
+    },
+    "trained_spider": {
+      "definition_id": 1405001,
+      "name": "Trained Spider",
+      "name_id": 5134,
+      "model_id": 52,
+      "rank": "minion",
+      "nameplate": "normal",
+      "scale": 0.65,
+      "max_health": 2200,
+      "damage": 86,
+      "death_effect_id": 16322,
+      "behaviour": {"notice": 16, "move_speed": 6.5, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "spiderling_mother": {
+      "definition_id": 1405002,
+      "name": "Spiderling Mother",
+      "name_id": 419629,
+      "model_id": 53,
+      "rank": "elite",
+      "nameplate": "normal",
+      "scale": 1.55,
+      "max_health": 9500,
+      "damage": 86,
+      "target_radius": 1.4,
+      "death_effect_id": 16322,
+      "power_up_table": "grexan_mother",
+      "behaviour": {"notice": 16, "move_speed": 4.5, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "web_cocoon": {
+      "definition_id": 1405003,
+      "name": "Web Cocoon",
+      "name_id": 71222,
+      "model_id": 59,
+      "rank": "object",
+      "nameplate": "hidden",
+      "side": "ally",
+      "interact": {"goal": "bonus", "cursor": 17, "single_use": true}
+    },
+    "traveler_1": {
+      "definition_id": 1405004,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 184,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
+    },
+    "traveler_2": {
+      "definition_id": 1405005,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 339,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
+    },
+    "traveler_3": {
+      "definition_id": 1405006,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 311,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
+    },
+    "traveler_4": {
+      "definition_id": 1405007,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 358,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
+    },
+    "traveler_5": {
+      "definition_id": 1405008,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 181,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
+    },
+    "traveler_6": {
+      "definition_id": 1405009,
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 312,
+      "rank": "normal",
+      "nameplate": "normal",
+      "side": "ally",
+      "wake_effect_id": 16322
     }
   },
   "actors": {
-    "a1": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        157.25,
-        -34.1,
-        400.13
-      ],
-      "heading": 2.093,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        160.43,
-        -33.85,
-        399.13
-      ],
-      "heading": -1.323,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
+    "sleepy_trainer": {"definition": "sleepy_trainer", "at": [303, 2.0, 131], "heading": 2.51, "dormant": true},
+    "ramp_caster": {
       "definition": "troll_naturalist",
-      "at": [
-        154.95,
-        -33.65,
-        397.07
-      ],
-      "heading": 0.818,
-      "tags": [
-        "guards"
-      ]
+      "at": [299, 3.5, 132],
+      "heading": 2.426,
+      "behaviour": {
+        "notice": 17,
+        "stance": {"move": "hold", "attack": "naturalist_fireball"},
+        "rules": [{"id": "rings", "when": {"every": {"ms": 4200, "first_ms": 1100}}, "if": [{"target_within": 16}], "do": [{"signal": {"name": "ramp_cast"}}]}]
+      }
     },
-    "a4": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        157.73,
-        -33.57,
-        397.03
-      ],
-      "heading": 0.044,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        250.65,
-        -21.25,
-        379.19
-      ],
-      "heading": -1.86,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
+    "ramp_trained_1": {"definition": "trained_spider", "at": [305, 0.8, 126], "heading": 2.453, "tint_alias": "01-purple"},
+    "ramp_trained_2": {"definition": "trained_spider", "at": [302, 2.0, 128], "heading": 2.412, "tint_alias": "01-purple"},
+    "web_mother": {"definition": "spiderling_mother", "at": [256, -2.4, 92], "heading": 1.228},
+    "web_trained_1": {"definition": "trained_spider", "at": [260, -1.6, 87], "heading": 1.012, "tint_alias": "01-purple"},
+    "web_trained_2": {"definition": "trained_spider", "at": [260, -3.2, 93], "heading": 1.212, "tint_alias": "01-purple"},
+    "pass_trainer_1": {"definition": "troll_spider_trainer", "at": [216, -5.0, 106], "heading": 2.159},
+    "pass_trainer_2": {"definition": "troll_spider_trainer", "at": [213, -6.2, 111], "heading": 2.232},
+    "pass_trainer_3": {"definition": "troll_spider_trainer", "at": [210, -7.2, 116], "heading": 2.285},
+    "pass_trained_1": {"definition": "trained_spider", "at": [218, -4.8, 106], "heading": 2.2, "tint_alias": "01-purple"},
+    "pass_trained_2": {"definition": "trained_spider", "at": [216, -4.2, 114], "heading": 2.356, "tint_alias": "01-purple"},
+    "bend_trainer_1": {"definition": "troll_spider_trainer", "at": [179, -14.1, 163], "heading": 2.543},
+    "bend_trainer_2": {"definition": "troll_spider_trainer", "at": [173, -14.3, 164], "heading": 2.402},
+    "bend_trainer_3": {"definition": "troll_spider_trainer", "at": [171, -14.5, 169], "heading": 2.454},
+    "bend_trained_1": {"definition": "trained_spider", "at": [181, -14.2, 167], "heading": 2.678, "tint_alias": "01-purple"},
+    "bend_trained_2": {"definition": "trained_spider", "at": [176, -14.2, 168], "heading": 2.554, "tint_alias": "01-purple"},
+    "bend_trained_3": {"definition": "trained_spider", "at": [171, -14.3, 163], "heading": 2.334, "tint_alias": "01-purple"},
+    "rise_caster": {
       "definition": "troll_naturalist",
-      "at": [
-        248.83,
-        -21.4,
-        382.03
-      ],
-      "heading": -2.33,
-      "tags": [
-        "guards"
-      ]
+      "at": [211, -10.7, 184],
+      "heading": -2.063,
+      "behaviour": {
+        "notice": 17,
+        "stance": {"move": "hold", "attack": "naturalist_fireball"},
+        "rules": [{"id": "rings", "when": {"every": {"ms": 4200, "first_ms": 1100}}, "if": [{"target_within": 16}], "do": [{"signal": {"name": "rise_cast"}}]}]
+      }
     },
-    "a7": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        251.8,
-        -21.1,
-        382.01
-      ],
-      "heading": -2.112,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        246.62,
-        -20.53,
-        379.14
-      ],
-      "heading": -2.17,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
+    "rise_trainer_1": {"definition": "troll_spider_trainer", "at": [205, -12.7, 190], "heading": -2.333},
+    "rise_trainer_2": {"definition": "troll_spider_trainer", "at": [209, -11.8, 197], "heading": -2.393},
+    "rise_trainer_3": {"definition": "troll_spider_trainer", "at": [202, -12.4, 201], "heading": -2.606},
+    "rise_trained_1": {"definition": "trained_spider", "at": [201, -13.8, 189], "heading": -2.409, "tint_alias": "01-purple"},
+    "rise_trained_2": {"definition": "trained_spider", "at": [207, -12.8, 194], "heading": -2.377, "tint_alias": "01-purple"},
+    "rise_trained_3": {"definition": "trained_spider", "at": [205, -12.3, 198], "heading": -2.493, "tint_alias": "01-purple"},
+    "rise_trained_4": {"definition": "trained_spider", "at": [197, -12.9, 196], "heading": -2.663, "tint_alias": "01-purple"},
+    "rise_trained_5": {"definition": "trained_spider", "at": [198, -13.7, 191], "heading": -2.543, "tint_alias": "01-purple"},
+    "rise_trained_6": {"definition": "trained_spider", "at": [210, -12.3, 192], "heading": -2.276, "tint_alias": "01-purple"},
+    "roots_caster": {
       "definition": "troll_naturalist",
-      "at": [
-        281.0,
-        -13.89,
-        296.18
-      ],
-      "heading": 0.154,
-      "tags": [
-        "guards"
-      ]
+      "at": [168, -17.4, 195],
+      "heading": 1.78,
+      "behaviour": {
+        "notice": 17,
+        "stance": {"move": "hold", "attack": "naturalist_fireball"},
+        "rules": [{"id": "rings", "when": {"every": {"ms": 4200, "first_ms": 1100}}, "if": [{"target_within": 16}], "do": [{"signal": {"name": "roots_cast"}}]}]
+      }
     },
-    "a10": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        278.76,
-        -13.79,
-        294.59
-      ],
-      "heading": 0.309,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        283.3,
-        -14.74,
-        301.7
-      ],
-      "heading": -0.128,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
+    "roots_trainer_1": {"definition": "troll_spider_trainer", "at": [175, -14.2, 184], "heading": 1.418},
+    "roots_trainer_2": {"definition": "troll_spider_trainer", "at": [174, -14.8, 191], "heading": 1.681},
+    "roots_trained_1": {"definition": "trained_spider", "at": [175, -13.8, 177], "heading": 1.171, "tint_alias": "01-purple"},
+    "roots_trained_2": {"definition": "trained_spider", "at": [169, -15.7, 188], "heading": 1.571, "tint_alias": "01-purple"},
+    "junction_caster": {
       "definition": "troll_naturalist",
-      "at": [
-        284.85,
-        -12.93,
-        296.39
-      ],
-      "heading": -0.208,
-      "tags": [
-        "guards"
-      ]
+      "at": [192, -15.8, 240],
+      "heading": -3.005,
+      "behaviour": {
+        "notice": 17,
+        "stance": {"move": "hold", "attack": "naturalist_fireball"},
+        "rules": [{"id": "rings", "when": {"every": {"ms": 4200, "first_ms": 1100}}, "if": [{"target_within": 16}], "do": [{"signal": {"name": "junction_cast"}}]}]
+      }
     },
-    "a13": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        211.85,
-        -15.51,
-        243.19
-      ],
-      "heading": 0.785,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        209.99,
-        -15.03,
-        241.35
-      ],
-      "heading": 0.787,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
+    "junction_trainer_1": {"definition": "troll_spider_trainer", "at": [185, -15.2, 231], "heading": 2.993},
+    "junction_trainer_2": {"definition": "troll_spider_trainer", "at": [181, -15.8, 235], "heading": 2.858},
+    "junction_trained_1": {"definition": "trained_spider", "at": [185, -15.9, 238], "heading": 3.031, "tint_alias": "01-purple"},
+    "junction_trained_2": {"definition": "trained_spider", "at": [180, -15.7, 229], "heading": 2.723, "tint_alias": "01-purple"},
+    "junction_mother": {"definition": "spiderling_mother", "at": [190, -16.3, 235], "heading": -3.058},
+    "hollow_caster": {
       "definition": "troll_naturalist",
-      "at": [
-        208.62,
-        -14.63,
-        244.29
-      ],
-      "heading": 1.255,
-      "tags": [
-        "guards"
-      ]
+      "at": [158, -5.4, 256],
+      "heading": 1.722,
+      "behaviour": {
+        "notice": 17,
+        "stance": {"move": "hold", "attack": "naturalist_fireball"},
+        "rules": [{"id": "rings", "when": {"every": {"ms": 4200, "first_ms": 1100}}, "if": [{"target_within": 16}], "do": [{"signal": {"name": "hollow_cast"}}]}]
+      }
     },
-    "a16": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        215.26,
-        -15.65,
-        244.37
-      ],
-      "heading": -0.103,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        193.4,
-        -14.65,
-        155.1
-      ],
-      "heading": -0.082,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "troll_naturalist",
-      "at": [
-        195.13,
-        -14.11,
-        157.33
-      ],
-      "heading": -0.239,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        197.72,
-        -12.82,
-        158.98
-      ],
-      "heading": -0.492,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        191.23,
-        -14.9,
-        157.68
-      ],
-      "heading": 0.088,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "troll_naturalist",
-      "at": [
-        245.07,
-        -3.02,
-        87.86
-      ],
-      "heading": -1.234,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "troll_spider_trainer",
-      "at": [
-        242.7,
-        -2.04,
-        92.9
-      ],
-      "heading": -1.498,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "grexan_s_wood_spider",
-      "at": [
-        239.77,
-        -2.02,
-        91.54
-      ],
-      "heading": -1.357,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "troll_naturalist",
-      "at": [
-        240.51,
-        -1.88,
-        88.02
-      ],
-      "heading": -1.102,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "general_grexan",
-      "at": [
-        320.29,
-        -5.15,
-        135.62
-      ],
-      "heading": -2.687,
-      "boss": true,
-      "scale": 1.5,
-      "dormant": true
-    }
+    "hollow_trained_1": {"definition": "trained_spider", "at": [169, -8.2, 257], "heading": 1.796, "tint_alias": "01-purple"},
+    "hollow_trained_2": {"definition": "trained_spider", "at": [173, -9.4, 253], "heading": 1.699, "tint_alias": "01-purple"},
+    "boss": {"definition": "general_grexan", "at": [230, -15.4, 256], "heading": -2.134},
+    "cocoon_1": {"definition": "web_cocoon", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["captive"]},
+    "cocoon_2": {"definition": "web_cocoon", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["captive"]},
+    "cocoon_3": {"definition": "web_cocoon", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["captive"]},
+    "brood_1": {"definition": "spiderling", "at": [227, -14.4, 254], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_2": {"definition": "spiderling", "at": [227, -14.7, 256], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_3": {"definition": "spiderling", "at": [230, -14.2, 252], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_4": {"definition": "spiderling", "at": [233, -16.0, 258], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_5": {"definition": "spiderling", "at": [226, -13.9, 252], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_6": {"definition": "spiderling", "at": [227, -13.0, 262], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_7": {"definition": "spiderling", "at": [232, -15.6, 256], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "brood_8": {"definition": "spiderling", "at": [229, -13.2, 262], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
+    "traveler_1": {"definition": "traveler_1", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true},
+    "traveler_2": {"definition": "traveler_2", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true},
+    "traveler_3": {"definition": "traveler_3", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true},
+    "traveler_4": {"definition": "traveler_4", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true},
+    "traveler_5": {"definition": "traveler_5", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true},
+    "traveler_6": {"definition": "traveler_6", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true}
   },
-  "points": {
-    "w1_grexan_s_noxious_spider": [
-      [
-        319.67,
-        -4.97,
-        132.61
-      ]
-    ],
-    "w1_forest_troll_handler": [
-      [
-        323.89,
-        -5.33,
-        135.47
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "troll_naturalist",
-          "count": 1,
-          "at": "w1_grexan_s_noxious_spider"
-        },
-        {
-          "definition": "troll_spider_trainer",
-          "count": 1,
-          "at": "w1_forest_troll_handler"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 18948,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 18948, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 139304, "target": {"tag": "captive"}, "count": 3, "bonus": true}
   ],
   "script": [
+    {"id": "grexan_trainer", "when": {"signal": {"name": "grexan_trainer"}}, "once": true, "do": [{"wake": {"tag": "actor:sleepy_trainer"}}]},
+    {"id": "ramp_cast", "when": {"signal": {"name": "ramp_cast"}}, "do": [{"on": "actor:ramp_caster", "effect": {"id": 462, "attach": true}}]},
+    {"id": "rise_cast", "when": {"signal": {"name": "rise_cast"}}, "do": [{"on": "actor:rise_caster", "effect": {"id": 462, "attach": true}}]},
+    {"id": "roots_cast", "when": {"signal": {"name": "roots_cast"}}, "do": [{"on": "actor:roots_caster", "effect": {"id": 462, "attach": true}}]},
+    {"id": "junction_cast", "when": {"signal": {"name": "junction_cast"}}, "do": [{"on": "actor:junction_caster", "effect": {"id": 462, "attach": true}}]},
+    {"id": "hollow_cast", "when": {"signal": {"name": "hollow_cast"}}, "do": [{"on": "actor:hollow_caster", "effect": {"id": 462, "attach": true}}]},
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "release_1",
+      "when": {"talked": {"tag": "actor:cocoon_1"}},
+      "once": true,
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
+        {"signal": {"name": "choose_1"}},
+        {"on": "freed_1", "say": {"text_id": 139301, "how": "bubble"}, "wait_ms": 1850},
+        {"on": "freed_1", "leave": {}, "wait_ms": 3700}
+      ]
+    },
+    {
+      "id": "traveler_1",
+      "when": {"talked": {"tag": "actor:cocoon_1"}},
+      "if": [{"chance": 0.5}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_1"}}]
+    },
+    {
+      "id": "traveler_2",
+      "when": {"signal": {"name": "choose_1"}},
+      "if": [{"tag_alive": {"tag": "freed_1", "max": 0}}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_2"}}]
+    },
+    {
+      "id": "release_2",
+      "when": {"talked": {"tag": "actor:cocoon_2"}},
+      "once": true,
+      "do": [
+        {"signal": {"name": "choose_2"}},
+        {"on": "freed_2", "say": {"text_id": 139300, "how": "bubble"}, "wait_ms": 1850},
+        {"on": "freed_2", "leave": {}, "wait_ms": 3700}
+      ]
+    },
+    {
+      "id": "traveler_3",
+      "when": {"talked": {"tag": "actor:cocoon_2"}},
+      "if": [{"chance": 0.5}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_3"}}]
+    },
+    {
+      "id": "traveler_4",
+      "when": {"signal": {"name": "choose_2"}},
+      "if": [{"tag_alive": {"tag": "freed_2", "max": 0}}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_4"}}]
+    },
+    {
+      "id": "release_3",
+      "when": {"talked": {"tag": "actor:cocoon_3"}},
+      "once": true,
+      "do": [
+        {"signal": {"name": "choose_3"}},
+        {"on": "freed_3", "say": {"text_id": 139301, "how": "bubble"}, "wait_ms": 1850},
+        {"on": "freed_3", "leave": {}, "wait_ms": 3700}
+      ]
+    },
+    {
+      "id": "traveler_5",
+      "when": {"talked": {"tag": "actor:cocoon_3"}},
+      "if": [{"chance": 0.5}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_5"}}]
+    },
+    {
+      "id": "traveler_6",
+      "when": {"signal": {"name": "choose_3"}},
+      "if": [{"tag_alive": {"tag": "freed_3", "max": 0}}],
+      "once": true,
+      "do": [{"wake": {"tag": "actor:traveler_6"}}]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 251,
+    "bonus": {"coins": 65, "job_xp": 13},
+    "bonus_by_job": {
+      "2": [76244, 76245, 76246, 76247, 76248, 76249],
+      "11": [76114, 76115, 76116, 76117, 76118, 76119],
+      "12": [76434, 76437, 76438, 76441],
+      "32": [76354, 76355, 76356, 76357, 76358, 76359],
+      "35": [75768, 75769, 75770, 75771, 75772, 75773],
+      "43": [75889, 75890, 75891, 75892, 75893, 75894]
+    },
+    "bonus_item_on_completion": true,
     "wheel": [
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75107, "name_id": 131991, "icon_id": 3100, "job": 2},
       {"item_id": 75388, "name_id": 131132, "icon_id": 1201, "job": 2},
       {"item_id": 75411, "name_id": 131155, "icon_id": 3717, "job": 2},
       {"item_id": 76245, "name_id": 133253, "icon_id": 5373, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
       {"item_id": 75077, "name_id": 131961, "icon_id": 3149, "job": 11},
       {"item_id": 75323, "name_id": 131067, "icon_id": 1201, "job": 11},
       {"item_id": 75346, "name_id": 131090, "icon_id": 3717, "job": 11},
       {"item_id": 76115, "name_id": 133123, "icon_id": 5333, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76435, "name_id": 133443, "icon_id": 5074, "job": 12},
       {"item_id": 75167, "name_id": 132051, "icon_id": 3162, "job": 12},
       {"item_id": 75518, "name_id": 131262, "icon_id": 1201, "job": 12},
       {"item_id": 75541, "name_id": 131285, "icon_id": 3717, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
       {"item_id": 76355, "name_id": 133363, "icon_id": 5426, "job": 32},
       {"item_id": 75137, "name_id": 132021, "icon_id": 3127, "job": 32},
       {"item_id": 75453, "name_id": 131197, "icon_id": 1201, "job": 32},
@@ -468,59 +437,76 @@
       {"item_id": 75193, "name_id": 130937, "icon_id": 1201, "job": 35},
       {"item_id": 75216, "name_id": 130960, "icon_id": 3717, "job": 35},
       {"item_id": 75017, "name_id": 131901, "icon_id": 3105, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
       {"item_id": 75769, "name_id": 132777, "icon_id": 5622, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
       {"item_id": 75047, "name_id": 131931, "icon_id": 3128, "job": 43},
       {"item_id": 75258, "name_id": 131002, "icon_id": 1201, "job": 43},
       {"item_id": 75281, "name_id": 131025, "icon_id": 3717, "job": 43},
-      {"item_id": 75890, "name_id": 132898, "icon_id": 4980, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
+      {"item_id": 75890, "name_id": 132898, "icon_id": 4980, "job": 43}
     ],
-    "drops": [],
-    "wheel_coins": 162
+    "wheel_coins": 162,
+    "drops": []
   },
   "source": [
+    {"kind": "client", "evidence": "Start panel: Images.txt 893 (icon_ui_combatstart_panelgraphic_hiddenvalley.dds); CombatPanels activity 26, not the Games thumbnail or marker."},
+    {
+      "kind": "wiki",
+      "evidence": "fr_quest_Eight_Legged_Friend_49c5bd0c.html, fr_mob_Sleepy_Trainer_361d189a.html and FR_Place_Grexan_s_Camp_7403b385.html: the quest adds a male Forest Troll on the southern ledge above the Wild Spider. Defeat him before touching Buttercup's spider."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Only a participant on 3958551's defeat step signals grexan_trainer. Global.Text 390643/390664 identify a distinct target, not contract trainer 3148. Use that trainer's forest troll body and combat tuning; location and facing estimated from the entrance ramp and HGT/OBS, not visible in the two runs."
+    },
+    {
+      "kind": "video",
+      "evidence": "uhTVdXTyarQ 0–18s: already in the valley, 14 lives left. Two purple spiders rush down the ramp to the player. Blue-haired green Troll Naturalist, radiating green rings at 8/12s. 36–44s: red-striped Spiderling Mother with two purple spiders, 98 coins. 54–62s: three bone-armoured Troll Spider Trainers and spiders before the narrow descent at 66–74s."
+    },
+    {
+      "kind": "video",
+      "evidence": "uhTVdXTyarQ 76–88s trainers and spiders at the turn; 94–116s a much larger group to the left; 116–136s back toward the roots; 140–154s another group before the General. Purple bolts at 94/124/128/142/190s, green rings at 96/100/126/130/144/192s. 160–164s a Mother reaches the fight from behind. 188–202s a Naturalist still attacks in the side hollow after Grexan dies."
+    },
+    {
+      "kind": "video",
+      "evidence": "uhTVdXTyarQ 144–156s isolated minimap dot, already present before contact. 158–164s: large green Forest Troll, both speech bubbles and red lines, 294 damage. Another call at 170s, goal complete; Spiderlings and a Naturalist remain. Exit icon from 176s; approach 210–236s with red dots left. No all-enemies gate."
+    },
+    {
+      "kind": "video",
+      "evidence": "1qqVwVCxjGM 0–6s: pillar of light on General Grexan, both taunts. 10/18/26s: successive purple Spiderlings around him. 30–38s: main goal ticks, 22 stars and 65 coins, spiders survive. 50–56s: door and loot, including Street Scrapper Shirt before the last cocoon. 60–66s: up the left ramp under a root. 68–74s: last rescue, 13 stars and 65 coins, speaking Traveler; 76–82s: back to the door, YOU WIN."
+    },
     {
       "kind": "client",
-      "evidence": "Global.Text 162 'Grexan's Camp' (title), 5667 (card), objective 76355; icon 673."
+      "evidence": "Global.Text 162/5667, 18948–49, 139304. Models.txt 413 bw_spiderweb_gate_01.adr; POI 11970 (-680.38, 44.23, 1489.32). bw_hidden_valley minimap tiles, GCNK props, zone_1233.hgt and zone_1233.obs."
+    },
+    {
+      "kind": "client",
+      "evidence": "Models.txt and actor assets: 77 troll_forest, 168 troll_shaman, 52 blackwidow_01 and 743 blackwidow_baby_01 (01-purple), 53 blackwidowqueen (maroon), 59 bw_spider_cocoon_05. Global.Text 23025–27, 23037–38, 23043, 41272–73, 41288–91. Cocoon Break 139297–98 refers to a six-model change, not boss adds. Traveler 139314, replies 139300–01."
     },
     {
       "kind": "wiki",
-      "evidence": "data/content/dungeons/grexan_s_camp.json: difficulty 4, zone 'Northern Wilds (client text says Briarwood)', enemies ['General Grexan', 'General Grexan']."
+      "evidence": "FR_Place_Grexan_s_Camp_7403b385.html: tier IV, 15 knockouts, two clickable cocoons in the first valley and one on the left of the last. Older tips also mention Colonel Cogruch, not seen in either run. fr_mob_Troll_Naturalist_23734aa8.html, fr_mob_Troll_Spider_Trainer_33fc3930.html and fr_mob_Trained_Spider_cac6d5ec.html describe caster, melee and low-health spider groups."
     },
     {
-      "kind": "reference",
-      "evidence": "Door at [-680.38, 44.23, 1489.32]: BJX fork Battles.lua:31 (Npcs.json Id 46210, bw_spiderweb_gate_01.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 34: scene bw_hidden_valley, entry, exit, 7 waves, 27 spawns ({'Forest Troll Handler': 9, \"Grexan's Wood Spider\": 8, \"Grexan's Noxious Spider\": 9, 'General Grexan': 1})."
+      "kind": "client",
+      "evidence": "3110025 retains 3135 Troll Naturalist and 3148 Troll Spider Trainer (388839–40, 388842–43). Eight Stealthy Despoilers belong to 14049. The ten Naturalist and twenty Trainer targets accumulate across runs, not a clear condition. 18950/36314–15 (Spider Cage) and 390664–67 (Sleepy Trainer and Spider) are distinct from 139304."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1233 is the fork's; ours must be assigned and the scene bw_hidden_valley has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 60 coins / 220 stars."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "The quest step and the wiki put 'Troll Naturalist' in this fight; the fork's layout had 'grexan_s_noxious_spider' there. (R) 'Troll Naturalist' takes those spots (wiki over the fork's roster)."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "The quest step and the wiki put 'Troll Spider Trainer' in this fight; the fork's layout had 'forest_troll_handler' there. (R) 'Troll Spider Trainer' takes those spots (wiki over the fork's roster)."
+      "evidence": "(R) Registered the uhTVdXTyarQ HUD to the zone map (about 1.42 m/pixel, north +X, east +Z). Arrival uses the first recorded walkable position, not a fresh load. Exit marker clusters near X188.5 Z201.4 at 176–214s. Pack centres, facing, individual counts, first two cocoon sites and final root placement estimated; all authored spots sampled against terrain and obstacle triangles. The older reversed layout and global clear trigger conflict with the footage."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046210: reference Npcs.json Id 46210, model 413, name 162, at [-680.38, 44.23, 1489.32]."
+      "evidence": "(R) Ordinary hits use 86, Grexan 294; HP, aggro, scales and timings estimated from the level-16 run, not base-stat captures. Naturalist Fireball every 2.2 s, green head rings 462 about every 4.2 s. A separate disease hit and the trainer’s indistinct 134s speech are not identified. Fist Slam uses big_slam; its knockdown is not confirmed. Light 5486 and web effects 16334/16322 are visual matches. Calls release 2/3/3 Spiderlings near the General, about ten seconds apart, rather than despawning them at his death."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
+      "evidence": "(R) Keep the older two-goal panel; uhTVdXTyarQ shows one. Opening each cocoon once reveals a Traveler, with two possible human models per site from six client outfits. Exact model distribution, web puff, reply delay and departure are estimates. A brief appearance replaces the filmed run away. No escort or boss-death prerequisite."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/grexan_s_camp.json."
+      "evidence": "(R) Guide ceiling 264 stars: 251 base + 13 only for all three rescues, instead of adding the observed 22 again or using the alternate wiki total of 313. The 65-coin rescue purse is conditional; Mother and boss coins are pickups only. Six unisex job pools inferred from the named tier-IV sets. The older shirt pickup predates the rescue and does not establish a guaranteed item."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/grexan_s_camp.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The guide lists a 162-coin slot, job-specific equipment and Battle Item Mystery Pack. Use matching release/item-table.json names and icons. Hold back pack 10482 (name 6666, icon 973) absent from both item tables, and Disciple shoes 76435/76436 until the wheel can distinguish gender. No flat member bonus or substitute prize."
+    }
   ]
 }

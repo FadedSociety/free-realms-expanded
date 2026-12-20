@@ -3,6 +3,26 @@
 use super::behaviour::resolve_behaviour;
 use super::*;
 
+impl FieldBattle {
+    pub(in crate::encounter) fn dungeon(&self) -> Dungeon {
+        Dungeon {
+            id: self.id,
+            title_id: self.title_id,
+            description_id: self.description_id,
+            objective_id: self.objective_id,
+            completion_only: self.completion_only,
+            icon_id: self.icon_id,
+            zone: self.zone.clone(),
+            guide: None,
+            enemies: self.enemies.clone(),
+            reward_coins: self.reward_coins,
+            reward_items: Vec::new(),
+            prizes: self.prizes.clone(),
+            wheel_coins: self.wheel_coins,
+        }
+    }
+}
+
 impl EncounterEngine {
     /// Load the overworld enemies (`field_enemies.json`). Their GUIDs must not
     /// collide with opening, dungeon or battle-spawner actors.
@@ -72,7 +92,11 @@ impl EncounterEngine {
                 actor.zone_id = group.zone_id;
                 actor.region = Some(group.region.clone());
                 actor.leash_radius = Some(group.leash_radius);
-                actor.actor.behaviour = Some(group.behaviour.clone());
+                // A skirmish clones this actor. Don't replace its combat role and local
+                // rules with the group's generic patrol (e.g. a bow user among brawlers).
+                if !self.brain_state.data.has_role(actor.actor.definition_id) {
+                    actor.actor.behaviour = Some(group.behaviour.clone());
+                }
             }
         }
         let mut guids = self.claimed_guids();
@@ -83,10 +107,11 @@ impl EncounterEngine {
         }
         Arc::make_mut(&mut self.content).field_sites = field
             .iter()
-            .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position))
+            .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance))
             .collect();
         self.field_sim.enemies = field;
         self.paid_revive_cost = paid_revive_cost;
+        self.bind_skirmishes()?;
         self.rebuild_behaviours()
     }
 
@@ -116,8 +141,8 @@ impl EncounterEngine {
         combat_marker: Option<Notification>,
     ) -> io::Result<FieldEnemy> {
         validate_actor(&f.actor)?;
-        let behaviour =
-            resolve_behaviour(&f.actor, &self.behaviour_presets).map_err(|e| invalid(&e))?;
+        let behaviour = resolve_behaviour(&f.actor, &self.behaviour_presets, &self.brain_state.data)
+            .map_err(|e| invalid(&e))?;
         let leash = f.leash_radius.unwrap_or(behaviour.leash);
         let respawn_seconds = f
             .respawn_seconds
@@ -167,8 +192,16 @@ impl EncounterEngine {
         if f.instance_enemy && f.instance.is_none() {
             return Err(invalid("an instance_enemy field enemy needs its instance guid"));
         }
+        // Proactive camps have no spawn area. Their authored idle stance supplies
+        // the walk radius; an explicit area (including zero) still takes precedence.
+        let roam_radius = match (f.spawn_area, &behaviour.program().stance.movement) {
+            (Some(area), _) => area.radius,
+            (None, Move::Roam(radius)) if f.attacks_in_overworld => *radius,
+            _ => 0.0,
+        };
         Ok(FieldEnemy {
             instance: f.instance.filter(|_| f.instance_enemy),
+            starter: None,
             attacks: f.attacks_in_overworld,
             marker,
             state: enemy_state(&f.actor),
@@ -177,7 +210,7 @@ impl EncounterEngine {
             present: f.quest_ids.is_empty(),
             quest_ids: f.quest_ids,
             leash_radius: f.leash_radius,
-            roam_radius: f.spawn_area.map_or(0.0, |a| a.radius),
+            roam_radius,
             motion: FieldMotion::Idle,
             roam_goal: None,
             pause_until: 0,
@@ -194,20 +227,24 @@ impl EncounterEngine {
     /// objective's "Take Me There" pin points (R). Present or not, so it works for a quest
     /// whose enemies appear only once it is active, and read from the loaded rows, so it
     /// still answers once the live enemies moved into the shared field (T427).
-    pub fn field_enemy_site(&self, definition_id: u32) -> Option<(u64, [f32; 3])> {
+    pub fn field_enemy_site(&self, definition_id: u32, starter: Option<u64>) -> Option<(u64, [f32; 3])> {
         let definition_id = i32::try_from(definition_id).ok()?;
         self.content
             .field_sites
             .iter()
-            .filter(|site| site.0 == definition_id)
+            .filter(|site| site.0 == definition_id && (starter.is_none() || site.3 == starter))
             .min_by_key(|site| site.1)
-            .map(|&(_, guid, home)| (guid, home))
+            .map(|&(_, guid, home, _)| (guid, home))
     }
 
-    /// Guid and position of field battle `id`'s spawner, its zone-0 marker: where a
-    /// dungeon objective's pin points. Cave dungeons have no marker.
+    /// Pin the visible starter. A dungeon door may replace the field spawner
+    /// while its kills and clear still use the original quest battle id.
     pub fn battle_marker(&self, id: u32) -> Option<(u64, [f32; 3])> {
-        let battle = self.battles.iter().find(|b| b.id == id)?;
+        let doors = &self.fight_state.doors;
+        let mut battle = self.battles.iter().find(|b| b.id == id && !b.field_only)?;
+        if doors.replaces(battle) {
+            battle = self.battles.iter().find(|b| b.id != id && doors.fight(b.id) == id)?;
+        }
         Some((battle.spawner.guid, battle.spawner.position))
     }
 
@@ -218,6 +255,7 @@ impl EncounterEngine {
         let battle = self
             .battles
             .iter()
+            .filter(|b| !b.field_only)
             .filter(|b| {
                 std::iter::once(&b.spawner)
                     .chain(&b.enemies)
@@ -336,26 +374,13 @@ impl EncounterEngine {
                 .combat_marker
                 .resolve(file.combat_marker, b.spawner.name_id)?;
         }
-        for b in &battles {
-            content.dungeons.push(Dungeon {
-                id: b.id,
-                title_id: b.title_id,
-                description_id: b.description_id,
-                objective_id: b.objective_id,
-                icon_id: b.icon_id,
-                zone: b.zone.clone(),
-                guide: None,
-                enemies: b.enemies.clone(),
-                reward_coins: b.reward_coins,
-                reward_items: Vec::new(),
-                prizes: b.prizes.clone(),
-                wheel_coins: b.wheel_coins,
-            });
-        }
+        content.dungeons.extend(battles.iter().map(FieldBattle::dungeon));
         self.battles = battles;
         // The doors and starters of `entrances.json` beside this file join the list.
         if let Some(directory) = path.parent() {
             self.place_entrances(directory)?;
+            self.skirmishes = file.skirmishes.map(|rules| rules.load(directory)).transpose()?;
+            self.bind_skirmishes()?;
         }
         self.rebuild_behaviours()
     }
@@ -394,6 +419,10 @@ impl EncounterEngine {
                 .dungeons
                 .retain(|d| !old.contains(&d.id));
             engine.battles.clear();
+            Arc::make_mut(&mut engine.content).opening_starters.clear();
+            for f in &mut engine.field_sim.enemies {
+                f.starter = None;
+            }
             engine.load_field_battles(path)?;
             engine.pending_battle = None;
             engine.field_sim.wander.clear();
@@ -429,6 +458,8 @@ impl EncounterEngine {
             .collect();
         self.staged(|engine| {
             engine.load_field_enemies(path)?;
+            engine.pending_battle = None;
+            engine.fight_state.card_from = None;
             if let Some(directory) = path.parent() {
                 engine.load_field_camps(directory)?;
             }

@@ -6,8 +6,8 @@
 //!   --out lab/terrain [--cell 2] [--obstacles]
 //!   [--check data/content/npc_spawns_extra.json]
 //!
-//! `--obstacles` reads every placed `.adr` runtime object, follows its section-13
-//! `.cdt` companion, and transforms the `CDTA` prefix triangles into world space
+//! `--obstacles` resolves direct `.adr` placements and `.agr` scenery sets, follows
+//! each actor's section-13 `.cdt` companion, and transforms the `CDTA` prefix into world space
 //! (T534). The output is derived from client data: keep it under `lab/`, out of Git.
 #[path = "../restoration/piece_064.rs"]
 #[allow(dead_code)]
@@ -40,6 +40,16 @@ fn main() {
     }
 }
 
+// A scene name can itself contain underscores or be another scene's prefix.
+fn scene_tile(name: &str, scene: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".gcnk") else { return false };
+    let mut parts = stem.rsplitn(3, '_');
+    let (Some(z), Some(x), Some(zone)) = (parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    zone.eq_ignore_ascii_case(scene) && x.parse::<i32>().is_ok() && z.parse::<i32>().is_ok()
+}
+
 fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let (mut catalog, mut assets, mut chunks, mut zone, mut out, mut cell, mut check) =
@@ -66,7 +76,7 @@ fn run() -> Result<(), String> {
     let (catalog, assets, chunks, zone, out) = (
         catalog.ok_or("--catalog is required")?,
         assets.ok_or("--assets is required")?,
-        chunks.ok_or("--chunks (file name prefix, e.g. FabledRealms) is required")?,
+        chunks.ok_or("--chunks (scene name, e.g. FabledRealms) is required")?,
         zone.ok_or("--zone is required")?,
         out.ok_or("--out is required")?,
     );
@@ -91,13 +101,12 @@ fn run() -> Result<(), String> {
             (listing.len() as u64, sha256_hex(listing.as_bytes())),
         );
     }
-    let prefix = format!("{chunks}_");
     let mut triangles = Vec::new();
     let mut objects = Vec::new();
     let (mut loaded, mut skipped) = (0, 0);
     for line in listing.lines() {
         let fields: Vec<&str> = line.split('\t').collect();
-        if fields.len() < 7 || !fields[2].starts_with(&prefix) || !fields[2].ends_with(".gcnk") {
+        if fields.len() < 7 || !scene_tile(fields[2], &chunks) {
             continue;
         }
         let bytes = fs::read(assets.join(fields[6])).map_err(|e| format!("{}: {e}", fields[6]))?;
@@ -141,21 +150,19 @@ fn run() -> Result<(), String> {
     for triangle in &triangles {
         grid.add_triangle(*triangle);
     }
-    // Interiors such as the tutorial cave ship a flat y = 0 plane; their floor
-    // is room-model geometry, so a grid would pull enemies underground.
-    if let Some((lo, hi)) = grid.height_range().filter(|(lo, hi)| hi - lo < 0.05) {
-        // A refused bake writes no obstacle file either: a stale pair from an older run
-        // would leave a `.obs` with no `.hgt` beside it.
-        let _ = fs::remove_file(out.join(format!("zone_{zone}.obs")));
-        let _ = fs::remove_file(out.join(format!("zone_{zone}.obs.json")));
-        return Err(format!(
-            "{chunks}: the terrain is a flat placeholder (every height {lo:.1}..{hi:.1}); this zone's floor is model geometry, so no grid was written"
-        ));
-    }
+    // Cave floors are stacked room models, not the flat plane under the scene.
     let path = out.join(format!("zone_{zone}.hgt"));
-    fs::write(&path, grid.to_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
-    // T534: the obstacle file is written only after the height grid was accepted, so a
-    // zone that the CLI refuses cannot end up with obstacles but no ground grid.
+    let model_only = grid.height_range().is_some_and(|(lo, hi)| hi - lo < 0.05);
+    if model_only {
+        if !obstacles {
+            return Err(format!("{chunks}: flat placeholder; use --obstacles for room collision, not a height grid"));
+        }
+        if path.exists() {
+            fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        }
+    } else {
+        fs::write(&path, grid.to_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
     if obstacles {
         // Runtime objects belong to this terrain tile; a placement far outside the
         // rasterised extent is corrupt or from another zone and must not stretch the
@@ -177,6 +184,13 @@ fn run() -> Result<(), String> {
             bounds,
         )?;
     }
+    if model_only {
+        if !out.join(format!("zone_{zone}.obs")).is_file() {
+            return Err(format!("{chunks}: no usable room collision; no grid written"));
+        }
+        println!("{chunks}: {loaded} chunks ({skipped} skipped), room collision only; no height grid");
+        return Ok(());
+    }
     println!(
         "{chunks} -> {}: {loaded} chunks ({skipped} skipped), {} triangles, {}x{} nodes at {cell} m, x {:.0}..{:.0}, z {:.0}..{:.0}, {:.1}% covered",
         path.display(),
@@ -193,6 +207,16 @@ fn run() -> Result<(), String> {
         report_check(&grid, &check)?;
     }
     Ok(())
+}
+
+/// All placed scenery sets sampled in the overworld and dungeon tiles contain one
+/// actor. TextureAlias records reskin it; they are not additional collision models.
+/// Do not treat multi-part character outfits as a static mesh.
+fn scenery_actor(bytes: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let mut actors = text.split("<Actor name=\"").skip(1);
+    let name = actors.next()?.split_once('"')?.0.to_ascii_lowercase();
+    (actors.next().is_none() && name.ends_with(".adr")).then_some(name)
 }
 
 /// T534: bake the placed `CDTA` meshes of one zone and a sidecar manifest of every
@@ -220,28 +244,46 @@ fn bake_obstacles(
     let mut outliers = 0;
     let mut collision = HashMap::<String, Option<Vec<[[f32; 3]; 3]>>>::new();
     let mut actor_cache = HashMap::<String, Option<String>>::new();
+    let mut sets = HashMap::new();
+    let mut set_objects = 0;
     let mut world = Vec::new();
     for object in objects {
-        if !seen.insert(object.object_id) {
+        if object.object_id.is_some_and(|id| !seen.insert(id)) {
             duplicates += 1;
             continue;
         }
         unique += 1;
         let name = object.file_name.to_ascii_lowercase();
-        if !name.ends_with(".adr") {
+        let actor_name = if name.ends_with(".agr") {
+            set_objects += 1;
+            let Some(path) = assets_by_name.get(&name) else {
+                missing += 1;
+                continue;
+            };
+            let member = sets.entry(name).or_insert_with(|| {
+                scenery_actor(&read_input(assets, path, inputs)?)
+            });
+            let Some(member) = member.as_ref() else {
+                unparsed += 1;
+                continue;
+            };
+            member
+        } else if name.ends_with(".adr") {
+            adr_objects += 1;
+            &name
+        } else {
             continue;
-        }
-        adr_objects += 1;
+        };
         let Some((position, rotation)) = finite_placement(object) else {
             non_finite += 1;
             continue;
         };
-        let Some(adr_path) = assets_by_name.get(&name) else {
+        let Some(adr_path) = assets_by_name.get(actor_name) else {
             missing += 1;
             continue;
         };
         let collision_name = actor_cache
-            .entry(name.clone())
+            .entry(actor_name.clone())
             .or_insert_with(|| {
                 let bytes = read_input(assets, adr_path, inputs)?;
                 piece_098::load_actor(&bytes)
@@ -302,6 +344,7 @@ fn bake_obstacles(
     replace_bytes(&path, &mesh.to_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
     let manifest = serde_json::json!({
         "version": 1,
+        "collision_layout": "cdta-v1-triangle-count",
         "zone": zone,
         "chunks": chunks,
         "cell_m": CELL_M,
@@ -309,6 +352,7 @@ fn bake_obstacles(
         "unique_objects": unique,
         "duplicate_objects": duplicates,
         "adr_objects": adr_objects,
+        "agr_objects": set_objects,
         "collision_objects": collision_objects,
         "missing_collision": missing,
         "unparsed_collision": unparsed,
@@ -328,7 +372,7 @@ fn bake_obstacles(
     replace_bytes(&manifest_path, &bytes)
         .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
     println!(
-        "{chunks} -> {}: {unique} objects ({duplicates} duplicate ids skipped), {adr_objects} ADR, {collision_objects} collision meshes, {missing} missing, {unparsed} unparsed, {outliers} outside the zone bounds, {} triangles, {:.1} MB; manifest {}",
+        "{chunks} -> {}: {unique} objects ({duplicates} duplicate ids skipped), {adr_objects} ADR, {set_objects} AGR, {collision_objects} collision meshes, {missing} missing, {unparsed} unparsed, {outliers} outside the zone bounds, {} triangles, {:.1} MB; manifest {}",
         path.display(),
         mesh.triangle_count(),
         path.metadata().map_or(0.0, |meta| meta.len() as f64 / 1e6),
@@ -405,6 +449,18 @@ fn report_check(grid: &HeightGrid, path: &PathBuf) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_dungeon_does_not_include_its_return_instance() {
+        let scene = "sg_changeling_caverns";
+        assert!(scene_tile("sg_changeling_caverns_0_8.gcnk", scene));
+        let other = "sg_changeling_caverns_return_-4_4.gcnk";
+        assert!(!scene_tile(other, scene));
+        assert!(scene_tile(other, "sg_changeling_caverns_return"));
+        assert!(scene_tile("FabledRealms_-24_-8.gcnk", "fabledrealms"));
+        assert!(!scene_tile("sg_changeling_caverns_0_8.dds", scene));
+        assert!(!scene_tile("sg_changeling_caverns_0_bad.gcnk", scene));
+    }
+
     fn push_compressed_length(out: &mut Vec<u8>, value: usize) {
         if value < 0x80 {
             out.push(value as u8);
@@ -450,7 +506,7 @@ mod tests {
                 bytes.extend(value.to_le_bytes());
             }
         }
-        bytes.extend(3u32.to_le_bytes());
+        bytes.extend(1u32.to_le_bytes());
         for index in [0u16, 1, 2] {
             bytes.extend(index.to_le_bytes());
         }
@@ -460,6 +516,26 @@ mod tests {
     /// The bake writes both the `.obs` and its input manifest; two runs over the same
     /// assets must produce byte-identical files, and the manifest must name every input
     /// with its sha256.
+    #[test]
+    fn unnamed_v4_placements_are_not_duplicate_ids() {
+        let (root, names) = synthetic_assets("v4");
+        let out = root.join("out");
+        fs::create_dir_all(&out).unwrap();
+        let mut objects = [0.0, 3.0, 5.0, 5.0].map(|x| object("treeble.adr", [x, 0.0, 0.0], 7));
+        objects[0].object_id = None;
+        objects[1].object_id = None;
+        bake_obstacles(
+            &root.join("assets"), &names, "Synthetic", 7, &out, &objects,
+            &mut BTreeMap::new(), [-10.0, -10.0, 10.0, 10.0],
+        )
+        .unwrap();
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(out.join("zone_7.obs.json")).unwrap()).unwrap();
+        assert_eq!(manifest["duplicate_objects"], 1);
+        assert_eq!(manifest["triangles"], 3);
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn the_bake_is_deterministic_and_lists_its_inputs() {
         let root = std::env::temp_dir().join(format!("osfr-terrain-bake-{}", std::process::id()));
@@ -481,7 +557,7 @@ mod tests {
             scale: 1.0,
             material_name: None,
             tint_alias: None,
-            object_id: 7,
+            object_id: Some(7),
             unknown12_entries: 0,
         }];
         let mut bakes = Vec::new();
@@ -539,7 +615,7 @@ mod tests {
             scale: 1.0,
             material_name: None,
             tint_alias: None,
-            object_id,
+            object_id: Some(object_id),
             unknown12_entries: 0,
         }
     }
@@ -559,6 +635,28 @@ mod tests {
         .into_iter()
         .collect();
         (root, names)
+    }
+
+    #[test]
+    fn reskinned_rooms_keep_their_placed_collision_and_only_the_actor_contributes() {
+        let (root, mut names) = synthetic_assets("room");
+        let assets = root.join("assets");
+        let out = root.join("out");
+        fs::create_dir_all(&out).unwrap();
+        fs::write(assets.join("room.agr"), br#"<ActorSet><Actor name="Treeble.ADR" actorUsage="1">
+            <TextureAlias name="ice" /></Actor></ActorSet>"#).unwrap();
+        names.insert("room.agr".into(), "room.agr".into());
+        let rooms = [object("ROOM.agr", [2., 0., 3.], 7), object("room.agr", [2., 0., 7.], 8)];
+        let mut inputs = BTreeMap::new();
+        bake_obstacles(&assets, &names, "Rooms", 7, &out, &rooms, &mut inputs, [-10., -10., 10., 10.]).unwrap();
+        let mesh = ZoneObstacles::from_bytes(&fs::read(out.join("zone_7.obs")).unwrap()).unwrap();
+        for z in [3., 7.] {
+            assert!(mesh.segment_blocked([2.25, 0., z - 1.], [2.25, 0., z + 1.], 0.5, 1.8));
+        }
+        assert!(!mesh.segment_blocked([2.25, 0., 4.], [2.25, 0., 6.], 0.5, 1.8));
+        assert!(inputs.contains_key("room.agr"));
+        assert!(scenery_actor(br#"<ActorSet><Actor name="a.adr"/><Actor name="b.adr"/></ActorSet>"#).is_none());
+        fs::remove_dir_all(root).unwrap();
     }
 
     /// T534 review: a failed or empty re-bake must remove the previous `.obs` pair; otherwise

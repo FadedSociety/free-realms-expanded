@@ -154,12 +154,14 @@ fn fall_and_reshuffles(engine: &mut Type8Engine) -> u32 {
         .as_ref()
         .expect("active run")
         .instance_id;
-    engine
-        .handle(&client_payload(
-            instance,
-            &format!("OnLevelEventMsg\t50\t{TRIGGER_COLUMN}\t{BOTTOM}"),
-        ))
-        .expect("fall event is accepted");
+    let fall = client_payload(instance, &format!("OnLevelEventMsg\t50\t{TRIGGER_COLUMN}\t{BOTTOM}"));
+    if engine.state().active.as_ref().unwrap().paused {
+        let before = engine.state().clone();
+        assert!(engine.handle(&fall).is_err());
+        assert_eq!(engine.state(), &before);
+        engine.handle(&client_payload(instance, "FRServer_Pause\tfalse")).unwrap();
+    }
+    engine.handle(&fall).expect("fall event is accepted");
     engine.state().active.as_ref().unwrap().reshuffles
 }
 

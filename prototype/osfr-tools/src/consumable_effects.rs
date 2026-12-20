@@ -357,6 +357,16 @@ impl EffectStack {
         self.slots[TRANSFORM].is_some()
     }
 
+    /// The slot's buff id, model and absolute expiry. A matching model alone
+    /// does not establish who granted it or whether it survived until this step.
+    pub(crate) fn transform_buff(&self) -> Option<(i32, i32, u64)> {
+        let live = self.slots[TRANSFORM]?;
+        match live.spec.kind {
+            Kind::Transform { model_id, .. } => Some((live.buff_id, model_id, live.ends_at)),
+            _ => None,
+        }
+    }
+
     /// C3: whether a fishing lure's buff is live.
     pub fn has_lure(&self) -> bool {
         self.slots[FISHING].is_some()
@@ -497,6 +507,10 @@ impl EffectStack {
         tag
     }
 
+    pub(crate) fn has_expired_row(&self, now_ms: u64) -> bool {
+        self.slots.iter().flatten().any(|live| now_ms >= live.ends_at)
+    }
+
     /// Starts delayed auras and expires each effect exactly once. Allocates nothing when
     /// nothing is due. A clock that went backwards fires nothing: every deadline is absolute.
     pub fn tick(&mut self, guid: u64, now_ms: u64) -> Emit {
@@ -590,26 +604,31 @@ impl EffectStack {
     /// from the brief's signature: the remaining time needs the clock.
     pub fn resend_to_self(&self, guid: u64, now_ms: u64) -> Vec<Vec<u8>> {
         let mut packets = Vec::new();
-        let visual = self.visual();
-        if visual.temporary_model != 0 {
-            packets.push(encode_temporary_appearance(visual.temporary_model, guid));
+        // A snapshot can be requested between the deadline and the next world tick.
+        let active = |slot: usize| {
+            self.slots[slot].filter(|live| now_ms < live.ends_at).map(|live| live.spec.kind)
+        };
+        if let Some(Kind::Transform { model_id, .. }) = active(TRANSFORM) {
+            packets.push(encode_temporary_appearance(model_id, guid));
         }
-        if self.slots[SCALE].is_some() {
-            packets.push(encode_update_scale(guid, visual.scale));
+        if let Some(Kind::Scale { scale }) = active(SCALE) {
+            packets.push(encode_update_scale(guid, scale));
         }
-        for (tag, composite) in visual.auras {
+        if active(AURA).is_some() && let Some((tag, composite)) = self.started_aura() {
             packets.push(encode_add_composite_effect(guid, tag, composite, guid));
         }
-        if let Some((id, points)) = self.tool && self.food_points(id) == 0 {
+        if let Some((id, points)) = self.tool
+            && !matches!(active(STAT), Some(Kind::Stat { stat_id, .. }) if id == stat_id)
+        {
             packets.push(encode_stat(guid, id, points));
         }
         for slot in [STAT, COMBAT, FISHING] {
-            if let Some(Kind::Stat { stat_id, value }) = self.slots[slot].map(|l| l.spec.kind) {
+            if let Some(Kind::Stat { stat_id, value }) = active(slot) {
                 packets.extend(stat_packet(guid, stat_id, value, self.tool));
             }
         }
-        for live in self.slots.iter().flatten() {
-            let remaining = live.ends_at.saturating_sub(now_ms);
+        for live in self.slots.iter().flatten().filter(|live| now_ms < live.ends_at) {
+            let remaining = live.ends_at - now_ms;
             packets.push(build_effect_tag(
                 live.buff_id,
                 remaining,
@@ -709,20 +728,18 @@ mod tool_tests {
     fn expiry_restores_the_current_tool_and_switching_tools_clears_the_old_stat() {
         let mut stack = EffectStack::default();
         let mut packets = Vec::new();
-        let food = Spec {
-            kind: Kind::Stat { stat_id: 24, value: 2 },
-            duration_ms: 5000,
-            icon_id: 1234,
-            name_id: 5678,
-        };
+        let effects = crate::item_bar::Effects::load(&crate::content::bundled_content()).unwrap();
+        let food = effects.get(21832).unwrap().spec().unwrap(); // Briarmelon Surprise: +35 Talent
+        let end = food.duration_ms;
         let guid = 97;
         stack.sync_tool(guid, Some((24, 23)), &mut packets);
         let (_, added) = stack.apply(guid, [0.; 3], food, 0).unwrap();
-        assert_eq!(added.to_self[0], encode_stat(guid, 24, 25));
+        assert_eq!(added.to_self[0], encode_stat(guid, 24, 58));
         stack.sync_tool(guid, Some((24, 47)), &mut packets);
-        assert_eq!(packets.last(), Some(&encode_stat(guid, 24, 49)));
-        assert!(stack.resend_to_self(guid, 100).contains(&encode_stat(guid, 24, 49)));
-        assert_eq!(stack.tick(guid, 5000).to_self[0], encode_stat(guid, 24, 47));
+        assert_eq!(packets.last(), Some(&encode_stat(guid, 24, 82)));
+        assert!(stack.resend_to_self(guid, end - 1).contains(&encode_stat(guid, 24, 82)));
+        assert_eq!(stack.resend_to_self(guid, end), [encode_stat(guid, 24, 47)]);
+        assert_eq!(stack.tick(guid, end).to_self[0], encode_stat(guid, 24, 47));
         packets.clear();
         stack.sync_tool(guid, Some((27, 47)), &mut packets);
         assert_eq!(packets, [encode_stat(guid, 24, 0), encode_stat(guid, 27, 47)]);

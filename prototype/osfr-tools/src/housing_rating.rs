@@ -1,6 +1,5 @@
-//! Housing rating directory stub (T517): the client's 174/16 `CandidateInfoRequest` probe on
-//! every house entry, answered with an empty 174/17 `CandidateInfoReply`. Codec only; the
-//! dispatch branch lives in `gameplay::housing`.
+//! Housing directory wire format. The gateway resolves the shared directory; the standalone
+//! `gameplay::housing` session can still answer the T517 entry probe without a directory.
 //!
 //! Family 174 uses a **u8** subtype: the header reader `0x00c833b0` reads an i16 family and then
 //! one u8 subtype, and the base constructor `0x00aa5ca0` stores family 174 plus the caller's
@@ -89,7 +88,7 @@ pub struct CandidateRatingInfo {
     pub rating: f32,
     /// i32 at +0x34 (record reader `0x00c83d90`): the vote count.
     pub votes: i32,
-    /// Bool at +0x38 (record reader `0x00c83d90`): the player has already rated this candidate.
+    /// Bool at +0x38: the house is listed (R). Eligibility is a separate, per-viewer flag.
     pub has_rating: bool,
     /// Bool at +0x39 (record reader `0x00c83d90`): the player may vote.
     pub can_vote: bool,
@@ -100,7 +99,7 @@ pub struct CandidateRatingInfo {
 pub struct CandidateInfoReply {
     /// u64 after the header (reader `0x00c85530`); the request's second u64 (R).
     pub correlation: u64,
-    /// i32-counted list (`0x00c84e90`); empty until the directory briefs fill it.
+    /// i32-counted list (`0x00c84e90`); empty for an absent or private candidate.
     pub candidates: Vec<CandidateRatingInfo>,
 }
 
@@ -164,6 +163,205 @@ impl CandidateInfoReply {
     }
 }
 
+/// The four Housing Lua requests sent through `00ac9340`. Mode meanings are reconstructed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Browse {
+    Popular,
+    Friends,
+    New,
+}
+
+/// Housing only. No identity, owner name, comment or snapshot supplied by the client is
+/// authoritative. Identifiers formatted by `00ac5250`, `00ac5b90` and `00ac6a00` are decimal.
+#[derive(Debug, PartialEq)]
+pub enum DirectoryRequest<'a> {
+    Browse(Browse),
+    Publish {
+        house: u64,
+        owner: u64,
+        name: &'a str,
+        description: &'a str,
+        keywords: &'a str,
+    },
+    Remove { house: u64 },
+    Vote { house: u64, voter: u64, stars: u8 },
+    Search { correlation: u64, query: &'a str },
+    Featured { correlation: u64 },
+    Info {
+        correlation: u64,
+        owner: u64,
+        house: Option<u64>,
+    },
+}
+
+fn guid(value: &str) -> Option<u64> {
+    if !value.as_bytes().first()?.is_ascii_digit() || value.starts_with('0') {
+        return None;
+    }
+    value.parse().ok()
+}
+
+impl<'a> DirectoryRequest<'a> {
+    /// Exact packet bodies; constructors `00aadab0`..`00aae280` and `00abd470`.
+    pub fn decode(inner: &'a [u8]) -> Option<Self> {
+        let mut r = Reader::new(inner);
+        if r.u16()? != FAMILY {
+            return None;
+        }
+        let sub = r.u8()?;
+        // Only the search writer (`00ac1ae0`) puts the correlation before the system.
+        let search = if sub == 12 { r.u64()? } else { 0 };
+        if r.text()? != HOUSING_SYSTEM {
+            return None;
+        }
+        let request = match sub {
+            3 => {
+                // 00abf6f0/00abd280: mode then keyed strings. The lookup keys are client
+                // hints, never a list of friends or houses the viewer is permitted to inspect.
+                let mode = match r.i32()? {
+                    0 | 1 => Browse::Popular,
+                    2 => Browse::Friends,
+                    3 => Browse::New,
+                    _ => return None,
+                };
+                let count = usize::try_from(r.i32()?).ok()?;
+                if count > crate::housing_native::MAX_COUNT || count > r.remaining() / 8 {
+                    return None;
+                }
+                for _ in 0..count {
+                    r.i32()?;
+                    r.text()?;
+                }
+                Self::Browse(mode)
+            }
+            6 => {
+                // 00abcfa0: seven strings interrupted by the owner guid after string four.
+                let house = guid(r.text()?)?;
+                let _owner_name = r.text()?;
+                let name = r.text()?;
+                let owner = r.u64()?;
+                let _snapshot = r.text()?;
+                Self::Publish {
+                    house,
+                    owner,
+                    name,
+                    description: r.text()?,
+                    keywords: r.text()?,
+                }
+            }
+            7 => Self::Remove { house: guid(r.text()?)? }, // 00ac1650
+            8 => {
+                // 00abd070: four strings, then the star value as an f32.
+                let house = guid(r.text()?)?;
+                let _comment = r.text()?;
+                let voter = guid(r.text()?)?;
+                let stars = r.f32()?;
+                if !(1.0..=5.0).contains(&stars) || stars.fract() != 0.0 {
+                    return None;
+                }
+                Self::Vote { house, voter, stars: stars as u8 }
+            }
+            12 => Self::Search { correlation: search, query: r.text()?.trim() },
+            16 => {
+                let id = r.text()?;
+                Self::Info {
+                    house: if id.is_empty() { None } else { Some(guid(id)?) },
+                    owner: r.u64()?,
+                    correlation: r.u64()?,
+                }
+            }
+            20 => Self::Featured { correlation: r.u64()? }, // 00ac1770
+            _ => return None,
+        };
+        r.finish().then_some(request)
+    }
+}
+
+/// `00c81e30`, `00c869e0`: no result payload. Never expose whether a refused target exists.
+pub fn vote_reply() -> [u8; 3] {
+    header(18)
+}
+
+/// Six-string rating row (`00c83a50`); unlike 174/17, the directory uses two floats.
+#[derive(Default)]
+pub struct DirectoryEntry<'a> {
+    pub house: u64,
+    pub owner: u64,
+    pub owner_name: &'a str,
+    pub name: &'a str,
+    pub keywords: &'a str,
+    pub description: &'a str,
+    pub rating: f32,
+    pub votes: i32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    Browse,
+    Search,
+    Featured,
+}
+
+fn put_text(out: &mut Vec<u8>, value: &str) -> io::Result<()> {
+    if value.len() > MAX_STRING {
+        return Err(invalid("oversized housing directory string"));
+    }
+    out.extend_from_slice(&(value.len() as i32).to_le_bytes());
+    out.extend_from_slice(value.as_bytes());
+    Ok(())
+}
+
+/// `00c865a0` reads an indexed map and total, `00c864f0` a list; `00c82ad0`/`00c869e0`
+/// carry one featured record, not a list. Field labels and ranking policy are reconstructed.
+pub fn encode_page(
+    page: Page,
+    correlation: u64,
+    entries: &[DirectoryEntry<'_>],
+    total: usize,
+) -> io::Result<Vec<u8>> {
+    let sub = match page {
+        Page::Browse => 5,
+        Page::Search => 13,
+        Page::Featured => 22,
+    };
+    let mut out = header(sub).to_vec();
+    out.extend_from_slice(&correlation.to_le_bytes());
+    put_text(&mut out, HOUSING_SYSTEM)?;
+    let empty = DirectoryEntry::default();
+    let rows = match page {
+        Page::Featured if entries.is_empty() => std::slice::from_ref(&empty),
+        Page::Featured => &entries[..1],
+        _ => {
+            let count = i32::try_from(entries.len()).map_err(|_| invalid("directory count"))?;
+            out.extend_from_slice(&count.to_le_bytes());
+            entries
+        }
+    };
+    for (index, row) in rows.iter().enumerate() {
+        if page == Page::Browse {
+            out.extend_from_slice(&(index as i32).to_le_bytes());
+        }
+        if row.house == 0 {
+            put_text(&mut out, "")?;
+        } else {
+            put_text(&mut out, &row.house.to_string())?;
+        }
+        put_text(&mut out, row.owner_name)?;
+        put_text(&mut out, row.name)?;
+        out.extend_from_slice(&row.owner.to_le_bytes());
+        put_text(&mut out, "")?; // No trusted snapshot asset in the housing content.
+        put_text(&mut out, row.keywords)?;
+        put_text(&mut out, row.description)?;
+        out.extend_from_slice(&row.rating.to_le_bytes());
+        out.extend_from_slice(&(row.votes as f32).to_le_bytes());
+    }
+    if page == Page::Browse {
+        let total = i32::try_from(total).map_err(|_| invalid("directory total"))?;
+        out.extend_from_slice(&total.to_le_bytes());
+    }
+    Ok(out)
+}
+
 struct Reader<'a> {
     data: &'a [u8],
     offset: usize,
@@ -214,11 +412,12 @@ impl<'a> Reader<'a> {
     }
 
     fn string(&mut self) -> Option<String> {
-        let length = usize::try_from(self.i32()?)
-            .ok()
-            .filter(|&n| n <= MAX_STRING)?;
-        let text = std::str::from_utf8(self.take(length)?).ok()?;
-        Some(text.to_owned())
+        self.text().map(str::to_owned)
+    }
+
+    fn text(&mut self) -> Option<&'a str> {
+        let length = usize::try_from(self.i32()?).ok().filter(|&n| n <= MAX_STRING)?;
+        std::str::from_utf8(self.take(length)?).ok()
     }
 
     fn finish(&self) -> bool {

@@ -112,7 +112,11 @@ pub fn opening_fixture(
 ) -> OpeningFixture {
     let content = reference(content_name);
     let base = Gameplay::load(&content, None).unwrap();
-    let engine = OpeningEngine::load(&content, base.state().opening.clone()).unwrap();
+    let mut state = base.state();
+    let mut engine = OpeningEngine::load(&content, state.opening.clone()).unwrap();
+    if let Some(world) = base.npc_table() {
+        osfr_tools::opening_world::share_world_npcs(&mut engine, world);
+    }
     let (stage_id, objective_index) = engine
         .stages()
         .iter()
@@ -124,7 +128,6 @@ pub fn opening_fixture(
                 .map(|index| (stage.id, index))
         })
         .expect("tutorial opening objective");
-    let mut state = base.state();
     if !supplies.is_empty() {
         // Grant through the production inventory so the fixture gets validated
         // stacks and instance ids instead of a hand-built item.

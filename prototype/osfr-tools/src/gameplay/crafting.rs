@@ -7,6 +7,50 @@ fn missing_job_alert() -> Vec<u8> {
     crate::activity_portal::join_error(crate::activity_portal::MISSING_JOB_TEXT)
 }
 
+/// Encode recipes against the new ingredient stacks. Commit neither bag nor book
+/// until every grant fits and every recipe can be sent.
+pub(super) fn give_quest_supplies(
+    grant: &crate::content::QuestAcceptance,
+    inventory: &mut Inventory,
+    book: &mut BTreeSet<u32>,
+    catalog: &crate::recipes::RecipeCatalog,
+    out: &mut Outcome,
+) -> io::Result<()> {
+    let staged = if grant.items.is_empty() {
+        None
+    } else {
+        let items = grant.items.iter().map(|row| (row.definition_id, row.count));
+        let (next, updates) = inventory.staged_bundle(0, items)?;
+        if next.state().bag_stacks() > inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS) {
+            return Err(invalid("not enough room in your bag"));
+        }
+        Some((next, updates))
+    };
+    let mut packets = Vec::new();
+    if !grant.recipe_ids.is_empty() {
+        let ids = grant.recipe_ids.iter().copied().collect();
+        let bag = staged.as_ref().map_or(&*inventory, |(next, _)| next);
+        let rows = catalog.wire_rows(&ids, bag)?;
+        if rows.len() != grant.recipe_ids.len() {
+            return Err(invalid("unknown quest acceptance recipe"));
+        }
+        for (id, row) in rows {
+            if !book.contains(&id) {
+                packets.push(crate::recipes::encode_recipe_add(&row)?);
+            }
+        }
+    }
+    if let Some((next, updates)) = staged {
+        *inventory = next;
+        out.replies.extend(updates.replies);
+        out.granted_items.extend(updates.granted);
+    }
+    book.extend(grant.recipe_ids.iter().copied());
+    out.replies.extend(packets);
+    out.changed = true; // The receipt must save even if every recipe was already known.
+    Ok(())
+}
+
 impl Gameplay {
     /// Persist one client recipe id and return its native 0x3f/op1 packet once.
     pub fn learn_recipe(&mut self, recipe_id: u32) -> io::Result<Option<Vec<u8>>> {
@@ -45,7 +89,7 @@ impl Gameplay {
     /// (R) A recipe no pattern item teaches comes with the quest that asks for it: the client has
     /// no pattern for these, so the live server must have taught them itself. Run on accept and
     /// on world entry, for quests accepted before this existed. L1241: also the recipes a
-    /// finished quest's reward teaches (a turn-in, or a save from before), and the rank recipes.
+    /// finished quest's reward teaches (a turn-in, or a save from before).
     pub(super) fn teach_quest_recipes(&mut self, out: &mut Outcome) -> io::Result<()> {
         let mut recipes = Vec::new();
         if let Some(engine) = self.npc_quests.as_ref() {
@@ -53,27 +97,46 @@ impl Gameplay {
             recipes.extend(engine.finished_reward_recipes());
         }
         self.teach_recipes(recipes, out);
-        self.teach_rank_recipes(out);
         Ok(())
     }
 
     /// (R) L1241: a recipe that no pattern item, quest step or quest reward teaches is taught when
     /// the player has its job at its rank. 27 recipes (25 Blacksmith, 2 Chef) had no way in: the
     /// client carries no pattern item for them, and the wiki's quest table names only Motorsmith
-    /// Gloves as a reward. Run at world entry, on accept and wherever a job rank can change.
-    pub(super) fn teach_rank_recipes(&mut self, out: &mut Outcome) {
+    /// Gloves as a reward. Scope a new lesson to that profile; reconcile all ranks at bind/XP.
+    fn due_rank_recipes(&self, job: Option<i32>) -> Vec<u32> {
         let Some(profiles) = self.profiles.as_ref() else {
-            return;
+            return Vec::new();
         };
-        let taught = (self.npc_quests.as_ref()).map(|engine| engine.quest_taught_recipes()).unwrap_or_default();
-        let unlocked = &profiles.state().unlocked;
-        let due: Vec<u32> = (self.recipe_catalog.records.iter())
-            .filter(|r| r.recipe_item_definition_id.is_none() && unlocked.contains(&r.job_profile_id))
+        let mut due: Vec<u32> = self.recipe_catalog.records.iter()
+            .filter(|r| job.is_none_or(|id| id == r.job_profile_id))
+            .filter(|r| r.recipe_item_definition_id.is_none()
+                && profiles.state().unlocked.contains(&r.job_profile_id))
             .filter(|r| profiles.rank(r.job_profile_id) >= u32::from(r.required_job_rank.unwrap_or(1)))
             .filter_map(|r| r.recipe_id)
-            .filter(|id| !taught.contains(id) && !self.learned_recipes.contains(id))
+            .filter(|id| !self.learned_recipes.contains(id))
             .collect();
-        self.teach_recipes(due, out);
+        if !due.is_empty() && let Some(engine) = &self.npc_quests {
+            let taught = engine.quest_taught_recipes();
+            due.retain(|id| !taught.contains(id));
+        }
+        due
+    }
+
+    pub(super) fn teach_rank_recipes(&mut self, out: &mut Outcome) {
+        self.teach_recipes(self.due_rank_recipes(None), out);
+    }
+
+    /// 63/1 raises RecipeLearned for each row. Send the same complete book as
+    /// login instead, so a first Blacksmith lesson doesn't stack dozens of cards.
+    pub(super) fn teach_job_recipes(&mut self, job: i32, out: &mut Outcome) -> io::Result<()> {
+        let due = self.due_rank_recipes(Some(job));
+        if !due.is_empty() {
+            self.learned_recipes.extend(due);
+            out.replies.push(self.recipe_replace_all_packet()?);
+            out.changed = true;
+        }
+        Ok(())
     }
 
     /// Teach each pattern-less recipe once; a row that cannot be encoded is logged, never fatal.
@@ -174,6 +237,7 @@ impl Gameplay {
         movie: Movie,
         inner: &[u8],
         character: &CharacterState,
+        now_ms: u64,
         out: &mut Outcome,
     ) -> io::Result<()> {
         match movie {
@@ -191,7 +255,19 @@ impl Gameplay {
             }
             Movie::Mining | Movie::Harvesting | Movie::Mail | Movie::Artifact => {
                 let gather = movie.gather().unwrap();
-                let result = self.type8_mut(gather).unwrap().handle(inner)?;
+                let elapsed = now_ms.saturating_sub(self.type8_tick_ms.unwrap_or(now_ms));
+                let engine = self.type8_mut(gather).unwrap();
+                let before = engine.state().active.as_ref().map(|run| run.phase);
+                let result = engine.handle_elapsed(inner, elapsed.min(u64::from(u32::MAX)) as u32)?;
+                if result.changed {
+                    let progress = matches!(gather, Gather::Artifact)
+                        .then(|| crate::artifact_hunt::progress(engine, before))
+                        .flatten();
+                    self.type8_tick_ms = Some(now_ms);
+                    if let Some(event) = progress {
+                        self.npc_quest_event(event, out)?;
+                    }
+                }
                 self.apply_type8(gather, result, out)
             }
         }
@@ -300,6 +376,14 @@ impl Gameplay {
         let mut switch = Outcome::default();
         if gather.switches_job() {
             self.enter_activity_job(gather.job(), guid, &mut switch)?;
+            // A job without a wearable kit can unlock without becoming active.
+            // Don't offer a board whose completion would fail the payout job check.
+            if self.profiles.as_ref().map(Profiles::active) != Some(gather.job()) {
+                out.replies.push(chat::system(&format!(
+                    "Equip your {} outfit before starting this game.", gather.word()
+                )));
+                return Ok(());
+            }
         }
         self.begin_gather(gather, game, now_ms, out)?;
         out.absorb(switch);
@@ -622,19 +706,20 @@ impl Gameplay {
         let target = npc_interaction::decode_npc_interact_26_8(inner)
             .map_err(|_| invalid("invalid NPC interaction request"))?
             .target;
-        let (Some(job), Some(profiles)) = (self.station_job(target), self.profiles.as_ref()) else {
+        let (Some(station), Some(profiles)) = (self.clicked_station(target), self.profiles.as_ref()) else {
             return Ok(None);
         };
         if self.activity_busy() {
             return Ok(None);
         }
         // A job the player lacks has nothing to list. Any other opens; the start switches into it.
+        let job = station.job;
         let reply = if profiles.state().unlocked.contains(&job.profile_id()) {
             crate::recipe_book::open_window(
                 job,
                 character.zone_id,
                 character.position,
-                &self.crafting_stations(),
+                std::slice::from_ref(&station),
             )
         } else {
             missing_job_alert()
@@ -654,28 +739,40 @@ impl Gameplay {
                 out.replies.extend(self.learn_recipe(id)?);
             }
             out.changed = !out.replies.is_empty();
+            self.npc_quest_event(
+                crate::quest_engine::QuestEvent::InteractNpc { npc_id: target },
+                &mut out,
+            )?;
         }
         out.replies.push(reply);
         Ok(Some(out))
     }
 
-    /// (R) The job of a station actor: a world model `crafting_stations.json`
+    /// (R) The station clicked: a world model `crafting_stations.json`
     /// binds, or an opening craft actor once its tutorial craft is not pending
     /// (until then its menu starts the tutorial).
-    fn station_job(&self, guid: u64) -> Option<CraftingJob> {
+    pub(super) fn clicked_station(&self, guid: u64) -> Option<crate::recipe_book::Station> {
         let opening = self.opening.as_ref();
         if let Some(actor) = opening.and_then(|o| o.actors().iter().find(|a| a.guid == guid)) {
             let Some(OpeningTrigger::Craft { recipe_id }) = actor.action else {
                 return None;
             };
-            return crate::recipe_book::opening_job(recipe_id)
-                .filter(|_| !self.opening_craft_pending(recipe_id));
+            let job = crate::recipe_book::opening_job(recipe_id)?;
+            return (!self.opening_craft_pending(recipe_id)).then_some(crate::recipe_book::Station {
+                job,
+                zone_id: actor.zone_id,
+                position: actor.position,
+                radius: actor.interaction_radius,
+            });
         }
-        let model = self.npc_visibility.as_ref()?.model_of(guid)?;
-        self.world_station_rules
-            .iter()
-            .find(|rule| rule.model_id == model)
-            .map(|rule| rule.job)
+        let (model, zone_id, position) = self.npc_visibility.as_ref()?.model_location(guid)?;
+        let rule = self.world_station_rules.iter().find(|rule| rule.model_id == model)?;
+        Some(crate::recipe_book::Station {
+            job: rule.job,
+            zone_id,
+            position,
+            radius: rule.interact_range,
+        })
     }
 
     pub(super) fn near_craft_station(&self, character: &CharacterState, job: CraftingJob) -> bool {
@@ -727,9 +824,8 @@ impl Gameplay {
             .sum()
     }
 
-    /// One completion for the three crafting movies. The recipe key is read
-    /// only after a transaction arrives, and only the Miner tutorial counts the
-    /// bars it grants.
+    /// One completion for the three crafting movies. Only settled products count,
+    /// never the movie's reported quantity or items from the reward wheel.
     pub(super) fn apply_craft(
         &mut self,
         job: CraftingJob,
@@ -768,22 +864,16 @@ impl Gameplay {
             // A wheel item the inventory cannot hold is dropped rather than failing the craft.
             grants.extend((payout.items.iter().copied()).filter(|(id, _)| self.inventory.has_definition(*id)));
             self.grant_reward(payout.coins, &grants, out)?;
-            // (R) Only the Miner tutorial counts its Copper Bar (21785) grants;
-            // cooking and forging advance their objective by one completion.
-            let quantity: u32 = if job == CraftingJob::Miner {
-                transaction
-                    .grants
-                    .iter()
-                    .filter(|(id, _)| *id == 21785)
-                    .map(|(_, n)| *n)
-                    .sum()
-            } else {
-                1
-            };
+            let products = transaction.grants.iter().map(|(_, n)| *n).sum();
             let opening_recipe = job.opening_recipe_id();
             // Only the opening's own recipe counts for its objective.
             let own = self.craft_recipe_keys(job).is_some_and(|(last, own)| last == own);
             if own && self.opening_craft_pending(opening_recipe) {
+                let quantity = if job == CraftingJob::Miner {
+                    transaction.grants.iter().filter(|(id, _)| *id == 21785).map(|(_, n)| *n).sum()
+                } else {
+                    1
+                };
                 let progress = self
                     .opening
                     .as_mut()
@@ -807,26 +897,26 @@ impl Gameplay {
             self.npc_quest_event(
                 crate::quest_engine::QuestEvent::CraftRecipe {
                     recipe_id,
-                    quantity: 1,
+                    quantity: products,
                 },
                 out,
             )?;
-            // T787/F854: only the blacksmith movie measures its score and timer
-            // server-side. The cooking and smelting movies take both from the client's
-            // own messages, so their runs credit the game id alone; a result fact must
-            // never certify a client number.
+            if job == CraftingJob::Chef && recipe_id == 45
+                && self.cooking.as_ref().unwrap().perfect_fruit_smash()
+            {
+                self.npc_quest_event(crate::quest_engine::QuestEvent::PerfectFruitSmash, out)?;
+            }
+            // Only forging measures score and time server-side. A settled cooking
+            // score can gate a dish, but cannot satisfy a server result requirement.
             if job == CraftingJob::Blacksmith {
                 self.npc_minigame_win(&result.replies, out)?;
             } else {
-                self.npc_minigame_win_id_only(&result.replies, out)?;
+                self.npc_movie_win(&result.replies, out)?;
             }
-            // L927: a cook or a forge pays the job's `activity_xp` (`job_xp_curve.json`); the
-            // recipes' own XP has never been paid and still is not. Smelting is not paid here:
-            // its ore came from a mining round, which is what the Miner's rate counts.
-            // C9: a craft pays its recipe's stars (`recipes.json` experience_points, the wiki's
-            // primary goal); a recipe without any keeps the job's `activity_xp`, smelting none.
+            // A listed payout can intentionally award zero stars. Only unlisted crafts
+            // fall back to the job rate; mining already paid for the ore.
             let xp = match transaction.experience_points {
-                0 if job != CraftingJob::Miner => self.activity_xp(job.profile_id(), 0),
+                0 if result.payout.is_none() && job != CraftingJob::Miner => self.activity_xp(job.profile_id(), 0),
                 stars => stars,
             };
             if xp > 0 {
@@ -874,6 +964,11 @@ impl Gameplay {
         result: Type8Outcome,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        if result.changed && matches!(gather, Gather::Artifact)
+            && let Some(event) = self.artifact_hunt.as_mut().and_then(crate::artifact_hunt::settle_bowls)
+        {
+            self.npc_quest_event(event, out)?;
+        }
         // C4/C9: a listed game pays each met goal's coins and stars and the wheel's slot. A wheel
         // item the inventory cannot hold is dropped rather than failing the win.
         let mut payout = result.payout.clone();
@@ -923,18 +1018,21 @@ impl Gameplay {
             if let Some(paid) = &payout {
                 self.grant_reward(paid.coins, &paid.items, out)?;
             }
-            // (R) TYPE8 resource keys use the configured output item definition;
-            // no retail regional resource-to-quest table has been recovered.
+            // Crazy Craving requires Queensfields first. Open its shopping list
+            // before crediting the produce from this very win.
+            self.npc_minigame_win(&result.replies, out)?;
+            // Use the engine's paid variant, never a client-reported game id.
+            let game_id = self.type8(gather).map(Type8Engine::game_id);
             for item in &grant.items {
                 self.npc_quest_event(
                     crate::quest_engine::QuestEvent::GatherResource {
                         resource_id: item.definition_id as u32,
                         quantity: item.count,
+                        game_id,
                     },
                     out,
                 )?;
             }
-            self.npc_minigame_win(&result.replies, out)?;
             for amount in grant.job_xp.values() {
                 self.award_job_xp(*amount, out)?;
             }

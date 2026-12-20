@@ -1,18 +1,6 @@
-//! T360: Anne at Farnum Farmstead gives "Investigate the Wolves" (quest
-//! 3000061), one `complete_dungeon` step on the T319 Sheep Watch battle 12350,
-//! turned back in to Anne for 9 coins.
-//!
-//! This is content plus a test: the quest record lives in
-//! `data/content/quests/adventurer.json`, the registry ids in `jobs.json` (the
-//! split-loader union) and `npcs/farnum_farmstead.json` (Anne). No engine,
-//! wire field, selector or save field is added. The tests drive the production
-//! in-world router: 26/8 -> 26/9 -> 26/10 -> 26/6 -> 49/1 -> 49/2 and the field
-//! battle's marker 26/8 -> 41/114 start screen -> 41/108 Go -> arena zone 9600
-//! -> `realm win` -> 26/42 Close -> Talk -> 49/13 -> 49/14. The shared fixture,
-//! NPC chain, save/reload and refusal helpers come from
-//! `tests/support/npc_quest_chain.rs`; the canonical 41/108 Go builder and lab
-//! path come from `tests/common/field_battle_fixture.rs`; only the win and
-//! cancel packets are local to this file.
+//! Anne's six Sheep Watch knockouts and return talk. The small fallback arena
+//! has only five wolves; partial progress must survive leaving and re-entering.
+//! The actual 13041 gate and scripted waves run in enabled_quest_menu_offers.
 //!
 //! Client layouts used here (IDA). 26/8, 26/10, 26/6, 49/1, 49/2, 49/13,
 //! 49/14, 41/108 and 35/2 were re-decompiled for T360; 49/3, 49/8, 49/9,
@@ -60,13 +48,16 @@
 #[path = "common/field_battle_fixture.rs"]
 mod battle;
 #[path = "support/npc_quest_chain.rs"]
-mod chain;
+mod npc_quest_chain;
+#[allow(dead_code)]
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 #[allow(dead_code)] // The shared vendor kit carries helpers this suite does not send.
 #[path = "common/gateway_vendor.rs"]
 mod gateway_vendor;
 
 use battle::{go, lab};
-use chain::{
+use npc_quest_chain::{
     CHARACTER, FILLER_ITEM, Fixture, accept, assert_no_offer, assert_packet_changes_nothing,
     character_at_for, coins, content_dir, content_position, counts, end_screen_reward,
     finish_quest, has_family, interact, menu_option, npc_interact, npc_select, objective_complete,
@@ -143,10 +134,6 @@ fn marker(row: &Value) -> [f32; 3] {
 
 fn marker_guid(row: &Value) -> u64 {
     row["spawner"]["guid"].as_u64().expect("the marker GUID")
-}
-
-fn battle_coins(row: &Value) -> u32 {
-    row["reward_coins"].as_u64().expect("the battle payout") as u32
 }
 
 /// The cheapest item the vendor stocks and the catalogue price the 66/43 route
@@ -277,7 +264,7 @@ fn accept_at_anne(game: &mut Gameplay, at: &CharacterState, now: &mut u64) {
     accept(game, at, QUEST, *now);
     *now += 10;
     assert_eq!(quest_status(game, QUEST), QuestStatus::Active);
-    assert_eq!(counts(game, QUEST), [0]);
+    assert_eq!(counts(game, QUEST), [0, 0]);
 }
 
 fn arm_brawler(game: &mut Gameplay, at: &CharacterState, now: &mut u64) {
@@ -343,54 +330,28 @@ fn enter_arena(game: &mut Gameplay, at: &mut CharacterState, details: &[u8], now
     instance
 }
 
-fn win(game: &mut Gameplay, at: &CharacterState, now: u64) -> Outcome {
-    let won = send(game, at, &chat::local_request("realm win"), now);
-    assert!(
-        won.changed,
-        "the admin-gateway win commits through the real encounter path"
-    );
-    won
-}
-
-/// 26/42 results Close: back to the open world at the marker's return pose.
-fn close_results(game: &mut Gameplay, at: &mut CharacterState, now: &mut u64) {
-    let closed = send(game, at, &[26, 0, 42, 0], *now);
-    let zone = closed
-        .zoning
-        .expect("the results Close returns to the open world");
-    assert_eq!(zone.zone_id, 0);
-    *now += 10;
-    at.zone_id = zone.zone_id;
-    at.position = zone.position;
-    game.initialize_world(at, *now)
-        .expect("the open world reloads");
-    *now += 10;
-}
-
-/// Win the battle through the real marker/Go/win/Close path for an already
-/// accepted quest, leaving it Active with objective 1 complete.
-fn win_sheep_watch(game: &mut Gameplay, at: &mut CharacterState, row: &Value, now: &mut u64) {
+/// One partial run followed by a fresh one exercises persistence across a
+/// 41/109 exit. Entering and leaving alone must never place trackers.
+fn track_wolves(game: &mut Gameplay, at: &mut CharacterState, row: &Value, now: &mut u64) {
     arm_brawler(game, at, now);
-    let before = coins(game);
     at.position = marker(row);
-    let details = open_marker(game, at, *now);
-    *now += 10;
-    enter_arena(game, at, &details, now);
-    win(game, at, *now);
-    *now += 10;
-    assert_eq!(counts(game, QUEST), [1]);
-    assert_eq!(
-        coins(game),
-        before + battle_coins(row),
-        "the battle pays its own row; the quest pays nothing at the win"
-    );
-    close_results(game, at, now);
-    assert_eq!(counts(game, QUEST), [1], "the Close does not credit again");
+    for span in [1..=2, 3..=6] {
+        let mut arena = quest_battle::enter(game, at, MARKER_GUID, QUEST, now);
+        for n in span {
+            let hit = quest_battle::kill(game, &mut arena, now);
+            assert!(objective_update(&hit, QUEST, 1, n), "missing tracker {n}/6");
+            assert_eq!(objective_complete(&hit, QUEST, 1), n == 6);
+            assert_eq!(counts(game, QUEST), [n, 0]);
+        }
+        let run = game.state().encounter.unwrap().active.unwrap();
+        assert_eq!(run.phase, EncounterPhase::Fighting);
+        quest_battle::leave(game, &arena, now);
+    }
+    assert_eq!(counts(game, QUEST), [6, 0]);
     assert_eq!(quest_status(game, QUEST), QuestStatus::Active);
 }
 
-/// Talk to Anne and release the held 49/13. The win already completed the only
-/// objective, so an ordinary Talk opens the end screen (no Talk objective).
+/// Anne completes the return step and opens the held 49/13.
 fn open_end_screen(game: &mut Gameplay, at: &CharacterState, now: &mut u64) -> Vec<u8> {
     let dialogue = talk(game, at, ANNE, *now);
     assert!(
@@ -446,64 +407,24 @@ fn anne_offers_investigate_the_wolves_and_accepts_it() {
     // The production 49/1 card assertions live in `accept_at_anne`.
     accept_at_anne(&mut game, &at, &mut now);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
-    assert_eq!(counts(&game, QUEST), [0], "objective 1 starts at 0/1");
+    assert_eq!(counts(&game, QUEST), [0, 0], "objective 1 starts at 0/6");
 
     // A second Talk offers nothing while the quest is Active, and it does not
     // consume the open NPC menu.
     assert_no_offer(&mut game, &at, ANNE, &mut now, "an active quest");
-    assert_eq!(counts(&game, QUEST), [0]);
+    assert_eq!(counts(&game, QUEST), [0, 0]);
 }
 
-/// The real marker -> Go -> win path credits objective 1 once; a duplicate win
-/// changes nothing; the results Close returns to the world; the return Talk
-/// carries end text 101007 and the 9-coin reward, paid once by 49/14.
+/// Six actual knockouts, not a forced win, unlock Anne's turn-in.
 #[test]
-fn winning_sheep_watch_completes_the_objective_and_returns_to_anne() {
+fn six_wolves_before_the_boss_and_one_return_to_anne() {
     let fixture = Fixture::new();
     let row = battle_row();
-    assert_eq!(marker_guid(&row), MARKER_GUID);
     let (mut game, mut at) = player(&fixture, profiles(ADVENTURER, &[ADVENTURER, BRAWLER]));
     let mut now = 1_000;
-
     accept_at_anne(&mut game, &at, &mut now);
-    arm_brawler(&mut game, &at, &mut now);
-    at.position = marker(&row);
-    let details = open_marker(&mut game, &at, now);
-    now += 10;
-    enter_arena(&mut game, &mut at, &details, &mut now);
-    assert_eq!(
-        counts(&game, QUEST),
-        [0],
-        "entering the arena credits nothing"
-    );
-    let before_win = coins(&game);
-    let won = win(&mut game, &at, now);
-    now += 10;
-    assert!(
-        objective_update(&won, QUEST, 1, 1),
-        "49/9 reports 1/1 through the client reader offsets"
-    );
-    assert!(
-        objective_complete(&won, QUEST, 1),
-        "49/10 completes objective 1"
-    );
-    assert_eq!(counts(&game, QUEST), [1]);
-    assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
-    assert_eq!(
-        coins(&game),
-        before_win + battle_coins(&row),
-        "the battle row pays its own coins; the quest reward is still pending"
-    );
-
-    // A duplicate win in the same run pays and credits nothing.
-    let won_state = saved(&game);
-    let duplicate = send(&mut game, &at, &chat::local_request("realm win"), now);
-    assert!(!duplicate.changed, "a won run cannot win twice");
-    assert_eq!(saved(&game), won_state, "a duplicate win changed the save");
-    now += 10;
-
-    close_results(&mut game, &mut at, &mut now);
-    assert_eq!(counts(&game, QUEST), [1], "the Close does not credit again");
+    track_wolves(&mut game, &mut at, &row, &mut now);
+    assert_eq!(pending_turnin(&game), None);
 
     at.position = anne_position();
     let end = open_end_screen(&mut game, &at, &mut now);
@@ -534,8 +455,34 @@ fn winning_sheep_watch_completes_the_objective_and_returns_to_anne() {
     assert_eq!(saved(&game), finished);
 }
 
+#[test]
+fn clearing_five_wolves_neither_places_a_sixth_device_nor_pays_twice() {
+    let fixture = Fixture::new();
+    let row = battle_row();
+    let (mut game, mut at) = player(&fixture, profiles(ADVENTURER, &[ADVENTURER, BRAWLER]));
+    let mut now = 1_000;
+    accept_at_anne(&mut game, &at, &mut now);
+    arm_brawler(&mut game, &at, &mut now);
+    at.position = marker(&row);
+    let arena = quest_battle::enter(&mut game, &at, MARKER_GUID, QUEST, &mut now);
+    let before = coins(&game) - game.pile_coins();
+    // debug_win issues lethal hits on every standing enemy before the clear.
+    let win = chat::local_request("realm win");
+    assert!(send(&mut game, &arena, &win, now + 1).changed);
+    let base = row["reward_coins"].as_u64().unwrap();
+    let wheel = row["wheel_coins"].as_u64().unwrap();
+    let payout = u64::from(coins(&game) - game.pile_coins() - before);
+    assert!(payout == base || payout == base + wheel, "unexpected battle payout {payout}");
+    let won = saved(&game);
+    assert!(!send(&mut game, &arena, &win, now + 2).changed);
+    assert_eq!(saved(&game), won);
+    quest_battle::leave(&mut game, &arena, &mut now);
+    assert_eq!(counts(&game, QUEST), [5, 0]);
+    assert_eq!(pending_turnin(&game), None);
+}
+
 /// Cancelling the run through the existing 41/109 leave path returns the player
-/// to the marker, clears the encounter and leaves the quest Active at 0/1; the
+/// to the marker, clears the encounter and leaves the quest Active at 0/6; the
 /// return Talk neither offers nor turns in anything.
 #[test]
 fn a_cancel_credits_nothing() {
@@ -550,7 +497,7 @@ fn a_cancel_credits_nothing() {
     let details = open_marker(&mut game, &at, now);
     now += 10;
     let instance = enter_arena(&mut game, &mut at, &details, &mut now);
-    assert_eq!(counts(&game, QUEST), [0]);
+    assert_eq!(counts(&game, QUEST), [0, 0]);
 
     let mut cancel = vec![41, 0, 109, 0];
     cancel.extend(0_i32.to_le_bytes());
@@ -560,7 +507,7 @@ fn a_cancel_credits_nothing() {
     let zone = left.zoning.expect("41/109 returns to the open world");
     assert_eq!(zone.zone_id, 0);
     assert_eq!(zone.position, marker(&row), "the marker's return pose");
-    assert_eq!(counts(&game, QUEST), [0], "a cancel credits nothing");
+    assert_eq!(counts(&game, QUEST), [0, 0], "a cancel credits nothing");
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     assert!(
         game.state()
@@ -584,12 +531,12 @@ fn a_cancel_credits_nothing() {
         now,
         "a 49/14 after a cancel",
     );
-    assert_eq!(counts(&game, QUEST), [0]);
+    assert_eq!(counts(&game, QUEST), [0, 0]);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
 }
 
 /// A lost run (the arena roster knocks the player out) leaves the quest Active
-/// at 0/1 and pays nothing. The client's free 41/122 revive (constructor
+/// at 0/6 and pays nothing. The client's free 41/122 revive (constructor
 /// `0x0093bd80`; header words plus the trailing bool) then restores full health
 /// (the 38/1 reply's current equals its maximum and the arena-entry value),
 /// clears the lost instance and returns the marker's return pose; the return
@@ -636,7 +583,7 @@ fn a_loss_credits_nothing_and_the_free_revive_restores_the_player() {
         }
     }
     let knock_out = knock_out.expect("the wolves knock the player out");
-    assert_eq!(counts(&game, QUEST), [0], "a loss credits nothing");
+    assert_eq!(counts(&game, QUEST), [0, 0], "a loss credits nothing");
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     assert_eq!(coins(&game), coins_before, "a loss pays nothing");
     let over = knock_out
@@ -703,7 +650,7 @@ fn a_loss_credits_nothing_and_the_free_revive_restores_the_player() {
             .is_some_and(|state| state.active.is_none()),
         "the lost run is cleared"
     );
-    assert_eq!(counts(&game, QUEST), [0], "the revive credits nothing");
+    assert_eq!(counts(&game, QUEST), [0, 0], "the revive credits nothing");
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     at.zone_id = zone.zone_id;
     at.position = zone.position;
@@ -720,12 +667,12 @@ fn a_loss_credits_nothing_and_the_free_revive_restores_the_player() {
         now,
         "a 49/14 after a loss",
     );
-    assert_eq!(counts(&game, QUEST), [0]);
+    assert_eq!(counts(&game, QUEST), [0, 0]);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
 }
 
 /// Premature, forged, out-of-range and replayed requests change nothing: a
-/// 49/14 before the win, a forged quest id both before and while the real end
+/// 49/14 before tracking six wolves, a forged quest id both before and while the real end
 /// screen is pending, an accept with no open offer, a Talk from outside Anne's
 /// range and a replayed results Close all leave the saved state byte-equal.
 /// The canaries are the same packets succeeding on their qualifying path.
@@ -777,11 +724,11 @@ fn premature_and_forged_turnins_change_nothing() {
         &at,
         &quest_end_reply(QUEST),
         now,
-        "a 49/14 before the win",
+        "a 49/14 before tracking six wolves",
     );
     now += 10;
 
-    win_sheep_watch(&mut game, &mut at, &row, &mut now);
+    track_wolves(&mut game, &mut at, &row, &mut now);
     at.position = anne_position();
     open_end_screen(&mut game, &at, &mut now);
     assert_eq!(pending_turnin(&game), Some(QUEST));
@@ -823,8 +770,8 @@ fn premature_and_forged_turnins_change_nothing() {
     assert_eq!(saved(&game), paid);
 }
 
-/// A reconnect before the win restores Active/0; a reconnect after the win but
-/// before 49/14 restores Active/1 and a fresh Talk re-sends the saved pending
+/// A reconnect before tracking six wolves restores Active/0; a reconnect after six knockouts but
+/// before 49/14 restores Active with a return step and a fresh Talk re-sends the saved pending
 /// end screen; the completed save keeps its coins and never pays again.
 #[test]
 fn the_quest_and_reward_survive_a_reload() {
@@ -836,15 +783,15 @@ fn the_quest_and_reward_survive_a_reload() {
     accept_at_anne(&mut game, &at, &mut now);
     let mut game = reconnect(&fixture, &game);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
-    assert_eq!(counts(&game, QUEST), [0], "mid-quest reconnect keeps 0/1");
+    assert_eq!(counts(&game, QUEST), [0, 0], "mid-quest reconnect keeps 0/6");
     assert_eq!(pending_turnin(&game), None);
 
-    win_sheep_watch(&mut game, &mut at, &row, &mut now);
-    assert_eq!(counts(&game, QUEST), [1]);
+    track_wolves(&mut game, &mut at, &row, &mut now);
+    assert_eq!(counts(&game, QUEST), [6, 0]);
 
     let mut game = reconnect(&fixture, &game);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
-    assert_eq!(counts(&game, QUEST), [1], "the win survives the reconnect");
+    assert_eq!(counts(&game, QUEST), [6, 0], "the count survives the reconnect");
     assert_eq!(pending_turnin(&game), None);
 
     at.position = anne_position();
@@ -855,7 +802,7 @@ fn the_quest_and_reward_survive_a_reload() {
     // reconnect can still settle the reward.
     let mut game = reconnect(&fixture, &game);
     assert_eq!(pending_turnin(&game), Some(QUEST));
-    assert_eq!(counts(&game, QUEST), [1]);
+    assert_eq!(counts(&game, QUEST), [6, 1]);
     assert_eq!(coins(&game), coins_before);
     let resent = open_end_screen(&mut game, &at, &mut now);
     assert_eq!(u32_at(&resent, 18), END_TEXT);
@@ -868,7 +815,7 @@ fn the_quest_and_reward_survive_a_reload() {
     let paid = coins(&game);
     let mut game = reconnect(&fixture, &game);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Completed);
-    assert_eq!(counts(&game, QUEST), [1]);
+    assert_eq!(counts(&game, QUEST), [6, 1]);
     assert_eq!(coins(&game), paid, "the completed save keeps its coins");
     assert_packet_changes_nothing(
         &mut game,
@@ -880,11 +827,11 @@ fn the_quest_and_reward_survive_a_reload() {
     assert_eq!(coins(&game), paid);
 }
 
-/// Two independent characters: the first player's battle win and turn-in never
-/// credit, pay or save the second, and the second's own win pays only the
+/// Two independent characters: the first player's wolf kills and turn-in never
+/// credit, pay or save the second, and the second's own hunt pays only the
 /// second.
 #[test]
-fn a_second_player_cannot_use_the_first_players_win() {
+fn a_second_player_cannot_use_the_first_players_kills() {
     let first_fixture = Fixture::for_character(CHARACTER);
     let second_fixture = Fixture::for_character(CHARACTER + 1);
     let row = battle_row();
@@ -903,14 +850,14 @@ fn a_second_player_cannot_use_the_first_players_win() {
     let second_before = saved(&second);
     let second_coins = coins(&second);
 
-    win_sheep_watch(&mut first, &mut first_at, &row, &mut now);
-    assert_eq!(counts(&first, QUEST), [1]);
+    track_wolves(&mut first, &mut first_at, &row, &mut now);
+    assert_eq!(counts(&first, QUEST), [6, 0]);
     assert_eq!(
         saved(&second),
         second_before,
-        "the first player's win changed the second player's save"
+        "the first player's combat changed the second player's save"
     );
-    assert_eq!(counts(&second, QUEST), [0]);
+    assert_eq!(counts(&second, QUEST), [0, 0]);
     assert_eq!(coins(&second), second_coins);
 
     first_at.position = anne_position();
@@ -922,15 +869,15 @@ fn a_second_player_cannot_use_the_first_players_win() {
         second_before,
         "the first player's turn-in changed the second player's save"
     );
-    assert_eq!(counts(&second, QUEST), [0]);
+    assert_eq!(counts(&second, QUEST), [0, 0]);
 
     let first_paid = saved(&first);
-    win_sheep_watch(&mut second, &mut second_at, &row, &mut second_now);
-    assert_eq!(counts(&second, QUEST), [1]);
+    track_wolves(&mut second, &mut second_at, &row, &mut second_now);
+    assert_eq!(counts(&second, QUEST), [6, 0]);
     assert_eq!(
         saved(&first),
         first_paid,
-        "the second player's win changed the first player's paid save"
+        "the second player's combat changed the first player's paid save"
     );
     second_at.position = anne_position();
     open_end_screen(&mut second, &second_at, &mut second_now);
@@ -962,7 +909,7 @@ fn a_live_change_before_the_turn_in_survives() {
     let mut now = 1_000;
 
     accept_at_anne(&mut game, &at, &mut now);
-    win_sheep_watch(&mut game, &mut at, &row, &mut now);
+    track_wolves(&mut game, &mut at, &row, &mut now);
     at.position = anne_position();
     let end = open_end_screen(&mut game, &at, &mut now);
     assert_eq!(u32_at(&end, 27), COINS);
@@ -997,7 +944,7 @@ fn a_live_change_before_the_turn_in_survives() {
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Completed);
 }
 
-/// A live vendor purchase commits between the win and the turn-in and survives
+/// A live vendor purchase commits between tracking and the turn-in and survives
 /// the 49/14 payout: Vela's real 26/8 -> 26/10 Shop -> 66/43 buy debits the
 /// catalogue price and adds a new stack of the item (the opening bag has none),
 /// then 49/14 adds only its own 9 coins on the live wallet and bag, never
@@ -1014,7 +961,7 @@ fn a_vendor_purchase_before_the_turn_in_survives() {
     let (item, price) = vendor_item(VELA);
 
     accept_at_anne(&mut game, &at, &mut now);
-    win_sheep_watch(&mut game, &mut at, &row, &mut now);
+    track_wolves(&mut game, &mut at, &row, &mut now);
     at.position = anne_position();
     open_end_screen(&mut game, &at, &mut now);
 
@@ -1093,7 +1040,7 @@ fn an_over_cap_turn_in_is_refused_and_stays_pending() {
     let mut now = 1_000;
 
     accept_at_anne(&mut game, &at, &mut now);
-    win_sheep_watch(&mut game, &mut at, &row, &mut now);
+    track_wolves(&mut game, &mut at, &row, &mut now);
     at.position = anne_position();
     open_end_screen(&mut game, &at, &mut now);
 
@@ -1175,7 +1122,7 @@ fn a_mining_movie_refuses_the_talk_until_it_closes() {
         "the busy refusal changed the quest or the save"
     );
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
-    assert_eq!(counts(&game, QUEST), [0]);
+    assert_eq!(counts(&game, QUEST), [0, 0]);
 
     let exited = send(&mut game, &at, &chat::local_request("realm exit"), now);
     now += 10;
@@ -1224,10 +1171,10 @@ fn the_quest_record_text_giver_and_battle_resolve() {
     assert_eq!(record["description_string_id"], DESCRIPTION);
     assert_eq!(record["end_text_string_id"], END_TEXT);
     let objectives = record["objectives"].as_array().unwrap();
-    assert_eq!(objectives.len(), 1, "the win completes the only objective");
-    assert_eq!(objectives[0]["kind"], "complete_dungeon");
-    assert_eq!(objectives[0]["id"], 1);
-    assert_eq!(objectives[0]["encounter_id"], BATTLE);
+    assert_eq!(objectives[0]["in_fight"], BATTLE);
+    assert_eq!(objectives[0]["text_string_id"], 101020);
+    assert_eq!(objectives[1]["text_string_id"], 101012);
+    assert_eq!(objectives[1]["npc_id"], ANNE);
     assert!(
         objectives[0]["source"]
             .as_array()

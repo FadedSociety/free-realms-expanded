@@ -21,16 +21,9 @@
   "place": {
     "zone": 1243,
     "arena": "sg_random_encounter_creek",
-    "arrive": [
-      136.35,
-      0.04,
-      145.72
-    ],
-    "exit_door": [
-      127.36,
-      -0.07,
-      153.69
-    ]
+    "arrive": [110, 0.677, 212],
+    "heading": [0.7071, 0, -0.7071],
+    "exit_door": [164, 0.229, 151]
   },
   "rules": {
     "knockouts": 10,
@@ -46,26 +39,41 @@
     }
   },
   "kinds": {
-    "robgoblin_knuckle_head": {
-      "definition_id": 950065,
-      "name": "Robgoblin Knuckle Head",
-      "name_id": 6471,
-      "model_id": 4,
-      "rank": "normal"
-    },
-    "robgoblin_pondblaster": {
-      "definition_id": 1294,
-      "name": "Robgoblin Pondblasters",
-      "name_id": 95047,
-      "model_id": 4,
-      "rank": "normal"
-    },
-    "robgoblin_bruiser": {
-      "definition_id": 950108,
-      "name": "Robgoblin Bruiser",
-      "name_id": 6944,
+    "robgoblin_fishmonger": {
+      "definition_id": 1408702,
+      "name": "Robgoblin Fishmonger",
+      "name_id": 0,
       "model_id": 189,
-      "rank": "normal"
+      "texture_alias": "Colander",
+      "rank": "normal",
+      "level": 4,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 10,
+        "chase_limit": 12,
+        "attack_ms": 2300,
+        "rules": [
+          {"id": "fishin_hole", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 73605, "how": "bubble"}}]}
+        ]
+      }
+    },
+    "robgoblin_fisherman": {
+      "definition_id": 1408703,
+      "name": "Robgoblin Fisherman",
+      "name_id": 73039,
+      "model_id": 189,
+      "texture_alias": "Bald",
+      "rank": "normal",
+      "level": 4,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 10,
+        "chase_limit": 12,
+        "attack_ms": 2300,
+        "rules": [
+          {"id": "go_fish", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 73552, "how": "bubble"}}]}
+        ]
+      }
     },
     "b5_robgoblin_thief": {
       "definition_id": 1408701,
@@ -75,133 +83,27 @@
       "rank": "normal"
     }
   },
-  "actors": {},
-  "points": {
-    "w1_robgoblin_knuckle_head": [
-      [
-        126.32,
-        2.41,
-        117.25
-      ],
-      [
-        130.78,
-        2.16,
-        127.35
-      ],
-      [
-        130.37,
-        1.84,
-        116.61
-      ]
-    ],
-    "w2_robgoblin_pondblaster": [
-      [
-        121.8,
-        0.74,
-        160.67
-      ],
-      [
-        116.54,
-        -0.31,
-        171.66
-      ],
-      [
-        144.73,
-        -1.79,
-        191.41
-      ]
-    ],
-    "w3_robgoblin_bruiser": [
-      [
-        166.15,
-        0.55,
-        150.32
-      ],
-      [
-        161.81,
-        0.71,
-        157.0
-      ]
-    ],
-    "w3_robgoblin_pondblaster": [
-      [
-        157.52,
-        0.7,
-        153.29
-      ],
-      [
-        176.71,
-        1.5,
-        168.27
-      ]
-    ]
+  "actors": {
+    "tree_1": {"definition": "robgoblin_fishmonger", "at": [124, -0.213, 198]},
+    "tree_2": {"definition": "robgoblin_fishmonger", "at": [127, -0.372, 196]},
+    "approach": {"definition": "robgoblin_fishmonger", "at": [138, -0.84, 196]},
+    "near_bank": {"definition": "robgoblin_fisherman", "at": [143, -0.883, 198]},
+    "crossing": {"definition": "robgoblin_fisherman", "at": [157, -0.105, 180]},
+    "landing": {"definition": "robgoblin_fishmonger", "at": [166, -0.148, 174]},
+    "fallen_log": {"definition": "robgoblin_fisherman", "at": [172, 1.101, 174]},
+    "far_tree": {"definition": "robgoblin_fisherman", "at": [178, 1.372, 157]},
+    "waterfall": {"definition": "robgoblin_fisherman", "at": [132, -0.207, 142]},
+    "upstream_bridge": {"definition": "robgoblin_fisherman", "at": [127, -0.159, 153]},
+    "far_bank": {"definition": "robgoblin_fisherman", "at": [155, 0.292, 156]}
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_knuckle_head",
-          "count": 3,
-          "at": "w1_robgoblin_knuckle_head"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 3,
-          "at": "w2_robgoblin_pondblaster"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_bruiser",
-          "count": 2,
-          "at": "w3_robgoblin_bruiser"
-        },
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 2,
-          "at": "w3_robgoblin_pondblaster"
-        }
-      ]
-    }
-  ],
+  "points": {},
+  "waves": [],
   "objectives": [
     {
-      "id": "waves",
+      "id": "main",
       "kind": "defeat",
-      "text_id": 76355,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
+      "text_id": 73164,
+      "target": {"all": true},
       "primary": true
     }
   ],
@@ -409,19 +311,27 @@
   "source": [
     {
       "kind": "client",
-      "evidence": "Global.Text 71695 'Robgoblin Creek!' (title), 73036 (card), objective 76355; icon 11209."
+      "evidence": "Global.Text 71695 'Robgoblin Creek!' (title), 73036 (card), 73164 'Defeat all the Robgoblins!', 73039 Robgoblin Fisherman, 73605 and 73552 (speech); icon 11209."
     },
     {
       "kind": "reference",
       "evidence": "Starter at [-1564.93, -33.05, -662.08]: BJX fork Battles.lua:48 (BJX fork Npcs.json Id 46225, robgoblin_m_basic.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
     },
     {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 48: scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Knuckle Head': 3, 'Robgoblin Pondblaster': 5, 'Robgoblin Bruiser': 2})."
+      "kind": "video",
+      "evidence": "kSwdBGFsBJo 0s: red dots on both banks. 6-10s: two Fishmongers by the tree; 24s 2/8, 28-38s a third by the logs. 42-62s Fisherman 1/12. 64-82s 'Go fish!' on the crossing, Fishermen 2/12 and Fishmongers 4/8. 90-104s Fishermen 3-4; 106-126s upstream bridge by waterfall, Fisherman plate and 5-6; 130-136s 7/12 and exit on grass. 140-142s 'YOU WIN! Robgoblin Creek!' identifies this run, not Pondblasters or another battle sharing the creek."
+    },
+    {
+      "kind": "client",
+      "evidence": "lab/references/fr-2011-client/Free Realms/locale/en_us_data.dat: Global.Text.76484 (1400117360) 'Robgoblin Fishmonger'. That row is absent from the current PC locale; 73169 (3566528333) now reads 'Robgoblin Creek!', not the actor name. Use the 35/2 literal with name_id 0. Global.Text 389646 explicitly places Fishmongers in Robgoblin Creek."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 48 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1243 is the entrances table's row for sg_random_encounter_creek. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "evidence": "(R) Local kill definitions 1408702 and 1408703. Match kSwdBGFsBJo 8/28s metal helmet vs 42/120s bare head, teal straps and light boot to Models.txt 189 robgoblin_m_bruiser.adr's Colander and Bald skins (community-filled-v5 Assets_000.pack ADR and Bald DDS, Assets_010.pack Colander DDS). No retail actor records or numeric combat IDs. Speech on engagement, detection ranges and attack cadence are reconstructed; no original fish-toss timing. (R) Use the first tier-two level for both crews on the normal group curve; the filmed level-seven Warrior fights from 8 to 136 seconds. No repeated waves or recorded enemy level."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) BJX battle 48 scene, zone 1243. Fit kSwdBGFsBJo 0/62/66/100/120/136s minimap water and dots to sg_random_encounter_creek tiles (~0.54 px/m). Estimated positions, not server coordinates. community-filled-v5 Assets_011.pack sg_random_encounter_creek_0_0.gcnk: fallen trees at XZ 123.66/188.49 and 188.48/179.29, sh_bridge_02 at 153.20/184.55 and 122.86/158.59. Heights from terrain triangles except the two bridge guards, sampled on the transformed sh_bridge_02_lod0.dme decks. One observed clear of four Fishmongers and seven Fishermen, not the full contract totals. No cycled packs or map-wide aggro. Score, knockouts and rewards retain local defaults."
     },
     {
       "kind": "reconstructed",

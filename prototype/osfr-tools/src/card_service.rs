@@ -390,13 +390,13 @@ pub const RECORD_SINGLE_PLAYER_GAME: i32 = 487;
 /// reads one more and the account id. No native sample exists, so a third pair (the Lobby family
 /// has three) is accepted too, whichever consumes the frame exactly.
 const RECORD_HEADER_PAIRS: [usize; 2] = [2, 3];
-/// (R) Longest `name` string accepted; it is never used, only skipped.
+/// (R) Longest script or opponent name accepted.
 const RECORD_MAX_NAME: usize = 256;
 /// (R) The one delivery a starter sync makes; nothing compares it (`101db550`).
 const DELIVERY: i32 = 1;
 
 /// L935: one single-player record, fields in the writer's order (`10010300`). Every value is the
-/// client's word (the DLL plays the game); `name` is dropped.
+/// client's word (the DLL plays the game); only the scenario number survives from `name`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SinglePlayerRecord {
     pub account: i32,
@@ -408,14 +408,18 @@ pub struct SinglePlayerRecord {
     pub result: i32,
     /// The client's game start time (`1000ff70`), the same value in both records of one game.
     pub started: i32,
+    /// A named MMO challenge. Other games have no `MMOScenario_N` script.
+    pub scenario: Option<i32>,
 }
 
 impl SinglePlayerRecord {
     pub const STARTED: i32 = 1;
     pub const ENDED: i32 = 2;
     pub const WON: i32 = 1;
-    /// The game type of a scripted fight: 1 Tutorial, 2 Scenario, 3 Skirmish (`104ab920`).
+    /// Game types in the card window's single-player records (`104ab920`).
+    pub const TUTORIAL: i32 = 1;
     pub const SCENARIO: i32 = 2;
+    pub const SKIRMISH: i32 = 3;
 
     pub fn decode(body: &[u8]) -> io::Result<Self> {
         RECORD_HEADER_PAIRS
@@ -436,15 +440,29 @@ impl SinglePlayerRecord {
         let (phase, game_type, result) = (reader.int()?, reader.int()?, reader.int()?);
         reader.int()?; // the game screen's counter (unresolved)
         let started = reader.int()?;
-        if reader.string()?.len() > RECORD_MAX_NAME || !reader.finished() {
+        let name = reader.string()?;
+        if name.len() > RECORD_MAX_NAME || !reader.finished() {
             return Err(invalid("card record name or tail is invalid"));
         }
+        // tcg/data/tutorial/index keys use MMOScenario_N__<component>. A malformed
+        // challenge must not fall back to an unqualified game.
+        let scenario = if let Some(script) = name.strip_prefix("MMOScenario_") {
+            let digits = script.split_once("__").map_or(script, |(id, _)| id);
+            let id = decimal(digits)
+                .and_then(|value| i32::try_from(value).ok())
+                .filter(|&value| value > 0)
+                .ok_or_else(|| invalid("card scenario number is invalid"))?;
+            Some(id)
+        } else {
+            None
+        };
         Ok(Self {
             account,
             phase,
             game_type,
             result,
             started,
+            scenario,
         })
     }
 }
@@ -539,7 +557,7 @@ pub const DELETE_ONLINE_DECK: i32 = 362;
 /// The only deck class the client's factory makes (`ZPDeck`, reader `10442580`). Version 6 is the
 /// newest without its embedded hero archetype (7+) and its extra list (13).
 const ZP_DECK: [i32; 2] = [90002, 6];
-const STARTER_DECK: &str = "Starter Deck";
+pub(crate) const STARTER_DECK: &str = "Starter Deck";
 
 /// 363 v1 (reader `100a6d80`, execute `100a61a0`): the three class headers, a count, then each
 /// deck: present (0) and a [`ZP_DECK`], whose header comes twice (its own level and the `Deck`
@@ -640,6 +658,10 @@ pub fn add_online_deck(body: &[u8]) -> io::Result<crate::card_game::BuiltDeck> {
     reader.headers(ADD_ONLINE_DECK)?;
     let length = usize::try_from(reader.int()?).map_err(|_| invalid("deck length is invalid"))?;
     let mut deck = Reader::new(reader.raw(length)?);
+    reader.int()?;
+    if !reader.finished() {
+        return Err(invalid("card deck save has trailing bytes"));
+    }
     if deck.int()? != 0 {
         return Err(invalid("the saved deck is absent"));
     }
@@ -661,7 +683,11 @@ pub fn add_online_deck(body: &[u8]) -> io::Result<crate::card_game::BuiltDeck> {
     let mut cards = Vec::with_capacity(count);
     for _ in 0..count {
         cards.push(deck.int()?);
-        deck.int()?;
+        // The collection sync grants only series zero; never translate another series
+        // into a copy of a card from that collection.
+        if deck.int()? != 0 {
+            return Err(invalid("card deck names an unowned series"));
+        }
     }
     Ok(crate::card_game::BuiltDeck { id, name, cards })
 }
@@ -670,7 +696,11 @@ pub fn add_online_deck(body: &[u8]) -> io::Result<crate::card_game::BuiltDeck> {
 pub fn delete_online_deck(body: &[u8]) -> io::Result<String> {
     let mut reader = Reader::new(body);
     reader.headers(DELETE_ONLINE_DECK)?;
-    reader.string()
+    let key = reader.string()?;
+    if key.is_empty() || key.contains('\0') || !reader.finished() {
+        return Err(invalid("card deck delete is malformed"));
+    }
+    Ok(key)
 }
 
 /// T825: the client's lobby status, echoed. 137 `LobbyCommand_ChangeStatus` v1 (reader
@@ -774,6 +804,20 @@ pub fn sync_complete() -> Vec<u8> {
 /// ended.
 pub const UNKNOWN_TICKET: &str = "unknown_ticket";
 
+/// Identity of one authenticated window. A subsequent redemption supersedes it even
+/// for the same character. Never persist or log the spent ticket used for comparison.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct CardWindow {
+    pub character: u64,
+    ticket: u64,
+}
+
+impl fmt::Debug for CardWindow {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CardWindow").field("character", &self.character).finish_non_exhaustive()
+    }
+}
+
 /// T764: one-time card launch tickets (lead security). The game server mints one per launch and
 /// sends it in 39/0x28; the card login (411) must present it, and a character id the 411 carries
 /// must name the owner, before it expires; it works once. (R) The store is per session (one
@@ -786,6 +830,7 @@ pub struct LaunchTickets {
     ttl_ms: u64,
     /// ticket -> (character guid, expiry ms); at most one outstanding ticket per character.
     issued: BTreeMap<u64, (u64, u64)>,
+    window: Option<CardWindow>,
 }
 
 /// (R) Draws before a random source that keeps returning zero or a held ticket is called broken.
@@ -808,6 +853,7 @@ impl LaunchTickets {
         Self {
             ttl_ms,
             issued: BTreeMap::new(),
+            window: None,
         }
     }
 
@@ -882,7 +928,18 @@ impl LaunchTickets {
             return Some(Err("character_mismatch"));
         }
         self.issued.remove(&ticket);
+        self.window = Some(CardWindow { character: owner, ticket });
         Some(Ok(owner))
+    }
+
+    /// The last successfully redeemed window for this launch, if any.
+    pub fn window(&self) -> Option<CardWindow> {
+        self.window
+    }
+
+    pub(crate) fn retire(&mut self) {
+        self.issued.clear();
+        self.window = None;
     }
 
     /// Tickets still held, expired ones included until the next [`Self::mint`] sweeps them.
@@ -944,7 +1001,7 @@ pub fn reply(
             };
             Ok(Some(server_frame(&answer.encode())))
         }
-        SEND_SESSION_ID => {
+        SEND_SESSION_ID if !logged_in => {
             let login = SessionLogin::decode(body)?;
             let body = match character_for(&login) {
                 // Code 0: on success, 76 would open username registration (`103c9750`).
@@ -1103,9 +1160,17 @@ mod tests {
     #[test]
     fn a_damaged_deck_save_is_refused() {
         let good = saved_deck("Ninjas", &[7]);
-        for cut in 0..good.len() - 1 {
+        for cut in 0..good.len() {
             assert!(add_online_deck(&good[..cut]).is_err(), "cut at {cut}");
         }
+        let mut extra = good.clone();
+        extra.push(0);
+        assert!(add_online_deck(&extra).is_err(), "extra data after the save");
+        let mut other_series = good;
+        // The last pair precedes five deck fields and the final command word.
+        let series = other_series.len() - 7;
+        other_series[series] = 1;
+        assert!(add_online_deck(&other_series).is_err(), "not a synced copy");
         let mut body = Vec::new();
         put_headers(&mut body, ADD_ONLINE_DECK, 1);
         put_int(&mut body, -1);
@@ -1118,6 +1183,14 @@ mod tests {
         put_headers(&mut body, DELETE_ONLINE_DECK, 1);
         put_string(&mut body, "deck-7");
         assert_eq!(delete_online_deck(&body).unwrap(), "deck-7");
+        body.push(0);
+        assert!(delete_online_deck(&body).is_err());
+        for key in ["", "deck-7\0other"] {
+            let mut body = Vec::new();
+            put_headers(&mut body, DELETE_ONLINE_DECK, 1);
+            put_string(&mut body, key);
+            assert!(delete_online_deck(&body).is_err());
+        }
     }
 
     /// 363 as its reader takes it: one present `ZPDeck` v6 holding one row per copy.
@@ -1155,11 +1228,24 @@ mod tests {
             game_type: 3,
             result: 1,
             started: 1_793_000_000,
+            scenario: None,
         };
         for pairs in [2, 3] {
             let body = record_bytes(pairs, fields, "Skirmish");
             assert_eq!(class_id(&body).unwrap(), RECORD_SINGLE_PLAYER_GAME);
             assert_eq!(SinglePlayerRecord::decode(&body).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn a_challenge_record_keeps_its_script_number_not_its_name() {
+        let fields = [1, 2, 2, 1, 12, 1_793_000_000];
+        for name in ["MMOScenario_8", "MMOScenario_8__initial_values"] {
+            let record = SinglePlayerRecord::decode(&record_bytes(2, fields, name)).unwrap();
+            assert_eq!(record.scenario, Some(8));
+        }
+        for name in ["MMOScenario_", "MMOScenario_0", "MMOScenario_+8", "MMOScenario_8x", "MMOScenario_2147483648"] {
+            assert!(SinglePlayerRecord::decode(&record_bytes(2, fields, name)).is_err());
         }
     }
 

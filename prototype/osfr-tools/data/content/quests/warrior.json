@@ -5,6 +5,7 @@
       "id": 3150001,
       "job": 32,
       "title_string_id": 22526,
+      "description_string_id": 22525,
       "intro_text_string_id": 24981,
       "giver_npc_id": 9000000076,
       "prerequisite_quest_ids": [],
@@ -14,14 +15,40 @@
           "id": 1,
           "npc_id": 9000000076,
           "text_string_id": 22483,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 22476,
+              "choices": [
+                {
+                  "response_text_id": 22477,
+                  "retry": true,
+                  "then": [{"text_id": 22480, "response_text_id": 386525}]
+                },
+                {
+                  "response_text_id": 22478,
+                  "retry": true,
+                  "then": [{"text_id": 22481, "response_text_id": 386525}]
+                },
+                {
+                  "response_text_id": 22479,
+                  "then": [{"text_id": 22482, "response_text_id": 35}]
+                }
+              ]
+            }
+          ],
           "source": [
             {
               "kind": "client",
               "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 1, row W1; the battle-cry test is client 288078259 ('Show Drill Sergeant Dewey your battle cry'), 189135438 and 3900838064; the giver is Drill Sergeant Dewey 9000000076 (Snowhill row 35)."
             },
             {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_becoming_a_warrior_fb5431 walkthrough: Dewey asks a three-choice question. Only the third answer succeeds; Global.Text 22476–22479 and 22482."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) T257: ContentDb v1 has no free-text objective field, so the guide's battle-cry step is the server's single talk_to_npc objective at Dewey. The accept is the menu and Dewey hears the cry on the next Talk; no extra dialogue or item state is invented."
+              "evidence": "(R) Global.Text 22480–22481 are the adjacent incorrect replies, paired in response order. Retry 386525 and acknowledgement 35 use the existing quiz controls."
             },
             {
               "kind": "client",
@@ -68,19 +95,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T257: the guide's battle-cry step is one talk_to_npc objective at Dewey; the objective's own source carries the recovered battle-cry text."
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) T257: the guide's reward cell is unknown, so the row pays the W110/T202 small-quest fallback of 5 coins and 25 Warrior (profile 32) job XP. No item is granted; the T201 trainer's starter outfit is the only free gear."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) T257: job gate 32 (Warrior) at the schema's rank-1 default. The retail W1 unlocked the job, but this server's T201/W176 trainer menu remains the unlock path, so the quest is offered only after learning Warrior and activating it; a non-Warrior cannot accept a reward for a locked profile."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T257: enabled as the first playable Warrior chapter step. 3150002 (unbuilt warm-up) and 3150003 (Hot Springs Haven dungeon) stay disabled and are skipped by W4's prerequisite."
         },
         {
           "kind": "reconstructed",
@@ -91,12 +110,12 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 24981 (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 22525 and 91273 match the journal description and Dewey's closing speech in wiki:fr_quest_becoming_a_warrior_fb5431."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 91273
     },
     {
       "id": 3150002,
@@ -105,11 +124,103 @@
       "prerequisite_quest_ids": [
         3150001
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 91274,
+          "in_fight": 14055,
+          "kinds": [
+            46032,
+            34050
+          ],
+          "with": {
+            "job": 32
+          },
+          "count": 3,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte FR_Quest:Warrior:_Warrior_Warm-up (2010-02-03), fr_quest_Warrior_Warrior_Warm_up_3b992046.html: older Kick objective on three Frostfang Snarlers. FR Battle: Frostfang Snarlers! lists this quest."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77222-77225 and 100580: practice as a Warrior on the Frostfang Snarlers. 24540 is Kick."
+            },
+            {
+              "kind": "video",
+              "evidence": "5-IM2pBh2yY 15:46, 17:28: defeat as a Warrior, not the older Kick goal in fr_quest_warrior_warrior_warm_up_fb7450.html:206."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count individual Wolves and Alpha in Frostfang Snarlers, following the Ninja hunt. The film shows neither a positive increment nor the Alpha alone. The den is the starter, not a target."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000076,
+          "text_string_id": 91276,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte FR_Quest:Warrior:_Warrior_Warm-up: Return to Drill Sergeant Dewey in Snowhill."
+            },
+            {
+              "kind": "client",
+              "evidence": "91276 returns to Dewey, 77225 is his reply."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10838,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_warm_up_fb7450.html reward: Amateur Warrior Square Shard."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 69577, items row 10809."
+                }
+              ]
+            },
+            {
+              "definition_id": 46242,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_warm_up_fb7450.html reward: Amateur Warrior Hightops."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135242, items row 41578."
+                }
+              ]
+            },
+            {
+              "definition_id": 46417,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_warm_up_fb7450.html reward: Amateur Warrior Gauntlets."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135417, items row 41753."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "32": 47
           },
@@ -136,33 +247,27 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row W1; mapped that page label to the preceding batch content key"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "fr_quest_warrior_warrior_warm_up_fb7450.html:197-198,201,206-207,216-218 (2010-02-03; https://fr.fanbyte.com/wiki/FR_Quest:Warrior:_Warrior_Warm-up)"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Job 32 and member requirement follow the Warrior profile. The encounter and job must both match for each credited defeat."
+        },
+        {
+          "kind": "video",
+          "evidence": "5-IM2pBh2yY 15:16–15:46, 17:22–17:36: tracker matches 100580 (southeast, as in 77222, not west as in 77224), goal 91274. A bow win leaves it at 0/3. (R) Same summary on the offer; start card not visible."
         }
       ],
-      "description_string_id": 77224,
+      "description_string_id": 100580,
       "intro_text_string_id": 77222,
       "end_text_string_id": 77225,
-      "enabled": false
+      "enabled": true,
+      "job": 32,
+      "members_only": true
     },
     {
       "id": 3150003,
@@ -171,11 +276,103 @@
       "prerequisite_quest_ids": [
         3150002
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9000000155,
+          "text_string_id": 70898,
+          "dialogue_string_id": 70892,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 70892
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "70898 sends the player to Morninglory; 70892 is her briefing, not Dewey’s offer."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "defeat",
+          "model_id": 950031,
+          "in_fight": 14013,
+          "count": 8,
+          "with": {
+            "job": 32
+          },
+          "text_string_id": 70900,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_warrior_warrior_s_rites_a3d73b.html:193,197–200 specifies eight Yeti Bouncers. 70900 is the Rites tracker. Two per Haven visit; Umari shares a model but is not a Bouncer."
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9000000155,
+          "text_string_id": 91714,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "91714 sends the player back to Morninglory; 70915 closes the rites."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 46728,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_s_rites_a3d73b.html reward: Amateur Warrior Breeches."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135728, items row 42064."
+                }
+              ]
+            },
+            {
+              "definition_id": 46658,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_s_rites_a3d73b.html reward: Amateur Warrior Helm."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135658, items row 41994."
+                }
+              ]
+            },
+            {
+              "definition_id": 4136,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_warrior_warrior_s_rites_a3d73b.html reward: Amateur Warrior Axe."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 10278, items row 4135."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "32": 47
           },
@@ -183,6 +380,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 47 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/warrior.json, record 3150003)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Historical grant from fr_quest_warrior_warrior_s_rites_a3d73b.html:188. Amateur Warrior Axe was later retired (Fandom 4355-26238-946e497d374b.wiki:4,24); its later replacement is unconfirmed."
             }
           ]
         }
@@ -202,32 +403,27 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row W2; mapped that page label to the preceding batch content key"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "fr_quest_warrior_warrior_s_rites_a3d73b.html:184-185,188,193,197-200,205-207 (2009-09-12; https://fr.fanbyte.com/wiki/FR_Quest:Warrior:_Warrior's_Rites)"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Job 32 and member requirement follow the Warrior profile. The encounter and job must both match for each credited defeat."
+        },
+        {
+          "kind": "client",
+          "evidence": "91716: Dewey sends the initiate northwest to Morninglory by Hot Springs Haven. 70894: equip Warrior gear. 70911 names Yeti Bouncers."
         }
       ],
       "description_string_id": 70894,
-      "intro_text_string_id": 70892,
-      "enabled": false
+      "intro_text_string_id": 91716,
+      "enabled": true,
+      "job": 32,
+      "members_only": true,
+      "end_text_string_id": 70915
     },
     {
       "id": 3150004,
@@ -235,7 +431,7 @@
       "title_string_id": 22580,
       "giver_npc_id": 9000000155,
       "prerequisite_quest_ids": [
-        3150001
+        3150003
       ],
       "objectives": [
         {
@@ -340,23 +536,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T257: the guide's reward cell is unknown, so the row pays the W110/T202 small-quest fallback of 5 coins and 25 Warrior (profile 32) job XP. No item is granted."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T257: prerequisite re-pointed from [3150003] to [3150001]. W2 (3150002) is unbuilt and its giver is not spawned; W3 (3150003) needs the Hot Springs Haven battle and stays disabled. W1 is therefore the explicit playtest entry into W4; the skipped steps keep their records and stay named here."
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) T257: job gate 32 (Warrior) at the schema's rank-1 default, matching W1. The quest is offered only while Warrior is the active unlocked job, so a non-Warrior cannot accept a reward for a locked profile."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T257: enabled as the second playable Warrior chapter step. The title 22580, description 22581 and intro 22579 are unchanged; the client title block has no end-text id, so the end screen stays 0 and the missing debrief is a documented lead text gap."
         },
         {
           "kind": "client",
           "evidence": "Closing line from the wiki's completion dialog (wiki:fr_quest_warrior_one_with_your_weapon_e49a3e), client id 2140 (lab/references/quest-table-20261102/quests.merged.json)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Warrior: Warrior's Rites, fr_quest_warrior_warrior_s_rites_a3d73b.html:184-185,205-207: Morninglory sends the initiate on to One With Your Weapon."
         }
       ],
       "description_string_id": 22581,
@@ -465,15 +653,70 @@
     },
     {
       "id": 3150006,
+      "job": 32,
+      "min_level": 5,
       "title_string_id": 388357,
       "giver_npc_id": 9000000040,
       "prerequisite_quest_ids": [
         3150005
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388459,
+          "model_id": 1404301,
+          "in_fight": 14043,
+          "count": 48,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Ready_Your_Weapon_51fbd1a2.html: defeat 48 Hooligan Initiates in Tavern Cellar, underneath the Roadhouse."
+            },
+            {
+              "kind": "video",
+              "evidence": "vaMPsP1__ZI 00:14 and 00:26: the Tavern Cellar HUD shows the Initiate goal at 1/48 then 2/48 while the dungeon's own goal is still to defeat Cal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 388459–60 maps to 1404301 only inside Tavern Cellar 14043; the same definition in Hooligan Brawling Club! 14017 is not a cellar kill."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388465,
+          "model_id": 950047,
+          "in_fight": 14022,
+          "count": 24,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Ready_Your_Weapon_51fbd1a2.html links the 24 Troublemakers to Robgoblin Troublemakers! north of Caleb, east of the Roadhouse."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 388465–66 maps to Troublemakers 950047 in 14022, not Prankster 950048 or a win."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388467,
+          "npc_id": 9000000040,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Ready_Your_Weapon_51fbd1a2.html Walkthrough: after both hunts speak with Caleb Sleepyswing. His closing matches Global.Text 388359."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 40,
           "items": [],
           "job_xp": {
             "32": 75
@@ -481,7 +724,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/warrior.json, record 3150006)"
+              "evidence": "quests.merged.json wiki:fr_quest_contract_ready_your_weapon_6bff80: 40 coins and 75 Warrior stars."
             }
           ]
         }
@@ -500,28 +743,16 @@
           "evidence": "(R) quest id 3150006 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "video",
+          "evidence": "vaMPsP1__ZI 00:04: Discourage Robgoblin Troublemakers is marked complete with the Initiate count still below 48 in chat."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 388356–59: Caleb's offer, title, description and closing. 388458–60, 388465–68: Warrior hunts and return to Caleb."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row W5; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Warrior 32, level 5 from the preceding Warrior: Achieve Level 5 (3150005). The two hunt counters are independent; only the return to Caleb waits for both."
         },
         {
           "kind": "wiki",
@@ -535,7 +766,7 @@
       "description_string_id": 388358,
       "intro_text_string_id": 388356,
       "end_text_string_id": 388359,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
       "repeat_hours": 24
     },
@@ -552,15 +783,11 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000488,
-          "text_string_id": 70996,
+          "text_string_id": 141396,
           "source": [
             {
               "kind": "client",
               "evidence": "Global.Text 70996 'Speak with Terrence at The Roadhouse and see about retrieving a weapon from the weapon crates stored there.'; Warrior.md row W7. Terrence 9000000488 is the legacy_data spawn of fork definition 3333 (FreeRealms-Legacy FabledRealms.lua:2076, NameId 71252)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T665: the crate pickup is not modelled; the talk to Terrence is the step (answer lab/references/quest-lines/quests.json q3150007 objective 1, kind talk)."
             },
             {
               "kind": "wiki",
@@ -570,10 +797,27 @@
           "dialogue_string_id": 141388
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "defeat",
           "id": 2,
+          "text_string_id": 141397,
+          "model_id": 1474,
+          "count": 3,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "quest-table-20261102/quests.merged.json wiki:fr_quest_warrior_you_deserve_better_a33338: retrieve the weapons from Robgoblin Initiates (0/3) between Terrence and Tumbolina. Global.Text 141396, 141397 and 141399."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count the existing Robgoblin Initiate (1474) defeats as quest credit as in 3160006. Both guides link Band of Robgoblins; the authored 14094 waves do not include that target. No inventory crate or drop odds are established."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
           "npc_id": 9000000222,
-          "text_string_id": 71001,
+          "text_string_id": 141399,
           "source": [
             {
               "kind": "client",
@@ -679,7 +923,7 @@
       "title_string_id": 71036,
       "giver_npc_id": 9000000222,
       "prerequisite_quest_ids": [
-        3150005
+        3150007
       ],
       "objectives": [
         {
@@ -710,7 +954,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T672: the return is one talk_to_npc at the giver Tumbolina 9000000222 (npcs/merry_vale.json, placement legacy_data); the final Talk to a named objective target opens the 49/13 end screen at that NPC. The tools are not an item: the text asks only for the Talk with Braldan, so no collect objective exists."
+              "evidence": "(R) Return to Tumbolina (71049). The guide also requires tool retrieval from the Den of Secrets (141424); no verified tool pickup is bound here."
             }
           ]
         }
@@ -783,8 +1027,8 @@
           "evidence": "Global.Text 71035 Tumbolina's offer, 71036 title, 71037 description, 71038 her end line (lab/reports/locale-id-to-text.json; quest-lines/quests.json q3150008 status final, live 'unsure': the title is ui-tagged with a class-label FLAG, no quest_title binds it, but the wiki Warrior page lists it under Tumbolina and nothing marks it not live)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T672 enabled: Tumbolina offers it, the Talk at Braldan Stoneaxe then the Talk back at Tumbolina complete it. job gate 32 keeps it Warrior-only like the enabled Warrior chapter. Prerequisite re-pointed from 3150007 (Warrior: You Deserve Better, a disabled stub: its Roadhouse weapon-crate pickup has no server mechanic) to 3150005 (Warrior: Achieve Level 5), the last enabled quest before it, so the quest is reachable; Tumbolina's offer text 71035 does not depend on the skipped quest. Warrior: Too Distracted to Work (3150009) stays disabled."
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_warrior_distracted_dfae74: follows Warrior: You Deserve Better (3150007). Braldan reports the missing tools, not the broken weapons."
         }
       ],
       "description_string_id": 71037,
@@ -972,15 +1216,95 @@
     },
     {
       "id": 3150011,
+      "intro_text_string_id": 388360,
       "title_string_id": 388361,
+      "description_string_id": 388362,
+      "end_text_string_id": 388363,
       "giver_npc_id": 9000000040,
       "prerequisite_quest_ids": [
-        3150010
+        3150009
       ],
-      "objectives": [],
+      "job": 32,
+      "members_only": true,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "enabled": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "defeat",
+          "text_string_id": 388530,
+          "count": 8,
+          "in_fight": 14087,
+          "with": {
+            "job": 32
+          },
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "kSwdBGFsBJo 8s two distinct Robgoblin Fishmonger plates and 'Ya better stay away from our fishin’ hole!' by the tree, 24s 2/8, 38s 3/8, 82s 4/8. bQOsW_vPfOw 476s world Fishmonger marker, not a kill."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Distinct local Robgoblin Fishmonger identity in Robgoblin Creek, not a merchant, starter or generic Robgoblin."
+            }
+          ],
+          "model_id": 1408702
+        },
+        {
+          "id": 2,
+          "kind": "defeat",
+          "text_string_id": 388532,
+          "count": 12,
+          "in_fight": 14087,
+          "with": {
+            "job": 32
+          },
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "kSwdBGFsBJo 66s 'Go fish!' at log bridge; 118-120s Fishermen 5/12 and a Robgoblin Fisherman plate; 126s 6/12; 130-136s chat 7/12 on completion of the battle. Fishmongers 4 and Fishermen 7 in this clear, not the quest's 8 and 12."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Distinct local Robgoblin Fisherman identity in Robgoblin Creek, not a merchant, starter or generic Robgoblin."
+            }
+          ],
+          "model_id": 1408703
+        },
+        {
+          "id": 3,
+          "kind": "defeat",
+          "text_string_id": 388542,
+          "count": 14,
+          "in_fight": 14085,
+          "with": {
+            "job": 32
+          },
+          "model_id": 930056,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "x4Zl6ewtmPI 20s target Cruel Fairy Cultist, goal Handle some Fairy Cultists 1/14; 50/106s Cruel Fairy Cultist next to Shambler Enforcer; 164s 7/14. A kill, not the Macannis victory. The observed 7 is not evidence that every 14085 clear spawns 7."
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "text_string_id": 388467,
+          "npc_id": 9000000040,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Return to Caleb Sleepyswing, wiki. 388467 'Speak with Caleb Sleepyswing' is a reusable objective label; 388593 is a candidate matching return hint, not a proven link."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 20,
           "items": [],
           "job_xp": {
             "32": 100
@@ -988,63 +1312,29 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 100 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/warrior.json, record 3150011)"
+              "evidence": "fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html Goals: Coins 20, Stars 100 (icons 129023/129022), Warrior; page explicitly repeatable. Do not use in-fight pickups or battle payouts."
             }
           ]
         }
       ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html: repeatable, members only. Caleb Sleepyswing (388352); fr_mob_Caleb_Sleepyswing_f2ff7862.html lists both. End with one conversation with Caleb after all three required kill tallies. No kill is a victory, reward chest, bonus, click, dialogue, or visit trigger."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 3: level 10 to 15 (Aster, Doctor Gordon, General Glowlight), row W11; name 'Contract: Thinning Their Numbers'; title id cell ucdt 3099802893 / ugdt 3968660800"
+          "evidence": "Global.Text 388360–63, 388529–31, 388543: fight as a Warrior."
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 3: level 10 to 15 (Aster, Doctor Gordon, General Glowlight), row W11; name 'Contract: Thinning Their Numbers'; title id cell ucdt 3099802893 / ugdt 3968660800"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3150011 is a stable batch key; the guide does not provide a numeric server quest id"
+          "kind": "video",
+          "evidence": "kSwdBGFsBJo 8,82,120s Warrior HUD 7 while the contract advances. Not a minimum of 10; completion of 3150010 is not required in the recording."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row W10; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AContract%3A_Thinning_Their_Numbers)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Offer after 3150009 rather than requiring Warrior 10. Independent hunts, followed by Caleb. Daily interval inferred from other contracts."
         }
-      ],
-      "description_string_id": 388362,
-      "intro_text_string_id": 388360,
-      "end_text_string_id": 388363,
-      "enabled": false,
-      "repeatable": true,
-      "repeat_hours": 24
+      ]
     },
     {
       "id": 3150012,
@@ -1543,7 +1833,9 @@
       "title_string_id": 387606,
       "intro_text_string_id": 387580,
       "giver_npc_id": 9000000205,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3150015
+      ],
       "objectives": [
         {
           "kind": "job_level",
@@ -1618,10 +1910,6 @@
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
           "kind": "client",
           "evidence": "Global.Text 387606 title, 387582 wait text 'Your warrior training will continue once you have reached level 15 as a warrior. Return to Sir Whittington at that time.', 387583 'Welcome back. We have much to do.' (lab/reports/locale-id-to-text.json; lab/references/quest-lines/dialogs.json q3150016: progress and complete both Sir Whittington)."
         },
@@ -1632,6 +1920,10 @@
         {
           "kind": "client",
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 387580 (lab/reports/locale-id-to-text.json)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Warrior series: fr_quest_Warrior_Achieve_Level_15_755c9c57 and fr_quest_Warrior_Asking_Old_Folks_14a33a0e. Finding Facts precedes level 15; complete the game-table lesson before the errand."
         }
       ],
       "enabled": true,
@@ -1713,8 +2005,9 @@
       ],
       "objectives": [
         {
-          "kind": "visit_position",
+          "kind": "interact_actor",
           "id": 1,
+          "actor_guid": 100000002344,
           "text_string_id": 71441,
           "source": [
             {
@@ -1722,25 +2015,10 @@
               "evidence": "Click on the Tower Defense table (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_warrior_legend_of_fastvi_frostflutter_9b969c)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: world spawn(s) in data/content/npc_spawns_extra.json: 'Tower Defense' spawn_guid 100000004627 model 325 sh_table_wartable01.adr, 1120 m from the quest's giver; ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3261; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.j"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "seen: round war table with a map and carved pieces on it (sheets/a_world_click1.png r2c1, tile of sh_table_wartable01.adr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_warrior_legend_of_fastvi_frostflutter_9b969c)."
+              "kind": "reconstructed",
+              "evidence": "(R) Sir Whittington: jCgyPxVDJD8 02:42-02:44 shows Briarwood Defense next to him. Its Weed Killing! - Easy is 452 (14909), not the ranked field table 353."
             }
-          ],
-          "zone_id": 0,
-          "position": [
-            -1566.94,
-            -40.18036,
-            -628.3112
-          ],
-          "radius": 8.0
+          ]
         },
         {
           "kind": "finish_minigame",
@@ -1750,9 +2028,13 @@
             {
               "kind": "wiki",
               "evidence": "Beat the \"Weed Killing! - Easy\" minigame. (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_warrior_legend_of_fastvi_frostflutter_9b969c)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Sir Whittington: jCgyPxVDJD8 02:42-02:44 shows Briarwood Defense next to him. Its Weed Killing! - Easy is 452 (14909), not the ranked field table 353."
             }
           ],
-          "minigame_id": 353,
+          "minigame_id": 452,
           "count": 1
         },
         {
@@ -1813,19 +2095,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row W16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1848,7 +2122,7 @@
       "title_string_id": 71480,
       "giver_npc_id": 9000000205,
       "prerequisite_quest_ids": [
-        3150016
+        3150018
       ],
       "objectives": [
         {
@@ -1978,8 +2252,8 @@
           "evidence": "T675 text ids (client locale): title 71480, intro 71479 (Sir Whittington), description 71481, end 71482, goals 71485, 71487 and 71489; no progress line is bound (141754 is NPC dialog, not quest text)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T675: job gate 32 (Warrior). The prerequisite moves from 3150018 to 3150016: Legend of Fastvi Frostflutter is a game-table reenactment the server lacks, so 3150018 stays disabled and would make this quest unreachable; 3150016 is the last enabled step before it. live 'unsure' in lab/references/quest-lines/quests.json q3150019 (client-present, unflagged)."
+          "kind": "wiki",
+          "evidence": "Warrior series: fr_quest_Warrior_Achieve_Level_15_755c9c57 and fr_quest_Warrior_Asking_Old_Folks_14a33a0e. Finding Facts precedes level 15; complete the game-table lesson before the errand."
         }
       ],
       "description_string_id": 71481,
@@ -1989,16 +2263,144 @@
     },
     {
       "id": 3150020,
+      "job": 32,
+      "min_level": 15,
+      "members_only": true,
       "title_string_id": 71498,
       "giver_npc_id": 9000000208,
       "prerequisite_quest_ids": [
         3150019
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "node_type": "quest-fastvi-weapons-q3150020",
+          "quantity": 6,
+          "text_string_id": 94076,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Warrior_Steele_is_Useful_b2dc75ee.html: collect six pieces of Fastvi's broken weapon in Frostfang Caverns."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 94073 and 94076: bind the weapon fragments to a dedicated pickup type in 14027, not enemy kills."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 2,
+          "text_string_id": 103254,
+          "ability_id": 62004,
+          "target_actor_kind_id": 950060,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103254: Use Kick on Chillblaine."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 3,
+          "text_string_id": 94078,
+          "ability_id": 62005,
+          "target_actor_kind_id": 950060,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94078: Use Spinning Blade on Chillblaine."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 4,
+          "text_string_id": 103258,
+          "ability_id": 62006,
+          "target_actor_kind_id": 950060,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103258: Use Quake on Chillblaine."
+            }
+          ]
+        },
+        {
+          "kind": "use_ability",
+          "id": 5,
+          "text_string_id": 103256,
+          "ability_id": 62007,
+          "target_actor_kind_id": 950060,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103256: Use Commanding Shout on Chillblaine."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 6,
+          "text_string_id": 20653,
+          "model_id": 950060,
+          "in_fight": 14027,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 71497, 71499 and 94073 require defeating Chillblaine after collecting the fragments; 20653 names the kill."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Frostfang Caverns 14027: only Chillblaine 950060, not a wolf or a dungeon clear."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
+          "text_string_id": 94080,
+          "npc_id": 9000000085,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94080: find the summoned Fastvi outside Frostfang Caverns. His reply is 71500."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 46869,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_warrior_steele_is_useful_dd8bff: All-Star Warrior Breeches."
+                }
+              ]
+            },
+            {
+              "definition_id": 46064,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_warrior_steele_is_useful_dd8bff: All-Star Warrior Tunic."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "32": 360
           },
@@ -2024,46 +2426,86 @@
           "evidence": "(R) quest id 3150020 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Warrior_Steele_is_Useful_b2dc75ee.html: members' Warrior quest after Asking Old Folks. Fight Chillblaine with Kick, Spinning Blade, Quake and Commanding Shout, then find Fastvi."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row W19; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Bind the four casts in page order to job_abilities.json Warrior 32 slots 62004–62007 against 950060. Commanding Shout unlocks at 15. The page does not establish a required cast order."
         }
       ],
       "description_string_id": 71499,
       "intro_text_string_id": 71497,
       "end_text_string_id": 71500,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3150021,
+      "job": 32,
+      "members_only": true,
       "title_string_id": 71504,
       "intro_text_string_id": 71503,
+      "description_string_id": 94099,
+      "end_text_string_id": 71506,
       "giver_npc_id": 9000000085,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_quest_ids": [
+        3150020
+      ],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "text_string_id": 94100,
+          "item_id": 45090,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94100: buy a Blue Singing Crystal from Therin. Item 45090 has name 103992, quest description 938 and cost 6000."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 130603,
+          "item_id": 45091,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 130603: buy a Red Singing Crystal from Therin. Item 45091 has name 103991, quest description 938 and cost 6000."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 367626,
+          "npc_id": 9000000085,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 367626: Return to Fastvi Frostflutter. His closing 71506 confirms the crystals."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 46493,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_warrior_hero_in_the_making_258f64: All-Star Warrior Gauntlets."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "32": 360
           },
@@ -2089,39 +2531,81 @@
           "evidence": "(R) quest id 3150021 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Warrior_Hero_in_the_Making_4b1541b3.html: members' quest after Steele is Useful. Therin in Snowhill sells both crystals for 6000 coins each; the chain cannot advance without buying both."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Track the two quest-only purchases as item acquisitions, not the recipe crystals 37001/37002."
         },
         {
           "kind": "client",
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 71503 (lab/reports/locale-id-to-text.json)."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3150022,
+      "job": 32,
+      "members_only": true,
       "title_string_id": 387597,
       "giver_npc_id": 9000000085,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3150021
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 387438,
+          "npc_id": 9000000040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387438–39: visit Caleb Sleepyswing just south of the Roadhouse."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
+          "text_string_id": 387602,
+          "profile_id": 32,
+          "level": 20,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387601–02: reach level 20 as a Warrior, then return to Fastvi Frostflutter in Snowhill."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 367626,
+          "npc_id": 9000000085,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 367626: Return to Fastvi Frostflutter. He welcomes the Warrior back in 387599."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "quests.merged.json wiki:fr_quest_warrior_achieve_level_20_10e75c: 5 coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2136,46 +2620,108 @@
           "evidence": "(R) quest id 3150022 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Warrior_Achieve_Level_20_bed00745.html: members' quest after Hero in the Making; visit Caleb, reach Warrior 20, return to Fastvi."
+        },
+        {
+          "kind": "video",
+          "evidence": "_nkkCEzdBQ8 00:00 and 00:18: Warrior: Achieve Level 20 shows Visit Caleb Sleepyswing and Warrior: Level 20 checked and Return to Fastvi Frostflutter open."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Level 20 is a goal, not the offer gate."
         }
       ],
       "description_string_id": 387598,
       "intro_text_string_id": 387596,
       "end_text_string_id": 387599,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3150023,
+      "job": 32,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 388369,
       "giver_npc_id": 9000000040,
       "prerequisite_quest_ids": [
         3150022
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388605,
+          "model_id": 930061,
+          "in_fight": 14034,
+          "count": 30,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Defending_Snowhill_efb2fc9c.html links 30 Icy Trolls to Ice Trolls and sends the Warrior to Snowy Canyon."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388605–06: defeat Ice Trolls at Snowy Canyon."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388631,
+          "model_id": 1403401,
+          "in_fight": 14034,
+          "count": 15,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Defending_Snowhill_efb2fc9c.html: defeat 15 Yeti Pounders in Snowy Canyon."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 388631–32 says Yetis; use the page's specific Pounder (1403401), not Yeti Sentries or every Yeti."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388633,
+          "model_id": 1409611,
+          "in_fight": 14096,
+          "count": 25,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Defending_Snowhill_efb2fc9c.html: defeat 25 Toppled Snowmen; subdue Snowmen in Ambushed!"
+            },
+            {
+              "kind": "video",
+              "evidence": "m94-gJYJYnA 00:30: the attackers in the snowy clearing have Snowman nameplates. This is not footage of the Warrior contract counter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Global.Text 388633–34 maps to the attacking Snowmen 1409611 in Ambushed! 14096, not the Toppled Snowman starter 1409602."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 388636,
+          "npc_id": 9000000040,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388636 explicitly says to head back to warmer climates and talk to Caleb Sleepyswing. His closing is 388371."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 30,
           "items": [],
           "job_xp": {
             "32": 350
@@ -2183,7 +2729,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 350 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/warrior.json, record 3150023)"
+              "evidence": "quests.merged.json wiki:fr_quest_contract_defending_snowhill_4e4d54: 30 coins and 350 Warrior stars."
             }
           ]
         }
@@ -2202,28 +2748,12 @@
           "evidence": "(R) quest id 3150023 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "fr_quest_Contract_Defending_Snowhill_efb2fc9c.html: members' Warrior contract after Warrior: Achieve Level 20. The walkthrough names Snowy Canyon and Ambushed!"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row W22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Warrior 32, level 20 from 3150022."
         },
         {
           "kind": "wiki",
@@ -2237,61 +2767,148 @@
       "description_string_id": 388370,
       "intro_text_string_id": 388368,
       "end_text_string_id": 388371,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
       "repeat_hours": 24
     },
     {
       "id": 3150024,
+      "job": 32,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 71516,
+      "intro_text_string_id": 71515,
+      "description_string_id": 71517,
+      "end_text_string_id": 71518,
       "giver_npc_id": 9000000085,
       "prerequisite_quest_ids": [
         3150022
       ],
-      "objectives": [],
-      "rewards": [],
-      "source": [
+      "objectives": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 5: level 20 (Fastvi), row W24; name 'Warrior: A Magical Boost'; title id cell ucdt 3329033861 / ugdt 1352961602"
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 94104,
+          "node_type": "quest-spirit-container-q3150024",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94104, 95007, 100867: take one spirit container as a Warrior."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "A Magical Boost, Tips: halfway through Haunted Mines, up the ramp on the Hulking Shambler ledge."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Private pickup in zone 1214; not a Shambler drop, kill, dungeon clear or bag item."
+            }
+          ]
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 5: level 20 (Fastvi), row W24; name 'Warrior: A Magical Boost'; title id cell ucdt 3329033861 / ugdt 1352961602"
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 94106,
+          "model_id": 1400803,
+          "in_fight": 14008,
+          "count": 2,
+          "with": {
+            "job": 32
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 71517, 94106 and 94110: two magic sigils from Forest Troll Ritualists (40425)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 14008 ritualist_1 through ritualist_3 are definition 1400803. One sigil per qualifying kill like the materials in 3030043; drop odds and exact collection order unknown."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3150024 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row W22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 367626,
+          "npc_id": 9000000085,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 367626 names Fastvi Frostflutter; 71518 is his closing, not the next quest offer 71521."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "A Magical Boost: return to Fastvi for the next quest."
+            }
+          ]
         }
       ],
-      "description_string_id": 71517,
-      "intro_text_string_id": 71515,
-      "end_text_string_id": 71518,
-      "enabled": false
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 46554,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Warrior_A_Magical_Boost_2f5874b5.html (2012-03-29): member Warrior after Achieve Level 20; one container, ritualist sigils, return to Fastvi; All-Star Warrior Helm and Pauldrons. A Skilled Smith follows."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135554: All-Star Warrior Helm. Release item-table.json definition 46554."
+                }
+              ]
+            },
+            {
+              "definition_id": 46948,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Warrior_A_Magical_Boost_2f5874b5.html (2012-03-29): member Warrior after Achieve Level 20; one container, ritualist sigils, return to Fastvi; All-Star Warrior Helm and Pauldrons. A Skilled Smith follows."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 135948: {n}All-Star Warrior Pauldrons{pl=\"All-Star Warrior Pauldrons\"}. Release item-table.json definition 46948."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Warrior_A_Magical_Boost_2f5874b5.html (2012-03-29): member Warrior after Achieve Level 20; one container, ritualist sigils, return to Fastvi; All-Star Warrior Helm and Pauldrons. A Skilled Smith follows."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coin or star value printed; do not infer currency or XP from the dungeon result."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Warrior_A_Magical_Boost_2f5874b5.html (2012-03-29): member Warrior after Achieve Level 20; one container, ritualist sigils, return to Fastvi; All-Star Warrior Helm and Pauldrons. A Skilled Smith follows."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 71515–71518: mundane components already obtained; restore the enchantments. 94110 gives the number of sigils."
+        },
+        {
+          "kind": "video",
+          "evidence": "2yrjrGyvpKI 38–46s and p1w0YVGNdCo 450–494s: Buried Remains, raised green-lit crate and web passage, then Hulking Shambler. No identifiable container. FiWCkh0St38 316–328s: upper fort and huts, not proof of drops."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Retain 3150024 and direct dependency 3150022, not the optional Contract: Defending Snowhill. Bind level 20 to Warrior 32. Crystals belong to 3150021; no axe or Steelbloom on this step."
+        }
+      ],
+      "enabled": true
     },
     {
       "id": 3150025,

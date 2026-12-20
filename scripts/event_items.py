@@ -106,7 +106,9 @@ WOODFRAME = {441324: "hsg_circlewindow_3x3_snowflake.adr", 441538: "hsg_singledo
 SPEC = [
     # ------------------------------------------------------------------ Super Spooktacular (halloween.json)
     *legacy(HW, [175], 22926), *legacy(HW, [182], 22927), *legacy(HW, [207], 10479), *legacy(HW, [225], 22931),
-    *already(HW, [230], 17736), *legacy(HW, [230], 79166, note="the female cut (Legacy's id); 17736 is the male"),
+    *already(HW, [230], 17736),
+    # Both donors point at the male cut (6919). PC set 6917 names the female model and texture exactly.
+    *make(HW, [230], 14690, "L79166", id=79166, idsrc="Legacy 79166 (R)", icon=6917, tint=228),
     *legacy(HW, [242], 17755), *legacy(HW, [247], 10472), *legacy(HW, [248], 17752), *already(HW, [254], 22946),
     *already(HW, [255], 22948), *legacy(HW, [257], 17744), *legacy(HW, [258], 17751), *already(HW, [264], 17753),
     *already(HW, [267], 17750), *legacy(HW, [268], 17742), *legacy(HW, [360], 79138), *legacy(HW, [361], 79514),
@@ -147,8 +149,7 @@ SPEC = [
     *make(HW, [364], 5102477, OUTFIT, id=78570, idsrc="client ItemGroupMappings group 17 (male costumes); 78571 AFK Hat follows (R)",
           icon=8569, tint=228, set={"Slot": 3, "CategoryId": 103}),
     *make(HW, [367], 5102546, "L78579", id=78580, idsrc="run (R)", icon=8578, model="mkt_toxic_barrel_01.adr", tex=""),
-    *make(HW, [366], 5102548, "M950105", id=78581, idsrc="run (R)", set={"Unknown36": 0},
-          note="ride: mounts.json has no Undead Nightmare mount row yet"),
+    *make(HW, [366], 5102548, "M950105", id=78581, idsrc="run (R)"),
     *make(HW, [368], 5102560, "L18092", id=78584, idsrc="run (R)", desc=0, icon=8579),
     *make(HW, [371], 5102565, "L78585", id=78586, idsrc="run (R)", desc=5102566, icon=8580, tint=0),
     *make(HW, [372], 5102575, OUTFIT, icon=8581),
@@ -159,6 +160,7 @@ SPEC = [
     *make(HW, [378], 5102669, DECOR13, icon=8593, model="hsg_playerstudio_creepy_cupcakes.adr"),
     *make(HW, [380], 5102671, DECOR13, id=79032, idsrc="bundle 51092", icon=8594, model="hsg_playerstudio_dollydoll.adr"),
     *make(HW, [379], 5102673, DECOR13, icon=8595, model="hsg_playerstudio_gooeycaramel_apples.adr"),
+    *legacy(HW, [288], 30589, note="Candy Corn Pet Pal; pets.json already binds model 1530"),
     # 2009 Halloween marketplace (names 9194-9925, 14688).
     *make(HW, [215], 9194, OUTFIT, icon=4607, tint=228, set={"Slot": 3, "CategoryId": 103, "GenderUsage": 1},
           model="freestyle_<race>_m_chest_buffbodsuperhero.adr", tex="freestyle-superhero-M"),
@@ -166,7 +168,7 @@ SPEC = [
           model="freestyle_<race>_m_chest_bigsuitfrankensteinhead.adr", tex="freestyle-frankenstein-M"),
     *make(HW, [228], 14688, OUTFIT, icon=4600, tint=228, set={"Slot": 3, "CategoryId": 103, "GenderUsage": 2},
           model="freestyle_<race>_f_chest_girlyvampire.adr", tex="freestyle-vampire-M"),
-    *make(HW, [232], 9925, HEAD, icon=3277, model="caster_<race>_<gender>_head_witchhat.adr", tex="wizard-moonstars-M"),
+    *make(HW, [232], 9925, HEAD, icon=8038),
     *make(HW, [293], 9915, DECOR, icon=8041, model="candycorn_object.adr", tex="candycorn-object"),
     *make(HW, [314], 9923, 1205, icon=8039, model="gun_ar_ag_weapon_spectral.adr", tex="spectral", set={"ActivatableAbilityId": 0},
           note="wield item; its ghost blast is an effect (B1)"),
@@ -175,7 +177,7 @@ SPEC = [
     *make(HW, [67], 432410, BOX, icon=6934),
     *make(HW, [68], 432414, BOX, icon=6935),
     *make(HW, [246], 91949, "L17744", desc=91963, icon=6841, model="hsg_candybag_halloween_02.adr", tex="halloween-cauldronbag-L1"),
-    *make(HW, [259], 91952, "L17744", desc=91963, icon=4563, model="hsg_candybag_halloween_03.adr", tex=""),
+    *make(HW, [259], 91952, "L17744", desc=91963, icon=6901),
     *make(HW, [78], 5102474, VANITY, desc=0, icon=8567, model="bat_m_pinkeye.adr", tex="", pet="bat_m_pinkeye.adr",
           retired=True, for_=GIFT),
     *make(HW, [79], 5102475, "M950023", pet="toeny_m_basic.adr", retired=True, for_=GIFT),
@@ -297,7 +299,7 @@ SPEC = [
       for e in make(TD, [131 + n], name, DECOR13, desc=0, icon=ic, model=model, tex=tex,
                     note="the toy, not the ride")],
     *make(TD, [136], 442675, DECOR13, desc=442680, icon=8737, model="hsg_toy_mech.adr", tex="mech", note="the toy, not the ride"),
-    *make(TD, [138], 5102967, RIDE, set={"Unknown36": 0}, note="ride: mounts.json has no Arctic Cat mount row yet"),
+    *make(TD, [138], 5102967, RIDE),
     *legacy(TD, [137], 79385),
     # The 2013 Snow Days toy run: names 5102850-5102955 (5102897 is their shared description) follow the client's
     # toy icons 8627-8731 one for one, in the same order (Pinkeye 5102925 is icon 8701, Yeti Mystic 5102955 8731).
@@ -323,8 +325,7 @@ SPEC = [
     *make(FH, [137], 10822, "M950015", pet="heart_critter.adr", retired=True),
     *make(HW, [385], 6632, 49, desc=0, icon=7987, set={"Unknown36": 0}, retired=True,
           note="flair shard; its haunting is an effect (B1)"),
-    *make(HW, [386], 416632, "L79441", desc=0, icon=6939, set={"Unknown36": 0}, retired=True,
-          note="ride: mounts.json has no Jack-O-Lantern Ride mount row yet"),
+    *make(HW, [386], 416632, "L79441", desc=0, icon=6939, retired=True),
     *make(SP, [58], 442306, SHIRT, desc=442307, icon=8324, retired=True),
     *make(SP, [59], 27037, SHIRT, desc=0, icon=8327, retired=True),
     *make(SD, [227], 5102793, 1205, desc=5102794, icon=5581, model="gun_ar_ag_weapon_snowball.adr", retired=True, for_=GIFT, set={"ActivatableAbilityId": 0},
@@ -350,9 +351,8 @@ SPEC = [
     *[e for name, ic in ((435337, 7340), (435338, 7341), (435339, 7342), (435351, 7354), (435352, 7355))
       for e in make(GC, [], name, SHIRT, desc=435355, icon=ic, retired=True, for_=GIFT)],
     *make(GC, [], 9132, SHIRT, icon=8032, retired=True, for_=GIFT),
-    *make(GC, [], 435323, RIDE, desc=435358, icon=7800, model="chicken_m_default.adr", tex="white-tips",
-          set={"Unknown36": 0}, retired=True, for_=GIFT,
-          note="the Spring Chicken Pack's ride (R); mounts.json has no mount row for it yet"),
+    *make(GC, [], 435323, RIDE, desc=435358, icon=7810, model="chicken_m_default.adr", tex="white-tips",
+          retired=True, for_=GIFT, note="B3 Spring Chicken ride (R); client 435358 describes Pet Pals, not a ride"),
     *make(GC, [], 5103033, 2919, icon=8755, retired=True, for_=GIFT),
     *make(GC, [], 5103009, HAT, icon=8754, retired=True, for_=GIFT),
     *make(GC, [], 9150, WALL, icon=85, tint=0, retired=True, for_=GIFT),
@@ -483,6 +483,10 @@ def build(ev, base_rows):
             return rows[like], f"B3 row {like}"
         return base_rows[like], f"release table {like}"
 
+    # The item definition and the server roster must name the same ride after a Studio edit.
+    mounts = json.loads((TOOLS / "data/content/mounts.json").read_text(encoding="utf-8"))["mounts"]
+    ride_by_item = {item: ride["id"] for ride in mounts for item in ride["item_definition_id_candidates"]}
+
     for entry in SPEC:
         inferred = []
         if entry["kind"] == "already":
@@ -559,6 +563,12 @@ def build(ev, base_rows):
             problems.append(f"{item_id}: id already defined")
         rows[item_id] = row
         v = row[1]
+        if v[col["Type"]] == 19:
+            if item_id not in ride_by_item:
+                problems.append(f"{item_id}: ride has no mounts.json binding")
+            else:
+                v[col["Unknown36"]] = ride_by_item[item_id]
+                sources.append(f"mount id: mounts.json {ride_by_item[item_id]}")
         name = ev.text(v[col["NameId"]])
         if not name:
             problems.append(f"{item_id}: name id {v[col['NameId']]} has no client text")

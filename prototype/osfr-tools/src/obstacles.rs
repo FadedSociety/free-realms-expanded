@@ -50,24 +50,20 @@ pub const MAX_SLOPE_DEGREES: f32 = 50.0;
 /// against the terrain (`tests/npc_life.rs`).
 pub const WATER_EDGE_M: f32 = 100.0;
 const HEADER: usize = 8 + 4 + 4 + 4 + 4 + 4 + 4 + 4 + 4;
-const MAX_FILE_BYTES: usize = 256 << 20;
+const MAX_FILE_BYTES: usize = 320 << 20;
 /// With `MAX_ITEMS` and `MAX_BUCKETS`, the largest `to_bytes` is under
 /// `MAX_FILE_BYTES`; `tests::the_writer_caps_fit_the_loader_limit` pins the arithmetic.
-const MAX_TRIANGLES: usize = 2_000_000;
+const MAX_TRIANGLES: usize = 5_000_000;
 const MAX_BUCKET_SIDE: u64 = 4096;
 const MAX_BUCKETS: usize = 4_000_000;
 const MAX_ITEMS: usize = 32_000_000;
-/// The most triangles one 8 m bucket may hold. The real FabledRealms bake peaks
-/// at 2,275, so this keeps every legitimate query bounded while refusing a file
-/// that would make one point query scan an unbounded list.
+/// The complete FabledRealms bake has 4,274,707 triangles, at most 3,744 per bucket.
 const MAX_BUCKET_ITEMS: usize = 4_096;
-/// The most triangle tests one swept segment query may spend before it refuses.
-/// A path through several dense buckets is refused as blocked rather than
-/// scanned without bound; the real bake's mean bucket holds 37.6 triangles.
+/// A path through several dense buckets is refused as blocked rather than scanned
+/// without bound. Decoding all three indices per face does not raise this budget.
 const MAX_QUERY_TRIANGLES: usize = 8_192;
-/// Total `.obs` bytes kept resident. The FabledRealms zone is 114.6 MB, so this
-/// bounds a multi-zone server without silently loading every file; further zones are
-/// skipped with one log line and keep the heightfield-only walk.
+/// Allow the full overworld mesh and dungeon decks together. Additional zones
+/// beyond the resident limit retain heightfield-only movement.
 const MAX_LOADED_BYTES: usize = 512 << 20;
 const EPS: f32 = 1e-6;
 
@@ -275,13 +271,13 @@ impl ZoneObstacles {
     /// `step_down` below it, so a bridge deck answers as ground. `step_down` is the
     /// follow block's `step_down_m`.
     pub fn surface_below(&self, x: f32, z: f32, from_y: f32, step_down: f32) -> Option<f32> {
-        self.surface_below_where(x, z, from_y, step_down, |_| true)
+        self.surface_below_where(x, z, from_y, step_down, |_| true, |y, best| y > best)
     }
 
     /// [`Self::surface_below`] without the water: a body that does not swim stands on the bed
     /// under the river, not on its surface.
     pub fn dry_surface_below(&self, x: f32, z: f32, from_y: f32, step_down: f32) -> Option<f32> {
-        self.surface_below_where(x, z, from_y, step_down, |tri| !is_water(tri))
+        self.surface_below_where(x, z, from_y, step_down, |tri| !is_water(tri), |y, best| y > best)
     }
 
     fn surface_below_where(
@@ -291,6 +287,7 @@ impl ZoneObstacles {
         from_y: f32,
         step_down: f32,
         accept: impl Fn(&[[f32; 3]; 3]) -> bool,
+        prefer: impl Fn(f32, f32) -> bool,
     ) -> Option<f32> {
         if !x.is_finite()
             || !z.is_finite()
@@ -312,7 +309,7 @@ impl ZoneObstacles {
             else {
                 continue;
             };
-            if y <= from_y && y >= from_y - step_down && best.is_none_or(|top| y > top) {
+            if y <= from_y && y >= from_y - step_down && best.is_none_or(|top| prefer(y, top)) {
                 best = Some(y);
             }
         }
@@ -759,6 +756,15 @@ impl Obstacles {
         self.zones
             .get(&zone)
             .and_then(|mesh| mesh.surface_below(x, z, from_y, step_down))
+    }
+
+    /// Model-only rooms can have overlapping decks. Keep the closest support to
+    /// the actor's feet instead of climbing to a higher crossing or dropping below.
+    pub(crate) fn room_floor(&self, zone: u32, [x, y, z]: [f32; 3], reach: f32) -> Option<f32> {
+        self.zones.get(&zone)?.surface_below_where(
+            x, z, y + reach, 2. * reach, |tri| !is_water(tri),
+            |h, best| (h - y).abs() < (best - y).abs(),
+        )
     }
 
     /// [`Self::surface_below`] without the water ([`WATER_EDGE_M`]).

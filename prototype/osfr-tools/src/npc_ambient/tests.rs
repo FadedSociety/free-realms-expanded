@@ -54,6 +54,7 @@ fn guids(updates: &[AmbientUpdate]) -> Vec<u64> {
             | AmbientUpdate::Idle { guid, .. }
             | AmbientUpdate::Conversation { guid, .. }
             | AmbientUpdate::LookAt { guid, .. }
+            | AmbientUpdate::Exchange { guid, .. }
             | AmbientUpdate::Say { guid, .. } => *guid,
         })
         .collect()
@@ -100,7 +101,7 @@ fn the_per_viewer_cap_keeps_the_lowest_guids() {
     )
     .unwrap();
     let known: BTreeSet<u64> = [3, 1, 2].into_iter().collect();
-    let due = capped.due_for_known(&known, |_| Some(1), 0, 3_000);
+    let due = capped.due_for_known(&known, |_| Some(1), 0, 3_000, |_, _, _, _| false);
     assert_eq!(guids(&due), [1, 2]);
 }
 
@@ -111,7 +112,7 @@ fn unknown_models_are_not_scheduled() {
     let known: BTreeSet<u64> = [GUID].into_iter().collect();
     assert!(
         ambient
-            .due_for_known(&known, |_| None, 0, 10_000)
+            .due_for_known(&known, |_| None, 0, 10_000, |_, _, _, _| false)
             .is_empty()
     );
 }
@@ -136,7 +137,7 @@ fn conversation_groups_take_turns_within_six_metres() {
     let known: BTreeSet<u64> = [10, 20, 30].into_iter().collect();
     let mut speakers = Vec::new();
     for t in 1..=10_000 {
-        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t) {
+        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t, |_, _, _, _| false) {
             if let AmbientUpdate::Conversation { guid, .. } = update {
                 speakers.push(guid);
             }
@@ -152,7 +153,7 @@ fn conversation_groups_take_turns_within_six_metres() {
         "a chained radius keeps the third talker a singleton"
     );
     // Only the latest firing in a long stall is reported.
-    let updates = ambient.due_for_known(&known, |_| Some(MODEL), 0, 10_000);
+    let updates = ambient.due_for_known(&known, |_| Some(MODEL), 0, 10_000, |_, _, _, _| false);
     assert_eq!(
         updates
             .iter()
@@ -177,7 +178,7 @@ fn idle_rows_cycle_and_send_the_base_flag() {
     let known: BTreeSet<u64> = [GUID].into_iter().collect();
     let mut ids = Vec::new();
     for t in 1..=4_000 {
-        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t) {
+        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t, |_, _, _, _| false) {
             if let AmbientUpdate::Idle { animation_id, .. } = update {
                 ids.push(animation_id);
             }
@@ -399,7 +400,7 @@ fn conversation_members_do_not_also_play_the_random_emote() {
     let mut emoting = BTreeSet::new();
     let mut talking = BTreeSet::new();
     for t in 1..=10_000 {
-        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t) {
+        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1, t, |_, _, _, _| false) {
             match update {
                 AmbientUpdate::Animation { guid, .. } => emoting.insert(guid),
                 AmbientUpdate::Conversation { guid, .. } => talking.insert(guid),
@@ -466,15 +467,18 @@ fn a_shown_speaker_says_one_of_its_lines_every_firing() {
     let mut ambient = with_lines(json!([line_row(json!([8130, 37163]), 50.0)])).unwrap();
     let known = BTreeSet::from([GUID]);
     assert!(
-        ambient.due_for_known(&known, |_| None, 0, 60_000).is_empty(),
+        ambient.due_for_known(&known, |_| Some(99), 0, 60_000, |_, _, _, _| true).is_empty(),
         "an actor the world does not show has no position and never speaks"
     );
     ambient.place_actors(&[(GUID, MODEL, [1.0, 2.0, 3.0])]);
     let mut said = Vec::new();
     for t in (1_000..=120_000).step_by(1_000) {
-        for update in ambient.due_for_known(&known, |_| None, t - 1_000, t) {
-            if let AmbientUpdate::Say { guid, text_id, position, radius } = update {
-                assert_eq!((guid, position, radius), (GUID, [1.0, 2.0, 3.0], 50.0));
+        for update in ambient.due_for_known(&known, |_| Some(MODEL), t - 1_000, t, |guid, position, radius, cooldown| {
+            assert_eq!((guid, position, radius, cooldown), (GUID, [1.0, 2.0, 3.0], 50.0, None));
+            true
+        }) {
+            if let AmbientUpdate::Say { guid, text_id } = update {
+                assert_eq!(guid, GUID);
                 said.push((t, text_id));
             }
         }
@@ -482,21 +486,61 @@ fn a_shown_speaker_says_one_of_its_lines_every_firing() {
     assert!((6..=12).contains(&said.len()), "a 10-20 s period over two minutes: {said:?}");
     assert!(said.iter().all(|(_, id)| [8130, 37163].contains(id)));
     assert_eq!(
-        ambient.due_for_known(&known, |_| None, 0, 120_000).len(),
+        ambient.due_for_known(&known, |_| Some(MODEL), 0, 120_000, |_, _, _, _| true)
+            .iter().filter(|update| matches!(update, AmbientUpdate::Say { .. })).count(),
         1,
         "a long stall replays only the latest line"
     );
     let unknown = BTreeSet::new();
-    assert!(ambient.due_for_known(&unknown, |_| None, 0, 120_000).is_empty());
+    assert!(ambient.due_for_known(&unknown, |_| Some(MODEL), 0, 120_000, |_, _, _, _| true).is_empty());
+    assert!(ambient.due_for_known(&known, |_| None, 0, 120_000, |_, _, _, _| true).is_empty());
 
     let packets = AmbientUpdate::Say {
         guid: GUID,
         text_id: 8130,
-        position: [0.0; 3],
-        radius: 50.0,
     }
     .packets(7);
     assert_eq!(packets, vec![look_at(GUID, 7), crate::chat::string_say(GUID, 8130)]);
+}
+
+#[test]
+fn paired_turns_require_both_live_models_and_do_not_replay_a_stall() {
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let (green, pink) = (100_000_033_637, 100_000_033_638);
+    let table = NpcAmbient::load(&content, &[(green, 826, [0.0; 3]), (pink, 826, [1.0; 3])])
+        .unwrap().unwrap();
+    let both = BTreeSet::from([green, pink]);
+    let due = |from, to| table.due_for_known(&both, |_| Some(826), from, to, |_, _, _, _| true);
+    let turn = |guid, text_id| AmbientUpdate::Exchange { guid, text_id, animation_id: 3101 };
+    assert_eq!(due(0, 1_000), [turn(green, 36741)]);
+    assert_eq!(due(1_000, 16_000), [turn(pink, 36744)]);
+    assert_eq!(due(16_000, 21_000), [turn(pink, 36745)]);
+    assert!(due(21_000, 200_999).is_empty(), "wait after the last line");
+    assert_eq!(due(200_999, 201_000), [turn(green, 36741)]);
+    assert!(table.due_for_known(&BTreeSet::from([green]), |_| Some(826), 0, 1_000, |_, _, _, _| true).is_empty());
+    assert!(table.due_for_known(&both, |id| (id == green).then_some(826), 0, 1_000, |_, _, _, _| true).is_empty());
+    assert!(table.due_for_known(&both, |_| Some(826), 0, 1_000, |_, _, _, _| false).is_empty());
+}
+
+#[test]
+fn inaudible_lines_leave_budget_for_a_nearby_greeting_and_its_gesture() {
+    let mut table = with_lines(json!([
+        line_row(json!([8130]), 50.0),
+        with_extra(line_row(json!([5650]), 30.0), json!({
+            "actor_ids": [GUID + 1], "on_approach": true, "animation_id": 3101
+        }))
+    ])).unwrap();
+    table.place_actors(&[(GUID, 99, [50.0; 3]), (GUID + 1, 99, [0.0; 3])]);
+    let known = BTreeSet::from([GUID, GUID + 1]);
+    let updates = table.due_for_known(&known, |_| Some(99), 0, 60_000, |_, position, _, _| {
+        position == [0.0; 3]
+    });
+    let packets: Vec<_> = updates.iter().flat_map(|update| update.packets(42)).collect();
+    assert_eq!(packets, [
+        crate::encounter::animation(GUID + 1, 3101, false),
+        look_at(GUID + 1, 42),
+        crate::chat::string_say(GUID + 1, 5650),
+    ]);
 }
 
 #[test]

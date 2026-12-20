@@ -11,16 +11,12 @@
 //!   inferred from the name alone.
 //! * The container prefix is
 //!   `CDTA | u32 version | u32 a | u32 b | u32 c | u32 vertex_count |
-//!    f32[vertex_count * 3] | u32 index_count | u16[index_count]`.
-//!   `version = 1` on every observed asset; `(a, b, c) = (1, 1, 0)` on the
-//!   rooms and doors and `(8, 1, 0)` on the water collider, so the consumer
-//!   must not assume fixed values there. Every observed index is
-//!   `< vertex_count`; index counts are not always a multiple of three
-//!   (`sg_npx_cavern_01_door_01.cdt` has 464), so trailing values are kept
-//!   but not interpreted.
-//! * On `pack_01/001632.cdt` (room_01) 994 of the 1007 unique prefix
-//!   triangles are byte-equal render triangles of the pinned community
-//!   reader's `sg_npx_cavern_01_room_01_lod0.dme` export.
+//!    f32[vertex_count * 3] | u32 triangle_count | u16[triangle_count * 3]`.
+//!   `version = 1`; `(a, b, c) = (1, 1, 0)` on rooms and doors, `(8, 1, 0)` on water.
+//!   The count is faces, not indices: all 2,957 checked assets reference their
+//!   last vertex within that block, followed by a separate length and padding.
+//!   `sh_bridge_02.cdt` has 240 vertices and 140 faces. Reading just 140 indices
+//!   omits the crown of the arch and leaves holes in both approaches.
 //!
 //! RECONSTRUCTED, labelled at the call site: `MAX_SLOPE_DEGREES`, the per-triangle
 //! surface test and the "highest walkable surface below the probe" query. The slope
@@ -30,7 +26,7 @@
 //! is accepted because the real payloads contain both windings.
 //!
 //! NOT CLAIMED: that the parsed prefix is the complete collision mesh. The
-//! bytes after the prefix (91% of `001632.cdt`) and the zlib-compressed
+//! bytes after the prefix and the zlib-compressed
 //! collision payload inside every `*.gcnk` chunk stay unparsed, so no
 //! reachability or native-traversal claim follows from this module alone.
 
@@ -108,9 +104,16 @@ impl CdtaMesh {
         let vertex_bytes = vertex_count
             .checked_mul(12)
             .ok_or(CdtaError::TruncatedVertices)?;
-        let index_count_offset = PREFIX_BYTES + vertex_bytes;
-        if bytes.len() < index_count_offset + 4 {
-            return Err(CdtaError::TruncatedVertices);
+        let count_offset = PREFIX_BYTES
+            .checked_add(vertex_bytes)
+            .filter(|&offset| offset <= bytes.len() - 4)
+            .ok_or(CdtaError::TruncatedVertices)?;
+        let index_count = (read_u32(count_offset) as usize)
+            .checked_mul(3)
+            .ok_or(CdtaError::TruncatedIndices)?;
+        let indices_offset = count_offset + 4;
+        if index_count > (bytes.len() - indices_offset) / 2 {
+            return Err(CdtaError::TruncatedIndices);
         }
         let mut vertices = Vec::with_capacity(vertex_count);
         for i in 0..vertex_count {
@@ -136,19 +139,6 @@ impl CdtaMesh {
                 ]),
             ]);
         }
-        let index_count = u32::from_le_bytes([
-            bytes[index_count_offset],
-            bytes[index_count_offset + 1],
-            bytes[index_count_offset + 2],
-            bytes[index_count_offset + 3],
-        ]) as usize;
-        let index_bytes = index_count
-            .checked_mul(2)
-            .ok_or(CdtaError::TruncatedIndices)?;
-        let indices_offset = index_count_offset + 4;
-        if bytes.len() < indices_offset + index_bytes {
-            return Err(CdtaError::TruncatedIndices);
-        }
         let mut indices = Vec::with_capacity(index_count);
         for i in 0..index_count {
             let base = indices_offset + i * 2;
@@ -166,12 +156,11 @@ impl CdtaMesh {
             header,
             vertices,
             indices,
-            tail_len: bytes.len() - (indices_offset + index_bytes),
+            tail_len: bytes.len() - indices_offset - index_count * 2,
         })
     }
 
-    /// Whole triangles in the prefix. A trailing partial triangle (the door
-    /// assets carry one) is not interpreted.
+    /// Whole triangles in the prefix, excluding the opaque tail.
     pub fn triangle_count(&self) -> usize {
         self.indices.len() / 3
     }

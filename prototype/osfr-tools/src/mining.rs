@@ -65,15 +65,18 @@ pub fn rank_floor(game: i32) -> u32 {
     }
 }
 
-/// The last of the client's TYPE 8 ore rows (MiniGameData 100, Rich Gold Mining).
+/// Last of the original non-Valley ore rows (MiniGameData 100, Rich Gold Mining).
 pub const RICH_GOLD_MINING_GAME_ID: i32 = 100;
 
-/// The client's ore rows, Copper Mining 91 to Rich Gold Mining 100: the games a Miner node pool
-/// may name (`harvest_nodes`). The plain rows are the Games window's; the rich rows (92, 94, 96,
-/// 98, 100) are started by their veins, as the wiki files them under "Mining Node (FR Minigame
-/// Starter)". `mining.json` must offer the row or the click is refused as unavailable.
+/// MiniGameData 335 and 336 are the normal and rare valley copper veins.
+pub fn is_sunstone_copper(game: i32) -> bool {
+    matches!(game, 335 | 336)
+}
+
+/// Only the ordinary ore rows have Games-window entries. Rich and Valley rows
+/// are node starts; the loaded mining table must also offer the requested board.
 pub fn is_ore_row(game: i32) -> bool {
-    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game)
+    (COPPER_MINING_GAME_ID..=RICH_GOLD_MINING_GAME_ID).contains(&game) || is_sunstone_copper(game)
 }
 
 /// Gateway content file name for the reconstructed Mining18 board.
@@ -313,6 +316,10 @@ struct Content {
     /// (`LD_HAZARD_SPAWN`); 0, the movie's own default, spawns none.
     #[serde(default)]
     locked_percent: u32,
+    /// Farming: the bins determine success at expiry, not when to stop playing.
+    /// The client level table calls the opposite mode M3LEVEL_STOPATQUOTA.
+    #[serde(default)]
+    timed_harvest: bool,
     /// T553 (R): further games that share this file's movie, board shape and tuning and differ
     /// only in the produce they ask for (the regional Harvesting games). L100 (R): Mining offers
     /// Copper Mining (client MiniGameData 91, the live Games window row 400) on the copper board
@@ -415,6 +422,18 @@ impl Content {
         }
     }
 
+    fn chain_seconds(&self, run: &Type8Run, tiles: u32) -> u32 {
+        let base = 2 * tiles;
+        if !self.timed_harvest {
+            return base;
+        }
+        // GameLevel.CalculateChainTimeBonus: add the per-wave timer adjustment,
+        // minimum one second. (R) The progression rows are missing. Estimate the
+        // decline from l8soLOZ8TwU (0:30-8:09): 904 tiles, 5:24 added to 2:15.
+        let matched: u32 = run.collected.iter().sum();
+        base.saturating_sub(5 + matched / 54).max(1)
+    }
+
     /// The content of one extra game: this file's with the variant's rows swapped in.
     fn variant(&self, game: GameVariant) -> io::Result<Self> {
         let mut content = self.clone();
@@ -464,12 +483,6 @@ impl Content {
         content.spec.goals.clone_from(&level.goals);
         content.spec.duration_seconds = level.duration_seconds;
         Some(content)
-    }
-
-    /// Has the run cleared a level of a multi-level game? `stopped` is a level just finished,
-    /// before the client asks for the next. A one-level game never has.
-    fn cleared(&self, stopped: bool) -> bool {
-        self.level > 1 || (stopped && !self.levels.is_empty())
     }
 
     /// Every later level is a valid board. Its goal count is the first level's, so a run saved
@@ -522,11 +535,14 @@ pub struct Type8Engine {
     game_id: i32,
     first_instance_id: i32,
     state: Type8State,
-    results_presented: bool,
     /// `minigame_rewards.json` from the content directory; empty without it.
     rewards: Arc<osfr_tools::minigame::MinigameRewards>,
     /// The player's gender for the wheel's wearable slots, set before a start (0 shows all).
     wearer: i32,
+    /// Actual play time across levels, excluding pauses and movie setup, not timer bonuses.
+    played_ms: u32,
+    /// Unsettled quest progress, session-local like the board itself on reconnect.
+    pub(crate) banked_bowls: u32,
     /// Locked tiles this run has unlocked. A reconnect drops the run, so it is not saved.
     unlocked: u32,
 }
@@ -609,9 +625,10 @@ impl Type8Engine {
             game_id,
             first_instance_id,
             state,
-            results_presented: false,
             rewards,
             wearer: 0,
+            played_ms: 0,
+            banked_bowls: 0,
             unlocked: 0,
         })
     }
@@ -630,7 +647,7 @@ impl Type8Engine {
 
     /// A won run's payout: every met goal's coins and stars (the primary goal is met by the win)
     /// and the wheel slot. `None` when the table does not list the game.
-    fn payout(&self, run: &Type8Run, unlocked: u32, with_wheel: bool) -> Option<Type8Payout> {
+    fn payout(&self, run: &Type8Run, unlocked: u32) -> Option<Type8Payout> {
         let game = self.rewards.game(self.game_id)?;
         let facts = self.facts(run, unlocked);
         let mut payout = Type8Payout::default();
@@ -647,8 +664,7 @@ impl Type8Engine {
                 payout.stars = payout.stars.saturating_add(reward.stars);
             }
         }
-        let wheel = self.wheel().filter(|_| with_wheel);
-        if let Some(prize) = wheel.and_then(|wheel| wheel.prize(run.instance_id)) {
+        if let Some(prize) = self.wheel().and_then(|wheel| wheel.prize(run.instance_id)) {
             payout.add_prize(&prize);
         }
         Some(payout)
@@ -666,6 +682,19 @@ impl Type8Engine {
 
     pub fn spec(&self) -> &Type8BoardSpec {
         &self.content.spec
+    }
+
+    pub(crate) fn level(&self) -> u32 {
+        self.content.level
+    }
+
+    pub(crate) fn quota_met(&self) -> bool {
+        self.state.active.as_ref().is_some_and(|run| quotas_met(run, self.spec()))
+    }
+
+    /// Time actually played, across levels and without setup, pauses or timer bonuses.
+    pub fn elapsed_seconds(&self) -> u32 {
+        self.played_ms / 1000
     }
 
     /// Preload asset-list name advertised to the client in `39/16`.
@@ -850,8 +879,9 @@ impl Type8Engine {
         };
         self.state.next_instance_id = next;
         self.state.active = Some(run);
-        self.results_presented = false;
         self.unlocked = 0;
+        self.played_ms = 0;
+        self.banked_bowls = 0;
         Ok(Type8Outcome {
             replies: vec![self.info_packet(id)],
             changed: true,
@@ -865,12 +895,12 @@ impl Type8Engine {
         let Some(run) = self.state.active.take() else {
             return Type8Outcome::default();
         };
-        let replies = if self.results_presented {
+        let replies = if run.end_sent {
             Vec::new()
         } else {
             vec![header(19, run.instance_id, self.game_id)]
         };
-        self.results_presented = false;
+        self.banked_bowls = 0;
         Type8Outcome {
             replies,
             changed: true,
@@ -883,7 +913,9 @@ impl Type8Engine {
         let Some(current) = &self.state.active else {
             return Ok(Type8Outcome::default());
         };
-        if elapsed_ms == 0 || matches!(current.phase, Type8Phase::Won | Type8Phase::Lost) {
+        if elapsed_ms == 0 || matches!(current.phase, Type8Phase::Won | Type8Phase::Lost)
+            || (current.phase == Type8Phase::LevelComplete && current.wall_ms == MAX_WALL_MS)
+        {
             return Ok(Type8Outcome::default());
         }
         let mut next = self.state.clone();
@@ -896,35 +928,27 @@ impl Type8Engine {
             ..Default::default()
         };
         if run.phase == Type8Phase::Playing && !run.paused {
+            self.played_ms += elapsed_ms.min(run.remaining_ms);
             run.remaining_ms = run.remaining_ms.saturating_sub(elapsed_ms);
         }
         if run.wall_ms == MAX_WALL_MS || (run.phase == Type8Phase::Playing && run.remaining_ms == 0)
         {
-            // (R) A run that cleared level 1 has won: the primary goal is the first level, and
-            // retail paid one that stopped there (`f3ZJ9i5YnaI`). The level ends as a success with
-            // no level left, so the client's next-level request takes the ordinary win.
-            let stopped = run.phase == Type8Phase::LevelComplete;
-            let cleared = self.content.cleared(stopped);
-            if cleared && stopped {
-                // The wall-clock cap, and the movie never asked for the next level.
-                run.phase = Type8Phase::Won;
-                next.completed = next
-                    .completed
-                    .checked_add(1)
-                    .ok_or_else(|| invalid("completion overflow"))?;
-                out.completed = true;
-                out.transaction = reward_transaction(run, &self.content.spec)?;
-                out.payout = self.payout(run, self.unlocked, true);
-                message(&mut out, run.instance_id, self.game_id, "OnGameWonMsg")?;
-                self.state = next;
-                return Ok(out);
+            // The wall guard is not a confirmation of a pending level or an unstarted game.
+            if run.phase != Type8Phase::Playing {
+                return Ok(self.cancel());
             }
+            // (R) Retail's primary goal is the first level (f3ZJ9i5YnaI 2:28). Timing out
+            // later keeps that win, but does not count the unfinished level as cleared.
+            let timed = self.content.timed_harvest;
+            let cleared = self.content.level > 1 || (timed && quotas_met(run, &self.content.spec));
             run.phase = if cleared {
                 Type8Phase::LevelComplete
             } else {
                 Type8Phase::Lost
             };
-            if cleared {
+            if timed {
+                message(&mut out, run.instance_id, self.game_id, "OnActiveMsg\tfalse")?;
+            } else if cleared {
                 let mut last = (*self.content).clone();
                 last.levels.clear();
                 self.content = Arc::new(last);
@@ -939,25 +963,26 @@ impl Type8Engine {
                 &mut out,
                 run.instance_id,
                 self.game_id,
-                if cleared {
-                    "OnStopLevel\t1\ttrue"
-                } else {
-                    "OnStopLevel\t1\tfalse"
-                },
+                &format!("OnStopLevel\t{}\t{cleared}", self.content.level),
             )?;
+            if timed && cleared {
+                let before = self.panel_facts();
+                self.state = next;
+                self.report_goals(&before, &mut out);
+                return Ok(out);
+            }
         }
         self.state = next;
         Ok(out)
     }
 
     pub fn handle(&mut self, inner: &[u8]) -> io::Result<Type8Outcome> {
-        let before = self.panel_facts();
-        let mut out = self.handle_message(inner)?;
-        self.report_goals(&before, &mut out);
-        Ok(out)
+        self.handle_elapsed(inner, 0)
     }
 
-    fn handle_message(&mut self, inner: &[u8]) -> io::Result<Type8Outcome> {
+    /// Charge the interval since the last committed input or tick. Inert and rejected
+    /// packets do not restamp the clock. An expired board stops before a move can save it.
+    pub(crate) fn handle_elapsed(&mut self, inner: &[u8], elapsed_ms: u32) -> io::Result<Type8Outcome> {
         if inner.len() < 2 || inner[..2] != TYPE8_GAME_FAMILY.to_le_bytes() {
             return Ok(Type8Outcome::default());
         }
@@ -993,22 +1018,6 @@ impl Type8Engine {
             {
                 return Ok(Type8Outcome::default());
             }
-            // (R) Leaving after a cleared level is a win, as running out of time is. The movie is
-            // closing, so it settles here; the win message carries the quest credit.
-            if self.content.cleared(run.phase == Type8Phase::LevelComplete) {
-                let mut won = Type8Outcome {
-                    changed: true,
-                    completed: true,
-                    transaction: reward_transaction(run, &self.content.spec)?,
-                    // The movie closes without a score screen, so no wheel turns.
-                    payout: self.payout(run, self.unlocked, false),
-                    ..Default::default()
-                };
-                message(&mut won, run.instance_id, self.game_id, "OnGameWonMsg")?;
-                won.replies.extend(self.cancel().replies);
-                self.state.completed = self.state.completed.saturating_add(1);
-                return Ok(won);
-            }
             return Ok(self.cancel());
         }
         let game = read_i32(inner, 11);
@@ -1020,13 +1029,25 @@ impl Type8Engine {
         {
             return Ok(Type8Outcome::default());
         }
+        if msg == Some("FRServer_GameClose") {
+            return Ok(self.cancel());
+        }
+        let terminal = matches!(run.phase, Type8Phase::Won | Type8Phase::Lost);
+        let playing = run.phase == Type8Phase::Playing && !run.paused;
+        let wall_left = MAX_WALL_MS - run.wall_ms;
+        if elapsed_ms != 0 && !terminal
+            && ((wall_left != 0 && elapsed_ms >= wall_left) || (playing && elapsed_ms >= run.remaining_ms))
+        {
+            return self.tick(elapsed_ms);
+        }
+        let played = if playing { elapsed_ms } else { 0 };
+        let before = self.panel_facts();
         let mut next = self.state.clone();
         let Some(run) = next.active.as_mut() else {
             return Ok(Type8Outcome::default());
         };
         let id = run.instance_id;
         let mut out = Type8Outcome::default();
-        let mut presented = self.results_presented;
         let mut advanced = None;
         let mut unlocked = self.unlocked;
         if sub == 5 {
@@ -1153,9 +1174,9 @@ impl Type8Engine {
                             self.game_id,
                             &format!("OnLevelEventMsg\t21\t{score}\t0"),
                         )?;
-                        let bonus = 2 * chain.len() as u32;
+                        let bonus = self.content.chain_seconds(run, chain.len() as u32);
                         let applied = MAX_REMAINING_MS
-                            .saturating_sub(run.remaining_ms)
+                            .saturating_sub(run.remaining_ms - played)
                             .min(bonus * 1000)
                             / 1000;
                         run.remaining_ms += applied * 1000;
@@ -1179,13 +1200,7 @@ impl Type8Engine {
                             self.game_id,
                             self.content.spawns(),
                         )?;
-                        settle_after_collect(
-                            run,
-                            &self.content.spec,
-                            &mut out,
-                            self.game_id,
-                            self.content.spawns(),
-                        )?;
+                        settle_after_collect(run, &self.content, &mut out, self.game_id)?;
                     }
                 }
                 ["OnActionMsg", index, list] => {
@@ -1236,7 +1251,12 @@ impl Type8Engine {
                             // Zero means "do not check" in the original
                             // ServerGrid.CheckGrid.
                             if triple[2] != 0 && run.board[y * width + x] != triple[2] {
-                                return Err(invalid("mining board verification mismatch"));
+                                // GameLevel.OnVerifyMsg calls StopGame on a mismatched grid.
+                                // A desync is not a timed loss and cannot settle any progress.
+                                message(&mut out, id, self.game_id, "OnGameStoppedMsg")?;
+                                out.replies.extend(self.cancel().replies);
+                                out.changed = true;
+                                return Ok(out);
                             }
                         }
                     }
@@ -1244,19 +1264,14 @@ impl Type8Engine {
                 ["OnLevelEventMsg", "50", x, y] => {
                     let (x, y) = (number(x)?, number(y)?);
                     if run.phase == Type8Phase::Playing {
+                        if run.paused {
+                            return Err(invalid("mining is paused"));
+                        }
                         let cell = |n: i64| {
                             usize::try_from(n)
                                 .map_err(|_| invalid("mining fall outside the bottom row"))
                         };
-                        collect_fall(
-                            run,
-                            &self.content.spec,
-                            &mut out,
-                            self.game_id,
-                            cell(x)?,
-                            cell(y)?,
-                            self.content.spawns(),
-                        )?;
+                        collect_fall(run, &self.content, &mut out, self.game_id, cell(x)?, cell(y)?)?;
                     }
                 }
                 ["OnLevelEventMsg", "51", x, y] => {
@@ -1307,29 +1322,20 @@ impl Type8Engine {
                         message(&mut out, id, self.game_id, "OnGameWonMsg")?;
                         out.completed = true;
                         out.transaction = reward_transaction(run, &self.content.spec)?;
-                        out.payout = self.payout(run, unlocked, true);
+                        out.payout = self.payout(run, unlocked);
                     }
                 }
                 ["FRServer_GameOver"] => {
-                    if matches!(run.phase, Type8Phase::Won | Type8Phase::Lost) && !presented {
+                    if terminal && !run.end_sent {
                         let won = run.phase == Type8Phase::Won;
-                        let mut shown =
-                            results(run, won, self.content.spec.duration_seconds, self.game_id);
+                        let mut shown = results(run, won, self.elapsed_seconds(), self.game_id);
                         // The wheel's slot goes out with the results, ahead of 39/19 (C4).
                         if let Some(wheel) = self.wheel_packet(run).filter(|_| won) {
                             shown.insert(shown.len().saturating_sub(1), wheel);
                         }
                         out.replies.extend(shown);
                         run.end_sent = true;
-                        presented = true;
                     }
-                }
-                ["FRServer_GameClose"] => {
-                    next.active = None;
-                    if !presented {
-                        out.replies.push(header(19, id, self.game_id));
-                    }
-                    presented = false;
                 }
                 ["FRServer_GameWon", score]
                 | ["FRServer_GameWon", score, _]
@@ -1347,6 +1353,10 @@ impl Type8Engine {
             }
         }
         out.changed = next != self.state;
+        if out.changed && !terminal && let Some(run) = next.active.as_mut() {
+            run.wall_ms += elapsed_ms.min(wall_left);
+            run.remaining_ms -= played;
+        }
         Self::validate_state(&next)?;
         if let Some(run) = &next.active {
             validate_run(run, &self.content.spec)?;
@@ -1354,9 +1364,14 @@ impl Type8Engine {
         if let Some(level) = advanced {
             self.content = level;
         }
+        if out.changed {
+            self.played_ms += played;
+        }
         self.state = next;
-        self.results_presented = presented;
         self.unlocked = unlocked;
+        if out.changed {
+            self.report_goals(&before, &mut out);
+        }
         Ok(out)
     }
 
@@ -1392,7 +1407,8 @@ impl Type8Engine {
 
     /// Where each Goals panel row stands for `run`, with `unlocked` locked tiles opened.
     fn facts(&self, run: &Type8Run, unlocked: u32) -> Vec<u32> {
-        let cleared = u32::from(matches!(run.phase, Type8Phase::LevelComplete | Type8Phase::Won));
+        let cleared = u32::from(matches!(run.phase, Type8Phase::LevelComplete | Type8Phase::Won)
+            && quotas_met(run, &self.content.spec));
         let goals = &self.content.spec.goals;
         let fact = |row: &Objective| match row.counts {
             Counts::Bin(index) => match (goals.get(index), run.collected.get(index)) {
@@ -2044,13 +2060,13 @@ fn gravity(
 
 fn collect_fall(
     run: &mut Type8Run,
-    spec: &Type8BoardSpec,
+    content: &Content,
     out: &mut Type8Outcome,
     game_id: i32,
     x: usize,
     y: usize,
-    spawns: Spawns<'_>,
 ) -> io::Result<()> {
+    let spec = &content.spec;
     if !in_board(x, y, spec) || column_span(spec, x).map(|(_, bottom)| bottom) != Some(y) {
         return Err(invalid("mining fall outside the bottom row"));
     }
@@ -2067,6 +2083,10 @@ fn collect_fall(
         // never report one, so treat it as untrusted rather than inventing an
         // effect for it.
         return Err(invalid("mining clickable powerup cannot fall"));
+    }
+    // A selectable at the bottom still needs a validated chain, even if it has a bin.
+    if !spec.collectable.contains(&value) {
+        return Err(invalid("mining fall is not a collectable"));
     }
     let goal_index = spec
         .goals
@@ -2098,8 +2118,8 @@ fn collect_fall(
         game_id,
         &format!("OnLevelEventMsg\t21\t{COLLECTABLE_SCORE}\t3"),
     )?;
-    gravity(run, spec, out, game_id, spawns)?;
-    settle_after_collect(run, spec, out, game_id, spawns)
+    gravity(run, spec, out, game_id, content.spawns())?;
+    settle_after_collect(run, content, out, game_id)
 }
 
 /// ORIGINAL `GameLevel.HandleCollected` through `HandleSelectableTile`: every
@@ -2140,30 +2160,25 @@ fn collect_chain_goals(
     Ok(())
 }
 
-/// Shared tail of the fall and chain paths: gravity has run, so either stop the
-/// level once every quota goal is complete or reshuffle a board without moves.
+fn quotas_met(run: &Type8Run, spec: &Type8BoardSpec) -> bool {
+    spec.goals.iter().any(|g| g.quota > 0)
+        && spec.goals.iter().zip(&run.collected).all(|(g, &n)| n >= g.quota)
+}
+
+/// The original Queensfields run is still playable with all five goals checked
+/// at 7:26 (l8soLOZ8TwU). Even a full basket needs a reshuffle on a dead board.
 fn settle_after_collect(
     run: &mut Type8Run,
-    spec: &Type8BoardSpec,
+    content: &Content,
     out: &mut Type8Outcome,
     game_id: i32,
-    spawns: Spawns<'_>,
 ) -> io::Result<()> {
-    let complete = spec
-        .goals
-        .iter()
-        .zip(&run.collected)
-        .all(|(goal, collected)| goal.quota == 0 || *collected >= goal.quota);
-    let any_goal = spec.goals.iter().any(|g| g.quota > 0);
-    if any_goal && complete {
+    let spec = &content.spec;
+    if !content.timed_harvest && quotas_met(run, spec) {
         run.phase = Type8Phase::LevelComplete;
-        if run.paused {
-            message(out, run.instance_id, game_id, "OnPauseMsg\ttrue")?;
-            run.paused = false;
-        }
-        message(out, run.instance_id, game_id, "OnStopLevel\t1\ttrue")?;
+        message(out, run.instance_id, game_id, &format!("OnStopLevel\t{}\ttrue", content.level))?;
     } else if !has_move(run, spec) {
-        initialize_board(run, spec, out, game_id, true, spawns)?;
+        initialize_board(run, spec, out, game_id, true, content.spawns())?;
     }
     Ok(())
 }
@@ -2886,11 +2901,7 @@ fn game_over(id: i32, game_id: i32, won: bool, elapsed: u32, score: u32) -> Vec<
     b
 }
 
-fn results(run: &Type8Run, won: bool, duration: u32, game_id: i32) -> Vec<Vec<u8>> {
-    let elapsed = duration
-        .saturating_mul(1000)
-        .saturating_sub(run.remaining_ms)
-        / 1000;
+fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
     let mut scores = header(47, run.instance_id, game_id);
     scores.extend(1_i32.to_le_bytes());
     let name = b"scoreTotalScore";

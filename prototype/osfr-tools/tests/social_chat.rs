@@ -252,6 +252,80 @@ fn ignored_sender_is_removed_from_recipient_fanout() {
 }
 
 #[test]
+fn ignored_senders_stay_filtered_across_typed_and_quick_channels_and_reconnects() {
+    use osfr_tools::social_lists::{CharacterIdentity, SocialLists, SocialName, SocialService};
+
+    let mut sessions = [
+        session(1, 101, ("Alice", "One"), 1, 0.0, Some(7), Some(8)),
+        session(2, 202, ("Bob", "Two"), 1, 1.0, Some(7), Some(8)),
+        session(3, 303, ("Carol", "Three"), 1, 2.0, Some(7), Some(8)),
+    ];
+    let mut bob = SocialLists::new(CharacterIdentity {
+        account_id: 20,
+        character_guid: 202,
+        name: SocialName::new("Bob", "Two").unwrap(),
+    })
+    .unwrap();
+    // The stored name can be stale; the character GUID still owns the ignore.
+    bob.ignored.insert(101, SocialName::new("Former", "Name").unwrap());
+    let mut social = SocialService::new(3).unwrap();
+    social.register(bob).unwrap();
+    social.login(202).unwrap();
+    let ignores = social.chat_ignore_lists();
+    for channel in [
+        ChatChannel::Say,
+        ChatChannel::Group,
+        ChatChannel::Trade,
+        ChatChannel::LookingForGroup,
+        ChatChannel::Area,
+        ChatChannel::Guild,
+        ChatChannel::MembersOnly,
+        ChatChannel::Yell,
+    ] {
+        let mut typed = request(channel, None);
+        typed.claimed_guild_guid = if channel == ChatChannel::Guild { 8 } else { 0 };
+        assert_eq!(
+            resolve_recipients(&typed, 1, &sessions, &ignores).unwrap(),
+            [1, 3]
+        );
+        if channel != ChatChannel::Yell {
+            let quick = QuickChatRequest::Channel {
+                phrase_id: 4101,
+                channel,
+                guild_guid: typed.claimed_guild_guid,
+            };
+            assert_eq!(
+                resolve_quick_chat_recipients(&quick, 1, &sessions, &ignores).unwrap(),
+                [1, 3]
+            );
+        }
+    }
+
+    // The new character on the old socket is not ignored. Both tells still target Bob
+    // by name and use the reconnecting character's authenticated GUID, not the old session.
+    social.disconnect(202).unwrap();
+    social.login(202).unwrap();
+    let ignores = social.chat_ignore_lists();
+    sessions[0].session_id = 4;
+    sessions[2].session_id = 1;
+    let typed = request(ChatChannel::Tell, Some(fixture_name("bob", "two")));
+    let quick = QuickChatRequest::Tell {
+        phrase_id: 4101,
+        target_name: "BOB TWO".into(),
+    };
+    for (sender, expected) in [(4, vec![]), (1, vec![2])] {
+        assert_eq!(
+            resolve_recipients(&typed, sender, &sessions, &ignores).unwrap(),
+            expected
+        );
+        assert_eq!(
+            resolve_quick_chat_recipients(&quick, sender, &sessions, &ignores).unwrap(),
+            expected
+        );
+    }
+}
+
+#[test]
 fn offline_tell_returns_the_clients_family_22_failure_packet() {
     let sessions = [session(1, 101, ("fixture-sender", ""), 1, 0.0, None, None)];
     let request = request(ChatChannel::Tell, Some(fixture_name("fixture-target", "")));

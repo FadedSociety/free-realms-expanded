@@ -20,8 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/13052.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/13052.json main: defeat the Mysterious Stranger in the pool."
                   }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13052,
+                "goal": "bonus",
+                "count": 9,
+                "source": [
+                  {"kind": "client", "evidence": "Global.Text 430443: Destroy all of the Corrupted Artifacts!"},
+                  {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients, Goals: 0/9."},
+                  {"kind": "video", "evidence": "Lym1bCP6xsE 2–54s shows the bonus checked before the main objective."}
                 ]
               }
             ],
@@ -29,7 +41,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13052.json (scripts/dungeon_fights.py); not mapped: bonus 'Destroy all of the Corrupted Artifacts!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/13052.json. fights/13052.json: only the Mysterious Stranger is required. Nine Corrupted Artifacts award the optional clothing item independently."
               }
             ]
           }
@@ -258,12 +270,12 @@
               ]
             },
             "id": {
-              "value": null,
-              "reason": "Guide does not map this NPC/object to a numeric content key.",
+              "value": 100003000052,
+              "reason": null,
               "source": [
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) Entrance target name has no resolved content ID."
+                  "evidence": "(R) entrances.json: barrier 100003000052, model 111, POI 77 in Bristlewood. JYASoEUYplE 0–12s shows the exterior marker, not the battle."
                 }
               ]
             },
@@ -316,12 +328,12 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "bw_corrupted_vale",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Vale of the Ancients.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "Zone 1236: bw_corrupted_vale GCNKs and minimap DDS tiles; sh_bridge_04 and the precursor ruins match the route in n5B-UbM6Rco."
             }
           ]
         },
@@ -378,13 +390,49 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
-          "source": [
+          "value": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Vale of the Ancients.md does not define phase/wave ordering or triggers."
+              "label": "Bridge and descent",
+              "value": "Cross the bridge and follow the trail past Savage, the hound pack and the vultures under the arch. Packs can follow you downhill. You do not need to clear the side paths to reach the Stranger.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "n5B-UbM6Rco 2–26s starts partway down the trail. The runner passes hostiles rather than clearing successive waves."},
+                {"kind": "reconstructed", "evidence": "(R) Entry and bridge from bw_corrupted_vale terrain, sh_bridge_04 and the zone 1236 minimap."}
+              ]
+            },
+            {
+              "label": "Optional ruins search",
+              "value": "Destroy nine floating Corrupted Artifacts for a piece of job clothing. Search the side paths and the lower ruins before finishing the boss. The seven Strange Artifacts for Sir Wellington are separate quest pickups.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "n5B-UbM6Rco 24–34s shows the dark floating targets. Lym1bCP6xsE 2–54s has the checked bonus while the main goal remains active."},
+                {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients, Goals and bonus reward; FR Quest:Precious?, seven artifacts."}
+              ]
+            },
+            {
+              "label": "Mysterious Stranger",
+              "value": "At the pool, leave the blue and orange fire columns. Attack the Greater Corrupted Hounds when the Stranger stops taking damage. She calls more hounds twice during the fight. Defeating her completes the main goal and reveals the exit door.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "n5B-UbM6Rco 42–66s warning and first damage, 74–94s and 100–112s stalled health, 118–122s door and victory. Lym1bCP6xsE 32–56s repeats the first plateau."},
+                {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients, Tips: Howling Fateeater ground fire and summoned wolf protection."},
+                {"kind": "reconstructed", "evidence": "(R) First guard on approach, then pairs below 60% and 20%; frames show 54% and 17% after the triggering hits, not exact thresholds."}
+              ]
+            },
+            {
+              "label": "Quest handoffs",
+              "value": "Return homework pages to Sera Bella, saliva to Docaloc and Strange Artifacts to Sir Wellington. Report the Thirty Point Buck sighting to Miss Artie. For The Missing Patrol, rescue all seven privates as a Medic, then see Docaloc and Clover. Brawlers collecting Dark Essences need ordinary Corrupted Hounds; take the materials to Smitty, then return to Rourke Ironfist. The Second Shard requires the Stranger herself.",
+              "reason": null,
+              "source": [
+                {"kind": "client", "evidence": "Global.Text 116544–116548, 22391–22395, 22608–22614, 72172, 74724–74744, 93612, 93615, 93624, 130865, 100486, 419171–419177."},
+                {"kind": "video", "evidence": "Lym1bCP6xsE / mScP1WiTQ6o 14s Tubtom rescue chat, 52–54s Flubtum by the trees with an interaction prompt."},
+                {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients, Related Quests; FR Quest:Brawler: Paying your Dues and Medic: The Missing Patrol."}
+              ]
             }
+          ],
+          "reason": null,
+          "source": [
+            {"kind": "reconstructed", "evidence": "(R) Travel route and combat windows, not mandatory waves. Quest steps apply only while the corresponding quest is active."}
           ]
         },
         "enemies": {
@@ -395,7 +443,7 @@
                 "Mysterious Stranger"
               ],
               "description": {
-                "value": "Mysterious Stranger (loc 3037787048, game data 1618684786), \"her\" | Dev strings: \"vale of the ancients - boss primary attack\" (loc 1154945946), \"Vale of the Ancients - Dark Aura (boss)\" (loc 3688963808, 3248605132), \"Fire Column boss summon\" (loc 1725602841), \"fire column boss effect\" (loc 2671395076), \"Fire column effect\" (loc 330500944), \"Lightning Strike AE guy summon\" (loc 547044551), \"Lightning Ball effect\" (loc 1986644753). The names suggest fire-column and lightning attacks; details unknown. | [client] [wiki]",
+                "value": "Mysterious Stranger (Global.Text 18891) stands under a shaft of light in the pool and calls Greater Corrupted Hounds. Orange fire columns appear during the fight. The client also names Dark Aura and lightning effects, but the footage does not identify a separate lightning attack. | [client 20416, 20419, 24770, 20218, 20414] [video n5B-UbM6Rco 42–118s]",
                 "reason": null,
                 "source": [
                   {
@@ -409,12 +457,12 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 733,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Vale of the Ancients.md does not map Boss to a model ID."
+                    "evidence": "(R) Models.txt 733 human_f_gloam_agent.agr matches the Stranger's silhouette and hat in n5B-UbM6Rco 50–54s."
                   }
                 ]
               },
@@ -459,12 +507,12 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 3965,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Vale of the Ancients.md does not map Bonus targets to a model ID."
+                    "evidence": "(R) Models.txt 3965 sg_corruptstone_01.adr matches the purple, banded obelisk shape at n5B-UbM6Rco 24–26s and 32–34s."
                   }
                 ]
               },
@@ -539,7 +587,7 @@
               "role": "Enemies (client)",
               "names": [],
               "description": {
-                "value": "\"Greater Corrupted Hound\" (loc 425807799, 981533680), \"Corrupted Hound\" (loc 175208182), \"Gloam Hound\" (loc 2988292382, 3319018290), \"Corrupted Wolf\" (loc 1608176333), \"Bristlewood Vulture\" (loc 2764434691) | Dev strings: \"Vulture proc effect\" (loc 1344630744), \"Vulture proc ability\" (loc 2368879431), \"Corrupted Hound Claw\" (loc 932220586), \"fx for spawned npcs\" (loc 4793627). The client has no \"Howling Fateeater\" string, and \"Savage\" alone is not an enemy name. | [client]",
+                "value": "Corrupted Hound (18877), Bristlewood Vulture (73654), Savage (77008), Howling Fate-eater (130274) and Greater Corrupted Hound (19607). The green Savage and purple Howling Fate-eaters have visible nameplates. (R) Hounds use model 175 with separate tints; the pink vultures use 343. | [client Global.Text, Models.txt] [video n5B-UbM6Rco 10s, 54–76s]",
                 "reason": null,
                 "source": [
                   {
@@ -592,7 +640,7 @@
                 "Mysterious Stranger"
               ],
               "description": {
-                "value": "Mysterious Stranger (loc 3037787048, game data 1618684786), \"her\" | Dev strings: \"vale of the ancients - boss primary attack\" (loc 1154945946), \"Vale of the Ancients - Dark Aura (boss)\" (loc 3688963808, 3248605132), \"Fire Column boss summon\" (loc 1725602841), \"fire column boss effect\" (loc 2671395076), \"Fire column effect\" (loc 330500944), \"Lightning Strike AE guy summon\" (loc 547044551), \"Lightning Ball effect\" (loc 1986644753). The names suggest fire-column and lightning attacks; details unknown. | [client] [wiki]",
+                "value": "Mysterious Stranger (Global.Text 18891) stands under a shaft of light in the pool and calls Greater Corrupted Hounds. Orange fire columns appear during the fight. The client also names Dark Aura and lightning effects, but the footage does not identify a separate lightning attack. | [client 20416, 20419, 24770, 20218, 20414] [video n5B-UbM6Rco 42–118s]",
                 "reason": null,
                 "source": [
                   {
@@ -606,12 +654,12 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 733,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Vale of the Ancients.md does not map Boss to a model ID."
+                    "evidence": "(R) Models.txt 733 human_f_gloam_agent.agr matches the Stranger's silhouette and hat in n5B-UbM6Rco 50–54s."
                   }
                 ]
               },
@@ -650,13 +698,11 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"316 Stars or less\" (wiki wording). No video. | [wiki]",
+                "value": "The recorded rush finishes with 173 stars and 30 coins. The wiki lists totals of 328 stars and 150 coins for the encounter. The wheel also shows 85 Treasure Tickets.",
                 "reason": null,
                 "source": [
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Vale of the Ancients.md > Rewards > Stars; cited [wiki]"
-                  }
+                  {"kind": "video", "evidence": "n5B-UbM6Rco 132–144s: Warrior wheel and results."},
+                  {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients, Totals and coin sources: four Howling Fateeaters, Savage and one chest."}
                 ]
               },
               {
@@ -720,7 +766,7 @@
               },
               {
                 "label": "Collection drops",
-                "value": "Quest text asks for corrupted-wolf saliva, \"Dark Essences from sinister hounds\" and artifacts from the Vale. Whether these drop in the instance is unknown. | [client loc 155626793, 4016125050, 978144118]",
+                "value": "Active quests: ordinary Corrupted Hounds supply homework pages, saliva or Dark Essences. Sir Wellington's seven Strange Artifacts are pickups, not the nine destructible bonus targets. | [client Global.Text 116544, 22391, 93615, 22393–22395] [wiki]",
                 "reason": null,
                 "source": [
                   {
@@ -2099,12 +2145,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Defeat the Stranger to reveal the exit door in the pool. Using it leaves the instance; the optional artifacts and remaining packs do not block victory.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "n5B-UbM6Rco 118–122s: the main goal checks off, the door appears beside the player and victory follows with red minimap dots still present."
               }
             ]
           },

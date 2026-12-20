@@ -356,6 +356,30 @@ fn a_games_window_start_needs_no_station_but_keeps_the_other_gates() {
 }
 
 #[test]
+fn games_window_crafting_does_not_bypass_learning_rank_or_materials() {
+    let mut w = World::new();
+    w.anywhere = true;
+    w.stations.clear();
+    w.learned.remove(&(GUMBO as u32));
+    w.refuse(GUMBO, Refusal::NotLearned);
+    w.refuse(BRIARMELON, Refusal::RankTooLow);
+    w.learned.insert(GUMBO as u32);
+    w.available.clear();
+    w.refuse(GUMBO, Refusal::MissingIngredients);
+
+    w.profile = 14;
+    w.available = vec![(2739, 3), (2739, 2), (879, 2)];
+    w.refuse(4, Refusal::NotLearned);
+    w.learned.insert(4);
+    w.refuse(4, Refusal::MissingIngredients);
+    w.available.push((879, 1));
+    assert!(matches!(w.start(4), Ok(Started::Smelting(_))));
+    let cancel = w.smelting.cancel();
+    assert!(cancel.transaction.is_none() && cancel.payout.is_none());
+    assert_eq!(w.smelting.state().completed, 0);
+}
+
+#[test]
 fn other_zone_station_does_not_count() {
     let mut w = World::new();
     w.zone = ZONE + 1;

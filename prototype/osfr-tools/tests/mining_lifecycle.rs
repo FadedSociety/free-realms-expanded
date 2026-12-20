@@ -501,6 +501,18 @@ fn seeded_full_round_wins_and_grants_ore_xp_and_quest_events_once() {
 }
 
 #[test]
+fn failed_verification_releases_the_miner_without_a_result() {
+    let fixture = Fixture::new();
+    let mut lifecycle = fixture.lifecycle();
+    let id = begin_play(&mut lifecycle);
+    let stopped = lifecycle.handle(&movie(id, "OnVerifyMsg\t3,3,999,"), None).unwrap();
+    assert_eq!(stopped.state, Some(RunState::Cancelled));
+    assert!(stopped.reward_state.is_none() && stopped.quest_events.is_empty());
+    assert!(lifecycle.activity_state().active.is_none());
+    assert_eq!(lifecycle.begin(MINER_PROFILE_ID).unwrap().state, Some(RunState::Offered));
+}
+
+#[test]
 fn loss_has_no_payout_and_close_allows_try_again() {
     let fixture = Fixture::new();
     let mut lifecycle = fixture.lifecycle();

@@ -19,6 +19,12 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[path = "common/gateway_packets.rs"]
+#[allow(dead_code)]
+mod gateway_packets;
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
+
 /// 2026-10-15 12:00 UTC: inside Halloween (Oct 1 - Nov 12).
 const OCTOBER: u64 = 1_792_065_600_000;
 /// 2026-07-15 12:00 UTC: Summer Camp only.
@@ -179,6 +185,12 @@ fn an_event_row_is_hidden_out_of_season_and_offered_in_season() {
         .listing(SPOOKY_CHAIR as u32)
         .expect("B3's row is listed");
     assert_eq!(chair.price, 75);
+    // Both cuts say Werewolf Outfit. Their portraits must match the supplied models.
+    for (item, image) in [(17_736, 6919), (79_166, 6917)] {
+        let outfit = shop.sc_catalogue().listing(item).unwrap();
+        assert_eq!(outfit.icon_id, image);
+        assert_eq!(shop.inventory().presentation(item as i32).unwrap().icon_id, image as i32);
+    }
     halloween(&mut shop, None);
     assert!(
         shop.sc_catalogue().listing(SPOOKY_CHAIR as u32).is_none(),
@@ -215,6 +227,60 @@ fn the_session_calendar_gates_the_marketplace_screen() {
         // A year-round ride (76856, the Station Cash suite's ride) is listed either way.
         assert!(contains_u32(store, 76_856), "clock {clock}");
     }
+}
+
+#[test]
+fn all_seasonal_stock_closes_shop_but_not_talk_or_mixed_counters() {
+    use npc_quest_chain::{
+        TALK_LABEL, character_at, find_menu_option, interact, menu_option, npc_location, npc_select,
+        send,
+    };
+    use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
+
+    const CROFTI: u64 = 9_500_000_466;
+    const ZOBS: u64 = 9_500_000_545;
+    const SHOP: u32 = 30_139;
+    let live = Scratch::new("seasonal-menu");
+    let mut game = Gameplay::load(&release(), None).unwrap();
+    let (zone, position) = npc_location(CROFTI);
+    let player = character_at(zone, position);
+    game.set_event_clock(Some(OCTOBER));
+    game.set_world_dir(Some(live.0.clone())).unwrap();
+    let open = interact(&mut game, &player, CROFTI, 1_000);
+    let choice = npc_select(CROFTI, menu_option(&open, SHOP));
+
+    game.set_event_clock(Some(JULY));
+    game.tick(&player, 5_000).unwrap();
+    let stale = send(&mut game, &player, &choice, 5_001);
+    assert!(!stale.replies.iter().any(|p| p.starts_with(&[165, 0, 10, 0])));
+    let closed = interact(&mut game, &player, CROFTI, 5_002);
+    assert_eq!(find_menu_option(&closed, SHOP), None);
+    assert_eq!(menu_option(&closed, TALK_LABEL), menu_option(&open, TALK_LABEL));
+
+    let (zone, position) = npc_location(ZOBS);
+    let customer = character_at(zone, position);
+    let mixed = interact(&mut game, &customer, ZOBS, 5_003);
+    let buy = npc_select(ZOBS, menu_option(&mixed, SHOP));
+    let out = send(&mut game, &customer, &buy, 5_004);
+    let window = out
+        .replies
+        .iter()
+        .find_map(|p| decode_coin_merchant_list_165_10(p).ok())
+        .expect("merchant stock");
+    assert!(!window.entries.is_empty());
+    assert!(window.entries.iter().all(|row| row.item_id != 69_115));
+
+    game.set_event_clock(Some(OCTOBER));
+    game.tick(&player, 9_000).unwrap();
+    let reopened = interact(&mut game, &player, CROFTI, 9_001);
+    let buy = npc_select(CROFTI, menu_option(&reopened, SHOP));
+    let out = send(&mut game, &player, &buy, 9_002);
+    let window = out
+        .replies
+        .iter()
+        .find_map(|p| decode_coin_merchant_list_165_10(p).ok())
+        .expect("merchant stock");
+    assert!(window.entries.iter().any(|row| row.item_id == 69_115));
 }
 
 #[test]
@@ -256,6 +322,102 @@ fn retired_cosmetics_and_holiday_supplies_follow_only_their_own_event() {
 }
 
 #[test]
+fn halloween_purchases_match_the_witch_mask_and_monster_bag_portraits() {
+    const MASK: i32 = 911_010;
+    const BAG: i32 = 911_018;
+    let mut shop = shop_from(&stores(), 0, 500);
+    halloween(&mut shop, Some(1));
+    // PC ImageSets 8038 and 6901 name the actual models and material aliases, not a
+    // moon-and-stars wizard hat or the generic pumpkin bucket.
+    for (item, image) in [(MASK, 8038), (BAG, 6901)] {
+        let listing = *shop.sc_catalogue().listing(item as u32).unwrap();
+        assert_eq!(listing.icon_id, image);
+        let balance = shop.sc_wallet().balance;
+        assert!(shop.handle(&order(item as u32, item)).unwrap().changed);
+        assert_eq!(shop.sc_wallet().balance, balance - listing.price);
+        assert!(shop.inventory().state().items.iter().any(|row| row.definition_id == item));
+        assert_eq!(shop.inventory().presentation(item).unwrap().icon_id, image as i32);
+    }
+
+    let mut inventory = shop.inventory().clone();
+    inventory.equip_owned_definition(MASK, 1).unwrap();
+    let outfit = inventory.profile_attachments(1).unwrap();
+    let mut mask = Vec::new();
+    put_string(&mut mask, "freestyle_<race>_<gender>_head_witchmask.adr");
+    put_string(&mut mask, "freestyle-witchmask-P");
+    assert!(outfit.windows(mask.len()).any(|bytes| bytes == mask));
+
+    let fixtures = osfr_tools::housing_service::FixtureConfig::load(
+        &stores().with_file_name("housing_fixtures.json"),
+    ).unwrap();
+    let bag = fixtures.row_for_item_definition(BAG).unwrap();
+    assert_eq!(bag.model_id, 3269);
+    assert_eq!(bag.texture_alias, "fun-frankiebucket-L1");
+    assert_eq!(inventory.look(BAG).unwrap().texture, bag.texture_alias);
+}
+
+#[test]
+fn seasonal_pet_quotes_have_their_pc_portrait_and_grant_the_quoted_pet() {
+    let mut shop = shop_from(&stores(), 250_000, 0);
+    use osfr_tools::game_rules::MembershipState;
+    shop.sync_pet_room(7);
+    for (event, id, image, price) in [
+        ("halloween", 17_514, 6924_i32, 13_500),
+        ("halloween", 17_520, 6925, 45_000),
+        ("halloween", 17_522, 6927, 13_500),
+        ("halloween", 17_556, 6926, 13_500),
+        ("halloween", 30_589, 8042, 44_999),
+        ("snow_days", 17_521, 6984, 45_000),
+    ] {
+        halloween(&mut shop, None);
+        assert!(!shop.window_lists(id));
+        assert!(!shop.handle(&coin_buy(id, 1)).unwrap().changed);
+        shop.follow_events(|key| (key == event).then_some(1));
+        assert!(shop.window_lists(id));
+        shop.set_member_status(MembershipState::default());
+        let replies = shop.handle(&[165, 0, 8, 0]).unwrap().replies;
+        let row = shop.inventory().definition_record_with_coin_price(id, price).unwrap();
+        assert_eq!(row[12..16], image.to_le_bytes(), "{id}");
+        assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 37, 0])
+            && p.windows(row.len()).any(|bytes| bytes == row)), "missing pet quote {id}");
+        let before = shop.inventory().state().clone();
+        shop.set_member_status(MembershipState::new(true, Some(0)));
+        let refused = shop.handle(&coin_buy(id, 1)).unwrap();
+        assert_eq!(refused.result_code, coin_shop::RESULT_NOT_A_MEMBER, "{id}");
+        assert_eq!(shop.inventory().state(), &before);
+        shop.set_member_status(MembershipState::default());
+        let bought = shop.handle(&coin_buy(id, 1)).unwrap();
+        assert_eq!(bought.result_code, coin_shop::RESULT_SUCCESS, "{id}");
+        assert_eq!(shop.inventory().state().coins, before.coins - price * 9 / 10);
+        assert!(shop.inventory().state().items.iter().any(|r| r.definition_id == id));
+    }
+    assert_ne!(shop.inventory().presentation(17_516).unwrap().icon_id, 6923);
+}
+
+// Riley Rose, 1TNyzyI62nc at 4:10–4:12: 9,999 regular, 8,999 member, 1,000 saved.
+#[test]
+fn fog_machine_member_can_check_out_with_exactly_the_displayed_balance() {
+    use osfr_tools::game_rules::MembershipState;
+    let mut shop = shop_from(&stores(), 8_999, 0);
+    halloween(&mut shop, Some(OCTOBER));
+    let id = 78_579;
+    let buy = coin_buy(id, 1);
+    let replies = shop.handle(&[165, 0, 8, 0]).unwrap().replies;
+    let row = shop.inventory().definition_record_with_coin_price(id, 9_999).unwrap();
+    assert_eq!(row[12..16], 8572_i32.to_le_bytes());
+    assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 37, 0])
+        && p.windows(row.len()).any(|bytes| bytes == row)));
+    let before = shop.inventory().state().clone();
+    assert_eq!(shop.handle(&buy).unwrap().result_code, coin_shop::RESULT_INSUFFICIENT_COINS);
+    assert_eq!(shop.inventory().state(), &before);
+
+    shop.set_member_status(MembershipState::new(true, None));
+    assert_eq!(shop.handle(&buy).unwrap().result_code, coin_shop::RESULT_SUCCESS);
+    assert_eq!(shop.inventory().state().coins, 0);
+    assert!(shop.inventory().state().items.iter().any(|r| r.definition_id == id));
+}
+
+#[test]
 fn seasonal_definition_prices_arrive_before_the_list_and_match_the_debit() {
     let mut shop = shop_from(&stores(), 100_000, 0);
     for (event, id) in [("halloween", 17_753), ("festival_of_hearts", 76_617)] {
@@ -270,6 +432,84 @@ fn seasonal_definition_prices_arrive_before_the_list_and_match_the_debit() {
         assert!(definitions.iter().any(|p| p.starts_with(&[35, 0, 37, 0])
             && p.windows(row.len()).any(|bytes| bytes == row)), "{id}: missing quote for {paid}");
     }
+}
+
+#[test]
+fn seasonal_packs_quote_and_deliver_the_same_pieces_once() {
+    let mut shop = shop_from(&stores(), 0, 5_000);
+    for (event, id, price, pieces) in [
+        ("halloween", 911014, 125, &[(51, 1), (50, 1), (69820, 1)][..]),
+        ("birthday_bash", 911027, 338, &[(911021, 1), (911022, 1), (911023, 4),
+            (911024, 1), (911025, 2), (911026, 4)]),
+        ("festival_of_hearts", 911036, 206, &[(911029, 1), (911030, 1), (911031, 1),
+            (911032, 2), (911033, 1), (911034, 1), (911035, 4)]),
+        ("festival_of_hearts", 911044, 206, &[(911037, 1), (911038, 1), (911039, 1),
+            (911040, 2), (911041, 1), (911042, 1), (911043, 4)]),
+        ("snow_days", 911091, 75, &[(911087, 1), (911088, 1)]),
+        ("snow_days", 911092, 75, &[(911089, 1), (911090, 1)]),
+        ("snow_days", 911093, 99, &[(911096, 1), (911098, 1), (911095, 1), (911097, 1), (911094, 1)]),
+    ] {
+        let request = gateway_packets::marketplace_content(&[(1, id, &[8]), (1, id, &[])]);
+        let buy = order(id, id as i32);
+        let before = shop.sc_wallet().clone();
+        shop.follow_events(|_| None);
+        assert!(shop.handle(&request).unwrap().replies.is_empty());
+        assert!(!shop.handle(&buy).unwrap().changed);
+        assert_eq!(shop.sc_wallet(), &before);
+        shop.follow_events(|key| (key == event).then_some(1));
+        let replies = shop.handle(&request).unwrap().replies;
+        // 35/37 sorts by definition ID; the grant itself follows the advertised entry order.
+        let ids: BTreeSet<_> = pieces.iter().map(|&(piece, _)| piece).collect();
+        let definitions: Vec<u8> = ids.into_iter().flat_map(|piece|
+            shop.inventory().definition_record(piece).unwrap().iter().copied()).collect();
+        assert_eq!(gateway_packets::definition_batch(&replies[0]), (pieces.len() as i32, definitions));
+        assert_eq!(replies[1], station_cash::content_response_packet(&[(1, id)]));
+        let bought = shop.handle(&buy).unwrap();
+        assert_eq!(bought.result_code, station_cash::ORDER_SUCCESS, "{id}");
+        assert_eq!(shop.sc_wallet().balance, before.balance - price);
+        let bag = shop.inventory().state().clone();
+        assert!(!bag.items.iter().any(|row| row.definition_id == id as i32));
+        let delivered: Vec<_> = bought.granted.iter().map(|&(instance, units)| {
+            (bag.items.iter().find(|row| row.id == instance).unwrap().definition_id, units)
+        }).collect();
+        assert_eq!(delivered, pieces, "{id}");
+        let paid = shop.sc_wallet().clone();
+        assert!(!shop.handle(&buy).unwrap().changed);
+        assert_eq!(shop.inventory().state(), &bag);
+        assert_eq!(shop.sc_wallet(), &paid);
+    }
+}
+
+#[test]
+fn packs_never_charge_for_missing_prizes_or_a_partial_grant() {
+    let mut shop = shop_from(&stores(), 0, 1_000);
+    shop.follow_events(|_| Some(1));
+    let wallet = shop.sc_wallet().clone();
+    let bag = shop.inventory().state().clone();
+    for id in [911015, 911016, 911274] {
+        assert!(!shop.lists_bundle(id));
+        assert!(!shop.handle(&order(id, id as i32)).unwrap().changed);
+    }
+    assert!(!shop.handle(&gateway_packets::marketplace_order(3, 911091, 1, "12")).unwrap().changed);
+    assert_eq!(shop.sc_wallet(), &wallet);
+    assert_eq!(shop.inventory().state(), &bag);
+
+    let buy = order(4, 911091);
+    let mut short = CoinShop::new(&release(), shop.inventory().clone(),
+        StoreCatalogue::load(&stores()).unwrap(), bag.bag_stacks() + 1, None, wallet.clone()).unwrap();
+    short.follow_events(|_| Some(1));
+    assert_eq!(short.handle(&buy).unwrap().result_code, station_cash::ORDER_FAILURE);
+    assert_eq!(short.inventory().state(), &bag);
+    assert_eq!(short.sc_wallet(), &wallet);
+
+    shop.open_sc_merchant(vec![911091]);
+    let paid = shop.buy_open_bundle(911091, 1, 4, false, &mut |_, _| None).unwrap();
+    assert!(paid.changed);
+    assert_eq!(paid.replies.iter().filter(|p| p.starts_with(&[38, 0, 2, 0])).count(), 2);
+    assert!(paid.replies.iter().any(|p| p.starts_with(&[66, 0, 44, 0])));
+    assert!(!paid.replies.iter().any(|p| p.starts_with(&[66, 0, 4, 0])));
+    assert!(!shop.handle(&buy).unwrap().changed);
+    assert_eq!(shop.sc_wallet().balance, 925);
 }
 
 #[test]
@@ -306,6 +546,40 @@ fn seasonal_shelves_grant_the_right_items_only_while_open() {
         let balance = shop.inventory().state().coins;
         assert_eq!(shop.handle(&coin_buy(item, 1)).unwrap().result_code, coin_shop::RESULT_SUCCESS);
         assert_eq!(shop.inventory().state().coins, balance - price);
+    }
+}
+
+#[test]
+fn captured_static_and_dynamic_stock_leave_and_return_with_the_event() {
+    let mut lists = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &stores().with_file_name("startup").join("snapshot.json"),
+    ).unwrap().catalogues.coin_store;
+    let raven = 17_514;
+    let mut game = Gameplay::load(&release(), None).unwrap();
+    let character = CharacterState {
+        guid: 7, zone_id: 0, position: [0.0; 3], rotation: [1.0, 0.0, 0.0],
+    };
+    let live = Scratch::new("captured-shelf");
+    let expected = [FENCE, raven].map(|id| {
+        lists.static_items.iter().chain(&lists.dynamic_items).find(|r| r.id == id).unwrap().clone()
+    });
+    game.adopt_coin_store_lists(&mut lists);
+    assert!(!lists.static_items.iter().any(|r| [FENCE, raven].contains(&r.id)));
+    for (time, open) in [(JULY, false), (OCTOBER, true), (JULY, false), (OCTOBER, true)] {
+        game.set_event_clock(Some(time));
+        game.set_world_dir(Some(live.0.clone())).unwrap();
+        let out = game.handle_in_world(&[165, 0, 8, 0], &character, 1_000).unwrap();
+        let update = out.replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap();
+        for row in &expected {
+            let mut records = update[8..].chunks_exact(19).filter(|r| r[..4] == row.id.to_le_bytes());
+            let record = records.next();
+            assert_eq!(record.is_some(), open, "item {} at {time}", row.id);
+            if let Some(record) = record {
+                assert_eq!(record[4..16], row.unknown_words.map(u32::to_le_bytes).as_flattened()[..]);
+                assert_eq!(record[16..], row.unknown_flags);
+                assert!(records.next().is_none(), "duplicate listing {}", row.id);
+            }
+        }
     }
 }
 

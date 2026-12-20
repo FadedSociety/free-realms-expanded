@@ -37,6 +37,7 @@ use osfr_tools::{
     account_store::AccountRole,
     chat,
     coin_shop::{self, CoinShop, StoreCatalogue},
+    game_rules::{GameRuleSet, MembershipState, RulePolicy},
     game_store::Snapshot,
     gameplay::GameplayState,
     gateway::Gateway,
@@ -79,8 +80,12 @@ const COLLECT_QUEST: u32 = 9_900_794;
 /// Every vendor-stocked row the coin store refuses on the integration tip, with the reason it is
 /// blocked. The content test fails if this list and the shipped `vendors.json` disagree in either
 /// direction, so binding a Pet Pal in pets content must remove its row here.
-/// T454 bound every Pet Pal Gloria sells, so no shipped vendor row is blocked any more.
-const REVIEWED_UNSELLABLE: &[(i32, &str)] = &[];
+/// Tower tickets cannot grant admission. Keep their refusal explicit until redemption exists.
+const REVIEWED_UNSELLABLE: &[(i32, &str)] = &[
+    (70455, "private parties use invitations, not tickets"),
+    (70456, "private parties use invitations, not tickets"),
+    (70457, "private parties use invitations, not tickets"),
+];
 
 fn data_content() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content")
@@ -389,6 +394,7 @@ fn a_pet_buy_without_a_known_roster_room_is_refused() {
     )
     .expect("shop loads");
     let before = shop.inventory().state().clone();
+    shop.set_member_status(MembershipState::default());
     let refused = shop.buy(1, CRAB_PET, 1).expect("buy parses");
     assert_eq!(
         refused.result_code,
@@ -406,7 +412,26 @@ fn the_shipped_crab_buy_is_adopted_and_the_roster_survives_reconnect() {
     let fixture = gloria_fixture("t772-crab");
     fixture.stock_price_coins(&[(CRAB_PET, 432)]);
     let mut gateway = connect(&fixture, fixture.state(1_000, false));
-    open_shop(&fixture, &mut gateway);
+    let crab_row = |gateway: &mut Gateway| {
+        let window = open_shop(&fixture, gateway);
+        let packet = window.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+        decode_coin_merchant_list_165_10(packet).unwrap().entries.into_iter()
+            .find(|entry| entry.item_id == CRAB_PET as u32).unwrap()
+    };
+    gateway.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+    let locked = crab_row(&mut gateway);
+    assert!(locked.members_only && !locked.can_buy);
+    gateway.set_game_rules(GameRuleSet::default());
+    let open = crab_row(&mut gateway);
+    assert!(open.members_only && open.can_buy);
+    let before = gateway.snapshot();
+    gateway.set_game_rules(GameRuleSet::new(MembershipState::new(true, Some(0)), RulePolicy::default()));
+    let direct = send(&mut gateway, &buy_165_4(1, CRAB_PET));
+    assert_eq!(completions(&direct)[0].result, coin_shop::RESULT_NOT_A_MEMBER);
+    let denied = send(&mut gateway, &vendor_buy_packet(7, CRAB_PET, 1));
+    assert_eq!(merchant_status(denied.last().unwrap()), 0);
+    assert_unchanged(&gateway, &before, "expired membership");
+    gateway.set_game_rules(GameRuleSet::default());
     let (replies, outcome) = handled(&mut gateway, &vendor_buy_packet(7, CRAB_PET, 1));
     assert!(outcome.gameplay_changed, "the adoption saves with the buy");
     assert_eq!(inventory_of(&gateway).coins, 1_000 - 432);

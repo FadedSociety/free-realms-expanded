@@ -124,6 +124,7 @@ TABLE = [
       for n, i in [("Giant Gravestone", 18128), ("Round Mausoleum", 18133),
                    ("Snake-Etched Gravestone", 16838), ("Spider-Etched Gravestone", 16839),
                    ("Square Mausoleum", 18132), ("Giant Jack-O-Lantern", 79441)]],
+    e(H, "Undead Nightmare", [78581], event=H, keep=True, basis="fandom Undead Nightmare rev 49983: Halloween Marketplace, 499 SC"),
     *[e(H, n, [i], event=H, coins=p, basis=f"fandom {n}: Coin Shop {p}; fanbyte Pet Pals: 'only "
         "available during Super Spooktacular'")
       for n, i, p in [("Baby Black Widow (pet pal)", 17536, 9000), ("Candy Corn (pet pal)", 30589, 44999),
@@ -259,8 +260,8 @@ TABLE = [
       "Shop 9,999 during Super Spooktacular events"),
     e(H, "Haunted Flair Shard (2010 only)", [], event=H, sc=150, name=6632, basis=f"{FB_HW}: 2010 "
       "only; retired content is sold again (owner 2026-11-11); (R) 150 like the other event flair shards"),
-    # Bundles (B3's item rows; what they open to is QF's container table).
-    *[e(ev, n, [i], event=ev, sc=p, basis=f"{src}; its contents are QF's container table")
+    # Bundle prices stay independent of the verified contents and sale holds.
+    *[e(ev, n, [i], event=ev, sc=p, basis=f"{src}; contents: station_cash.pack_contents")
       for ev, n, i, p, src in [
           (H, "Deadman's Party Pack", 911014, 499, f"{FB_HW}: Marketplace; (R) 499"),
           (H, "Team Vampire Bundle", 911015, 599, "fanbyte fr_item:Team_Vampire_Bundle: Marketplace; (R) 599"),
@@ -547,7 +548,8 @@ def load_items():
 
 
 def member_price(price, discount):
-    return price - price * (discount or 0) // 100
+    # R2 truncates the final price, not the saving (Fog Machine: 9999 -> 8999).
+    return price * (100 - (discount or 0)) // 100
 
 
 def apply(row, entry, item):

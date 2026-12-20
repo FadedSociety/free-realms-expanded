@@ -40,15 +40,20 @@ pub fn start(g: &mut Gateway, now: u64) {
     text(g, "OnStartLevelMsg\t0", now);
 }
 pub fn reach_quota(g: &mut Gateway, now: u64) {
+    drive_board(
+        g,
+        |g| g.snapshot().gameplay.unwrap().forging.unwrap().active.unwrap(),
+        |g, s| { text(g, s, now); },
+    );
+}
+
+pub fn drive_board<T>(
+    player: &mut T,
+    current: impl Fn(&T) -> osfr_tools::forging::ForgingRun,
+    send: impl Fn(&mut T, &str),
+) {
     for _ in 0..2000 {
-        let a = g
-            .snapshot()
-            .gameplay
-            .unwrap()
-            .forging
-            .unwrap()
-            .active
-            .unwrap();
+        let a = current(player);
         if a.phase == ForgingPhase::LevelComplete {
             return;
         }
@@ -61,20 +66,13 @@ pub fn reach_quota(g: &mut Gateway, now: u64) {
                 }
             }
         }
-        text(g, &idle, now);
-        let a = g
-            .snapshot()
-            .gameplay
-            .unwrap()
-            .forging
-            .unwrap()
-            .active
-            .unwrap();
+        send(player, &idle);
+        let a = current(player);
         if let Some((x, y)) = (0..13)
             .flat_map(|y| (0..14).map(move |x| (x, y)))
             .find(|&(x, y)| a.board[y * 14 + x] == 606 && a.board[(y + 1) * 14 + x] == 100)
         {
-            text(g, &format!("OnLevelEventMsg\t50\t{x}\t{y}"), now);
+            send(player, &format!("OnLevelEventMsg\t50\t{x}\t{y}"));
             continue;
         }
         let mut found = None;
@@ -102,11 +100,7 @@ pub fn reach_quota(g: &mut Gateway, now: u64) {
                 }
             }
         }
-        text(
-            g,
-            &found.expect("server must reshuffle a board without a move"),
-            now,
-        );
+        send(player, &found.expect("server must reshuffle a board without a move"));
     }
     panic!("bounded original forging transcript did not reach quota");
 }

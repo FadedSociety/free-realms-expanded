@@ -3535,6 +3535,60 @@
       }
     },
     {
+      "spawn_guid": 100000004762,
+      "legacy_npc_id": 4762,
+      "model_id": 290,
+      "model_file_name": "hum_console_PS2_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -1099.393,
+        -39.93655,
+        -449.4022
+      ],
+      "heading": 1.719472,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3329; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4762 (ModelId=290, ModelFileName=hum_console_PS2_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "video",
+        "evidence": "(R) Merry Vale road by Checkers & Chess. SAuRqhHCcIg 8-12s and 1GykwwwFti8 26-30s show open paving between the fences, not this pair of permanent props. The original two Legacy positions are only 0.37 m apart. Sanctuary retained both; no capture match or interaction. Model 290 is a housing object; PC client failed to load its base mesh and collision.",
+        "category": "road-prop"
+      }
+    },
+    {
+      "spawn_guid": 100000004763,
+      "legacy_npc_id": 4763,
+      "model_id": 925,
+      "model_file_name": "sg_chugawug_jug_03_orange.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -1099.751,
+        -39.93616,
+        -449.4868
+      ],
+      "heading": 1.654037,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3330; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4763 (ModelId=925, ModelFileName=sg_chugawug_jug_03_orange.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "video",
+        "evidence": "(R) Merry Vale road by Checkers & Chess. SAuRqhHCcIg 8-12s and 1GykwwwFti8 26-30s show open paving between the fences, not this pair of permanent props. The original two Legacy positions are only 0.37 m apart. Sanctuary retained both; no capture match or interaction. Model 925 is an orange attachment group; the PC client rejected it on this GUID.",
+        "category": "road-prop"
+      }
+    },
+    {
       "spawn_guid": 100000004880,
       "legacy_npc_id": 4880,
       "model_id": 1700,

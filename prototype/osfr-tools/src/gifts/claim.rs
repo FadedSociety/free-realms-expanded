@@ -28,7 +28,12 @@
 //!
 //! Character claims (achievement rewards, `progression_extras`) share the window: their rows are
 //! listed beside the gifts, and a claim of only character rows goes on to gameplay as before.
-use super::{Catalog, Events, GiftError, Pending, Rules, Stock, Toggles, box_path, load, take, unix_now};
+mod receipt;
+
+pub use receipt::{Settlement, recover};
+pub(crate) use receipt::{ensure_box_clear, ensure_clear};
+
+use super::{Catalog, Events, GiftError, Pending, Rules, Stock, Toggles, box_path, load, unix_now};
 use crate::character_store::CharacterState;
 use crate::gameplay::Gameplay;
 use crate::progression_extras::{ClaimItem, ClaimItemEntry};
@@ -98,11 +103,12 @@ fn put_u32(out: &mut Vec<u8>, value: u32) {
 }
 
 /// One gift's row, shown as its first item. `None` for an item the tables do not know.
-fn gift_row(game: &Gameplay, pending: &Pending) -> Option<Vec<u8>> {
-    let &(first, _) = pending.items.first()?;
+fn gift_row(game: &Gameplay, pending: &Pending, catalog: &Catalog) -> Option<Vec<u8>> {
+    let items = pending.claim_items(catalog);
+    let (first, _) = items.clone().next()?;
     let shown = game.gift_presentation(first)?;
-    let entries = (pending.items.iter())
-        .map(|&(item, count)| {
+    let entries = items
+        .map(|(item, count)| {
             Some(ClaimItemEntry {
                 field_4: 0, // (R) the entry's ItemRecord tint
                 item_id: u32::try_from(item).ok()?,
@@ -129,7 +135,7 @@ pub fn rows(game: &Gameplay, waiting: &[Pending], rules: &Rules, character: u64)
     rows.extend(
         (waiting.iter())
             .filter(|pending| rules.shows(pending, character))
-            .filter_map(|pending| gift_row(game, pending)),
+            .filter_map(|pending| gift_row(game, pending, rules.catalog)),
     );
     rows
 }
@@ -209,9 +215,8 @@ pub fn intercept(
     let text = crate::chat::request(inner, character).ok().flatten()?;
     let lower = text.trim().to_ascii_lowercase();
     // The panel's `!redeem <code>` (Sanctuary PR #163, `gm_panel.rs`) is the same words.
-    let code = (lower.strip_prefix("realm redeem "))
-        .or_else(|| lower.strip_prefix("!redeem "))?
-        .trim();
+    let command = lower.strip_prefix("realm ").map(str::trim_start).or_else(|| lower.strip_prefix('!'))?;
+    let code = command.strip_prefix("redeem")?.strip_prefix(char::is_whitespace)?.trim();
     // `!redeem` alone (the panel's code box) and an empty code stay gameplay's.
     (!code.is_empty()).then(|| redeem(store, account, game, character, code, now_ms))
 }
@@ -258,9 +263,8 @@ fn log(event: &str, account: u64, error: &str) {
     eprintln!("{}", serde_json::json!({"event": event, "account": account, "error": error}));
 }
 
-/// A claim of gift rows: the grant runs on a copy of the player's gameplay first (bag space,
-/// stacking, the item tables: the reward path), then the box gives the gifts up under its lock,
-/// and only then does the copy become the player's. A full bag or a second claim changes nothing.
+/// Stage the trial grant and its matching inbox and stock changes together. The host installs
+/// them only after the whole message has passed validation, including any other bundled packets.
 fn claim(
     store: &Path,
     account: u64,
@@ -279,6 +283,7 @@ fn claim(
         super::mark_resend(store, account);
         return None;
     }
+    let _guard = super::guard();
     let Ok(realm) = Realm::load(store, game) else {
         let rows = game.gift_claim_rows();
         let text = "Gifts cannot be read right now; try again.";
@@ -286,9 +291,14 @@ fn claim(
     };
     let rules = realm.rules();
     let path = box_path(store, account);
-    let waiting = load(&path).map(|gifts| gifts.pending).unwrap_or_default();
+    let Ok(waiting) = load(&path) else {
+        return Some(Reply::of(vec![
+            claim_answer(tracker, false, &game.gift_claim_rows()),
+            crate::chat::system("Gifts cannot be read right now; try again."),
+        ]));
+    };
     let refuse = |text: &str| {
-        let rows = rows(game, &waiting, &rules, character);
+        let rows = rows(game, &waiting.pending, &rules, character);
         Some(Reply::of(vec![claim_answer(tracker, false, &rows), crate::chat::system(text)]))
     };
     if gifts.len() != ids.len() {
@@ -297,29 +307,32 @@ fn claim(
     if game.mail_busy() {
         return refuse("Finish what you are doing before you claim a gift.");
     }
-    let mut picked = Vec::with_capacity(gifts.len());
-    for id in &gifts {
-        match waiting.iter().find(|p| p.id == *id && rules.shows(p, character)) {
-            Some(pending) => picked.push(pending.clone()),
-            None => return refuse("That gift is no longer waiting."),
-        }
+    if game.gift_settlement.is_some() || ensure_clear(store).is_err() {
+        super::mark_resend(store, account);
+        return refuse("Gifts are busy; try again in a moment.");
     }
+    let mut left = waiting.clone();
+    let mut stock = realm.stock.clone();
+    let (claimed, limited) = match super::apply_take(&mut left, &mut stock, &gifts, character, &rules, unix_now()) {
+        Ok(result) => result,
+        Err(GiftError::Refused(text)) => return refuse(&format!("Cannot claim: {text}.")),
+        Err(GiftError::Io(_)) => return refuse("Your gifts cannot be saved right now; try again."),
+    };
+    let Ok(settlement) = Settlement::claim(store, account, character, &left, limited.then_some(&stock)) else {
+        return refuse("Your gifts cannot be saved right now; try again.");
+    };
+    drop(_guard);
     let mut trial = game.clone();
     let mut packets = Vec::new();
-    for pending in &picked {
+    for pending in &claimed {
         match trial.gift_grant(pending.coins, &pending.items, now_ms) {
             Ok(granted) => packets.extend(granted),
             Err(error) => return refuse(&format!("Cannot claim {}: {error}.", pending.name)),
         }
     }
-    let claimed = match take(store, account, &gifts, character, &rules, unix_now()) {
-        Ok(claimed) => claimed,
-        Err(GiftError::Refused(text)) => return refuse(&format!("Cannot claim: {text}.")),
-        Err(GiftError::Io(_)) => return refuse("Your gifts cannot be saved right now; try again."),
-    };
+    trial.gift_settlement = Some(settlement);
     *game = trial;
-    let left = load(&path).map(|gifts| gifts.pending).unwrap_or_default();
-    let rows = rows(game, &left, &rules, character);
+    let rows = rows(game, &left.pending, &Rules { stock: &stock, ..rules }, character);
     let names: Vec<&str> = claimed.iter().map(|p| p.name.as_str()).collect();
     let mut out = vec![claim_answer(tracker, true, &rows)];
     out.extend(packets);
@@ -346,7 +359,7 @@ fn definitions(
     let mine = |id: &i32| {
         (waiting.iter())
             .filter(|pending| rules.shows(pending, character))
-            .any(|pending| pending.items.iter().any(|(item, _)| item == id))
+            .any(|pending| pending.claim_items(rules.catalog).any(|(item, _)| item == *id))
     };
     if !ids.iter().all(mine) {
         return None;
@@ -376,6 +389,9 @@ fn redeem(
     code: &str,
     now_ms: u64,
 ) -> Reply {
+    if game.gift_settlement.is_some() || ensure_clear(store).is_err() {
+        return Reply::line("Gifts are busy; try again in a moment.");
+    }
     let name = redeem_codes::normalize(code);
     match admin_code(store, account, game, character, &name, now_ms) {
         Some(reply) => reply,
@@ -397,7 +413,9 @@ fn admin_code(
     let Ok(_lock) = AccountStoreLock::acquire_within(&path, STAFF_LOCK_WAIT) else {
         return Some(Reply::line("Codes are busy; try again in a moment."));
     };
-    let mut codes = Codes::load(&path).ok()?;
+    let Ok(mut codes) = Codes::load(&path) else {
+        return Some(Reply::line("Codes cannot be read right now; try again."));
+    };
     codes.codes.get(name)?;
     let member = game.gift_member();
     let today = redeem_codes::today();
@@ -405,7 +423,6 @@ fn admin_code(
         Ok(paid) => paid,
         Err(text) => return Some(Reply::line(text)),
     };
-    let note = codes.codes.get(name).map(|c| c.note.clone()).unwrap_or_default();
     if items.is_empty() {
         // A coins-only code pays now: a Claim window row shows an item.
         let mut trial = game.clone();
@@ -413,9 +430,10 @@ fn admin_code(
             Ok(granted) => granted,
             Err(error) => return Some(Reply::line(&format!("Cannot redeem that code: {error}."))),
         };
-        if codes.save(&path).is_err() {
+        let Ok(settlement) = Settlement::coins(store, character, &codes) else {
             return Some(Reply::line("Codes cannot be saved right now; try again."));
-        }
+        };
+        trial.gift_settlement = Some(settlement);
         *game = trial;
         let mut packets = granted;
         packets.push(crate::chat::system(&format!("Redeemed code {name}.")));
@@ -424,9 +442,13 @@ fn admin_code(
             changed: true,
         });
     }
+    if items.len() > super::MAX_GIFT_ITEMS || !game.mail_items_known(&items) {
+        return Some(Reply::line("That code's items cannot be delivered right now."));
+    }
+    let note = &codes.codes.get(name)?.note;
     let parcel = super::Parcel {
         key: None,
-        name: if note.is_empty() { format!("Code {name}") } else { note },
+        name: if note.is_empty() { format!("Code {name}") } else { note.clone() },
         items,
         coins,
         from: "Free Realms".into(),
@@ -434,13 +456,8 @@ fn admin_code(
         via: super::Via::Code,
         character: None,
     };
-    // The gift lands before the use is saved: a failed save gives the gift without spending
-    // the use (it can be redeemed again), never a spent use without the gift.
-    if let Err(error) = super::deliver(store, account, parcel) {
+    if let Err(error) = receipt::deliver(store, account, &codes, parcel) {
         return Some(Reply::line(&format!("Cannot redeem that code: {error}.")));
-    }
-    if codes.save(&path).is_err() {
-        log("gift_code_save_failed", account, name);
     }
     Some(redeemed(store, account, game, character, name))
 }
@@ -461,9 +478,11 @@ fn classic(store: &Path, account: u64, game: &Gameplay, character: u64, name: &s
 
 /// The new list (the gift's row is in it) and the line.
 fn redeemed(store: &Path, account: u64, game: &Gameplay, character: u64, name: &str) -> Reply {
+    // Consume only this account's notice, before taking its snapshot: a later arrival
+    // still needs a tick even if it races this request.
+    super::DELIVERED.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        .remove(&(store.to_owned(), account));
     let mut reply = list(store, account, game, character);
-    // This session shows it now; the tick need not tell it again.
-    let _ = super::take_delivered(store);
     reply.packets.push(crate::chat::system(&format!(
         "Redeemed code {name}: your gift is waiting in the Claim window (Marketplace)."
     )));

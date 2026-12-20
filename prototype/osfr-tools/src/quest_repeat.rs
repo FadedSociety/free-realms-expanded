@@ -65,6 +65,24 @@ pub(super) struct Rules {
     wake: Option<u64>,
     /// L1241: quest id to the recipe ids its reward teaches (`RewardGrant::recipe_ids`).
     recipes: BTreeMap<u32, Vec<u32>>,
+    acceptance: BTreeMap<u32, crate::content::QuestAcceptance>,
+    /// Jobs-window referrals, not ordinary job quests.
+    referrals: BTreeMap<u32, i32>,
+}
+
+impl Rules {
+    pub(super) fn provision(
+        &self,
+        id: u32,
+        issued: &mut BTreeSet<u32>,
+        give: impl FnOnce(&crate::content::QuestAcceptance) -> io::Result<()>,
+    ) -> io::Result<()> {
+        if let Some(grant) = self.acceptance.get(&id).filter(|_| !issued.contains(&id)) {
+            give(grant)?;
+            issued.insert(id);
+        }
+        Ok(())
+    }
 }
 
 impl QuestState {
@@ -119,6 +137,11 @@ impl QuestEngine {
                 }
                 rules.needs.entry(quest.id).or_default().push((other, times));
             }
+            if let Some(grant) = &quest.acceptance {
+                grant.validate(quest.id, quest.repeatable)
+                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+                rules.acceptance.insert(quest.id, grant.clone());
+            }
             let recipes: Vec<u32> = (quest.rewards.iter()).flat_map(|r| r.recipe_ids.iter().copied()).collect();
             if !recipes.is_empty() {
                 rules.recipes.insert(quest.id, recipes);
@@ -127,6 +150,25 @@ impl QuestEngine {
         self.rules = Box::new(rules);
         self.rewake();
         Ok(())
+    }
+
+    pub(crate) fn set_job_referrals(&mut self, referrals: BTreeMap<u32, i32>) {
+        self.rules.referrals = referrals;
+    }
+
+    pub(crate) fn job_referral(&self, profile: i32) -> Option<u32> {
+        self.rules.referrals.iter().find_map(|(&id, &job)| (job == profile).then_some(id))
+    }
+
+    pub(crate) fn knows_profile(&self, profile: i32) -> bool {
+        self.job_profile_ids()
+            .any(|(job, id)| id == profile && self.eligibility.job_levels.contains_key(job))
+    }
+
+    pub(crate) fn learned_referral(&self, quest: u32) -> bool {
+        self.rules.referrals.get(&quest).is_some_and(|&profile| {
+            self.is_enabled(quest) && self.knows_profile(profile)
+        })
     }
 
     pub(super) fn now_secs(&self) -> u64 {
@@ -155,6 +197,25 @@ impl QuestEngine {
             .collect()
     }
 
+    /// Only active quests from an older save may need a missing acceptance grant.
+    pub(crate) fn recover_acceptance(
+        &mut self,
+        mut give: impl FnMut(u32, &crate::content::QuestAcceptance) -> bool,
+    ) {
+        for (&id, grant) in &self.rules.acceptance {
+            if self.is_enabled(id) && !self.state.provisioned.contains(&id)
+                && self.state.quests.get(&id).is_some_and(|p| p.status == QuestStatus::Active)
+                && give(id, grant)
+            {
+                self.state.provisioned.insert(id);
+            }
+        }
+    }
+
+    pub(super) fn waiting_for_supplies(&self, id: u32) -> bool {
+        self.rules.acceptance.contains_key(&id) && !self.state.provisioned.contains(&id)
+    }
+
     /// L1241: every recipe a quest that is not switched off teaches, by a craft step (taught on
     /// accept) or by its reward.
     pub fn quest_taught_recipes(&self) -> BTreeSet<u32> {
@@ -169,7 +230,9 @@ impl QuestEngine {
         let rewarded = (self.rules.recipes.iter())
             .filter(|(id, _)| live(id))
             .flat_map(|(_, recipes)| recipes.iter().copied());
-        crafted.chain(rewarded).collect()
+        let on_accept = self.rules.acceptance.iter().filter(|(id, _)| live(id))
+            .flat_map(|(_, grant)| grant.recipe_ids.iter().copied());
+        crafted.chain(rewarded).chain(on_accept).collect()
     }
 
     /// Every calendar-gated quest and its event key.

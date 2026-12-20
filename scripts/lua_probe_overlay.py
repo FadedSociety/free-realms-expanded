@@ -96,8 +96,41 @@ def validate_lua_probe(package, original_client, lab):
             or manifest.get("syntax_source_sha256") != source_hash):
         raise ValueError("Lua 5.1 syntax-check provenance mismatch")
 
-    # The JSON bridge is repository code, appended to the client-derived probe source
-    # only in the disposable run copy. Parse the exact bytes that copy will receive.
+    # Before the chat movie loads, AddMessage queues an out-of-scope htmlSafe
+    # (nil). Preserve the raw message as AddWhisper does. The normal display
+    # path escapes it once when the queue drains. Only change the run copy.
+    queued = b"        obj.msg = htmlSafe\n"
+    if source_bytes.count(queued) != 1:
+        raise ValueError("Lua probe chat queue anchor changed")
+    source_bytes = source_bytes.replace(queued, b"        obj.msg = msg\n", 1)
+
+    # An Atlas close removes its own tween, then HUD:showMain registers Social tweens.
+    # Lua 5.1 can no longer find the removed key after the insertions rehash UpdateList.
+    # Keep frame order, skip cancellations and defer new/replaced handlers one frame.
+    update = b"""  function OnUpdate()
+    for x in pairs(UpdateList) do
+      UpdateList[x]:Update()
+    end
+  end"""
+    if source_bytes.count(update) != 1:
+        raise ValueError("Lua probe frame dispatcher anchor changed")
+    source_bytes = source_bytes.replace(update, b"""  local names, handlers = {}, {}
+  function OnUpdate()
+    local count = 0
+    for name, handler in pairs(UpdateList) do
+      count = count + 1
+      names[count], handlers[count] = name, handler
+    end
+    for i = 1, count do
+      local name, handler = names[i], handlers[i]
+      names[i], handlers[i] = nil, nil
+      if UpdateList[name] == handler then
+        handler:Update()
+      end
+    end
+  end""", 1)
+
+    # Parse the exact bytes the disposable client will receive.
     bridge = BRIDGE_SOURCE.resolve()
     if not bridge.is_file():
         raise ValueError("Lua bridge source is missing")
@@ -143,6 +176,8 @@ def validate_lua_probe(package, original_client, lab):
             "scriptsbase_source_sha256": source_hash,
             "probe_source_sha256": manifest["probe_source_sha256"],
             "toolchain_sha256": manifest["toolchain_sha256"],
+            "stable_update_dispatch": True,
+            "queued_chat_repaired": True,
             "bridge_source": "scripts/lua_bridge.lua",
             "bridge_source_sha256": bridge_hash,
             "run_source_sha256": composed_hash,

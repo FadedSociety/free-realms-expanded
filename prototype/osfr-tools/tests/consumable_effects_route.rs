@@ -1,10 +1,20 @@
 //! T474: the consumable effect stack through the real `Gameplay` route: applied with
 //! `apply_consumable_effect`, expired by `Gameplay::tick`, cancelled by the client's 35/33
 //! (`handle_in_world`), resent after a scene load, and never saved.
+#[path = "common/content_copy.rs"]
+mod content_copy;
+#[path = "../src/restoration/piece_056.rs"]
+#[allow(dead_code)]
+mod piece_056;
+
 use osfr_tools::{
     character_store::CharacterState,
-    consumable_effects::{Kind, Refusal, Spec},
+    consumable_effects::{Boosted, Kind, Refusal, Spec, encode_stat},
     gameplay::{Gameplay, Outcome},
+    inventory::Inventory,
+    item_bar::use_wire::{
+        ImmediateActivation, encode_immediate_activation, encode_immediate_activation_check,
+    },
 };
 use std::path::PathBuf;
 
@@ -148,6 +158,75 @@ fn a_malformed_cancel_is_an_error_that_changes_nothing() {
         assert_eq!(*game.consumable_effects(), before);
     }
     assert_eq!(serde_json::to_string(&game.state()).unwrap(), saved);
+}
+
+#[test]
+fn briarmelon_surprise_spends_once_and_reloads_only_while_live() {
+    let dir = content_copy::opening_with_release_items("briarmelon-surprise");
+    let mut saved = Gameplay::load(&dir, None).unwrap().state();
+    let mut inventory = Inventory::load(&dir, Some(saved.inventory)).unwrap();
+    let id = inventory.grant(0, 21832, 2).unwrap().granted[0].0;
+    saved.inventory = inventory.state().clone();
+    let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
+    game.initialize_world(&who(), 0).unwrap();
+    let held = |game: &Gameplay| {
+        game.inventory_state().items.iter().find(|i| i.id == id).unwrap().count
+    };
+    let check = encode_immediate_activation(ImmediateActivation::Check, id);
+    let eat = encode_immediate_activation(ImmediateActivation::Use, id);
+    let prompt = game.handle_in_world(&check, &who(), 100).unwrap();
+    assert!(prompt.replies.contains(&encode_immediate_activation_check(
+        id, 0, 0, 38670, 47445, true,
+    )));
+    assert_eq!(held(&game), 2);
+
+    let used = game.handle_in_world(&eat, &who(), 101).unwrap();
+    let tag = buff_id(&used);
+    let food_row = |out: &Outcome| {
+        out.replies
+            .iter()
+            .filter_map(|p| piece_056::decode_add_effect_tag(p).ok())
+            .find(|(id, _)| *id == tag)
+            .map(|(_, row)| row)
+    };
+    let row = food_row(&used).unwrap();
+    assert_eq!((row.unknown_20, row.unknown_22), (1000, 38670));
+    let duration_ms = u64::try_from(row.unknown_7).unwrap() * 1000;
+    let talent = encode_stat(GUID, 24, 35);
+    assert!(used.changed && used.replies.contains(&talent));
+    assert!(!used.nearby.contains(&talent));
+    assert_eq!(held(&game), 1);
+    let replay = game.handle_in_world(&eat, &who(), 102).unwrap();
+    assert!(!replay.changed && !replay.replies.contains(&talent));
+    assert_eq!(held(&game), 1);
+
+    let mut relog = Gameplay::load(&dir, Some(game.state())).unwrap();
+    let login = relog.initialize_world(&who(), 0).unwrap();
+    assert_eq!(held(&relog), 1);
+    assert!(!login.replies.contains(&talent));
+
+    // A genuine star scroll still rounds once; Talent points are not a star percentage.
+    let scroll = Spec {
+        kind: Kind::Boost { raises: Boosted::Stars, percent: 50 },
+        duration_ms,
+        icon_id: 1157,
+        name_id: 2440,
+    };
+    game.apply_consumable_effect(GUID, who().position, scroll, 101).unwrap();
+    assert_eq!(game.consumable_effects().boost().stars(15), 23);
+    let end = 101 + duration_ms;
+    let before = game.initialize_world(&who(), end - 1).unwrap();
+    assert!(before.replies.contains(&talent));
+    assert_eq!(food_row(&before).unwrap().unknown_7, 1);
+
+    let expired = game.initialize_world(&who(), end).unwrap();
+    assert!(food_row(&expired).is_none());
+    assert!(!expired.replies.contains(&talent));
+    assert!(expired.replies.contains(&encode_stat(GUID, 24, 0)));
+    assert_eq!(game.consumable_effects().boost().stars(15), 15);
+    let removal = piece_056::encode_remove_effect_tag(tag);
+    assert_eq!(expired.replies.iter().filter(|p| **p == removal).count(), 1);
+    assert!(!game.tick(&who(), end + 1).unwrap().replies.contains(&removal));
 }
 
 #[test]

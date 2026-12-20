@@ -149,11 +149,15 @@ fn registration_cast_bite_reel_catch_has_exact_messages_and_one_item() {
 
     let cast = service.handle(&cast_request(), PLAYER, T0 + 10).unwrap();
     assert_eq!(packet_ids(&cast), vec![(138, 8), (138, 18)]);
+    let with_motion = |mut ids: Vec<(u16, u16)>| {
+        ids.extend(vec![(138, 13); schools()]);
+        ids
+    };
     let bite = service.tick(PLAYER, T0 + 10 + bite_ms()).unwrap();
-    assert_eq!(packet_ids(&bite), vec![(138, 10)]);
+    assert_eq!(packet_ids(&bite), with_motion(vec![(138, 10)]));
     assert_eq!(service.phase(PLAYER), Some(Phase::Hook));
     let hook = service.tick(PLAYER, T0 + 10 + hook_ms()).unwrap();
-    assert_eq!(packet_ids(&hook), vec![(138, 10)]);
+    assert_eq!(packet_ids(&hook), with_motion(vec![(138, 10)]));
     assert_eq!(service.phase(PLAYER), Some(Phase::Reeling));
 
     let caught = service.handle(&reel_request(), PLAYER, T0 + 20 + hook_ms()).unwrap();
@@ -161,13 +165,14 @@ fn registration_cast_bite_reel_catch_has_exact_messages_and_one_item() {
     // 1.9 s, is pulled up to the rod (result 4), and 1.8 s later is held up with its banner
     // (result 5) while the rewards grant inventory and display.
     assert!(caught.replies.is_empty() && caught.paid);
-    assert!(service.tick(PLAYER, T0 + 20 + hook_ms() + fight_ms() - 1).unwrap().replies.is_empty());
+    let fighting = service.tick(PLAYER, T0 + 20 + hook_ms() + fight_ms() - 1).unwrap();
+    assert_eq!(packet_ids(&fighting), with_motion(vec![]));
     let pulled = service.tick(PLAYER, T0 + 20 + hook_ms() + fight_ms()).unwrap();
     assert_eq!(packet_ids(&pulled), vec![(138, 14)]);
     let held = service.tick(PLAYER, T0 + 20 + hook_ms() + landed_ms()).unwrap();
     assert_eq!(
         packet_ids(&held),
-        vec![(138, 14), (38, 2), (50, 1)],
+        with_motion(vec![(138, 14), (38, 2), (50, 1)]),
         "sub 14 drives the client catch card; rewards then grant inventory and display"
     );
     let result = |change: &osfr_tools::fishing_service::Change| {
@@ -412,7 +417,9 @@ fn schools_carry_their_model_and_effect_and_the_finder_points_at_them() {
             .iter()
             .map(|axis| axis.as_f64().unwrap() as f32)
             .collect();
-        assert_eq!(school.position.to_vec(), position, "the area's position");
+        let [x, y, z] = school.position;
+        assert_eq!(y, position[1], "the area's water level");
+        assert!((x - position[0]).hypot(z - position[2]) <= 2.001, "near its anchor");
         assert_eq!(school.models.len(), 1, "one model record");
         assert_eq!(school.models[0].0 as i64, row["model"].as_i64().unwrap());
         assert_eq!(school.effects, vec![school_effect], "the school effect");
@@ -536,6 +543,45 @@ fn early_reel_escapes_without_grant() {
             .items
             .is_empty()
     );
+}
+
+#[test]
+fn a_delayed_tick_preserves_the_full_signalled_reel_window() {
+    let (_fixture, mut service) = running();
+    service.handle(&register_request(), PLAYER, T0).unwrap();
+    service.handle(&cast_request(), PLAYER, T0).unwrap();
+    let window = fishing_packets::window_ms();
+
+    // A client cannot use the nominal hook time to pull in an unsignalled fish.
+    let mut premature = service.clone();
+    let missed = premature.handle(&reel_request(), PLAYER, T0 + hook_ms()).unwrap();
+    assert!(!missed.paid && missed.quest_events.is_empty());
+    assert_eq!(premature.phase(PLAYER), Some(Phase::Idle));
+
+    let interest = T0 + hook_ms() + window;
+    service.tick(PLAYER, interest).unwrap();
+    assert_eq!(service.phase(PLAYER), Some(Phase::Hook));
+    let hooked = interest + hook_ms() - bite_ms();
+    service.tick(PLAYER, hooked - 1).unwrap();
+    assert_eq!(service.phase(PLAYER), Some(Phase::Hook));
+    service.tick(PLAYER, hooked).unwrap();
+    assert_eq!(service.phase(PLAYER), Some(Phase::Reeling));
+
+    for (at, paid) in [
+        (hooked - 1, false),
+        (hooked, true),
+        (hooked + window - 1, true),
+        (hooked + window, false),
+    ] {
+        let mut trial = service.clone();
+        let change = trial.handle(&reel_request(), PLAYER, at).unwrap();
+        assert_eq!(change.paid, paid, "reel at {at}");
+        assert_eq!(change.quest_events.is_empty(), !paid);
+        assert_eq!(trial.phase(PLAYER), Some(Phase::Idle));
+        assert_eq!(trial.handle(&reel_request(), PLAYER, at), Err(Error::OutOfOrder));
+        let items = &trial.reward_state(PLAYER).unwrap().inventory.state().items;
+        assert_eq!(items.iter().map(|item| item.count).sum::<u32>(), u32::from(paid));
+    }
 }
 
 #[test]

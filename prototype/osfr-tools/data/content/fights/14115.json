@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "id": 14115,
+  "kind": "battle",
+  "title_id": 6758,
+  "description_id": 6759,
+  "icon_id": 31481,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 5,
+    "starter": {
+      "definition": "bigfoot",
+      "at": [
+        -1614.588,
+        -35.00095,
+        -681.1423
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "arrive": [
+      137,
+      0.15,
+      146
+    ],
+    "exit_door": [
+      133,
+      -0.2,
+      154
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "bigfoot": {
+      "definition_id": 930000,
+      "name": "Bigfoot",
+      "name_id": 428930,
+      "model_id": 3001,
+      "rank": "normal",
+      "side": "ally",
+      "max_health": 480
+    },
+    "greenwood_bear": {
+      "definition_id": 1411501,
+      "name": "Greenwood Bear",
+      "name_id": 428929,
+      "model_id": 91,
+      "rank": "elite",
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 9
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "kaela": {
+      "definition_id": 930006,
+      "name": "Counselor Kaela",
+      "name_id": 428931,
+      "model_id": 3017,
+      "rank": "boss"
+    },
+    "edmond": {
+      "definition_id": 930004,
+      "name": "Counselor Edmond",
+      "name_id": 428934,
+      "model_id": 3019,
+      "rank": "boss"
+    },
+    "tyra": {
+      "definition_id": 930007,
+      "name": "Counselor Tyra",
+      "name_id": 428932,
+      "model_id": 3020,
+      "rank": "boss"
+    },
+    "jake": {
+      "definition_id": 930005,
+      "name": "Counselor Jake",
+      "name_id": 428935,
+      "model_id": 3022,
+      "rank": "boss"
+    }
+  },
+  "actors": {
+    "bigfoot": {
+      "definition": "bigfoot",
+      "at": [
+        137,
+        1.0,
+        120
+      ]
+    },
+    "bear_1": {
+      "definition": "greenwood_bear",
+      "at": [
+        137,
+        0.7,
+        131
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_2": {
+      "definition": "greenwood_bear",
+      "at": [
+        122,
+        0.3,
+        142
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_3": {
+      "definition": "greenwood_bear",
+      "at": [
+        152,
+        0.9,
+        135
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_4": {
+      "definition": "greenwood_bear",
+      "at": [
+        149,
+        4.05,
+        112
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "kaela": {
+      "definition": "kaela",
+      "at": [
+        131,
+        0.975,
+        121
+      ],
+      "dormant": true,
+      "tags": [
+        "counselors"
+      ]
+    },
+    "edmond": {
+      "definition": "edmond",
+      "at": [
+        142,
+        1.2,
+        121
+      ],
+      "dormant": true,
+      "tags": [
+        "counselors"
+      ]
+    },
+    "tyra": {
+      "definition": "tyra",
+      "at": [
+        137,
+        1.1,
+        116
+      ],
+      "dormant": true,
+      "tags": [
+        "counselors"
+      ]
+    },
+    "jake": {
+      "definition": "jake",
+      "at": [
+        137,
+        0.75,
+        125
+      ],
+      "dormant": true,
+      "tags": [
+        "counselors"
+      ]
+    }
+  },
+  "points": {
+    "guard": [
+      [
+        137,
+        1.0,
+        120
+      ]
+    ]
+  },
+  "objectives": [
+    {
+      "id": "stop_kaela",
+      "kind": "defeat",
+      "text_id": 429404,
+      "target": {
+        "actor": "kaela"
+      },
+      "primary": true
+    },
+    {
+      "id": "stop_edmond",
+      "kind": "defeat",
+      "text_id": 429406,
+      "target": {
+        "actor": "edmond"
+      },
+      "primary": true
+    },
+    {
+      "id": "stop_tyra",
+      "kind": "defeat",
+      "text_id": 429408,
+      "target": {
+        "actor": "tyra"
+      },
+      "primary": true
+    },
+    {
+      "id": "stop_jake",
+      "kind": "defeat",
+      "text_id": 429410,
+      "target": {
+        "actor": "jake"
+      },
+      "primary": true
+    },
+    {
+      "id": "protect",
+      "kind": "defend",
+      "text_id": 429398,
+      "target": {
+        "actor": "bigfoot"
+      },
+      "primary": true,
+      "until": {
+        "defeated": {
+          "tag": "counselors",
+          "count": 4
+        }
+      },
+      "pressure": {
+        "within": 7,
+        "damage": 1,
+        "every_ms": 1000
+      }
+    }
+  ],
+  "script": [
+    {
+      "id": "ambush",
+      "when": {
+        "player_within": {
+          "point": "guard",
+          "m": 15
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "counselors"
+          }
+        },
+        {
+          "say": {
+            "text_id": 429387
+          },
+          "on": "actor:edmond"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 0,
+    "job_xp": 0,
+    "wheel": [
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 2
+      },
+      {
+        "item_id": 16039,
+        "name_id": 23405,
+        "icon_id": 6469,
+        "job": 2
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 2
+      },
+      {
+        "item_id": 14305,
+        "name_id": 31508,
+        "icon_id": 6428,
+        "job": 2
+      },
+      {
+        "item_id": 14299,
+        "name_id": 31502,
+        "icon_id": 6426,
+        "job": 2
+      },
+      {
+        "item_id": 9116,
+        "name_id": 6836,
+        "icon_id": 6492,
+        "job": 2
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 11
+      },
+      {
+        "item_id": 16043,
+        "name_id": 23409,
+        "icon_id": 6473,
+        "job": 11
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 11
+      },
+      {
+        "item_id": 14307,
+        "name_id": 31510,
+        "icon_id": 6430,
+        "job": 11
+      },
+      {
+        "item_id": 14300,
+        "name_id": 31503,
+        "icon_id": 6427,
+        "job": 11
+      },
+      {
+        "item_id": 9116,
+        "name_id": 6836,
+        "icon_id": 6492,
+        "job": 11
+      },
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 12
+      },
+      {
+        "item_id": 16042,
+        "name_id": 23408,
+        "icon_id": 6472,
+        "job": 12
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 12
+      },
+      {
+        "item_id": 14307,
+        "name_id": 31510,
+        "icon_id": 6430,
+        "job": 12
+      },
+      {
+        "item_id": 14299,
+        "name_id": 31502,
+        "icon_id": 6426,
+        "job": 12
+      },
+      {
+        "item_id": 15896,
+        "name_id": 5353,
+        "icon_id": 6434,
+        "job": 12
+      },
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 32
+      },
+      {
+        "item_id": 16044,
+        "name_id": 23410,
+        "icon_id": 6474,
+        "job": 32
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 32
+      },
+      {
+        "item_id": 14306,
+        "name_id": 31509,
+        "icon_id": 6429,
+        "job": 32
+      },
+      {
+        "item_id": 14300,
+        "name_id": 31503,
+        "icon_id": 6427,
+        "job": 32
+      },
+      {
+        "item_id": 9117,
+        "name_id": 6835,
+        "icon_id": 6493,
+        "job": 32
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 35
+      },
+      {
+        "item_id": 16040,
+        "name_id": 23406,
+        "icon_id": 6470,
+        "job": 35
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 35
+      },
+      {
+        "item_id": 14305,
+        "name_id": 31508,
+        "icon_id": 6428,
+        "job": 35
+      },
+      {
+        "item_id": 14299,
+        "name_id": 31502,
+        "icon_id": 6426,
+        "job": 35
+      },
+      {
+        "item_id": 15896,
+        "name_id": 5353,
+        "icon_id": 6434,
+        "job": 35
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 43
+      },
+      {
+        "item_id": 16041,
+        "name_id": 23407,
+        "icon_id": 6471,
+        "job": 43
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 43
+      },
+      {
+        "item_id": 14306,
+        "name_id": 31509,
+        "icon_id": 6429,
+        "job": 43
+      },
+      {
+        "item_id": 14300,
+        "name_id": 31503,
+        "icon_id": 6427,
+        "job": 43
+      },
+      {
+        "item_id": 9117,
+        "name_id": 6835,
+        "icon_id": 6493,
+        "job": 43
+      }
+    ],
+    "wheel_coins": 495
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "client",
+      "evidence": "Global.Text 6758/6759, 429404/406/408/410, 429398, 429387, 428980; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Wiki 4617 rev 49159: four named KOs and bears; Bigfoot_Defender_FR_Battle.html: reach Bigfoot to draw the four, general 495 Coins (not the guide’s 990) and six items per class. Bigfooted Friend and Bigfoot’s Endangered quest pages."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. No footage of Defender inferred from Lair. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+    }
+  ]
+}

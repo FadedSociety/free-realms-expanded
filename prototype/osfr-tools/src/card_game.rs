@@ -186,8 +186,8 @@ pub struct Launch {
     #[serde(default)]
     pub duel: Option<Duel>,
     /// (R) What each deck pays the first time a character beats it: "you will win 3 cards from
-    /// that player", once per deck (wiki). Which cards is not recorded anywhere; see
-    /// `prizes_source`.
+    /// that player", once per deck (wiki). Some client descriptions name one of the three;
+    /// see `prizes_source`.
     #[serde(default)]
     pub prizes: Vec<DeckPrize>,
     #[serde(default)]
@@ -336,13 +336,26 @@ impl BuiltDeck {
         self.cards.len() >= MIN_DECK_CARDS
     }
 
+    // The client can send an empty id on save. It is never a key shared by unnamed ids.
+    fn has_key(&self, key: &str) -> bool {
+        !key.is_empty() && (self.id == key || self.name == key)
+    }
+
+    fn valid_identity(&self) -> bool {
+        !self.name.trim().is_empty()
+            && !self.has_key(crate::card_service::STARTER_DECK)
+            && self.name.len() <= MAX_DECK_NAME
+            && self.id.len() <= MAX_DECK_NAME
+            && !self.name.contains('\0')
+            && !self.id.contains('\0')
+    }
+
     /// A deck worth keeping, finished or not: named, within bounds, at most 3 of a card, and made
     /// only of cards in `owned`.
     pub fn storable(&self, owned: &[StarterCard]) -> bool {
-        let named = !self.name.is_empty() && self.name.len() <= MAX_DECK_NAME && self.id.len() <= MAX_DECK_NAME;
-        let sized = !self.cards.is_empty() && self.cards.len() <= MAX_DECK_CARDS;
-        named
-            && sized
+        self.valid_identity()
+            && !self.cards.is_empty()
+            && self.cards.len() <= MAX_DECK_CARDS
             && self.cards.iter().all(|card| {
                 let used = self.cards.iter().filter(|other| *other == card).count();
                 let held = owned.iter().find(|row| row.archetype_id == *card).map_or(0, |row| row.copies);
@@ -376,10 +389,25 @@ impl EarnedCards {
         self.copies.is_empty() && self.beaten.is_empty() && self.decks.is_empty()
     }
 
-    /// Whether `deck` can be kept: it replaces one already held, or there is room for another.
+    // A 362 can name either the original id or the displayed name (363 uses it as the
+    // id). They must resolve to a single deck, even after a rename or a save with no id.
+    fn deck_slot(&self, deck: &BuiltDeck) -> Option<usize> {
+        if !deck.valid_identity() {
+            return None;
+        }
+        let mut matches = self.decks.iter().enumerate().filter(|(_, held)| {
+            held.has_key(&deck.name) || held.has_key(&deck.id)
+        });
+        let Some((index, held)) = matches.next() else {
+            return (self.decks.len() < MAX_BUILT_DECKS).then_some(self.decks.len());
+        };
+        let replaces = held.name == deck.name || (!deck.id.is_empty() && held.id == deck.id);
+        (replaces && matches.next().is_none()).then_some(index)
+    }
+
+    /// Whether `deck` can be kept without overwriting another deck or exceeding the limit.
     pub fn has_room_for_deck(&self, deck: &BuiltDeck) -> bool {
-        self.decks.len() < MAX_BUILT_DECKS
-            || self.decks.iter().any(|held| held.name == deck.name || held.id == deck.id)
+        self.deck_slot(deck).is_some()
     }
 
     /// Applies a deck change; true when the saved decks changed. A deck saved under a name or
@@ -387,22 +415,29 @@ impl EarnedCards {
     pub fn change_deck(&mut self, change: DeckChange) -> bool {
         match change {
             DeckChange::Save(deck) => {
-                let same = |held: &BuiltDeck| held.name == deck.name || held.id == deck.id;
-                if let Some(held) = self.decks.iter_mut().find(|held| same(held)) {
-                    let changed = *held != deck;
+                let Some(index) = self.deck_slot(&deck) else {
+                    return false;
+                };
+                if let Some(held) = self.decks.get_mut(index) {
+                    if *held == deck {
+                        return false;
+                    }
                     *held = deck;
-                    return changed;
-                }
-                let room = self.decks.len() < MAX_BUILT_DECKS;
-                if room {
+                } else {
                     self.decks.push(deck);
                 }
-                room
+                true
             }
             DeckChange::Delete(key) => {
-                let before = self.decks.len();
-                self.decks.retain(|held| held.id != key && held.name != key);
-                self.decks.len() != before
+                let mut matches = self.decks.iter().enumerate().filter(|(_, held)| held.has_key(&key));
+                let Some((index, _)) = matches.next() else {
+                    return false;
+                };
+                if matches.next().is_some() {
+                    return false;
+                }
+                self.decks.remove(index);
+                true
             }
         }
     }
@@ -424,13 +459,13 @@ impl EarnedCards {
             })
     }
 
-    /// Pays `prize` the first time `deck` is beaten; true when it paid.
+    /// Never spend a first-win claim on cards the next collection sync cannot deliver.
     pub fn pay_prize(&mut self, deck: u32, prize: &[i32]) -> bool {
-        let first = self.beaten.insert(deck);
-        if first {
-            self.add(prize);
+        if self.beaten.contains(&deck) || !self.has_room_for(prize) {
+            return false;
         }
-        first
+        self.add(prize);
+        self.beaten.insert(deck)
     }
 
     /// One row per card, each count bounded: the save is a file, and a sync sends every copy.
@@ -538,9 +573,8 @@ pub struct Launches {
     duel: Option<Duel>,
     /// L935: the live run's (instance, MiniGameData id), set when its row is played.
     entered: Option<(i32, i32)>,
-    /// L935: the single-player game in progress: the client's start time and the server clock
-    /// (ms) when its start record arrived.
-    playing: Option<(i32, u64)>,
+    /// The authenticated window's start and its server clock (ms).
+    playing: Option<(SinglePlayerRecord, u64)>,
     /// L935: the newest game start accepted; a start record must be newer, so a replayed record
     /// of an earlier game pays nothing.
     last_started: Option<i32>,
@@ -561,8 +595,9 @@ impl Launches {
 
     /// L935: take the card window's single-player record for the live run. A start record
     /// remembers the game; an end record that names it settles it exactly once, and only a win
-    /// of a paying game type, `min_seconds` of server time after the start, comes back as a
-    /// [`Win`]. A record with no live run, no duel settings, an older start or no matching start
+    /// of the matching type, `min_seconds` of server time after the start, comes back as a
+    /// [`Win`]. The Practice Deck (537, built-in tutorial 38) counts for its quest but has no
+    /// purse. A record with no live run, no duel settings, an older start or no matching start
     /// changes nothing and pays nothing.
     pub fn record(&mut self, record: &SinglePlayerRecord, now_ms: u64) -> Option<Win> {
         // (R) The record carries no score: a win is always first to 12, and a duel has no grades.
@@ -575,26 +610,39 @@ impl Launches {
             return None;
         }
         let duel = self.duel.as_ref()?;
+        let tutorial = record.game_type == SinglePlayerRecord::TUTORIAL;
+        if record.account != crate::card_service::account_id(self.window()?.character)
+            || tutorial != (minigame_id == 537)
+            || (!tutorial && !duel.game_types.contains(&record.game_type))
+            || record.scenario.is_some_and(|scenario| {
+                record.game_type != SinglePlayerRecord::SCENARIO
+                    || scenario_of(minigame_id) != Some(scenario)
+            })
+        {
+            return None;
+        }
         match record.phase {
             SinglePlayerRecord::STARTED => {
-                if self.last_started.is_none_or(|last| record.started > last) {
+                if record.result == 0 && self.last_started.is_none_or(|last| record.started > last) {
                     self.last_started = Some(record.started);
-                    self.playing = Some((record.started, now_ms));
+                    self.playing = Some((*record, now_ms));
                 }
                 None
             }
             SinglePlayerRecord::ENDED => {
-                let (started, at_ms) = self.playing.take_if(|(s, _)| *s == record.started)?;
+                let (start, at_ms) = self.playing.take_if(|(start, _)| {
+                    start.started == record.started
+                        && start.game_type == record.game_type
+                        && start.scenario == record.scenario
+                })?;
                 let elapsed_seconds =
                     u32::try_from(now_ms.saturating_sub(at_ms) / 1_000).unwrap_or(u32::MAX);
-                let won = record.result == SinglePlayerRecord::WON
-                    && duel.game_types.contains(&record.game_type)
-                    && elapsed_seconds >= duel.min_seconds;
+                let won = record.result == SinglePlayerRecord::WON && elapsed_seconds >= duel.min_seconds;
                 let win = won.then_some(Win {
                     minigame_id: u32::try_from(minigame_id).ok()?,
-                    started,
+                    started: start.started,
                     elapsed_seconds,
-                    coins: duel.win_coins,
+                    coins: if tutorial { 0 } else { duel.win_coins },
                 })?;
                 self.runs.note_client_win(instance, WIN_STARS, elapsed_seconds, WIN_SCORE);
                 Some(win)
@@ -634,6 +682,7 @@ impl Launches {
         let game_id = i32::try_from(row.minigame_id)
             .map_err(|_| invalid("card mini-game id is out of range"))?;
         let mut spec = RunSpec::empty(game_id, CARD_GAME_TYPE, RunMode::CardClient);
+        spec.icon_id = 7533; // Images.txt: icon_ui_minigamestart_panelgraphic_tcg.dds
         spec.preload_file.clone_from(&self.preload_file);
         (spec.name_id, spec.description_id) = (row.name_id as i32, row.description_id as i32);
         spec.difficulty = row.difficulty.max(1);
@@ -669,6 +718,11 @@ impl Launches {
         if outcome.changed && outcome.state == Some(RunState::Starting) {
             self.tickets.renew(character, now_ms);
         }
+        if !self.is_active() {
+            self.tickets.retire();
+            self.entered = None;
+            self.playing = None;
+        }
         Ok(outcome)
     }
 
@@ -682,7 +736,16 @@ impl Launches {
         character: &str,
         now_ms: u64,
     ) -> Option<Result<u64, &'static str>> {
-        self.tickets.redeem(ticket, character, now_ms)
+        let redeemed = self.tickets.redeem(ticket, character, now_ms)?;
+        if redeemed.is_ok() {
+            // A replacement login cannot finish its predecessor's game.
+            self.playing = None;
+        }
+        Some(redeemed)
+    }
+
+    pub(crate) fn window(&self) -> Option<crate::card_service::CardWindow> {
+        self.tickets.window()
     }
 }
 
@@ -837,17 +900,24 @@ impl Content {
         let (prizes, sourced) = self.launch.as_ref().map_or((&[][..], true), |launch| {
             (&launch.prizes[..], launch.prizes.is_empty() || !launch.prizes_source.is_empty())
         });
-        let is_row = |id| self.rows.iter().chain(&self.hidden_rows).any(|row| row.minigame_id == id);
+        let is_deck = |id| {
+            self.rows.iter().chain(&self.hidden_rows).any(|row| {
+                row.minigame_id == id
+                    && row.category == TRADING_CARD_CATEGORY
+                    && id != 537
+                    && scenario_of(id as i32).is_some()
+            })
+        };
         if !sourced
             || prizes.iter().any(|p| {
                 !(1..=3).contains(&p.cards.len())
                     || p.cards.iter().any(|c| *c <= 0)
-                    || !is_row(p.minigame_id)
+                    || !is_deck(p.minigame_id)
             })
             || prizes.iter().map(|p| p.minigame_id).collect::<BTreeSet<_>>().len() != prizes.len()
         {
             return Err(invalid(
-                "card prizes need a source, 1 to 3 real cards, a real row and one prize per deck",
+                "card prizes need a source, 1 to 3 real cards and one prize per opponent deck",
             ));
         }
         // (R) bounds: only the client's root group 1 until a second group is decoded (`10371960`
@@ -940,11 +1010,20 @@ impl Content {
 
     /// (R) NPC -> its decks as (activity id, deck name line, MiniGameData id), for the NPC menu rows.
     pub fn npc_decks(&self) -> Vec<(u64, Vec<(u32, u32, u32)>)> {
+        // NPC selection bypasses portal admission. Never offer a closed deck there
+        // or let a mislinked activity open Treasure War through the duel menu.
+        if self.launch.is_none() {
+            return Vec::new();
+        }
         self.npc_decks
             .iter()
-            .map(|npc| {
-                let rows = npc.activities.iter().filter_map(|id| self.row(*id));
-                (npc.npc_id, rows.map(|row| (row.id, row.name_id, row.minigame_id)).collect())
+            .filter_map(|npc| {
+                let rows: Vec<_> = npc.activities.iter()
+                    .filter_map(|id| self.row(*id))
+                    .filter(|row| row.category == TRADING_CARD_CATEGORY && row.can_player_join)
+                    .map(|row| (row.id, row.name_id, row.minigame_id))
+                    .collect();
+                (!rows.is_empty()).then_some((npc.npc_id, rows))
             })
             .collect()
     }
@@ -1055,6 +1134,32 @@ mod tests {
         assert!(!earned.change_deck(DeckChange::Delete("gone".to_owned())));
     }
 
+    #[test]
+    fn missing_or_conflicting_deck_ids_never_overwrite_another_deck() {
+        let mut earned = EarnedCards::default();
+        let mut first = deck("One", vec![1]);
+        let mut second = deck("Two", vec![2]);
+        first.id.clear();
+        second.id.clear();
+        assert!(earned.change_deck(DeckChange::Save(first.clone())));
+        assert!(earned.change_deck(DeckChange::Save(second.clone())));
+        assert!(!earned.change_deck(DeckChange::Delete(String::new())));
+        first.id = "assigned".into();
+        assert!(earned.change_deck(DeckChange::Save(first.clone())));
+        let mut conflict = second.clone();
+        conflict.id.clone_from(&first.id);
+        assert!(!earned.has_room_for_deck(&conflict));
+        assert!(!earned.change_deck(DeckChange::Save(conflict)));
+        assert!(!earned.change_deck(DeckChange::Save(deck("assigned", vec![3]))));
+        assert_eq!(earned.decks, [first.clone(), second.clone()]);
+
+        // An old save may already have a name colliding with another deck's id.
+        second.id.clone_from(&first.name);
+        earned.decks[1] = second.clone();
+        assert!(!earned.change_deck(DeckChange::Delete(first.name.clone())));
+        assert_eq!(earned.decks, [first, second]);
+    }
+
     /// A save written before built decks reads back, and one with none writes no new field.
     #[test]
     fn a_save_without_decks_keeps_its_old_shape() {
@@ -1107,6 +1212,20 @@ mod tests {
                 StarterCard { archetype_id: 7, copies: 1 }
             ]
         );
+    }
+
+    #[test]
+    fn a_full_collection_does_not_spend_a_first_win_or_pay_a_partial_prize() {
+        let mut earned = EarnedCards::default();
+        earned.copies.insert(7, MAX_EARNED_COPIES - 1);
+        assert!(!earned.pay_prize(504, &[8, 7, 7]));
+        assert_eq!(earned.copies, BTreeMap::from([(7, MAX_EARNED_COPIES - 1)]));
+        assert!(!earned.beaten.contains(&504));
+        earned.copies.insert(7, MAX_EARNED_COPIES - 2);
+        assert!(earned.pay_prize(504, &[8, 7, 7]));
+        let mut restored: EarnedCards = serde_json::from_str(&serde_json::to_string(&earned).unwrap()).unwrap();
+        assert!(!restored.pay_prize(504, &[8, 7, 7]));
+        assert_eq!(restored, earned);
     }
 
     /// Every deck row with a client scenario has a prize (the tutorial has no opponent).
@@ -1167,14 +1286,19 @@ mod tests {
             game_type,
             result,
             started,
+            scenario: None,
         }
     }
 
-    /// The instance the row's 39/16 offer names.
+    /// Open a card window and redeem its ticket before reporting a game.
     fn enter(launches: &mut Launches, row: u32) -> i32 {
         let cards = Content::load(&crate::content::bundled_content().join(CONTENT_FILE)).unwrap();
         let offer = launches.begin(cards.row(row).unwrap()).unwrap();
-        i32::from_le_bytes(offer.replies[0][3..7].try_into().unwrap())
+        let run = i32::from_le_bytes(offer.replies[0][3..7].try_into().unwrap());
+        let ticket = launches.route(&client(37, run), 1, 0).unwrap();
+        let id = u64::from_le_bytes(ticket.replies[0][15..23].try_into().unwrap());
+        assert_eq!(launches.redeem(&id.to_string(), "", 0), Some(Ok(1)));
+        run
     }
 
     /// The start screen reads its title and description from the offer; the row in play picks
@@ -1189,6 +1313,7 @@ mod tests {
         let field = |at: usize| i32::from_le_bytes(offer.replies[0][at..at + 4].try_into().unwrap());
         assert_eq!(field(11), row.minigame_id as i32, "the header's last field");
         assert_eq!(field(15), row.name_id as i32);
+        assert_eq!(field(19), 7533);
         assert_eq!(field(23), row.description_id as i32);
         assert_eq!(field(27), row.difficulty);
         assert_eq!(launches.scenario(), Some(5), "Poe's Trick Deck, row 504");
@@ -1270,6 +1395,64 @@ mod tests {
                 .record(&record(END, 3, WIN, 7), 90_000_001)
                 .is_some()
         );
+    }
+
+    #[test]
+    fn only_the_redeemed_window_and_matching_challenge_can_settle() {
+        let mut launches = dueling();
+        let run = enter(&mut launches, 499);
+        let start = SinglePlayerRecord { scenario: Some(8), ..record(START, 2, 0, 1) };
+        let end = SinglePlayerRecord { phase: END, result: WIN, ..start };
+        launches.record(&start, 0);
+        let replacement = launches.route(&client(37, run), 1, 100).unwrap();
+        let id = u64::from_le_bytes(replacement.replies[0][15..23].try_into().unwrap());
+        let old = launches.window().unwrap();
+        assert_eq!(launches.redeem(&id.to_string(), "", 200), Some(Ok(1)));
+        assert_ne!(launches.window(), Some(old));
+        assert_eq!(launches.record(&end, 60_000), None, "start belonged to the old window");
+
+        let start = SinglePlayerRecord { started: 2, ..start };
+        let end = SinglePlayerRecord { started: 2, ..end };
+        for invalid in [
+            SinglePlayerRecord { account: 2, ..start },
+            SinglePlayerRecord { scenario: Some(7), ..start },
+            SinglePlayerRecord { result: WIN, ..start },
+        ] {
+            launches.record(&invalid, 60_000);
+        }
+        launches.record(&start, 120_000);
+        for invalid in [
+            SinglePlayerRecord { account: 2, ..end },
+            SinglePlayerRecord { scenario: Some(7), ..end },
+            SinglePlayerRecord { scenario: None, ..end },
+        ] {
+            assert_eq!(launches.record(&invalid, 180_000), None);
+        }
+        assert_eq!(launches.record(&end, 180_000).unwrap().minigame_id, 507);
+        assert_eq!(launches.record(&end, 180_001), None);
+    }
+
+    #[test]
+    fn the_practice_deck_requires_a_matching_tutorial_win() {
+        let mut launches = dueling();
+        enter(&mut launches, 1049);
+        let tutorial = SinglePlayerRecord::TUTORIAL;
+        for (started, kind, result, elapsed) in [
+            (1, 2, WIN, 90_000),
+            (2, 3, WIN, 90_000),
+            (3, tutorial, WIN, 59_999),
+            (4, tutorial, 2, 90_000),
+        ] {
+            let at = started as u64 * 100_000;
+            launches.record(&record(START, kind, 0, started), at);
+            assert_eq!(launches.record(&record(END, kind, result, started), at + elapsed), None);
+        }
+        launches.record(&record(START, tutorial, 0, 5), 500_000);
+        assert_eq!(launches.record(&record(END, 2, WIN, 5), 560_000), None);
+        let end = record(END, tutorial, WIN, 5);
+        let win = launches.record(&end, 560_000).unwrap();
+        assert_eq!((win.minigame_id, win.coins), (537, 0));
+        assert_eq!(launches.record(&end, 570_000), None);
     }
 
     #[test]

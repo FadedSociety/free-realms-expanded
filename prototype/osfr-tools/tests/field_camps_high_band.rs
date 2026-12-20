@@ -32,7 +32,7 @@ mod field_enemy_fixture;
 #[path = "common/field_reward_fixture.rs"]
 mod field_reward_fixture;
 
-use field_camp_centres::{placement_masked, verified_centre};
+use field_camp_centres::verified_centre;
 use field_enemy_fixture::{Fixture as EngineFixture, content_dir, content_path, spawned};
 use field_reward_fixture::{
     CREDIT_TTL_MS, RewardFixture, attack_one, bank, character_at, kill_one, player, player_state,
@@ -55,46 +55,8 @@ const HIGH: [(u64, u32, &str, u64); 4] = [
     (131000102024, 14, "HIGH-T2", 131000102011),
 ];
 
-/// The 24 pre-T296 field actors in file order: 12 starter, 4 quest-gated and 8
-/// MID-level. Each entry is the GUID and the sha256 of the row's canonical
-/// `serde_json` encoding, so an edited, added or removed field fails, not only
-/// identity and order. A mismatch names the row; `git diff` names the field.
-/// The 8 MID rows are hashed with their placement masked (`placement_masked`):
-/// T415 moved them, and the masked values are the pre-T415 rows' digests.
-#[rustfmt::skip]
-const EXISTING_ACTORS: [(u64, &str); 24] = [
-    // L1191 (owner 2026-11-12, overworld enemies): every row gained `attacks_in_overworld: false`
-    // and one (R) source line, which moved all 24 digests.
-    // L1192: the four quest-gated Delinquents (the first four rows) became definition 4154 with an
-    // instance link to the Hooligan Brawling Club, which moved their digests again.
-    (100000004154, "a35f8212580a55d7dea0e9fcd9e69f01e5206eb460e41d2d1f3ed6654ad341dd"),
-    (100000004155, "698378e0ada6536e43f24433cf70bb6548625eaa333c2fba3480625dbdd6c063"),
-    // F6 (op-P-npc-life): these two homes were set onto the floor (scripts/npc_floor.py).
-    (5064655448674664449, "48f0699762e58d1aadaf82b8f070e8df11e73bc635f157d229be25944c2e12d2"),
-    (5064655448674664450, "9e5c0f602332439b17d5d6052afecbbec27e437318d8416b0608cc8a6f4671cb"),
-    (131000102001, "ec88bfff038c0d1d32f5ea1ee368b7ec7ee5ffb1c11a1bfb533706115027e1bd"),
-    (131000102002, "e00d03ca786aea207c6632564811538a5069e4f7c740de32337965ac55c1a297"),
-    (131000102003, "4febf2d0c08062e2f6282a9ebbb564c5d058860394329ed5f6c2ad6f5cd110d6"),
-    (131000102004, "1aff448a188074190762302126833e652e359ebcdbf55f96e8ba49c65fa5ebfa"),
-    (131000102005, "1528a10bfd6f762a7bef57fbebba08d27a2e4bac060eab63a477e9511ea91976"),
-    (131000102006, "3cc254f7fffa9b7c21a745b7f4d972a3dffac7c65a37234028962db2690db749"),
-    (131000102007, "9d53416016d4e10501a7ff995275effdb0f1b5c0d8946e8d6217dac347dbf598"),
-    (131000102008, "de1e2dcd5b9ce0600d769b7cac614d5c0a577d9ce2097b8e053b200693c0a05a"),
-    (131000102009, "dcee66f9ce4746dcbcd31d46a5582c25b07e5991ad1b44b0b9c488469a1a9a37"),
-    (131000102010, "6f4fe68089781dee7f8bb2e9c239ff6ff9500c0b7e3a01809286d795c2e4d1de"),
-    (131000102011, "91346134f5efb2baad6e0a0d28c000e8601b81ff536ef2b46cee25db14cfb4ee"),
-    (131000102012, "7ef531eb5a46b6a137e513a8fc085b257c342c23a9e27e9367ebe417b67896c5"),
-    (131000102013, "bd8417b9f32b917f9f94e8a7d0f0add96edfbba4c2f1de635111c97f038ab9a6"),
-    (131000102014, "4fa2c5f032ead29679411133d3d7c992c61ee5ef44854efc1265c743aadbc7b1"),
-    (131000102015, "b72b21046b19484db11daf05c90225a7a432c5194b49e8f2b3590bfbcccd3f91"),
-    (131000102016, "9f1c8d85a0a5caa68bb8af415504ddafd68e9926ee4e98a9267f760ff85d0885"),
-    (131000102017, "bc35e5a7d676e4677ce728ec0de1c27a796ac49e276a9e4bf97a7a21c31f30e6"),
-    (131000102018, "08b4b7fda98f3020870684462fbecfa440b906758f761b290b7a2b80822beaf5"),
-    // L1189 (lead, owner 2026-11-12 "every npc and enemy to say their chat bubble lines"): the two
-    // Bixie Soldiers gained their bark rules (`behaviour`), which moved both digests.
-    (131000102019, "cd08c565ff73bf2d9166f687d66150f6294ec28ab1c4849c0649b0101b9e5a77"),
-    (131000102020, "5f8044efccd5d8c7dc8121af55b4bc779428d111219d70a93158ce0e93b26fca"),
-];
+/// Actor identity, placement and combat stats are checked in field_enemy_level_camps.
+const EXISTING_ACTORS: usize = 24;
 
 /// The eight pre-T296 spawn groups in file order, pinned the same way.
 #[rustfmt::skip]
@@ -139,7 +101,7 @@ const LEVEL_TWENTY_GUID: u64 = 131000110020;
 /// and 3150 (1892, 1893).
 const LEGACY_SAME_KIND: [(&str, &[u64]); 2] = [
     (
-        "Hooligan Wolf",
+        "Wolf",
         &[
             100000002529,
             100000003156,
@@ -489,24 +451,10 @@ fn the_existing_camps_and_rewards_are_unchanged() {
         "eight pre-T296 + two HIGH + three elite T332 + one T889 tent groups"
     );
 
-    // Full equality, not just identity and order: a changed position, level,
-    // health, source or group policy fails and names the row.
-    for (row, (guid, expected)) in enemies
-        .iter()
-        .take(EXISTING_ACTORS.len())
-        .zip(EXISTING_ACTORS)
-    {
-        assert_eq!(row["guid"].as_u64(), Some(guid));
-        assert_eq!(
-            digest(&placement_masked(row)),
-            expected,
-            "pre-T296 field actor {guid} changed: {row}"
-        );
-    }
     assert_eq!(
         enemies
             .iter()
-            .skip(EXISTING_ACTORS.len())
+            .skip(EXISTING_ACTORS)
             .take(HIGH.len())
             .map(|row| row["guid"].as_u64().unwrap())
             .collect::<Vec<_>>(),

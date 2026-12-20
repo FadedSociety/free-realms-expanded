@@ -842,7 +842,7 @@
             }
           ],
           "node_type": "quest-sap-samples-q3010008",
-          "quantity": 1
+          "quantity": 6
         },
         {
           "kind": "talk_to_npc",
@@ -947,7 +947,7 @@
       "title_string_id": 387302,
       "giver_npc_id": 9000000106,
       "prerequisite_quest_ids": [
-        3010006
+        3010008
       ],
       "objectives": [
         {
@@ -955,31 +955,41 @@
           "id": 1,
           "profile_id": 35,
           "level": 5,
-          "text_string_id": 387306,
+          "text_string_id": 387307,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 387306 'Reach level 5 as an Archer, then return to Hilforn.' and 387308 (journal goal) are the level-gate strings of this quest (lab/reports/locale-id-to-text.json); lab/references/quest-lines/objective-specs.json q3010009 gives job_level profile 35 level 5 (spec_complete)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: one authoritative job_level objective at profile 35 (Archer), level 5, judged from the server's own Profiles::rank curve (T361), never from a client claim; job_level is objective #0 as quest_engine requires for an ordered quest. Matches the shipped level gates (Chef 3050020, Wizard 3160024, Ninja 3110013)."
+              "evidence": "387306 tracker / 387307 rank / 387308 level 5 as an Archer."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "npc_id": 9000000106,
-          "text_string_id": 387306,
+          "npc_id": 9500000245,
+          "text_string_id": 388552,
+          "dialogue_string_id": 388554,
+          "lines": [
+            {
+              "text_id": 388554
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "Global.Text 387306 and 387303 ('Return to Hilforn at that time'): the hand-in is Hilforn, npc 9000000106, who is the giver (npcs/greenwood_forest.json, legacy_data, drawn)."
-            },
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 424–448s: Eddie 388554 mentions Hilforn. Talk checks off at rank 4, independently of contract 3010010."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000106,
+          "text_string_id": 383054,
+          "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: the final Talk to the named target opens the 49/13 end screen at Hilforn. The intro text 387301 also sends the player to Eddie Eagle Eyes for work while levelling; that errand (Contract: All Around Win, 3010010) stays disabled and is not a step of this gate."
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 1256s: return to Hilforn after talking to Eddie and reaching rank 5."
             }
           ]
         }
@@ -990,10 +1000,6 @@
           "items": [],
           "job_xp": {},
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: no client, wiki or repo source names a reward for this gate (quest-lines/quests.json q3010009 'rewards_missing'). 15 coins, no item and no job XP mirror the shipped level-gate payout (Warrior W5 3150005, Chef 3050020, Wizard 3160024, Ninja 3110013); the number is ours and lives in data."
-            },
             {
               "kind": "wiki",
               "evidence": "5 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_archer_achieve_level_5_e07ac2); this replaces the earlier reconstructed amount."
@@ -1015,28 +1021,12 @@
           "evidence": "(R) quest id 3010009 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "client",
           "evidence": "Global.Text 387301 (offer: go see Eddie Eagle Eyes, return at level 5), 387302 title, 387303 wait text and 49/1 description, 387304 completion line and 49/13 end text, 387311 level-gate refusal line (quest-lines/quests.json q3010009, dialog ids; live 'unsure': no client flag on any cited string)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T671: prerequisite is 3010006 (Oath of Honor, whose last step is the report to Hilforn): the guide's rows 5 and 6 (3010007, 3010008) between them are disabled, so the gate follows the last enabled step the way Ninja 3110013 follows 3110004. Re-point it when 3010007/3010008 are wired. Job gate 35 keeps the offer Archer-only, like 3010003 and 3010006. Hilforn (9000000106) is drawn (npcs/greenwood_forest.json legacy_data) and already lists 3010009."
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 312–326s: Hilforn follows Explosive Expedition with Achieve Level 5. At 386–448s both rank and Eddie are shown; Eddie is met first."
         }
       ],
       "description_string_id": 387303,
@@ -1051,10 +1041,91 @@
       "prerequisite_quest_ids": [
         3010009
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 4154,
+          "count": 15,
+          "text_string_id": 388251,
+          "in_fight": 14017,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM: fr_mob_Hooligan_Delinquent_15d76351.html:2-3,21,25. 528 prompt on red-shirt Hooligan Delinquent under tree, 530 Hooligan Brawling Club! Go card (74374), 536 inside, 546 2/15, 566 14/15, 572 Goal Complete with a Brawler still alive, 586 win. One recorded visit suffices."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 930053,
+          "count": 18,
+          "text_string_id": 388267,
+          "in_fight": 12370,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM: fr_mob_Unruly_Warrior_08c330b3.html:3,25; 832 1/18, 878 17/18, 882 complete."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "model_id": 930052,
+          "count": 10,
+          "text_string_id": 388269,
+          "in_fight": 12370,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM: fr_mob_Unruly_Mage_27660774.html:3,25; 840 2/10, 918 6/10, 958 7/10, 988 complete."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "model_id": 1300352,
+          "count": 2,
+          "text_string_id": 388452,
+          "in_fight": 12370,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM: fr_mob_Unruly_Elite_139db48c.html:3,21; 858 1/2, 946 complete before Mages. 996-998 New Goal: Return to Eddie Eagle Eyes before Drone Fauzz fight at 1058."
+            }
+          ],
+          "with": {
+            "job": 35
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9500000245,
+          "text_string_id": 388253,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 996–998s and 1242–1252s: return to Eddie. The Hive win does not pay the contract."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 20,
           "items": [],
           "job_xp": {
             "35": 63
@@ -1062,7 +1133,11 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 63 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010010)"
+              "evidence": "fr_quest_Contract_All_Around_Win_114acdab.html: 20 coins, 63 Archer stars."
+            },
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 1242–1252s: 20 coins and 94 stars. Bixie Hive results also show 1.5 times the documented star payout. (R) Keep base XP, not the apparent boost."
             }
           ]
         }
@@ -1081,44 +1156,25 @@
           "evidence": "(R) quest id 3010010 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 7; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 424–484s: contract available during Achieve Level 5. Four separate quotas at 494s; 996–998s return prompt. Hand-in at 1244s."
         },
         {
           "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest:Contract:_All_Around_Win)."
+          "evidence": "fr_quest_Contract_All_Around_Win_114acdab.html: normal, repeatable hunt with four targets and Eddie Eagle Eyes as the issuer."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Allow from acceptance of Hilforn’s level-five assignment. Exact earliest access and reset time unobserved; retain the reconstructed 24-hour interval."
         }
       ],
       "description_string_id": 388247,
       "intro_text_string_id": 388245,
       "end_text_string_id": 388248,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 35
     },
     {
       "id": 3010011,
@@ -1291,15 +1347,15 @@
           "kind": "talk_to_npc",
           "id": 2,
           "npc_id": 9000000230,
-          "text_string_id": 77598,
+          "text_string_id": 77638,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 77598 ends 'to see if you can find Vicki'; Vicki is npc 9000000230 (name 77630), a drawn legacy_data row in npcs/farnum_farmstead.json and the giver of the next step, No Arrows, No Work (3010013, quest-lines/quests.json q3010013 giver)."
+              "evidence": "Global.Text 77638 Find Vicki; 77620 Looking for me, eh?"
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: 'find Vicki' is read as the hand-in Talk to Vicki after the visit, so the player does not walk back north; the objective spec had only the visit. If the original paid out on arrival at Hilforn, re-point this step."
+              "kind": "video",
+              "evidence": "EY5_dpCkJVo 660-670s: farm Vicki closes Departure and immediately offers No Arrows."
             }
           ]
         }
@@ -1342,60 +1398,99 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 9; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "client",
-          "evidence": "Global.Text 77597 title, 77598 objective and 49/1 description (quest-lines/quests.json q3010012, live 'yes', confidence 0.55: client hint tags only, no offer or completion line found). The old intro id 77596 is the Miner quest Arrowheads for Lugabow, so it is removed."
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) T895: prerequisite is 3010011 (Archer: Pondblaster Payback), the guide's predecessor, now that it is wired (T671 had it follow 3010009 while 3010011 was disabled; 3010011 itself follows 3010009). Job gate 35: an Archer quest paying Archer XP, like 3010006."
         },
         {
-          "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 77617 (lab/reports/locale-id-to-text.json)."
+          "kind": "video",
+          "evidence": "EY5_dpCkJVo 588s Hilforn offer; 618,660s Search for Vicki around Farnum Farmstead and Find Vicki; 664s Looking for me, eh?; 668s 88 stars, 14 coins during 2x Power Hour."
         },
         {
           "kind": "client",
-          "evidence": "Closing line from the client's own quest block: title 77597 + 2 = 77599, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+          "evidence": "Global.Text 77617 Hilforn intro, 115413 helper, 77638 Find Vicki, 77620 Vicki reply. 77598 is a genuine journal synopsis, not the goal. 77599 That looks perfect! is not the observed close."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Preserve visit objective 1, then talk 2, plus the existing 88 stars / seven base coins. Remove obsolete 10 coins / 20 XP and title-offset source claims if updating this record."
         }
       ],
-      "description_string_id": 77598,
+      "description_string_id": 115413,
       "enabled": true,
-      "end_text_string_id": 77599
+      "end_text_string_id": 77620
     },
     {
       "id": 3010013,
+      "job": 35,
+      "min_level": 5,
       "title_string_id": 77653,
+      "intro_text_string_id": 77652,
+      "description_string_id": 115464,
+      "end_text_string_id": 77655,
       "giver_npc_id": 9000000230,
       "prerequisite_quest_ids": [
         3010012
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 93256,
+          "node_type": "quest-vicki-arrows-q3010013",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93256 Collect the arrows, 93257 Sheep Watch hint, 103430 Bundle of arrows. 93254 is a reminder."
+            },
+            {
+              "kind": "video",
+              "evidence": "6_-DEC6iido 210-226s: glowing wooden crate, Bundle of arrows, X prompt, Collect the arrows 4/6. EY5_dpCkJVo 730-828s: six markers in the pen; pickups during the wolf fight."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six personal crate interactions in Sheep Watch 13041 / zone 1238. Do not require a wave, a kill or a dungeon win."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 93286,
+          "npc_id": 9000000230,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93286: Return to Vicki in Farnum Farmstead."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_No_Arrows_No_Work_24d40925.html:11-20: give the arrows back to the Farmstead Vicki."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 7,
           "items": [],
           "job_xp": {
-            "35": 113
+            "35": 100
           },
           "source": [
             {
+              "kind": "video",
+              "evidence": "EY5_dpCkJVo 918s awards 100 stars and 14 coins; 668s awards 88 and 14 for Departure. Power Hour 2x coins visible, e.g. 944s."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 427339: Power Hour doubles coins."
+            },
+            {
               "kind": "wiki",
-              "evidence": "L926: job XP 113 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010013)"
+              "evidence": "fr_quest_Archer_No_Arrows_No_Work_24d40925.html:11-20: 7 coins and 113 stars; earlier stars conflict with the recording."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Prefer the later observed 100 Archer stars. Use seven base coins, not the boosted fourteen. No item."
             }
           ]
         }
@@ -1403,65 +1498,129 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 11; name 'Archer: No Arrows, No Work! (wiki: \"No Arrows, No Work\")'; title id cell ucdt 3770549603 / ugdt 3739512891"
+          "evidence": "Global.Text 77653 title; 77652 sheep pen request; 115464 helper identifies Sheep Watch as an Archer; 77655 thanks and missing bow. 77654 is the third-person synopsis."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 11; name 'Archer: No Arrows, No Work! (wiki: \"No Arrows, No Work\")'; title id cell ucdt 3770549603 / ugdt 3739512891"
+          "evidence": "fr_quest_Archer_No_Arrows_No_Work_24d40925.html:11-20 (2010-04-22); lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_archer_no_arrows_no_work_18df0d: Vicki after Archer Departure, six arrows then return."
+        },
+        {
+          "kind": "video",
+          "evidence": "EY5_dpCkJVo 664-670s: Departure closes into the next offer. 694s and 900s show the tracked task; 910s shows Vicki’s answer."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7,43-59: Lugabow unlock, free Archer as of 2013-03-16, Hilforn to Vicki to Bullseye."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010013 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 10; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Preserve existing stable key and direct predecessor. Require learned Archer profile 35 at rank 5 inherited from Achieve Level 5 and Pondblaster Payback, not a newly attested level. Follow jobs.json and the live Departure route for post-March-2013 access; older membership badges do not establish a surviving separate quest gate."
         }
       ],
-      "description_string_id": 77654,
-      "intro_text_string_id": 77652,
-      "end_text_string_id": 77655,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010014,
+      "job": 35,
+      "min_level": 5,
       "title_string_id": 77660,
+      "intro_text_string_id": 77659,
+      "description_string_id": 115487,
+      "end_text_string_id": 77662,
       "giver_npc_id": 9000000230,
       "prerequisite_quest_ids": [
         3010013
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 93258,
+          "model_id": 930012,
+          "count": 3,
+          "in_fight": 13075,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93258 Defeat the Hooligan Archers; 115487 specifies Archer and Highroad Hijinx."
+            },
+            {
+              "kind": "video",
+              "evidence": "EY5_dpCkJVo 944-950s: first goal 0/3. 6_-DEC6iido 38-48s: 1/3, 2/3."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) fights/13075.json kinds.archer definition 930012, not appearance 520 or NPC 100000004675. Pair with the bow objective, not with the dungeon rack bonus."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 93278,
+          "node_type": "quest-vicki-bow-q3010014",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93278 Retrieve Vicki’s bow; 103436 Vicki’s Bow."
+            },
+            {
+              "kind": "video",
+              "evidence": "6_-DEC6iido 54-68s: bow waypoint; 92-102s: a separately labelled rack beside the tree and fire at the Collin camp, with a Hooligan Weapon Rack beyond."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Single personal rack in zone 1226 shared stage with three kills. Do not advance the separate 1/4 optional dungeon goal from this click."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 93286,
+          "npc_id": 9000000230,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93286: Return to Vicki in Farnum Farmstead."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_No_Bow_No_Work_89a527c2.html:11-19: return to the Farmstead."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75745,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json definition 75745, NameId 132753: Roving Archer Boots."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_archer_no_bow_no_work_bcb989: Roving Archer Boots."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 113
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 113 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010014)"
+              "evidence": "fr_quest_Archer_No_Bow_No_Work_89a527c2.html:11-19: 113 stars and Roving Archer Boots. Pro Archer Boots are obsolete. No coins listed."
             }
           ]
         }
@@ -1469,65 +1628,83 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 12; name 'Archer: No Bow, No Work! (wiki: \"No Bow, No Work\")'; title id cell ucdt 1515033996 / ugdt 1702398452"
+          "evidence": "Global.Text 77660 title, 77659 thanks for the arrows then asks for the bow and revenge, 115487 helper, 77662 bow response; 77661 synopsis omits the kills, 93273 is a reminder, 77663 is news."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 12; name 'Archer: No Bow, No Work! (wiki: \"No Bow, No Work\")'; title id cell ucdt 1515033996 / ugdt 1702398452"
+          "evidence": "fr_quest_Archer_No_Bow_No_Work_89a527c2.html:11-19 (2010-04-22); lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_archer_no_bow_no_work_bcb989: retrieve bow plus 0/3 archers then return. Its Archer Departure backlink conflicts with the preceding page, guide row 12 and the filmed handoff."
+        },
+        {
+          "kind": "video",
+          "evidence": "EY5_dpCkJVo 918s: Vicki offers No Bow following completion of No Arrows; 944s shows both tasks in the helper."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7,43-59: Lugabow unlock, free Archer as of 2013-03-16, Hilforn to Vicki to Bullseye."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010014 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 11; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Preserve existing stable key and direct predecessor. Require learned Archer profile 35 at rank 5 inherited from Achieve Level 5 and Pondblaster Payback, not a newly attested level. Follow jobs.json and the live Departure route for post-March-2013 access; older membership badges do not establish a surviving separate quest gate."
         }
       ],
-      "description_string_id": 77661,
-      "intro_text_string_id": 77659,
-      "end_text_string_id": 77662,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010015,
+      "job": 35,
+      "min_level": 5,
       "title_string_id": 77667,
+      "intro_text_string_id": 77666,
+      "description_string_id": 115610,
+      "end_text_string_id": 77669,
       "giver_npc_id": 9000000230,
       "prerequisite_quest_ids": [
         3010014
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 77673,
+          "npc_id": 9600000003,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77673: Talk to Bullseye."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_I_Quit_2ccf936f.html:11-20: talk to Bullseye. The story bow is not a required inventory definition."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75225,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json definition 75225, NameId 130969: Archer's Power Shard of Vitality II."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_archer_i_quit_20c5d9: Archer's Power Shard of Vitality II."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 84
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 84 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010015)"
+              "evidence": "fr_quest_Archer_I_Quit_2ccf936f.html:11-20: 84 stars and Archer’s Power Shard of Vitality II. Pro Archer Square Shard is obsolete. No coins listed."
             }
           ]
         }
@@ -1535,65 +1712,117 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 13; name 'Archer: I Quit!'; title id cell ucdt 1441846825 / ugdt 2943553852"
+          "evidence": "Global.Text 77667 title, 77666 Vicki quits, 115610 return her bow at the western entrance, 77669 Bullseye accepts it. 77668 and 101026 are synopses; 77676 is Vicki’s reminder."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 13; name 'Archer: I Quit!'; title id cell ucdt 1441846825 / ugdt 2943553852"
+          "evidence": "fr_quest_Archer_I_Quit_2ccf936f.html:11-20 (2010-04-22); lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_archer_i_quit_20c5d9: one talk at Bullseye after No Bow; the link classified as enemy refers to the trainer."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010015 is a stable batch key; the guide does not provide a numeric server quest id"
+          "evidence": "(R) Use existing friendly 9600000003, NameId 434619, fairy_m_bullseye.agr. No item-table NameId 103436 for the story bow. Do not create or consume player equipment."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7,43-59: Lugabow unlock, free Archer as of 2013-03-16, Hilforn to Vicki to Bullseye."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 12; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Preserve existing stable key and direct predecessor. Require learned Archer profile 35 at rank 5 inherited from Achieve Level 5 and Pondblaster Payback, not a newly attested level. Follow jobs.json and the live Departure route for post-March-2013 access; older membership badges do not establish a surviving separate quest gate."
         }
       ],
-      "description_string_id": 77668,
-      "intro_text_string_id": 77666,
-      "end_text_string_id": 77669,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010016,
+      "job": 35,
+      "min_level": 5,
       "title_string_id": 77709,
-      "giver_npc_id": 9000000037,
+      "intro_text_string_id": 77708,
+      "description_string_id": 115612,
+      "end_text_string_id": 77711,
+      "giver_npc_id": 9600000003,
       "prerequisite_quest_ids": [
         3010015
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 93292,
+          "kinds": [
+            930075,
+            930078,
+            950016,
+            1400706
+          ],
+          "count": 6,
+          "in_fight": 14007,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93292 Defeat cray and collect their barnacles. 115612 specifies Archer and Cracked Claw Caverns; 93302 names barnacles."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19: a single 0/6 line, not a separate six kills and six loot clicks."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One trophy update per eligible kill. Follow the live 3957622 cray filter in fights/14007.json: Swamp Cray, Elder Swamp Cray, Cracked Claw. Exact drop rate and inclusion of elder and boss are not recovered. No toad, egg, Crayling or explorer credit."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count the separately identified Swamp Cray Broodlings as cray, not the toads, eggs or spirits."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 78349,
+          "npc_id": 9600000003,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78349: Return to Bullseye."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19: return to Bullseye after six."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75747,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json definition 75747, NameId 132755: Roving Archer Cap."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_archer_archer_test_4653dc: Roving Archer Cap."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 75
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010016)"
+              "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19: 75 stars and Roving Archer Cap. Do not give a bow from the older synopsis or an obsolete Pro Archer Cap. No coins listed."
             }
           ]
         }
@@ -1601,95 +1830,128 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 14; name 'Archer: Archer Test'; title id cell ucdt 2217794271 / ugdt 2346134924"
+          "evidence": "Global.Text 77709 title; 77708 Bullseye asks for trophies; 115612 Archer helper, 77711 impressed reply. 77710 is the synopsis; 77712 is public news."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 14; name 'Archer: Archer Test'; title id cell ucdt 2217794271 / ugdt 2346134924"
+          "evidence": "fr_quest_Archer_Archer_Test_4a517fd4.html:11-19 (2013-05-14); lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_archer_archer_test_4653dc: Bullseye after I Quit!, six barnacles and return. Raw 0/6 is the required denominator, not parsed count zero."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010016 is a stable batch key; the guide does not provide a numeric server quest id"
+          "evidence": "(R) Do not substitute the offline unresolved key 9000000037, door encounter 13008, or generic cray 930074. No boss, dungeon clear or bonus requirement."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7,43-59: Lugabow unlock, free Archer as of 2013-03-16, Hilforn to Vicki to Bullseye."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Preserve existing stable key and direct predecessor. Require learned Archer profile 35 at rank 5 inherited from Achieve Level 5 and Pondblaster Payback, not a newly attested level. Follow jobs.json and the live Departure route for post-March-2013 access; older membership badges do not establish a surviving separate quest gate."
         }
       ],
-      "description_string_id": 77710,
-      "intro_text_string_id": 77708,
-      "end_text_string_id": 77711,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010017,
+      "job": 35,
+      "min_level": 5,
       "title_string_id": 387314,
-      "giver_npc_id": 9000000037,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "intro_text_string_id": 387313,
+      "description_string_id": 387318,
+      "end_text_string_id": 387316,
+      "giver_npc_id": 9600000003,
+      "prerequisite_quest_ids": [
+        3010016
+      ],
+      "objectives": [
+        {
+          "kind": "job_level",
+          "id": 1,
+          "profile_id": 35,
+          "level": 10,
+          "text_string_id": 387319,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387319 Archer: Level 10; 387320 Level up to level 10 as an Archer."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:15-16: Archer: Level 10."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000245,
+          "text_string_id": 388552,
+          "dialogue_string_id": 388580,
+          "lines": [
+            {
+              "text_id": 388580
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388552 Talk to Eddie Eagle Eyes; 388580 is his reply about a bounty hunter's busy day."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:16-17 lists the conversation and quotes Eddie. No bounty completion is required."
+            },
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 468-470s: the earlier level-five gate shows Eddie checked while rank is incomplete, before the separate contract. kf6MdJ9dguw 68s and LDMrsAiGuKQ 22s show analogous later gates, not this exact level-ten conversation."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9600000003,
+          "text_string_id": 78349,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78349 Return to Bullseye; 387318 specifies the return at level 10."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:16: Return to Bullseye."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:13: Coins 5. No stars or equipment listed."
+            }
+          ],
+          "job_xp": {}
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 15; name 'Archer: Achieve Level 10'; title id cell ucdt 3403789278 / ugdt 634959686"
+          "evidence": "Global.Text 387314 title, 387313 Bullseye suggests Eddie while training, 387318 active instructions, 387316 closing. 387315 is the synopsis."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 2: level 5 to 10 (Eddie, Hilforn, Vicki, Bullseye), row 15; name 'Archer: Achieve Level 10'; title id cell ucdt 3403789278 / ugdt 634959686"
+          "evidence": "fr_quest_Archer_Achieve_Level_10_92016a51.html:11-20: Bullseye after Archer Test, before Paralyzing Poison and the separate Bowman for Hire contract."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010017 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Keep the local key and Archer Test's rank-five floor. Treat rank and Eddie as parallel requirements before the final return, following NxCRMj7CYrM 468s at the previous gate. No level-ten capture establishes whether a player already at rank could skip Eddie."
         }
       ],
-      "description_string_id": 387315,
-      "intro_text_string_id": 387313,
-      "end_text_string_id": 387316,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010018,
@@ -1767,23 +2029,81 @@
     },
     {
       "id": 3010019,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 77734,
-      "giver_npc_id": 9000000037,
+      "intro_text_string_id": 77733,
+      "description_string_id": 115617,
+      "end_text_string_id": 77736,
+      "giver_npc_id": 9600000003,
       "prerequisite_quest_ids": [
         3010017
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 77740,
+          "node_type": "quest-pink-azalea-q3010019",
+          "quantity": 10,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77740 Collect pink azaleas; 77719 Pink Azalea; 77735 bright pink at the base of Blackspore trees; 115617 places the flowers in Blackspore Swamp."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:15-18: 0/10, sparkling at tree bases beside the path through the tunnel."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use a dedicated year-round overworld pickup. Drake's Pink Azaleas (3957089) are seasonal. No exact retail spawn positions or Archer-specific appearance binding recovered."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9600000003,
+          "text_string_id": 78349,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78349 Return to Bullseye; 77736 confirms the flowers."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:16: Return to Bullseye."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75761,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 75761, NameId 132769: Cross Wind Archer Quiver, rank 10."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:13: Cross Wind Archer Quiver replaces the obsolete Pro Archer Quiver."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 185
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 185 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010019)"
+              "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:13: quiver and 185 stars, no coins. This specific quest reward supersedes the Coin Shop-only claim in fr_item_Cross_Wind_Archer_Quiver_0ccf8c03.html:14,20."
             }
           ]
         }
@@ -1791,65 +2111,110 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 17; name 'Archer: Paralyzing Poison'; title id cell ucdt 3380294928 / ugdt 3347039846"
+          "evidence": "Global.Text 77733 Bullseye asks for nectar to make an antidote against Bilter's poison arrows; 77734 title, 77735 synopsis, 115617 helper, 77736 completion."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 17; name 'Archer: Paralyzing Poison'; title id cell ucdt 3380294928 / ugdt 3347039846"
+          "evidence": "fr_quest_Archer_Paralyzing_Poison_89e7bbdd.html:11-21: follows Achieve Level 10, not the optional contract. Collect the flowers and return; no separate antidote item."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010019 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key; rank 10 inherited from 3010017. Follow the post-March 2013 free Archer route in freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7 rather than the older membership badge."
         }
       ],
-      "description_string_id": 77735,
-      "intro_text_string_id": 77733,
-      "end_text_string_id": 77736,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010020,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 77807,
-      "giver_npc_id": 9000000037,
+      "intro_text_string_id": 77806,
+      "description_string_id": 115628,
+      "end_text_string_id": 77809,
+      "giver_npc_id": 9600000003,
       "prerequisite_quest_ids": [
         3010019
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 77813,
+          "kinds": [
+            930038
+          ],
+          "count": 5,
+          "in_fight": 14006,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77813 Take out the Cray Marauders; 115628 requires Archer, Blackspore and reporting to Bilter; 76573 Cray Marauder."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:15-16: 0/5, battle linked, normal attacks suggested. fanbyte-battles-20261112/Cray_Marauders_FR_Battle.html:32-41 identifies the encounter."
+            },
+            {
+              "kind": "video",
+              "evidence": "SUgDAmJpyVs 26s: red-spotted Cray Marauder taking damage. 6yyOfeOsq80 170s and ZSm9MDHkbdo 0s show a Cray Marauder marker in the swamp, not a quest counter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) entrances.json 13055 leads to fights/14006.json. Match only the ordinary Marauders 930038 (3+2+4+3), not the Snappers or Captain. No clear, boss or specific shot required by the objective; 77817 suggests Stunning Shot."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000029,
+          "text_string_id": 77815,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77815 Speak with Bowman Bilter; 77837 places him by Passwind Pass; 77809 welcomes the new recruit."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:15-19: speak to Bowman Bilter by the northern Blackspore entrance, before Suspicious Smugglers."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use the same Archer trainer key as 3010021. npcs/stillwater_crossing.json binds the one Legacy 2983 Bowman Bilter (NameId 77805), not Bullseye."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75006,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 75006, NameId 131890: Archer's Composite Bow of Volleys, rank 8, power 3."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:13 names this bow instead of the obsolete Pro Archer Bow (Black). freerealms-wiki/harvest/images/f7/f7631432f2e908fb61c657ad895817b07c6eccee.jpg: rank 8, power 3, Barrage and Volley."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 184
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 184 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010020)"
+              "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:13: bow and 184 stars, no coins listed."
             }
           ]
         }
@@ -1857,65 +2222,100 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 18; name 'Archer: A Piercing Attack (wiki: \"A Stunning Effect\")'; title id cell ucdt 2811831921 / ugdt 1865438696"
+          "evidence": "Global.Text 77806 Bullseye's offer, 77807 Archer: A Piercing Attack, 77808 synopsis, 115628 helper, 77809 Bilter's closing line."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 18; name 'Archer: A Piercing Attack (wiki: \"A Stunning Effect\")'; title id cell ucdt 2811831921 / ugdt 1865438696"
+          "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:11-19: A Stunning Effect matches 77806 verbatim, both objectives, Paralyzing Poison and Suspicious Smugglers."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010020 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 17; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Keep the local key and Paralyzing Poison's Archer 10 requirement, not the bow's rank 8."
         }
       ],
-      "description_string_id": 77808,
-      "intro_text_string_id": 77806,
-      "end_text_string_id": 77809,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010021,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 77822,
+      "intro_text_string_id": 77821,
+      "description_string_id": 115635,
+      "end_text_string_id": 77824,
       "giver_npc_id": 9000000029,
       "prerequisite_quest_ids": [
         3010020
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 77834,
+          "node_type": "quest-animal-cage-q3010021",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77834-35 investigate the Briarwood path; 77831 Animal Cage; 77824 confirms one cage outside Grexan's Camp."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:15-16 and fr_mob_Buttercup_Webbywand_7f8937ec.html:20: by Buttercup at the outside mouth of the tunnel leading to Grexan's Camp."
+            },
+            {
+              "kind": "video",
+              "evidence": "vHEQBrKLzg4 54-60s (2009) passes Buttercup at the rock tunnel. k3kY8RDgU8o 16-20s (2011) exits toward her. Neither establishes a cage trigger."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inspect one personal overworld cage without a loot grant. Click rather than proximity, appearance and exact point by the tunnel are inferred. Neither a Grexan instance entry nor a fight."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000029,
+          "text_string_id": 77836,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 77837 near Passwind Pass."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:15-16: return to Bilter at the northern entrance to Blackspore."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75760,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 75760, NameId 132768: Cross Wind Archer Leggings, rank 10, power 3."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:13: Cross Wind Archer Leggings, not the obsolete Pro Archer Leggings. Conflicts with the Coin Shop-only claim at fr_item_Cross_Wind_Archer_Leggings_3558ff7c.html:21."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 198
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 198 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010021)"
+              "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:13: Cross Wind Archer Leggings and 198 stars; no coins listed."
             }
           ]
         }
@@ -1923,65 +2323,143 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 19; name 'Archer: Suspicious Smugglers (wiki: \"Suspicious Smuggler\")'; title id cell ucdt 4097537595 / ugdt 3020845930"
+          "evidence": "Global.Text 77821 Bilter offer, 77822 title, 77823 synopsis, 115635 active instruction, 77838 reminder and 77824 reaction to finding the cage."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 19; name 'Archer: Suspicious Smugglers (wiki: \"Suspicious Smuggler\")'; title id cell ucdt 4097537595 / ugdt 3020845930"
+          "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:11-19 follows A Stunning Effect (client 77807 A Piercing Attack), then Animal Investigation."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010021 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 18; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key and Archer 10 floor inherited from A Piercing Attack. Prefer the specific quest reward to item-page shop exclusivity. The 2010 membership note predates free Archer (freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:7,63-67)."
         }
       ],
-      "description_string_id": 77823,
-      "intro_text_string_id": 77821,
-      "end_text_string_id": 77824,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010022,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 77827,
+      "intro_text_string_id": 77826,
+      "description_string_id": 77828,
+      "end_text_string_id": 77829,
       "giver_npc_id": 9000000029,
       "prerequisite_quest_ids": [
         3010021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000156,
+          "text_string_id": 77842,
+          "dialogue_string_id": 77848,
+          "lines": [
+            {
+              "text_id": 77848,
+              "response_text_id": 4645
+            },
+            {
+              "text_id": 77850,
+              "response_text_id": 103085
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77842 and 77848/77850: Miles describes the missing spiders, snakes and frogs."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15: speak with Mr. Miles at Durango Zoo."
+            },
+            {
+              "kind": "video",
+              "evidence": "7GRp3aWfsbw 0-4s (2013): tracker shows Animal Investigation, 77828, checked 77842 and open 77844. The character is elsewhere in combat; the tracker is not a kill objective."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Read both Miles lines before looking for the smuggler. Use client 4645 (Go on.) and 103085 (You got it!) for the replies; button wording is not visible in the tracker footage."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500002005,
+          "text_string_id": 77844,
+          "dialogue_string_id": 77852,
+          "lines": [
+            {
+              "text_id": 77852,
+              "response_text_id": 4645
+            },
+            {
+              "text_id": 77854,
+              "response_text_id": 421789
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77844, 77852/77854: the thief admits her rates per snake and frog, contrasting the chugawug archers. 77630 Vicki."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16: talk to Vicki near the frogs on lily pads by the launch pads; credit after reading her dialogue. fr_mob_Vicki_14c3a570.html:4 includes Animal Investigation."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The smuggler speaks 77852/77854, not Miles: the wiki identifies Vicki and she refers to her old chugawug archers. Use client 4645 (Go on.) and 421789 (I see.) as replies. Bind the pond conversation alone, not the farm or Bristlewood actors."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000156,
+          "text_string_id": 77846,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77846 Return to Mr. Miles; 77829 his response to the theft."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15: return to Miles, not Bilter."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75756,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 75756, NameId 132764: Cross Wind Archer Hoodie, rank 10, power 3."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:13: Cross Wind Archer Hoodie, not obsolete Pro Archer Hoodie. Conflicts with fr_item_Cross_Wind_Archer_Hoodie_ca83af26.html:21 Coin Shop-only claim."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 198
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 198 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010022)"
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:13: Cross Wind Archer Hoodie and 198 stars; no coins listed."
             }
           ]
         }
@@ -1989,66 +2467,160 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 20; name 'Archer: Animal Investigation'; title id cell ucdt 1848912738 / ugdt 3814721178"
+          "evidence": "Global.Text 77826 Bilter, 77827 title, 77828 tracker, 77829 Miles closing; 77857/77859 are reminders, not additional steps."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 20; name 'Archer: Animal Investigation'; title id cell ucdt 1848912738 / ugdt 3814721178"
+          "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:11-19: Bilter to Miles, after Suspicious Smugglers and before Prevention First."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010022 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 19; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key, Archer 10 floor inherited from Suspicious Smugglers. Prefer the named quest reward to item-page shop exclusivity."
         }
       ],
-      "description_string_id": 77828,
-      "intro_text_string_id": 77826,
-      "end_text_string_id": 77829,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010023,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 78404,
       "intro_text_string_id": 78403,
+      "description_string_id": 115693,
+      "end_text_string_id": 78406,
       "giver_npc_id": 9000000156,
       "prerequisite_quest_ids": [
         3010022
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 78410,
+          "resource_id": 2884,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78410 Harvest bundles of rainleaf; data/release/item-table.json 2884, NameId 23294: Bundle of Rainleaf."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16-17: 0/3 bundles; Lakeshore Fields bushels, Lakesfield Harvesting."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count paid bundles, not matched tiles or wins. harvesting.json 117 tile 410 pays 2884; parallel resource counters as in 3160008."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 78417,
+          "resource_id": 2882,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78417 Harvest bundles of punkin; data/release/item-table.json 2882, NameId 23292: Bundle of Punkin."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16-17: 0/3 bundles; Lakeshore Fields bushels, Lakesfield Harvesting."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count paid bundles, not matched tiles or wins. harvesting.json 117 tile 408 pays 2882; parallel resource counters as in 3160008."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 3,
+          "text_string_id": 78419,
+          "resource_id": 2880,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78419 Harvest bundles of sunleaf; data/release/item-table.json 2880, NameId 23290: Bundle of Sunleaf."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16-17: 0/3 bundles; Lakeshore Fields bushels, Lakesfield Harvesting."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count paid bundles, not matched tiles or wins. harvesting.json 117 tile 406 pays 2880; parallel resource counters as in 3160008."
+            }
+          ]
+        },
+        {
+          "kind": "deliver_item",
+          "id": 4,
+          "text_string_id": 78425,
+          "npc_id": 9000000156,
+          "item_id": 2884,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90294: turn in the bundles to Miles, then return to Bilter. 78425 is the goal, 78413 asks for all bundles, 90280 sends the player back."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16: one Miles return after all three harvests."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One exchange at Miles, keyed by Rainleaf. Hand over three bundles each of Rainleaf, Punkin and Sunleaf together (2884, 2882, 2880). No reward until the report to Bilter."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9000000029,
+          "text_string_id": 77836,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 78428 gives his location, 78406 thanks the player for the zoo work."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16: return to Bowman Bilter."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75198,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 75198, NameId 130942: Archer's Ring of Energy IV, rank 12, power 4."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:13: Archer's Ring of Energy IV replaces the obsolete Pro Archer Triangle Shard. The linked item page is a missing-page link; the release table resolves the name."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 213
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 213 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010023)"
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:13: Archer's Ring of Energy IV and 213 stars; no coins listed."
             }
           ]
         }
@@ -2056,92 +2628,133 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
+          "evidence": "Global.Text 78403 Miles asks for three kinds of feed, 78404 title, 90294 synopsis (not 78405), 115693 helper, 78406 Bilter closes."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
+          "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:11-20: Miles gives this after Animal Investigation, followed by Achieve Level 15."
+        },
+        {
+          "kind": "video",
+          "evidence": "5OSdL8tVAd8 428s (2009) shows Lakeshore Bushel markers at the farm. 3caQP-As968 596s (2013) shows a separate Farming reward, Bundle of Rainleaf and Rainleaf Samples, not this quest."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010023 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 20; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the wiki offer line matches client id 78403 (0.99) (lab/reports/locale-id-to-text.json)."
+          "evidence": "(R) Local key, inherited Archer 10 rather than the ring equip rank of 12. Count harvested bundles, not game wins. Lakesfield is recommended, not a separate location gate. The 90280 send-off places 78406 at Bilter, not Miles."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010024,
+      "job": 35,
+      "min_level": 10,
       "title_string_id": 387333,
+      "intro_text_string_id": 387332,
+      "description_string_id": 387337,
+      "end_text_string_id": 387335,
       "giver_npc_id": 9000000029,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3010023
+      ],
+      "objectives": [
+        {
+          "kind": "job_level",
+          "id": 1,
+          "profile_id": 35,
+          "level": 15,
+          "text_string_id": 387338,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387338 Archer: Level 15, 387339 Level up to level 15 as an Archer."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:15-16: achieve level 15."
+            },
+            {
+              "kind": "video",
+              "evidence": "kf6MdJ9dguw 68s (2012): Archer: Achieve Level 15, exact 387337 tracker. Archer: Level 15 still open while Talk to Eddie Eagle Eyes is checked."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000245,
+          "text_string_id": 388552,
+          "dialogue_string_id": 388637,
+          "lines": [
+            {
+              "text_id": 388637,
+              "response_text_id": 422117
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388552 Talk to Eddie Eagle Eyes; 387332 Bilter suggests visiting Eddie. 388637 is a returning bounty hunter greeting."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:16-17: talk to Eddie; his bounty is separate."
+            },
+            {
+              "kind": "video",
+              "evidence": "kf6MdJ9dguw 68s (2012): Archer: Achieve Level 15, exact 387337 tracker. Archer: Level 15 still open while Talk to Eddie Eagle Eyes is checked."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use 388637 for Eddie and client 422117 (Okay.) for the reply. The returning bounty hunter greeting precedes the No Boundaries reminder 388639, like 388580/388584 at level 10. No dialogue frame confirms the pairing."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000029,
+          "text_string_id": 77836,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 387337 explicitly sends the rank-15 Archer back to Bilter."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:16: return after the rank gate."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:13: Coins 5; no stars or equipment listed."
+            }
+          ],
+          "job_xp": {}
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 22; name 'Archer: Achieve Level 15'; title id cell ucdt 3603948762 / ugdt 1034120767"
+          "evidence": "Global.Text 387332 offer, 387333 title, 387334 synopsis, 387337 active instruction, 387335 close and 387342 wait text."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 22; name 'Archer: Achieve Level 15'; title id cell ucdt 3603948762 / ugdt 1034120767"
+          "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:11-21: follows Prevention First. Cutting Out the Buyers and No Boundaries on Bounties are separate, not steps."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010024 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key and Archer 10 floor inherited from Prevention First. Visit Eddie while training; both goals precede the return. Keep Bilter by Passwind Pass per 77837, 78428 and the Archer series rather than moving him to the quest page’s Crossroads label."
         }
       ],
-      "description_string_id": 387334,
-      "intro_text_string_id": 387332,
-      "end_text_string_id": 387335,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010025,
@@ -2219,75 +2832,273 @@
     },
     {
       "id": 3010026,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 78436,
+      "intro_text_string_id": 78435,
+      "description_string_id": 115704,
+      "end_text_string_id": 78438,
       "giver_npc_id": 9000000029,
       "prerequisite_quest_ids": [
         3010024
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 95162,
+          "kinds": [
+            3148
+          ],
+          "count": 12,
+          "in_fight": 14050,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 95162 Defeat the Troll Spider Trainers; 115704 specifies Archer and Grexan's Camp. 78435 and 78437 also say take out the trainers."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:16-17: 0/12 Sniper Shots against Troll Spider Trainers, then find Orson."
+            },
+            {
+              "kind": "video",
+              "evidence": "uhTVdXTyarQ 124s shows a Troll Naturalist in Grexan's Camp, not a Buyers counter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Keep the historical quota but follow the later client defeat wording over the older Sniper Shot goal and reminder 100874. Only fights/14050.json trainer 3148 (5135), not the sleepy trainer, Naturalists, spiders or Grexan. No clear required."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000163,
+          "text_string_id": 100873,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100873 Find Orson in Briarwood; 78438 is Orson welcoming the new recruit."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:17: find Orson, not a return to Bilter."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 360,
+          "items": [
+            {
+              "definition_id": 4300,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 4300, NameId 10442: All-Star Archer Bow, tint 243, rank 12, power 5, NoTrade."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom 16939-26518-01c77e6b36b3.wiki:3 and All-Star Archer Bow item.jpg: previously earned here, now retired. Level 12 and Cannot Trade distinguish it from rank-16 bow 30191."
+                }
+              ]
+            },
+            {
+              "definition_id": 11898,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 11898, NameId 25802: All-Star Archer Quiver, tint 232, rank 12, power 5."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:13: green All-Star Archer Bow, brown All-Star Archer Quiver and 360 Coins, not Stars."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Restore the historical Fanbyte payout. The bow was retired by 2013; no later replacement payout is confirmed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 24; name 'Archer: Cutting Out the Buyers'; title id cell ucdt 3513207258 / ugdt 1884714280"
+          "evidence": "Global.Text 78435 Bilter offer, 78436 title, 78437 synopsis, 115704 tracker and 78438 Orson closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 24; name 'Archer: Cutting Out the Buyers'; title id cell ucdt 3513207258 / ugdt 1884714280"
+          "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:11-20: Bilter after Achieve Level 15. Fandom 16430-46065-fb3ad83055a6.wiki:7,63-80: Archer free from March 2013; Eddie's contracts are separate."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010026 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key, Archer 15 inherited from Achieve Level 15. Neither No Boundaries on Bounties nor membership is required."
         }
       ],
-      "description_string_id": 78437,
-      "intro_text_string_id": 78435,
-      "end_text_string_id": 78438,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010027,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 78443,
+      "intro_text_string_id": 78442,
+      "description_string_id": 78452,
+      "end_text_string_id": 78445,
       "giver_npc_id": 9000000163,
       "prerequisite_quest_ids": [
         3010026
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000229,
+          "text_string_id": 100897,
+          "dialogue_string_id": 100892,
+          "lines": [
+            {
+              "text_id": 100892,
+              "response_text_id": 421789
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100897 Find Vicki and talk to her; 100898 places her near Nettleseed. In 100892 she boasts she already sold more toads."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:15-17: find Vicki across from the Bristlewood Warpstone, then talk to her accomplice."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Only the Briarwood Vicki, not the farm or zoo actors. Finish the line with client reply 421789 (I see.); button wording not observed."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500002006,
+          "text_string_id": 100899,
+          "dialogue_string_id": 100894,
+          "lines": [
+            {
+              "text_id": 100894,
+              "response_text_id": 421789
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100899 Talk to Vicki's accomplice; 100885 names him, 100894 gives away the Croaking Vale operation."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: both disappear after speaking with the accomplice; battle the smugglers next."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Finish his disclosure with client reply 421789 (I see.) before counting kills. No dialogue frame confirms the reply."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 384028,
+          "kinds": [
+            950023,
+            930020
+          ],
+          "count": 10,
+          "in_fight": 14011,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384028 Defeat Shady Smugglers as an archer; 384029 As an archer, defeat 10 smugglers."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: 0/10 in Shady Smugglers! The author needed two attempts and earned credit without defeating the boss."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count both ordinary definitions in fights/14011.json: Smuggler 950023 (91865) and Shady Smuggler 930020 (140959). Exclude boss 930068, the outdoor starter and Croaking Vale."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9000000163,
+          "text_string_id": 100901,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100901 Return to Orson in Briarwood; 78445 responds to the news about Croaking Vale."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: return to Orson after ten smugglers."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 11364,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 11364, NameId 25280: All-Star Archer Boots, rank 12, power 5."
+                }
+              ]
+            },
+            {
+              "definition_id": 10816,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 10816, NameId 69555: All-Star Archer Square Shard, rank 12, power 5."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010027)"
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:13: All-Star Archer Boots, All-Star Archer Square Shard and 360 Stars; no coins listed."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Historical Fanbyte payout; no later replacement for the All-Star rewards confirmed."
             }
           ]
         }
@@ -2295,65 +3106,123 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
+          "evidence": "Global.Text 78442 Orson offer, 78443 title, 78444 synopsis, 78452 tracker, 100889 reminder and 78445 closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
+          "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11-20: Orson after Cutting Out the Buyers, expanding goals before Remain Vigilant."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010027 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key, Archer 15 inherited from Cutting Out the Buyers. Follow the later free Archer job over the older membership badge."
         }
       ],
-      "description_string_id": 78444,
-      "intro_text_string_id": 78442,
-      "end_text_string_id": 78445,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010028,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 78448,
+      "intro_text_string_id": 78447,
+      "description_string_id": 115708,
+      "end_text_string_id": 78450,
       "giver_npc_id": 9000000163,
       "prerequisite_quest_ids": [
         3010027
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 20472,
+          "kinds": [
+            2834
+          ],
+          "count": 1,
+          "in_fight": 14012,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 20472 Defeat Han and Hannah in the Croaking Vale! 77317 identifies Smuggler Han."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:16-17: defeat both bosses, 0/2, at the back of the Vale."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One credit for fights/14012.json Han 2834. Separate counters prevent two defeats of the same boss satisfying the pair."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 20472,
+          "kinds": [
+            1551
+          ],
+          "count": 1,
+          "in_fight": 14012,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 20472 names both bosses; 77319 identifies Smuggler Hannah."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:16-17: Hannah is the other required boss."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One credit for fights/14012.json Hannah 1551, in either order with Han. No extra frog rescue, clear or exit objective."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000163,
+          "text_string_id": 100901,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100901 Return to Orson in Briarwood; 78450 thanks the player for defeating the bosses."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:16: return to Orson after defeating Han and Hannah."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 1262,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 1262, NameId 669: All-Star Archer Leggings, rank 12, power 5."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010028)"
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:13: All-Star Archer Leggings and 360 Stars; no coins listed."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Historical Fanbyte payout; no later replacement for the All-Star reward confirmed."
             }
           ]
         }
@@ -2361,65 +3230,89 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
+          "evidence": "Global.Text 78447 Orson offer, 78448 title, 78449 synopsis, 115708 tracker and 78450 closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
+          "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:11-20: Orson after Finding Vicki. Map or Fort Back Door access; no Tanglewood Fort victory required."
+        },
+        {
+          "kind": "video",
+          "evidence": "ipMnRrc3xbI 420-430s: Hannah health bar, joint dungeon goal 0/2 then checked with the frog bonus still incomplete. Not the Archer journal or payout."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010028 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key, Archer 15 inherited from Finding Vicki. Neither 115708 nor the quest page specifies an active job for the kills."
         }
       ],
-      "description_string_id": 78449,
-      "intro_text_string_id": 78447,
-      "end_text_string_id": 78450,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010029,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 78460,
+      "intro_text_string_id": 78459,
+      "description_string_id": 115709,
+      "end_text_string_id": 78462,
       "giver_npc_id": 9000000163,
       "prerequisite_quest_ids": [
         3010028
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9600000003,
+          "text_string_id": 115710,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115710 Speak with Bullseye; 115709 places him near the western entrance to Blackspore Swamp. 78462 is his response."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_New_Challenges_de019749.html:15: speak with Bullseye."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10813,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 10813, NameId 69552: All-Star Archer Triangle Shard, rank 12, power 5."
+                }
+              ]
+            },
+            {
+              "definition_id": 1345,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 1345, NameId 648: All-Star Archer Hoodie, rank 12, power 5."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "35": 360
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010029)"
+              "evidence": "fr_quest_Archer_New_Challenges_de019749.html:13: All-Star Archer Triangle Shard, All-Star Archer Hoodie and 360 Stars; no coins listed."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Historical Fanbyte payout; no later replacement for the All-Star rewards confirmed."
             }
           ]
         }
@@ -2427,107 +3320,214 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
+          "evidence": "Global.Text 78459 Orson offer, 78460 title, 78461 synopsis, 115709 tracker and 78462 Bullseye closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
+          "evidence": "fr_quest_Archer_New_Challenges_de019749.html:11-18: Orson after Remain Vigilant; leads to Achieve Level 20."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010029 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 26; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key and Archer 15 floor inherited from Remain Vigilant, not the next quest's level 20 goal."
         }
       ],
-      "description_string_id": 78461,
-      "intro_text_string_id": 78459,
-      "end_text_string_id": 78462,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010030,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 387345,
-      "giver_npc_id": 9000000037,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "intro_text_string_id": 387344,
+      "description_string_id": 387349,
+      "end_text_string_id": 387347,
+      "giver_npc_id": 9600000003,
+      "prerequisite_quest_ids": [
+        3010029
+      ],
+      "objectives": [
+        {
+          "kind": "job_level",
+          "id": 1,
+          "profile_id": 35,
+          "level": 20,
+          "text_string_id": 387352,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387352 Archer: Level 20; 387351 Level up to level 20 as an Archer."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:15: reach Archer level 20."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000245,
+          "text_string_id": 388552,
+          "dialogue_string_id": 388641,
+          "lines": [
+            {
+              "text_id": 388641,
+              "response_text_id": 422117
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388552 Talk to Eddie Eagle Eyes; 387344 suggests a visit. 388641 is the bounty hunting fever line."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:15-18: talk to Eddie; That'll Teach 'Em is a separate contract."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Pair Eddie's 388641 with client reply 422117 (Okay.) as at level 15. The line precedes the smuggler and trapper reminder 388645; no dialogue frame confirms it."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9600000003,
+          "text_string_id": 78349,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78349 Return to Bullseye; 387349 sends the level 20 Archer back, 387347 welcomes the player."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:15: return to Bullseye."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 6,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:13: 6 Coins; no stars or equipment listed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 28; name 'Archer: Achieve Level 20'; title id cell ucdt 3314188350 / ugdt 2997982990"
+          "evidence": "Global.Text 387344 Bullseye offer, 387345 title, 387346 synopsis, 387349 tracker, 387355 wait text and 387347 closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 28; name 'Archer: Achieve Level 20'; title id cell ucdt 3314188350 / ugdt 2997982990"
+          "evidence": "fr_quest_Archer_Achieve_Level_20_1c089d1f.html:11-18: after New Challenges, before Building a Better Bow."
+        },
+        {
+          "kind": "video",
+          "evidence": "CD2oXtJ60PA 16s and C6n8pgn7Lcc 14s: 387349 with Archer: Level 20 open and Talk to Eddie Eagle Eyes checked. No return step visible yet."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010030 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key, Archer 15 inherited from New Challenges. Visit Eddie and reach level 20 in either order before reporting to Bullseye."
         }
       ],
-      "description_string_id": 387346,
-      "intro_text_string_id": 387344,
-      "end_text_string_id": 387347,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3010031,
+      "job": 35,
+      "min_level": 15,
       "title_string_id": 388483,
+      "intro_text_string_id": 388482,
+      "description_string_id": 388487,
+      "end_text_string_id": 388485,
       "giver_npc_id": 9500000245,
       "prerequisite_quest_ids": [
         3010030
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388488,
+          "kinds": [
+            950023,
+            930020
+          ],
+          "count": 28,
+          "in_fight": 14011,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388488 Defeat Smugglers; 388489 places them in northern Briarwood. 388482 and 388487 specify Archer."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Contract_That_ll_Teach_Em_63472d91.html:15-17: defeat 28 Smugglers in Shady Smugglers!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) As in Finding Vicki, count both ordinary kinds in fights/14011.json: Smuggler 950023 (91865) and Shady Smuggler 930020 (140959), not the boss or outdoor starter. Keep progress across attempts."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388490,
+          "kinds": [
+            1401201
+          ],
+          "count": 10,
+          "in_fight": 14012,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388490 Defeat Trappers; 388491 names Croaking Vale. 388645 reminds the player to wear Archer gear."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Contract_That_ll_Teach_Em_63472d91.html:15-17: defeat 10 Trappers in Croaking Vale."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Only fights/14012.json Trapper 1401201 (77226), not Frog Traps or bosses. Follow the specific location hint over the general Nettleseed tracker."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000245,
+          "text_string_id": 388253,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388253 Return to Eddie Eagle Eyes; 388485 invites the player back for more work."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The card lists just the two hunts. Follow Eddie's All Around Win return prompt (NxCRMj7CYrM 998s) after both counters, in either order, without requiring a victory."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 60,
           "items": [],
           "job_xp": {
             "35": 263
@@ -2535,7 +3535,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 263 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010031)"
+              "evidence": "FR_Quest_Contract_That_ll_Teach_Em_63472d91.html:12-13: 60 Coins and 263 Archer Stars, no item listed."
             }
           ]
         }
@@ -2543,152 +3543,257 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 29; name \"Contract: That'll Teach 'Em\"; title id cell ucdt 3160196899 / ugdt 2076386523"
+          "evidence": "Global.Text 388482 Eddie's offer, 388483 Contract: That'll Teach 'Em, 388247 shared bounty synopsis, 388487 tracker, 388645 reminder and 388485 closing."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 29; name \"Contract: That'll Teach 'Em\"; title id cell ucdt 3160196899 / ugdt 2076386523"
+          "evidence": "FR_Quest_Contract_That_ll_Teach_Em_63472d91.html:11-18: Eddie repeats this bounty to help Archers reach level 20. Fandom 16430-46065-fb3ad83055a6.wiki:7,75-78 lists it under Achieve Level 20, separate from Building a Better Bow, and dates free Archer access to March 2013."
+        },
+        {
+          "kind": "video",
+          "evidence": "C6n8pgn7Lcc 14s shows the Eddie visit checked while Archer: Level 20 is open, not the contract offer."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010031 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 28; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/fr_quest%3AContract%3A_That%27ll_Teach_%27Em)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Local key. Inherit Archer 15 and allow Achieve Level 20 active or complete. No earlier bounty required. Retain the 24-hour repeat interval; the card specifies no cooldown."
         }
       ],
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
       "repeat_hours": 24
     },
     {
       "id": 3010032,
       "title_string_id": 78468,
-      "giver_npc_id": 9000000037,
+      "giver_npc_id": 9600000003,
       "prerequisite_quest_ids": [
         3010030
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 103886,
+          "node_type": "quest-ruthenium-q3010032",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 115370,
+          "item_id": 45094,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+            },
+            {
+              "kind": "client",
+              "evidence": "45094: singular 384082, description 132474 names Building a Better Bow; icon 2282 and 12000 Cost. Archer Bow Materials 217 entry 1615 uses plural 67353."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A new matching Materials roll while the purchase is open supplies the physical string. A prior ledger mark is not an inventory item."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9600000003,
+          "text_string_id": 77673,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 48321,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json 48321 (384118), level 20 Archer; weapon_kits.json Barrage + Volley. Global.Text 78470: take the bow."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Fandom 17042-47273-8c8c3fedfec5.wiki:3–21; 8508766cde9f6e12cd192448b3e2a2d84965810f.png (2013) shows power 5, Barrage and Volley."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "data/release/item-table.json 48321 (384118), level 20 Archer; weapon_kits.json Barrage + Volley. Global.Text 78470: take the bow."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fandom 17042-47273-8c8c3fedfec5.wiki:3–21; 8508766cde9f6e12cd192448b3e2a2d84965810f.png (2013) shows power 5, Barrage and Volley."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No additional stars or coins listed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 30; name 'Archer: Building a Better Bow'; title id cell ucdt 3077039433 / ugdt 1052783941"
+          "evidence": "Global.Text 78467–70, 103886, 115370, 115394, 130873 and 77673: Archer, Briarheart Caverns, then buy a string from Bullseye and speak to him."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 30; name 'Archer: Building a Better Bow'; title id cell ucdt 3077039433 / ugdt 1052783941"
+          "evidence": "FR_Quest_Archer_Building_a_Better_Bow_87ac59e4.html:11–19 and fr_quest_archer_building_a_better_bow_2abd87.html:197–215: members, six clusters, one Unbreakable Bow String for 12000 or via Archer Materials, return to Bullseye for his bow."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010032 is a stable batch key; the guide does not provide a numeric server quest id"
+          "evidence": "(R) Require the level-20 milestone, not the optional contract. Bullseye uses one held string at hand-in (78470); 115394 and 130873 agree with the guide over the alternative 115396 Steelbloom script. No filmed checkout."
+        },
+        {
+          "kind": "video",
+          "evidence": "YJF00ORul9I 10,28,54,104,158–164,200 s: route, Archer Materials prompt and treasure chest; no visible Ruthenium objective. Do not use these props for the six clusters."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 28; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Personal pickups at six different cave-floor sites. Pickup mechanism, count of placed sites, model, effect and coordinates unconfirmed."
         }
       ],
       "description_string_id": 78469,
       "intro_text_string_id": 78467,
       "end_text_string_id": 78470,
-      "enabled": false
+      "enabled": true,
+      "job": 35,
+      "min_level": 20,
+      "members_only": true
     },
     {
       "id": 3010033,
       "title_string_id": 78485,
-      "giver_npc_id": 9000000037,
+      "giver_npc_id": 9600000003,
       "prerequisite_quest_ids": [
         3010032
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "defeat",
+          "text_string_id": 102121,
+          "count": 1,
+          "model_id": 1411901,
+          "in_fight": 14119,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93266/102116, 102119–125 and 116761: defeat Bullseye alone as an Archer; return to him. 102123: return alone. 102124–125: defeat on knockout."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "text_string_id": 77673,
+          "npc_id": 9600000003,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93266/102116, 102119–125 and 116761: defeat Bullseye alone as an Archer; return to him. 102123: return alone. 102124–125: defeat on knockout."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 11453,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "data/release/item-table.json: 11453 All-Star Archer Gloves, NameId 25367, Hands, Archer, power 5, no trade; not a second bow."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
+            },
+            {
+              "kind": "client",
+              "evidence": "data/release/item-table.json: 11453 All-Star Archer Gloves, NameId 25367, Hands, Archer, power 5, no trade; not a second bow."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 31; name 'Archer: Can You Hit a Bullseye? (wiki: \"Can You Hit a Bullseye\")'; title id cell ucdt 3469506590 / ugdt 2129446919"
+          "evidence": "Global.Text 78484–86, 116761, 102121–22: one-on-one as an Archer. 77673 return to Bullseye. 402816 names Bilter after victory."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 31; name 'Archer: Can You Hit a Bullseye? (wiki: \"Can You Hit a Bullseye\")'; title id cell ucdt 3469506590 / ugdt 2129446919"
+          "evidence": "Introducing_Bullseye_FR_Battle.html:23–50, fr_quest_Archer_Can_You_Hit_a_Bullseye_6971ed43.html:11–19: level 20 Archer, solo, 3/5, no knockouts, no prize wheel. Click Bullseye, defeat him, then talk for All-Star Archer Gloves."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010033 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 30; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Use 402816 for the handoff over 78487. Membership and gloves from the historical quest page; unconfirmed after the Archer job opened to free players. No extra coins or stars documented."
         }
       ],
       "description_string_id": 78486,
       "intro_text_string_id": 78484,
-      "end_text_string_id": 78487,
-      "enabled": false
+      "end_text_string_id": 402816,
+      "enabled": true,
+      "job": 35,
+      "min_level": 20,
+      "members_only": true
     },
     {
       "id": 3010034,
@@ -2697,60 +3802,85 @@
       "prerequisite_quest_ids": [
         3010033
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "defeat",
+          "text_string_id": 95025,
+          "model_id": 1400807,
+          "in_fight": 14008,
+          "count": 12,
+          "with": {
+            "job": 35
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Archer 20 and the contract day boundary. Only Troll Seesharp 15852 in 14008, not Trail of Betrayal. Membership and reset not verified on film."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9000000029,
+          "text_string_id": 77836,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 32; name 'Archer: Attack From Above (wiki: \"Attack from Above\")'; title id cell ucdt 1961266450 / ugdt 2059630731"
+          "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 32; name 'Archer: Attack From Above (wiki: \"Attack from Above\")'; title id cell ucdt 1961266450 / ugdt 2059630731"
+          "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3010034 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AArcher%3A_Attack_from_Above)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Use Archer 20 and the contract day boundary. Only Troll Seesharp 15852 in 14008, not Trail of Betrayal. Membership and reset not verified on film."
         }
       ],
       "description_string_id": 78495,
       "intro_text_string_id": 78493,
       "end_text_string_id": 78496,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 35,
+      "min_level": 20,
+      "members_only": true
     },
     {
       "id": 3010035,
@@ -2762,28 +3892,24 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000387,
-          "text_string_id": 412188,
+          "text_string_id": 412192,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 412188 'Learn how to be an archer by finding Lugabow in Greenwood Forest.' (lab/reports/locale-id-to-text.json) sends the player to the trainer; the target is that job_trainers.json row, npc 9000000387."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T542: one talk_to_npc step (id 1) at the trainer; its goal line is the Jobs-window description 412188 (an enabled step needs a resolving text id, T403), and no dialogue line is bound because the original step dialogue is not recovered."
+              "evidence": "Global.Text 412192 Speak to Lugabow. 412188 gives the Activity Finder description; job_trainers.json links profile 35 to Lugabow 9000000387."
             }
           ]
         }
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 0,
           "items": [],
           "job_xp": {},
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T542: five coins, the W110 fallback for an unknown quest payout; no job XP is paid (a locked job must not block the turn-in), no item and no membership bonus is inferred."
+              "kind": "wiki",
+              "evidence": "fr_quest_Become_an_Archer_092777f0.html:13,16 and fr_quest_become_an_archer_b2666f.html:197–208: no reward; this Activity Finder quest only directs the player to the trainer."
             }
           ]
         }
@@ -2799,7 +3925,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T542: the original was started from the Jobs window (147/1 row, then 49/15 with original quest id 1952); the giver is the trainer Lugabow (9000000387), the single talk target is the same trainer, and the turn-in is the giver, so one Talk to the trainer completes the step and opens the end screen there. Reward: 5 coins (the W110 fallback for an unknown payout) and no job XP, so a locked profile can never block the turn-in. No intro, prerequisite or job gate is bound; because the giver is the trainer, the trainer's own menu also offers it."
+          "evidence": "(R) The Jobs window starts referral 1952 via 49/15. The mapped trainer Lugabow is both destination and turn-in. A single talk completes the referral; training the job remains a separate choice."
         },
         {
           "kind": "reconstructed",

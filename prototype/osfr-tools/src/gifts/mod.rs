@@ -63,6 +63,9 @@ pub fn unix_now() -> u64 {
 #[serde(deny_unknown_fields)]
 pub struct GiftItem {
     pub item_id: i32,
+    /// Previous definition of this slot in already queued standing offers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_offer_id: Option<i32>,
     pub count: u32,
     pub name_id: i32,
 }
@@ -125,6 +128,13 @@ pub struct Gift {
 impl Gift {
     pub fn items(&self) -> Vec<(i32, u32)> {
         self.items.iter().map(|item| (item.item_id, item.count)).collect()
+    }
+
+    fn offer_item(&self, slot: usize, (id, count): (i32, u32)) -> (i32, u32) {
+        match self.items.get(slot) {
+            Some(item) if item.previous_offer_id == Some(id) && item.count == count => (item.item_id, count),
+            _ => (id, count),
+        }
     }
 
     /// The run a claim counts against: the event's current run, or all time.
@@ -251,6 +261,11 @@ impl Catalog {
             {
                 return Err(format!("gift {key}: 1 to {MAX_GIFT_ITEMS} items, each id and count positive"));
             }
+            if gift.items.iter().any(|item| item.previous_offer_id.is_some_and(|old| {
+                old <= 0 || old == item.item_id || gift.source == Source::Code
+            })) {
+                return Err(format!("gift {key}: invalid previous standing-offer item"));
+            }
             match (gift.repeatable, gift.repeat_hours) {
                 (true, Some(hours)) if hours >= 1 => {}
                 (false, None) => {}
@@ -327,6 +342,16 @@ fn is_zero(value: &u32) -> bool {
 }
 
 impl Pending {
+    /// Show the same variants apply_take grants, without rewriting unclaimed receipt rows.
+    fn claim_items(&self, catalog: &Catalog) -> impl Iterator<Item = (i32, u32)> + Clone {
+        let offer = self.key.as_deref()
+            .filter(|_| self.via == Via::Offer)
+            .and_then(|key| catalog.get(key));
+        self.items.iter().enumerate().map(move |(slot, &item)| {
+            offer.map_or(item, |gift| gift.offer_item(slot, item))
+        })
+    }
+
     pub fn claim_id(&self) -> u64 {
         CLAIM_TAG | u64::from(self.id)
     }
@@ -443,10 +468,11 @@ pub fn codes_path(account_store: &Path) -> PathBuf {
     account_store.with_file_name("redeem-codes.json")
 }
 
-// ponytail: one process lock, as mail's: only the gateway writes gift files.
+// Mail and gifts share the claim journal and this process lock. Code writers take
+// their code lock first; receipt commit and recovery never call a locking update.
 static LOCK: Mutex<()> = Mutex::new(());
 
-fn guard() -> MutexGuard<'static, ()> {
+pub(crate) fn guard() -> MutexGuard<'static, ()> {
     LOCK.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -477,6 +503,7 @@ pub fn update<T>(
     change: impl FnOnce(&mut GiftBox) -> Result<T, GiftError>,
 ) -> Result<T, GiftError> {
     let _guard = guard();
+    claim::ensure_box_clear(path)?;
     let mut gifts = load(path)?;
     let result = change(&mut gifts)?;
     write_json(path, &gifts)?;
@@ -691,7 +718,11 @@ pub fn redeem_classic(
         let waiting = gifts
             .pending
             .iter()
-            .any(|pending| pending.key.as_deref() == Some(gift.key.as_str()) && pending.via == Via::Code);
+            .any(|pending| {
+                pending.key.as_deref() == Some(gift.key.as_str())
+                    && pending.via == Via::Code
+                    && (gift.per == Per::Account || pending.character.is_none_or(|own| own == character))
+            });
         let last = gifts.taken.get(&gift.ledger(character)).copied();
         let again = last.is_none_or(|last| {
             gift.repeatable
@@ -699,7 +730,7 @@ pub fn redeem_classic(
                     .repeat_hours
                     .is_some_and(|hours| now >= last.saturating_add(u64::from(hours) * 3600))
         });
-        if waiting || !again {
+        if waiting || !again || !rules.player_left(gift, gifts, character) {
             return Err(refused("You already redeemed that code."));
         }
         push(gifts, Parcel::of(gift, "Free Realms", Via::Code, character), now)
@@ -723,8 +754,25 @@ pub fn take(
 ) -> Result<Vec<Pending>, GiftError> {
     let path = box_path(store, account);
     let _guard = guard();
+    claim::ensure_clear(store)?;
     let mut gifts = load(&path)?;
     let mut stock = Stock::read(store)?;
+    let (taken, limited) = apply_take(&mut gifts, &mut stock, ids, character, rules, now)?;
+    if limited {
+        write_json(&Stock::path(store), &stock)?;
+    }
+    write_json(&path, &gifts)?;
+    Ok(taken)
+}
+
+fn apply_take(
+    gifts: &mut GiftBox,
+    stock: &mut Stock,
+    ids: &[u32],
+    character: u64,
+    rules: &Rules,
+    now: u64,
+) -> Result<(Vec<Pending>, bool), GiftError> {
     let mut taken = Vec::with_capacity(ids.len());
     for id in ids {
         let index = (gifts.pending.iter())
@@ -733,12 +781,17 @@ pub fn take(
         taken.push(gifts.pending.remove(index));
     }
     let mut limited = false;
-    for pending in taken.iter().filter(|pending| pending.via != Via::Staff) {
+    for pending in taken.iter_mut().filter(|pending| pending.via != Via::Staff) {
         let Some(gift) = pending.key.as_deref().and_then(|key| rules.catalog.get(key)) else {
             continue;
         };
+        if pending.via == Via::Offer {
+            for (slot, item) in pending.items.iter_mut().enumerate() {
+                *item = gift.offer_item(slot, *item);
+            }
+        }
         let run = gift.run(rules.events);
-        if !rules.player_left(gift, &gifts, character) {
+        if !rules.player_left(gift, gifts, character) {
             return Err(refused("you have claimed that gift as many times as allowed"));
         }
         if let Some(cap) = gift.stock_per_event {
@@ -753,10 +806,8 @@ pub fn take(
     }
     if limited {
         stock.schema_version = SCHEMA_VERSION;
-        write_json(&Stock::path(store), &stock)?;
     }
-    write_json(&path, &gifts)?;
-    Ok(taken)
+    Ok((taken, limited))
 }
 
 // The tick's hand-offs: accounts that were sent a gift (tell them), and accounts whose list
@@ -809,6 +860,7 @@ mod tests {
             name: key.into(),
             items: vec![GiftItem {
                 item_id: 70430,
+                previous_offer_id: None,
                 count: 1,
                 name_id: 1,
             }],
@@ -850,6 +902,39 @@ mod tests {
         bad.validate().unwrap();
         bad.gifts.push(gift("a"));
         assert!(bad.validate().is_err(), "keys are unique");
+    }
+
+    #[test]
+    fn corrected_variant_only_changes_matching_standing_offers() {
+        let old = gift("monthly");
+        let mut replacement = old.clone();
+        replacement.items[0].previous_offer_id = Some(old.items[0].item_id);
+        replacement.items[0].item_id = 10520;
+        let catalog = catalog(vec![replacement, gift("other")]);
+        let rules = Rules {
+            catalog: &catalog,
+            toggles: &Toggles::default(),
+            events: &Events::new(),
+            stock: &Stock::default(),
+        };
+        let mut saved = GiftBox::default();
+        for via in [Via::Offer, Via::Staff, Via::Code] {
+            push(&mut saved, Parcel::of(&old, "Source", via, 70), 1000).unwrap();
+        }
+        push(&mut saved, Parcel::of(&gift("other"), "Source", Via::Offer, 70), 1000).unwrap();
+        let mut different = Parcel::of(&old, "Source", Via::Offer, 70);
+        different.items = vec![(70430, 2), (70430, 1)];
+        push(&mut saved, different, 1000).unwrap();
+
+        let mut expected = saved.pending.clone();
+        expected[0].items[0].0 = 10520;
+        for (pending, shown) in saved.pending.iter().zip(&expected) {
+            assert!(pending.claim_items(&catalog).eq(shown.items.iter().copied()));
+        }
+        let ids: Vec<_> = saved.pending.iter().map(|p| p.id).collect();
+        let (taken, _) = apply_take(&mut saved, &mut Stock::default(), &ids, 70, &rules, 1000).unwrap();
+        assert_eq!(taken, expected);
+        assert!(!rules.offer_due(&catalog.gifts[0], &saved, 71, 2000));
     }
 
     #[test]
@@ -901,6 +986,28 @@ mod tests {
         let toggles = Toggles::load(&store);
         let rules = Rules { catalog: &catalog, toggles: &toggles, events: &off, stock: &stock };
         assert!(redeem_classic(&store, 4, 40, &code, &rules).is_err(), "a disabled row's code");
+        let _ = fs::remove_dir_all(gifts_dir(&store));
+    }
+
+    #[test]
+    fn frx_268_pending_character_codes_do_not_block_another_character_or_cross_pay() {
+        let store = scratch("character-code");
+        let mut code = gift("code-snowdays");
+        code.source = Source::Code;
+        code.code = Some("SNOWDAYS".into());
+        code.per = Per::Character;
+        let catalog = catalog(vec![code.clone()]);
+        let toggles = Toggles::default();
+        let (events, stock) = (Events::new(), Stock::default());
+        let rules = Rules { catalog: &catalog, toggles: &toggles, events: &events, stock: &stock };
+        let redeem = |character| redeem_classic(&store, 3, character, &code, &rules);
+        let first = redeem(30).unwrap();
+        let second = redeem(31).unwrap();
+        assert!(redeem(30).is_err());
+        assert!(take(&store, 3, &[first], 31, &rules, 100).is_err());
+        assert_eq!(take(&store, 3, &[second], 31, &rules, 100).unwrap()[0].character, Some(31));
+        assert!(redeem(31).is_err());
+        assert_eq!(load(&box_path(&store, 3)).unwrap().pending[0].id, first);
         let _ = fs::remove_dir_all(gifts_dir(&store));
     }
 

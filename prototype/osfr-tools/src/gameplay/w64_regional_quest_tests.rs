@@ -719,12 +719,13 @@ fn breadcrumb_start_goes_through_the_original_id_crosswalk() {
     let offered = quest_state(&game);
     assert_eq!(offered.pending_offer, Some(CROSSWALK_QUEST));
     assert_eq!(offered.quests.len(), 1);
-    // Pressed again with the offer still open: shown again, nothing new made.
+    // Pressed again with the offer still open: neither a second offer nor a refusal.
     let again = game
         .handle_in_world(&breadcrumb_packet(1807), &character, 2_011)
         .unwrap();
     assert!(!again.changed);
-    assert!(again.replies.iter().any(|p| p.starts_with(&[49, 0, 1, 0])));
+    assert!(!again.replies.iter().any(|p| p.starts_with(&[49, 0, 1, 0])));
+    assert!(!again.replies.contains(&refusal));
     assert_eq!(quest_state(&game), offered);
 }
 
@@ -1123,11 +1124,18 @@ fn take_me_there_pin_follows_the_selected_quest() {
 #[test]
 fn kill_objective_pins_its_field_enemy() {
     let (mut game, character) = offer_test_game(false);
+    // The opening-only fixture lacks the linked Club instance. Resolve its
+    // quest pin against the same full encounter tables as the shipped client.
+    let content = bundled_content();
+    let mut encounter = EncounterEngine::load(&content, None).unwrap();
+    encounter.load_field_enemies(&content.join("field_enemies.json")).unwrap();
+    encounter.load_field_camps(&content).unwrap();
+    encounter.load_field_battles(&content.join("field_battles.json")).unwrap();
+    game.encounter = Some(encounter);
     let engine = game.npc_quests.as_mut().unwrap();
     // "Defeat the Hooligan Delinquents" (kind 4154 since L1192; 930050 is the Alpha Wolf), a real enabled quest.
     assert!(engine.dev_mark_offered(3_030_007));
     assert!(engine.accept(3_030_007).changed);
-    let content = bundled_content();
     let file: serde_json::Value =
         serde_json::from_slice(&std::fs::read(content.join("field_enemies.json")).unwrap())
             .unwrap();
@@ -1592,8 +1600,6 @@ fn battle_go_requires_a_combat_job_and_zones_into_the_arena() {
     let mut click = vec![26, 0, 8, 0];
     click.extend(SPAWNER.to_le_bytes());
     click.push(0);
-    let mut go = vec![41, 0, 108, 0];
-    go.extend([0; 8]);
 
     let screen = game.handle_in_world(&click, &character, 1_000).unwrap();
     let details = screen
@@ -1601,6 +1607,9 @@ fn battle_go_requires_a_combat_job_and_zones_into_the_arena() {
         .iter()
         .find(|p| p.starts_with(&[41, 0, 114, 0]))
         .expect("start screen");
+    let mut go = vec![41, 0, 108, 0];
+    go.extend(&details[4..12]);
+    go.extend(character.guid.to_le_bytes());
     // The preview bundle lists the wheel a job with none of its own spins: battle 96's any-job
     // rows, read from the loaded data (L1194: each battle's own page decides its wheel).
     let (any_job, _) = battle_96_wheel(&game, 0);
@@ -3014,12 +3023,9 @@ fn behaviour_presets_drive_enemy_movement() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Quest-gated overworld enemies (data/content/field_enemies.json): hidden
-/// until Delinquent Dilemma is active, then spawned, fought with the opening's
-/// proven attack packets, removed on defeat, respawned, and hidden again when
-/// the quest ends. Played natively in run 002731 (Medic, X to attack).
+/// Delinquent Dilemma reveals walking starters, not killable copies of the club roster.
 #[test]
-fn quest_gated_field_enemies_spawn_fight_and_respawn() {
+fn quest_gated_field_enemies_walk_and_offer_a_fight_when_the_club_is_closed() {
     const HOOLIGAN: u64 = 100_000_004_154;
     let reference = reference();
     let mut game = Gameplay::load(&reference, None).unwrap();
@@ -3042,53 +3048,30 @@ fn quest_gated_field_enemies_spawn_fight_and_respawn() {
     assert_eq!(spawns, 4, "four Hooligans appear with the quest");
     assert!(encounter.is_field_enemy(HOOLIGAN));
 
-    // Profile 2 swings for its combat_scale basic; the authored 220 HP, scaled, falls
-    // on the swing that crosses it.
-    let scale: serde_json::Value = serde_json::from_slice(
-        &std::fs::read(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/data/content/combat_scale.json"
-        ))
-        .unwrap(),
-    )
-    .unwrap();
-    // The owner's health multiplier applies on top (rc-0137).
-    let multiplier = scale["enemy_health_multiplier"].as_f64().unwrap_or(1.0);
-    let health = (220.0 * scale["enemy_health_scale"].as_f64().unwrap() * multiplier).round() as u64;
-    let swings = health.div_ceil(scale["basic_damage"]["2"].as_u64().unwrap());
     let near = [-1971.408, -34.51335, 541.0];
-    let mut defeated = Vec::new();
-    for swing in 0..swings {
-        let out = encounter
-            .attack(HOOLIGAN, near, 2, 0, 10_000 + swing * 700)
-            .unwrap();
-        defeated.extend(out.defeated.iter().copied());
+    assert!(!shown.replies.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) || p.starts_with(&[35, 0, 35, 0])));
+    let mut walkers = BTreeSet::new();
+    for tick in 1..=80 {
+        let out = encounter.tick(near, 43, tick * 250).unwrap();
+        for packet in out.replies.iter().filter(|p| p.starts_with(&[125, 0])) {
+            walkers.insert(u64::from_le_bytes(packet[2..10].try_into().unwrap()));
+        }
     }
-    assert_eq!(
-        defeated,
-        vec![4_154],
-        "a defeat reports the quest kill id"
-    );
-    assert!(
-        encounter
-            .attack(HOOLIGAN, near, 2, 0, 13_000)
-            .unwrap()
-            .replies
-            .is_empty(),
-        "a defeated enemy cannot be hit"
-    );
-
-    // Respawn after 30 s; the player stands far away so nothing aggroes.
-    let far = [-1700.0, -30.0, 400.0];
-    let killed_at = 10_000 + (swings - 1) * 700;
-    let respawned = encounter.tick(far, 2, killed_at + 30_100).unwrap();
-    assert!(
-        respawned
-            .replies
-            .iter()
-            .any(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == HOOLIGAN.to_le_bytes()),
-        "the Hooligan respawns"
-    );
+    for guid in [HOOLIGAN, HOOLIGAN + 1, 5064655448674664449, 5064655448674664450] {
+        assert!(walkers.contains(&guid), "{guid} never moved");
+    }
+    let hit = encounter.attack(HOOLIGAN, near, 43, 0, 21_000).unwrap();
+    assert!(hit.defeated.is_empty() && !hit.replies.iter().any(|p| p.starts_with(&[32, 0, 7, 0])));
+    let mut click = vec![26, 0, 8, 0];
+    click.extend(HOOLIGAN.to_le_bytes());
+    click.push(0);
+    let opened = encounter.handle(&click, 77, near, 43, 22_000).unwrap();
+    assert!(opened.replies.iter().any(|p| p.starts_with(&[41, 0, 107, 0])));
+    let club = encounter.entrance(100000004156).unwrap();
+    // This reference has no fights/ folder. The full club roster is exercised in brawler_job_chain.
+    assert!(!club.1);
+    let id = encounter.take_pending_battle(near).expect("Go starts a playable fallback");
+    assert_ne!(id, club.0);
 
     let hidden = encounter.set_active_quests(&BTreeSet::new());
     assert_eq!(

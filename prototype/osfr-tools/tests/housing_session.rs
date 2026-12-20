@@ -8,6 +8,8 @@
 //! sends them; no player data.
 #[path = "support/housing_move.rs"]
 mod housing_move;
+#[path = "support/housing_teleport.rs"]
+mod teleporter;
 #[path = "common/item_catalogue.rs"]
 mod item_catalogue;
 
@@ -914,6 +916,7 @@ fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
     owner.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
     owner.initialize_world(&character(), 3_000).unwrap();
     let edit_on = owner.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    assert!(edit_on.house_broadcast.is_none());
     let group = FixtureUpdate::decode(reply(&edit_on.replies, 40)).unwrap();
     assert_eq!(group.instance.unknown11, "Exterior");
     assert_eq!(group.definition.category, "Floor");
@@ -925,46 +928,66 @@ fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
     guest.initialize_world(&visitor(), 6_000).unwrap();
     let refused = guest.handle_in_world(&wall, &visitor(), 6_100).unwrap();
     assert!(!refused.changed && refused.house_broadcast.is_none());
+    // Compare the entire visitor stream to the owner's surface actors only. Designer
+    // progress is private and its celebration travels separately through nearby.
+    let mut visit = |edit: &osfr_tools::gameplay::Outcome| {
+        let seen = guest.visit_update(edit.house_broadcast.as_ref().unwrap(), VISITOR);
+        let visible = edit.replies.iter().filter(|p| {
+            matches!(p.as_slice(), [35, 0, 2 | 3 | 46 | 48, 0, ..])
+        });
+        assert!(seen.iter().eq(visible), "visitor packets: {seen:?}");
+        seen
+    };
+    // 0090a350 / 008e8510: GUID, type 2, texture and tint aliases, tint, override.
+    let material = |op: u8, guid: u64, tint: i32, texture: &[u8]| {
+        let mut expected = vec![35, 0, op, 0];
+        expected.extend(guid.to_le_bytes());
+        expected.extend(2i32.to_le_bytes());
+        expected.extend(b"\x0d\0\0\0customization\x07\0\0\0dyetint");
+        expected.extend(tint.to_le_bytes());
+        expected.extend((texture.len() as u32).to_le_bytes());
+        expected.extend(texture);
+        expected
+    };
     let applied = owner.handle_in_world(&wall, &character(), 7_000).unwrap();
-    let seen = guest.visit_update(applied.house_broadcast.as_ref().unwrap(), VISITOR);
-    assert_eq!(seen, applied.replies);
-    let surface = &actors(&seen)[0];
+    let seen = visit(&applied);
+    assert_eq!(seen.len(), 2);
+    let surface = startup_world::parse_add_npc(&seen[0]).unwrap();
     assert_eq!(surface.terrain_object_id, 1325717266);
     assert_eq!((surface.model_id, surface.replace_terrain_object), (0, 0));
-    // 0090a350 / 008e8510: GUID, type 2, texture and tint aliases, tint, override.
-    let mut expected = vec![35, 0, 46, 0];
-    expected.extend(surface.actor_id.to_le_bytes());
-    expected.extend(2i32.to_le_bytes());
-    expected.extend(b"\x0d\0\0\0customization\x07\0\0\0dyetint");
-    expected.extend(235i32.to_le_bytes());
-    let space = b"hsg_cust_wall_space_01.dds";
-    expected.extend((space.len() as u32).to_le_bytes());
-    expected.extend(space);
-    assert_eq!(seen.last().unwrap(), &expected);
+    assert_eq!(seen[1], material(46, surface.actor_id, 235, b"hsg_cust_wall_space_01.dds"));
     let repeated = owner.handle_in_world(&wall, &character(), 7_100).unwrap();
     assert!(!repeated.changed && repeated.house_broadcast.is_none());
     let replaced = owner.handle_in_world(&swap, &character(), 7_200).unwrap();
-    let changed = guest.visit_update(replaced.house_broadcast.as_ref().unwrap(), VISITOR);
-    assert_eq!(&changed[0][..12], &expected[..12]);
-    assert!(changed[0].ends_with(b"hsg_cust_wall_butterflies_01.dds"));
+    let changed = visit(&replaced);
+    assert_eq!(changed, [material(46, surface.actor_id, 258, b"hsg_cust_wall_butterflies_01.dds")]);
     let floored = owner.handle_in_world(&floor, &character(), 8_000).unwrap();
-    let tiles = guest.visit_update(floored.house_broadcast.as_ref().unwrap(), VISITOR);
-    assert!(tiles.iter().any(|p| p.ends_with(b"hsg_cust_floor_wooddiagonal_01.dds")));
+    let tiles = visit(&floored);
+    assert_eq!(tiles.len(), 4);
+    for (pair, object) in tiles.chunks_exact(2).zip([1325717272, 1325717267]) {
+        let tile = startup_world::parse_add_npc(&pair[0]).unwrap();
+        assert_eq!(tile.terrain_object_id, object);
+        assert_eq!(pair[1], material(46, tile.actor_id, 232, b"hsg_cust_floor_wooddiagonal_01.dds"));
+    }
     assert_eq!(standing(&owner), furniture);
     assert_eq!(serde_json::to_vec(&owner.state().inventory).unwrap(), bag);
 
     let mut owner = Gameplay::load(&content.0, Some(owner.state())).unwrap();
     owner.handle_in_world(&enter(lot), &character(), 9_000).unwrap();
     let loaded = owner.initialize_world(&character(), 10_000).unwrap();
+    assert!(loaded.replies.contains(&seen[0]));
     assert!(loaded.replies.contains(&changed[0]));
+    assert!(!loaded.replies.contains(&seen[1]));
     assert!(tiles.iter().all(|p| loaded.replies.contains(p)));
     owner.handle_in_world(&edit(true), &character(), 11_000).unwrap();
     let removed = owner.handle_in_world(clear, &character(), 12_000).unwrap();
-    let reset = guest.visit_update(removed.house_broadcast.as_ref().unwrap(), VISITOR);
-    assert!(reset[0].starts_with(&[35, 0, 48, 0]));
-    assert_eq!(&reset[0][4..12], &expected[4..12]);
-    assert_eq!(reset[1], removal(surface.actor_id));
-    assert!(!owner.handle_in_world(clear, &character(), 13_000).unwrap().changed);
+    let reset = visit(&removed);
+    assert_eq!(reset, [material(48, surface.actor_id, 0, b""), removal(surface.actor_id)]);
+    let repeated = owner.handle_in_world(clear, &character(), 13_000).unwrap();
+    assert!(!repeated.changed && repeated.house_broadcast.is_none());
+    let off = owner.handle_in_world(&edit(false), &character(), 14_000).unwrap();
+    assert!(off.house_broadcast.is_none());
+    assert_eq!(FixtureRemove::decode(reply(&off.replies, 41)).unwrap().fixture_guid, group.instance.guid);
     let remaining = owner.own_house_lot(lot).unwrap();
     assert!(!remaining.surfaces.contains_key(&Surface::Wall));
     assert_eq!(remaining.surfaces[&Surface::Floor].definition_id, 76780);
@@ -1289,6 +1312,8 @@ fn decorate_refusals_answer_127_53_and_change_nothing() {
 
     game.handle_in_world(&enter(lot.instance_guid), &character(), 2_000)
         .unwrap();
+    refused(&mut game, "127/6 before the lot loads", &edit(true));
+    refused(&mut game, "127/4 before the lot loads", &PICKUP_ALL);
     game.initialize_world(&character(), 3_000).unwrap();
     for (what, inner) in [
         ("127/1 not in edit mode", ask(item)),
@@ -1321,6 +1346,7 @@ fn decorate_refusals_answer_127_53_and_change_nothing() {
     let mut game = Gameplay::load(&content.0, Some(stacked)).unwrap();
     game.handle_in_world(&enter(lot.instance_guid), &character(), 5_000)
         .unwrap();
+    game.initialize_world(&character(), 5_500).unwrap();
     game.handle_in_world(&edit(true), &character(), 6_000)
         .unwrap();
     refused(&mut game, "a stacked item", &ask(item));

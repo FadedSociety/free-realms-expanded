@@ -91,7 +91,7 @@ struct Point {
     position: [f32; 3],
     /// Arrival; the row's own position when absent.
     spawn: Option<[f32; 3]>,
-    /// Arrival facing, only where the original server's reply was captured.
+    /// Arrival facing, from a capture or a documented approach to a gate.
     facing: Option<[f32; 3]>,
     /// (R) A marker that arrives at a warpstone travels only once that stone is found.
     requires_stone: Option<i32>,
@@ -268,6 +268,34 @@ impl Gameplay {
         }
     }
 
+    /// Use the same proximity rule for accepted movement, entry and arrival. A stationary
+    /// character can open the Atlas before sending even one movement update.
+    pub(super) fn visit_warpstones(
+        &mut self,
+        context: &piece_077::TravelContext,
+        out: &mut Outcome,
+    ) -> bool {
+        let visited = self.warp.visit(context);
+        if !visited.changed {
+            return false;
+        }
+        out.changed = true;
+        out.replies.extend(visited.replies);
+        out.replies
+            .extend(visited.notices.iter().map(|text| chat::system(text)));
+        true
+    }
+
+    /// The client replaces its whole destination table with each 57. A new visit
+    /// already sent it, so the first list at login always reflects the saved unlocks.
+    pub(super) fn append_warp_definitions(&mut self, character: &CharacterState, out: &mut Outcome) {
+        if character.zone_id == OPEN_WORLD_ZONE
+            && !self.visit_warpstones(&self.warp_context(character), out)
+        {
+            out.replies.push(self.warp.definitions_message());
+        }
+    }
+
     /// 56 destination list, 90 Atlas teleport, 122 Teleport to Safety, 58 friend teleport.
     /// Every request is validated against server state; no position or path comes from the
     /// client. Op 58 moves only with the host's [`FriendLend`]; without one it is refused.
@@ -347,6 +375,15 @@ impl Gameplay {
                 character,
                 &mut out,
             )?;
+            context.position = target.position;
+            self.visit_warpstones(&context, &mut out);
+        } else if opcode == Some(piece_077::ZONE_TELEPORT_REQUEST_OPCODE) {
+            // The Atlas starts loading before it knows whether the server will allow the trip.
+            // Finish the load in place, without staging movement or discovering a stone.
+            out.replies.push(dev_teleport::location_packet(
+                character.position,
+                character.rotation,
+            ));
         }
         out.replies
             .extend(reply.notices.iter().map(|text| chat::system(text)));
@@ -364,7 +401,7 @@ impl Gameplay {
     /// it answers nothing, as any NPC click (T836); where Atlas travel is closed it answers that
     /// refusal's line instead, so the map never opens on a teleport it would refuse.
     pub(super) fn warpstone_click_26_8(
-        &self,
+        &mut self,
         inner: &[u8],
         character: &CharacterState,
     ) -> io::Result<Option<Outcome>> {
@@ -394,6 +431,7 @@ impl Gameplay {
             (out.replies).extend(WarpRejection::Blocked(blocker).notice().map(chat::system));
             Some("travel_closed")
         } else {
+            self.visit_warpstones(&self.warp_context(character), &mut out);
             out.replies
                 .push(crate::base_ui::execute_script(ATLAS_SCRIPT, &[])?);
             None
@@ -483,8 +521,11 @@ mod tests {
     #[test]
     fn the_shipped_table_lists_every_row_and_greys_unfound_stones() {
         let mut registry = shipped();
-        // EV: every row, Halloween Harry's event marker included, while Halloween runs.
-        registry.set_running_events(&BTreeSet::from(["halloween".to_owned()]));
+        // Include both seasonal markers for the full table.
+        registry.set_running_events(&BTreeSet::from([
+            "halloween".to_owned(),
+            "snow_days".to_owned(),
+        ]));
         let listed = rows(&registry);
         assert_eq!(listed.len(), 137, "136 reference rows and the comic alias");
         let kind = |rows: &[PointOfInterestDefinition], t: i32| {
@@ -515,24 +556,44 @@ mod tests {
     }
 
     #[test]
-    /// EV: Halloween Harry's own Atlas marker (row 140) is listed and travelled to only while
-    /// Halloween runs; a moved event asks for a fresh 57.
-    #[test]
     fn an_event_marker_is_listed_and_travelled_to_only_while_its_event_runs() {
-        let mut registry = shipped();
-        let here = context([0.0, 0.0, 0.0]);
-        let harry = |r: &WarpRegistry| rows(r).iter().any(|row| row.id == 140);
-        assert!(!harry(&registry), "closed until the calendar names Halloween");
-        let refused = registry.handle(&travel(140), &here, 0, &no_world()).unwrap();
-        assert_eq!(refused.rejection, Some(WarpRejection::UnknownDestination(140)));
-        let halloween = BTreeSet::from(["halloween".to_owned()]);
-        assert!(registry.set_running_events(&halloween), "the marker comes: send 57");
-        assert!(!registry.set_running_events(&halloween), "no change, no 57");
-        assert!(harry(&registry));
-        let to = registry.handle(&travel(140), &here, 0, &no_world()).unwrap();
-        assert!(to.relocation.is_some(), "{to:?}");
-        assert!(registry.set_running_events(&BTreeSet::new()), "the marker goes: send 57");
-        assert!(!harry(&registry));
+        let here = context([0.0; 3]);
+        for (id, event, other) in [(140, "halloween", 163), (163, "snow_days", 140)] {
+            let mut registry = shipped();
+            let active = BTreeSet::from([event.to_owned()]);
+            assert!(registry.set_running_events(&active), "send a fresh 57");
+            assert!(!registry.set_running_events(&active));
+            let listed = rows(&registry);
+            assert!(listed.iter().any(|row| row.id == id));
+            assert!(!listed.iter().any(|row| row.id == other));
+            let to = registry.handle(&travel(id), &here, 0, &no_world()).unwrap();
+            assert!(to.relocation.is_some(), "{to:?}");
+            assert!(registry.set_running_events(&BTreeSet::new()));
+            assert!(!rows(&registry).iter().any(|row| row.id == id));
+            let stale = registry.handle(&travel(id), &here, 0, &no_world()).unwrap();
+            assert_eq!(stale.rejection, Some(WarpRejection::UnknownDestination(id)));
+            assert!(stale.relocation.is_none());
+        }
+    }
+
+    #[test]
+    fn the_travelling_merchant_requires_the_current_town() {
+        let here = context([0.0; 3]);
+        for (_, stone, _) in crate::npc_interaction::MERCHANT_STOPS {
+            let mut registry = shipped();
+            assert!(registry.merchant_visit(stone));
+            let denied = registry.handle(&travel(155), &here, 0, &no_world()).unwrap();
+            assert_eq!(denied.rejection, Some(WarpRejection::LockedDestination(155)));
+            registry.attune(stone);
+            let to = registry.handle(&travel(155), &here, 0, &no_world()).unwrap();
+            let expected = if stone == 3 {
+                [129.655, 28.593, 296.775]
+            } else {
+                let [x, y, z, _] = registry.destination(stone).unwrap().position;
+                [x, y, z]
+            };
+            assert_eq!(to.relocation.unwrap().position, expected);
+        }
     }
 
     #[test]
@@ -704,11 +765,9 @@ mod tests {
         game.field_engaged = false;
         let out = game.handle_in_world(&click, &here, 20_000).unwrap();
         let atlas = crate::base_ui::execute_script(ATLAS_SCRIPT, &[]).unwrap();
-        assert_eq!(
-            out.replies,
-            [atlas],
-            "after the fight the same click opens the Atlas"
-        );
+        assert!(out.changed, "only the unblocked click attunes the stone");
+        assert!(out.replies[0].starts_with(&[57, 0]));
+        assert_eq!(out.replies.last(), Some(&atlas));
     }
 
     #[test]

@@ -15,19 +15,22 @@
   "place": {
     "zone": 1227,
     "arena": "bw_tanglewood_fort",
-    "arrive": [
-      428.55,
-      -86.37,
-      357.9
-    ],
-    "exit_door": [
-      446.86,
-      -52.94,
-      477.79
+    "arrive": [374, -89.1, 382],
+    "heading": [0.36, 0, 0.933],
+    "exit_door": [454, -53, 479],
+    "exit_requires_use": true,
+    "fall_below": -99,
+    "rooms": [
+      {"id": "yard", "box": [352, -93, 349, 441, -81, 403]},
+      {"id": "kitchen", "box": [350, -83, 410, 409, -69, 496]},
+      {"id": "hill", "box": [380, -79, 390, 474, -55, 443]},
+      {"id": "forge", "box": [473, -64, 394, 497, -54, 441]},
+      {"id": "camp", "box": [406, -57, 425, 478, -46, 491]}
     ]
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
+    "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -39,308 +42,282 @@
       "quick_loss_per_s": 500
     }
   },
+  "points": {
+    "anvil": [[484.453, -59.683, 422.511]],
+    "challenge": [[430.012, -53.238, 454.753]],
+    "nest_1": [[445, -65.2, 399]],
+    "nest_2": [[451.5, -63.6, 410.5]],
+    "nest_3": [[463.5, -62.9, 395.5]],
+    "nest_4": [[466, -62.2, 401]],
+    "boulder": [
+      [469, -61.7, 400], [460, -62.9, 401], [450, -64.2, 402], [440, -66.4, 406],
+      [430, -68.7, 412], [420, -71.5, 419], [410, -74.1, 426], [400, -75.7, 433],
+      [392, -76.6, 438], [385, -77.5, 441], [380, -78.4, 442]
+    ]
+  },
   "kinds": {
-    "commander_kluggenkrush": {
-      "definition_id": 950105,
-      "name": "Commander Kluggenkrush",
-      "name_id": 90308,
-      "model_id": 65,
-      "rank": "dungeon_boss",
-      "boss": true
+    "commander": {"definition_id": 1403901, "name": "Commander Kluggenkrush", "name_id": 90308, "model_id": 409, "scale": 1.45, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "chef": {"definition_id": 1403902, "name": "Chef Truffenglug", "name_id": 91728, "model_id": 221, "texture_alias": "chugawug_m_02_dkgreen", "rank": "object", "side": "ally", "nameplate": "normal"},
+    "lookout": {"definition_id": 1403903, "name": "Chugawug Lookout", "name_id": 91421, "model_id": 65, "rank": "object", "side": "ally", "nameplate": "normal", "interact": {"cursor": 5, "goal": "bonus", "single_use": true}},
+    "jimmy": {"definition_id": 1403904, "name": "Little Jimmy", "name_id": 91419, "model_id": 14, "rank": "object", "side": "ally", "scale": 0.55, "nameplate": "normal"},
+    "guard": {"definition_id": 1403905, "name": "Chugawug Soldier", "name_id": 91078, "model_id": 65, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "bow_guard": {"definition_id": 1403906, "name": "Chugawug Archer", "name_id": 90320, "model_id": 1016, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "tanglewood_soldier": {
+      "definition_id": 950103, "name": "Chugawug Soldier", "name_id": 91078, "model_id": 65,
+      "rank": "normal", "nameplate": "normal", "max_health": 5500, "damage": 207, "power_up_table": "tanglewood_trainee",
+      "behaviour": {"notice": 15, "chase_limit": 22, "move_speed": 5.5, "stance": {"move": "chase", "attack": "chugawug_rend"}, "rules": [
+        {"id": "threat", "when": {"engaged": {}}, "once": true, "do": [{"say": {"how": "bubble", "text_ids": [91630, 91628, 91629]}}]},
+        {"id": "spin", "when": {"every": {"ms": 11500, "first_ms": 6500}}, "if": [{"target_within": 3.5}], "do": [{"attack": {"id": "chugawug_whirlwind"}}]}
+      ]}
     },
     "tanglewood_guard": {
-      "definition_id": 950104,
-      "name": "Tanglewood Guard",
-      "name_id": 94370,
-      "model_id": 1016,
-      "rank": "normal"
+      "definition_id": 950104, "name": "Chugawug Archer", "name_id": 90320, "model_id": 1016,
+      "rank": "elite", "nameplate": "normal", "max_health": 13000, "damage": 662, "power_up_table": "tanglewood_trainee",
+      "behaviour": {"notice": 16, "chase_limit": 18, "move_speed": 4.5, "stance": {"move": "keep_away", "min": 6, "max": 14, "attack": "tanglewood_arrow"}, "rules": [
+        {"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"how": "bubble", "text_id": 91395}}]},
+        {"id": "shot", "when": {"every": {"ms": 10000, "first_ms": 4000}}, "if": [{"target_within": 16}], "do": [{"say": {"how": "bubble", "text_id": 91388}}]},
+        {"id": "volley", "when": {"every": {"ms": 10000, "first_ms": 5800}}, "if": [{"target_within": 16}], "do": [{"attack": {"id": "chugawug_volley"}}]}
+      ]}
     },
-    "tanglewood_soldier": {
-      "definition_id": 950103,
-      "name": "Tanglewood Soldier",
-      "name_id": 3892,
-      "model_id": 65,
-      "rank": "normal"
+    "boar": {
+      "definition_id": 1403907, "name": "Warthog", "name_id": 23196, "model_id": 139, "texture_alias": "Default1",
+      "rank": "minion", "nameplate": "hidden", "damage": 136, "max_health": 2350,
+      "behaviour": {"notice": 16, "chase_limit": 20, "move_speed": 6.5, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "nest": {
+      "definition_id": 1403910, "name": "Nibbler Nest", "name_id": 422923, "model_id": 1922,
+      "rank": "object", "nameplate": "normal", "max_health": 6000, "target_radius": 1.5, "death_effect_id": 16323,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+    },
+    "pest": {
+      "definition_id": 930016, "name": "Nettleseed Pest", "name_id": 73988, "model_id": 160, "texture_alias": "man eating fungus",
+      "rank": "minion", "nameplate": "hidden", "damage": 207, "max_health": 2400, "scale": 0.7,
+      "behaviour": {"notice": 11, "chase_limit": 17, "move_speed": 5, "stance": {"move": "chase", "attack": "bite"}, "rules": [
+        {"id": "heart", "when": {"died": {}}, "if": [{"chance": 0.5}], "once": true, "do": [{"drop": {"table": "healing"}}]}
+      ]}
+    },
+    "boulder": {"definition_id": 1403912, "name": "Boulder", "name_id": 6248, "model_id": 727, "rank": "object", "side": "ally", "nameplate": "hidden", "damage": 1},
+    "smith": {"definition_id": 1403908, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338, "rank": "object", "side": "ally", "scale": 1.35, "nameplate": "normal"},
+    "brix": {
+      "definition_id": 1403909, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338,
+      "rank": "boss", "boss": true, "nameplate": "normal", "scale": 1.35, "max_health": 46500, "damage": 699, "target_radius": 1.25,
+      "behaviour": {"notice": 14, "chase_limit": 17, "move_speed": 5, "stance": {"move": "chase", "attack": "melee"}, "rules": [
+        {"id": "impale", "when": {"every": {"ms": 10500, "first_ms": 4600}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]}
+      ]}
+    },
+    "commander_kluggenkrush": {
+      "definition_id": 950105, "name": "Commander Kluggenkrush", "name_id": 90308, "model_id": 409,
+      "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "scale": 1.45, "max_health": 62000, "damage": 966, "target_radius": 1.4,
+      "behaviour": {"notice": 14, "chase_limit": 19, "move_speed": 6, "stance": {"move": "hold", "attack": null}, "rules": [
+        {"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 3200}}]},
+        {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]}
+      ]}
     }
   },
   "actors": {
-    "a1": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        416.45,
-        -86.59,
-        378.7
-      ],
-      "heading": 2.226,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "tanglewood_guard",
-      "at": [
-        413.61,
-        -86.9,
-        378.63
-      ],
-      "heading": 2.079,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        412.89,
-        -86.82,
-        381.58
-      ],
-      "heading": 2.234,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "tanglewood_guard",
-      "at": [
-        413.73,
-        -87.06,
-        375.73
-      ],
-      "heading": 1.851,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "tanglewood_guard",
-      "at": [
-        386.86,
-        -77.33,
-        439.01
-      ],
-      "heading": -1.882,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        385.78,
-        -77.37,
-        441.42
-      ],
-      "heading": -2.196,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "tanglewood_guard",
-      "at": [
-        382.48,
-        -77.87,
-        442.39
-      ],
-      "heading": -2.596,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        389.07,
-        -76.99,
-        435.85
-      ],
-      "heading": -1.513,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        467.1,
-        -62.05,
-        401.25
-      ],
-      "heading": -1.209,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "tanglewood_guard",
-      "at": [
-        466.29,
-        -62.18,
-        398.58
-      ],
-      "heading": -0.979,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        464.21,
-        -62.47,
-        400.91
-      ],
-      "heading": -1.063,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "tanglewood_guard",
-      "at": [
-        466.52,
-        -62.02,
-        404.16
-      ],
-      "heading": -1.452,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "tanglewood_guard",
-      "at": [
-        461.79,
-        -52.5,
-        465.96
-      ],
-      "heading": -2.532,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        460.18,
-        -52.54,
-        468.2
-      ],
-      "heading": -2.824,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "tanglewood_guard",
-      "at": [
-        461.06,
-        -52.47,
-        462.84
-      ],
-      "heading": -2.289,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "tanglewood_soldier",
-      "at": [
-        465.5,
-        -52.53,
-        462.5
-      ],
-      "heading": -1.912,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "commander_kluggenkrush",
-      "at": [
-        444.11,
-        -52.83,
-        474.21
-      ],
-      "heading": 1.594,
-      "boss": true,
-      "scale": 1.45,
-      "dormant": true
-    }
+    "commander": {"definition": "commander", "at": [378.724, -88.964, 394.287], "heading": -2.77, "room": "yard", "interact": {"goal": "briefing", "cursor": 5, "single_use": true, "dialogue_text_id": 91717}},
+    "return_commander": {"definition": "commander", "at": [378.724, -88.964, 394.287], "heading": -2.77, "room": "yard", "dormant": true, "interact": {"goal": "report", "cursor": 5, "single_use": true, "dialogue_text_id": 91719}},
+    "practice_1": {"definition": "guard", "at": [393.459, -88.111, 382.348], "heading": -0.56, "tags": ["practicing"]},
+    "practice_2": {"definition": "guard", "at": [398.208, -88.087, 378.96], "heading": -0.55, "tags": ["practicing"]},
+    "practice_3": {"definition": "guard", "at": [414.903, -87.18, 372.136], "heading": 1.22, "tags": ["practicing"]},
+    "practice_4": {"definition": "guard", "at": [420.789, -86.581, 367.665], "heading": 0.87, "tags": ["practicing"]},
+    "practice_5": {"definition": "guard", "at": [387.78, -88.17, 385.044], "heading": 2.09, "tags": ["practicing"]},
+    "practice_6": {"definition": "guard", "at": [393.898, -88.25, 380.221], "heading": 1.47, "tags": ["practicing"]},
+    "practice_bow_1": {"definition": "bow_guard", "at": [389.99, -87.648, 394.938], "heading": -2.41, "tags": ["practicing"]},
+    "practice_bow_2": {"definition": "bow_guard", "at": [430.407, -86.082, 369.937], "heading": -0.2, "tags": ["practicing"]},
+    "practice_bow_3": {"definition": "bow_guard", "at": [425.239, -86.232, 377.365], "heading": -2, "tags": ["practicing"]},
+    "practice_bow_4": {"definition": "bow_guard", "at": [418.215, -83.05, 360.487], "heading": -0.17, "tags": ["practicing"]},
+    "practice_bow_5": {"definition": "bow_guard", "at": [410.076, -83.05, 366.797], "heading": 0.7, "tags": ["practicing"]},
+    "soldier_1": {"definition": "tanglewood_soldier", "at": [393.459, -88.111, 382.348], "heading": -0.56, "room": "yard", "dormant": true, "tags": ["training"]},
+    "soldier_2": {"definition": "tanglewood_soldier", "at": [398.208, -88.087, 378.96], "heading": -0.55, "room": "yard", "dormant": true, "tags": ["training"]},
+    "soldier_3": {"definition": "tanglewood_soldier", "at": [414.903, -87.18, 372.136], "heading": 1.22, "room": "yard", "dormant": true, "tags": ["training"]},
+    "soldier_4": {"definition": "tanglewood_soldier", "at": [420.789, -86.581, 367.665], "heading": 0.87, "room": "yard", "dormant": true, "tags": ["training"]},
+    "soldier_5": {"definition": "tanglewood_soldier", "at": [387.78, -88.17, 385.044], "heading": 2.09, "room": "yard", "dormant": true, "tags": ["training"]},
+    "soldier_6": {"definition": "tanglewood_soldier", "at": [393.898, -88.25, 380.221], "heading": 1.47, "room": "yard", "dormant": true, "tags": ["training"]},
+    "archer_1": {"definition": "tanglewood_guard", "at": [389.99, -87.648, 394.938], "heading": -2.41, "room": "yard", "dormant": true, "tags": ["training"]},
+    "archer_2": {"definition": "tanglewood_guard", "at": [430.407, -86.082, 369.937], "heading": -0.2, "room": "yard", "dormant": true, "tags": ["training"]},
+    "archer_3": {"definition": "tanglewood_guard", "at": [425.239, -86.232, 377.365], "heading": -2, "room": "yard", "dormant": true, "tags": ["training"]},
+    "archer_4": {"definition": "tanglewood_guard", "at": [418.215, -83.05, 360.487], "heading": -0.17, "room": "yard", "dormant": true, "tags": ["training"], "behaviour": {"mode": "stationary", "notice": 16, "chase_limit": 16, "stance": {"move": "hold", "attack": "tanglewood_arrow"}}},
+    "archer_5": {"definition": "tanglewood_guard", "at": [410.076, -83.05, 366.797], "heading": 0.7, "room": "yard", "dormant": true, "tags": ["training"], "behaviour": {"mode": "stationary", "notice": 16, "chase_limit": 16, "stance": {"move": "hold", "attack": "tanglewood_arrow"}}},
+    "lookout_1": {"definition": "lookout", "room": "yard", "at": [413.653, -83.05, 364.578], "heading": 0.6},
+    "chef_waiting": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34},
+    "chef": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "chef", "cursor": 5, "single_use": true, "dialogue_text_id": 91721}},
+    "return_chef": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "boar_report", "cursor": 5, "single_use": true, "dialogue_text_id": 91723}},
+    "chef_done": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true},
+    "jimmy": {"definition": "jimmy", "room": "kitchen", "at": [387.871, -74.804, 462.661], "heading": 0.7},
+    "pen_1": {"definition": "boar", "at": [381.856, -76.223, 458.239], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "pen_2": {"definition": "boar", "at": [381.511, -76.335, 457.498], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "pen_3": {"definition": "boar", "at": [380.913, -76.541, 456.213], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "pen_4": {"definition": "boar", "at": [380.244, -76.745, 454.778], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "pen_5": {"definition": "boar", "at": [379.661, -76.919, 453.526], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "pen_6": {"definition": "boar", "at": [379.479, -76.974, 453.136], "heading": 1.14, "side": "ally", "tags": ["pen"]},
+    "boar_1": {"definition": "boar", "at": [381.856, -76.223, 458.239], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "boar_2": {"definition": "boar", "at": [381.511, -76.335, 457.498], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "boar_3": {"definition": "boar", "at": [380.913, -76.541, 456.213], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "boar_4": {"definition": "boar", "at": [380.244, -76.745, 454.778], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "boar_5": {"definition": "boar", "at": [379.661, -76.919, 453.526], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "boar_6": {"definition": "boar", "at": [379.479, -76.974, 453.136], "heading": 1.14, "room": "kitchen", "tags": ["escaped"], "dormant": true},
+    "mess_1": {"definition": "guard", "at": [376.362, -76.218, 465.582], "heading": 2},
+    "mess_2": {"definition": "guard", "at": [381.094, -75.872, 464.345], "heading": -1.2},
+    "mess_3": {"definition": "guard", "at": [377.277, -76.722, 459.852], "heading": 1.2},
+    "mess_4": {"definition": "guard", "at": [374.106, -77.322, 458.409], "heading": 1.2},
+    "mess_5": {"definition": "guard", "at": [372.407, -78.212, 452.839], "heading": 1.2},
+    "mess_6": {"definition": "guard", "at": [369.779, -79.329, 442.907], "heading": -0.34},
+    "mess_7": {"definition": "guard", "at": [365.521, -79.449, 446.269], "heading": 2.65},
+    "mess_8": {"definition": "guard", "at": [362.098, -80.357, 434.739], "heading": 1.17},
+    "mess_patrol": {"definition": "guard", "at": [382.049, -76.876, 451.038], "heading": 0.38},
+    "lookout_2": {"definition": "lookout", "room": "kitchen", "at": [405.146, -70.161, 415.702], "heading": -0.91},
+    "lookout_3": {"definition": "lookout", "room": "hill", "at": [462.143, -56.14, 417.33], "heading": -2.63},
+    "boulder_1": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 0, "attack": "rolling_boulder"}},
+    "boulder_2": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 4000, "attack": "rolling_boulder"}},
+    "boulder_3": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 8000, "attack": "rolling_boulder"}},
+    "nest_1": {"definition": "nest", "room": "hill", "at": [445, -65.2, 399]},
+    "nest_2": {"definition": "nest", "room": "hill", "at": [451.5, -63.6, 410.5]},
+    "nest_3": {"definition": "nest", "room": "hill", "at": [463.5, -62.9, 395.5]},
+    "nest_4": {"definition": "nest", "room": "hill", "at": [466, -62.2, 401]},
+    "pest_1": {"definition": "pest", "room": "hill", "at": [443, -65.6, 401], "dormant": true, "tags": ["brood", "nest_1_brood"]},
+    "pest_2": {"definition": "pest", "room": "hill", "at": [444, -65.3, 400], "dormant": true, "tags": ["brood", "nest_1_brood"]},
+    "pest_3": {"definition": "pest", "room": "hill", "at": [446, -65, 401], "dormant": true, "tags": ["brood", "nest_1_brood"]},
+    "pest_4": {"definition": "pest", "room": "hill", "at": [447, -64.8, 398], "dormant": true, "tags": ["brood", "nest_1_brood"]},
+    "pest_5": {"definition": "pest", "room": "hill", "at": [449, -64, 410], "dormant": true, "tags": ["brood", "nest_2_brood"]},
+    "pest_6": {"definition": "pest", "room": "hill", "at": [450, -63.9, 409], "dormant": true, "tags": ["brood", "nest_2_brood"]},
+    "pest_7": {"definition": "pest", "room": "hill", "at": [461, -63, 396], "dormant": true, "tags": ["brood", "nest_3_brood"]},
+    "pest_8": {"definition": "pest", "room": "hill", "at": [462, -62.9, 397], "dormant": true, "tags": ["brood", "nest_3_brood"]},
+    "pest_9": {"definition": "pest", "room": "hill", "at": [464, -62.5, 401], "dormant": true, "tags": ["brood", "nest_4_brood"]},
+    "pest_10": {"definition": "pest", "room": "hill", "at": [465, -62.2, 403], "dormant": true, "tags": ["brood", "nest_4_brood"]},
+    "pest_11": {"definition": "pest", "room": "hill", "at": [456.249, -63.358, 411.124], "dormant": true, "tags": ["brood", "nest_2_brood"]},
+    "pest_12": {"definition": "pest", "room": "hill", "at": [466.069, -62.305, 396.198], "dormant": true, "tags": ["brood", "nest_3_brood"]},
+    "pest_13": {"definition": "pest", "room": "hill", "at": [468.023, -61.85, 397.565], "dormant": true, "tags": ["brood", "nest_4_brood"]},
+    "pest_14": {"definition": "pest", "room": "hill", "at": [469.713, -61.625, 400.74], "dormant": true, "tags": ["brood", "nest_4_brood"]},
+    "forge_guard": {"definition": "guard", "room": "forge", "at": [485.527, -59.46, 413.664], "heading": -1.12},
+    "smith": {"definition": "smith", "room": "forge", "at": [484.453, -59.683, 422.511], "heading": -1.93},
+    "brix": {"definition": "brix", "room": "forge", "at": [484.453, -59.683, 422.511], "heading": -1.93, "dormant": true},
+    "smith_resting": {"definition": "smith", "room": "forge", "at": [484.453, -59.683, 422.511], "heading": -1.93, "dormant": true},
+    "camp_guard_1": {"definition": "guard", "at": [474.523, -59.344, 434.743], "heading": 2.12},
+    "camp_guard_2": {"definition": "guard", "at": [458.692, -54.071, 442.838], "heading": -2.8},
+    "camp_guard_3": {"definition": "guard", "at": [455.164, -54.717, 437.976], "heading": 0.76},
+    "ramp_guard": {"definition": "guard", "room": "camp", "at": [441, -52.6, 439], "heading": 0.9},
+    "camp_bow_1": {"definition": "bow_guard", "at": [444.714, -48.403, 429.477], "heading": -2.63},
+    "camp_bow_2": {"definition": "bow_guard", "at": [440.717, -48.183, 432.092], "heading": -2.63},
+    "gate_guard": {"definition": "guard", "at": [445.745, -52.827, 475.506], "heading": 2.85},
+    "camp_commander": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44},
+    "boss": {"definition": "commander_kluggenkrush", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
+    "victory": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
+    "lookout_4": {"definition": "lookout", "room": "camp", "at": [445.879, -48.422, 427.845], "heading": 0.5},
+    "wall_1": {"definition": "guard", "at": [443.73, -48.403, 429.342], "heading": -2.63},
+    "wall_2": {"definition": "guard", "at": [426.664, -48.472, 440.459], "heading": -2.63},
+    "wall_3": {"definition": "guard", "at": [418.349, -48.965, 447.114], "heading": -2.63},
+    "wall_4": {"definition": "guard", "at": [412.225, -50.486, 474.879], "heading": -1.03},
+    "lookout_5": {"definition": "lookout", "room": "camp", "at": [417.538, -50.253, 482.081], "heading": 2.23}
   },
-  "points": {
-    "w1_tanglewood_soldier": [
-      [
-        440.42,
-        -52.78,
-        472.71
-      ]
-    ],
-    "w1_tanglewood_guard": [
-      [
-        445.56,
-        -52.7,
-        470.77
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tanglewood_soldier",
-          "count": 1,
-          "at": "w1_tanglewood_soldier"
-        },
-        {
-          "definition": "tanglewood_guard",
-          "count": 1,
-          "at": "w1_tanglewood_guard"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 91709,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "briefing", "kind": "collect", "text_id": 91690, "target": {"pickup": "briefing", "actor": "commander"}, "count": 1, "primary": true},
+    {"id": "bonus", "kind": "collect", "text_id": 140991, "target": {"pickup": "lookout_reports", "definition": "lookout"}, "count": 5, "bonus": true},
+    {"id": "yard", "kind": "defeat", "text_id": 91692, "target": {"tag": "training"}, "count": 7, "primary": true},
+    {"id": "report", "kind": "collect", "text_id": 91695, "target": {"pickup": "report", "actor": "return_commander"}, "count": 1, "primary": true},
+    {"id": "chef", "kind": "collect", "text_id": 91697, "target": {"pickup": "chef", "actor": "chef"}, "count": 1, "primary": true},
+    {"id": "boars", "kind": "defeat", "text_id": 91702, "target": {"tag": "escaped"}, "count": 6, "primary": true},
+    {"id": "boar_report", "kind": "collect", "text_id": 91704, "target": {"pickup": "boar_report", "actor": "return_chef"}, "count": 1, "primary": true},
+    {"id": "brix", "kind": "defeat", "text_id": 91707, "target": {"actor": "brix"}, "primary": true},
+    {"id": "main", "kind": "defeat", "text_id": 91709, "target": {"actor": "boss"}, "primary": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "briefing", "when": {"talked": {"tag": "actor:commander"}}, "once": true, "do": [
+
+      {"credit": {"id": "briefing"}},
+      {"on": "practicing", "leave": {}},
+      {"wake": {"tag": "training"}}
+    ]},
+    {"id": "yard_clear", "when": {"objective_done": {"id": "yard"}}, "once": true, "do": [
+      {"on": "actor:commander", "leave": {}},
+      {"wake": {"tag": "actor:return_commander"}}
+    ]},
+    {"id": "report", "when": {"talked": {"tag": "actor:return_commander"}}, "once": true, "do": [
+
+      {"credit": {"id": "report"}},
+      {"on": "actor:chef_waiting", "leave": {}},
+      {"wake": {"tag": "actor:chef"}},
+      {"on": "actor:return_commander", "leave": {}, "wait_ms": 4500}
+    ]},
+    {"id": "request", "when": {"talked": {"tag": "actor:chef"}}, "once": true, "do": [
+
+      {"credit": {"id": "chef"}},
+      {"on": "pen", "leave": {}},
+      {"wake": {"tag": "escaped"}}
+    ]},
+    {"id": "pens_clear", "when": {"objective_done": {"id": "boars"}}, "once": true, "do": [
+      {"on": "actor:chef", "leave": {}},
+      {"wake": {"tag": "actor:return_chef"}}
+    ]},
+    {"id": "boar_report", "when": {"talked": {"tag": "actor:return_chef"}}, "once": true, "do": [
+
+      {"credit": {"id": "boar_report"}},
+      {"on": "actor:return_chef", "leave": {}, "wait_ms": 4500},
+      {"wake": {"tag": "actor:chef_done"}}
+    ]},
+    {"id": "nest_1", "when": {"player_within": {"point": "nest_1", "m": 10}}, "if": [{"tag_alive": {"tag": "actor:chef_done", "min": 1}}, {"tag_alive": {"tag": "actor:nest_1", "min": 1}}], "once": true, "do": [
+      {"on": "actor:nest_1", "animation": {"id": 2001}},
+      {"wake": {"tag": "nest_1_brood"}}
+    ]},
+    {"id": "nest_2", "when": {"player_within": {"point": "nest_2", "m": 10}}, "if": [{"tag_alive": {"tag": "actor:chef_done", "min": 1}}, {"tag_alive": {"tag": "actor:nest_2", "min": 1}}], "once": true, "do": [
+      {"on": "actor:nest_2", "animation": {"id": 2001}},
+      {"wake": {"tag": "nest_2_brood"}}
+    ]},
+    {"id": "nest_3", "when": {"player_within": {"point": "nest_3", "m": 10}}, "if": [{"tag_alive": {"tag": "actor:chef_done", "min": 1}}, {"tag_alive": {"tag": "actor:nest_3", "min": 1}}], "once": true, "do": [
+      {"on": "actor:nest_3", "animation": {"id": 2001}},
+      {"wake": {"tag": "nest_3_brood"}}
+    ]},
+    {"id": "nest_4", "when": {"player_within": {"point": "nest_4", "m": 10}}, "if": [{"tag_alive": {"tag": "actor:chef_done", "min": 1}}, {"tag_alive": {"tag": "actor:nest_4", "min": 1}}], "once": true, "do": [
+      {"on": "actor:nest_4", "animation": {"id": 2001}},
+      {"wake": {"tag": "nest_4_brood"}}
+    ]},
+    {"id": "forge", "when": {"player_within": {"point": "anvil", "m": 16}}, "if": [{"tag_alive": {"tag": "actor:chef_done", "min": 1}}], "once": true, "do": [
+      {"on": "actor:smith", "leave": {}},
+      {"wake": {"tag": "actor:brix"}},
+      {"say": {"text_id": 91752, "how": "notice_green"}}
+    ]},
+    {"id": "final_trial", "when": {"objective_done": {"id": "brix"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:smith_resting"}}
+    ]},
+    {"id": "challenge", "when": {"player_within": {"point": "challenge", "m": 14}}, "if": [{"tag_alive": {"tag": "actor:smith_resting", "min": 1}}], "once": true, "do": [
+      {"on": "actor:camp_commander", "leave": {}},
+      {"wake": {"tag": "actor:boss"}},
+      {"on": "actor:boss", "say": {"text_id": 91757, "how": "red"}, "wait_ms": 250},
+      {"say": {"text_id": 91767, "how": "notice_red"}, "wait_ms": 2750}
+    ]},
+    {"id": "passed", "when": {"objective_done": {"id": "main"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:victory"}},
+      {"on": "actor:victory", "say": {"text_id": 91781, "how": "red"}, "wait_ms": 350},
+      {"say": {"text_id": 91787, "how": "notice_red"}}
+    ]},
+    {"id": "yard_report", "when": {"talked": {"tag": "actor:lookout_1"}}, "once": true, "do": [
+      {"on": "actor:lookout_1", "say": {"text_id": 103518, "how": "bubble"}}, {"credit": {"id": "bonus"}}
+    ]},
+    {"id": "kitchen_report", "when": {"talked": {"tag": "actor:lookout_2"}}, "once": true, "do": [
+      {"on": "actor:lookout_2", "say": {"text_id": 103518, "how": "bubble"}}, {"credit": {"id": "bonus"}}
+    ]},
+    {"id": "hill_report", "when": {"talked": {"tag": "actor:lookout_3"}}, "once": true, "do": [
+      {"on": "actor:lookout_3", "say": {"text_id": 103518, "how": "bubble"}}, {"credit": {"id": "bonus"}}
+    ]},
+    {"id": "camp_report", "when": {"talked": {"tag": "actor:lookout_4"}}, "once": true, "do": [
+      {"on": "actor:lookout_4", "say": {"text_id": 103518, "how": "bubble"}}, {"credit": {"id": "bonus"}}
+    ]},
+    {"id": "gate_report", "when": {"talked": {"tag": "actor:lookout_5"}}, "once": true, "do": [
+      {"on": "actor:lookout_5", "say": {"text_id": 103518, "how": "bubble"}}, {"credit": {"id": "bonus"}}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 62,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76250, 76251, 76252, 76253, 76254, 76255],
+      "11": [76120, 76121, 76122, 76123, 76124, 76125],
+      "12": [76442, 76445, 76446, 76449],
+      "32": [76360, 76361, 76362, 76363, 76364, 76365],
+      "35": [75786, 75787, 75788, 75789, 75790, 75791],
+      "43": [75895, 75896, 75897, 75898, 75899, 75900]
+    },
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 76253, "name_id": 133261, "icon_id": 2494, "job": 2},
@@ -384,38 +361,17 @@
     "wheel_coins": 77
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 23555 'Tanglewood Fort' (title), 91651 (card), objective 76355; icon 311."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/tanglewood_fort.json: difficulty 5, zone 'Briarwood (Nettleseed)', enemies ['Commander Kluggenkrush', 'Blacksmith Brix', 'Chugawug Soldiers', 'Chugawug Archers', 'Battle Warthogs', 'Nettleseed Pests', 'Commander Kluggenkrush', 'Blacksmith Brix']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [-360.28, -83.08, 2403.68]: BJX fork Battles.lua:37 (Npcs.json Id 46216, sh_gates_01.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 28: scene bw_tanglewood_fort, entry, exit, 5 waves, 19 spawns ({'Tanglewood Soldier': 9, 'Tanglewood Guard': 9, 'Commander Kluggenkrush': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1227 is the fork's; ours must be assigned and the scene bw_tanglewood_fort has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 75 coins / 260 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046216: reference Npcs.json Id 46216, model 111, name 23555, at [-360.28, -83.08, 2403.68]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/tanglewood_fort.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/tanglewood_fort.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Tanglewood_Fort.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "video", "evidence": "CamTHGBENk4 94–98s: close-up on Commander, 91719 with Exit while the goal completes. 0–4s, 110–112s and 130–132s demonstrate the other trial hand-offs. (R) Same one-button presentation for those three; the camera transition is not sampled."},
+    {"kind": "client", "evidence": "Global.Text 23555/91651, 91690/91692/91695/91697/91702/91704/91707/91709, 140991–2 and talks 91717/19/21/23. The last line calls the smith Blix, but 91707 and 91744 name Brix. Models.txt, character ADRs and bw_tanglewood_fort_4_4.gcnk; map tiles show one uphill road and wall ramps, not gated rooms."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf pp.26–28 provisional route and counters, pp.29–55 owner coordinates. Use distinct named positions, not repeated Commander rows, the duplicate marching soldier or the unlabeled last measurement. Zone 1227 .hgt ground and .obs deck surfaces. Outside: BJX Battles.lua:37, 46216 sh_gates_01.adr [-360.28,-83.08,2403.68]; recorded door cluster near [-358.1,-83.095,2404.1]."},
+    {"kind": "video", "evidence": "CamTHGBENk4 0–4s talk and two opening goals; 6–94s yard, 4/7 at 22s, lookout at 32–34s, trainees left after seven; 96s return; 104–114s kitchen, Jimmy and Chef; 116–124s fight six boars, 130–132s speak again. Clear approach at 138–140s, magenta nests and red caps at 144–190s, dust, stars and multiple hearts. 192–236s Brix, 246–252s challenge then charge, 286–292s concession and 287 coins, 296–298s door by upper gate."},
+    {"kind": "video", "evidence": "CamTHGBENk4 soldiers 91630 at 6s, 91628 at 10s; archers 91395 then 91388 at 38/42 and 74/78s. Brix 91752 alone in green at 192–198s. Commander in red: 91757 at 246s then 91767 by 250s; 91781 and 91787 together at 286s. Only the first line of each pair has a speaker prefix."},
+    {"kind": "video", "evidence": "kzQwygvZGos 58–68s level 13, five stars, five knockouts and neutral yard; 88–102s kitchen; 134 and 174s Nibbler Nest nameplates and health bars, four sites at the bend; 140–152s sentry beside the ramp; 152–156s Archer Materials, Wood Carving Tool and neutral Commander. 194s bonus 4/5; 220–230s inventory and chat, not a grant frame. 4yBJN2HL04o 30–36, 48–54, 72–84, 90–118s: all five battlements before the first main talk."},
+    {"kind": "wiki", "evidence": "Fanbyte Tanglewood Fort (7fbb1051) and dungeon guide: 62 Stars, six job wheels with a 77-coin slot, 287 members-only, a job clothing piece per player for all five lookouts. Footage and owner count supersede the old four-kill walkthrough."},
+    {"kind": "client", "evidence": "91098/91385 and 426378–9 archer and Volley; 91509–10 Whirlwind and 91514–5 Rend; 91430–1/91646 boulder contact; 422925–6 and 423154 Impale; 426386–7 Kluggenkrush regains 1% every three seconds out of combat. Actor names 90308, 90320, 91078, 91419, 91421, 91728, 91744, 23196 and 73988."},
+    {"kind": "reconstructed", "evidence": "(R) Starts, exit, headings, encounter extents, fall threshold and damage/HP tuned from map and footage, not recorded transforms or server stats. Models by appearance: 409 purple armor, 338 blue smith, 65 soldiers/lookouts, 1016 bows, 221 chef, 14 Jimmy, 139 boars, 160 pests. Waiting, resting and marching NPCs use stationary poses; talks use client lines in bubbles. Boss return positions, timing, attack rotation and threat radii inferred."},
+    {"kind": "client", "evidence": "Global.Text 422923 Nibbler Nest; Models.txt 1922 sg_spawner_plantoid_01, magenta and green texture, ADR amb_oneshot_01 maps to loc_spawn. AnimationTypes 2001; ActorCompositeEffectDefinitions 16323 plantoid despawn."},
+    {"kind": "reconstructed", "evidence": "(R) Four nest centers by registering the red markers in kzQwygvZGos against the client tiles; ramp sentry by cage, lamps and ramp. Heights from zone 1227 terrain. Model 1922, spawn animation, death dust, 10 m activation after Chef, one finite brood per surviving nest and 50% small-heart chance on a pest are inferred. Keep the four owner pest spots, move ten estimated spots to the upper swarms. No extra kill objective. The soldier pool includes adjacent 91629; exact speech timers not recorded."},
+    {"kind": "reconstructed", "evidence": "(R) Three 727 rollers follow sampled terrain at 8 m/s staggered four seconds; exact stream, collision and animation not recovered. 727 ADR and manifest known, mesh and motion not confirmed in installed packs. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
   ]
 }

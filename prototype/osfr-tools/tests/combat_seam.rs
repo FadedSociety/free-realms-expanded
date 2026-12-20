@@ -293,6 +293,7 @@ fn the_frozen_wire_interface_keeps_the_bytes_the_engine_sent_before() {
         swing: true,
         ability: Some(700),
         effect: Some(5409),
+        ..Default::default()
     });
     assert_eq!(named[1][36..40], 5409_i32.to_le_bytes());
     assert_eq!((&named[0], &named[2]), (&hit[0], &hit[2]));

@@ -12,14 +12,16 @@
 //! in NOTICE). Kept: the six kinds, the touch and click rules, the packet order. Changed: the
 //! things are placed on the height grid instead of a navmesh, a run is ticked by the host's
 //! clock, a race is won inside its one time limit (no "slow" half pay), and a loss pays nothing.
-//! Every count, timer and reward is a reconstruction (R): only the names, descriptions, icons and
-//! difficulties are the client's own (`MiniGameData.txt`).
+//! Counts, timers and rewards are reconstructed unless the row cites original gameplay.
 //!
 //! What a TYPE 2 mail-delivery run needs on top of this: the same lifecycle with the client's
 //! "no results page" exit, the Postman ability bar (Mail Toss, Bone Toss), the route order and
 //! mailbox targets; `Kind::Deliver` already visits fixed points in any order.
 
 mod layout;
+mod buckets;
+pub(crate) use buckets::{bucket_quest, bucket_unlocked};
+use buckets::{Bucket, BucketRun};
 pub(crate) mod wire;
 
 use crate::quest_journal::Pin;
@@ -33,6 +35,11 @@ use std::{
 };
 
 pub const CONTENT_FILE: &str = "world_challenges.json";
+
+/// The Mayor gives out the list on the timed treatment step (Global.Text 73835, 73838).
+pub(crate) const FLU_SEASON: u32 = 268;
+/// MiniGameData 236: Nenjai starts the game, not Annabelle.
+pub(crate) const MASTERLESS_NINJA: u32 = 236;
 
 /// (R) Trina's three snowball rounds have no MiniGameData ids. Unlike the other
 /// challenges, they require the matching active quest and the full authored layout.
@@ -56,6 +63,10 @@ const GREEN_FLAG_MODEL: i32 = 371;
 const RED_FLAG_MODEL: i32 = 374;
 /// "WC" in the top bytes: the guids of a run's things (tag, instance, index).
 const THING_GUID_TAG: u64 = 0x5743 << 48;
+
+pub(crate) fn is_challenge_prop(guid: u64) -> bool {
+    guid >> 48 == THING_GUID_TAG >> 48
+}
 const MAX_FILE_BYTES: u64 = 1024 * 1024;
 const MAX_ROWS: usize = 512;
 const MAX_COUNT: u32 = 64;
@@ -142,6 +153,17 @@ impl Tuning {
     }
 }
 
+/// A single disappearing catch target. Both delays run from the successful interaction.
+/// Repeated positions are intentional: each appearance gets its own run-local GUID.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pursuit {
+    pub spots: Vec<[f32; 3]>,
+    pub taunt_id: i32,
+    pub vanish_ms: u64,
+    pub reappear_ms: u64,
+}
+
 /// One goal of a run, in the order the player meets them (the panel grows as they open).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -155,15 +177,25 @@ pub struct Stage {
     /// The client model of what is taken, caught or used (a race uses the flags).
     #[serde(default)]
     pub model_id: i32,
-    /// `Deliver`: the NPC content keys to visit.
+    /// `Deliver`: actors to visit. `Return`: optional existing actor GUID to click
+    /// instead of walking back to the starter.
     #[serde(default)]
     pub recipients: Vec<u64>,
+    /// When present, one simultaneous HUD goal per recipient, in display order.
+    #[serde(default)]
+    pub recipient_goals: Vec<u32>,
+    /// Carry one pickup at a time to its own clickable bucket. All buckets open at Go.
+    #[serde(default)]
+    pub bucket: Option<Bucket>,
     /// The goal's `Global.Text` id.
     pub name_id: u32,
     /// The text over each thing (`Global.Text`), like the live game's "Fireworks"; 0 shows none.
     #[serde(default)]
     pub label_id: i32,
-    /// The composite effect when a `Use` target is used (the fireworks going off); 0 for none.
+    /// One pursued giver instead of simultaneous catch targets.
+    #[serde(default)]
+    pub pursuit: Option<Pursuit>,
+    /// Use/throw effect, or the smoke when a pursued actor disappears; 0 for none.
     #[serde(default)]
     pub effect_id: i32,
 }
@@ -173,8 +205,13 @@ impl Stage {
         !matches!(self.kind, Kind::Deliver | Kind::Return)
     }
 
+    fn goal_count(&self) -> u32 {
+        if self.bucket.is_some() { 2 } else { self.recipient_goals.len().max(1) as u32 }
+    }
+
     fn is_bad(&self) -> bool {
         self.name_id == 0
+            || self.bucket.is_some_and(|b| self.kind != Kind::Carry || b.key == 0 || b.return_goal == 0)
             || !(1..=MAX_COUNT).contains(&self.count)
             || (self.places()
                 && (!self.radius.is_finite() || self.radius <= 0.0 || self.radius > MAX_DISTANCE))
@@ -182,9 +219,22 @@ impl Stage {
                 self.kind,
                 Kind::Collect | Kind::Carry | Kind::Catch | Kind::Use | Kind::Volley
             ) && self.model_id <= 0)
+            || self.pursuit.as_ref().is_some_and(|p| {
+                self.kind != Kind::Catch || self.label_id <= 0 || !self.recipients.is_empty()
+                    || p.taunt_id <= 0 || p.vanish_ms == 0 || p.vanish_ms >= p.reappear_ms
+                    || p.spots.len() != self.count as usize
+                    || !p.spots.iter().flatten().all(|v| v.is_finite())
+            })
             || (self.kind == Kind::Race && self.count < 2)
-            || (self.kind == Kind::Return && self.count != 1)
-            || (self.kind == Kind::Deliver && self.recipients.len() != self.count as usize)
+            || (self.kind == Kind::Return
+                && (self.count != 1 || self.recipients.len() > 1 || self.recipients.first() == Some(&0)))
+            || (self.kind == Kind::Deliver
+                && (self.recipients.len() != self.count as usize
+                    || self.recipients.iter().enumerate().any(|(i, key)| self.recipients[..i].contains(key))))
+            || (!self.recipient_goals.is_empty()
+                && (self.kind != Kind::Deliver
+                    || self.recipient_goals.len() != self.recipients.len()
+                    || self.recipient_goals.contains(&0)))
     }
 }
 
@@ -198,6 +248,9 @@ pub struct Bonus {
     /// A timed bonus; 0 for a collect bonus.
     #[serde(default)]
     pub within_seconds: u32,
+    /// “Less than” excludes the boundary; “or less” includes it.
+    #[serde(default)]
+    pub exclusive: bool,
     #[serde(default)]
     pub collect: Option<BonusCollect>,
     #[serde(default)]
@@ -214,7 +267,8 @@ pub struct BonusCollect {
 }
 
 impl Bonus {
-    fn is_bad(&self) -> bool {
+    /// Shared by content loading and Studio's bonus editor.
+    pub fn is_bad(&self) -> bool {
         if self.name_id == 0 || self.coins > MAX_PAYOUT {
             return true;
         }
@@ -222,6 +276,7 @@ impl Bonus {
             None => !(1..=MAX_SECONDS).contains(&self.within_seconds),
             Some(collect) => {
                 self.within_seconds != 0
+                    || self.exclusive
                     || !(1..=MAX_COUNT).contains(&collect.count)
                     || !collect.radius.is_finite()
                     || collect.radius <= 0.0
@@ -253,6 +308,12 @@ pub struct Challenge {
     /// The text of the "Win the Game" line on the results board.
     pub win_goal_id: u32,
     pub stages: Vec<Stage>,
+    /// A click is required on both required and bonus pickups, even at contact distance.
+    #[serde(default)]
+    pub click_pickups: bool,
+    /// Optional measured [dx, dz] sites relative to the giver, shared by all collect goals.
+    #[serde(default)]
+    pub collect_sites: Vec<[f32; 2]>,
     #[serde(default)]
     pub bonuses: Vec<Bonus>,
     pub coins: u32,
@@ -266,7 +327,11 @@ pub struct Challenge {
 }
 
 impl Challenge {
-    fn check(&self) -> io::Result<()> {
+    pub(crate) fn pursuit(&self) -> Option<&Pursuit> {
+        self.stages.first()?.pursuit.as_ref()
+    }
+
+    fn check(&self, tuning: &Tuning) -> io::Result<()> {
         let bad = self.id == 0
             || self.title.trim().is_empty()
             || self.giver == 0
@@ -283,36 +348,86 @@ impl Challenge {
             || self.stages.len() > MAX_STAGES
             || self.bonuses.len() > MAX_BONUSES
             || self.stages.iter().any(Stage::is_bad)
+            || self.stages.iter().any(|s| s.pursuit.is_some())
+                && (self.stages.len() != 1 || !self.bonuses.is_empty())
+            || self.pursuit().is_some_and(|p| {
+                let waits = self.stages[0].count.saturating_sub(1);
+                p.reappear_ms.saturating_mul(u64::from(waits))
+                    >= u64::from(self.time_limit_seconds) * 1_000
+            })
+            || self.stages.iter().any(|s| s.bucket.is_some()) && !self.valid_bucket_layout()
+            || self.first_goal_id(self.stages.len()) as usize - 1 + self.bonuses.len()
+                + usize::from(self.stages[0].bucket.is_some() || self.pursuit().is_some())
+                > crate::minigame::MAX_GOALS
             || self.bonuses.iter().any(Bonus::is_bad);
         if bad {
             return Err(invalid(format!("world challenge {} is malformed", self.id)));
         }
+        if !self.collect_sites.is_empty() {
+            // Every site must work for any draw, including the smallest-radius bonus.
+            let (mut count, mut radius) = (0, MAX_DISTANCE);
+            for stage in &self.stages {
+                match stage.kind {
+                    Kind::Return => continue,
+                    Kind::Collect => {
+                        count += stage.count;
+                        radius = radius.min(stage.radius);
+                    }
+                    _ => return Err(invalid("collect_sites requires collect and return stages")),
+                }
+            }
+            for goal in self.bonuses.iter().filter_map(|b| b.collect) {
+                count += goal.count;
+                radius = radius.min(goal.radius);
+            }
+            if count == 0 || !(count as usize..=256).contains(&self.collect_sites.len()) {
+                return Err(invalid(format!(
+                    "world challenge {} needs {count} to 256 collect_sites", self.id
+                )));
+            }
+            for (i, &[x, z]) in self.collect_sites.iter().enumerate() {
+                if !(tuning.min_center_distance..=radius).contains(&x.hypot(z))
+                    || self.collect_sites[..i].iter().any(|[a, b]| (x - a).hypot(z - b) < tuning.min_spacing)
+                {
+                    return Err(invalid(format!(
+                        "world challenge {} collect_sites[{i}] violates radius or spacing", self.id
+                    )));
+                }
+            }
+        }
         Ok(())
     }
 
-    fn stage_goal_id(stage: usize) -> u32 {
-        2 + stage as u32
+    fn first_goal_id(&self, stage: usize) -> u32 {
+        2 + self.stages[..stage].iter().map(Stage::goal_count).sum::<u32>()
     }
 
     fn bonus_goal_id(&self, bonus: usize) -> u32 {
-        2 + self.stages.len() as u32 + bonus as u32
+        self.first_goal_id(self.stages.len()) + bonus as u32
     }
 
-    /// The goal record of stage `index`, as the offer lists it and the panel shows it.
-    fn stage_goal(&self, index: usize) -> crate::minigame::Goal {
+    /// Keep the offer, live tracker, pins and verdict on the same goal IDs.
+    fn stage_goals(&self, index: usize, total: u32) -> impl Iterator<Item = crate::minigame::Goal> {
         let stage = &self.stages[index];
-        crate::minigame::Goal {
-            id: Self::stage_goal_id(index),
-            name_id: stage.name_id,
-            description_id: stage.name_id,
-            category: 2,
-            bonus: false,
-            stars: 0,
-            coins: 0,
-            total: stage.count,
-            failure_condition: false,
-            members_only: false,
-        }
+        let first = self.first_goal_id(index);
+        (0..stage.goal_count()).map(move |i| {
+            let name_id = match stage.bucket {
+                Some(b) if b.return_first == (i == 0) => b.return_goal,
+                _ => stage.recipient_goals.get(i as usize).copied().unwrap_or(stage.name_id),
+            };
+            crate::minigame::Goal {
+                id: first + i,
+                name_id,
+                description_id: name_id,
+                category: 2,
+                bonus: false,
+                stars: 0,
+                coins: 0,
+                total: if stage.recipient_goals.is_empty() { total } else { 1 },
+                failure_condition: false,
+                members_only: false,
+            }
+        })
     }
 
     /// The 39/16 offer. The prize preview shows the coins and the stars; the goals are what the
@@ -343,7 +458,9 @@ impl Challenge {
             coins: self.coins as i32,
             ..plain(WIN_GOAL_ID, self.win_goal_id, 1, false)
         }];
-        goals.extend((0..self.stages.len()).map(|i| self.stage_goal(i)));
+        for (i, stage) in self.stages.iter().enumerate() {
+            goals.extend(self.stage_goals(i, stage.count));
+        }
         goals.extend((self.bonuses.iter().enumerate()).map(|(i, b)| {
             let mut goal = plain(self.bonus_goal_id(i), b.name_id, 4, true);
             if let Some(collect) = b.collect {
@@ -352,6 +469,14 @@ impl Challenge {
             goal.coins = b.coins as i32;
             goal
         }));
+        if self.stages[0].bucket.is_some() || self.pursuit().is_some() {
+            // "Complete the task in time!" is a condition, not another visible counter.
+            let timer = if self.pursuit().is_some() { 92034 } else { 93510 };
+            goals.push(Goal {
+                failure_condition: true,
+                ..plain(self.first_goal_id(self.stages.len()), timer, 5, false)
+            });
+        }
         spec.objectives = goals;
         spec
     }
@@ -405,7 +530,7 @@ impl Challenges {
         file.tuning.check()?;
         let mut rows = BTreeMap::new();
         for row in file.challenges {
-            row.check()?;
+            row.check(&file.tuning)?;
             let id = row.id;
             if rows.insert(id, Arc::new(row)).is_some() {
                 return Err(invalid(format!("world challenge {id} is listed twice")));
@@ -486,6 +611,8 @@ pub struct Session {
     started_ms: u64,
     ends_ms: u64,
     next_throw_ms: u64,
+    /// A caught actor stays for its line, then vanishes until the next appearance.
+    caught_at_ms: Option<u64>,
     /// Which stage is open, and its things.
     stage: usize,
     things: Vec<Thing>,
@@ -501,6 +628,7 @@ pub struct Session {
     /// Everything done across the stages: the 39/18 score.
     score: u32,
     carrying: bool,
+    buckets: Option<BucketRun>,
 }
 
 impl Session {
@@ -525,12 +653,35 @@ impl Session {
             setup.ground,
             setup.blocked,
             setup.prop_floor,
-            setup.flat,
+            // Authored pursuits use the measured floors below, not a random scatter.
+            setup.flat || challenge.pursuit().is_some(),
             tuning,
             widest,
         );
         let mut reach = 0.0_f32;
+        // These sites were measured with the obstacle mesh, which a heights-only install lacks.
+        // Never fill a short pool with unverified scatter or leave a bonus impossible.
+        let mut sites: Vec<_> = challenge.collect_sites.iter().filter_map(|[dx, dz]| {
+            field.point(setup.giver[0] + dx, setup.giver[2] + dz)
+        }).collect();
+        rng.shuffle(&mut sites);
+        let mut scatter = |radius, count: u32, rng: &mut Rng| {
+            if challenge.collect_sites.is_empty() {
+                return Some(layout::scatter(&field, radius, count, rng));
+            }
+            let start = sites.len().checked_sub(count as usize)?;
+            Some(sites.split_off(start))
+        };
         let mut laid = Vec::with_capacity(challenge.stages.len());
+        // One shared scatter keeps different pickup types apart, including in Combo.
+        let mut points = None;
+        let buckets = if challenge.stages[0].bucket.is_some() {
+            let total = challenge.stages.iter().map(|s| s.count).sum();
+            points = Some(layout::scatter(&field, widest, total, &mut rng).into_iter());
+            Some(BucketRun::new(challenge, &setup.recipients)?)
+        } else {
+            None
+        };
         for (s, stage) in challenge.stages.iter().enumerate() {
             let tagged = |points: Vec<[f32; 3]>| -> Vec<(u64, [f32; 3])> {
                 (points.into_iter().enumerate())
@@ -538,19 +689,42 @@ impl Session {
                     .collect()
             };
             let positions = match stage.kind {
-                Kind::Return => Vec::new(),
-                Kind::Deliver => (setup.recipients.iter())
-                    .filter(|(key, _)| stage.recipients.contains(key))
-                    .copied()
-                    .collect(),
+                Kind::Carry if stage.bucket.is_some() => {
+                    tagged(points.as_mut()?.take(stage.count as usize).collect())
+                }
+                // Never lower a delivery count or turn a missing click target into a walk-in.
+                Kind::Deliver | Kind::Return => stage.recipients.iter()
+                    .map(|key| setup.recipients.iter().find(|(id, _)| id == key).copied())
+                    .collect::<Option<Vec<_>>>()?,
+                Kind::Catch if stage.pursuit.is_some() => {
+                    let route = stage.pursuit.as_ref()?;
+                    let mut spots = Vec::with_capacity(route.spots.len());
+                    for (i, &[x, mut y, z]) in route.spots.iter().enumerate() {
+                        if flat_distance(setup.giver, [x, y, z]) > stage.radius {
+                            return None;
+                        }
+                        if !setup.flat {
+                            let floor = (setup.ground)(x, z)?;
+                            if (floor - y).abs() > tuning.walk_step {
+                                return None;
+                            }
+                            y = floor;
+                        }
+                        spots.push((guid(setup.instance, s, i), [x, y, z]));
+                    }
+                    spots
+                }
                 Kind::Race => tagged(layout::race_loop(&field, stage.radius, stage.count, &mut rng)),
                 Kind::Volley => tagged(layout::scatter(&field, stage.radius, 1, &mut rng)),
-                _ => tagged(layout::scatter(&field, stage.radius, stage.count, &mut rng)),
+                _ => tagged(scatter(stage.radius, stage.count, &mut rng)?),
             };
             let minimum = match stage.kind {
                 Kind::Return => 0,
                 Kind::Volley => 1,
-                _ if snowball_round(challenge.id) => stage.count,
+                // Chloe's timed return opens only after all six bags, even on rough ground.
+                _ if challenge.id == 234 || snowball_round(challenge.id) || stage.bucket.is_some() => {
+                    stage.count
+                }
                 _ => stage.count.min(2),
             };
             if positions.len() < minimum as usize {
@@ -572,9 +746,8 @@ impl Session {
             let mut laid_out = Vec::new();
             if let Some(collect) = bonus.collect {
                 reach = reach.max(collect.radius);
-                // A rough spot can lay out fewer things than the bonus asks for: the bonus is
-                // simply never made, which is not a plan failure.
-                let points = layout::scatter(&field, collect.radius, collect.count, &mut rng);
+                // A short scatter never qualifies for its full payout.
+                let points = scatter(collect.radius, collect.count, &mut rng)?;
                 for (i, position) in points.into_iter().enumerate() {
                     laid_out.push(Thing {
                         guid: guid(setup.instance, MAX_STAGES + b, i),
@@ -584,8 +757,18 @@ impl Session {
             }
             bonus_laid.push(laid_out);
         }
-        let things = laid.first().cloned()?;
-        let total = goal_total(&challenge.stages[0], &things);
+        let (things, total) = if buckets.is_some() {
+            (Vec::new(), challenge.stages.iter().map(|s| s.count).sum())
+        } else {
+            let first = laid.first()?;
+            let total = goal_total(&challenge.stages[0], first);
+            let things = if challenge.pursuit().is_some() {
+                vec![first.first()?.clone()]
+            } else {
+                first.clone()
+            };
+            (things, total)
+        };
         Some(Self {
             challenge: Arc::clone(challenge),
             tuning: *tuning,
@@ -599,6 +782,7 @@ impl Session {
                 .now_ms
                 .saturating_add(u64::from(challenge.time_limit_seconds) * 1_000),
             next_throw_ms: 0,
+            caught_at_ms: None,
             stage: 0,
             total,
             things,
@@ -609,6 +793,7 @@ impl Session {
             done: 0,
             score: 0,
             carrying: false,
+            buckets,
         })
     }
 
@@ -640,8 +825,9 @@ impl Session {
         &self.challenge.stages[self.stage]
     }
 
-    fn goal_id(&self) -> i32 {
-        Challenge::stage_goal_id(self.stage) as i32
+    fn goal_id(&self, index: usize) -> u32 {
+        let first = self.challenge.first_goal_id(self.stage);
+        if self.current().recipient_goals.is_empty() { first } else { first + index as u32 }
     }
 
     fn spawns(&self) -> bool {
@@ -690,12 +876,12 @@ impl Session {
             return false;
         };
         match bonus.collect {
-            Some(_) => {
-                let laid = self.bonus_laid.get(b).map_or(0, Vec::len);
-                let taken = self.bonus_taken.get(b).map_or(0, BTreeSet::len);
-                laid > 0 && taken == laid
+            Some(collect) => self.bonus_taken[b].len() == collect.count as usize,
+            None => {
+                let elapsed = now_ms.saturating_sub(self.started_ms);
+                let limit = u64::from(bonus.within_seconds) * 1_000;
+                elapsed < limit || (!bonus.exclusive && elapsed == limit)
             }
-            None => self.elapsed_seconds(now_ms) <= bonus.within_seconds,
         }
     }
 
@@ -709,48 +895,73 @@ impl Session {
 
     /// Take one of a collect bonus's things: it goes with a sparkle and the bonus goal's count
     /// moves; the last one completes the goal. Neither ends the run.
-    fn take_bonus(&mut self, b: usize, index: usize) -> Step {
-        let Some(laid) = self.bonus_laid.get(b) else {
+    fn take_bonus(&mut self, mut b: usize, mut index: usize, position: [f32; 3]) -> Step {
+        // Identical actors have no visible tier. Credit the earliest unfinished matching
+        // goal, swapping whole actors so the clicked GUID disappears and cannot pay twice.
+        let Some(mut collect) = self.challenge.bonuses[b].collect else {
             return Step::default();
         };
-        let Some(guid) = laid.get(index).map(|thing| thing.guid) else {
-            return Step::default();
-        };
-        let Some(taken) = self.bonus_taken.get_mut(b) else {
-            return Step::default();
-        };
+        if matches!(self.current().kind, Kind::Collect | Kind::Catch)
+            && self.current().model_id == collect.model_id
+            && let Some(i) = (0..self.things.len()).find(|i| !self.taken.contains(i))
+        {
+            std::mem::swap(&mut self.things[i], &mut self.bonus_laid[b][index]);
+            return self.touch(i, position);
+        }
+        for earlier in 0..b {
+            let Some(goal) = self.challenge.bonuses[earlier].collect else { continue };
+            if goal.model_id != collect.model_id {
+                continue;
+            }
+            let Some(i) = (0..self.bonus_laid[earlier].len())
+                .find(|i| !self.bonus_taken[earlier].contains(i)) else { continue };
+            let (before, after) = self.bonus_laid.split_at_mut(b);
+            std::mem::swap(&mut before[earlier][i], &mut after[0][index]);
+            (b, index, collect) = (earlier, i, goal);
+            break;
+        }
+        let guid = self.bonus_laid[b][index].guid;
+        let taken = &mut self.bonus_taken[b];
         taken.insert(index);
         let goal = self.challenge.bonus_goal_id(b) as i32;
         let mut step = Step::default();
         step.packets.push(wire::remove_with_sparkle(guid));
         step.packets.push(wire::objective_update(goal, taken.len() as i32));
-        if taken.len() == laid.len() {
+        if taken.len() == collect.count as usize {
             step.packets.push(wire::objective_complete(goal, 0));
         }
         step
     }
 
+    fn spawn(&self, index: usize, thing: &Thing) -> Option<Vec<u8>> {
+        let [x, _, z] = thing.position;
+        let yaw = if self.challenge.pursuit().is_some() {
+            (self.giver[0] - x).atan2(self.giver[2] - z)
+        } else {
+            ((thing.guid & 0xff) as f32 * 0.618).fract() * std::f32::consts::TAU
+        };
+        wire::spawn(
+            thing.guid, self.model_for(index), self.current().label_id, thing.position,
+            yaw, self.tuning.click_range,
+        )
+    }
+
     /// The current stage's things going up, and its panel row.
     fn stage_packets(&self) -> Vec<Vec<u8>> {
+        if let Some(buckets) = &self.buckets {
+            return buckets.start(self);
+        }
         let mut packets = Vec::new();
         if self.spawns() {
             for (index, thing) in self.things.iter().enumerate() {
-                let yaw = ((thing.guid & 0xff) as f32 * 0.618).fract() * std::f32::consts::TAU;
-                packets.extend(wire::spawn(
-                    thing.guid,
-                    self.model_for(index),
-                    self.current().label_id,
-                    thing.position,
-                    yaw,
-                    self.tuning.click_range,
-                ));
+                packets.extend(self.spawn(index, thing));
             }
         }
         // A rough spot can lay out fewer than the row asks for: the panel counts what is there.
-        let mut goal = self.challenge.stage_goal(self.stage);
-        goal.total = self.total;
-        packets.push(crate::minigame::goal_row_packet(&goal));
-        packets.push(crate::minigame::goal_activate_packet(&goal));
+        for goal in self.challenge.stage_goals(self.stage, self.total) {
+            packets.push(crate::minigame::goal_row_packet(&goal));
+            packets.push(crate::minigame::goal_activate_packet(&goal));
+        }
         packets
     }
 
@@ -787,9 +998,14 @@ impl Session {
 
     /// The target arrow to the next thing from `from`, or to the giver while carrying.
     fn pin_next(&self, from: [f32; 3]) -> Option<Vec<u8>> {
+        if self.buckets.is_some() || self.challenge.pursuit().is_some() {
+            return None; // No arrow gives away the hiding spot. Buckets pin only on pickup.
+        }
         let open = |i: usize| !self.taken.contains(&i);
-        let target = if self.carrying || self.current().kind == Kind::Return {
-            (0, self.giver)
+        let target = if self.current().kind == Kind::Return {
+            self.things.first().map_or((0, self.giver, 0), |t| (t.guid, t.position, 0))
+        } else if self.carrying {
+            (0, self.giver, 0)
         } else {
             let index = match self.current().kind {
                 Kind::Race => (self.done as usize).min(self.things.len().checked_sub(1)?),
@@ -801,11 +1017,11 @@ impl Session {
             };
             let thing = self.things.get(index)?;
             let guid = if self.spawns() { 0 } else { thing.guid };
-            (guid, thing.position)
+            (guid, thing.position, index)
         };
         Some(Pin::encode(Some(&Pin {
             quest_id: self.challenge.id,
-            objective_id: self.goal_id() as u32,
+            objective_id: self.goal_id(target.2),
             guid: target.0,
             zone_id: self.zone_id,
             position: target.1,
@@ -822,10 +1038,35 @@ impl Session {
         if now_ms >= self.ends_ms {
             return Step::ended(End::TimedOut);
         }
+        if self.buckets.is_some() {
+            return Step::default(); // Visiting either end without clicking does not count.
+        }
+        if let Some(route) = self.challenge.pursuit() {
+            let mut step = Step::default();
+            if let Some(caught) = self.caught_at_ms {
+                let elapsed = now_ms.saturating_sub(caught);
+                if elapsed >= route.vanish_ms && let Some(old) = self.things.pop() {
+                    step.packets.push(crate::abilities::effect_packets::encode_remove_gracefully(
+                        old.guid, self.current().effect_id,
+                    ));
+                }
+                // A late tick can cross both deadlines. Remove before adding, even on a revisit.
+                if elapsed >= route.reappear_ms
+                    && let Some(next) = self.laid[self.stage].get(self.done as usize)
+                {
+                    step.packets.extend(self.spawn(0, next));
+                    self.things.push(next.clone());
+                    self.caught_at_ms = None;
+                }
+            }
+            return step;
+        }
         let t = self.tuning;
         let near = |thing: &Thing, range: f32| flat_distance(position, thing.position) <= range;
-        if let Some((b, index)) = self.bonus_within(t.touch_range, position) {
-            return self.take_bonus(b, index);
+        if !self.challenge.click_pickups
+            && let Some((b, index)) = self.bonus_within(t.touch_range, position)
+        {
+            return self.take_bonus(b, index, position);
         }
         match self.current().kind {
             Kind::Race => {
@@ -835,10 +1076,12 @@ impl Session {
                 }
             }
             Kind::Use | Kind::Volley => {}
+            Kind::Collect | Kind::Catch if self.challenge.click_pickups => {}
+            Kind::Return if !self.things.is_empty() => {}
             kind if kind == Kind::Return || self.carrying => {
                 if flat_distance(position, self.giver) <= t.return_range {
                     self.carrying = false;
-                    return self.progress(position, Step::default());
+                    return self.progress(0, position, Step::default());
                 }
             }
             kind => {
@@ -847,9 +1090,12 @@ impl Session {
                 } else {
                     t.touch_range
                 };
-                if let Some(index) = (0..self.things.len())
-                    .find(|i| !self.taken.contains(i) && near(&self.things[*i], range))
-                {
+                if let Some(index) = (0..self.things.len()).find(|&i| {
+                    let thing = &self.things[i];
+                    // A player on the boardwalk cannot deliver to someone on the sand below.
+                    !self.taken.contains(&i) && near(thing, range)
+                        && (kind != Kind::Deliver || (position[1] - thing.position[1]).abs() <= range)
+                }) {
                     return self.touch(index, position);
                 }
             }
@@ -857,8 +1103,41 @@ impl Session {
         Step::default()
     }
 
+    fn in_click_range(&self, position: [f32; 3], target: [f32; 3]) -> bool {
+        let distance = flat_distance(position, target);
+        let range = self.tuning.click_range;
+        // The actor on another floor is not in reach from directly above or below.
+        if self.challenge.click_pickups || self.current().kind == Kind::Return {
+            distance.hypot(position[1] - target[1]) <= range
+        } else {
+            distance <= range
+        }
+    }
+
     /// A click on actor `guid`: `None` when it is not one of this run's things.
     pub fn click(&mut self, guid: u64, position: [f32; 3], now_ms: u64) -> Option<Step> {
+        if self.buckets.is_some() {
+            return self.bucket_click(guid, position, now_ms);
+        }
+        if let Some(route) = self.challenge.pursuit() {
+            if !is_challenge_prop(guid) {
+                return None;
+            }
+            if now_ms >= self.ends_ms {
+                return Some(Step::ended(End::TimedOut));
+            }
+            let mut step = Step::default();
+            if self.caught_at_ms.is_none() && let Some(target) = self.things.first()
+                && target.guid == guid
+                && (0..3).map(|i| (position[i] - target.position[i]).powi(2)).sum::<f32>()
+                    <= self.tuning.click_range.powi(2)
+            {
+                self.caught_at_ms = Some(now_ms);
+                step.packets.push(crate::chat::string_say(guid, route.taunt_id));
+                step = self.progress(0, position, step);
+            }
+            return Some(step);
+        }
         // Bonus things stay clickable even during a `Return` stage, which spawns nothing.
         if let Some((b, index)) = self.bonus_at(guid) {
             if now_ms >= self.ends_ms {
@@ -873,22 +1152,26 @@ impl Session {
                 .get(b)
                 .and_then(|laid| laid.get(index))
                 .is_some_and(|thing| {
-                    flat_distance(position, thing.position) > self.tuning.click_range
+                    !self.in_click_range(position, thing.position)
                 });
             if taken || far {
                 return Some(Step::default());
             }
-            return Some(self.take_bonus(b, index));
+            return Some(self.take_bonus(b, index, position));
         }
-        if !self.spawns() {
+        let returning = self.current().kind == Kind::Return;
+        if !returning && !self.spawns() {
             return None;
         }
         let index = self.things.iter().position(|t| t.guid == guid)?;
         if now_ms >= self.ends_ms {
             return Some(Step::ended(End::TimedOut));
         }
-        if flat_distance(position, self.things[index].position) > self.tuning.click_range {
+        if !self.in_click_range(position, self.things[index].position) {
             return Some(Step::default());
+        }
+        if returning {
+            return Some(self.progress(index, position, Step::default()));
         }
         if self.current().kind == Kind::Volley {
             if now_ms < self.next_throw_ms {
@@ -918,7 +1201,7 @@ impl Session {
                 step.packets.push(wire::play_effect(thing.guid, effect, thing.position));
             }
             Kind::Use | Kind::Volley | Kind::Deliver => {}
-            Kind::Return => unreachable!("return stages have no actors"),
+            Kind::Return => unreachable!("return clicks are handled before pickup contact"),
             Kind::Collect | Kind::Catch | Kind::Carry | Kind::Race => {
                 step.packets.push(wire::remove_with_sparkle(thing.guid));
             }
@@ -931,29 +1214,32 @@ impl Session {
             step.packets.extend(self.pin_next(position));
             step
         } else {
-            self.progress(position, step)
+            self.progress(index, position, step)
         }
     }
 
     /// Append HUD updates after any actor effects, then advance the stage or end the run.
-    fn progress(&mut self, from: [f32; 3], mut step: Step) -> Step {
+    fn progress(&mut self, index: usize, from: [f32; 3], mut step: Step) -> Step {
         self.done += 1;
         self.score += 1;
-        let goal = self.goal_id();
-        step.packets.push(wire::task_update(goal, self.done as i32));
-        step.packets
-            .push(wire::objective_update(goal, self.done as i32));
+        let goal = self.goal_id(index) as i32;
+        let individual = !self.current().recipient_goals.is_empty();
+        let count = if individual { 1 } else { self.done as i32 };
+        step.packets.push(wire::task_update(goal, count));
+        step.packets.push(wire::objective_update(goal, count));
         step.packets.push(wire::stars_earned(
             self.instance,
             self.challenge.id as i32,
             self.stars_so_far() as i32,
         ));
+        if individual || self.done == self.total {
+            step.packets.push(wire::task_complete(goal));
+            step.packets.push(wire::objective_complete(goal, 0));
+        }
         if self.done < self.total {
             step.packets.extend(self.pin_next(from));
             return step;
         }
-        step.packets.push(wire::task_complete(goal));
-        step.packets.push(wire::objective_complete(goal, 0));
         if self.stage + 1 == self.challenge.stages.len() {
             step.end = Some(End::Won);
             return step;
@@ -980,8 +1266,15 @@ impl Session {
 
     /// Whatever of this stage's things is still standing.
     fn clear_things(&self) -> Vec<Vec<u8>> {
+        if let Some(buckets) = &self.buckets {
+            return buckets.cleanup(self);
+        }
         if !self.spawns() {
             return Vec::new();
+        }
+        if self.challenge.pursuit().is_some() {
+            // Only the current appearance, if any. Never leave a speaking actor on quit.
+            return self.things.iter().map(|t| wire::remove_after(t.guid, 0)).collect();
         }
         let used = matches!(self.current().kind, Kind::Use | Kind::Volley);
         // A target going off stays up while its effect plays.
@@ -1011,10 +1304,24 @@ impl Session {
 
     /// [`Self::cleanup_packets`] and the verdict: the win goal, the bonuses made, or the goal that
     /// was open when it was lost.
-    pub fn ending_packets(&self, won: bool, now_ms: u64) -> Vec<Vec<u8>> {
+    pub fn ending_packets(&self, win_stars: Option<u32>, now_ms: u64) -> Vec<Vec<u8>> {
         let mut packets = self.cleanup_packets();
-        if won {
-            packets.push(wire::objective_complete(WIN_GOAL_ID as i32, self.xp as i32));
+        if let Some(buckets) = &self.buckets {
+            buckets.finish(self, win_stars.is_some(), &mut packets);
+        }
+        if self.challenge.pursuit().is_some() {
+            let timer = self.challenge.first_goal_id(self.challenge.stages.len()) as i32;
+            packets.push(if win_stars.is_some() {
+                wire::objective_complete(timer, 0)
+            } else {
+                wire::objective_fail(timer)
+            });
+        }
+        if let Some(stars) = win_stars {
+            if stars != self.xp {
+                packets.push(wire::stars_earned(self.instance, self.challenge.id as i32, stars as i32));
+            }
+            packets.push(wire::objective_complete(WIN_GOAL_ID as i32, stars as i32));
             for i in 0..self.challenge.bonuses.len() {
                 let id = self.challenge.bonus_goal_id(i) as i32;
                 packets.push(if self.bonus_made(i, now_ms) {
@@ -1023,10 +1330,13 @@ impl Session {
                     wire::objective_fail(id)
                 });
             }
-        } else {
-            let goal = self.goal_id();
-            packets.push(wire::task_fail(goal));
-            packets.push(wire::objective_fail(goal));
+        } else if self.buckets.is_none() {
+            for (i, goal) in self.challenge.stage_goals(self.stage, self.total).enumerate() {
+                if self.current().recipient_goals.is_empty() || !self.taken.contains(&i) {
+                    packets.push(wire::task_fail(goal.id as i32));
+                    packets.push(wire::objective_fail(goal.id as i32));
+                }
+            }
             packets.push(wire::objective_fail(WIN_GOAL_ID as i32));
         }
         packets
@@ -1107,6 +1417,9 @@ mod tests {
             radius: 30.0,
             model_id: 5,
             recipients: Vec::new(),
+            recipient_goals: Vec::new(),
+            bucket: None,
+            pursuit: None,
             name_id: 1,
             label_id: 0,
             effect_id: 0,
@@ -1126,6 +1439,8 @@ mod tests {
             time_limit_seconds: 60,
             win_goal_id: 1,
             stages: vec![stage(kind, count)],
+            click_pickups: false,
+            collect_sites: Vec::new(),
             bonuses: Vec::new(),
             coins: 10,
             xp: 20,
@@ -1168,6 +1483,31 @@ mod tests {
     }
 
     #[test]
+    fn measured_sites_are_shared_without_replacement_and_never_backfilled() {
+        let mut c = (*row(Kind::Collect, 2)).clone();
+        c.bonuses.push(Bonus {
+            name_id: 7,
+            coins: 3,
+            collect: Some(BonusCollect { count: 1, radius: 20.0, model_id: 99 }),
+            ..Bonus::default()
+        });
+        c.collect_sites = vec![[8.0, 0.0], [16.0, 0.0]];
+        assert!(c.check(&tuning()).is_err());
+        c.collect_sites.push([17.0, 0.0]);
+        assert!(c.check(&tuning()).is_err());
+        c.collect_sites[2] = [24.0, 0.0];
+        assert!(c.check(&tuning()).is_err());
+        c.collect_sites[2] = [-8.0, 0.0];
+        c.check(&tuning()).unwrap();
+        let c = Arc::new(c);
+        let run = plan_with(&c, vec![], &|_, _| Some(10.5), false).unwrap();
+        let mut sites: Vec<_> = run.things.iter().chain(&run.bonus_laid[0]).map(|p| p.position).collect();
+        sites.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        assert_eq!(sites, [[-8.0, 10.5, 0.0], [8.0, 10.5, 0.0], [16.0, 10.5, 0.0]]);
+        assert!(plan_with(&c, vec![], &|x, _| (x < 14.0).then_some(10.0), false).is_none());
+    }
+
+    #[test]
     fn walking_over_every_collect_thing_wins() {
         let mut run = plan(&row(Kind::Collect, 4));
         assert_eq!((run.done(), run.total()), (0, 4));
@@ -1181,6 +1521,55 @@ mod tests {
             assert_eq!(step.end.is_some(), n == 3);
         }
         assert_eq!(run.done(), 4);
+    }
+
+    #[test]
+    fn chloes_six_bags_and_return_share_one_deadline() {
+        let games = Challenges::load(&crate::content::bundled_content()).unwrap().unwrap();
+        let chloe = games.get(234).unwrap();
+        let mut run = plan(chloe);
+        let spots = run.laid_positions();
+        let bags = &spots[0];
+        assert_eq!(bags.len(), 6);
+        for &spot in &bags[..5] {
+            assert_eq!(run.tick(0, spot, 2_000).end, None);
+        }
+        assert_eq!(run.tick(0, GIVER, 3_000).end, None, "five bags are not enough");
+        assert_eq!(run.tick(0, bags[5], 4_000).end, None, "still have to return");
+        assert_eq!(run.clone().tick(0, GIVER, 40_000).end, Some(End::TimedOut));
+        assert_eq!(run.tick(0, GIVER, 39_999).end, Some(End::Won));
+
+        // Repeat the seeded scatter with floor only at the giver and two bags.
+        let ground = |x, z| {
+            let spot = [x, GIVER[1], z];
+            (spot == GIVER || bags[..2].contains(&spot)).then_some(GIVER[1])
+        };
+        assert!(plan_with(chloe, vec![], &ground, false).is_none());
+    }
+
+    #[test]
+    fn a_pursuit_never_shortens_its_goal_to_fit_the_ground_or_clock() {
+        let games = Challenges::load(&crate::content::bundled_content()).unwrap().unwrap();
+        let game = games.get(MASTERLESS_NINJA).unwrap();
+        let route = game.pursuit().unwrap();
+        let [x, _, z] = *route.spots.last().unwrap();
+        let ground = |a, b| route.spots.iter()
+            .find(|p| p[0] == a && p[2] == b).map(|p| p[1]);
+        let setup = |floor: &dyn Fn(f32, f32) -> Option<f32>| {
+            let mut row = game.as_ref().clone();
+            // The test giver is the origin; retain the real fitted spot heights and separations.
+            row.stages[0].radius = MAX_DISTANCE;
+            plan_with(&Arc::new(row), vec![], floor, false)
+        };
+        assert_eq!(setup(&ground).unwrap().total(), game.stages[0].count);
+        assert!(setup(&|a, b| if (a, b) == (x, z) { None } else { ground(a, b) }).is_none());
+
+        let mut invalid = game.as_ref().clone();
+        invalid.time_limit_seconds = 1;
+        assert!(invalid.check(games.tuning()).is_err(), "not enough time even with instant catches");
+        invalid.time_limit_seconds = game.time_limit_seconds;
+        invalid.stages[0].pursuit.as_mut().unwrap().spots.pop();
+        assert!(invalid.check(games.tuning()).is_err(), "each catch needs an appearance");
     }
 
     #[test]
@@ -1248,6 +1637,7 @@ mod tests {
         challenge.bonuses.push(Bonus {
             name_id: 7,
             within_seconds: 5,
+            coins: 1,
             ..Bonus::default()
         });
         let run = plan(&Arc::new(challenge));
@@ -1255,10 +1645,20 @@ mod tests {
         let done = |packets: &[Vec<u8>], sub: u8| {
             packets.iter().any(|p| p.starts_with(&[45, 0, sub]) && p[3..7] == id)
         };
-        let quick = run.ending_packets(true, 2_000);
+        assert_eq!(run.bonus_coins(6_000), 1);
+        assert_eq!(run.bonus_coins(6_001), 0);
+        let quick = run.ending_packets(Some(run.xp()), 2_000);
         assert!(done(&quick, 3) && !done(&quick, 4));
-        let slow = run.ending_packets(true, 30_000);
+        let slow = run.ending_packets(Some(run.xp()), 30_000);
         assert!(done(&slow, 4) && !done(&slow, 3));
+
+        let mut strict = (*run.challenge).clone();
+        strict.bonuses[0].exclusive = true;
+        let strict = plan(&Arc::new(strict));
+        assert_eq!(strict.bonus_coins(5_999), 1);
+        assert_eq!(strict.bonus_coins(6_000), 0);
+        assert!(done(&strict.ending_packets(Some(strict.xp()), 5_999), 3));
+        assert!(done(&strict.ending_packets(Some(strict.xp()), 6_000), 4));
     }
 
     #[test]
@@ -1300,7 +1700,7 @@ mod tests {
                 .iter()
                 .any(|p| p.starts_with(&[45, 0, sub]) && p[3..7] == id)
         };
-        let ending = run.ending_packets(true, 2_000);
+        let ending = run.ending_packets(Some(run.xp()), 2_000);
         assert!(done(&ending, 3) && !done(&ending, 4), "the bonus goal completes");
     }
 
@@ -1319,6 +1719,11 @@ mod tests {
         });
         let challenge = Arc::new(challenge);
         let mut run = plan(&challenge);
+        let mut short = plan(&challenge);
+        short.bonus_laid[0].truncate(1);
+        let only = short.bonus_laid[0][0].clone();
+        short.tick(0, only.position, 2_000);
+        assert_eq!(short.bonus_coins(2_000), 0, "a short layout is not a full set");
         let thing = run.bonus_laid[0][0].clone();
         run.click(thing.guid, thing.position, 2_000)
             .expect("a thing of the run");
@@ -1330,7 +1735,7 @@ mod tests {
         assert_eq!(run.bonus_coins(2_000), 0, "one thing short pays nothing");
         let id = 3_i32.to_le_bytes();
         let failed = run
-            .ending_packets(true, 2_000)
+            .ending_packets(Some(run.xp()), 2_000)
             .iter()
             .any(|p| p.starts_with(&[45, 0, 4]) && p[3..7] == id);
         assert!(failed, "the shorted bonus goal fails");
@@ -1449,12 +1854,35 @@ mod tests {
     }
 
     #[test]
+    fn named_deliveries_keep_their_ids_when_stops_arrive_out_of_order() {
+        let mut challenge = (*row(Kind::Deliver, 2)).clone();
+        challenge.stages[0].recipients = vec![11, 12];
+        challenge.stages[0].recipient_goals = vec![101195, 101197];
+        challenge.stages.push(stage(Kind::Return, 1));
+        let challenge = Arc::new(challenge);
+        let a = [20.0, 10.0, 0.0];
+        let b = [0.0, 10.0, 30.0];
+        let mut run = plan_with(&challenge, vec![(12, b), (11, a)], &|_, _| None, true).unwrap();
+        let first = run.tick(0, b, 2_000);
+        assert!(first.packets.contains(&wire::task_complete(3)));
+        assert!(!first.packets.contains(&wire::task_complete(2)));
+        let failed = run.ending_packets(None, 3_000);
+        assert!(failed.contains(&wire::task_fail(2)));
+        assert!(!failed.contains(&wire::task_fail(3)));
+        let next = run.tick(0, a, 4_000);
+        assert!(next.packets.contains(&wire::task_complete(2)));
+        assert!(has(&next.packets, &[47, 0, 1, 4, 0, 0, 0]));
+        assert_eq!(run.tick(0, GIVER, 5_000).end, Some(End::Won));
+    }
+
+    #[test]
     fn a_delivery_visits_each_recipient_once_in_any_order() {
         let mut challenge = (*row(Kind::Deliver, 2)).clone();
         challenge.stages[0].recipients = vec![11, 12];
         challenge.stages[0].radius = 0.0;
         let challenge = Arc::new(challenge);
         let stops = vec![(11, [20.0, 10.0, 0.0]), (12, [0.0, 10.0, 30.0])];
+        assert!(plan_with(&challenge, stops[..1].to_vec(), &|_, _| None, true).is_none());
         let mut run = plan_with(&challenge, stops, &|_, _| None, true).unwrap();
         assert!(run.reach >= 30.0, "the far stop is inside the area");
         let first = run.tick(0, [0.0, 10.0, 30.0], 2_000);
@@ -1668,10 +2096,15 @@ mod tests {
             &dir.join("stores.json"),
         )
         .unwrap();
+        let actors = crate::world::NpcVisibility::load(&dir).unwrap();
         for row in content.rows() {
             assert!(npcs.location(row.giver).is_some(), "{}: giver", row.id);
+            for bucket in row.stages.iter().filter_map(|s| s.bucket) {
+                assert!(npcs.location(bucket.key).is_some(), "{}: bucket {}", row.id, bucket.key);
+            }
             for stop in row.stages.iter().flat_map(|s| &s.recipients) {
-                assert!(npcs.location(*stop).is_some(), "{}: recipient", row.id);
+                assert!(npcs.location(*stop).is_some() || actors.actor_position(*stop).is_some(),
+                    "{}: recipient {stop}", row.id);
             }
         }
     }

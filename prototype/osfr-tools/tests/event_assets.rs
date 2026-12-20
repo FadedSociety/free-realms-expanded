@@ -23,7 +23,7 @@ use osfr_tools::{
     client_areas::ClientAreas,
     encounter::EncounterEngine,
     event_calendar::Mode,
-    harvest_nodes::{GatheringNodes, NodeChange},
+    harvest_nodes::{Denied, GatheringNodes, NodeChange},
     world::{NpcVisibility, Placement},
 };
 use serde_json::{Value, json};
@@ -312,14 +312,27 @@ fn event_pickups_stand_only_while_their_event_runs() {
     let first = nodes.sync(0, false);
     assert!(shown(&first).is_disjoint(&candy), "closed until the calendar names the event");
     let any = *candy.iter().next().unwrap();
-    assert!(nodes.admit_pickup(any, 0, [0.0; 3], false, true).is_err());
-    nodes.set_running_events(&["halloween".to_owned()].into());
-    assert!(candy.is_subset(&shown(&nodes.sync(1, false))), "the event brings them");
+    let actor = nodes.actors().find(|node| node.guid == any).unwrap();
+    let (zone, position) = (actor.zone_id, actor.position);
+    let click = |nodes: &GatheringNodes| nodes.admit_pickup(any, zone, position, false, true);
+    assert_eq!(click(&nodes), Err(Denied::NotNeeded));
+    let halloween = ["halloween".to_owned()].into();
+    nodes.set_running_events(&halloween);
+    assert!(shown(&nodes.sync(1, false)).is_disjoint(&candy), "the event alone is not a quest");
+    assert_eq!(click(&nodes), Err(Denied::NotNeeded));
+    let goals = candy.iter().map(|guid| nodes.pickup_kind(*guid).unwrap().to_owned()).collect();
+    nodes.set_pickup_objectives(goals);
+    assert!(candy.is_subset(&shown(&nodes.sync(2, false))), "open goals in season bring them");
+    assert_eq!(click(&nodes), Ok(()));
     nodes.set_running_events(&BTreeSet::new());
-    let hidden: BTreeSet<u64> = (nodes.sync(2, false).iter())
+    let hidden: BTreeSet<u64> = (nodes.sync(3, false).iter())
         .filter_map(|c| if let NodeChange::Hide { guid, .. } = c { Some(*guid) } else { None })
         .collect();
     assert_eq!(hidden, candy, "the end takes exactly them");
+    assert_eq!(click(&nodes), Err(Denied::Gone), "a stale click with an open goal");
+    nodes.set_running_events(&halloween);
+    assert!(candy.is_subset(&shown(&nodes.sync(4, false))));
+    assert_eq!(click(&nodes), Ok(()));
 }
 
 /// Entrances and battle starters: the Crafty Robgoblins holiday battle (Snow Days) and Stone

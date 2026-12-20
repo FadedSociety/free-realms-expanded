@@ -12,16 +12,11 @@
   "place": {
     "zone": 1207,
     "arena": "sh_bat_cave",
-    "arrive": [
-      453.29,
-      88.18,
-      431.36
-    ],
-    "exit_door": [
-      414.92,
-      80.0,
-      196.4
-    ]
+    "arrive": [420.27, 92.93, 437.19],
+    "heading": [0.477, 0, -0.879],
+    "exit_door": [322.1, 80.04, 244.3],
+    "exit_requires_use": true,
+    "fall_below": 65
   },
   "rules": {
     "knockouts": 5,
@@ -37,400 +32,170 @@
     }
   },
   "kinds": {
-    "deep_cave_bat": {
-      "definition_id": 1404401,
-      "name": "Deep Cave Bat",
-      "name_id": 6451,
-      "model_id": 28,
-      "rank": "normal"
-    },
-    "swarming_shrieker": {
-      "definition_id": 1404402,
-      "name": "Swarming Shrieker",
-      "name_id": 6452,
-      "model_id": 29,
-      "rank": "normal"
-    },
-    "elder_deep_bat": {
-      "definition_id": 1404403,
-      "name": "Elder Deep Bat",
-      "name_id": 6450,
-      "model_id": 28,
-      "rank": "normal"
-    },
-    "echolyss_the_bat_king": {
-      "definition_id": 1404419,
-      "name": "Echolyss, the Bat King",
-      "name_id": 6449,
-      "model_id": 379,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "deep_cave_bat": {"definition_id": 1404401, "name": "Deep Cave Bat", "name_id": 6451, "model_id": 28, "rank": "minion", "nameplate": "hidden", "max_health": 1050, "behaviour": {"notice": 13, "move_speed": 7.5}},
+    "swarming_shrieker": {"definition_id": 1404402, "name": "Swarming Shrieker", "name_id": 6452, "model_id": 29, "rank": "minion", "nameplate": "hidden", "max_health": 1050, "behaviour": {"notice": 18, "move_speed": 7.5}},
+    "elder_deep_bat": {"definition_id": 1404403, "name": "Elder Deep Bat", "name_id": 6450, "model_id": 28, "rank": "tough", "nameplate": "prominent", "max_health": 5100, "scale": 1.4, "power_up_table": "cave_guardian", "behaviour": {"notice": 13, "move_speed": 5}},
+    "calren": {"definition_id": 1404404, "name": "Calren, the Lost Miner", "name_id": 45981, "model_id": 10, "rank": "tough", "nameplate": "prominent", "power_up_table": "cave_guardian", "behaviour": {"notice": 13, "move_speed": 5, "rules": [{"id": "spin", "when": {"engaged": {}}, "once": true, "do": [{"attack": {"id": "miner_spin"}}]}]}, "max_health": 6600},
+    "bat_spawner": {"definition_id": 1404405, "name": "Bat Spawner", "name_id": 419628, "model_id": 1915, "rank": "object", "max_health": 6600, "nameplate": "normal", "target_radius": 2, "death_effect_id": 16322, "overhead_effect_id": 16391},
+    "tunnel": {"definition_id": 1404406, "name": "Screechling Tunnel", "name_id": 422699, "model_id": 1915, "rank": "object", "side": "ally", "nameplate": "normal"},
+    "screechling": {"definition_id": 1404407, "name": "Enraged Screechling", "name_id": 422701, "model_id": 29, "rank": "minion", "nameplate": "hidden", "max_health": 1850, "behaviour": {"notice": 32, "chase_limit": 42, "move_speed": 7.5}},
+    "echolyss_the_bat_king": {"definition_id": 1404419, "name": "Echolyss, the Bat King", "name_id": 6449, "model_id": 379, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "normal", "max_health": 12500, "behaviour": {"notice": 15, "move_speed": 6, "reach": 3.5, "rules": [{"id": "scream", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "bat_call", "wait_ms": 2000}}, {"attack": {"id": "echolyss_scream", "wait_ms": 500}}, {"stance": {"move": "chase", "attack": "melee"}}]}], "spacing": 0, "stance": {"move": "hold", "attack": null}}, "overhead_effect_id": 5486}
   },
   "actors": {
-    "g1": {
-      "definition": "deep_cave_bat",
-      "at": [
-        423.73,
-        85.52,
-        411.29
-      ],
-      "heading": 0.712,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "swarming_shrieker",
-      "at": [
-        425.36,
-        85.1,
-        408.8
-      ],
-      "heading": 0.474,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "elder_deep_bat",
-      "at": [
-        424.87,
-        85.96,
-        414.05
-      ],
-      "heading": 0.828,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "swarming_shrieker",
-      "at": [
-        421.87,
-        80.8,
-        366.33
-      ],
-      "heading": 0.181,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "elder_deep_bat",
-      "at": [
-        419.38,
-        80.77,
-        367.72
-      ],
-      "heading": 0.434,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "deep_cave_bat",
-      "at": [
-        421.43,
-        80.88,
-        369.74
-      ],
-      "heading": 0.31,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "elder_deep_bat",
-      "at": [
-        439.58,
-        82.19,
-        330.12
-      ],
-      "heading": -0.877,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "deep_cave_bat",
-      "at": [
-        441.64,
-        82.59,
-        332.08
-      ],
-      "heading": -1.096,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "swarming_shrieker",
-      "at": [
-        437.0,
-        82.64,
-        332.74
-      ],
-      "heading": -0.918,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "deep_cave_bat",
-      "at": [
-        431.26,
-        81.03,
-        294.51
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "swarming_shrieker",
-      "at": [
-        429.27,
-        81.44,
-        292.73
-      ],
-      "heading": 0.84,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "elder_deep_bat",
-      "at": [
-        433.16,
-        80.94,
-        291.96
-      ],
-      "heading": -0.641,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "swarming_shrieker",
-      "at": [
-        428.35,
-        80.0,
-        256.53
-      ],
-      "heading": 1.444,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "elder_deep_bat",
-      "at": [
-        425.17,
-        80.01,
-        255.47
-      ],
-      "heading": 1.403,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "deep_cave_bat",
-      "at": [
-        428.3,
-        79.95,
-        259.82
-      ],
-      "heading": 1.711,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "elder_deep_bat",
-      "at": [
-        410.86,
-        81.64,
-        232.11
-      ],
-      "heading": 0.234,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "deep_cave_bat",
-      "at": [
-        413.31,
-        81.34,
-        234.4
-      ],
-      "heading": -0.001,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "swarming_shrieker",
-      "at": [
-        410.43,
-        81.24,
-        236.12
-      ],
-      "heading": 0.43,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "echolyss_the_bat_king",
-      "at": [
-        418.91,
-        80.0,
-        196.81
-      ],
-      "heading": -0.279,
-      "boss": true,
-      "dormant": true
-    }
+    "slope_1": {"definition": "deep_cave_bat", "at": [424.27, 85.46, 410.98], "heading": 2.067},
+    "slope_2": {"definition": "deep_cave_bat", "at": [427, 85.25, 410], "heading": 2.067},
+    "slope_3": {"definition": "deep_cave_bat", "at": [431, 84.43, 406], "heading": 2.067},
+    "carts_1": {"definition": "deep_cave_bat", "at": [430.51, 82.63, 386.23], "heading": 0.328},
+    "carts_2": {"definition": "deep_cave_bat", "at": [436.92, 82.76, 386.23], "heading": 0.328},
+    "ore_1": {"definition": "deep_cave_bat", "at": [456.39, 88.85, 435.5], "heading": -2.812},
+    "ore_2": {"definition": "deep_cave_bat", "at": [463.92, 88.5, 433.3], "heading": 2.582},
+    "ore_3": {"definition": "deep_cave_bat", "at": [466.57, 88.45, 432.73], "heading": -2.666},
+    "ore_4": {"definition": "deep_cave_bat", "at": [469.91, 88.31, 430.68], "heading": -2.07},
+    "gallery_1": {"definition": "deep_cave_bat", "at": [424.6, 81.18, 373.51], "heading": 0.082},
+    "gallery_2": {"definition": "deep_cave_bat", "at": [418.03, 80.96, 372.42], "heading": 0.754},
+    "gallery_3": {"definition": "deep_cave_bat", "at": [413.97, 81.01, 371.81], "heading": 0.868},
+    "gallery_4": {"definition": "deep_cave_bat", "at": [415.9, 80.76, 369.3], "heading": 0.661},
+    "junction_1": {"definition": "deep_cave_bat", "at": [431.96, 82.74, 343.81], "heading": 3.0},
+    "junction_2": {"definition": "deep_cave_bat", "at": [426.09, 82.24, 336.96], "heading": 1.865},
+    "junction_3": {"definition": "deep_cave_bat", "at": [435.53, 82.11, 329.59], "heading": 0.126},
+    "junction_4": {"definition": "deep_cave_bat", "at": [438.03, 81.19, 325.88], "heading": 0.136},
+    "junction_5": {"definition": "deep_cave_bat", "at": [442.13, 80.99, 326.1], "heading": 0.475},
+    "junction_6": {"definition": "deep_cave_bat", "at": [443.35, 82.47, 331.82], "heading": 1.019},
+    "junction_7": {"definition": "deep_cave_bat", "at": [444.48, 81.3, 327.62], "heading": 0.707},
+    "fork_1": {"definition": "deep_cave_bat", "at": [447, 80.35, 300], "heading": -0.245},
+    "fork_2": {"definition": "deep_cave_bat", "at": [444, 80.46, 296], "heading": -0.05},
+    "fork_3": {"definition": "deep_cave_bat", "at": [451, 80.19, 295], "heading": -0.364},
+    "fork_4": {"definition": "deep_cave_bat", "at": [453, 80.24, 302], "heading": -0.62},
+    "fork_5": {"definition": "deep_cave_bat", "at": [455, 80.26, 304], "heading": -0.785},
+    "fork_6": {"definition": "deep_cave_bat", "at": [458, 80.26, 310], "heading": -1.19},
+    "fork_7": {"definition": "deep_cave_bat", "at": [456, 80.11, 291], "heading": -0.48},
+    "fork_8": {"definition": "deep_cave_bat", "at": [451, 80.09, 287], "heading": -0.269},
+    "ledge_1": {"definition": "deep_cave_bat", "at": [410.27, 81.31, 291.66], "heading": 1.003},
+    "ledge_2": {"definition": "deep_cave_bat", "at": [409.42, 81.31, 298.92], "heading": 1.891},
+    "ledge_3": {"definition": "deep_cave_bat", "at": [402.31, 79.91, 301.87], "heading": 2.699},
+    "ledge_4": {"definition": "deep_cave_bat", "at": [398.81, 79.97, 296.47], "heading": 1.648},
+    "ledge_5": {"definition": "deep_cave_bat", "at": [389.52, 79.96, 297.95], "heading": 1.65},
+    "bridge_1": {"definition": "deep_cave_bat", "at": [377.24, 79.91, 321.15], "heading": 0.429},
+    "bridge_2": {"definition": "deep_cave_bat", "at": [373.42, 80.07, 326.11], "heading": 1.084},
+    "bridge_3": {"definition": "deep_cave_bat", "at": [374.72, 80.43, 331.02], "heading": 1.62},
+    "bridge_4": {"definition": "deep_cave_bat", "at": [370.05, 80.39, 325.23], "heading": 1.404},
+    "bridge_5": {"definition": "deep_cave_bat", "at": [386.08, 79.87, 329.7], "heading": 1.703},
+    "bridge_6": {"definition": "deep_cave_bat", "at": [393.65, 79.85, 331.91], "heading": 1.571},
+    "bridge_7": {"definition": "deep_cave_bat", "at": [393.12, 80.12, 339.02], "heading": 2.223},
+    "purple_1": {"definition": "deep_cave_bat", "at": [426, 80.14, 250], "heading": 0.3},
+    "purple_2": {"definition": "deep_cave_bat", "at": [422, 79.83, 257], "heading": 0.6},
+    "purple_3": {"definition": "deep_cave_bat", "at": [429, 79.91, 261], "heading": 0.9},
+    "purple_4": {"definition": "deep_cave_bat", "at": [434, 80.0, 255], "heading": 0.95},
+    "loop_1": {"definition": "swarming_shrieker", "at": [415, 80.05, 211], "heading": 0.45},
+    "loop_2": {"definition": "swarming_shrieker", "at": [418, 80.0, 205], "heading": 0.25},
+    "loop_3": {"definition": "swarming_shrieker", "at": [423, 80.02, 207], "heading": -0.74},
+    "loop_4": {"definition": "swarming_shrieker", "at": [423, 81.63, 183], "heading": 0.32},
+    "loop_5": {"definition": "swarming_shrieker", "at": [426, 80.64, 182], "heading": 0.41},
+    "loop_6": {"definition": "swarming_shrieker", "at": [401, 88.17, 185], "heading": 1.82},
+    "loop_7": {"definition": "swarming_shrieker", "at": [404, 88.06, 185], "heading": 1.42},
+    "conveyor_1": {"definition": "deep_cave_bat", "at": [436, 86.83, 235], "heading": 1.4},
+    "conveyor_2": {"definition": "deep_cave_bat", "at": [449, 86.91, 234], "heading": 1.42},
+    "conveyor_3": {"definition": "deep_cave_bat", "at": [453, 87.54, 222], "heading": 0.4},
+    "calren": {"definition": "calren", "at": [442.07, 86.91, 237.27], "heading": -0.436},
+    "elder_1": {"definition": "elder_deep_bat", "at": [373.08, 80.18, 298.94], "heading": 0.881, "tint_alias": "bat2"},
+    "elder_2": {"definition": "elder_deep_bat", "at": [434.4, 95.5, 196.6], "heading": -0.436, "tint_alias": "bat2"},
+    "elder_3": {"definition": "elder_deep_bat", "at": [423.2, 80.01, 254.2], "heading": 0.245, "tint_alias": "bat2"},
+    "torch_1": {"definition": "deep_cave_bat", "at": [410.42, 79.78, 269.57], "heading": -1.633},
+    "torch_2": {"definition": "deep_cave_bat", "at": [405.76, 79.61, 271.2], "heading": -2.459},
+    "torch_3": {"definition": "deep_cave_bat", "at": [397.2, 80.13, 266.66], "heading": 1.917},
+    "torch_4": {"definition": "deep_cave_bat", "at": [387.01, 80.0, 269.97], "heading": 1.868},
+    "torch_5": {"definition": "deep_cave_bat", "at": [382.92, 80.15, 263.66], "heading": 1.519},
+    "crystals_1": {"definition": "deep_cave_bat", "at": [356.66, 80.31, 254.81], "heading": -2.608},
+    "crystals_2": {"definition": "deep_cave_bat", "at": [352.17, 80.9, 252.73], "heading": 2.929},
+    "crystals_3": {"definition": "deep_cave_bat", "at": [348.04, 81.05, 248.35], "heading": 2.099},
+    "crystals_4": {"definition": "deep_cave_bat", "at": [349.2, 82.07, 243.95], "heading": 1.273},
+    "crystals_5": {"definition": "deep_cave_bat", "at": [356.39, 83.85, 239.0], "heading": 0.014},
+    "web_1": {"definition": "bat_spawner", "at": [470.59, 87.54, 424.07], "heading": -2.02, "behaviour": {"mode": "stationary", "notice": 23, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 23}], "do": [{"summon": {"kind": "web_1_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "web_1_bat_1": {"definition": "swarming_shrieker", "at": [470.59, 87.54, 424.07], "heading": -2.02, "dormant": true, "tags": ["brood", "web_1_brood", "replenishing"]},
+    "web_1_bat_2": {"definition": "swarming_shrieker", "at": [470.59, 87.54, 424.07], "heading": -2.02, "dormant": true, "tags": ["brood", "web_1_brood", "replenishing"]},
+    "web_1_bat_3": {"definition": "swarming_shrieker", "at": [470.59, 87.54, 424.07], "heading": -2.02, "dormant": true, "tags": ["brood", "web_1_brood", "replenishing"]},
+    "web_1_bat_4": {"definition": "swarming_shrieker", "at": [470.59, 87.54, 424.07], "heading": -2.02, "dormant": true, "tags": ["brood", "web_1_brood", "replenishing"]},
+    "web_2": {"definition": "bat_spawner", "at": [410.28, 91.14, 223.14], "heading": 2.792, "behaviour": {"mode": "stationary", "notice": 23, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 23}], "do": [{"summon": {"kind": "web_2_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "web_2_bat_1": {"definition": "swarming_shrieker", "at": [410.28, 91.14, 223.14], "heading": 2.792, "dormant": true, "tags": ["brood", "web_2_brood", "replenishing"]},
+    "web_2_bat_2": {"definition": "swarming_shrieker", "at": [410.28, 91.14, 223.14], "heading": 2.792, "dormant": true, "tags": ["brood", "web_2_brood", "replenishing"]},
+    "web_2_bat_3": {"definition": "swarming_shrieker", "at": [410.28, 91.14, 223.14], "heading": 2.792, "dormant": true, "tags": ["brood", "web_2_brood", "replenishing"]},
+    "web_2_bat_4": {"definition": "swarming_shrieker", "at": [410.28, 91.14, 223.14], "heading": 2.792, "dormant": true, "tags": ["brood", "web_2_brood", "replenishing"]},
+    "web_3": {"definition": "bat_spawner", "at": [350.99, 88.22, 216.3], "heading": -0.212, "behaviour": {"mode": "stationary", "notice": 23, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 23}], "do": [{"summon": {"kind": "web_3_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "web_3_bat_1": {"definition": "swarming_shrieker", "at": [350.99, 88.22, 216.3], "heading": -0.212, "dormant": true, "tags": ["brood", "web_3_brood", "replenishing"]},
+    "web_3_bat_2": {"definition": "swarming_shrieker", "at": [350.99, 88.22, 216.3], "heading": -0.212, "dormant": true, "tags": ["brood", "web_3_brood", "replenishing"]},
+    "web_3_bat_3": {"definition": "swarming_shrieker", "at": [350.99, 88.22, 216.3], "heading": -0.212, "dormant": true, "tags": ["brood", "web_3_brood", "replenishing"]},
+    "web_3_bat_4": {"definition": "swarming_shrieker", "at": [350.99, 88.22, 216.3], "heading": -0.212, "dormant": true, "tags": ["brood", "web_3_brood", "replenishing"]},
+    "boss": {"definition": "echolyss_the_bat_king", "at": [304.74, 82.64, 260.86], "heading": 1.727, "boss": true},
+    "west_tunnel": {"definition": "tunnel", "at": [321.3, 80.53, 237.4], "heading": -0.464, "dormant": true, "tags": ["tunnels"]},
+    "west_screechling": {"definition": "screechling", "at": [321.3, 80.53, 237.4], "heading": -0.464, "dormant": true, "tags": ["brood", "king_bats"]},
+    "east_tunnel": {"definition": "tunnel", "at": [321.4, 80.77, 266.3], "heading": -2.246, "dormant": true, "tags": ["tunnels"]},
+    "east_screechling": {"definition": "screechling", "at": [321.4, 80.77, 266.3], "heading": -2.246, "dormant": true, "tags": ["brood", "king_bats"]}
   },
-  "points": {
-    "w1": [
-      [
-        421.79,
-        80.0,
-        195.01
-      ],
-      [
-        417.64,
-        80.0,
-        193.07
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "elder_deep_bat",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "swarming_shrieker",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 6467,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 6467, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 6611, "target": {"definition": "elder_deep_bat"}, "count": 3, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "bat_call", "when": {"signal": {"name": "bat_call"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"say": {"text_id": 422697, "how": "notice_red"}}, {"signal": {"name": "open_tunnels"}, "wait_ms": 3000}]},
+    {"id": "open_tunnels", "when": {"signal": {"name": "open_tunnels"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"wake": {"tag": "tunnels"}}, {"effect": {"id": 15984}, "on": "tunnels", "wait_ms": 250}, {"animation": {"id": 2001}, "on": "tunnels"}, {"signal": {"name": "release_bats"}, "wait_ms": 850}, {"leave": {}, "on": "tunnels", "wait_ms": 5000}]},
+    {"id": "release_bats", "when": {"signal": {"name": "release_bats"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"wake": {"tag": "king_bats"}}]}
   ],
   "rewards": {
-    "coins": 25,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75738, 75739, 75740, 75741, 75742, 75743, 75744, 75745, 75746, 75747, 75748, 75749],
+      "43": [75859, 75860, 75861, 75862, 75863, 75864, 75865, 75866, 75867, 75868, 75869, 75870],
+      "11": [76084, 76085, 76086, 76087, 76088, 76089, 76090, 76091, 76092, 76093, 76094, 76095],
+      "2": [76214, 76215, 76216, 76217, 76218, 76219, 76220, 76221, 76222, 76223, 76224, 76225],
+      "32": [76324, 76325, 76326, 76327, 76328, 76329, 76330, 76331, 76332, 76333, 76334, 76335],
+      "12": [76394, 76397, 76398, 76401, 76402, 76405, 76406, 76409]
+    },
     "job_xp": 50,
     "wheel": [
       {"item_id": 75092, "name_id": 131976, "icon_id": 3153, "job": 2},
+      {"item_id": 76222, "name_id": 133230, "icon_id": 5377, "job": 2},
       {"item_id": 75391, "name_id": 131135, "icon_id": 553, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75409, "name_id": 131153, "icon_id": 3717, "job": 2},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
       {"item_id": 75062, "name_id": 131946, "icon_id": 3221, "job": 11},
+      {"item_id": 76092, "name_id": 133100, "icon_id": 5342, "job": 11},
       {"item_id": 75326, "name_id": 131070, "icon_id": 553, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
       {"item_id": 75344, "name_id": 131088, "icon_id": 3717, "job": 11},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
       {"item_id": 75152, "name_id": 132036, "icon_id": 3157, "job": 12},
-      {"item_id": 75521, "name_id": 131265, "icon_id": 553, "job": 12},
-      {"item_id": 75539, "name_id": 131283, "icon_id": 3717, "job": 12},
       {"item_id": 76405, "name_id": 133413, "icon_id": 5048, "job": 12},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
+      {"item_id": 75521, "name_id": 131265, "icon_id": 553, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
+      {"item_id": 75539, "name_id": 131283, "icon_id": 3717, "job": 12},
       {"item_id": 75122, "name_id": 132006, "icon_id": 3099, "job": 32},
+      {"item_id": 76332, "name_id": 133340, "icon_id": 5797, "job": 32},
       {"item_id": 75456, "name_id": 131200, "icon_id": 553, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
       {"item_id": 75474, "name_id": 131218, "icon_id": 3717, "job": 32},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
       {"item_id": 75002, "name_id": 131886, "icon_id": 3110, "job": 35},
-      {"item_id": 75196, "name_id": 130940, "icon_id": 553, "job": 35},
-      {"item_id": 75214, "name_id": 130958, "icon_id": 3717, "job": 35},
       {"item_id": 75746, "name_id": 132754, "icon_id": 2388, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
+      {"item_id": 75196, "name_id": 130940, "icon_id": 553, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75214, "name_id": 130958, "icon_id": 3717, "job": 35},
       {"item_id": 75032, "name_id": 131916, "icon_id": 3130, "job": 43},
+      {"item_id": 75867, "name_id": 132875, "icon_id": 4981, "job": 43},
       {"item_id": 75261, "name_id": 131005, "icon_id": 553, "job": 43},
-      {"item_id": 75279, "name_id": 131023, "icon_id": 3717, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75279, "name_id": 131023, "icon_id": 3717, "job": 43}
     ],
     "wheel_coins": 49,
     "drops": []
   },
   "source": [
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Echolyss, the Bat King: model 379 (screecher_boss.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 8: scene sh_bat_cave, 6 groups standing at the start, 1 coming later, the boss Echolyss, the Bat King last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 6456, 6457, icon 661 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sh_bat_cave needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14044*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/the_bat_cave.json, its notes page and the fork battle; under the id (14044) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_the_bat_cave_a00b3c.html); the generator's default was 15"
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:The Bat Cave!' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_The_Bat_Cave.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "video", "evidence": "8gUe0ib37K8 (Ninja) 87–93s: arrive between blue crystals; three red bats take 2490 each. Side room 102–106s: web under red arrow near the lamp. 210–218s: Echolyss already present, 2/3 bonus still incomplete on victory. 221–229s: blue Exit marker and use prompt."},
+    {"kind": "video", "evidence": "R-92eVzRIGM (Brawler) 15–32s: unlabelled red bats. 35–42s, 72–80s and 114–119s: blue Elder Deep Bats; third pays Peek-a-Boo Brawler Pants at 118.8 before collecting the 21-coin pile. Calren beside the conveyor at 148–154s. 186–194s: Bat Spawner, black centre with blue web, pale wings, red arrow and dust on destruction."},
+    {"kind": "video", "evidence": "R-92eVzRIGM 203–212s: red scream before damage, orange rings, Screechling Tunnel at 207.4, two additional radar contacts by 209.3 while the boss still lives. 8gUe0ib37K8 212–224s: same two contacts by 216.6 before the lethal hit; surviving bats attack after the kill. Boss bar lingers at zero."},
+    {"kind": "video", "evidence": "8gUe0ib37K8 131–138s: two sides of the junction; 169–173s: Elder with red bats near purple crystals. R-92eVzRIGM 87–102s: pale bats under the high ledge and on the climb, 148–150s: red bats by the conveyor. Registered radar peaks refine the two branch Elders and Exit. (R) Counts, stationary anchors for mobile dots and grouping in crowded passages are estimates, not one bat per pixel peak."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.87–91: sh_bat_cave, eight groups, three webs, three elders, Calren and boss. Positions fitted to collision floors. Video overrides the tentative post-kill summon and the fork’s guarded boss at the upper side passage."},
+    {"kind": "client", "evidence": "Global.Text 6449–52, 6467, 6611, 6661, 45981, 419628, 422697/99/701. Models 28 bat_01 (bat2 blue), 29 screecher_01, 379 screecher_boss, 10 ghostdwarf_m_miner_01, 1915 sg_spawner_spider_01 com_spawn. Composite 16334/16322 spider web spawn/despawn."},
+    {"kind": "wiki", "evidence": "FR_Place_The_Bat_Cave: 21 coins each for three elders and Calren. Roving Archer and Hedge or Journeyman Wizard bonus clothing. The 100 member coins at boss defeat are separate from these four piles."},
+    {"kind": "reconstructed", "evidence": "(R) Two additional slope guards and two tunnel positions from Ninja radar relative to sh_bat_cave tiles. Eight positions around the reported fourth-group centre estimated. Minion types, sizes, speeds, trigger ranges, interval and four active bats per web inferred. Two non-interactive web openings, timing and dust 15984 approximate. No guard-clear or bonus requirement."},
+    {"kind": "reconstructed", "evidence": "(R) 5100 Elder, 6600 Calren/web and 12500 boss health estimated from Brawler 1357/2714 bar changes. Wizard body-neutral pieces only. Medic’s Necklace of Regeneration II has no item definition; the other five wheels suggest the Ring of Energy II. Knockout count from the wiki, existing score, level gate and XP retained. No member entitlement inferred from a video. Fight 14044 needs one native load of sh_bat_cave with this roster, especially the upper deck, web holes, bat tints and boss effects."},
+    {"kind": "video", "evidence": "8gUe0ib37K8 236.9–247s: Blade, Sekkou Ninja Armwraps, Ring, Battle Item Mystery Pack, Shard and coins. Wins the armwraps. Scorecard separates 42 regular coins from the 100 member bonus. Dungeons_Battles Doc p.88: five item slots plus coins per job, and two clothing sets per job for the Elders. Pack 10482, locale 6666, icon 973 in release inventory."}
   ]
 }

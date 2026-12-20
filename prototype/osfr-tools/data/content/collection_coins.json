@@ -9,7 +9,9 @@
     "lxzxrus_base": "lab/references/Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be src/Resources/CollectionNodeSpawns/1/*-exploration-coins-*.json",
     "lxzxrus_fixes": "lab/references/Lxzxrus-Free-Realms-Server@65ec688f3e51249ca8a9c979b3938386748f7195 blackspore-exploration-coins-elite.json, briarwood-exploration-coins-rare.json (unmerged branch origin/collections/exploration-fixes; row 4493 is our spawn 9700004493)",
     "sanctuary": "lab/references/Sanctuary-main-20261019@10f129e7f3e2094304d20ccee6e3f7136a5e889d src/Resources/CollectionCoins.json, Sunstone Valley only, its 311/312 swap undone (entry -8 into 311, +8 into 312)",
-    "pairing": "playtest: a community playtester checked it against the basis its source names (not 2014 evidence); id-order: paired by id order, unchecked (R)",
+    "pairing": "playtest: original Snowhill footage or a community playtest against the basis its source names; landmark: reconstructed from a named site, guide or video; id-order: unchecked (R)",
+    "landmarks": "Entry names: client Global.Text via the collection catalogue. Actor positions: npc_spawns_extra.json. Guides: Free Realms Wikibase FR Collection pages by set (fanbyte-fr-full-20261112). Video ids and seconds refer to original playthroughs. X increases north, Z east.",
+    "playtests": "Lxzxrus-Free-Realms-Server-20261102@8531c6dca28b1927886924aad7e0d845261cd44c docs/research/exploration-collections.md, Checked in game. Community observations, not retail coordinates.",
     "pickup_range": "(R) Sanctuary@10f129e src/Sanctuary.Game/Zones/BaseZone.cs:909 CollectionCoin InteractRange 12; not recovered from the client"
   },
   "records": [
@@ -28,6 +30,67 @@
         {
           "kind": "playtest",
           "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@65ec688 docs/research/exploration-collections.md 'Checked in game': playtester named each coin's place from the original game's guides and videos"
+        }
+      ]
+    },
+    {
+      "spawn_guid": 9700004496,
+      "legacy_npc_id": null,
+      "tier": "rare",
+      "collection_id": 266,
+      "entry_id": 1953,
+      "previous_binding": {
+        "spawn": 100000002483
+      },
+      "pairing": "landmark",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Pixiewood Mist. LKEWRMmbVeQ 16-24s and retpwoHKYN8 22-28s: swim to the east moat waterfall. Pickup minimaps near -1248/544 and -1250/534."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wikibase: Sanctuary Rare Exploration, Pixiewood Mist location hint."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 9700004497,
+      "legacy_npc_id": null,
+      "tier": "rare",
+      "collection_id": 266,
+      "entry_id": 1954,
+      "previous_binding": "unplaced",
+      "pairing": "landmark",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "A Royal way in. izJUKBDwzAs 4-24s: swim under the entrance bridge. Minimap near -1335/310, Finn 44 m, Rio Cloudjumps 24 m."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wikibase: Sanctuary Rare Exploration, A Royal way in location hint."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 9700004498,
+      "legacy_npc_id": null,
+      "tier": "rare",
+      "collection_id": 276,
+      "entry_id": 1986,
+      "previous_binding": {
+        "spawn": 100000004467
+      },
+      "pairing": "landmark",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Bridge View. QE-EFgLW8EI 30-36s: pickup and Bridge View banner on the wooded ledge. Minimap near -135/-485; RdFC2N87-3c 8-12s."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wikibase: Wilds Northwest Rare Exploration, Bridge View location hint."
         }
       ]
     },
@@ -54,12 +117,15 @@
       "legacy_npc_id": 2090,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2046,
-      "pairing": "id-order",
+      "entry_id": 2048,
+      "previous_binding": {
+        "spawn": 100000002092
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2090 CollectionEntryId=2046"
+          "kind": "landmark",
+          "evidence": "Id=2090: Off The Wall. Hank Highjump launch pad; 4Y2sOrvk1Lo 24-26s."
         }
       ]
     },
@@ -68,12 +134,15 @@
       "legacy_npc_id": 2091,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2047,
-      "pairing": "id-order",
+      "entry_id": 2049,
+      "previous_binding": {
+        "spawn": 100000002093
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2091 CollectionEntryId=2047"
+          "kind": "landmark",
+          "evidence": "Id=2091: Down By The Sea. Tree below the launch pad by the sea; hSUL9DiG9k8 18-20s."
         }
       ]
     },
@@ -82,12 +151,15 @@
       "legacy_npc_id": 2092,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2048,
-      "pairing": "id-order",
+      "entry_id": 2053,
+      "previous_binding": {
+        "spawn": 100000002101
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2092 CollectionEntryId=2048"
+          "kind": "landmark",
+          "evidence": "Id=2092: Oceanfront Property. Bridge north of the Luxurious Homes (Sundancer); B0MJB_43Mys 48-58s."
         }
       ]
     },
@@ -96,12 +168,15 @@
       "legacy_npc_id": 2093,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2049,
-      "pairing": "id-order",
+      "entry_id": 2050,
+      "previous_binding": {
+        "spawn": 100000002094
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2093 CollectionEntryId=2049"
+          "kind": "landmark",
+          "evidence": "Id=2093: Cliff Diving. Offshore arch west of the homes; h8cat5auEqA 50-56s."
         }
       ]
     },
@@ -110,12 +185,15 @@
       "legacy_npc_id": 2094,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2050,
-      "pairing": "id-order",
+      "entry_id": 2052,
+      "previous_binding": {
+        "spawn": 100000002096
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2094 CollectionEntryId=2050"
+          "kind": "landmark",
+          "evidence": "Id=2094: Sea-cret Spot. Swim southeast from the arch to the cliff near the dojo; uhM3h5OTPNk 42-48s."
         }
       ]
     },
@@ -138,12 +216,15 @@
       "legacy_npc_id": 2096,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2052,
-      "pairing": "id-order",
+      "entry_id": 2046,
+      "previous_binding": {
+        "spawn": 100000002090
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2096 CollectionEntryId=2052"
+          "kind": "landmark",
+          "evidence": "Id=2096: Water Off The Beach. Post Office waterfall near Enve LeStamp; nML-OqGdS7I 18-24s."
         }
       ]
     },
@@ -206,12 +287,15 @@
       "legacy_npc_id": 2101,
       "tier": "elite",
       "collection_id": 289,
-      "entry_id": 2053,
-      "pairing": "id-order",
+      "entry_id": 2047,
+      "previous_binding": {
+        "spawn": 100000002091
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2101 CollectionEntryId=2053"
+          "kind": "landmark",
+          "evidence": "Id=2101: Just Hanging Out. Palm near the Pet Center by Tazinna; 1gt4j8_A5Hc 42-50s."
         }
       ]
     },
@@ -252,12 +336,19 @@
       "legacy_npc_id": 2104,
       "tier": "rare",
       "collection_id": 270,
-      "entry_id": 1968,
-      "pairing": "id-order",
+      "entry_id": 1969,
+      "previous_binding": {
+        "spawn": 100000002106
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-rare.json Id=2104 CollectionEntryId=1968"
+          "kind": "landmark",
+          "evidence": "Id=2104: Snowy Peaks. Brewery overlook; vdnGQfKZEpQ 48-52s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -266,12 +357,19 @@
       "legacy_npc_id": 2105,
       "tier": "elite",
       "collection_id": 285,
-      "entry_id": 2020,
-      "pairing": "id-order",
+      "entry_id": 2022,
+      "previous_binding": {
+        "spawn": 100000002108
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-elite.json Id=2105 CollectionEntryId=2020"
+          "kind": "landmark",
+          "evidence": "Id=2105: Wugachug Lookout. Hill northwest of the warpstone; lO-Y93qFcgA 22-24s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -280,12 +378,19 @@
       "legacy_npc_id": 2106,
       "tier": "rare",
       "collection_id": 270,
-      "entry_id": 1969,
-      "pairing": "id-order",
+      "entry_id": 1968,
+      "previous_binding": {
+        "spawn": 100000002104
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-rare.json Id=2106 CollectionEntryId=1969"
+          "kind": "landmark",
+          "evidence": "Id=2106: The Ledge of Relaxation. Ledge west of the warpstone; 4Jrh9LNnFII 17-18s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -308,12 +413,19 @@
       "legacy_npc_id": 2108,
       "tier": "elite",
       "collection_id": 285,
-      "entry_id": 2022,
-      "pairing": "id-order",
+      "entry_id": 2020,
+      "previous_binding": {
+        "spawn": 100000002105
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-elite.json Id=2108 CollectionEntryId=2022"
+          "kind": "landmark",
+          "evidence": "Id=2108: Pine For Cover. Tree ledge east of the warpstone; 3RTWouOotsQ 16-18s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -698,12 +810,19 @@
       "legacy_npc_id": 2302,
       "tier": "elite",
       "collection_id": 290,
-      "entry_id": 2054,
-      "pairing": "id-order",
+      "entry_id": 2056,
+      "previous_binding": {
+        "spawn": 100000002307
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-elite.json Id=2302 CollectionEntryId=2054"
+          "kind": "landmark",
+          "evidence": "Id=2302: Party Tent. Tent beside Sugaboo; HO9U3RD8Zu4 16-18s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -712,12 +831,19 @@
       "legacy_npc_id": 2303,
       "tier": "rare",
       "collection_id": 271,
-      "entry_id": 1941,
-      "pairing": "id-order",
+      "entry_id": 1971,
+      "previous_binding": {
+        "spawn": 100000002306
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-rare.json Id=2303 CollectionEntryId=1941"
+          "kind": "landmark",
+          "evidence": "Id=2303: A Sunny Harvest. Northwest sunflower patch; xegFab8oaRk 28-30s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -726,12 +852,19 @@
       "legacy_npc_id": 2304,
       "tier": "rare",
       "collection_id": 271,
-      "entry_id": 1970,
-      "pairing": "id-order",
+      "entry_id": 1941,
+      "previous_binding": {
+        "spawn": 100000002303
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-rare.json Id=2304 CollectionEntryId=1970"
+          "kind": "landmark",
+          "evidence": "Id=2304: Rooted grip. Western tree roots; Oa-JwM60kJQ 26-28s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -740,12 +873,19 @@
       "legacy_npc_id": 2305,
       "tier": "elite",
       "collection_id": 290,
-      "entry_id": 2055,
-      "pairing": "id-order",
+      "entry_id": 2057,
+      "previous_binding": {
+        "spawn": 100000002308
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-elite.json Id=2305 CollectionEntryId=2055"
+          "kind": "landmark",
+          "evidence": "Id=2305: I Stand Alone. Solitary tree on the outer bank; JMmHnklaj5Y 14-18s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -754,12 +894,19 @@
       "legacy_npc_id": 2306,
       "tier": "rare",
       "collection_id": 271,
-      "entry_id": 1971,
-      "pairing": "id-order",
+      "entry_id": 1970,
+      "previous_binding": {
+        "spawn": 100000002304
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-rare.json Id=2306 CollectionEntryId=1971"
+          "kind": "landmark",
+          "evidence": "Id=2306: Under the over. North bridge; FOJVb7GWaag 11-12s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -768,12 +915,19 @@
       "legacy_npc_id": 2307,
       "tier": "elite",
       "collection_id": 290,
-      "entry_id": 2056,
-      "pairing": "id-order",
+      "entry_id": 2055,
+      "previous_binding": {
+        "spawn": 100000002305
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-elite.json Id=2307 CollectionEntryId=2056"
+          "kind": "landmark",
+          "evidence": "Id=2307: Up The Tree. Westernmost tree above the roots; CK-yDBVnOO8 16-28s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -782,12 +936,19 @@
       "legacy_npc_id": 2308,
       "tier": "elite",
       "collection_id": 290,
-      "entry_id": 2057,
-      "pairing": "id-order",
+      "entry_id": 2058,
+      "previous_binding": {
+        "spawn": 100000002309
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-elite.json Id=2308 CollectionEntryId=2057"
+          "kind": "landmark",
+          "evidence": "Id=2308: 24 Hour Shade. Outer river by the launch pad east of Joona; KKhn_Dw9s10 22-28s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -796,12 +957,19 @@
       "legacy_npc_id": 2309,
       "tier": "elite",
       "collection_id": 290,
-      "entry_id": 2058,
-      "pairing": "id-order",
+      "entry_id": 2054,
+      "previous_binding": {
+        "spawn": 100000002302
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/merry-vale-exploration-coins-elite.json Id=2309 CollectionEntryId=2058"
+          "kind": "landmark",
+          "evidence": "Id=2309: A Hilly Hiding Place. High northern ledge above the launch pads; 2zl_IwuD2WI 46-52s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Merry Vale Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -810,12 +978,17 @@
       "legacy_npc_id": 2473,
       "tier": "rare",
       "collection_id": 266,
-      "entry_id": 1936,
-      "pairing": "id-order",
+      "entry_id": 1955,
+      "previous_binding": "unplaced",
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=2473 CollectionEntryId=1936"
+          "kind": "landmark",
+          "evidence": "Id=2473: Over the Rainbow. Western moat waterfall; Hz7CY5zZ7MI 28-34s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Rare Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -824,12 +997,19 @@
       "legacy_npc_id": 2474,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2059,
-      "pairing": "id-order",
+      "entry_id": 2060,
+      "previous_binding": {
+        "spawn": 100000002475
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2474 CollectionEntryId=2059"
+          "kind": "landmark",
+          "evidence": "Id=2474: Spying On The Warriors. Inner circle by the Royal Guards; 5RAOH7l2x_A 46s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -838,12 +1018,19 @@
       "legacy_npc_id": 2475,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2060,
-      "pairing": "id-order",
+      "entry_id": 2059,
+      "previous_binding": {
+        "spawn": 100000002474
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2475 CollectionEntryId=2060"
+          "kind": "landmark",
+          "evidence": "Id=2475: Sunset Cliffs. Cliffs west of the barracks overlook."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -852,12 +1039,19 @@
       "legacy_npc_id": 2476,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2061,
-      "pairing": "id-order",
+      "entry_id": 2062,
+      "previous_binding": {
+        "spawn": 100000002477
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2476 CollectionEntryId=2061"
+          "kind": "landmark",
+          "evidence": "Id=2476: Shallow Water. Water behind the ironworks by Steelbloom."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -866,12 +1060,19 @@
       "legacy_npc_id": 2477,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2062,
-      "pairing": "id-order",
+      "entry_id": 2063,
+      "previous_binding": {
+        "spawn": 100000002478
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2477 CollectionEntryId=2062"
+          "kind": "landmark",
+          "evidence": "Id=2477: Tree Cover. Tree beyond the ironworks falls."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -880,12 +1081,19 @@
       "legacy_npc_id": 2478,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2063,
-      "pairing": "id-order",
+      "entry_id": 2064,
+      "previous_binding": {
+        "spawn": 100000002479
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2478 CollectionEntryId=2063"
+          "kind": "landmark",
+          "evidence": "Id=2478: Left Falls. Waterfall east of the cavern entrance."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -894,12 +1102,19 @@
       "legacy_npc_id": 2479,
       "tier": "elite",
       "collection_id": 291,
-      "entry_id": 2064,
-      "pairing": "id-order",
+      "entry_id": 2061,
+      "previous_binding": {
+        "spawn": 100000002476
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2479 CollectionEntryId=2064"
+          "kind": "landmark",
+          "evidence": "Id=2479: Up The Palace Walls. West palace wall opposite Anura; Z6RnQ9rEesQ 50-56s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -950,12 +1165,19 @@
       "legacy_npc_id": 2483,
       "tier": "rare",
       "collection_id": 266,
-      "entry_id": 1953,
-      "pairing": "id-order",
+      "entry_id": 1936,
+      "previous_binding": {
+        "spawn": 100000002473
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=2483 CollectionEntryId=1953"
+          "kind": "landmark",
+          "evidence": "Id=2483: Break my Fall. Memorial Caverns waterfall near Lorna; g6mBk_gSfu4 12-18s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Rare Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1212,26 +1434,38 @@
       "legacy_npc_id": 4434,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2012,
-      "pairing": "id-order",
+      "entry_id": 2018,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4434 CollectionEntryId=2012"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3098; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4434 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: 5_7sO6sWn5g 42s"
         }
       ]
     },
     {
       "spawn_guid": 100000004435,
       "legacy_npc_id": 4435,
-      "tier": "elite",
-      "collection_id": 284,
-      "entry_id": 2013,
-      "pairing": "id-order",
+      "tier": "rare",
+      "collection_id": 265,
+      "entry_id": 1948,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4435 CollectionEntryId=2013"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3099; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4435 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "video",
+          "evidence": "HbE2tt4aMAg 32s: Rare Exploration Coin at Perry's Lookout, not Elite. Minimap 34.3/162.3."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: HbE2tt4aMAg 32s (Rare prompt)"
         }
       ]
     },
@@ -1240,12 +1474,16 @@
       "legacy_npc_id": 4436,
       "tier": "rare",
       "collection_id": 265,
-      "entry_id": 1935,
-      "pairing": "id-order",
+      "entry_id": 1950,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-rare.json Id=4436 CollectionEntryId=1935"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3100; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4436 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=386170)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: ZZc9_Rx2_ZE 32s"
         }
       ]
     },
@@ -1254,12 +1492,16 @@
       "legacy_npc_id": 4437,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2014,
-      "pairing": "id-order",
+      "entry_id": 2017,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4437 CollectionEntryId=2014"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3101; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4437 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: R0F3breqLUc 24-30s; wstXCsranVg 230s (R: mine interior by miner 3680, not a surface match)"
         }
       ]
     },
@@ -1268,12 +1510,16 @@
       "legacy_npc_id": 4438,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2015,
-      "pairing": "id-order",
+      "entry_id": 2016,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4438 CollectionEntryId=2015"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3102; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4438 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: gEi7O6pbnQQ 24s"
         }
       ]
     },
@@ -1282,12 +1528,16 @@
       "legacy_npc_id": 4439,
       "tier": "rare",
       "collection_id": 265,
-      "entry_id": 1947,
-      "pairing": "id-order",
+      "entry_id": 1935,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-rare.json Id=4439 CollectionEntryId=1947"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3103; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4439 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=386170)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: _a9VF878icg 24s"
         }
       ]
     },
@@ -1296,12 +1546,16 @@
       "legacy_npc_id": 4440,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2016,
-      "pairing": "id-order",
+      "entry_id": 2019,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4440 CollectionEntryId=2016"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3104; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4440 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: YxvolFOnaJM 116s"
         }
       ]
     },
@@ -1310,12 +1564,16 @@
       "legacy_npc_id": 4441,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2017,
-      "pairing": "id-order",
+      "entry_id": 2014,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4441 CollectionEntryId=2017"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3105; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4441 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: VbQdQrHe-bM 32s"
         }
       ]
     },
@@ -1324,12 +1582,16 @@
       "legacy_npc_id": 4442,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2018,
-      "pairing": "id-order",
+      "entry_id": 2013,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4442 CollectionEntryId=2018"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3106; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4442 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: NTph7dAxMyw 24-28s"
         }
       ]
     },
@@ -1338,12 +1600,16 @@
       "legacy_npc_id": 4443,
       "tier": "rare",
       "collection_id": 265,
-      "entry_id": 1948,
-      "pairing": "id-order",
+      "entry_id": 1949,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-rare.json Id=4443 CollectionEntryId=1948"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3107; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4443 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=386170)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: GuCIu1IFgs0 48s"
         }
       ]
     },
@@ -1352,12 +1618,16 @@
       "legacy_npc_id": 4444,
       "tier": "elite",
       "collection_id": 284,
-      "entry_id": 2019,
-      "pairing": "id-order",
+      "entry_id": 2015,
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/snowhill-exploration-coins-elite.json Id=4444 CollectionEntryId=2019"
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3108; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4444 (ModelId=818, ModelFileName=env_icon_snowhill.adr, NameId=4412)."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: yzP9I27aJB8 44s"
         }
       ]
     },
@@ -1366,16 +1636,15 @@
       "legacy_npc_id": 4445,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2188,
-      "pairing": "id-order",
+      "entry_id": 2189,
+      "previous_binding": {
+        "spawn": 100000004446
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4445 CollectionId=312 EntryId=2196 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4445 CollectionEntryId=90001 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4445: Abandoned Mine. Rumble Ridge mine near Golmie and Junkmaker Jort; Mgm7Ux7ee9k 16-20s."
         }
       ]
     },
@@ -1384,16 +1653,15 @@
       "legacy_npc_id": 4446,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2189,
-      "pairing": "id-order",
+      "entry_id": 2188,
+      "previous_binding": {
+        "spawn": 100000004445
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4446 CollectionId=312 EntryId=2197 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4446 CollectionEntryId=90002 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4446: Wheelie Pete's Roadhouse. FabledRealmsAreas.xml AMB_Emit_Roadhouse_Sign, Wheelie Pete nearby; GWo-qqBTpc4 14s."
         }
       ]
     },
@@ -1402,16 +1670,15 @@
       "legacy_npc_id": 4447,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2196,
-      "pairing": "id-order",
+      "entry_id": 2202,
+      "previous_binding": {
+        "spawn": 100000004462
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4447 CollectionId=311 EntryId=2188 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4447 CollectionEntryId=90011 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4447: Vulture Alley. Cluster of vulture_sunstone.adr actors within 10 m."
         }
       ]
     },
@@ -1420,16 +1687,15 @@
       "legacy_npc_id": 4448,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2190,
-      "pairing": "id-order",
+      "entry_id": 2191,
+      "previous_binding": {
+        "spawn": 100000004451
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4448 CollectionId=312 EntryId=2198 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4448 CollectionEntryId=90003 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4448: The Dig. Excavation near Sarkin Stonehearth; 213L7Tb9VH8 26-30s."
         }
       ]
     },
@@ -1438,16 +1704,15 @@
       "legacy_npc_id": 4449,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2197,
-      "pairing": "id-order",
+      "entry_id": 2201,
+      "previous_binding": {
+        "spawn": 100000004455
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4449 CollectionId=311 EntryId=2189 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4449 CollectionEntryId=90012 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4449: Glimmerdeep Pass Overlook. Overlook by the lone tree; OHK-te7s4mo 60-64s, GWo-qqBTpc4 46s."
         }
       ]
     },
@@ -1456,16 +1721,15 @@
       "legacy_npc_id": 4450,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2198,
-      "pairing": "id-order",
+      "entry_id": 2196,
+      "previous_binding": {
+        "spawn": 100000004447
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4450 CollectionId=311 EntryId=2190 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4450 CollectionEntryId=90013 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4450: Sandspear's Stand. Sandspear and the Sandscale Hunters by the camp."
         }
       ]
     },
@@ -1474,16 +1738,15 @@
       "legacy_npc_id": 4451,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2191,
-      "pairing": "id-order",
+      "entry_id": 2192,
+      "previous_binding": {
+        "spawn": 100000004453
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4451 CollectionId=312 EntryId=2199 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4451 CollectionEntryId=90004 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4451: Scorch Stream Falls. FabledRealmsAreas.xml AMB_Emit_Waterfall_01; GWo-qqBTpc4 54-56s."
         }
       ]
     },
@@ -1492,16 +1755,15 @@
       "legacy_npc_id": 4452,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2199,
-      "pairing": "id-order",
+      "entry_id": 2197,
+      "previous_binding": {
+        "spawn": 100000004449
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4452 CollectionId=311 EntryId=2191 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4452 CollectionEntryId=90014 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4452: The Scrap Yard. Robgoblin Mechanics at Scrapmaster Fizzbang."
         }
       ]
     },
@@ -1510,16 +1772,15 @@
       "legacy_npc_id": 4453,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2192,
-      "pairing": "id-order",
+      "entry_id": 2193,
+      "previous_binding": {
+        "spawn": 100000004461
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4453 CollectionId=312 EntryId=2200 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4453 CollectionEntryId=90005 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4453: Mystical Barrier. Western approach to Pony Vale, across the ridge from Scorch Stream Falls."
         }
       ]
     },
@@ -1528,16 +1789,15 @@
       "legacy_npc_id": 4454,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2200,
-      "pairing": "id-order",
+      "entry_id": 2203,
+      "previous_binding": {
+        "spawn": 100000036199
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4454 CollectionId=311 EntryId=2192 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4454 CollectionEntryId=90015 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4454: Sandscale Tribal Lands. Sandscale Hunter and Magus encampment; GWo-qqBTpc4 82-84s."
         }
       ]
     },
@@ -1546,16 +1806,15 @@
       "legacy_npc_id": 4455,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2201,
-      "pairing": "id-order",
+      "entry_id": 2199,
+      "previous_binding": {
+        "spawn": 100000004452
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4455 CollectionId=311 EntryId=2193 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4455 CollectionEntryId=90016 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4455: Skullz Base Camp. Skullz Commander, Thug and Hooligan within 12 m."
         }
       ]
     },
@@ -1564,16 +1823,15 @@
       "legacy_npc_id": 4461,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2193,
-      "pairing": "id-order",
+      "entry_id": 2194,
+      "previous_binding": {
+        "spawn": 100000004463
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4461 CollectionId=312 EntryId=2201 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4461 CollectionEntryId=90006 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4461: Sunstone Arch. Sunstone entrance by sv_entryway_01.adr and sv_sunstone_pedestal_01.adr."
         }
       ]
     },
@@ -1582,16 +1840,15 @@
       "legacy_npc_id": 4462,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2202,
-      "pairing": "id-order",
+      "entry_id": 2200,
+      "previous_binding": {
+        "spawn": 100000004454
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4462 CollectionId=311 EntryId=2194 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-elite.json Id=4462 CollectionEntryId=90017 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4462: Drakewind Peak. Peak above the river; pLF-dUhMFWs 560s, GWo-qqBTpc4 108-110s."
         }
       ]
     },
@@ -1600,16 +1857,15 @@
       "legacy_npc_id": 4463,
       "tier": "rare",
       "collection_id": 311,
-      "entry_id": 2194,
-      "pairing": "id-order",
+      "entry_id": 2190,
+      "previous_binding": {
+        "spawn": 100000004448
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4463 CollectionId=312 EntryId=2202 (tier swap undone)"
-        },
-        {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sunstone-valley-exploration-coins-rare.json Id=4463 CollectionEntryId=90007 (cross-check)"
+          "kind": "landmark",
+          "evidence": "Id=4463: Noggle's Retreat. Immediately beside Noggle Cogloose on the riverbank."
         }
       ]
     },
@@ -1617,13 +1873,20 @@
       "spawn_guid": 100000004465,
       "legacy_npc_id": 4465,
       "tier": "rare",
-      "collection_id": 276,
-      "entry_id": 1946,
-      "pairing": "id-order",
+      "collection_id": 274,
+      "entry_id": 1979,
+      "previous_binding": {
+        "spawn": 100000004478
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4465 CollectionEntryId=1946"
+          "kind": "landmark",
+          "evidence": "Id=4465: Towering the Toll. Bridge ledge over the toll; pJvMVeiQjZ0 56-60s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1631,13 +1894,20 @@
       "spawn_guid": 100000004467,
       "legacy_npc_id": 4467,
       "tier": "rare",
-      "collection_id": 276,
-      "entry_id": 1986,
-      "pairing": "id-order",
+      "collection_id": 274,
+      "entry_id": 1978,
+      "previous_binding": {
+        "spawn": 100000004477
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4467 CollectionEntryId=1986"
+          "kind": "landmark",
+          "evidence": "Id=4467: Spying on Bandits. Gully near the bandits; 6jWn5VyGpDI 62-68s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1645,13 +1915,20 @@
       "spawn_guid": 100000004470,
       "legacy_npc_id": 4470,
       "tier": "rare",
-      "collection_id": 276,
-      "entry_id": 1987,
-      "pairing": "id-order",
+      "collection_id": 274,
+      "entry_id": 1981,
+      "previous_binding": {
+        "spawn": 100000004480
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4470 CollectionEntryId=1987"
+          "kind": "landmark",
+          "evidence": "Id=4470: Tent Dent. Tree behind Isabella and Carson; XmiKAhIfnN0 56-60s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1659,13 +1936,20 @@
       "spawn_guid": 100000004471,
       "legacy_npc_id": 4471,
       "tier": "rare",
-      "collection_id": 276,
-      "entry_id": 1988,
-      "pairing": "id-order",
+      "collection_id": 274,
+      "entry_id": 1980,
+      "previous_binding": {
+        "spawn": 100000004479
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4471 CollectionEntryId=1988"
+          "kind": "landmark",
+          "evidence": "Id=4471: Ancient Dig Site. Ruins between Merry Vale and Seaside, northwest of Greenwood warpstone."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1673,13 +1957,20 @@
       "spawn_guid": 100000004473,
       "legacy_npc_id": 4473,
       "tier": "rare",
-      "collection_id": 276,
-      "entry_id": 1989,
-      "pairing": "id-order",
+      "collection_id": 274,
+      "entry_id": 1944,
+      "previous_binding": {
+        "spawn": 100000004474
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4473 CollectionEntryId=1989"
+          "kind": "landmark",
+          "evidence": "Id=4473: Shepherd's Watch. Hills above Farnum; gABqZqRk8X4 42-46s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1687,13 +1978,20 @@
       "spawn_guid": 100000004474,
       "legacy_npc_id": 4474,
       "tier": "rare",
-      "collection_id": 274,
-      "entry_id": 1944,
-      "pairing": "id-order",
+      "collection_id": 273,
+      "entry_id": 1975,
+      "previous_binding": {
+        "spawn": 100000004490
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4474 CollectionEntryId=1944"
+          "kind": "landmark",
+          "evidence": "Id=4474: Serpent's Climb. Ridge east of Stillwater Crossing; zNjQRcQr1RQ 84-90s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1701,13 +1999,20 @@
       "spawn_guid": 100000004477,
       "legacy_npc_id": 4477,
       "tier": "rare",
-      "collection_id": 274,
-      "entry_id": 1978,
-      "pairing": "id-order",
+      "collection_id": 273,
+      "entry_id": 1943,
+      "previous_binding": {
+        "spawn": 100000004488
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4477 CollectionEntryId=1978"
+          "kind": "landmark",
+          "evidence": "Id=4477: Wildwood Shroud. Wildwood Speedway overlook; JkZkigR15ZI 40-42s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1715,13 +2020,20 @@
       "spawn_guid": 100000004478,
       "legacy_npc_id": 4478,
       "tier": "rare",
-      "collection_id": 274,
-      "entry_id": 1979,
-      "pairing": "id-order",
+      "collection_id": 273,
+      "entry_id": 1977,
+      "previous_binding": {
+        "spawn": 100000004492
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4478 CollectionEntryId=1979"
+          "kind": "landmark",
+          "evidence": "Id=4478: Peace of Mind. Mountains east of the river cove; oqs7iyh3sy4 57-63s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1729,13 +2041,20 @@
       "spawn_guid": 100000004479,
       "legacy_npc_id": 4479,
       "tier": "rare",
-      "collection_id": 274,
-      "entry_id": 1980,
-      "pairing": "id-order",
+      "collection_id": 273,
+      "entry_id": 1976,
+      "previous_binding": {
+        "spawn": 100000004491
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4479 CollectionEntryId=1980"
+          "kind": "landmark",
+          "evidence": "Id=4479: Atop Spore Flow. Hill opposite Passwind; KiEsiktDMcA 42-45s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1743,13 +2062,20 @@
       "spawn_guid": 100000004480,
       "legacy_npc_id": 4480,
       "tier": "rare",
-      "collection_id": 274,
-      "entry_id": 1981,
-      "pairing": "id-order",
+      "collection_id": 273,
+      "entry_id": 1974,
+      "previous_binding": {
+        "spawn": 100000004489
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4480 CollectionEntryId=1981"
+          "kind": "landmark",
+          "evidence": "Id=4480: Pixiewood Stare. Hill east of the Sanctuary warpstone; wnEIStlFRzQ 34-38s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Southeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1757,13 +2083,20 @@
       "spawn_guid": 100000004481,
       "legacy_npc_id": 4481,
       "tier": "rare",
-      "collection_id": 275,
-      "entry_id": 1945,
-      "pairing": "id-order",
+      "collection_id": 276,
+      "entry_id": 1946,
+      "previous_binding": {
+        "spawn": 100000004465
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4481 CollectionEntryId=1945"
+          "kind": "landmark",
+          "evidence": "Id=4481: Tin Man's Nest. Dartmoor Quarry overlook; 6aU4A97LA-0 32-36s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1771,13 +2104,20 @@
       "spawn_guid": 100000004482,
       "legacy_npc_id": 4482,
       "tier": "rare",
-      "collection_id": 275,
-      "entry_id": 1982,
-      "pairing": "id-order",
+      "collection_id": 276,
+      "entry_id": 1988,
+      "previous_binding": {
+        "spawn": 100000004471
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4482 CollectionEntryId=1982"
+          "kind": "landmark",
+          "evidence": "Id=4482: Merry Notch. Notch north of Merry Vale, southwest of the Roadhouse."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1785,13 +2125,20 @@
       "spawn_guid": 100000004484,
       "legacy_npc_id": 4484,
       "tier": "rare",
-      "collection_id": 275,
-      "entry_id": 1983,
-      "pairing": "id-order",
+      "collection_id": 276,
+      "entry_id": 1989,
+      "previous_binding": {
+        "spawn": 100000004473
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4484 CollectionEntryId=1983"
+          "kind": "landmark",
+          "evidence": "Id=4484: Gazing Beyond. Hill southwest of Wanderwings; bm8_6GqwOfA 76-80s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1799,13 +2146,20 @@
       "spawn_guid": 100000004485,
       "legacy_npc_id": 4485,
       "tier": "rare",
-      "collection_id": 275,
-      "entry_id": 1984,
-      "pairing": "id-order",
+      "collection_id": 276,
+      "entry_id": 1987,
+      "previous_binding": {
+        "spawn": 100000004470
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4485 CollectionEntryId=1984"
+          "kind": "landmark",
+          "evidence": "Id=4485: A Path Less Traveled. Rocky path west of the bridge south of Wugachug."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northwest Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1813,13 +2167,18 @@
       "spawn_guid": 100000004488,
       "legacy_npc_id": 4488,
       "tier": "rare",
-      "collection_id": 273,
-      "entry_id": 1943,
-      "pairing": "id-order",
+      "collection_id": 275,
+      "entry_id": 1985,
+      "previous_binding": "unplaced",
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4488 CollectionEntryId=1943"
+          "kind": "landmark",
+          "evidence": "Id=4488: Swimmer's Haven. Upstream river bank below the falls; P_LGMIFDMdo 27-30s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1827,13 +2186,20 @@
       "spawn_guid": 100000004489,
       "legacy_npc_id": 4489,
       "tier": "rare",
-      "collection_id": 273,
-      "entry_id": 1974,
-      "pairing": "id-order",
+      "collection_id": 275,
+      "entry_id": 1983,
+      "previous_binding": {
+        "spawn": 100000004484
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4489 CollectionEntryId=1974"
+          "kind": "landmark",
+          "evidence": "Id=4489: Rushing Twin Falls. Between the cascades by Shrouded Glade; nG6UWDKrxx0 30-34s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1841,13 +2207,20 @@
       "spawn_guid": 100000004490,
       "legacy_npc_id": 4490,
       "tier": "rare",
-      "collection_id": 273,
-      "entry_id": 1975,
-      "pairing": "id-order",
+      "collection_id": 275,
+      "entry_id": 1984,
+      "previous_binding": {
+        "spawn": 100000004485
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4490 CollectionEntryId=1975"
+          "kind": "landmark",
+          "evidence": "Id=4490: Rocking the River. Rock at the river crossing; I0TICcmk4nQ 10-12s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1855,13 +2228,20 @@
       "spawn_guid": 100000004491,
       "legacy_npc_id": 4491,
       "tier": "rare",
-      "collection_id": 273,
-      "entry_id": 1976,
-      "pairing": "id-order",
+      "collection_id": 275,
+      "entry_id": 1982,
+      "previous_binding": {
+        "spawn": 100000004482
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4491 CollectionEntryId=1976"
+          "kind": "landmark",
+          "evidence": "Id=4491: Perfect Robgoblin View. Hill over Robgoblin Treasure Trove; cffN4ftLSHI 42-46s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1869,13 +2249,20 @@
       "spawn_guid": 100000004492,
       "legacy_npc_id": 4492,
       "tier": "rare",
-      "collection_id": 273,
-      "entry_id": 1977,
-      "pairing": "id-order",
+      "collection_id": 275,
+      "entry_id": 1945,
+      "previous_binding": {
+        "spawn": 100000004481
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=4492 CollectionEntryId=1977"
+          "kind": "landmark",
+          "evidence": "Id=4492: Troll Scope. Overlook at Forest Troll Village; huZ4Hl_YSIc 34-38s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wilds Northeast Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1898,44 +2285,73 @@
       "legacy_npc_id": 36199,
       "tier": "elite",
       "collection_id": 312,
-      "entry_id": 2203,
-      "pairing": "id-order",
+      "entry_id": 2198,
+      "previous_binding": {
+        "spawn": 100000004450
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=36199 CollectionId=311 EntryId=2195 (tier swap undone)"
+          "kind": "landmark",
+          "evidence": "Id=36199: Drake Boneyard. High bone field by Quetzalcoatl, two gw_bones_01.adr props within 15 m; GWo-qqBTpc4 116-124s."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095452,
+      "legacy_npc_id": null,
+      "tier": "rare",
+      "collection_id": 265,
+      "entry_id": 1947,
+      "pairing": "playtest",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Models.txt 818 env_icon_snowhill.adr, as on the other Snowhill coins."
+        },
+        {
+          "kind": "video",
+          "evidence": "v1bVCKWiSvw 24-26s: Between the Peaks at the bottom of the snowy hollow; m4s3Lb7y4Xs 232s."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Pickup minimap 198.1/122.6; flat snow floor 95.95. Heading not recovered."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: v1bVCKWiSvw 24-26s; m4s3Lb7y4Xs 232s"
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095453,
+      "legacy_npc_id": null,
+      "tier": "elite",
+      "collection_id": 284,
+      "entry_id": 2012,
+      "pairing": "playtest",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Models.txt 818 env_icon_snowhill.adr, as on the other Snowhill coins."
+        },
+        {
+          "kind": "video",
+          "evidence": "2ucZOGo6pq8 46-48s: Melted Corner on the tree fork. H4A3c8JA6Ok 42s and DeUkWbHtKDk 34s show the same fork."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Pickup minimap -242.7/187.1; branch collision -9.468 above the -11.578 slope. Heading not recovered."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Original Snowhill playthrough: 2ucZOGo6pq8 46-48s; H4A3c8JA6Ok 42s; DeUkWbHtKDk 34s"
         }
       ]
     }
   ],
   "gaps": {
-    "entries_without_coin": [
-      {
-        "collection_id": 265,
-        "entry_id": 1949,
-        "reason": "no coin left for it: ../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=4438 CollectionId=265 EntryId=1949 pairs coin 4438 here; these rules bind it to 2015"
-      },
-      {
-        "collection_id": 265,
-        "entry_id": 1950,
-        "reason": "no coin in any source"
-      },
-      {
-        "collection_id": 266,
-        "entry_id": 1954,
-        "reason": "no coin in any source"
-      },
-      {
-        "collection_id": 266,
-        "entry_id": 1955,
-        "reason": "no coin in any source"
-      },
-      {
-        "collection_id": 275,
-        "entry_id": 1985,
-        "reason": "no coin in any source"
-      }
-    ],
+    "entries_without_coin": [],
     "notes": [
       {
         "entry_id": 2039,

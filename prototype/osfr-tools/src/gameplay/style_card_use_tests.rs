@@ -169,8 +169,10 @@ fn clean_shaven_removes_the_beard() {
             );
             assert_eq!(
                 out.nearby,
-                [packet],
-                "42/{opcode}: the same 35/39 to the others"
+                [packet, crate::abilities::effect_packets::encode_delayed_composite_effect(
+                    GUID, 15895, [0.; 3], 1000,
+                )],
+                "42/{opcode}: the same 35/39 and Stylist's bronze trophy"
             );
             let look = game.look().unwrap();
             assert_eq!(look.model_customization, "", "42/{opcode}");
@@ -355,7 +357,10 @@ fn a_card_works_inside_the_own_housing_lot() {
     let out = use_card(&mut game, 10, CARD);
     assert_eq!(chat_lines(&out), Vec::<String>::new(), "no refusal");
     assert!(out.changed);
-    assert_eq!(out.nearby, [change(5, "", 0, CARD)]);
+    assert_eq!(out.nearby, [
+        change(5, "", 0, CARD),
+        crate::abilities::effect_packets::encode_delayed_composite_effect(GUID, 15895, [0.; 3], 1000),
+    ]);
     assert_eq!(game.look().unwrap().model_customization, "");
     assert_eq!(count(&game, CARD), None, "the card is spent");
 }

@@ -7,9 +7,9 @@
 //! settles its achievements here: job XP (`apply_encounter`, mining/harvesting
 //! and the derby), quest completion, and the minigame payouts applied by
 //! `tick`. The request-only hook left tick and shared-field rewards unnoticed
-//! until the next reconnect. A claim/title capacity failure defers the award to
-//! a later transaction instead of failing the reward transaction, because the
-//! same settlement runs inside the shared-field tick.
+//! until the next reconnect. Completion is the durable entitlement; claim
+//! capacity can delay delivery but cannot erase a one-shot event or fail a
+//! shared-field tick.
 //!
 //! Three kinds of counter feed the rules in `achievements.json` (the key vocabulary is in its
 //! `counter_binding_report`):
@@ -17,17 +17,41 @@
 //!   achievements), settled by `settle_achievement_counters` around every request and tick;
 //! * events: `npc_quest_event` is the one funnel every kill, dungeon win, minigame result, pet
 //!   trick and item use already passes through, so `achievement_events_for` turns the same
-//!   event into counter increments there (a hook in another file calls `achievement_event`);
+//!   event into counter increments there;
 //! * `waiting:<event>`: raised by a game or hook that does not exist yet; nothing fires them.
 use super::*;
 
 /// Session-only achievement state, boxed in `Gameplay` (it is cloned at every staging site).
 #[derive(Clone, Debug, Default)]
 pub(super) struct AchievementSession {
+    /// Actor receiving in-world celebrations; absent during login catch-up.
+    pub(super) player: Option<u64>,
     /// The last overworld region the player stood in; 0 before the first classification.
     region: u32,
+    /// Read owned lots once on entry, then use the committed edit's snapshot.
+    house_items_max: u32,
+    house_customized: bool,
     /// Where `region` was classified, so a player standing still costs one comparison.
     at: Option<[f32; 2]>,
+}
+
+impl AchievementSession {
+    fn observe_lot(&mut self, lot: &crate::housing::LotSnapshot) {
+        self.house_items_max = self.house_items_max.max(lot.count);
+        self.house_customized |= !lot.surfaces.is_empty();
+    }
+}
+
+/// AchievementTrophies.txt GAIN_COMPOSITE_ID, keyed by trophy row, not point value.
+/// The 40-point row uses the platinum effect too.
+fn trophy_effect(trophy: u32) -> Option<i32> {
+    match trophy {
+        1 | 5 => Some(15895),
+        2 | 6 => Some(15896),
+        3 | 7 | 10 => Some(15897),
+        4 | 8 | 9 => Some(15898),
+        _ => None,
+    }
 }
 
 /// The achievement number inside a key (`wiki:achievement:097:music-student` -> 97).
@@ -36,18 +60,16 @@ fn key_number(key: &str) -> Option<u32> {
 }
 
 impl Gameplay {
+    pub(crate) fn public_title(&self) -> [u32; 4] {
+        self.progression_extras.titles().active_row()
+    }
+
     /// Data-bound counter values: one rank counter per unlocked job, the completed regional
     /// story quest total, and every state-derived counter of a rule that is still open.
     pub(super) fn achievement_counters(&self) -> BTreeMap<String, u32> {
         let mut counters = BTreeMap::<String, u32>::new();
         if let Some(profiles) = &self.profiles {
-            for profile in profiles
-                .state()
-                .unlocked
-                .iter()
-                .copied()
-                .chain(profiles.state().experience.keys().copied())
-            {
+            for &profile in &profiles.state().unlocked {
                 if let Some(slug) = self.achievement_bindings.job_slug(profile) {
                     counters.insert(
                         format!("job_rank:{slug}"),
@@ -88,13 +110,36 @@ impl Gameplay {
     fn derived_counter(&self, key: &str, done_numbers: &BTreeSet<u32>) -> Option<u32> {
         let (kind, arg) = key.split_once(':').unwrap_or((key, ""));
         match kind {
-            "quest_done" => {
-                let id: u32 = arg.parse().ok()?;
-                let quest = self.npc_quests.as_ref()?.state().quests.get(&id)?;
-                Some(u32::from(
-                    quest.status == crate::quest_engine::QuestStatus::Completed,
-                ))
+            "quest_done" => Some(u32::from(
+                self.npc_quests.as_ref()?.state().is_done(arg.parse().ok()?),
+            )),
+            "quest_repeat_completions" => {
+                let id = arg.parse().ok()?;
+                let quests = self.npc_quests.as_ref()?;
+                quests.repeat_hours(id)?;
+                Some(quests.state().completions(id))
             }
+            "event_repeat_completions" => {
+                let quests = self.npc_quests.as_ref()?;
+                Some(
+                    quests.event_quests()
+                        .filter(|&(id, event)| event == arg && quests.repeat_hours(id).is_some())
+                        .map(|(id, _)| quests.state().completions(id))
+                        .fold(0u32, u32::saturating_add),
+                )
+            }
+            "style_card_equipped" => Some(u32::from(self.style_cards.has_saved_look())),
+            "item_equipped" => {
+                let definition: i32 = arg.parse().ok()?;
+                let bag = self.inventory.state();
+                Some(u32::from(bag.items.iter().any(|item| {
+                    item.definition_id == definition && item.spendable() > 0
+                        && bag.equipment.iter().any(|worn| worn.item_id == item.id)
+                })))
+            }
+            "house_visited" => Some(u32::from(self.housing.as_ref()?.visiting_foreign_lot())),
+            "house_customized" => Some(u32::from(self.achievement_session.house_customized)),
+            "house_items_max" => Some(self.achievement_session.house_items_max),
             "completed_of" => Some(
                 arg.split('|')
                     .filter_map(|n| n.parse::<u32>().ok())
@@ -103,14 +148,7 @@ impl Gameplay {
             ),
             "job_rank_max" => {
                 let profiles = self.profiles.as_ref()?;
-                let state = profiles.state();
-                state
-                    .unlocked
-                    .iter()
-                    .copied()
-                    .chain(state.experience.keys().copied())
-                    .map(|profile| profiles.rank(profile))
-                    .max()
+                profiles.state().unlocked.iter().map(|&id| profiles.rank(id)).max()
             }
             "opening_complete" => Some(u32::from(self.opening.as_ref()?.complete())),
             "pets_owned" => Some(u32::try_from(self.pets.pet_count()).unwrap_or(u32::MAX)),
@@ -157,6 +195,7 @@ impl Gameplay {
     /// Remember the last overworld region the player stood in: a kill inside a battle
     /// instance counts for the region the fight was started from.
     pub(super) fn note_achievement_region(&mut self, character: &CharacterState) {
+        self.achievement_session.player = Some(character.guid);
         let at = [character.position[0], character.position[2]];
         if self.achievement_bindings.rules().is_empty() || self.achievement_session.at == Some(at) {
             return;
@@ -192,7 +231,7 @@ impl Gameplay {
         keys.into_iter().map(str::to_owned).collect()
     }
 
-    /// A winning minigame settle that carries no result facts (`npc_minigame_win_id_only`: the
+    /// A winning minigame settle that carries no result facts (`npc_movie_win`: the
     /// song runs of the Music Stand, cooking, smelting). The result-event path counts the same
     /// win through `MinigameResult`; a settle takes exactly one of the two.
     pub(super) fn achievement_minigame_win(&mut self, minigame_id: u32, out: &mut Outcome) {
@@ -284,14 +323,8 @@ impl Gameplay {
         out
     }
 
-    /// Raise one named achievement event. A hook in another builder's file calls this.
-    #[allow(dead_code)]
-    pub(crate) fn achievement_event(&mut self, key: &str, amount: u32, out: &mut Outcome) {
-        self.apply_achievement_events(vec![(key.to_owned(), amount)], out);
-    }
-
-    /// Add event increments to every rule bound to those counters. A refusal (capacity, bad
-    /// amount) is logged and never fails the transaction that raised the event.
+    /// Add event increments to every bound rule. Bad amounts are logged and
+    /// never fail the transaction that raised the event.
     pub(super) fn apply_achievement_events(
         &mut self,
         events: Vec<(String, u32)>,
@@ -327,62 +360,57 @@ impl Gameplay {
         }
         if completed.is_empty() {
             // Progress only: keep the counters and tell the client; nothing is awarded.
-            if !packets.is_empty() {
-                self.progression_extras
-                    .set_achievement_state(achievements.state().clone());
+            if achievements.state() != self.progression_extras.achievement_state_ref() {
+                self.progression_extras.set_achievement_state(achievements.into_state());
                 out.replies.extend(packets);
                 out.changed = true;
             }
             return Ok(());
         }
-        self.commit_achievements(&achievements, packets, &completed, out)?;
+        self.commit_achievements(achievements, packets, &completed, out);
         // Another achievement may be the sum of the ones just completed.
         self.sync_achievement_progress(out, None)
     }
 
-    /// Stage the whole completion before committing it. A refusal after one
-    /// claim was issued would otherwise leave a partial award that can never be
-    /// retried; a deferred award leaves no title, claim or counter behind.
+    /// A67: the finish time belongs to the completion, not to a later claim.
     fn commit_achievements(
         &mut self,
-        achievements: &crate::progression_extras::AchievementProgression,
-        mut packets: Vec<Vec<u8>>,
+        achievements: crate::progression_extras::AchievementProgression,
+        packets: Vec<Vec<u8>>,
         completed: &[String],
         out: &mut Outcome,
-    ) -> io::Result<()> {
-        let mut staged = self.progression_extras.clone();
-        for binding in self.achievement_bindings.claim_bindings() {
-            if completed.contains(&binding.achievement_key) {
-                staged.issue_server_grant(binding.claim_id, binding.grant.clone())?;
-            }
-        }
-        packets.extend(staged.award_completed_achievement_titles(
-            completed,
-            self.achievement_bindings.title_bindings(),
-        )?);
-        // A67: the window counts a row done by its finish time.
-        let mut state = achievements.state().clone();
+    ) {
+        let mut state = achievements.into_state();
         let now = current_unix_seconds();
         for key in completed {
             state.finished.entry(key.clone()).or_insert(now);
         }
-        staged.set_achievement_state(state);
-        self.progression_extras = staged;
+        self.progression_extras.set_achievement_state(state);
         out.replies.extend(packets);
+        self.progression_extras
+            .settle_achievement_rewards(&self.achievement_bindings, &mut out.replies);
+        // 150/3 plays the emote, not the trophy. Sanctuary AchievementManager.Record
+        // sends 35/16 to the earner and observers a second later (-zp-94_-ImE 1333s).
+        if let Some(guid) = self.achievement_session.player {
+            for row in self.achievement_bindings.client_rows() {
+                if completed.contains(&row.key)
+                    && let Some(id) = trophy_effect(row.trophy_id)
+                {
+                    // 00931d02: zero XYZ binds to the actor. A world point bypasses
+                    // the trophy emitter's HEAD_FX attachment (21300–21303).
+                    let burst = crate::abilities::effect_packets::encode_delayed_composite_effect(
+                        guid, id, [0.; 3], 1000,
+                    );
+                    out.nearby.push(burst.clone());
+                    out.replies.push(burst);
+                }
+            }
+        }
         out.changed = true;
-        Ok(())
     }
 
-    /// Observe authoritative persisted progress. Job promotions and completed
-    /// regional quests feed the data-bound achievement rules; only a newly
-    /// completed rule emits packets, grants its title or marks the character
-    /// changed (R). Progress-only observation stays session-local.
-    ///
-    /// A capacity refusal (claim inbox or title book full) defers the award to
-    /// a later transaction instead of failing the reward transaction that moved
-    /// the counter. `apply_encounter` also runs inside the shared-field tick,
-    /// where an `Err` would freeze every player in the instance; the moved
-    /// counter is re-observed by the next transaction once capacity exists.
+    /// Observe authoritative persisted progress. A partial observation alone
+    /// does not force a save or emit packets, including during a shared tick.
     pub(super) fn sync_achievement_progress(
         &mut self,
         out: &mut Outcome,
@@ -434,9 +462,10 @@ impl Gameplay {
             }
         }
         if completed.is_empty() {
+            self.progression_extras.set_achievement_state(achievements.into_state());
             return Ok(false);
         }
-        self.commit_achievements(&achievements, packets, &completed, out)?;
+        self.commit_achievements(achievements, packets, &completed, out);
         Ok(true)
     }
 
@@ -446,7 +475,16 @@ impl Gameplay {
     /// refused request after reconnecting still changes nothing persisted.
     pub(super) fn sync_achievement_at_login(&mut self, out: &mut Outcome) -> io::Result<()> {
         let changed = out.changed;
+        for lot in self.own_house_lots() {
+            self.achievement_session.observe_lot(&lot);
+        }
+        self.progression_extras
+            .settle_achievement_rewards(&self.achievement_bindings, &mut out.replies);
         self.sync_achievement_progress(out, None)?;
+        let titles = self.progression_extras.titles();
+        if !titles.is_empty() {
+            out.replies.push(titles.update_all_packet()?);
+        }
         out.changed = changed;
         Ok(())
     }
@@ -459,6 +497,11 @@ impl Gameplay {
         before: &BTreeMap<String, u32>,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        if let Some(edit) = &out.house_broadcast
+            && self.achievement_session.player == Some(edit.lot.owner_guid)
+        {
+            self.achievement_session.observe_lot(&edit.lot);
+        }
         let moved: BTreeSet<String> = self
             .achievement_counters()
             .into_iter()
@@ -569,6 +612,46 @@ mod tests {
             .unwrap();
         assert!(done(&game, 106));
         assert!(!done(&game, 107));
+        assert!(!done(&game, 126));
+        game.npc_quest_event(QuestEvent::CompleteDungeon { encounter_id: 14042 }, &mut out)
+            .unwrap();
+        assert!(done(&game, 126), "The Snarling Hedges");
+    }
+
+    #[test]
+    fn sheep_watch_trophy_precedes_the_legacy_battle_payout_and_never_repeats() {
+        use crate::encounter::FightFact;
+
+        let mut game = game();
+        let player = CharacterState {
+            guid: 77,
+            zone_id: 1238,
+            position: [384., -57., 546.],
+            rotation: [0., 0., 1.],
+        };
+        game.note_achievement_region(&player);
+        let mut deliver = |fact| {
+            let mut out = Outcome::default();
+            game.credit_combat(vec![], vec![], None, vec![], vec![fact], &mut out).unwrap();
+            out.replies.retain(|p| p.starts_with(&[150, 0, 3, 0, 0, 0]) || p.starts_with(&[35, 0, 16, 0]));
+            (out.replies, out.nearby)
+        };
+        let clear = FightFact::Cleared { fight: 13041 };
+        let (packets, nearby) = deliver(clear.clone());
+        assert_eq!(packets.len(), 2);
+        assert_eq!(&packets[0][6..10], &1090519149_u32.to_le_bytes());
+        let burst = &packets[1];
+        assert_eq!(&burst[4..12], &player.guid.to_le_bytes());
+        assert_eq!(&burst[20..24], &15895_i32.to_le_bytes());
+        assert_eq!(&burst[28..32], &1000_u32.to_le_bytes());
+        assert_eq!(&burst[32..44], &[0; 12], "bind the trophy to the player's head, not the floor");
+        assert_eq!(nearby, packets[1..]);
+        for fact in [FightFact::Won { fight: 12350 }, clear] {
+            let (packets, nearby) = deliver(fact);
+            assert!(packets.is_empty() && nearby.is_empty());
+        }
+        assert!(done(&game, 109));
+        assert!(!done(&game, 145), "no full-group trophy for a solo clear");
     }
 
     #[test]
@@ -603,18 +686,52 @@ mod tests {
     }
 
     #[test]
-    fn pet_tricks_and_item_rewards_pay_once() {
+    fn pet_tricks_advance_only_their_own_thresholds() {
         let mut game = game();
         let mut out = Outcome::default();
         game.npc_quest_event(QuestEvent::PetTrick { trick_id: 1 }, &mut out)
             .unwrap();
         assert!(done(&game, 254) && !done(&game, 255));
-        // Mini Holiday Tree (item 911083) is queued as a claim once, when the row completes.
+        for _ in 1..15 {
+            game.npc_quest_event(QuestEvent::PetTrick { trick_id: 1 }, &mut out)
+                .unwrap();
+        }
+        assert!(done(&game, 255) && !done(&game, 256));
         assert_eq!(game.progression_extras.pending_count(), 0);
-        game.achievement_event("waiting:gifting_tree_saved", 1, &mut out);
-        assert!(done(&game, 309));
-        assert_eq!(game.progression_extras.pending_count(), 1);
-        game.achievement_event("waiting:gifting_tree_saved", 1, &mut out);
-        assert_eq!(game.progression_extras.pending_count(), 1);
+    }
+
+    #[test]
+    fn repeat_turnins_count_across_reconnect_without_reissuing_claims() {
+        use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestRepeat};
+
+        let mut game = game();
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let load = |saved| {
+            QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), saved)
+                .unwrap()
+        };
+        let mut saved = load(None).state().clone();
+        saved.repeats.insert(3954720, QuestRepeat { last: 1, times: 19 });
+        saved.repeats.insert(3955888, QuestRepeat { last: 1, times: 29 });
+        saved.repeats.insert(3957176, QuestRepeat { last: 1, times: 70 });
+        game.npc_quests = Some(load(Some(saved.clone())));
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(done(&game, 312) && done(&game, 1074));
+        assert!(!done(&game, 313) && !done(&game, 1075) && !done(&game, 1077));
+        let before = game.achievement_counters();
+        saved.repeats.insert(3954720, QuestRepeat { last: 2, times: 20 });
+        saved.repeats.insert(3955888, QuestRepeat { last: 2, times: 30 });
+        game.npc_quests = Some(load(Some(saved)));
+        let mut out = Outcome::default();
+        game.settle_achievement_counters(&before, &mut out).unwrap();
+        assert!(out.changed && done(&game, 313) && done(&game, 1075) && done(&game, 1077));
+        assert_eq!(game.progression_extras.pending_count(), 2);
+        let saved = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(saved.clone())).unwrap();
+        let mut login = Outcome::default();
+        game.sync_achievement_at_login(&mut login).unwrap();
+        assert_eq!(game.progression_extras.state(), saved);
+        assert!(!login.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     }
 }

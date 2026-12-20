@@ -149,6 +149,9 @@ fn a_twin_the_player_already_took_stays_in_the_journal() {
         selected_quest_id: None,
         auto_switch_selected: false,
         repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
     };
     let game = game_with(opening_through(stage.id + 1), Some(saved));
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(twin), Some(&active));

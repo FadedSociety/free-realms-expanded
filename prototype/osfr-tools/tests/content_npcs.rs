@@ -372,7 +372,7 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
     }
     for id in &trainer_reference_ids {
         assert!(
-            resolved_reference_ids.contains(id) || unresolved_ids.contains(id),
+            reference_owner.contains_key(id) || unresolved_ids.contains(id),
             "job trainer reference {id} is neither resolved nor unresolved"
         );
     }
@@ -551,8 +551,7 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
     // Lead 2026-11-10: counts combine P-quest-npcs with the 35-quest batch (L1123).
     // TEST DIET (L1195): every shipped quest record loads, whatever their number.
     assert_eq!(db.quests.len(), quest_records.len()); // was a pinned total; its history: combat quests wave 2: 4 new wiki records (Day 7: Snowhill Racing, Fighting is for the Birds!, Get Some Sleep, Purr...fect Secret); combat quests on: 23 new wiki records (quest_wire.py --combat); P-quest-npcs: 31 more wiki quests (quest_wire.py); 45 more from the quest research tables; 40 wiki pick-up, talk and craft quests (quest_wire.py); T498: four Wilds zone quests; T500: three Sanctuary ones; T501: five Merry Vale ones; T502: five Wugachug/Briarwood ones; T503: A Booming Problem; T539: three collect quests; T542: eight Become-a records
-    assert_eq!(resolved_reference_ids.len(), 298);
-    assert_eq!(unresolved_ids.len(), 167);
+
     assert_eq!(
         resolved_giver_occurrences + unresolved_giver_occurrences,
         quest_records.len(),

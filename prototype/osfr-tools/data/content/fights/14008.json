@@ -6,439 +6,241 @@
   "description_id": 16380,
   "icon_id": 669,
   "difficulty": 5,
-  "entry": {
-    "min_combat_level": 13
-  },
+  "entry": {"min_combat_level": 13, "interact": {"npc_guid": 100003000018}},
   "place": {
-    "zone": 1225,
-    "arena": "sg_troll_fort",
-    "arrive": [
-      264.88,
-      27.41,
-      208.24
-    ],
-    "exit_door": [
-      19.11,
-      76.74,
-      65.86
-    ]
+    "zone": 1225, "arena": "sg_troll_fort",
+    "arrive": [288, 27.25, 223.5], "heading": [-0.76, 0, -0.65],
+    "exit_door": [26, 85.25, 49.5], "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
-    "group_max": 4,
-    "time_limit_s": 0,
-    "retry": true,
+    "knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true,
     "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
+      "per_enemy": 3000, "per_knockout_left": 50000, "knockout_penalty": 0,
+      "per_objective": 120000, "per_bonus_objective": 25000,
+      "quick_value": 884000, "quick_loss_per_s": 500
     }
   },
   "kinds": {
-    "forest_troll": {
-      "definition_id": 1400801,
-      "name": "Forest Troll",
-      "name_id": 4171,
-      "model_id": 77,
-      "rank": "normal"
+    "forest_troll": {"definition_id": 1400801, "name": "Forest Troll", "name_id": 4171, "model_id": 77, "rank": "normal"},
+    "verda_s_guardian_seerdoctor": {"definition_id": 1400802, "name": "Verda's Guardian Seerdoctor", "name_id": 36097, "model_id": 168, "rank": "normal", "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}},
+    "forest_troll_ritualist": {"definition_id": 1400803, "name": "Forest Troll Ritualist", "name_id": 40425, "model_id": 168, "rank": "normal", "behaviour": {"notice": 13, "stance": {"move": "hold", "attack": "adept_firebolt"}}},
+    "troll_cauldron": {"definition_id": 1400804, "name": "Troll Cauldron", "name_id": 40426, "model_id": 432, "rank": "object", "nameplate": "normal", "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}},
+    "roughguard": {"definition_id": 3115, "name": "Troll Roughguard", "name_id": 36237, "model_id": 77, "rank": "normal"},
+    "rager": {"definition_id": 1400805, "name": "Troll Rager", "name_id": 1146, "model_id": 77, "rank": "normal"},
+    "sneakscout": {"definition_id": 1400806, "name": "Troll Sneakscout", "name_id": 21273, "model_id": 182, "rank": "normal"},
+    "seesharp": {"definition_id": 1400807, "name": "Troll Seesharp", "name_id": 15852, "model_id": 183, "rank": "normal", "behaviour": {"notice": 14, "stance": {"move": "keep_away", "min": 8, "max": 14, "attack": "sniper_shot"}}},
+    "shaman": {"definition_id": 1400808, "name": "Troll Shaman", "name_id": 38253, "model_id": 168, "rank": "normal", "behaviour": {"notice": 14, "stance": {"move": "hold", "attack": "adept_firebolt"}}},
+    "queens_guard": {"definition_id": 1400809, "name": "Queen's Guard", "name_id": 21275, "model_id": 77, "rank": "tough"},
+    "videez": {
+      "definition_id": 1400810, "name": "Videez, the Master Sneakscout", "name_id": 40273, "model_id": 182, "rank": "tough", "scale": 1.25,
+      "behaviour": {"rules": [{"id": "ambush", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41442, "how": "bubble"}}]}]}
     },
-    "verda_s_guardian_seerdoctor": {
-      "definition_id": 1400802,
-      "name": "Verda's Guardian Seerdoctor",
-      "name_id": 36097,
-      "model_id": 168,
-      "rank": "normal"
+    "blutin": {"definition_id": 1400811, "name": "Blutin, the Roughguard Captain", "name_id": 40424, "model_id": 77, "rank": "tough", "scale": 1.25},
+    "pogush": {
+      "definition_id": 1400812, "name": "Pogush, the Mighty Seerdoctor", "name_id": 21324, "model_id": 168, "rank": "tough", "scale": 1.25,
+      "behaviour": {"notice": 14, "stance": {"move": "hold", "attack": "adept_firebolt"}, "rules": [
+        {"id": "heal", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"say": {"text_id": 422888, "how": "bubble"}}, {"heal": {"who": "self", "pct": 25, "wait_ms": 600}}]}
+      ]}
     },
-    "forest_troll_ritualist": {
-      "definition_id": 1400803,
-      "name": "Forest Troll Ritualist",
-      "name_id": 40425,
-      "model_id": 168,
-      "rank": "normal"
-    },
+    "hiding_scout": {"definition_id": 1400813, "name": "Elite Sneak Scout", "name_id": 130893, "model_id": 182, "rank": "object", "side": "ally", "nameplate": "hidden", "interact": {"cursor": 17, "single_use": true}},
+    "elite_sneak_scout": {"definition_id": 1400814, "name": "Elite Sneak Scout", "name_id": 130893, "model_id": 182, "rank": "normal", "nameplate": "normal"},
+    "troll_hut": {"definition_id": 1400815, "name": "Troll Hut", "name_id": 16796, "model_id": 1917, "rank": "object", "nameplate": "normal", "target_radius": 2.5, "max_health": 12000, "death_effect_id": 16297},
     "w58b_queen_verda": {
-      "definition_id": 930045,
-      "name": "Queen Verda",
-      "name_id": 17075,
-      "model_id": 408,
-      "rank": "dungeon_boss",
-      "boss": true
+      "definition_id": 930045, "name": "Queen Verda", "name_id": 17075, "model_id": 408,
+      "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "max_health": 89000,
+      "behaviour": {"notice": 14, "rules": [
+        {"id": "fall_66", "when": {"health_below": {"pct": 66}}, "once": true, "do": [{"status": {"id": "stun", "to": "self", "ms": 1000}}, {"attack": {"id": "verda_fall", "wait_ms": 1100}}]},
+        {"id": "fall_33", "when": {"health_below": {"pct": 33}}, "once": true, "do": [{"status": {"id": "stun", "to": "self", "ms": 1000}}, {"attack": {"id": "verda_fall", "wait_ms": 1100}}]}
+      ]}
     }
   },
   "actors": {
-    "g1": {
-      "definition": "forest_troll",
-      "at": [
-        234.8,
-        28.25,
-        179.8
-      ],
-      "heading": 0.983,
-      "tags": [
-        "guards"
-      ]
+    "sentry": {"definition": "forest_troll", "at": [257, 28, 201]},
+    "entry_1": {"definition": "roughguard", "at": [232, 28.7, 175]},
+    "entry_2": {"definition": "seesharp", "at": [230, 28.6, 171]},
+    "entry_3": {"definition": "roughguard", "at": [227, 28.8, 174]},
+    "entry_4": {"definition": "rager", "at": [226, 28.4, 169]},
+    "trail_1": {"definition": "roughguard", "at": [215, 29, 164]},
+    "trail_2": {"definition": "roughguard", "at": [211, 29.5, 160]},
+    "trail_3": {"definition": "sneakscout", "at": [207, 30.1, 157]},
+    "trail_4": {"definition": "forest_troll", "at": [204, 30.1, 160]},
+    "crossing_1": {"definition": "roughguard", "at": [178, 35, 135]},
+    "crossing_2": {"definition": "seesharp", "at": [175, 34.3, 137]},
+    "crossing_3": {"definition": "rager", "at": [170, 33.5, 139]},
+    "crossing_4": {"definition": "roughguard", "at": [166, 32.9, 143]},
+    "crossing_5": {"definition": "seesharp", "at": [163, 33.3, 148]},
+    "crossing_6": {"definition": "sneakscout", "at": [159, 33.3, 140]},
+    "crossing_7": {"definition": "roughguard", "at": [158, 33.3, 146]},
+    "crossing_8": {"definition": "sneakscout", "at": [155, 34.5, 136]},
+    "gate_1": {"definition": "roughguard", "at": [157, 47.8, 84]},
+    "gate_2": {"definition": "rager", "at": [155, 47.8, 81]},
+    "gate_3": {"definition": "seesharp", "at": [151, 47.8, 83]},
+    "bend_1": {"definition": "sneakscout", "at": [143, 48.9, 56]},
+    "bend_2": {"definition": "rager", "at": [146, 45.3, 51]},
+    "bend_3": {"definition": "roughguard", "at": [139, 49.3, 52]},
+    "bend_4": {"definition": "sneakscout", "at": [137, 49, 58]},
+    "bend_5": {"definition": "roughguard", "at": [135, 50.3, 48]},
+    "bend_6": {"definition": "sneakscout", "at": [137, 50.2, 42]},
+    "rise_1": {"definition": "roughguard", "at": [177, 46.2, 49]},
+    "rise_2": {"definition": "seesharp", "at": [180, 46.6, 48]},
+    "rise_3": {"definition": "roughguard", "at": [183, 46.3, 52]},
+    "rise_4": {"definition": "roughguard", "at": [186, 46.1, 53]},
+    "rise_5": {"definition": "seesharp", "at": [190, 46.1, 56]},
+    "rise_6": {"definition": "rager", "at": [193, 46.4, 61]},
+    "videez": {"definition": "videez", "at": [214, 46.5, 83], "tags": ["captains"]},
+    "ambush_1": {"definition": "sneakscout", "at": [211, 46.5, 82]},
+    "ambush_2": {"definition": "sneakscout", "at": [217, 46.6, 85]},
+    "ambush_3": {"definition": "sneakscout", "at": [213, 46.7, 88]},
+    "ambush_4": {"definition": "sneakscout", "at": [220, 46.6, 89]},
+    "ridge_1": {"definition": "roughguard", "at": [221, 47, 107]},
+    "ridge_2": {"definition": "seesharp", "at": [225, 47, 112]},
+    "ridge_3": {"definition": "seesharp", "at": [229, 46.8, 116]},
+    "ridge_4": {"definition": "roughguard", "at": [235, 46.9, 128]},
+    "ridge_5": {"definition": "rager", "at": [238, 46.5, 134]},
+    "ridge_6": {"definition": "sneakscout", "at": [242, 46.9, 133]},
+    "ridge_7": {"definition": "seesharp", "at": [245, 47.1, 135]},
+    "ridge_8": {"definition": "roughguard", "at": [246, 46.6, 142]},
+    "ridge_9": {"definition": "sneakscout", "at": [243, 47.1, 145]},
+    "bridge_1": {"definition": "sneakscout", "at": [216, 45.8, 201]},
+    "bridge_2": {"definition": "rager", "at": [219, 45.8, 200]},
+    "bridge_3": {"definition": "roughguard", "at": [220, 45.5, 204]},
+    "bridge_4": {"definition": "seesharp", "at": [210, 45.8, 202]},
+    "bridge_5": {"definition": "roughguard", "at": [206, 44.5, 207]},
+    "bridge_6": {"definition": "sneakscout", "at": [201, 44.1, 214]},
+    "bridge_7": {"definition": "sneakscout", "at": [207, 44.3, 222]},
+    "bridge_8": {"definition": "roughguard", "at": [205, 44.5, 226]},
+    "blutin": {"definition": "blutin", "at": [186, 45.6, 253], "tags": ["captains"]},
+    "fire_1": {"definition": "roughguard", "at": [189, 45.3, 252]},
+    "fire_2": {"definition": "roughguard", "at": [183, 46.3, 249]},
+    "fire_3": {"definition": "seesharp", "at": [180, 45.5, 251]},
+    "fire_4": {"definition": "roughguard", "at": [187, 45.7, 247]},
+    "road_1": {"definition": "roughguard", "at": [145, 47.6, 239]},
+    "road_2": {"definition": "sneakscout", "at": [141, 48.4, 236]},
+    "road_3": {"definition": "roughguard", "at": [138, 49, 234]},
+    "stockade_1": {"definition": "seesharp", "at": [117, 52.1, 228]},
+    "stockade_2": {"definition": "roughguard", "at": [114, 52.7, 225]},
+    "stockade_3": {"definition": "seesharp", "at": [110, 53.1, 228]},
+    "stockade_4": {"definition": "sneakscout", "at": [106, 54.3, 224]},
+    "approach_1": {"definition": "roughguard", "at": [85, 61.5, 201]},
+    "approach_2": {"definition": "roughguard", "at": [87, 60.9, 205]},
+    "approach_3": {"definition": "rager", "at": [84, 60.6, 209]},
+    "approach_4": {"definition": "seesharp", "at": [80, 61.8, 197]},
+    "approach_5": {"definition": "roughguard", "at": [78, 61.2, 200]},
+    "approach_6": {"definition": "sneakscout", "at": [75, 62.6, 194]},
+    "hut_1": {
+      "definition": "troll_hut", "at": [68, 65.9, 177], "heading": 0.44,
+      "behaviour": {"mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16337, "forward_m": 2.5},
+        "rules": [{"id": "reinforce", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 18}], "do": [{"summon": {"kind": "hut_1_pack", "count": 1, "at": "self", "radius": 0.05}}]}]}
     },
-    "g2": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        232.27,
-        28.72,
-        177.88
-      ],
-      "heading": 0.975,
-      "tags": [
-        "guards"
-      ]
+    "hut_2": {
+      "definition": "troll_hut", "at": [62, 65.6, 183], "heading": 1.25,
+      "behaviour": {"mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16337, "forward_m": 2.5},
+        "rules": [{"id": "reinforce", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 18}], "do": [{"summon": {"kind": "hut_2_pack", "count": 1, "at": "self", "radius": 0.05}}]}]}
     },
-    "g3": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        237.54,
-        27.78,
-        181.35
-      ],
-      "heading": 0.97,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "forest_troll",
-      "at": [
-        237.15,
-        28.17,
-        178.52
-      ],
-      "heading": 0.863,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        159.5,
-        43.92,
-        107.0
-      ],
-      "heading": -0.246,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        158.86,
-        42.98,
-        109.7
-      ],
-      "heading": -0.25,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "forest_troll",
-      "at": [
-        163.0,
-        41.89,
-        111.7
-      ],
-      "heading": -0.612,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        163.03,
-        42.85,
-        109.0
-      ],
-      "heading": -0.51,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        214.6,
-        46.61,
-        87.7
-      ],
-      "heading": -2.486,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "forest_troll",
-      "at": [
-        216.67,
-        46.59,
-        85.39
-      ],
-      "heading": -2.313,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        213.88,
-        46.55,
-        83.57
-      ],
-      "heading": -2.351,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        220.36,
-        46.63,
-        89.44
-      ],
-      "heading": -2.334,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "forest_troll",
-      "at": [
-        216.8,
-        45.63,
-        201.8
-      ],
-      "heading": 2.214,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        220.75,
-        45.74,
-        200.5
-      ],
-      "heading": 2.36,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        217.19,
-        46.07,
-        199.13
-      ],
-      "heading": 2.045,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "forest_troll",
-      "at": [
-        220.07,
-        46.24,
-        197.41
-      ],
-      "heading": 2.017,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        175.42,
-        45.72,
-        236.34
-      ],
-      "heading": 1.375,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        172.03,
-        45.97,
-        240.3
-      ],
-      "heading": 1.926,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "forest_troll",
-      "at": [
-        175.14,
-        45.82,
-        239.92
-      ],
-      "heading": 2.054,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        177.73,
-        45.52,
-        237.96
-      ],
-      "heading": 1.846,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        72.38,
-        64.26,
-        188.57
-      ],
-      "heading": 0.823,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "forest_troll",
-      "at": [
-        75.19,
-        63.88,
-        188.65
-      ],
-      "heading": 0.563,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g23": {
-      "definition": "verda_s_guardian_seerdoctor",
-      "at": [
-        74.0,
-        64.59,
-        185.87
-      ],
-      "heading": 0.515,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g24": {
-      "definition": "forest_troll_ritualist",
-      "at": [
-        77.91,
-        63.3,
-        190.89
-      ],
-      "heading": 0.28,
-      "tags": [
-        "guards"
-      ]
-    },
+    "hut_1_a": {"definition": "roughguard", "at": [68, 65.9, 177], "dormant": true, "tags": ["hut_1_pack", "replenishing"]},
+    "hut_1_b": {"definition": "sneakscout", "at": [68, 65.9, 177], "dormant": true, "tags": ["hut_1_pack", "replenishing"]},
+    "hut_2_a": {"definition": "roughguard", "at": [62, 65.6, 183], "dormant": true, "tags": ["hut_2_pack", "replenishing"]},
+    "hut_2_b": {"definition": "sneakscout", "at": [62, 65.6, 183], "dormant": true, "tags": ["hut_2_pack", "replenishing"]},
+    "fort_1": {"definition": "roughguard", "at": [70, 67.1, 145]},
+    "fort_2": {"definition": "seesharp", "at": [65, 66.3, 149]},
+    "fort_3": {"definition": "sneakscout", "at": [60, 67.8, 141]},
+    "fort_4": {"definition": "roughguard", "at": [58, 67.4, 146]},
+    "fort_5": {"definition": "sneakscout", "at": [53, 66.9, 142]},
+    "fort_6": {"definition": "rager", "at": [55, 66.8, 132]},
+    "fort_7": {"definition": "seesharp", "at": [50, 67.2, 126]},
+    "fort_8": {"definition": "roughguard", "at": [51, 67.4, 120]},
+    "fort_9": {"definition": "roughguard", "at": [44, 67.8, 122]},
+    "fort_10": {"definition": "seesharp", "at": [49, 67.5, 114]},
+    "camp_1": {"definition": "roughguard", "at": [11, 69.4, 133]},
+    "camp_2": {"definition": "rager", "at": [9, 68.2, 137]},
+    "camp_3": {"definition": "roughguard", "at": [8, 67.9, 143]},
+    "camp_4": {"definition": "seesharp", "at": [13, 68, 146]},
+    "camp_5": {"definition": "roughguard", "at": [5, 67.8, 138]},
+    "camp_6": {"definition": "roughguard", "at": [15, 68.1, 140]},
+    "camp_7": {"definition": "seesharp", "at": [11, 68.3, 149]},
+    "camp_8": {"definition": "rager", "at": [8, 68.6, 154]},
+    "side_hut_1": {"definition": "shaman", "at": [-18, 66.1, 83]},
+    "side_hut_2": {"definition": "shaman", "at": [-19, 66.2, 87]},
+    "side_hut_3": {"definition": "shaman", "at": [-23, 65.8, 85]},
+    "cauldron": {"definition": "troll_cauldron", "at": [54, 65.6, 94], "tags": ["ritual"]},
+    "ritualist_1": {"definition": "forest_troll_ritualist", "at": [58, 65.9, 93], "tags": ["ritual"]},
+    "ritualist_2": {"definition": "forest_troll_ritualist", "at": [51, 65.8, 96], "tags": ["ritual"]},
+    "ritualist_3": {"definition": "forest_troll_ritualist", "at": [54, 65.8, 98], "tags": ["ritual"]},
+    "pogush": {"definition": "pogush", "at": [-36, 82.8, 137], "tags": ["captains"]},
+    "ledge_1": {"definition": "sneakscout", "at": [-35, 83.6, 128]},
+    "ledge_2": {"definition": "sneakscout", "at": [-38, 83.5, 129]},
+    "ledge_3": {"definition": "sneakscout", "at": [-33, 83.9, 131]},
+    "ledge_4": {"definition": "roughguard", "at": [-34, 79.4, 143]},
+    "guard_1": {"definition": "queens_guard", "at": [34, 67.3, 96], "tags": ["royal_party"], "dormant": true},
+    "guard_2": {"definition": "queens_guard", "at": [37, 68.2, 99], "tags": ["royal_party"], "dormant": true},
+    "guard_3": {"definition": "queens_guard", "at": [45, 68.2, 100], "tags": ["royal_party"], "dormant": true},
+    "guard_4": {"definition": "queens_guard", "at": [48, 68.1, 103], "tags": ["royal_party"], "dormant": true},
+    "guard_5": {"definition": "queens_guard", "at": [23, 71.3, 78], "tags": ["royal_party"], "dormant": true},
+    "guard_6": {"definition": "queens_guard", "at": [24, 70.5, 82], "tags": ["royal_party"], "dormant": true},
+    "guardian_1": {"definition": "verda_s_guardian_seerdoctor", "at": [41, 84.7, 48], "tags": ["royal_party", "guardians"], "dormant": true},
+    "guardian_2": {"definition": "verda_s_guardian_seerdoctor", "at": [38, 84, 37], "tags": ["royal_party", "guardians"], "dormant": true},
     "boss": {
-      "definition": "w58b_queen_verda",
-      "at": [
-        25.9,
-        70.37,
-        79.42
-      ],
-      "heading": 0.328,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.2
-    }
+      "definition": "w58b_queen_verda", "at": [39, 84.4, 43], "heading": -1, "scale": 1.2,
+      "boss": true, "dormant": true, "tags": ["royal_party"], "protection": {"tag": "guardians", "damage_percent": 25, "effect": 5574}
+    },
+    "help_1": {"definition": "roughguard", "at": [32, 83.4, 40], "tags": ["reinforcements"], "dormant": true},
+    "help_2": {"definition": "roughguard", "at": [40, 84.6, 50], "tags": ["reinforcements"], "dormant": true},
+    "help_3": {"definition": "roughguard", "at": [33, 84.8, 53], "tags": ["reinforcements"], "dormant": true},
+    "hiding_1": {"definition": "hiding_scout", "at": [295, 28.1, 226]},
+    "hiding_2": {"definition": "hiding_scout", "at": [210, 55.3, 125]},
+    "hiding_3": {"definition": "hiding_scout", "at": [-4, 66.6, 174]},
+    "hiding_4": {"definition": "hiding_scout", "at": [-38, 64.4, 78]},
+    "scout_1": {"definition": "elite_sneak_scout", "at": [295, 28.1, 226], "dormant": true},
+    "scout_2": {"definition": "elite_sneak_scout", "at": [210, 55.3, 125], "dormant": true},
+    "scout_3": {"definition": "elite_sneak_scout", "at": [-4, 66.6, 174], "dormant": true},
+    "scout_4": {"definition": "elite_sneak_scout", "at": [-38, 64.4, 78], "dormant": true}
   },
-  "points": {
-    "w1": [
-      [
-        29.0,
-        70.09,
-        79.74
-      ],
-      [
-        29.74,
-        69.07,
-        83.3
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "verda_s_guardian_seerdoctor",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "forest_troll",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 16381,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 16381, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 130802, "target": {"definition": "elite_sneak_scout"}, "count": 4, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "reveal_1", "when": {"talked": {"tag": "actor:hiding_1"}}, "once": true, "do": [
+      {"on": "actor:hiding_1", "say": {"text_id": 130573, "how": "bubble"}},
+      {"on": "actor:hiding_1", "say": {"text_id": 130574, "how": "bubble"}, "wait_ms": 1500},
+      {"on": "actor:hiding_1", "leave": {}, "wait_ms": 2000}, {"wake": {"tag": "actor:scout_1"}}
+    ]},
+    {"id": "reveal_2", "when": {"talked": {"tag": "actor:hiding_2"}}, "once": true, "do": [
+      {"on": "actor:hiding_2", "say": {"text_id": 130573, "how": "bubble"}},
+      {"on": "actor:hiding_2", "say": {"text_id": 130574, "how": "bubble"}, "wait_ms": 1500},
+      {"on": "actor:hiding_2", "leave": {}, "wait_ms": 2000}, {"wake": {"tag": "actor:scout_2"}}
+    ]},
+    {"id": "reveal_3", "when": {"talked": {"tag": "actor:hiding_3"}}, "once": true, "do": [
+      {"on": "actor:hiding_3", "say": {"text_id": 130573, "how": "bubble"}},
+      {"on": "actor:hiding_3", "say": {"text_id": 130574, "how": "bubble"}, "wait_ms": 1500},
+      {"on": "actor:hiding_3", "leave": {}, "wait_ms": 2000}, {"wake": {"tag": "actor:scout_3"}}
+    ]},
+    {"id": "reveal_4", "when": {"talked": {"tag": "actor:hiding_4"}}, "once": true, "do": [
+      {"on": "actor:hiding_4", "say": {"text_id": 130573, "how": "bubble"}},
+      {"on": "actor:hiding_4", "say": {"text_id": 130574, "how": "bubble"}, "wait_ms": 1500},
+      {"on": "actor:hiding_4", "leave": {}, "wait_ms": 2000}, {"wake": {"tag": "actor:scout_4"}}
+    ]},
+    {"id": "queen_in", "when": {"tag_dead": {"tag": "captains", "left": 0}}, "once": true, "do": [
+      {"wake": {"tag": "royal_party"}}, {"on": "actor:boss", "say": {"text_id": 41529, "how": "white"}, "wait_ms": 250}
+    ]},
+    {"id": "call_for_help", "when": {"health_below": {"tag": "actor:boss", "pct": 90}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 36234, "how": "red"}}, {"wake": {"tag": "reinforcements"}}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 396,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76256, 76257, 76258, 76259, 76260, 76261],
+      "11": [76126, 76127, 76128, 76129, 76130, 76131],
+      "12": [76450, 76453, 76454, 76457],
+      "32": [76366, 76367, 76368, 76369, 76370, 76371],
+      "35": [75780, 75781, 75782, 75783, 75784, 75785],
+      "43": [75901, 75902, 75903, 75904, 75905, 75906]
+    },
     "wheel": [
       {"item_id": 76265, "name_id": 133273, "icon_id": 5383, "job": 2},
       {"item_id": 76250, "name_id": 133258, "icon_id": 2478, "job": 2},
@@ -479,30 +281,15 @@
     "wheel_coins": 214
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 26: scene sg_troll_fort, 6 groups standing at the start, 1 coming later, the boss Queen Verda last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5708, 16380, icon 669 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_troll_fort needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14008*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/forest_troll_fort.json, its notes page and the fork battle; under the id (14008) quests name."
-    },
+    {"kind": "client", "evidence": "Global.Text 5708/16380/16381/130802: card, main and bonus. sg_troll_fort.gzne and scene GCNK placements include the banner gate, campfires, static huts, palisades and upper lean-to. Models.txt: 77 forest, 182 scout, 183 archer, 168 shaman, 408 Queen, 432 cauldron, 1917 animated spawner (sg_spawner_troll_01.adr/com_spawn). Composite effects 16297/16337: troll despawn/spawn."},
+    {"kind": "video", "evidence": "eko5OxPGNsM 58–64s: wooden entrance, five difficulty marks, level 13 and Go. FiWCkh0St38 0–56s: start between banners, five knockouts, Verda and 0/4 scouts, lower road under the bridge. 60–170s: turn through camps to Videez. 174–236s: ridge, rope bridge, fire and climb. 240–266s: paired skull huts, attackers and dust; 280–366s: upper camp, three casters by the side hut."},
+    {"kind": "video", "evidence": "-bXM3-p0eCk 106s Videez; 158–164s rope bridge; 188–198s Blutin; 228–242s huts; 350–364s Pogush and heal line; 376s Queen's challenge, 380–394s Queen's Guards. 400–406s two purple links, health bar after hit, 890 vs 3560 damage. 410–414s red call for help, 432s Roughguards; 472–484s links, kill, exit and empty boss bar. Dlkzx7Jbd30 416s shows Exit/Press X with incomplete bonus. FiWCkh0St38 468s main checked at 0/4."},
+    {"kind": "video", "evidence": "-bXM3-p0eCk 22–32s, 144–148s, 306–320s and 328–342s: gate, rocky ridge, lookout and behind the skull hut. Elite Sneak Scout use prompt, speech and combat before credit. PaDvZkcGn_Y 10–142s shows additional hiding spots. -bXM3-p0eCk 502s: 220 foes = 660000, 4/5 knockouts = 200000, main 120000, bonus 25000 and 7:47 = 650500."},
+    {"kind": "client", "evidence": "Global.Text 20992/71517/94106 and 40425–26: destroy the Troll Cauldron and collect ritualists' sigils for separate quests. 41442/422888/41529/36234: ambush, heal, challenge and reinforcements. 36244: Guardian reduces damage, not immunity. 36202/36132/36199: Verda is stunned and falls at 66% and 33%, stunning nearby players. 36105 describes a separate multiplayer slam."},
+    {"kind": "wiki", "evidence": "FR_Place_Forest_Troll_Fort_4c801d19.html: three captains for access, hiding places including the ledge above the cauldron, job clothing for the bonus, up to 396 stars. The 427-coin member bonus is not a flat award."},
+    {"kind": "reconstructed", "evidence": "(R) Retain the scripts/dungeon_fights.py quest id and fork card. Route inferred by matching video minimaps to sg_troll_fort and using zone_1225.hgt/.obs for ground and clearance; positions, headings, reduced pack composition, model variants, hut outlets and cadence are estimates. The side-hut shamans and the ritual below the Queen's ledge are distinct; no verified ritual coordinates or third HUD goal. Wake the royal party after all three captains rather than require a trash clear. No moving gate inferred."},
+    {"kind": "reconstructed", "evidence": "(R) Four fixed hiding places from the Archer run, not the full randomized pool. Conceal only the pre-use plate. Speech 130573/130574 and reveal delays inferred. HP, attacks, cast timing, Pogush heal size, help threshold and adds are estimates. Apply 25% damage while any guardian survives from 890/3560; one-link scaling unknown. Purple links visible at 402 s use magic-buff loop 5574 (R); the two-player slam is not established."},
+    {"kind": "reconstructed", "evidence": "(R) Time curve retains 500 points/s and fits the single observed time row. Use the reported star ceiling as fixed XP. Six job pools from client item names; Soke and Archmagus supported, other tier-V clothing sets inferred. No flat coins from pickups or member-only awards."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Forest Troll Fort' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Forest_Troll_Fort.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Chunun Ninja Gi' as 'Chunin Ninja Gi'; 'Warrior's Warlord Axe of Beserking' as 'Warrior's Warlord Axe of Berserking'. (R) Not in the client's item table, so left out: Warrior's Ring of Vitality V. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

@@ -15,7 +15,7 @@
 //!   | settled soccer (`Gameplay::tick_world` -> `npc_minigame_win`) | game id | `soccer.json` `games[].id` |
 //!   | chess result (`Gameplay::apply_chess` -> `npc_minigame_win`) | row id | `chess.json` `rows[].row_id` |
 //!   | craft win (`gameplay/crafting.rs`; facts only for a Blacksmith recipe) | recipe game id | `recipes.json` `records[].minigame_id` |
-//!   | mining win (`Gameplay::apply_type8` -> `npc_minigame_win`) | 18 and each Games window ore row | `mining.json` `games[].game_id` (L934) |
+//!   | mining win (`Gameplay::apply_type8` -> `npc_minigame_win`) | 18, Games window and vein-only ore rows | `mining.json` `games[].game_id` (L934) |
 //!   | harvesting win (`Gameplay::apply_type8` -> `npc_minigame_win`) | 111 and each region | `harvesting.json` `games[].game_id` |
 //!   | mail sorting win (`Gameplay::apply_type8` -> `npc_minigame_win`) | each town | `mail_sorting.json` `games[].game_id` (L934) |
 //!   | checkers win (`Gameplay::handle_checkers` -> `npc_minigame_win`) | 21 | `checkers::GAME_ID` (L934) |
@@ -68,10 +68,9 @@
 //!   `OpeningAbilities::load_job_abilities` validates. That loader exposes no id
 //!   list, so the same authored file is read raw; a `use_ability` goal must name
 //!   one of them.
-//! * `enemy_kinds`: the `enemies.json` `definitions[].definition_id` rows
-//!   `enemies::EnemyEngine::load` owns (it exposes no id list). The encounter
-//!   engine reports this definition id on a kill and on an accepted cast, so a
-//!   `use_ability` target must be one of them.
+//! * `enemy_kinds`: the `enemies.json` definitions and the local enemy definitions
+//!   actually spawned in battle waves. The same name can have a different id in
+//!   another battle. Accepted casts report the primary target's runtime id.
 //! * `any_of` (T790): an alternative has no set of its own; each leaf id resolves
 //!   in the set for its family above (talk in the draw set, collect in `items`,
 //!   gather in `gather`), never in a combined set.
@@ -155,7 +154,7 @@ pub struct Targets {
     pub pet_tricks: BTreeSet<u32>,
     /// `job_abilities.json` definition ids a `use_ability` step may name.
     pub abilities: BTreeSet<u32>,
-    /// `enemies.json` definition ids a `use_ability` target may name.
+    /// Catalogue and live battle wave ids a `use_ability` target may name.
     pub enemy_kinds: BTreeSet<u32>,
     /// Single-use `item_bar::Effects` definitions a `use_item` step may name.
     pub consumables: BTreeSet<i32>,
@@ -433,6 +432,15 @@ impl Targets {
                     .filter_map(|slot| as_u32(&slot["definition_id"]))
                     .collect()
             }));
+        // A weapon's self-cast emits its own ability id, not a legacy job slot.
+        use osfr_tools::encounter::kits::{KitTable, StatusTable};
+        if root.join("weapon_kits.json").is_file() {
+            let statuses = StatusTable::load(root)?.unwrap_or_default();
+            if let Some(kits) = KitTable::load(root, &statuses)? {
+                targets.abilities.extend(kits.kits().flat_map(|kit| kit.slots.iter().flatten())
+                    .filter_map(|slot| u32::try_from(slot.ability_id).ok()));
+            }
+        }
         targets
             .enemy_kinds
             .extend(read_ids(root, "enemies.json", |document| {
@@ -525,6 +533,13 @@ impl Targets {
                 .into_iter()
                 .flatten()
                 .flat_map(|wave| wave["spawn"].as_array().into_iter().flatten());
+            if fight["enabled"] != false {
+                // Only wave spawns, never just an entry sign, unused kind or talk actor.
+                self.enemy_kinds.extend(spawned.clone().filter_map(|row| {
+                    let name = row["definition"].as_str()?;
+                    as_u32(&fight["kinds"][name]["definition_id"]).filter(|id| *id > 0)
+                }));
+            }
             for row in actors.chain(spawned) {
                 if let Some(kind) = row["definition"].as_str().and_then(|name| by_name.get(name)) {
                     self.defeatable.insert(*kind);

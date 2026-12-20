@@ -66,76 +66,75 @@ fn ids(value: &Value, keys: &[&str], out: &mut BTreeSet<i32>) {
     }
 }
 
-/// (file, keys, ids, resolved from the captured `inventory.json` alone, resolved with the table).
-const CONSUMERS: [(&str, &[&str], usize, usize, usize); 4] = [
-    // L093: the supplement's donor prize rows resolve 37 more store items (16,910 with the table alone).
-    // L094: the Mystery Key row (78137, in the captured inventory) adds one to each count.
-    // P-kart-garage: 274 kart rows (53 vehicles, 221 parts); 13 of them (two decal and two
-    // chassis families, Cardie Racer 48318, Barbed Crusher 56995, Arrow Runner 61000, Splash
-    // Zipper 61006) are in the captured inventory, the rest resolve through the table.
-    // P-games-window: the Super Star and Super Coin Booster rows (78, 81).
-    // Mounts piece: 34 ride rows in the supplement (rides the original table lacks).
-    // P-vendor-stock: 116 RVS coin-price rows for the reconstructed vendor stock (25 of them in
-    // the captured inventory), every one a client item table row.
-    // B3 (event items): 19 Legacy-only event and gift rows the store already priced (Robbie Outfit, Coffin,
-    // the Halloween decorations, Cat and Dog Ears, Hot Cocoa Mug, ...) now resolve (17,374 before).
-    // B2 event shops: 162 audited event rows added, 118 of them B3's new item rows (12 in the
-    // captured inventory).
-    // Wug adds 21 farming goods to both sets: six captured and fifteen from the supplement.
-    // Tuck adds the Necklace of Vitality II price; the two Archer shelves add 12 distinct IDs.
-    // Three supplies, two cards, the remaining 24 job patterns and six Snow Days ingredients.
-    // Six client-listed finishes and two Halloween finishes (four captured).
-    ("stores.json", &["item_id"], 18_243, 882, 17_620),
-    // P-kart-garage: the two mechanics' 280 kart ids (the same 13 captured), none shared with
-    // the other vendors' stock. P-vendor-stock: 435 more ids across 67 reconstructed shops (41
-    // captured), all table rows.
-    // B2: Zobs no longer stocks the Sanctuary Birthday T-Shirt 9095 (a Coin Shop shirt).
-    // Edward, Tennin and Seppa sell 24 additional cards, seven captured.
-    ("vendors.json", &["item_id", "item_ids"], 1_937, 402, 1_937),
-    (
-        "recipes.json",
-        &["definition_id", "recipe_item_definition_id"],
-        // 39 reconstructed recipes (2026-11-07) add their outputs and scrolls; P-quest-games
-        // binds Mystery Pot Roast (850) and Briarmelon Surprise (868).
-        192,
-        39,
-        192,
-    ),
-    (
-        "collection_catalogue.json",
-        &["item_definition_id"],
-        1_553,
-        231,
-        1_553,
-    ),
+/// (file, keys, captured definitions, maximum unresolved reconstruction-only references).
+const CONSUMERS: [(&str, &[&str], usize, usize); 2] = [
+    ("stores.json", &["item_id"], 883, 622),
+    ("collection_catalogue.json", &["item_definition_id"], 231, 0),
 ];
 
-fn resolved(inventory: &Inventory, wanted: &BTreeSet<i32>) -> usize {
-    wanted
+fn captured_ids() -> BTreeSet<i32> {
+    read(&data("release/inventory.json"))["definitions"]
+        .as_array()
+        .unwrap()
         .iter()
-        .filter(|id| inventory.has_definition(**id))
-        .count()
+        .map(|row| i32::try_from(row["id"].as_i64().unwrap()).unwrap())
+        .collect()
+}
+
+/// Both catalogues require full coverage, including inventory-only and supplement-only items.
+fn stock_and_recipe_ids() -> BTreeSet<i32> {
+    let mut wanted = BTreeSet::new();
+    ids(&read(&content_dir().join("vendors.json")), &["item_id", "item_ids"], &mut wanted);
+    for id in 75_853..=75_858 {
+        assert!(wanted.contains(&id), "missing Miesha stock item {id}");
+    }
+
+    let mut recipes = BTreeSet::new();
+    ids(
+        &read(&content_dir().join("recipes.json")),
+        &["definition_id", "recipe_item_definition_id"],
+        &mut recipes,
+    );
+    for id in [38_819, 910_227] {
+        assert!(recipes.contains(&id), "missing device recipe reference {id}");
+    }
+    wanted.extend(recipes);
+    wanted
 }
 
 #[test]
 fn release_content_alone_resolves_the_shop_vendor_recipe_and_collection_ids() {
     let after = Inventory::load(&data("release"), None).unwrap();
+    for id in stock_and_recipe_ids() {
+        assert!(after.has_definition(id), "unresolved vendor or recipe item {id}");
+    }
     let reference = read(&data("reference/item_table_ps3.json"));
-    let reconstruction_only: BTreeSet<i64> = reference["reconstruction_only_ids"]
+    // Legacy-only store items can lack a definition only if neither a capture
+    // nor the PC supplement supplies one. Compare identities, not totals.
+    let mut supplied = captured_ids();
+    let supplement = read(&data("release/item-table-supplement.json"));
+    supplied.extend(supplement["rows"].as_array().unwrap().iter()
+        .map(|row| i32::try_from(row[0].as_i64().unwrap()).unwrap()));
+    let exceptions: BTreeSet<_> = reference["reconstruction_only_ids"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|id| id.as_i64().unwrap())
+        .map(|id| i32::try_from(id.as_i64().unwrap()).unwrap())
+        .filter(|id| !supplied.contains(id))
         .collect();
-    for (file, keys, total, _, with_table) in CONSUMERS {
+    for (file, keys, _, max_missing) in CONSUMERS {
         let mut wanted = BTreeSet::new();
         ids(&read(&content_dir().join(file)), keys, &mut wanted);
-        assert_eq!(wanted.len(), total, "{file} ids");
-        assert_eq!(
-            resolved(&after, &wanted),
-            with_table,
-            "{file} with the table"
-        );
+        let covered = resolved(&after, &wanted);
+        if file == "stores.json" {
+            for item in [10384, 78581] {
+                assert!(wanted.contains(&item) && after.has_definition(item), "missing listing {item}");
+            }
+            assert!(covered >= 17_622, "lost release coverage: {covered} shop items");
+        } else {
+            assert_eq!(covered, 1_553, "collection catalogue coverage");
+        }
+        assert!(wanted.len() - covered <= max_missing, "{file} has new unresolved references");
         // What stays unresolved is only ids the original table lacks (Legacy-only; the lab keeps them).
         for id in wanted.iter().filter(|id| !after.has_definition(**id)) {
             assert!(
@@ -147,7 +146,7 @@ fn release_content_alone_resolves_the_shop_vendor_recipe_and_collection_ids() {
 }
 
 #[test]
-fn the_captured_rows_alone_resolve_only_the_counts_before_the_table() {
+fn the_captured_rows_alone_resolve_exactly_the_ids_before_the_table() {
     // `inventory.json` of the overlay without `item-table.json`: the release as it was.
     let scratch = Scratch::new("t877-captured");
     fs::copy(
@@ -156,14 +155,19 @@ fn the_captured_rows_alone_resolve_only_the_counts_before_the_table() {
     )
     .unwrap();
     let before = Inventory::load(scratch.path(), None).unwrap();
-    for (file, keys, _, captured, _) in CONSUMERS {
+    let captured = captured_ids();
+    // L1494 added captured stock, whereas L1523's device and Sunstone need the supplement.
+    assert!((75_853..=75_858).all(|id| before.has_definition(id)));
+    assert!(!before.has_definition(38_819) && !before.has_definition(910_227));
+    for id in stock_and_recipe_ids() {
+        assert_eq!(before.has_definition(id), captured.contains(&id), "captured item {id}");
+    }
+    for (file, keys, captured, _) in CONSUMERS {
         let mut wanted = BTreeSet::new();
         ids(&read(&content_dir().join(file)), keys, &mut wanted);
-        assert_eq!(
-            resolved(&before, &wanted),
-            captured,
-            "{file} before the table"
-        );
+        for id in wanted {
+            assert_eq!(before.has_definition(id), captured.contains(&id), "{file}: captured item {id}");
+        }
     }
 }
 

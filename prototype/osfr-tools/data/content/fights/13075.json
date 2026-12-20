@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "id": 13075,
+  "kind": "dungeon",
+  "title_id": 5710,
+  "description_id": 15236,
+  "icon_id": 674,
+  "difficulty": 2,
+  "entry": {"interact": {"npc_guid": 100003000067}},
+  "place": {"zone": 1226, "arena": "sg_highroad_hijinx", "arrive": [242.4, 46.0, 133.5], "exit_door": [-22, 66.5, 114], "heading": [-0.4, 0, -0.9165], "fall_below": 30},
+  "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
+  "kinds": {
+    "hooligan": {"definition_id": 930060, "name": "Hooligan", "name_id": 20483, "model_id": 203, "rank": "normal", "boss": false, "behaviour": {"notice": 16, "chase_limit": 28}},
+    "archer": {"definition_id": 930012, "name": "Hooligan Archer", "name_id": 15362, "model_id": 520, "rank": "normal", "boss": false},
+    "arms": {"definition_id": 1307501, "name": "Hooligan-At-Arms", "name_id": 130608, "model_id": 489, "rank": "tough", "boss": false, "behaviour": {"notice": 16, "chase_limit": 28}},
+    "collin": {"definition_id": 930046, "name": "Collin", "name_id": 38372, "model_id": 476, "rank": "elite", "boss": false, "behaviour": {"notice": 16, "chase_limit": 28}},
+    "mac": {"definition_id": 920002, "name": "Mac", "name_id": 15368, "model_id": 3897, "rank": "dungeon_boss", "boss": true, "behaviour": {"notice": 16, "chase_limit": 28}, "nameplate": "prominent"},
+    "rack": {"definition_id": 1307502, "name": "Hooligan Weapon Rack", "name_id": 130607, "model_id": 322, "rank": "object", "side": "ally", "interact": {"goal": "bonus", "cursor": 17, "single_use": true}, "death_effect_id": 5386},
+    "chest": {
+      "definition_id": 1307503,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424596,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 24
+        }
+      }
+    }
+  },
+  "actors": {
+    "boss": {"definition": "mac", "dormant": true},
+    "collin": {"definition": "collin", "at": [169, 50.0, 30.8]},
+    "chest": {"definition": "chest", "guarded_by": "waterfall", "at": [65, 68.3, 126], "heading": 3.14},
+    "rack_1": {"definition": "rack", "at": [174.5, 45.5, 48.4], "heading": 0.2, "tags": ["racks"]},
+    "rack_2": {"definition": "rack", "at": [180.1, 49.7, 31.3], "heading": -1.75, "tags": ["racks"]},
+    "rack_3": {"definition": "rack", "at": [80.8, 62.2, 55.1], "heading": 0.85, "tags": ["racks"]},
+    "rack_4": {"definition": "rack", "at": [-20.8, 66.2, 103.2], "heading": 0.6, "tags": ["racks"]},
+    "ridge_1": {"definition": "arms", "at": [218, 46.0, 84], "tags": ["ridge"]},
+    "ridge_2": {"definition": "hooligan", "at": [216, 45.9, 86], "tags": ["ridge"]},
+    "ridge_3": {"definition": "archer", "at": [214, 46.4, 81], "tags": ["ridge"]},
+    "ridge_4": {"definition": "hooligan", "at": [211, 46.5, 82], "tags": ["ridge"]},
+    "bend_1": {"definition": "arms", "at": [196, 46.2, 64], "tags": ["bend"]},
+    "bend_2": {"definition": "hooligan", "at": [194, 46.2, 61], "tags": ["bend"]},
+    "bend_3": {"definition": "archer", "at": [189, 46.0, 59], "tags": ["bend"]},
+    "boulder_1": {"definition": "hooligan", "at": [182, 45.4, 61], "tags": ["boulder"]},
+    "boulder_2": {"definition": "archer", "at": [174, 45.4, 54], "tags": ["boulder"]},
+    "boulder_3": {"definition": "arms", "at": [167, 45.4, 54], "tags": ["boulder"]},
+    "tent_1": {"definition": "archer", "at": [151, 45.2, 50], "tags": ["tent"]},
+    "tent_2": {"definition": "hooligan", "at": [148, 45.1, 52], "tags": ["tent"]},
+    "tent_3": {"definition": "hooligan", "at": [147, 45.3, 48], "tags": ["tent"]},
+    "side_1": {"definition": "hooligan", "at": [167, 49.8, 33], "tags": ["side"]},
+    "side_2": {"definition": "archer", "at": [171, 50.0, 29], "tags": ["side"]},
+    "hill_1": {"definition": "archer", "at": [99, 59.0, 58], "tags": ["hill"]},
+    "hill_2": {"definition": "hooligan", "at": [95, 60.2, 55], "tags": ["hill"]},
+    "hill_3": {"definition": "hooligan", "at": [92, 60.6, 56], "tags": ["hill"]},
+    "hill_4": {"definition": "arms", "at": [84, 61.8, 56], "tags": ["hill"]},
+    "fork_1": {"definition": "archer", "at": [47, 65.8, 84], "tags": ["fork"]},
+    "fork_2": {"definition": "hooligan", "at": [45, 65.8, 89], "tags": ["fork"]},
+    "fork_3": {"definition": "arms", "at": [42, 66.2, 86], "tags": ["fork"]},
+    "waterfall_1": {"definition": "hooligan", "at": [63, 66.4, 113], "tags": ["waterfall"]},
+    "waterfall_2": {"definition": "arms", "at": [69, 66.5, 116], "tags": ["waterfall"]},
+    "waterfall_3": {"definition": "archer", "at": [71, 67.2, 119], "tags": ["waterfall"]},
+    "waterfall_4": {"definition": "archer", "at": [66, 67.5, 121], "tags": ["waterfall"]},
+    "waterfall_5": {"definition": "hooligan", "at": [62, 67.6, 118], "tags": ["waterfall"]},
+    "approach_1": {"definition": "hooligan", "at": [2, 66.2, 99], "tags": ["approach"]},
+    "approach_2": {"definition": "archer", "at": [0, 65.9, 102], "tags": ["approach"]},
+    "approach_3": {"definition": "arms", "at": [-2, 65.8, 104], "tags": ["approach"]},
+    "camp_1": {"definition": "hooligan", "at": [-23, 66.5, 111], "tags": ["camp"]},
+    "camp_2": {"definition": "archer", "at": [-26, 65.9, 107], "tags": ["camp"]},
+    "camp_3": {"definition": "hooligan", "at": [-26, 66.3, 113], "tags": ["camp"]}
+  },
+  "points": {"side_tent": [[169, 50.0, 30.8]], "final_camp": [[-23, 66.3, 108]]},
+  "waves": [
+    {"id": "mac", "when": {"player_within": {"point": "final_camp", "m": 19}}, "spawn": [{"actor": "boss", "at": [-24.6, 66.2, 109.8]}]}
+  ],
+  "objectives": [
+    {"id": "main", "kind": "defeat", "text_id": 15241, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 130609, "target": {"tag": "racks"}, "count": 4, "bonus": true}
+  ],
+  "script": [
+    {"id": "rivals", "when": {"player_within": {"point": "side_tent", "m": 15}}, "once": true, "do": [{"on": "actor:collin", "say": {"text_id": 38426, "how": "red"}}, {"on": "actor:collin", "say": {"text_id": 38427, "how": "red"}, "wait_ms": 1500}]},
+    {"id": "mac_challenges", "when": {"player_within": {"point": "final_camp", "m": 14}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 38431, "how": "red"}}, {"on": "actor:boss", "say": {"text_id": 38436, "how": "red"}, "wait_ms": 6500}]},
+    {"id": "rack_warning_1", "when": {"talked": {"tag": "actor:rack_1"}}, "once": true, "do": [{"on": "actor:boulder_3", "say": {"text_id": 130611, "how": "bubble"}}]},
+    {"id": "rack_warning_2", "when": {"talked": {"tag": "actor:rack_2"}}, "once": true, "do": [{"on": "actor:side_2", "say": {"text_id": 130611, "how": "bubble"}}]},
+    {"id": "rack_warning_3", "when": {"talked": {"tag": "actor:rack_3"}}, "once": true, "do": [{"on": "actor:fork_1", "say": {"text_id": 130611, "how": "bubble"}}]},
+    {"id": "rack_warning_4", "when": {"talked": {"tag": "actor:rack_4"}}, "once": true, "do": [{"on": "actor:camp_1", "say": {"text_id": 130611, "how": "bubble"}}]}
+  ],
+  "rewards": {
+    "job_xp": 118,
+    "wheel": [
+      {"item_id": 75004, "name_id": 131888, "icon_id": 3110, "job": 35},
+      {"item_id": 75186, "name_id": 130930, "icon_id": 1194, "job": 35},
+      {"item_id": 75214, "name_id": 130958, "icon_id": 3717, "job": 35},
+      {"item_id": 75749, "name_id": 132757, "icon_id": 2407, "job": 35},
+      {"item_id": 75034, "name_id": 131918, "icon_id": 3130, "job": 43},
+      {"item_id": 75251, "name_id": 130995, "icon_id": 1194, "job": 43},
+      {"item_id": 75279, "name_id": 131023, "icon_id": 3717, "job": 43},
+      {"item_id": 75870, "name_id": 132878, "icon_id": 5654, "job": 43},
+      {"item_id": 76095, "name_id": 133103, "icon_id": 5353, "job": 11},
+      {"item_id": 75316, "name_id": 131060, "icon_id": 1194, "job": 11},
+      {"item_id": 75344, "name_id": 131088, "icon_id": 3717, "job": 11},
+      {"item_id": 75064, "name_id": 131948, "icon_id": 3221, "job": 11},
+      {"item_id": 75094, "name_id": 131978, "icon_id": 3153, "job": 2},
+      {"item_id": 75381, "name_id": 131125, "icon_id": 1194, "job": 2},
+      {"item_id": 75409, "name_id": 131153, "icon_id": 3717, "job": 2},
+      {"item_id": 76225, "name_id": 133233, "icon_id": 5407, "job": 2},
+      {"item_id": 76335, "name_id": 133343, "icon_id": 5465, "job": 32},
+      {"item_id": 75124, "name_id": 132008, "icon_id": 3099, "job": 32},
+      {"item_id": 75446, "name_id": 131190, "icon_id": 1194, "job": 32},
+      {"item_id": 75474, "name_id": 131218, "icon_id": 3717, "job": 32},
+      {"item_id": 76409, "name_id": 133417, "icon_id": 5068, "job": 12},
+      {"item_id": 75511, "name_id": 131255, "icon_id": 1194, "job": 12},
+      {"item_id": 75539, "name_id": 131283, "icon_id": 3717, "job": 12},
+      {"item_id": 75154, "name_id": 132038, "icon_id": 3157, "job": 12}
+    ],
+    "wheel_coins": 26,
+    "bonus_by_job": {
+      "35": [75738, 75739, 75740, 75741, 75742, 75743, 75744, 75745, 75746, 75747, 75748, 75749],
+      "43": [75859, 75860, 75861, 75862, 75863, 75864, 75865, 75866, 75867, 75868, 75869, 75870],
+      "11": [76084, 76085, 76086, 76087, 76088, 76089, 76090, 76091, 76092, 76093, 76094, 76095],
+      "2": [76214, 76215, 76216, 76217, 76218, 76219, 76220, 76221, 76222, 76223, 76224, 76225],
+      "32": [76324, 76325, 76326, 76327, 76328, 76329, 76330, 76331, 76332, 76333, 76334, 76335],
+      "12": [76394, 76397, 76398, 76401, 76402, 76405, 76406, 76409]
+    },
+    "bonus_item_on_completion": true
+  },
+  "source": [
+    {"kind": "video", "evidence": "7TGb7TmbrqQ, level 10 Warrior: 0 s five on badge, Defeat Mac and 0/4. Racks at 34–42, 80, 114 and 180–182 s. Collin 68–78 s; guarded treasure chest 146–160 s, 24 coins. Basic Attack Warrior Tunic appears at rack four BEFORE Mac dies. Exit at 196–222 s."},
+    {"kind": "client", "evidence": "Global.Text 5710, 15236, 15241, 15368, 38372, 38426–27, 38431, 38436, 130607–611, 424596; panel 674. Models 322 sg_weapon_rack, 151 sg_treasure_chest_01 (com_cast_01 open, com_stand open pose), 476 Collin. Item 76324 is the recorded tunic."},
+    {"kind": "wiki", "evidence": "Highroad Hijinx guide: difficulty 2, 118 stars or less, 26-coin slot and named job equipment. Two bonus sets per job."},
+    {"kind": "reconstructed", "evidence": "(R) L1409: manual scripts/dungeon_fights.py mapping. Approximate formations from visible fighters and red clusters registered to client map (93/98 archived frames); dots overlap and move. Subtypes, offsets, headings, camp radii, Mac timing, damage and FX (5386 rack sparkle, 5596 chest gold) are inferred. Coin award to opener. Use 118 XP pending score scaling; omit unbound Mystery Pack and gender-only bonus variants. No proof yet for member payout. The scene sg_highroad_hijinx needs one native load with this roster."}
+  ]
+}

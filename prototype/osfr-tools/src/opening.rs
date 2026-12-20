@@ -280,20 +280,19 @@ impl OpeningEngine {
                 .stages
                 .get(&stage.id)
                 .ok_or_else(|| invalid("opening save has unknown stages"))?;
-            let all = progress.counts.len() == stage.objectives.len()
-                && progress
-                    .counts
-                    .iter()
-                    .zip(&stage.objectives)
-                    .all(|(count, goal)| *count <= goal.required);
-            let finished = progress
-                .counts
-                .iter()
-                .zip(&stage.objectives)
-                .all(|(count, goal)| *count == goal.required);
-            if !all
+            // Ordered events only advance the first unfinished objective. A saved
+            // checkpoint must not pre-credit later inputs, even after a partial count.
+            let mut finished = true;
+            for (&count, goal) in progress.counts.iter().zip(&stage.objectives) {
+                if count > goal.required
+                    || (count != 0 && (!progress.accepted || (stage.ordered && !finished)))
+                {
+                    return Err(invalid("inconsistent opening progression save"));
+                }
+                finished &= count == goal.required;
+            }
+            if progress.counts.len() != stage.objectives.len()
                 || (progress.accepted && !earlier_complete)
-                || (!progress.accepted && progress.counts.iter().any(|n| *n != 0))
                 || progress.rewarded != progress.completed
                 || (progress.completed && (!progress.accepted || !finished))
             {
@@ -447,7 +446,7 @@ impl OpeningEngine {
         }
     }
 
-    /// Whether the active stage needs this actor now: to offer the stage, for the talk or interact
+    /// Whether the active stage needs this actor now: to offer the stage, for the talk, gather or interact
     /// goal it is on (any open one if the stage is unordered), or to turn it in once goals are done.
     pub fn wants_actor(&self, guid: u64) -> bool {
         let Some(stage) = self.active_stage() else {
@@ -462,8 +461,16 @@ impl OpeningEngine {
             .map(|(goal, _)| goal)
             .peekable();
         let wanted = |goal: &OpeningObjective| {
-            matches!(goal.trigger, OpeningTrigger::Talk { actor_guid }
-                | OpeningTrigger::Interact { actor_guid } if actor_guid == guid)
+            match goal.trigger {
+                OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => {
+                    actor_guid == guid
+                }
+                OpeningTrigger::Gather { resource_id } => self.actors().iter().any(|actor| {
+                    actor.guid == guid && matches!(actor.action,
+                        Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
+                }),
+                _ => false,
+            }
         };
         if open.peek().is_none() {
             stage.turnin_guid == guid
@@ -571,7 +578,7 @@ impl OpeningEngine {
                     "talk to its guide to accept"
                 }
             ));
-            if let Some((goal, count)) = stage
+            let guid = if let Some((goal, count)) = stage
                 .objectives
                 .iter()
                 .zip(&progress.counts)
@@ -580,21 +587,16 @@ impl OpeningEngine {
                 outcome
                     .messages
                     .push(format!("{} ({count}/{})", goal.description, goal.required));
+                // After the cave, the next conversation is at the farm, not the entrance.
+                match goal.trigger {
+                    OpeningTrigger::Talk { actor_guid } if progress.accepted => actor_guid,
+                    _ => stage.giver_guid,
+                }
             } else {
                 outcome
                     .messages
                     .push("Objectives complete. Return to the guide to turn in this step.".into());
-            }
-            let guid = if progress.accepted
-                && progress
-                    .counts
-                    .iter()
-                    .zip(&stage.objectives)
-                    .all(|(n, g)| *n == g.required)
-            {
                 stage.turnin_guid
-            } else {
-                stage.giver_guid
             };
             if let Some(actor) = self.content.actors.iter().find(|a| a.guid == guid) {
                 outcome.messages.push(format!(
@@ -720,16 +722,7 @@ impl OpeningEngine {
         if let Some(required) = actor.required_profile
             && actor.required_profile != self.selected_profile
         {
-            let job = match required {
-                1 => "Adventurer",
-                14 => "Miner",
-                16 => "Blacksmith",
-                43 => "Brawler",
-                45 => "Chef",
-                11 => "Medic",
-                35 => "Archer",
-                _ => "the required job",
-            };
+            let job = crate::profiles::job_name(required).unwrap_or("the required job");
             return Ok(OpeningOutcome {
                 messages: vec![format!("Switch to {job} before using {}.", actor.name)],
                 ..OpeningOutcome::default()

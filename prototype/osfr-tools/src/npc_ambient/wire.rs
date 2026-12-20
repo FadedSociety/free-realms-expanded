@@ -17,19 +17,14 @@ pub enum AmbientUpdate {
         position: [f32; 3],
         radius: f32,
     },
-    /// A due chat-bubble line (owner 2026-11-12). The gateway sends it only to a viewer
-    /// within `radius`: the speaker turns to that viewer (35/17), then says the line as 15/4
-    /// from its own GUID (`chat::string_say`), Legacy's `SayLocalized` shape.
-    Say {
-        guid: u64,
-        text_id: i32,
-        position: [f32; 3],
-        radius: f32,
-    },
+    /// A localized line addressed to the viewer, with a 35/17 look-at.
+    Say { guid: u64, text_id: i32 },
+    /// A paired NPC speaks to its partner, not to each passing viewer.
+    Exchange { guid: u64, animation_id: i32, text_id: i32 },
 }
 
 impl AmbientUpdate {
-    /// The application bodies to queue. `target` is used only by [`Self::LookAt`];
+    /// The application bodies to queue. `target` is used by look-at and viewer-directed speech;
     /// `0` is the client's null GUID and clears the look-at (0x0095a460).
     pub fn packets(&self, target: u64) -> Vec<Vec<u8>> {
         match self {
@@ -41,7 +36,11 @@ impl AmbientUpdate {
                 crate::encounter::animation(*guid, *animation_id, true),
             ],
             Self::LookAt { guid, .. } => vec![look_at(*guid, target)],
-            Self::Say { guid, text_id, .. } => vec![
+            Self::Exchange { guid, animation_id, text_id } => vec![
+                crate::encounter::animation(*guid, *animation_id, false),
+                crate::chat::string_say(*guid, *text_id),
+            ],
+            Self::Say { guid, text_id } => vec![
                 look_at(*guid, target),
                 crate::chat::string_say(*guid, *text_id),
             ],

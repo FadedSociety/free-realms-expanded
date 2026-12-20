@@ -57,6 +57,8 @@ const SIDE_PULL: f32 = 0.3;
 /// Seconds between one bot's tackles (R), so a tackle can be escaped. L955: 1.5 let the bots steal
 /// back and forth every two seconds (owner playtest: 169 steals a match).
 pub const TACKLE_COOLDOWN: f32 = 3.0;
+/// Time from SlideTackleStart to the live SlideTackleEnd state.
+pub(crate) const SLIDE_DURATION: f32 = 0.37;
 /// L955: seconds a player who just won the ball cannot be tackled (R), so possession settles.
 pub const PROTECT: f32 = 1.5;
 /// L955: seconds a juking player cannot be tackled (R): the client's Ctrl juke (states 4-6).
@@ -148,6 +150,8 @@ pub enum BotEvent {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BotMemory {
     pub tackle_ready_at: f32,
+    /// A successful slide must finish before the carrier can shoot or pass.
+    pub sliding_until: f32,
     /// A knocked-down bot neither moves nor tackles until this server time.
     pub down_until: f32,
     /// L942: a grabbed power-up (until, factor): Speed scales the run speeds, Toughness the knockdown time.
@@ -184,12 +188,17 @@ pub struct BotMemory {
 }
 
 impl BotMemory {
-    /// L956: drops the shape plans (man, spot, dribble). The match clock stands still between a
-    /// goal or the whistle and the kickoff, so a plan from before a line-up still looked fresh.
+    /// Play time stops during a line-up. End the previous play's runs, dives, hand actions
+    /// and knockdowns without losing the player's stats, earned boosts or cooldowns.
     pub fn forget_plans(&mut self) {
-        self.mark = None;
-        self.support_spot = None;
-        self.dribble = None;
+        *self = Self {
+            stats: self.stats,
+            speed_boost: self.speed_boost,
+            tough_boost: self.tough_boost,
+            tackle_ready_at: self.tackle_ready_at,
+            juke_ready_at: self.juke_ready_at,
+            ..Self::default()
+        };
     }
 }
 
@@ -209,7 +218,7 @@ pub fn won_by_tackle(memory: &mut BTreeMap<u64, BotMemory>, tackler: u64, victim
 /// L955: the client's juke (states 4 Juke, 5 JukeWithBall, 6 Juke360WithBall). Whether it counted.
 pub fn juke(memory: &mut BTreeMap<u64, BotMemory>, player: u64, now: f32) -> bool {
     let mind = memory.entry(player).or_default();
-    if now < mind.juke_ready_at {
+    if now < mind.down_until || now < mind.juke_ready_at {
         return false;
     }
     mind.juke_ready_at = now + JUKE_COOLDOWN;
@@ -341,6 +350,39 @@ pub fn line_up(authority: &mut Authority, bots: &BTreeSet<u64>) -> io::Result<Ve
     Ok(events)
 }
 
+/// Predict one bounded physics step for the whole field. Aim at the nearest point of the
+/// coming path rather than running behind a crossing ball. Only the authority awards a touch.
+fn chase_lane(authority: &Authority, ball: [f32; 3]) -> impl Fn([f32; 3]) -> [f32; 3] + use<> {
+    let config = authority.config();
+    let mut velocity = authority.ball_velocity();
+    let mut end = ball;
+    if velocity[0] != 0.0 || velocity[2] != 0.0 {
+        crate::soccer_ball::advance(
+            &mut end,
+            &mut velocity,
+            config.bounds.centre[1],
+            config.physics.gravity,
+            &config.ball,
+            config.physics.max_tick.min(SUPPORT_REPLAN).min(authority.remaining()),
+        );
+        let bounds = config.bounds;
+        for (axis, half) in [(0, bounds.half_x), (2, bounds.half_z)] {
+            let centre = bounds.centre[axis];
+            end[axis] = end[axis].clamp(centre - half, centre + half);
+        }
+    }
+    let lane = sub(end, ball);
+    let length_sq = lane[0] * lane[0] + lane[2] * lane[2];
+    move |at: [f32; 3]| {
+        if length_sq == 0.0 {
+            return ball;
+        }
+        let offset = sub(at, ball);
+        let t = ((offset[0] * lane[0] + offset[2] * lane[2]) / length_sq).clamp(0.0, 1.0);
+        [ball[0] + lane[0] * t, ball[1], ball[2] + lane[2] * t]
+    }
+}
+
 /// One AI step of `dt` seconds for every bot, before the match advances.
 pub fn step(
     authority: &mut Authority,
@@ -353,6 +395,13 @@ pub fn step(
     }
     let now = authority.server_time();
     let ball = authority.ball_position();
+    // A pose received since the last advance already moves the carrier. The
+    // attached ball will only catch up after this AI step.
+    let carrier = authority.possession().and_then(|id| authority.player(id).map(|p| (id, p)));
+    let chase_at = chase_lane(authority, carrier.and_then(|(_, p)| p.position).unwrap_or(ball));
+    let press = carrier
+        .filter(|&(id, p)| p.slot != KEEPER_SLOT && tackleable(memory, id, now))
+        .map(|(_, p)| p.team);
     let pass_radius = authority.config().physics.pass_radius;
     // L955: every player's last move (a still teammate gets no pass).
     for (id, state) in authority.players() {
@@ -370,6 +419,9 @@ pub fn step(
     // current chaser keeps the chase unless another is clearly nearer (no target flip-flop).
     let mut chaser = [None::<(u64, f32)>; 2];
     let mut current = [None::<(u64, f32)>; 2];
+    // A defender already able to make a challenge needn't wait for a
+    // recovering teammate or chase from behind. Still only one attempt.
+    let mut ready = None::<(u64, f32)>;
     for (id, state) in authority.players() {
         let (Some(position), true) = (state.position, state.slot != KEEPER_SLOT) else {
             continue;
@@ -378,10 +430,17 @@ pub fn step(
         if !bots.contains(&id) || memory.get(&id).is_some_and(|m| now < m.down_until) {
             continue;
         }
-        let distance = flat_distance(position, ball);
+        let distance = flat_distance(position, chase_at(position));
         let team = (state.team & 1) as usize;
         if memory.get(&id).is_some_and(|m| m.chasing) {
             current[team] = Some((id, distance));
+        }
+        if press.is_some_and(|side| side != state.team)
+            && distance <= TACKLE_REACH
+            && memory.get(&id).is_none_or(|m| now >= m.tackle_ready_at)
+            && ready.is_none_or(|(_, best)| distance < best)
+        {
+            ready = Some((id, distance));
         }
         let side = &mut chaser[team];
         if side.is_none_or(|(_, best)| distance < best) {
@@ -394,6 +453,9 @@ pub fn step(
         {
             chaser[team] = Some(kept);
         }
+    }
+    if let (Some(team), Some(challenge)) = (press, ready) {
+        chaser[(team ^ 1) as usize] = Some(challenge);
     }
     // L955: a pass's target goes to meet the ball (live: it was already running to it when the
     // ball arrived); before, only the team's nearest bot moved and the target stood still.
@@ -428,7 +490,7 @@ pub fn step(
             continue;
         };
         let Some(at) = state.position else { continue };
-        if memory.get(&bot).is_some_and(|m| now < m.down_until) {
+        if memory.get(&bot).is_some_and(|m| now < m.down_until || now < m.sliding_until) {
             events.push(stopped(bot, at, ball));
             continue;
         }
@@ -528,19 +590,16 @@ pub fn step(
                 };
                 continue;
             }
-            // L949: a blocked shot goes straight back out, toward the side it came from.
-            if mind.blocking {
-                mind.blocking = false;
+            // A block goes straight back out. Use the same clearance when a keeper has
+            // nobody to throw to (a teammate may have left or moved out of pass range).
+            let clear = |authority: &mut Authority| {
                 let across = if at[2] >= c[2] { 0.5 } else { -0.5 };
                 let away = [outward[0], 0.3, across];
-                events.extend(bot_kick(
-                    authority,
-                    bot,
-                    KickKind::Shot,
-                    away,
-                    CLEAR_POWER,
-                    None,
-                ));
+                bot_kick(authority, bot, KickKind::Shot, away, CLEAR_POWER, None)
+            };
+            if mind.blocking {
+                mind.blocking = false;
+                events.extend(clear(authority));
                 continue;
             }
             // L949: a caught ball is held, shown in hand, then thrown to the nearest teammate (R).
@@ -561,18 +620,18 @@ pub fn step(
                         .iter()
                         .filter(|&&(id, team, _, p)| team == state.team && id != bot && in_reach(p))
                         .min_by(|a, b| flat_distance(a.3, at).total_cmp(&flat_distance(b.3, at)));
-                    if let Some(&(mate, _, _, mate_at)) = mate {
-                        let thrown = pass(authority, bot, mate, mate_at, strength);
-                        if thrown.is_some() {
-                            mind.hold_until = None;
-                            mind.in_hand = false;
-                            events.push(BotEvent::Goalie {
-                                player: bot,
-                                state: THROW,
-                                hold: KEEPER_HOLD,
-                            });
-                        }
-                        events.extend(thrown);
+                    let thrown = mate
+                        .and_then(|&(id, _, _, at)| pass(authority, bot, id, at, strength))
+                        .or_else(|| clear(authority));
+                    if let Some(kick) = thrown {
+                        mind.hold_until = None;
+                        mind.in_hand = false;
+                        events.push(BotEvent::Goalie {
+                            player: bot,
+                            state: THROW,
+                            hold: KEEPER_HOLD,
+                        });
+                        events.push(kick);
                     }
                 }
             }
@@ -713,16 +772,24 @@ pub fn step(
                     .unwrap_or(ball);
                 // L955: a carrier that cannot be tackled yet is shadowed, not run into.
                 let open = tackleable(memory, carrier, now);
+                // Hold off only between the carrier and our own goal. Once
+                // beaten, track back during the dodge instead of standing still.
+                let goal_side = (at[0] - carrier_at[0]) * authority.attack_sign(team) >= 0.0;
                 let gap = flat_distance(at, carrier_at);
                 let mind = memory.entry(bot).or_default();
-                mind.shadowing =
-                    !open && (gap <= SHADOW || (mind.shadowing && gap <= SHADOW + SHADOW_SLACK));
+                mind.shadowing = !open && goal_side
+                    && (gap <= SHADOW || (mind.shadowing && gap <= SHADOW + SHADOW_SLACK));
                 if mind.shadowing {
                     events.push(stopped(bot, at, carrier_at));
                     continue;
                 }
-                let speed = if open { SPRINT_SPEED } else { RUN_SPEED } * pace;
-                let (next, facing) = toward(at, carrier_at, speed * dt);
+                let speed = if open || !goal_side { SPRINT_SPEED } else { RUN_SPEED } * pace;
+                let target = if open {
+                    carrier_at
+                } else {
+                    toward(carrier_at, authority.attack_goal(team), SHADOW).0
+                };
+                let (next, facing) = toward(at, target, speed * dt);
                 authority.place_server_player(bot, next)?;
                 events.push(BotEvent::Moved {
                     player: bot,
@@ -743,6 +810,7 @@ pub fn step(
                     if let Some(victim) = landed {
                         // The carrier goes down, so it cannot chase and tackle straight back.
                         won_by_tackle(memory, bot, victim, now);
+                        memory.entry(bot).or_default().sliding_until = now + SLIDE_DURATION;
                         events.push(BotEvent::Tackled {
                             tackler: bot,
                             victim,
@@ -754,7 +822,7 @@ pub fn step(
         }
         // A loose ball: the chaser runs to it (the match gives possession on contact).
         if holder.is_none() && chasing {
-            let (next, facing) = toward(at, ball, RUN_SPEED * pace * dt);
+            let (next, facing) = toward(at, chase_at(at), RUN_SPEED * pace * dt);
             authority.place_server_player(bot, next)?;
             events.push(BotEvent::Moved {
                 player: bot,

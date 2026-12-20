@@ -11,9 +11,7 @@
 //! `0x00c7b990` (actor `6..14`, quest `14..18`, end text `18..22`, reward bundle
 //! `0x008e7930`); 49/1 `0x00c7bb60`; AddNpc `0x00921a10`.
 //!
-//! Rewards are read from the shipped record, never pinned here (an (R) value the lead tunes
-//! in data). The prerequisite is the shipped one: Achieve Level 10 follows `3110004`, the last
-//! enabled Ninja step.
+//! Ty refers the player to Ree before the rank check; this does not require clearing a contract.
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
@@ -33,22 +31,26 @@ use quest_records::shipped_quest;
 use std::collections::BTreeMap;
 
 const TY: u64 = 9_000_000_223;
+const REE: u64 = 9_000_000_180;
 const BRY: u64 = 9_000_000_035;
 const NINJA: i32 = 2;
 const BRAWLER: i32 = 43;
 const LEVEL_TEN: u32 = 3_110_013;
-/// The shipped predecessor of the level gate: Silence is Golden... and Deadly.
 const STEALTH: u32 = 3_110_004;
+const MENTOR: u32 = 3_110_012;
 /// T542's Job Browser starter, also offered by Ty with no gate; every save here has it done so
 /// the quests under test are the only offers left.
 const BECOME_A_NINJA: u32 = 3_110_026;
-/// The shipped Ninja entry line, done: The Ninja Path, Stolen Away, Super Star (L1221), the
-/// stealth referral.
-const ENTRY_LINE: [(u32, usize); 4] =
-    [(3_110_001, 1), (3_110_002, 1), (3_110_003, 4), (STEALTH, 4)];
+/// Chloe's training and the travelers lead back to Ty. Neither of Ree's
+/// optional bounty contracts gates the next lesson.
+const ENTRY_LINE: [(u32, usize); 11] = [
+    (3_110_001, 1), (3_110_002, 1), (3_110_003, 4), (STEALTH, 4),
+    (3_110_005, 4), (3_110_006, 2), (3_110_007, 2), (3_110_009, 2),
+    (3_110_010, 2), (3_110_011, 4), (MENTOR, 2),
+];
 const MAP: ZoneQuests = ZoneQuests {
     default_file: "lakeshore.json",
-    files: &[],
+    files: &[(REE, "snowhill.json")],
     runtime: &[],
 };
 
@@ -80,16 +82,20 @@ fn level_ten_gate_is_offered_climbs_with_the_rank_and_pays_from_data() {
         gate.coins + gate.profile_xp > 0,
         "the end screen carries a reward"
     );
-    let fixture = Fixture::new();
-    // Rank 9 (800 XP on the 100-XP curve), the entry line done through the stealth referral.
+    // Keep Ty’s follow-up in the catalogue so we can check which card opens next.
+    let fixture = Fixture::new().with_bulk_quests();
+    // Rank 9 (800 XP on the 100-XP curve), just back from the mentor.
     let mut game = save_for(&fixture, NINJA, 800, &ENTRY_LINE);
     let ty = MAP.at(CHARACTER, TY);
     let mut now = 1_000;
 
     MAP.accept(&mut game, CHARACTER, &gate, &mut now);
-    assert_eq!(counts(&game, LEVEL_TEN), vec![0], "rank 9 is short of 10");
+    assert_eq!(counts(&game, LEVEL_TEN), [0, 0]);
+    now += 10;
+    MAP.talk(&mut game, CHARACTER, REE, now);
+    assert_eq!(counts(&game, LEVEL_TEN), [1, 0], "rank 9 is short of 10");
 
-    // Short of rank 10 the giver changes nothing (no end screen, no payout).
+    // Talking to Ty must also discard the unselected contract from Ree’s dialogue.
     assert_no_offer(&mut game, &ty, TY, &mut now, "Ty before rank 10");
     assert_eq!(pending_turnin(&game), None);
 
@@ -97,7 +103,7 @@ fn level_ten_gate_is_offered_climbs_with_the_rank_and_pays_from_data() {
     realm_level(&mut game, &ty, 10, now);
     assert_eq!(
         counts(&game, LEVEL_TEN),
-        vec![1],
+        [1, 1],
         "rank 10 completes the goal"
     );
     assert_eq!(quest_status(&game, LEVEL_TEN), QuestStatus::Active);
@@ -107,7 +113,7 @@ fn level_ten_gate_is_offered_climbs_with_the_rank_and_pays_from_data() {
     now += 10;
     MAP.turn_in(&mut game, CHARACTER, &gate, NINJA, &mut now);
 
-    // Paid once: a duplicate 49/14 changes nothing and Ty offers nothing more.
+    // Paid once: Ty now offers the Deep Mines assignment, not this gate again.
     assert_packet_changes_nothing(
         &mut game,
         &ty,
@@ -115,19 +121,19 @@ fn level_ten_gate_is_offered_climbs_with_the_rank_and_pays_from_data() {
         now,
         "a duplicate 49/14",
     );
-    assert_no_offer(&mut game, &ty, TY, &mut now, "Ty after the gate");
+    offer(&mut game, &ty, TY, 3_110_015, now + 10);
 }
 
 #[test]
 fn level_ten_gate_is_refused_to_the_wrong_job_and_the_wrong_point_in_the_line() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::new().with_bulk_quests();
     let ty = MAP.at(CHARACTER, TY);
     let mut now = 2_000;
     let forged = quest_reply(LEVEL_TEN, true);
 
     // A Brawler who finished the referral is not offered the Ninja gate. rc-0136: a learned
     // Ninja counts in another job, so this Brawler never learned Ninja.
-    let mut state = save_for(&fixture, BRAWLER, 900, &[(STEALTH, 4)]).state();
+    let mut state = save_for(&fixture, BRAWLER, 900, &ENTRY_LINE).state();
     let profiles = state.profiles.as_mut().unwrap();
     profiles.unlocked.remove(&NINJA);
     profiles.experience.remove(&NINJA);
@@ -153,7 +159,7 @@ fn level_ten_gate_is_refused_to_the_wrong_job_and_the_wrong_point_in_the_line() 
 }
 
 #[test]
-fn level_gate_waits_for_the_finished_stealth_referral() {
+fn level_gate_waits_for_the_finished_mentor_referral() {
     let eligibility = CharacterEligibility {
         player_level: 20,
         job_levels: BTreeMap::from([("ninja".to_string(), 10)]),
@@ -168,7 +174,7 @@ fn level_gate_waits_for_the_finished_stealth_referral() {
             seed_quest(&mut state, *id, QuestStatus::Completed, &vec![1; *goals]);
         }
         if let Some(id) = open {
-            seed_quest(&mut state, id, QuestStatus::Active, &[0; 4]);
+            seed_quest(&mut state, id, QuestStatus::Active, &[0; 2]);
         }
         QuestEngine::from_split_content(
             &content_dir(),
@@ -178,9 +184,10 @@ fn level_gate_waits_for_the_finished_stealth_referral() {
         )
         .expect("the shipped catalogue loads")
     };
-    // The referral is open or untouched: the gate is not offerable. Finished: it is.
-    assert!(!engine(&ENTRY_LINE[..3], Some(STEALTH)).can_offer(LEVEL_TEN, TY));
-    assert!(!engine(&ENTRY_LINE[..3], None).can_offer(LEVEL_TEN, TY));
+    // Neither the old stealth shortcut nor arriving at Ty is enough.
+    assert!(!engine(&ENTRY_LINE[..4], None).can_offer(LEVEL_TEN, TY));
+    assert!(!engine(&ENTRY_LINE[..10], Some(MENTOR)).can_offer(LEVEL_TEN, TY));
+    assert!(!engine(&ENTRY_LINE[..10], None).can_offer(LEVEL_TEN, TY));
     assert!(engine(&ENTRY_LINE, None).can_offer(LEVEL_TEN, TY));
     // Only its giver offers it.
     assert!(!engine(&ENTRY_LINE, None).can_offer(LEVEL_TEN, BRY));

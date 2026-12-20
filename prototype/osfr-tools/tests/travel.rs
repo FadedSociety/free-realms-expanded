@@ -106,17 +106,20 @@ fn world_entry_sends_the_whole_atlas_and_walking_to_a_stone_finds_it() {
     let mut game = game();
     let entry = game.initialize_world(&at(START), 500).unwrap();
     let rows = atlas(&entry);
-    // EV: an event marker (Halloween Harry's, row 140) stays closed until the session's calendar
-    // runs its event; with no quest catalogue bound here, no calendar runs (`event_assets`).
+    // Without a calendar, neither Halloween Harry nor Candi Ivy is present.
+    assert!(!rows.iter().any(|r| matches!(r.id, 140 | 163)));
     let year_round = points().iter().filter(|p| p.get("live_event").is_none()).count();
     assert_eq!(rows.len(), year_round);
-    assert!(
-        rows.iter().all(|row| row.notification_type != 7),
-        "a fresh character found none"
+    assert!(entry.changed);
+    assert_eq!(
+        rows.iter().filter(|r| r.notification_type == 7).map(|r| r.id).collect::<Vec<_>>(),
+        [7],
+        "the start is beside Cobblestone Village, not a grant of other stones"
     );
+    assert_eq!(entry.replies.iter().filter(|p| p.starts_with(&[57, 0])).count(), 1);
     assert_eq!(
         rows.iter().filter(|row| row.notification_type == 8).count(),
-        18
+        17
     );
     for atlas_name in ["sacredgrove", "sunstone"] {
         assert!(
@@ -143,7 +146,7 @@ fn world_entry_sends_the_whole_atlas_and_walking_to_a_stone_finds_it() {
     );
     assert_eq!(
         rows.iter().filter(|row| row.notification_type == 8).count(),
-        17
+        16
     );
     // It survives a relog, and 56 answers with the same list.
     let mut relogged = Gameplay::load(&content(), Some(game.state())).unwrap();
@@ -151,16 +154,77 @@ fn world_entry_sends_the_whole_atlas_and_walking_to_a_stone_finds_it() {
         .handle_in_world(&[56, 0], &at(START), 2_000)
         .unwrap();
     assert_eq!(atlas(&again), rows);
+    // Choose the newly visited marker from the starting village, not at its own location.
+    let to = relogged.handle_in_world(&op90(5), &at(START), 2_001).unwrap();
+    assert_eq!(to.relocation.unwrap().position, [-1414.636, -27.631, 351.567]);
+}
+
+#[test]
+fn a_season_and_merchant_change_refresh_only_the_open_world_atlas() {
+    let mut game = game();
+    game.set_event_clock(Some(1_768_478_400_000)); // January 15: neither seasonal NPC
+    game.set_world_dir(None).unwrap();
+    let mut scene = at(START);
+    scene.zone_id = 77;
+    game.set_event_clock(Some(1_793_448_000_000)); // October 31: Halloween
+    let away = game.tick(&scene, 2_000).unwrap();
+    assert!(!away.replies.iter().any(|p| p.starts_with(&[57, 0])));
+    let back = game.handle_in_world(&[56, 0], &at(START), 3_000).unwrap();
+    assert!(atlas(&back).iter().any(|row| row.id == 140));
+
+    game.set_event_clock(Some(1_797_771_600_000)); // December 20: Snow Days
+    let changed = game.tick(&at(START), 4_000).unwrap();
+    assert_eq!(
+        changed.replies.iter().filter(|p| p.starts_with(&[57, 0])).count(),
+        1
+    );
+    let rows = atlas(&changed);
+    assert!(rows.iter().any(|row| row.id == 163));
+    assert!(!rows.iter().any(|row| row.id == 140));
+}
+
+#[test]
+fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
+    let mut game = game();
+    let sites = points();
+    let here = at(START);
+    // Seed the previous stop so the first Seaside arrival is a real change.
+    game.set_event_clock(Some(5 * 3_600_000));
+    game.tick(&here, 2_000).unwrap();
+    for (index, stone) in [13, 3, 4, 16, 14, 152].into_iter().enumerate() {
+        let now = 6_000 + index as u64 * 4_000;
+        game.set_event_clock(Some((index as u64 + 6) * 3_600_000));
+        let arrival = game.tick(&here, now).unwrap();
+        let town = sites.iter().find(|p| p["id"] == stone).unwrap();
+        let name = town["name"].as_str().unwrap();
+        let notice = format!("The Mysterious Merchant has appeared in {name}!");
+        assert_eq!(text(&arrival).matches(&notice).count(), 1);
+        let rows = atlas(&arrival);
+        let pin = rows.iter().find(|r| r.id == 155).unwrap();
+        // Snowhill is the captured arrival by the stall, not its town stone.
+        let site = if stone == 3 {
+            sites.iter().find(|p| p["id"] == 155).unwrap()
+        } else {
+            town
+        };
+        assert_eq!([pin.x, pin.y, pin.z], vec3(&site["position"]));
+        assert_eq!(pin.atlas_name, site["atlas"].as_str().unwrap());
+        let quiet = game.tick(&here, now + 2_000).unwrap();
+        assert!(!text(&quiet).contains(&notice));
+    }
 }
 
 /// The stranding audit for arrivals: every point, reached by the real request, puts the
-/// character on the terrain or, for the eight cave mouths, at the point's own floor.
+/// character on the terrain or, for cave mouths, at the point's own floor.
 #[test]
 fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
-    let terrain = terrain_support::load();
+    let terrain = Arc::new(terrain_support::load());
     let grid = terrain.grid(0).expect("zone 0 heights");
     let mut game = game();
-    game.set_terrain(Some(Arc::new(terrain_support::load())));
+    game.set_terrain(Some(Arc::clone(&terrain)));
+    // 2026-12-20 13:00 UTC: Snow Days is active and the merchant is at his captured Snowhill stop.
+    game.set_event_clock(Some(1_797_771_600_000));
+    game.set_world_dir(None).unwrap();
     let points = points();
     let mut now = 1_000;
     for point in points.iter().filter(|p| p["notification_type"] == 7) {
@@ -170,8 +234,7 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
     }
     let (mut on_ground, mut interior) = (0, 0);
     let mut interiors = Vec::new();
-    // EV: an event marker is closed here (no calendar runs); `gameplay/travel.rs` tests it.
-    for point in points.iter().filter(|p| p.get("live_event").is_none()) {
+    for point in points.iter().filter(|p| p["live_event"] != "halloween") {
         let (id, name) = (
             point["id"].as_i64().unwrap(),
             point["name"].as_str().unwrap(),
@@ -200,6 +263,11 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
                 .all(|v| v.is_finite()),
             "{id} {name}"
         );
+        let facing = point
+            .get("facing")
+            .map(vec3)
+            .unwrap_or_else(|| at(START).rotation);
+        assert_eq!(to.rotation, facing, "{id} {name}: arrival facing");
         match grid.height_at(spawn[0], spawn[2]) {
             // Deeper than 3 m under the highest surface: a cave mouth, kept at its own floor.
             Some(ground) if ground - spawn[1] > 3.0 => {
@@ -234,12 +302,39 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
             );
         }
     }
-    // EV: 127 on the ground with Halloween Harry's event marker (row 140) closed here.
+    // Cracked Claw now lands on the outside approach. Halloween Harry (140) is closed here.
     assert_eq!(
         (on_ground, interior),
-        (127, 8),
+        (128, 7),
         "measured against the zone 0 grid; kept at their own height: {interiors:?}"
     );
+}
+
+#[test]
+fn refused_atlas_travel_finishes_loading_in_place_without_spending_the_rescue() {
+    let mut game = game();
+    let mut here = at(START);
+    here.rotation = [-1.0, 0.0, 0.0];
+    for id in [16, 153, 147, 163, 99_999] {
+        let refused = game.handle_in_world(&op90(id), &here, 10_000).unwrap();
+        let mut updates = refused
+            .replies
+            .iter()
+            .filter(|r| r.starts_with(&[38, 0, 12, 0]));
+        let correction =
+            piece_077::UpdateLocation::decode_message(&updates.next().unwrap()[2..]).unwrap();
+        assert_eq!(correction.position, [START[0], START[1], START[2], 1.0]);
+        assert_eq!(correction.rotation, [-1.0, 0.0, 0.0, 0.0]);
+        assert!(correction.teleport && updates.next().is_none());
+        assert!(refused.relocation.is_none() && refused.scene_zoning.is_none());
+        assert!(game.state().warpstones.is_none(), "no discovery on refusal");
+    }
+    let rescue = game.handle_in_world(&[122, 0], &here, 10_000).unwrap();
+    assert_eq!(
+        rescue.relocation.unwrap().position,
+        [-1904.46, -39.79, 413.316]
+    );
+    assert!(game.state().warpstones.unwrap().attuned.contains(&7));
 }
 
 #[test]
@@ -291,32 +386,44 @@ fn pressing_x_on_any_warpstone_opens_the_atlas_and_a_found_row_then_teleports() 
         );
         let guid = stone["spawn_guid"].as_u64().unwrap();
         let spot = vec3(&stone["position"]);
-        now += 1_000;
-        let out = game
-            .handle_in_world(&click(guid), &at([spot[0] + 3.0, spot[1], spot[2]]), now)
-            .unwrap();
-        assert_eq!(out.replies, [atlas_script()], "{name}");
-        assert!(!out.changed && out.relocation.is_none(), "{name}");
-        // Beyond the 12 m NPC reach, or off the open world: no answer, as any NPC click.
+        now += 6_000;
+        // A refused click must not unlock anything, even before the first visit.
         let mut away = at(spot);
         away.zone_id = 77;
         for refused in [at([spot[0] + 13.0, spot[1], spot[2]]), away] {
             let out = game.handle_in_world(&click(guid), &refused, now).unwrap();
-            assert!(out.replies.is_empty() && out.relocation.is_none(), "{name}");
+            assert!(out.replies.is_empty() && out.relocation.is_none() && !out.changed, "{name}");
         }
+        let here = CharacterState {
+            guid: 77,
+            ..at([spot[0] + 3.0, spot[1], spot[2]])
+        };
+        let out = game.handle_in_world(&click(guid), &here, now).unwrap();
+        assert!(out.changed && out.relocation.is_none(), "{name}");
+        assert_eq!(out.replies.last(), Some(&atlas_script()), "{name}");
+        let listed = atlas(&out);
+        let stone = listed.iter().find(|r| {
+            r.notification_type == 7 && (r.x - spot[0]).hypot(r.z - spot[2]) <= 30.0
+        }).unwrap_or_else(|| panic!("missing unlock: {name}"));
+        assert!(game.state().warpstones.unwrap().attuned.contains(&stone.id));
+        let repeated = game.handle_in_world(&click(guid), &here, now).unwrap();
+        assert_eq!(repeated.replies, [atlas_script()], "{name}");
+        assert!(!repeated.changed);
+        let request = op90(i64::from(stone.id));
+        let out = game.handle_in_world(&request, &here, now).unwrap();
+        let to = out.relocation.unwrap_or_else(|| panic!("no travel to {name}"));
+        assert!((to.position[0] - spot[0]).hypot(to.position[2] - spot[2]) < 30.0);
+        let cooldown = game.handle_in_world(&request, &here, now + 1).unwrap();
+        assert!(cooldown.relocation.is_none() && text(&cooldown).contains("recharge"));
     }
-    // The opened map's "Teleport Now": Snowhill (row 3) was found by walking, so the Sanctuary
-    // stone's Atlas travels there by op 90.
-    game.on_location(&at([51.391, 30.987, 363.156]), now + 1)
-        .unwrap();
-    let beside = at([-1415.3, -27.0, 347.8]);
-    let out = game
-        .handle_in_world(&click(100000033167), &beside, now + 2)
-        .unwrap();
-    assert_eq!(out.replies, [atlas_script()]);
-    let out = game.handle_in_world(&op90(3), &beside, now + 3).unwrap();
-    let to = out.relocation.expect("a found row teleports");
-    assert_eq!([to.position[0], to.position[2]], [51.391, 363.156]);
+    // A relog retains Seaside; a different character cannot use the same icon.
+    let mut relogged = Gameplay::load(&content(), Some(game.state())).unwrap();
+    let beside = CharacterState { guid: 77, ..at(START) };
+    let out = relogged.handle_in_world(&op90(13), &beside, now + 3).unwrap();
+    assert_eq!(out.relocation.unwrap().position, [-636.96, 9.31, -1041.615]);
+    let mut other = Gameplay::load(&content(), None).unwrap();
+    let refused = other.handle_in_world(&op90(13), &at(START), now + 3).unwrap();
+    assert!(refused.relocation.is_none() && text(&refused).contains("not attuned"));
 }
 
 #[test]
@@ -343,6 +450,8 @@ fn friend_teleport_moves_only_with_the_hosts_lend_for_that_guid() {
         position: friend,
     }));
     let out = game.handle_in_world(&op58(7), &at(START), 10_000).unwrap();
+    assert!(out.changed, "landing beside Sanctuary attunes it without another movement");
+    assert!(atlas(&out).iter().any(|r| r.id == 5 && r.notification_type == 7));
     assert_eq!(out.relocation.expect("joins the friend").position, friend);
     // The lend is spent: the same request again is refused.
     let out = game.handle_in_world(&op58(7), &at(START), 20_000).unwrap();

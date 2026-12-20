@@ -41,7 +41,7 @@ pub(super) const BATTLE_SCREEN_RADIUS: f32 = 8.0;
 /// (R) How near an `instance_enemy` the player must stand for its click to open the linked card.
 const LINKED_CLICK_REACH: f32 = 12.0;
 /// (R) An `instance_enemy` homed farther than this from its linked starter does not open it.
-const LINKED_AREA: f32 = 400.0;
+pub(super) const LINKED_AREA: f32 = 400.0;
 
 /// The one level rule for a published battle: the active job level must reach
 /// the row's configured floor. Portal admission, the battle marker and
@@ -51,6 +51,35 @@ pub(crate) fn level_refusal(level: u32, required: u32) -> Option<u32> {
 }
 
 impl FieldEnemy {
+    pub(super) fn is_starter(&self) -> bool {
+        self.starter.is_some()
+    }
+
+    /// Keep the zone, quest, respawn and observer draws identical. Each caller
+    /// appends one 35/12 cursor per actor, batched where possible.
+    pub(super) fn append_spawn(
+        &self,
+        template: &[u8],
+        enemy_name_scale: f32,
+        packets: &mut Vec<Vec<u8>>,
+    ) {
+        let guid = self.actor.guid;
+        if self.is_starter() {
+            packets.push(wire::spawn_starter(template, &self.actor, self.state.position));
+            packets.extend(field_marker::packet(guid, self.marker));
+        } else {
+            packets.push(spawn_actor(
+                template, &self.actor, self.state.position, 0, Some(enemy_name_scale), 0, wire::STANDING,
+            ));
+            packets.extend(field_marker::enemy(guid, self.marker));
+            packets.extend(enemy_health(guid, self.state.health, self.actor.max_health));
+        }
+    }
+
+    pub(super) fn move_animation(&self) -> i32 {
+        if self.is_starter() { 2 } else { 3 }
+    }
+
     fn reset_motion(&mut self) {
         self.motion = FieldMotion::Idle;
         self.roam_goal = None;
@@ -77,6 +106,41 @@ impl FieldEnemy {
 }
 
 impl EncounterEngine {
+    /// (R) Nearby field pressure on a private ward, not a second field attack.
+    /// A session that handed off its actors must wait for the canonical motion
+    /// pass: its empty local list is *not* evidence that the road is safe.
+    pub(crate) fn field_pressure(
+        &self,
+        shared: Option<&SharedFieldState>,
+        at: [f32; 3],
+        within: f32,
+        names: &[i32],
+        now_ms: u64,
+    ) -> Option<u32> {
+        let (sim, stuns, holds) = match shared {
+            Some(field) => (&field.field_sim, &field.stuns, &field.holds),
+            None if self.shared_fields.is_some() => return None,
+            None => (&self.field_sim, &self.skills.stuns, &self.skills.holds),
+        };
+        let ground = self.ground();
+        let threats = sim.enemies.iter().filter(|f| {
+            let guid = f.actor.guid;
+            names.contains(&f.actor.name_id)
+                && f.present && f.state.health > 0 && !f.state.dormant && !f.is_starter()
+                && match f.motion {
+                    FieldMotion::Idle => f.attacks,
+                    FieldMotion::Chasing => f.target.is_some(),
+                    FieldMotion::Returning => false,
+                }
+                && distance(at, f.state.position) <= within
+                && !sim.brains.get(&guid).is_some_and(|brain| brain.yielded)
+                && !stuns.get(&guid).is_some_and(|until| now_ms < *until)
+                && !holds.get(&guid).is_some_and(|hold| !hold.root && now_ms < hold.until)
+                && arena_ai::clear_segment(&ground, at, f.state.position)
+        });
+        Some(threats.count() as u32)
+    }
+
     /// L083: a landed hit on a field enemy puts its attacker on the threat table (the shared sender, or the
     /// solo player's guid, which the solo tick names too since L1214). Not an evading enemy:
     /// `strike_damage` refuses those first.
@@ -222,15 +286,16 @@ impl EncounterEngine {
         let Some(b) = self.battles.iter().find(|b| b.id == battle) else {
             return Vec::new();
         };
-        let instance = self.state.next_instance_id;
+        let instance = self.next_battle_instance();
         let packets = vec![
             details_packet(
                 b.id,
                 instance,
                 [b.title_id, b.icon_id, b.description_id, b.difficulty],
                 false,
+                false,
                 &prize_bundle(&wheel_rows(&b.prizes, profile), b.wheel_coins),
-                &self.card_goals(b.id, b.objective_id, b.enemies.len()),
+                &self.card_goals(b.id, b.objective_id, b.goal_total()),
             ),
             encounter_header(107, b.id, instance),
         ];
@@ -257,12 +322,6 @@ impl EncounterEngine {
         Some((row.spawner.name.as_str(), key))
     }
 
-    /// Level refusal for the battle whose start screen is open.
-    pub(crate) fn pending_battle_level_refusal(&self, level: u32) -> Option<u32> {
-        let (id, _) = self.pending_battle?;
-        self.battle_level_refusal(id, level)
-    }
-
     /// Every production `begin` route asks this before the encounter changes.
     pub(super) fn admit_battle(&self, battle: u32) -> io::Result<()> {
         match self.battle_level_refusal(battle, self.job_level) {
@@ -274,6 +333,9 @@ impl EncounterEngine {
     /// T440: this player's live field-battle run as (battle id, run instance, title string id),
     /// the one a grouped member may be invited into. Caves and finished runs are never joinable.
     pub fn joinable_run(&self) -> Option<(u32, i32, i32)> {
+        if self.in_rehearsal() {
+            return None;
+        }
         let run = self.state.active.as_ref()?;
         let live = matches!(
             run.phase,
@@ -286,7 +348,7 @@ impl EncounterEngine {
     /// The battle whose start screen is open, consumed by Go (41/108). The
     /// player must still stand within `BATTLE_SCREEN_RADIUS` of the marker (or near
     /// where the click opened the card): an out-of-reach Go starts nothing, and the
-    /// caller reopens the card with the reason (A33). `None` covers both cases.
+    /// caller reports the refusal (A33). `None` covers both cases.
     pub fn take_pending_battle(&mut self, position: [f32; 3]) -> Option<u32> {
         let (id, _) = self.pending_battle.take()?;
         // Owner 2026-11-13: Go from a hooligan's card "didn't send me into an instance": the
@@ -294,7 +356,7 @@ impl EncounterEngine {
         let from = self.fight_state.card_from.take();
         let clicked_near = from.is_some_and(|from| distance(position, from) <= LINKED_CLICK_REACH);
         let near = clicked_near
-            || self.battles.iter().find(|b| b.id == id).is_some_and(|b| {
+            || self.battles.iter().filter(|b| b.id == id && !b.field_only).any(|b| {
                 let marker = self.marker_position(b);
                 distance(position, marker) <= BATTLE_SCREEN_RADIUS
                     || self.linked_actor_near(b.spawner.guid, marker, position)
@@ -326,18 +388,19 @@ impl EncounterEngine {
     fn marker_position(&self, battle: &FieldBattle) -> [f32; 3] {
         self.field_sim
             .wander
-            .get(&battle.id)
+            .get(&battle.spawner.guid)
             .map_or(battle.spawner.position, |w| w.position)
     }
 
     pub fn is_battle_spawner(&self, guid: u64) -> bool {
-        self.battles.iter().any(|b| b.spawner.guid == guid)
+        self.battles.iter().any(|b| !b.field_only && b.spawner.guid == guid)
     }
 
     /// Actors whose interactions the encounter owns (overworld enemies and
     /// battle spawners); Legacy also lists some of their GUIDs as plain NPCs.
     pub fn is_field_actor(&self, guid: u64) -> bool {
         self.is_field_enemy(guid)
+            || self.content.opening_starters.contains_key(&guid)
             || self.is_battle_spawner(guid)
             || self.content.object_links.contains_key(&guid)
     }
@@ -351,8 +414,36 @@ impl EncounterEngine {
         position: [f32; 3],
         profile: i32,
     ) -> Option<EncounterOutcome> {
+        if self.active() {
+            return None;
+        }
         let enemy = self.field_sim.enemies.iter().find(|f| f.actor.guid == guid && f.present);
-        // An enemy without a link fights as before; any other actor may be a linked object.
+        let starter = if let Some(f) = enemy {
+            f.starter.map(|id| (id, f.state.position))
+        } else if let Some(&id) = self.content.opening_starters.get(&guid) {
+            let (_, state) = self.content.world_enemies.iter().zip(&self.state.world_enemies)
+                .find(|(a, s)| a.guid == guid && a.stages.contains(&self.state.world_stage) && s.health > 0)?;
+            Some((id, state.position))
+        } else {
+            None
+        };
+        if let Some((id, at)) = starter {
+            if distance(position, at) > LINKED_CLICK_REACH {
+                return None;
+            }
+            let battle = self.battles.iter().find(|b| b.id == id)?;
+            let out = if battle.field_only {
+                EncounterOutcome {
+                    replies: self.reopen_battle_screen(id, profile),
+                    ..Default::default()
+                }
+            } else {
+                self.battle_screen(battle.spawner.guid, self.marker_position(battle), profile)
+            };
+            self.fight_state.card_from = Some(position);
+            return Some(out);
+        }
+        // Object links and worlds without the field-instance rules use their authored starter.
         let (object_at, starter, home) = match enemy {
             Some(enemy) => (enemy.state.position, enemy.instance?, Some(enemy.actor.position)),
             None => {
@@ -398,7 +489,7 @@ impl EncounterEngine {
         let Some(b) = self.battles.iter().find(|b| b.spawner.guid == guid) else {
             return EncounterOutcome::default();
         };
-        let instance = self.state.next_instance_id;
+        let instance = self.next_battle_instance();
         let preview = prize_bundle(&wheel_rows(&b.prizes, profile), b.wheel_coins);
         let (id, icon, title, description, objective, difficulty, count) = (
             b.id,
@@ -407,8 +498,10 @@ impl EncounterEngine {
             b.description_id,
             b.objective_id,
             b.difficulty,
-            b.enemies.len(),
+            b.goal_total(),
         );
+        // A marker cannot inherit the previous linked actor's click location.
+        self.fight_state.card_from = None;
         self.pending_battle = Some((id, instance));
         EncounterOutcome {
             replies: vec![
@@ -416,6 +509,7 @@ impl EncounterEngine {
                     id,
                     instance,
                     [title, icon, description, difficulty],
+                    false,
                     false,
                     &preview,
                     &self.card_goals(id, objective, count),
@@ -471,11 +565,11 @@ impl EncounterEngine {
         }
         for i in &shown {
             let f = &self.field_sim.enemies[*i];
-            out.replies.push(self.spawn(&f.actor, f.state.position, 0));
-            out.replies
-                .extend(field_marker::enemy(f.actor.guid, f.marker));
-            out.replies
-                .extend(enemy_health(f.actor.guid, f.state.health, f.actor.max_health));
+            f.append_spawn(
+                &self.content.template,
+                self.wire_state.data.enemy_name_scale,
+                &mut out.replies,
+            );
         }
         if !shown.is_empty() {
             let guids: Vec<u64> = shown
@@ -501,9 +595,11 @@ impl EncounterEngine {
         let mut alive = Vec::new();
         for f in &self.field_sim.enemies {
             if f.present && f.state.health > 0 {
-                packets.push(self.spawn(&f.actor, f.state.position, 0));
-                packets.extend(field_marker::enemy(f.actor.guid, f.marker));
-                packets.extend(enemy_health(f.actor.guid, f.state.health, f.actor.max_health));
+                f.append_spawn(
+                    &self.content.template,
+                    self.wire_state.data.enemy_name_scale,
+                    &mut packets,
+                );
                 alive.push(f.actor.guid);
             }
         }
@@ -527,7 +623,7 @@ impl EncounterEngine {
                 continue;
             }
             let home = b.spawner.position;
-            let w = self.field_sim.wander.entry(b.id).or_insert(Wander {
+            let w = self.field_sim.wander.entry(b.spawner.guid).or_insert(Wander {
                 position: home,
                 waypoint: 0,
                 pause_until: 0,
@@ -658,9 +754,29 @@ impl EncounterEngine {
             if !f.present {
                 continue;
             }
+            // No client can see idle steps for an actor outside every shared view.
+            // Chasers and evaders still need to release targets and finish returning.
+            if shared && f.motion == FieldMotion::Idle && players.iter().all(|p| {
+                p.known_npcs.as_ref().is_some_and(|known| !known.contains(&guid))
+            }) {
+                continue;
+            }
+            // Starters are never combatants. Only explicitly patrolling starters move.
+            let patrol = f.is_starter();
+            let roam = if patrol {
+                // A fixed member can share its definition with a roaming pack.
+                if program.stance.movement == Move::Hold {
+                    continue;
+                }
+                let radius = self.skirmishes.as_ref().and_then(|p| p.patrol(f.actor.definition_id));
+                let Some(radius) = radius else { continue };
+                radius
+            } else {
+                f.roam_radius
+            };
             let threat = f.threat.clone();
             let valid = |p: &&FieldParticipant| {
-                p.combat
+                !patrol && p.combat
                     && p.known_npcs
                         .as_ref()
                         .is_none_or(|known| known.contains(&guid))
@@ -701,7 +817,7 @@ impl EncounterEngine {
             // (R) A 4 m hysteresis margin avoids target flicker at aggro range.
             // `player` is None for a chaser whose target left aggro range plus the 4 m margin (or, for one
             // on the threat table, the leash): the old distance give-up, now through `valid`.
-            if !shared && now_ms < self.field_grace_until
+            if !patrol && !shared && now_ms < self.field_grace_until
                 || horizontal_distance(f.state.position, home) > leash
                 || (f.motion == FieldMotion::Chasing && player.is_none())
             {
@@ -740,7 +856,7 @@ impl EncounterEngine {
                 .map(|p| distance(p.position, f.state.position))
                 .min_by(f32::total_cmp);
             let chasing = f.motion == FieldMotion::Chasing;
-            let idle_rules = f.motion == FieldMotion::Idle
+            let idle_rules = !patrol && f.motion == FieldMotion::Idle
                 && program.wakes_idle()
                 && nearest.is_some_and(|d| d <= 40.0);
             if chasing || idle_rules {
@@ -793,7 +909,7 @@ impl EncounterEngine {
                 ),
                 None => (program.stance.clone(), None, None),
             };
-            let holds = stance.movement == Move::Hold;
+            let holds = !patrol && stance.movement == Move::Hold;
             let attack = ordered
                 .as_deref()
                 .or(stance.attack.as_deref())
@@ -806,12 +922,12 @@ impl EncounterEngine {
             if f.motion == FieldMotion::Idle
                 && f.roam_goal.is_none()
                 && now_ms >= f.pause_until
-                && f.roam_radius > 0.0
+                && roam > 0.0
                 && !holds
             {
                 // (R) Uniform disc samples, stable per GUID; no band/level roll.
                 let angle = f.random() * std::f32::consts::TAU;
-                let radius = f.random().sqrt() * f.roam_radius.min(leash);
+                let radius = f.random().sqrt() * roam.min(leash);
                 f.roam_goal = ground.field_position([
                     home[0] + radius * angle.cos(),
                     home[1],
@@ -831,11 +947,11 @@ impl EncounterEngine {
                 _ => (false, reach),
             };
             let goal = match f.motion {
+                // A root stops fleeing too; the scare still suppresses attacks below.
+                _ if f.motion != FieldMotion::Returning && self.skills.rooted(guid, now_ms) => None,
                 _ if flee.is_some() => {
                     flee.map(|from| super::battle_items::away_from(f.state.position, from, 10.0))
                 }
-                // L089: a rooted enemy does not walk; it still strikes what is in reach.
-                _ if f.motion != FieldMotion::Returning && self.skills.rooted(guid, now_ms) => None,
                 FieldMotion::Returning => Some(home),
                 // Keeping its distance: back off when the target is too close, close in
                 // when it is too far, stand in between.
@@ -848,7 +964,9 @@ impl EncounterEngine {
             };
             if let Some(goal) = goal {
                 let left = distance(f.state.position, goal);
-                let speed = if f.motion == FieldMotion::Returning {
+                let speed = if patrol {
+                    WANDER_SPEED
+                } else if f.motion == FieldMotion::Returning {
                     field_rules.as_ref().map_or(b.run_speed, |r| r.home_speed)
                 } else {
                     pace.unwrap_or(b.move_speed) * self.skills.kit.book.speed(guid)
@@ -878,7 +996,7 @@ impl EncounterEngine {
                         let face = heading(f.state.position, goal, left).unwrap_or_default();
                         f.state.position = next;
                         out.replies.push(movement(guid, next, face));
-                        walk(guid, 3, &mut self.field_sim.moving, out);
+                        walk(guid, f.move_animation(), &mut self.field_sim.moving, out);
                         out.changed = true;
                     } else {
                         f.roam_goal = None;
@@ -973,7 +1091,12 @@ impl EncounterEngine {
                     if shared {
                         self.field_sim.incoming.entry(victim.guid).or_default().push((guid, damage));
                     } else {
-                        self.arena.incoming.push((victim.guid, guid, damage));
+                        self.arena.incoming.push(arena_ai::IncomingHit {
+                            victim: victim.guid,
+                            attacker: guid,
+                            damage,
+                            riders: Vec::new(),
+                        });
                     }
                 }
                 out.replies.push(wire::enemy_hit(&wire::EnemyHit {
@@ -1007,6 +1130,7 @@ impl EncounterEngine {
                 for f in &mut self.field_sim.enemies {
                     let near = distance(f.state.position, at);
                     if f.actor.guid == first
+                        || f.is_starter()
                         || !f.present
                         || f.state.health == 0
                         || f.motion != FieldMotion::Idle
@@ -1034,11 +1158,11 @@ impl EncounterEngine {
                 out.changed = true;
                 continue;
             }
-            out.replies.push(self.spawn(&f.actor, f.state.position, 0));
-            out.replies
-                .extend(field_marker::enemy(f.actor.guid, f.marker));
-            out.replies
-                .extend(enemy_health(f.actor.guid, f.state.health, f.actor.max_health));
+            f.append_spawn(
+                &self.content.template,
+                self.wire_state.data.enemy_name_scale,
+                &mut out.replies,
+            );
             out.replies.push(relevance(&[f.actor.guid], false));
             out.changed = true;
         }
@@ -1050,6 +1174,56 @@ impl EncounterEngine {
                 combat_flag(133, 0, 0, engaged),
             ]);
         }
+    }
+}
+
+#[cfg(test)]
+mod ward_tests {
+    use super::*;
+
+    #[test]
+    fn ward_pressure_uses_live_motion_and_the_authoritative_field() {
+        let (dir, mut engine) = shared::tests::engine();
+        std::fs::remove_dir_all(dir).unwrap();
+        let f = &mut engine.field_sim.enemies[0];
+        let guid = f.actor.guid;
+        let names = [f.actor.name_id];
+        let at = f.state.position;
+        f.attacks = true;
+        let pressure = |engine: &EncounterEngine, field: Option<&SharedFieldState>| {
+            engine.field_pressure(field, at, 11., &names, 100)
+        };
+        assert_eq!(pressure(&engine, None), Some(1));
+        let mut field = engine.take_shared_fields().unwrap();
+        assert_eq!(pressure(&engine, None), None);
+        assert_eq!(pressure(&engine, Some(&field)), Some(1));
+        field.field_sim.enemies[0].attacks = false;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0), "idle retaliation-only camp");
+        let f = &mut field.field_sim.enemies[0];
+        f.motion = FieldMotion::Chasing;
+        f.target = Some(1);
+        assert_eq!(pressure(&engine, Some(&field)), Some(1));
+        field.stuns.insert(guid, 200);
+        assert_eq!(pressure(&engine, Some(&field)), Some(0));
+        field.stuns.clear();
+        field.field_sim.enemies[0].motion = FieldMotion::Returning;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0), "evading with a stale target");
+        let f = &mut field.field_sim.enemies[0];
+        f.motion = FieldMotion::Chasing;
+        f.target = None;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0), "dropped aggro");
+        let f = &mut field.field_sim.enemies[0];
+        f.target = Some(1);
+        f.state.position[0] += 20.;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0), "not the spawn site");
+        let f = &mut field.field_sim.enemies[0];
+        f.state.position = at;
+        f.present = false;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0));
+        let f = &mut field.field_sim.enemies[0];
+        f.present = true;
+        f.state.health = 0;
+        assert_eq!(pressure(&engine, Some(&field)), Some(0));
     }
 }
 
@@ -1071,7 +1245,7 @@ fn heading(from: [f32; 3], to: [f32; 3], left: f32) -> Option<[f32; 3]> {
 /// The integrated next spot toward `goal`. `left` is the caller's
 /// `distance(position, goal)` and the caller guards it above 1 mm; `Ok` is
 /// snapped by `ground`, and `Err` carries the same integrated spot when ground
-/// refuses it (`Ground::field_position`), so the caller can still apply its
+/// refuses it (`Ground::grounded_position`), so the caller can still apply its
 /// "home leash before moving" rule first, exactly as the old two-step check
 /// did. The bare `Ground::snap` walk in `tick_wanderers_for` stays inline
 /// because it never refuses a step.
@@ -1086,7 +1260,7 @@ fn advance(
     for (coord, to) in next.iter_mut().zip(goal) {
         *coord += (to - *coord) / left * step;
     }
-    ground.field_position(next).ok_or(next)
+    ground.grounded_position(next, Some(position)).ok_or(next)
 }
 
 /// Stop the walk animation if this actor was walking: the `moving` set is the
@@ -1099,7 +1273,7 @@ fn stand(guid: u64, moving: &mut BTreeSet<u64>, out: &mut EncounterOutcome) {
 }
 
 /// Start the walk animation if this actor was standing. `id` is 2 (`loc_walk`)
-/// for a battle marker and 3 (`loc_run`) for a field actor.
+/// for battle starters and 3 (`loc_run`) for fighting field actors.
 fn walk(guid: u64, id: i32, moving: &mut BTreeSet<u64>, out: &mut EncounterOutcome) {
     if moving.insert(guid) {
         out.replies.push(animation(guid, id, true));

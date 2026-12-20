@@ -82,3 +82,31 @@ fn no_trade_and_max_stack_come_from_the_definition_row() {
     assert_eq!(inventory.trade_flags(999), None);
     let _ = fs::remove_dir_all(path);
 }
+
+#[test]
+fn trade_locks_reload_and_reject_missing_short_or_duplicate_definitions() {
+    let (path, original) = inventory();
+    let policy = path.join("trade_locks.json");
+    let write = |ids: &[i32]| {
+        let locks: Vec<_> = ids.iter().map(|id| json!({"item_id":id,"reason":"promotion"})).collect();
+        fs::write(&policy, json!({"schema_version":1,"locks":locks}).to_string()).unwrap();
+    };
+    write(&[300]);
+    let stamp = fs::metadata(&policy).unwrap().modified().unwrap();
+    let updated = Inventory::load(&path, None).unwrap();
+    assert_eq!(updated.trade_flags(300), Some((true, Some(7))));
+    let mut expected = original.definition_record(300).unwrap().to_vec();
+    expected[44] = 1;
+    assert_eq!(updated.definition_record(300).unwrap(), expected);
+    for invalid in [&[999][..], &[8], &[300, 300]] {
+        write(invalid);
+        // 999 and 300 have the same encoded length. Force the same timestamp too.
+        fs::File::options().write(true).open(&policy).unwrap().set_modified(stamp).unwrap();
+        assert!(Inventory::load(&path, None).is_err());
+    }
+    fs::remove_file(policy).unwrap();
+    let restored = Inventory::load(&path, None).unwrap();
+    assert_eq!(restored.trade_flags(300), Some((false, Some(7))));
+    assert_eq!(restored.trade_flags(301), Some((true, Some(7))));
+    fs::remove_dir_all(path).unwrap();
+}

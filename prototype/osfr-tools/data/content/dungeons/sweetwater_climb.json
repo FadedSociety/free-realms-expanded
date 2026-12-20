@@ -19,8 +19,21 @@
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14029.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14029,
+                "goal": "bonus",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14029.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat the Big Hungry Bear!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14029.json. Goals map onto fights/14029.json: defeat Rebel Mage Pollentine for the exit and optionally defeat the Big Hungry Bear. The ten-Rebel hunts, sample, supplies and plans are separate quest objectives."
               }
             ]
           }
@@ -128,11 +141,15 @@
         "entry_requirements": {
           "minimum_combat_job_level": {
             "value": null,
-            "reason": "None (difficulty 2: \"recommended levels 3 and higher, but can be entered by anyone\"). The lobby panel shows no \"Requires a level\" line. No level-3 string exists in the client. | [wiki: Dungeons] [video l-KJnbZShSk/00018] [client]",
+            "reason": "No restriction. Difficulty 2 recommends level 3, but this gate accepts any combat job level.",
             "source": [
               {
+                "kind": "video",
+                "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."
+              },
+              {
                 "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Sweetwater Climb minimum combat level; cited guide source index"
+                "evidence": "Dungeons: difficulty 2 is recommended for levels 3 and higher, not restricted to those levels."
               }
             ]
           },
@@ -148,25 +165,21 @@
           },
           "job": {
             "value": null,
-            "reason": "None (difficulty 2: \"recommended levels 3 and higher, but can be entered by anyone\"). The lobby panel shows no \"Requires a level\" line. No level-3 string exists in the client. | [wiki: Dungeons] [video l-KJnbZShSk/00018] [client]",
+            "reason": "No restriction. Difficulty 2 recommends level 3, but this gate accepts any combat job level.",
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Requirements > Combat job level; cited [wiki: Dungeons] [video l-KJnbZShSk/00018] [client]"
-              },
-              {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Requirements > Combat job level; cited [wiki: Dungeons] [video l-KJnbZShSk/00018] [client]"
+                "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."
               },
               {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Requirements > Combat job level; cited [wiki: Dungeons] [video l-KJnbZShSk/00018] [client]"
+                "kind": "wiki",
+                "evidence": "Dungeons: difficulty 2 is recommended for levels 3 and higher, not restricted to those levels."
               }
             ]
           },
           "quest": {
             "value": null,
-            "reason": "None. Many Wugachug and Tugaboom quests send players in (see Related quests). | [client]",
+            "reason": "No quest required. Quest-specific targets and collections do not unlock the gate.",
             "quest_id": {
               "value": null,
               "reason": "Guide title/locale IDs are not resolved quest record IDs.",
@@ -185,16 +198,12 @@
             ]
           },
           "members_only": {
-            "value": null,
-            "reason": "No. Members get a coin bonus. Wiki: 135 Coins. A non-member result screen reads \"If you were a member, you'd receive this special bonus!\" with an Upgrade button and a number read as \"x185?\" (unclear). | [wiki] [video l-KJnbZShSk/00180]",
+            "value": false,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Requirements > Members only; cited [wiki] [video l-KJnbZShSk/00180]"
-              },
-              {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Requirements > Members only; cited [wiki] [video l-KJnbZShSk/00180]"
+                "evidence": "l-KJnbZShSk 180s: the non-member completed the instance; membership affects the additional reward."
               }
             ]
           },
@@ -262,12 +271,12 @@
               ]
             },
             "id": {
-              "value": null,
-              "reason": "Guide does not map this NPC/object to a numeric content key.",
+              "value": 100003000044,
+              "reason": null,
               "source": [
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) Entrance target name has no resolved content ID."
+                  "evidence": "(R) entrances.json: Wugachug interaction GUID 100003000044, encounter 13044, fight 14029. This is the local gate, not a recovered historical GUID."
                 }
               ]
             },
@@ -316,6 +325,10 @@
             {
               "kind": "video",
               "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Overview > Entrance; cited [wiki] [client] [video eV2B20AJRkg/00008, OHuwchqU5V0/00174, 00198, 00222]"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) entrances.json: Wugachug interaction GUID 100003000044, encounter 13044, fight 14029. This is the local gate, not a recovered historical GUID."
             }
           ]
         },
@@ -337,50 +350,46 @@
           "value": [
             {
               "label": "Main",
-              "value": "\"Save the Sasparilla!\" (loc 63281229). The video panel reads \"Save the S?perilla\" and \"Save the Serpentail\" (OCR misreads). Related client objectives: \"Defeat Rebel Mage Pollentine\" (loc 2532212357), \"Enter Sweetwater Climb and defeat Rebel Mage Pollentine.\" (loc 3701390561). | [client] [video l-KJnbZShSk/00064, 00152, 00156] [wiki]",
+              "value": "Save the Sasparilla! Defeat Rebel Mage Pollentine on the upper bank. The on-screen goal is not the ten-Rebel quest of the same name.",
               "reason": null,
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Main; cited [client] [video l-KJnbZShSk/00064, 00152, 00156] [wiki]"
-                },
-                {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Main; cited [client] [video l-KJnbZShSk/00064, 00152, 00156] [wiki]"
+                  "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Main; cited [client] [video l-KJnbZShSk/00064, 00152, 00156] [wiki]"
+                  "kind": "client",
+                  "evidence": "Global.Text 74258, 74022; 389218 is quest wording."
                 }
               ]
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Defeat the Big Hungry Bear!\" (loc 2428234846; shorter 4115816633). Video reads \"Defeat the Big Hungry Bear\" and, once, \"Big Hungry Beast\". It is a single-target bonus with no counter. | [client] [video l-KJnbZShSk/00064, 00130, 00152] [wiki]",
+              "value": "Defeat the Big Hungry Bear! Take the side path to the frozen pond before the bridge. Only the large green bear counts.",
               "reason": null,
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Bonus; cited [client] [video l-KJnbZShSk/00064, 00130, 00152] [wiki]"
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
                 },
                 {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Bonus; cited [client] [video l-KJnbZShSk/00064, 00130, 00152] [wiki]"
-                },
-                {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Bonus; cited [client] [video l-KJnbZShSk/00064, 00130, 00152] [wiki]"
+                  "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
                 }
               ]
             },
             {
               "label": "Panel shows",
-              "value": "\"Goals (2)\". Frame 00156 shows \"Goal Complete!\" on the main goal while the bonus is still open. Frame 00130 shows the bonus ticked and the main goal open. The order is free. | [video l-KJnbZShSk/00064, 00130, 00152, 00156]",
+              "value": "Two single-target goals, no kill counters. The bear is checked while the main goal is open; both are checked at the exit. Five knockouts lose the encounter.",
               "reason": null,
               "source": [
                 {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Goals > Panel shows; cited [video l-KJnbZShSk/00064, 00130, 00152, 00156]"
+                  "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."
                 }
               ]
             },
@@ -410,18 +419,94 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Goal wording is preserved without inventing model or objective IDs."
+              "kind": "video",
+              "evidence": "l-KJnbZShSk 26, 64, 70, 130 and 156s: two separate goals, one tick for each; the bear is already checked when Pollentine falls."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74258 and 130633 are the two card labels."
             }
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Approach",
+              "value": "The gate leads to a clear snowy path. Three stretches of the climb have dark bears on both sides of the trail. The last leads to a fork.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
+                }
+              ]
+            },
+            {
+              "label": "Pond detour",
+              "value": "Go past the ice to the trees for the Big Hungry Bear. The bonus registers before the bears by the campfire are cleared. Return to the bridge for the main route.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
+                }
+              ]
+            },
+            {
+              "label": "Bridge and switchbacks",
+              "value": "An Elite and yellow Bixies guard the bridge landing. Two destructible hives flank the winding uphill route, with patrols, groups of warriors and pink mages between them. A second Elite is behind a mixed line on the ridge.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                }
+              ]
+            },
+            {
+              "label": "Nectar bank",
+              "value": "Pass the last pair of guards. Gatherers scatter from the vats as Pollentine appears. Her challenge precedes “Drones! Help me!” and a rush from two directions. Her defeat completes the main goal even with drones alive.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 146–154s and oklesZnelUk 144–150s: two yellow guards, bucket carriers by blue/gold vats, speech then dispersal without red dots. Pollentine appears by the trees with a beam; her opening line and blue-violet spiral are already visible in oklesZnelUk 148–150s before the drone call at 156s."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
+                }
+              ]
+            },
+            {
+              "label": "Exit",
+              "value": "Use the exit by the river, not the far end of the bank. The wheel precedes the rewards screen.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
+              "kind": "video",
+              "evidence": "l-KJnbZShSk 18–180s: lobby through results; oklesZnelUk 0–176s: group run through the door; f_g_J3CBXu8 0–202s: upper bear packs through exit interaction."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) Order observed on the route, not a requirement to clear each pack. The bear detour is optional."
             }
           ]
         },
@@ -433,55 +518,46 @@
                 "Rebel Mage Pollentine"
               ],
               "description": {
-                "value": "Rebel Mage Pollentine (loc 3177946267, 2059468116) | Has a name bar at the top. Her line when the fight starts: \"Who are you? What have you done!\" Ability: \"Sweetwater - Pollentine's Sonic Blast\" (loc 3392390387). | [client] [video l-KJnbZShSk/00152, 00156] [wiki]",
+                "value": "Rebel Mage Pollentine carries a staff and wears a pointed pink hat. A beam marks her position. “Who are you? What have you done?” precedes “Drones! Help me!” Her health bar stays at zero as the Archer approaches the exit.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                  },
-                  {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                  },
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                    "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 211,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not map Boss to a model ID."
+                    "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Mage Pollentine. Local combat kind 1402919, not a Legacy NPC catalogue ID."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": {
+                  "max_health": 8600,
+                  "damage": 50
+                },
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not source stats for Boss."
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                },
-                {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                  "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Mage Pollentine. Local combat kind 1402919, not a Legacy NPC catalogue ID."
                 }
               ]
             },
@@ -491,105 +567,339 @@
                 "Big Hungry Bear"
               ],
               "description": {
-                "value": "Big Hungry Bear (loc 1639549639, 3262515666) | Red nameplate. Client text: \"The Big Hungry Bear has been scaring off picnicers and stealing their lunches! Teach him a lesson in manners!\" (loc 113976637). Damage number 1,566 seen on it. | [client] [video l-KJnbZShSk/00064] [wiki]",
+                "value": "Large green bear with purple paws, its own plate and a 31-coin drop. The small bears do not advance the bonus.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
-                  },
-                  {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
-                  },
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
+                    "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 92,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not map Bonus target to a model ID."
+                    "evidence": "(R) Client Models.txt 92; appearance matched to Big Hungry Bear. Local combat kind 1402905, not a Legacy NPC catalogue ID."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": {
+                  "max_health": 6500,
+                  "damage": 45
+                },
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not source stats for Bonus target."
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
-                },
-                {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
+                  "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Bonus target; cited [client] [video l-KJnbZShSk/00064] [wiki]"
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 92; appearance matched to Big Hungry Bear. Local combat kind 1402905, not a Legacy NPC catalogue ID."
                 }
               ]
             },
             {
-              "role": "Enemies",
+              "role": "Bridge and ridge",
               "names": [
                 "Rebel Bixie Elites"
               ],
               "description": {
-                "value": "Rebel Bixie Elites (loc 4480112), Bixie Soldiers, Bixie Battlemages, Bears | Wiki list. The same bixie names appear in [[Bixie Hive]] (a \"Rebel Bixie Elite\" and a \"Bixie Battlemage\" there too). \"Bears\" and \"The bears are in Sweetwater Climb, but be careful; they are very aggressive!\" (loc 3711333813). | [wiki] [client]",
+                "value": "Two armored guards, one at each end of the Bixie climb. Both have visible names and drop coins.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Enemies; cited [wiki] [client]"
-                  },
-                  {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Enemies; cited [wiki] [client]"
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 218,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not map Enemies to a model ID."
+                    "evidence": "(R) Client Models.txt 218; appearance matched to Rebel Bixie Elites. Local combat kind 1402903, not a Legacy NPC catalogue ID."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": {
+                  "max_health": 4050,
+                  "damage": 40
+                },
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not source stats for Enemies."
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Enemies; cited [wiki] [client]"
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
                 },
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Enemies; cited [wiki] [client]"
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 218; appearance matched to Rebel Bixie Elites. Local combat kind 1402903, not a Legacy NPC catalogue ID."
+                }
+              ]
+            },
+            {
+              "role": "Bear packs",
+              "names": [
+                "Aggressive Snow Bear"
+              ],
+              "description": {
+                "value": "Gray bears on the rising trail and pale bears beside the frozen pond and camp.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 91,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Client Models.txt 91; appearance matched to Aggressive Snow Bear. Local combat kind 1402904, not a Legacy NPC catalogue ID."
+                  }
+                ]
+              },
+              "stats": {
+                "value": {
+                  "max_health": 1100,
+                  "damage": 25
+                },
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 91; appearance matched to Aggressive Snow Bear. Local combat kind 1402904, not a Legacy NPC catalogue ID."
+                }
+              ]
+            },
+            {
+              "role": "Melee",
+              "names": [
+                "Rebel Bixie Warrior"
+              ],
+              "description": {
+                "value": "Yellow warriors at the bridge, around both hives and on the final approach.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 220,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Warrior. Local combat kind 1402901, not a Legacy NPC catalogue ID."
+                  }
+                ]
+              },
+              "stats": {
+                "value": {
+                  "max_health": 900,
+                  "damage": 14
+                },
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Warrior. Local combat kind 1402901, not a Legacy NPC catalogue ID."
+                }
+              ]
+            },
+            {
+              "role": "Caster",
+              "names": [
+                "Rebel Bixie Mage"
+              ],
+              "description": {
+                "value": "Pink staff casters fire at range, including pairs on the switchback and a line before the upper Elite.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 211,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Bixie Mage. Local combat kind 1402902, not a Legacy NPC catalogue ID."
+                  }
+                ]
+              },
+              "stats": {
+                "value": {
+                  "max_health": 900,
+                  "damage": 14
+                },
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Bixie Mage. Local combat kind 1402902, not a Legacy NPC catalogue ID."
+                }
+              ]
+            },
+            {
+              "role": "Spawner",
+              "names": [
+                "Rebel Bixie Hive"
+              ],
+              "description": {
+                "value": "Break each honeycomb outlet to stop more drones from emerging there. A dusty burst replaces the hive.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 1906,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Client Models.txt 1906; appearance matched to Rebel Bixie Hive. Local combat kind 1402906, not a Legacy NPC catalogue ID."
+                  }
+                ]
+              },
+              "stats": {
+                "value": {
+                  "max_health": 6000
+                },
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 1906; appearance matched to Rebel Bixie Hive. Local combat kind 1402906, not a Legacy NPC catalogue ID."
+                }
+              ]
+            },
+            {
+              "role": "Reinforcements",
+              "names": [
+                "Rebel Bixie Drone"
+              ],
+              "description": {
+                "value": "Small yellow Bixies emerge from hives and answer Pollentine’s call. They are not required to open the exit.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
+                  }
+                ]
+              },
+              "model_id": {
+                "value": 220,
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Drone. Local combat kind 1402907, not a Legacy NPC catalogue ID."
+                  }
+                ]
+              },
+              "stats": {
+                "value": {
+                  "max_health": 780,
+                  "damage": 14
+                },
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
+                  }
+                ]
+              },
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Drone. Local combat kind 1402907, not a Legacy NPC catalogue ID."
                 }
               ]
             }
@@ -597,8 +907,12 @@
           "reason": null,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Models.txt and packed actor descriptors: 91 bear_normal (timberwolf/snow), 92 bear_fierce, 211 bixie_f_mage (boss skin), 218 bixie_m_elite_guard, 219 bixie_m_gatherer, 220 bixie_m_warrior, 265 sg_bixie_storagevat_02, 1906 sg_spawner_bixie_01. Global.Text 71769/74322 card, 74258/130633 HUD, 74483–74486 and 74520–74521 boss attack labels, 74525/423073 dialogue, 423022–423023 hive/drone."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+              "evidence": "(R) HP, scale, tints, hit values and cooldowns approximate the recorded exchanges. Same pink staff visual for rank-and-file mages and Pollentine. Client god-beam 5486 and Fire Spiral mapping inferred. Hives use Bixie Hive outlet 2001/16303 and collapse 16302; two-at-a-time cadence and reserve sizes inferred. Workers use ally bubbles 130595/130596 and staggered departure, not a combat objective; words and individual flight paths are not legible. 74963 inferred from the mage bubble at l-KJnbZShSk 112s. Boss approach, first-damage threshold and reinforcement banks are estimates, not a clear-all condition."
             }
           ]
         },
@@ -610,55 +924,46 @@
                 "Rebel Mage Pollentine"
               ],
               "description": {
-                "value": "Rebel Mage Pollentine (loc 3177946267, 2059468116) | Has a name bar at the top. Her line when the fight starts: \"Who are you? What have you done!\" Ability: \"Sweetwater - Pollentine's Sonic Blast\" (loc 3392390387). | [client] [video l-KJnbZShSk/00152, 00156] [wiki]",
+                "value": "Rebel Mage Pollentine carries a staff and wears a pointed pink hat. A beam marks her position. “Who are you? What have you done?” precedes “Drones! Help me!” Her health bar stays at zero as the Archer approaches the exit.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                  },
-                  {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                  },
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                    "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 211,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not map Boss to a model ID."
+                    "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Mage Pollentine. Local combat kind 1402919, not a Legacy NPC catalogue ID."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": {
+                  "max_health": 8600,
+                  "damage": 50
+                },
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Sweetwater Climb.md does not source stats for Boss."
+                    "evidence": "(R) Combat tuning for the observed hit sizes and survival time in fight 14029. Not recovered server stats."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
-                },
-                {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                  "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Boss; cited [client] [video l-KJnbZShSk/00152, 00156] [wiki]"
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Mage Pollentine. Local combat kind 1402919, not a Legacy NPC catalogue ID."
                 }
               ]
             }
@@ -666,8 +971,12 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Boss classification follows page row labels; no unnamed boss is inferred."
+              "kind": "video",
+              "evidence": "f_g_J3CBXu8 146–154s and oklesZnelUk 144–150s: two yellow guards, bucket carriers by blue/gold vats, speech then dispersal without red dots. Pollentine appears by the trees with a beam; her opening line and blue-violet spiral are already visible in oklesZnelUk 148–150s before the drone call at 156s."
+            },
+            {
+              "kind": "video",
+              "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
             }
           ]
         },
@@ -691,16 +1000,16 @@
               },
               {
                 "label": "Coins",
-                "value": "Wiki: 80 Coins slot on every job's wheel. Video result screen: \"Coins x82\" in \"Your Rewards\". | [wiki] [video l-KJnbZShSk/00180]",
+                "value": "Two Elites and the Big Hungry Bear pay 31 coins each before multipliers. The wheel has a separate 80-coin slot. The blurred result count is not the wheel amount.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Coins; cited [wiki] [video l-KJnbZShSk/00180]"
+                    "evidence": "Cached FR Place:Sweetwater Climb: 93 coins from three 31-coin targets, 242 Stars maximum, 135 member bonus, Roving Archer and Urgent Care Medic among clothing rewards. Sweetwater Climb guide: 80-coin wheel slot and a separate random job piece for the bear."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Coins; cited [wiki] [video l-KJnbZShSk/00180]"
+                    "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
                   }
                 ]
               },
@@ -717,31 +1026,31 @@
               },
               {
                 "label": "Items on the result screen",
-                "value": "\"Point Blank Archer Cap\" and \"Roving Archer Boots\". The cap belongs to the Point Blank bonus clothing set, so it is the bonus-goal piece. The boots are on the wiki Archer wheel. | [video l-KJnbZShSk/00180] [wiki]",
+                "value": "The Archer receives a Point Blank Archer Cap and Roving Archer Boots. The boots are on the Archer wheel; the cap matches the bonus clothing set.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Items on the result screen; cited [video l-KJnbZShSk/00180] [wiki]"
+                    "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
                   },
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Items on the result screen; cited [video l-KJnbZShSk/00180] [wiki]"
+                    "evidence": "Cached FR Place:Sweetwater Climb: 93 coins from three 31-coin targets, 242 Stars maximum, 135 member bonus, Roving Archer and Urgent Care Medic among clothing rewards. Sweetwater Climb guide: 80-coin wheel slot and a separate random job piece for the bear."
                   }
                 ]
               },
               {
                 "label": "Members-only bonus",
-                "value": "Wiki: 135 Coins. Video unreadable (\"x185?\"). | [wiki] [video l-KJnbZShSk/00180]",
+                "value": "135 coins listed separately. The Brawler wallet increases by 270 at Pollentine’s defeat.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Members-only bonus; cited [wiki] [video l-KJnbZShSk/00180]"
+                    "evidence": "Cached FR Place:Sweetwater Climb: 93 coins from three 31-coin targets, 242 Stars maximum, 135 member bonus, Roving Archer and Urgent Care Medic among clothing rewards. Sweetwater Climb guide: 80-coin wheel slot and a separate random job piece for the bear."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Members-only bonus; cited [wiki] [video l-KJnbZShSk/00180]"
+                    "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
                   }
                 ]
               },
@@ -783,6 +1092,32 @@
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Rewards > Gear tier; cited [wiki] [client names]"
+                  }
+                ]
+              },
+              {
+                "label": "Mystery Chest",
+                "value": "The Brawler receives one Mystery Chest after Pollentine falls. This is a receipt, not evidence for a static treasure chest or a guaranteed drop.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 164–170s: goal completion, then the Mystery Chest receipt."
+                  }
+                ]
+              },
+              {
+                "label": "Coin drops",
+                "value": "Wallet changes of 62 at the bear and each Elite, then 270 at the boss, are consistent with doubled coin awards.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Exact membership and booster state cannot be read from the wallet alone."
                   }
                 ]
               }
@@ -2180,12 +2515,20 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Pollentine’s defeat reveals the exit beside the river. Approach and use it to reach the prize wheel and results. Surviving drones do not block the prompt.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "l-KJnbZShSk 148–162s: bubble and red warning, pink stars for 50, “Drones! Help me!”, purple spiral for 100, approaching clusters and 28s. Boss bar on damage and empty at the door. Goal completes at 156s with drones still alive. f_g_J3CBXu8 164–174s: completion, Mystery Chest receipt and exit marker; 202s: exit prompt. This is not a filmed placed treasure chest."
+              },
+              {
+                "kind": "video",
+                "evidence": "f_g_J3CBXu8 34/60/140/164s: wallet 5,699 → 5,761 → 5,823 → 5,885 → 6,155. l-KJnbZShSk 162–180s: exit, wheel and result; 1,614,500 score, 119 Stars, Point Blank Archer Cap and Roving Archer Boots, separate member incentive."
+              },
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Registered filmed minimaps against wc_sweetwater_climb_tile_000_000_*_*.dds; projected clusters and patrols onto zone 1230 client GCNK, screened against zone_1230.obs and .hgt. BJX Battles.json 31 supplies the arrival and several grounded path anchors. Counts under overlapping dots, exact headings, patrol extents and bank layout are estimates. Door at X66 Z113 from oklesZnelUk 174s, f_g_J3CBXu8 172–202s and l-KJnbZShSk 160–162s, not the far end of the bank."
               }
             ]
           },
@@ -2650,6 +2993,22 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Dungeons (Atlas entries, category Dungeon) > Sweetwater Climb; cited guide source index"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 74302/74316 (Rebels), 74326/74328 (sample), 73722–73729 (Medical Supplies), 388316/388319/388733 (Medic contract), 74252/386001 (bear), 386004/74336 (plans), 389217–389218 and 417332–417344 (Pollentine), 389226 (wilderness pursuit)."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Quest records 3958100 and 3958491 each count ten Rebels; 3090014 has a separate twenty-five-Bixie leg after Sheep Watch. 3958158 needs one flower sample, not the boss. Medic 3090010 needs one Medical Supplies item, then Terrence and Nurse Naia. No quest collections are additional card rows."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Cached The Secret Ingredient: the flower update survives leaving early. Can You Bear It? → The Plans, Boss! → Sasparilla Thieves: defeat the bear, search for a paper, then defeat Pollentine on the corresponding quests. Buzz Off! pursues fleeing Bixies in the wilderness."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The bank flowers and the nearby plans are quest interactions, not hive or boss drops. “Not So Sweetwater” names Pollentine; its giver and turn-in are not established by those lines. The wilderness pursuit is outside the instance."
           }
         ],
         "enemy_refs": [
@@ -2712,6 +3071,76 @@
               {
                 "kind": "client",
                 "evidence": "notes/Build Guides/Content/Dungeons/Sweetwater Climb.md > Enemies and boss > Enemies; cited [wiki] [client]"
+              }
+            ]
+          },
+          {
+            "source_field": "enemies",
+            "row_index": 3,
+            "name": "Aggressive Snow Bear",
+            "definition_id": null,
+            "status": "unresolved",
+            "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+            "source": [
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Client Models.txt 91; appearance matched to Aggressive Snow Bear. Local combat kind 1402904, not a Legacy NPC catalogue ID."
+              }
+            ]
+          },
+          {
+            "source_field": "enemies",
+            "row_index": 4,
+            "name": "Rebel Bixie Warrior",
+            "definition_id": null,
+            "status": "unresolved",
+            "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+            "source": [
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Warrior. Local combat kind 1402901, not a Legacy NPC catalogue ID."
+              }
+            ]
+          },
+          {
+            "source_field": "enemies",
+            "row_index": 5,
+            "name": "Rebel Bixie Mage",
+            "definition_id": null,
+            "status": "unresolved",
+            "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+            "source": [
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Bixie Mage. Local combat kind 1402902, not a Legacy NPC catalogue ID."
+              }
+            ]
+          },
+          {
+            "source_field": "enemies",
+            "row_index": 6,
+            "name": "Rebel Bixie Hive",
+            "definition_id": null,
+            "status": "unresolved",
+            "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+            "source": [
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Client Models.txt 1906; appearance matched to Rebel Bixie Hive. Local combat kind 1402906, not a Legacy NPC catalogue ID."
+              }
+            ]
+          },
+          {
+            "source_field": "enemies",
+            "row_index": 7,
+            "name": "Rebel Bixie Drone",
+            "definition_id": null,
+            "status": "unresolved",
+            "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+            "source": [
+              {
+                "kind": "reconstructed",
+                "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Drone. Local combat kind 1402907, not a Legacy NPC catalogue ID."
               }
             ]
           },

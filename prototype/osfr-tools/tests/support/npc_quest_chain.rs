@@ -87,13 +87,21 @@ fn reward_item_table() -> &'static str {
         for entry in fs::read_dir(content_dir().join("quests")).unwrap() {
             let doc = read_json(&entry.unwrap().path());
             for record in doc["records"].as_array().into_iter().flatten() {
-                for reward in record["rewards"].as_array().into_iter().flatten() {
-                    for item in reward["items"].as_array().into_iter().flatten() {
+                let grants = record["rewards"].as_array().into_iter().flatten()
+                    .chain(record.get("acceptance"));
+                for grant in grants {
+                    for item in grant["items"].as_array().into_iter().flatten() {
                         wanted.extend(item["definition_id"].as_i64());
                     }
                 }
             }
         }
+        // Fenwink issues one of five tradable flavors on acceptance, before the reward.
+        wanted.extend(77_324..=77_328);
+        // Quest-only purchases: diploma, crystals, bow string, handle and orb.
+        wanted.extend([77, 45_090, 45_091, 45_094, 48_327, 49_605]);
+        // The Pixiewood rewards are handed out by each actor, not the quest-end table.
+        wanted.extend(69_845..=69_848);
         // rc-0137: a battle's Go also needs every prize of its wheels defined.
         let battles = read_json(&content_dir().join("field_battles.json"));
         let rows = battles["battles"].as_array().into_iter().flatten();
@@ -105,6 +113,11 @@ fn reward_item_table() -> &'static str {
             let fight = read_json(&entry.path());
             for prize in fight["rewards"]["wheel"].as_array().into_iter().flatten() {
                 wanted.extend(prize["item_id"].as_i64());
+            }
+            // Completing a bonus can award clothing outside the wheel, e.g. the
+            // Howling Hills cubs. Include every roll, not just today's result.
+            for pool in fight["rewards"]["bonus_by_job"].as_object().into_iter().flat_map(|jobs| jobs.values()) {
+                wanted.extend(pool.as_array().unwrap().iter().filter_map(serde_json::Value::as_i64));
             }
         }
         // QF: what a reward's Mystery Gift opens into (`release/mystery_chests.json` gifts).
@@ -699,9 +712,11 @@ pub fn kill_field_enemy(game: &mut Gameplay, position: [f32; 3], guid: u64, now:
             .any(|packet| has_family(packet, 26, 9, None)),
         "field enemy {guid} exposes the interaction menu"
     );
-    (0..8).any(|_| {
+    // Scaled field leaders can outlast eight swings. Use the same upper bound as quest_battle.
+    let attack = npc_select(guid, ATTACK_CHOICE);
+    (0..100).any(|_| {
         *now += 700;
-        send(game, &character, &npc_select(guid, ATTACK_CHOICE), *now)
+        send(game, &character, &attack, *now)
             .replies
             .iter()
             .any(|packet| {
@@ -819,12 +834,16 @@ pub fn menu_option_bytes(packet: &[u8], label: u32) -> i32 {
 }
 
 pub fn menu_option(outcome: &Outcome, label: u32) -> i32 {
+    find_menu_option(outcome, label).unwrap_or_else(|| panic!("menu label {label} is absent"))
+}
+
+pub fn find_menu_option(outcome: &Outcome, label: u32) -> Option<i32> {
     let menu = outcome
         .replies
         .iter()
         .find(|packet| packet.starts_with(&[26, 0, 9, 0]))
         .expect("26/8 returns the 26/9 interaction menu");
-    menu_option_bytes(menu, label)
+    menu_option_opt(menu, label)
 }
 
 pub fn interact(game: &mut Gameplay, character: &CharacterState, target: u64, now: u64) -> Outcome {
@@ -928,11 +947,20 @@ pub fn release_end_screen(
     now: u64,
 ) -> Vec<u8> {
     let released = send(game, character, &dialogue_choice(QUEST_CHOICE), now);
+    end_screen_from(released, quest_id, expected_actor, expected_end_text)
+}
+
+/// A final scripted response can carry 49/13 itself instead of holding it for another click.
+pub fn end_screen_from(
+    released: Outcome,
+    quest_id: u32,
+    expected_actor: u64,
+    expected_end_text: u32,
+) -> Vec<u8> {
     let end = released
         .replies
-        .iter()
+        .into_iter()
         .find(|packet| has_family(packet, 49, 13, Some(quest_id)))
-        .cloned()
         .unwrap_or_else(|| panic!("quest {quest_id} did not release its 49/13 end screen"));
     assert_eq!(
         u64::from_le_bytes(end[6..14].try_into().unwrap()),

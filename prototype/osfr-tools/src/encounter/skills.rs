@@ -1,6 +1,10 @@
 //! Job skills: abilities, damage over time, buffs, stuns, mitigation, energy and critical hits.
 use super::*;
 
+pub(super) const VOLUNTEER: i32 = 1_409_801;
+pub(super) const SHOCK_PADDLES: i32 = 62003;
+pub(super) const KIT_PADDLES: i32 = 62559;
+
 #[derive(Clone)]
 pub(super) struct SkillDot {
     pub(super) damage: u32,
@@ -118,7 +122,7 @@ impl SkillEffects {
     }
 
     /// (R) Strongest modifier wins; repeated casts refresh instead of stacking.
-    pub(super) fn damage(&self, target: u64, damage: u32) -> u32 {
+    pub(super) fn damage(&self, target: u64, damage: u32) -> f32 {
         let outgoing = self
             .caster_buffs
             .values()
@@ -131,8 +135,10 @@ impl SkillEffects {
             .map(|(_, buff)| buff.taken)
             .fold(1.0_f32, f32::max);
         let kit = &self.kit;
-        let statuses = kit.book.dealt(kits::status::ME) * kit.book.taken(target) * kit.passive.dealt;
-        (damage as f32 * outgoing * taken * statuses).round() as u32
+        let statuses = kit.book.dealt(kits::status::ME) * kit.book.taken(target);
+        // Temporary effects round to whole points. Keep passive fractions through
+        // the critical roll: the filmed Archer's 2490.6 becomes 2490 or 4981.
+        (damage as f32 * outgoing * taken * statuses).round() * kit.passive.dealt
     }
 
     pub(super) fn mitigation(&self) -> f32 {
@@ -183,6 +189,23 @@ pub(super) fn merge_skill_outcome(out: &mut EncounterOutcome, other: EncounterOu
 }
 
 impl EncounterEngine {
+    /// Global.Text 93350: all three volunteers in one use, not three separate
+    /// attacks. Both area selectors supply distinct living actors before damage.
+    pub(super) fn paddles_lesson(&self) -> bool {
+        self.state.active.as_ref().is_some_and(|a| a.encounter_id == kits::PADDLES_LESSON)
+    }
+
+    pub(super) fn hits_all_volunteers(
+        &self,
+        profile: i32,
+        mut targets: impl ExactSizeIterator<Item = u64>,
+    ) -> bool {
+        profile == 11 && self.job_level >= 15 && targets.len() == 3 && targets.all(|guid| {
+            self.enemy(guid).is_some_and(|(actor, _)| actor.definition_id == VOLUNTEER)
+                && !self.shielded(guid)
+        })
+    }
+
     /// A job ability (toolbar slot 1..): strike the targeted enemy (or the
     /// nearest one in reach, unshielded first) for a multiple of the basic
     /// attack, and/or heal the player. Refusals use the client's ability
@@ -195,9 +218,23 @@ impl EncounterEngine {
         profile_id: i32,
         now_ms: u64,
     ) -> io::Result<EncounterOutcome> {
+        self.job_ability_on(ability, Some(target), position, profile_id, now_ms, None)
+    }
+
+    /// Some(0) and self-addressed casts resolve enemies as usual. None is a
+    /// quest prop already admitted by Gameplay, not an auto-target request.
+    pub(crate) fn job_ability_on(
+        &mut self,
+        ability: &crate::opening_abilities::JobAbility,
+        target: Option<u64>,
+        position: [f32; 3],
+        profile_id: i32,
+        now_ms: u64,
+        required_kind: Option<u32>,
+    ) -> io::Result<EncounterOutcome> {
         use crate::abilities::{build_energy, build_failure};
         if let Some(slot) = ability.kit_slot.filter(|_| self.kit_applies(profile_id)) {
-            return self.kit_cast(slot, target, position, profile_id, now_ms);
+            return self.kit_cast(slot, target.ok_or_else(|| invalid("kit cast needs an actor"))?, position, profile_id, now_ms);
         }
         if !valid_position(position) {
             return Err(invalid("invalid job ability position"));
@@ -229,6 +266,10 @@ impl EncounterEngine {
             return Ok(refuse(285));
         }
         self.skills.expire(now_ms);
+        let book = &self.skills.kit.book;
+        if book.blocked(kits::status::ME, "act", now_ms) || book.blocked(kits::status::ME, "cast", now_ms) {
+            return Ok(refuse(286));
+        }
         let mut out = EncounterOutcome::default();
         let offensive =
             ability.damage_multiplier > 0.0 || ability.effects.iter().any(JobEffect::needs_target);
@@ -241,7 +282,7 @@ impl EncounterEngine {
         let base = (base as f32 * self.damage_scale).round() as u32;
         let mut targets = Vec::new();
         let mut target_actor_kind_id = None;
-        if offensive {
+        if let Some(target) = target.filter(|_| offensive) {
             let area = ability.effects.iter().find_map(|e| match *e {
                 JobEffect::AreaDamage {
                     radius,
@@ -256,35 +297,28 @@ impl EncounterEngine {
                 Some((radius, _, true)) => radius,
                 _ => range,
             };
-            // (R) A non-hostile/self target selects the nearest enemy; an explicit
-            // hostile target out of reach fails instead of silently hitting another.
-            let selected = nearby
-                .iter()
-                .copied()
-                .find(|(guid, _)| *guid == target)
-                .or_else(|| {
-                    nearby
-                        .iter()
-                        .copied()
-                        .filter(|(_, at)| distance(position, *at) <= select_range)
-                        .min_by(|(a_guid, a_at), (b_guid, b_at)| {
-                            (self.shielded(*a_guid), distance(position, *a_at))
-                                .partial_cmp(&(self.shielded(*b_guid), distance(position, *b_at)))
-                                .unwrap_or(std::cmp::Ordering::Equal)
-                        })
-                });
+            // Only zero/self allows auto-targeting. A stale or forged GUID must not
+            // turn into a cast on a different enemy standing beside the player.
+            let selected = if target != 0 && target != self.me() {
+                nearby.iter().copied().find(|(guid, _)| *guid == target)
+            } else {
+                let focus = self.skills.kit.focus.filter(|_| target == self.me());
+                nearby
+                    .iter()
+                    .copied()
+                    .filter(|(_, at)| distance(position, *at) <= select_range)
+                    .min_by(|(a_guid, a_at), (b_guid, b_at)| {
+                        let key = |guid, at| (self.shielded(guid), focus != Some(guid), distance(position, at));
+                        key(*a_guid, *a_at).partial_cmp(&key(*b_guid, *b_at)).unwrap_or(std::cmp::Ordering::Equal)
+                    })
+            };
             let Some((selected_guid, selected_at)) = selected else {
                 return Ok(refuse(288));
             };
             if distance(position, selected_at) > select_range {
                 return Ok(refuse(288));
             }
-            if self
-                .last_attack
-                .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
-            {
-                return Ok(refuse(287));
-            }
+
             let center = if caster_area { position } else { selected_at };
             let (radius, limit, _) = area.unwrap_or((0.0, 1, false));
             targets = if area.is_some() {
@@ -295,33 +329,49 @@ impl EncounterEngine {
             if targets.is_empty() {
                 return Ok(refuse(288));
             }
+            // Capture the primary before a winning hit makes it unresolvable.
+            target_actor_kind_id = self.enemy(selected_guid)
+                .filter(|(actor, _)| actor.definition_id > 0 && !self.shielded(selected_guid))
+                .and_then(|(actor, _)| u32::try_from(actor.definition_id).ok());
+        }
+        if offensive && self.last_attack.is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms) {
+            return Ok(refuse(287));
+        }
+        if required_kind.is_some() && target_actor_kind_id != required_kind {
+            return Ok(refuse(288));
+        }
+        let lesson = offensive && self.paddles_lesson();
+        if lesson && (ability.definition_id != SHOCK_PADDLES || ability.damage_multiplier <= 0.0
+            || !self.hits_all_volunteers(profile_id, targets.iter().copied()))
+        {
+            return Ok(refuse(288));
+        }
+        // One accepted use before the hit's goal/clear/win facts, never one per splash victim.
+        out.abilities_used.push((ability.definition_id, target_actor_kind_id));
+        out.facts.push(FightFact::Used {
+            ability: ability.definition_id,
+            on_kind: target_actor_kind_id,
+        });
+        if offensive {
             if self.active() && !self.armed {
                 self.armed = true;
                 self.last_tick = Some(now_ms);
             }
             self.last_attack = Some(now_ms);
-            // T789: the primary target's enemy definition for a `use_ability` objective,
-            // resolved before any hit lands. A lethal blow on the last enemy ends the run
-            // (`win_run` sets Won), after which `enemy` no longer resolves the actor; capturing
-            // it later would drop the target and a targeted goal would never tick. The
-            // definition comes from the resolved actor, never from the client's target field; an
-            // area cast names the selected target, not every splash victim.
-            target_actor_kind_id = targets
-                .first()
-                .and_then(|guid| self.enemy(*guid))
-                .map(|(actor, _)| actor.definition_id)
-                .filter(|definition| *definition > 0)
-                .and_then(|definition| u32::try_from(definition).ok());
             // All hits reuse the existing authoritative shield/summon/defeat/reward
             // path; secondary hits and later DoT ticks do not consume swing time.
             if ability.damage_multiplier > 0.0 {
                 let damage = (base as f32 * ability.damage_multiplier).round() as u32;
                 for &guid in &targets {
                     if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
-                        merge_skill_outcome(
-                            &mut out,
-                            self.strike_damage(guid, at, f32::MAX, damage, now_ms, false)?,
-                        );
+                        if lesson {
+                            self.kit_state.cast = Some(kits::Cast { ability: SHOCK_PADDLES, effect: None });
+                        }
+                        let hit = self.strike_damage(guid, at, f32::MAX, damage, now_ms, false);
+                        if lesson {
+                            self.kit_state.cast = None;
+                        }
+                        merge_skill_outcome(&mut out, hit?);
                     }
                 }
             }
@@ -424,14 +474,6 @@ impl EncounterEngine {
             ability.definition_id,
             now_ms.saturating_add(ability.cooldown_ms),
         );
-        // T789: one entry per accepted cast, after every refusal above: nothing is credited
-        // for 285/286/287/288.
-        out.abilities_used
-            .push((ability.definition_id, target_actor_kind_id));
-        out.facts.push(FightFact::Used {
-            ability: ability.definition_id,
-            on_kind: target_actor_kind_id,
-        });
         Ok(out)
     }
 

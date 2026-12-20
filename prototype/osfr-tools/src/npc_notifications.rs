@@ -17,7 +17,8 @@
 //!   locale ids; the overhead icon (`00960170`) takes `image_id`, `state` (+8) and the type
 //!   string for `kind`, unless `hide_overhead` (+32) is set.
 //! - `+12` and `+36` are only stored on the actor (`+0x718`) and handed to `0096d2e0`; they are
-//!   0 on every row we send, and `+41` is never read by the handler. (R) naming for those.
+//!   0 on ordinary rows. Violet's Halloween notification carries the white beam 5568 at +36.
+//!   `+41` is never read by the handler. (R) naming for those.
 //!
 //! Sanctuary's rows name the first value after `kind` `IconId` and the second `IconState`; the
 //! client keys both the minimap indicator and the overhead icon on the second. The original
@@ -93,7 +94,7 @@ impl Notification {
         self.image_id > 0 && !self.hide_overhead
     }
 
-    fn write(&self, guid: u64, bytes: &mut Vec<u8>) {
+    fn write(&self, guid: u64, effect: i32, bytes: &mut Vec<u8>) {
         let word = |bytes: &mut Vec<u8>, value: i32| bytes.extend(value.to_le_bytes());
         bytes.extend(guid.to_le_bytes());
         bytes.push(0); // compact: the full record
@@ -104,20 +105,27 @@ impl Notification {
         word(bytes, self.name_id);
         word(bytes, self.subtext_id);
         bytes.push(u8::from(self.hide_overhead));
-        word(bytes, 0); // +36
+        word(bytes, effect); // +36
         bytes.push(u8::from(self.enabled));
     }
 }
 
 /// 35/10 for `(runtime actor guid, notification)` rows; `None` for more than [`MAX_ENTRIES`].
 pub fn encode_add(entries: &[(u64, Notification)]) -> Option<Vec<u8>> {
+    encode_with_effects(entries, |_| 0)
+}
+
+pub(crate) fn encode_with_effects(
+    entries: &[(u64, Notification)],
+    effect: impl Fn(&Notification) -> i32,
+) -> Option<Vec<u8>> {
     if entries.len() > MAX_ENTRIES {
         return None;
     }
     let mut bytes = vec![35, 0, 10, 0];
     bytes.extend((entries.len() as i32).to_le_bytes());
     for (guid, notification) in entries {
-        notification.write(*guid, &mut bytes);
+        notification.write(*guid, effect(notification), &mut bytes);
     }
     Some(bytes)
 }

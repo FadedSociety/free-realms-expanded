@@ -218,11 +218,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) L1221: the Yeti Bouncer is fight 14013's kind yeti_bouncer (definition 950031, name 6501): 7 guards plus one in wave w1, exactly the wiki's 8; a kill of any ability counts, as in Bad Neighbors (L1211)"
+              "evidence": "(R) tyRJ6Vt2hac 64–72 and 202–212, e9fd77v24Fk 86–100 and 246–258: two armored Bouncers (950031) per Haven visit. Reach eight across visits. Plain Yetis do not count."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) L1221: our quest steps run in order (quest_engine.rs 'Steps run in order, one active at a time'), so the wiki's order takes two runs of the Hot Springs Haven: fight 14013 wakes Umari only after every guard and wave w1 is down, so run one counts the 8 Bouncers and then Umari, and run two the 8 Cave Yetis"
+              "evidence": "(R) Steps are sequential. Defeat eight Bouncers, then Umari, then eight Cave Yetis. The upper bridge is reachable without a full clear; skipped enemies can count after Umari, or on reentry."
             }
           ],
           "model_id": 950031,
@@ -266,11 +266,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) L1221: the Yeti Chucker is fight 14013's kind cave_yeti (definition 950032), as Bad Neighbors maps it (L1211): the client names no Yeti Chucker, and the fight holds 8 Cave Yetis (7 guards plus one in wave w1), the wiki's 8, against 7 plain Yetis"
+              "evidence": "(R) The Yeti Chucker uses the Cave Yeti definition (950032), as in Bad Neighbors. The client has a Chucker objective but no matching NPC name. The step requires eight."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) L1221: our quest steps run in order (quest_engine.rs 'Steps run in order, one active at a time'), so the wiki's order takes two runs of the Hot Springs Haven: fight 14013 wakes Umari only after every guard and wave w1 is down, so run one counts the 8 Bouncers and then Umari, and run two the 8 Cave Yetis"
+              "evidence": "(R) Steps are sequential. Defeat eight Bouncers, then Umari, then eight Cave Yetis. The upper bridge is reachable without a full clear; skipped enemies can count after Umari, or on reentry."
             }
           ],
           "model_id": 950032,
@@ -560,16 +560,112 @@
     },
     {
       "id": 3110005,
+      "job": 2,
       "title_string_id": 78853,
       "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
         3110004
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 90432,
+          "in_fight": 14007,
+          "kinds": [1400706],
+          "count": 5,
+          "with": { "job": 2 },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90432–90433: defeat Swamp Cray Brood in Cracked Claw Caverns. 101246 requires Ninja."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html: Defeat several Swamp Cray Brood (0/5); fr_mob_Swamp_Cray_Brood_072cc757.html distinguishes them from Swamp Cray."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Pre-boss role 1400706 maps to Swamp Cray Broodling (421183), not the boss-room Crayling (76486)."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 90440,
+          "in_fight": 14007,
+          "kinds": [930075],
+          "count": 7,
+          "with": { "job": 2 },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90440–90441 and 101246: defeat Swamp Cray (75947) in Cracked Claw Caverns as a Ninja."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html: Defeat several Swamp Cray (0/7)."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 90442,
+          "in_fight": 14007,
+          "kinds": [930078],
+          "count": 1,
+          "with": { "job": 2 },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90442–90443 and 101246: defeat an Elder Swamp Cray (75949) in Cracked Claw Caverns as a Ninja."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html: Defeat an Elder Swamp Cray."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9000000047,
+          "text_string_id": 90450,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0egOV5hzmjI/00014: Return to Chloe in Blackspore (Global.Text 90450) opens while Cracked Claw is still alive."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75390,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Ninja's Ring of Energy I (fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html; tests/fixtures/quest_wiki_facts.json)."
+                }
+              ]
+            },
+            {
+              "definition_id": 76210,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Kusa Ninja Armwraps (fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html; tests/fixtures/quest_wiki_facts.json)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "2": 125
           },
@@ -599,47 +695,87 @@
           "evidence": "(R) quest id 3110005 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Strike_from_the_Shadows_8c584611.html: after Silence is Golden... and Deadly, before Handle with Care. The Amateur rewards are retired."
+        },
+        {
+          "kind": "video",
+          "evidence": "WhXTB5BvjG8/00000: chat shows Strike completed and Handle with Care started at Chloe."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Require the completed 3110004 referral, not its intermediate Chloe visit before Ty. Distinct Ninja kills count in the same hunt; the footage does not establish a mandatory order among the three species."
         }
       ],
       "description_string_id": 78854,
       "intro_text_string_id": 78852,
       "end_text_string_id": 78855,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3110006,
+      "job": 2,
       "title_string_id": 78857,
       "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
         3110005
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 90454,
+          "minigame_id": 234,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90454–90455: Find the hidden bags at Mire's Edge. MiniGameData.txt:235 identifies game 234, name 78857, description 78858, icon 9550, difficulty 2."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Handle_with_Care_d0c51a36.html: You must complete the Ninja: Handle with Care minigame for this quest."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000047,
+          "text_string_id": 90450,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "WhXTB5BvjG8/00040: the win screen lists the in-game return as complete; chat now gives the quest goal Return to Chloe in Blackspore (Global.Text 90450)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 76218,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Nokizaru Ninja Hakama (fr_quest_Ninja_Handle_with_Care_d0c51a36.html; tests/fixtures/quest_wiki_facts.json)."
+                }
+              ]
+            },
+            {
+              "definition_id": 75420,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Ninja's Power Shard of Vitality II (fr_quest_Ninja_Handle_with_Care_d0c51a36.html; tests/fixtures/quest_wiki_facts.json)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "2": 125
           },
@@ -669,34 +805,18 @@
           "evidence": "(R) quest id 3110006 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Handle_with_Care_d0c51a36.html: between Strike from the Shadows and Achieve Level 5. The Amateur rewards are retired."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row C1; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Ninja quest credit comes from winning challenge 234, not starting it or picking up a bag. The challenge payout is separate from the quest hand-in."
         }
       ],
       "description_string_id": 78858,
       "intro_text_string_id": 78856,
       "end_text_string_id": 78859,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3110007,
@@ -704,12 +824,28 @@
       "title_string_id": 387201,
       "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
-        3110004
+        3110006
       ],
       "objectives": [
         {
-          "kind": "job_level",
+          "kind": "talk_to_npc",
           "id": 1,
+          "npc_id": 9000000180,
+          "text_string_id": 388807,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388807–388808: Meet with Ree Peatpants in Snowhill."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Achieve_Level_5_0e8eccd8.html: Meet with Ree Peatpants, then Achieve level 5."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
           "profile_id": 2,
           "level": 5,
           "text_string_id": 387217,
@@ -720,7 +856,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T668: the client line holds a level gate and a return to Chloe (the spec splits it into job_level then talk_to_npc Chloe). One authoritative job_level objective at profile 2 (Ninja), level 5, like Ninja: Achieve Level 10 (3110013, T662) and Warrior W5 (3150005, T361); the server judges it from Profiles::rank. The return to Chloe is the turn-in at the giver, because the engine opens the turn-in at the giver when the last objective completes and rejects a job_level goal after the first ordered step (F576)."
+              "evidence": "(R) As in 3110018, check Ninja rank after meeting Ree. Return to Chloe is the hand-in at the giver, not another trial or contract."
             }
           ]
         }
@@ -731,10 +867,6 @@
           "items": [],
           "job_xp": {},
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T668: no client, wiki or repo source names a reward for this gate (quest-lines/quests.json q3110007 open: no coins, XP or item rewards found). 15 coins, no item and no job XP mirror the Warrior W5 and Ninja Achieve Level 10 level-gate payout (3150005, 3110013)."
-            },
             {
               "kind": "wiki",
               "evidence": "5 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_ninja_achieve_level_5_3a4563); this replaces the earlier reconstructed amount."
@@ -768,16 +900,12 @@
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T668: prerequisite is 3110004 (Silence is Golden... and Deadly), the entry line's last enabled step, which ends with the return to Chloe. The guide gives C3 only a level condition and its Chloe predecessors (Strike from the Shadows 3110005, Handle with Care 3110006) are still disabled, so the gate follows the entry line the way Achieve Level 10 (3110013) does. Re-point it when those are wired."
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Achieve_Level_5_0e8eccd8.html: follows Handle with Care. Trouble in Snowhill and Nothing to Sneeze At follow independently."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) T668: job gate 2 keeps the offer Ninja-only. Chloe (9000000047) is drawn (npcs/blackspore_swamp.json legacy_data) and already lists 3110007 in quest_ids_given. Intro 387200 is her 'come back when you are more experienced' line, which reads as the gate's offer text; end text 387203 is the answer's completion line."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T668: enabled from quest-lines/quests.json q3110007 (live: yes, confidence 0.6, no video or live source confirms C3 was live; the answers' only critic note is the unconfirmed server-side level trigger, which the existing job_level goal supplies)."
         }
       ],
       "description_string_id": 387202,
@@ -795,7 +923,7 @@
         {
           "kind": "defeat",
           "id": 1,
-          "text_string_id": 91274,
+          "text_string_id": 93363,
           "source": [
             {
               "kind": "wiki",
@@ -803,10 +931,14 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: enemy 'frostfang snarler' is definition [3592]"
+              "evidence": "(R) Frostfang Snarlers! 14055: 3592 is the den the player clicks, not a combatant. Its goal 78093 counts the Frostfang Wolves and Alpha (fandom revision 48736; fights/14055.json). Count their defeats only inside that battle."
             }
           ],
-          "model_id": 3592,
+          "in_fight": 14055,
+          "kinds": [
+            46032,
+            34050
+          ],
           "count": 36
         },
         {
@@ -832,16 +964,20 @@
           "text_string_id": 388631,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Defeat Yetis - 0/36 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_contract_trouble_in_snowhill_d00590)."
+              "kind": "video",
+              "evidence": "tgiJzqGr7LI 282–334s, 398–442s, 506–576s: Snarlers 0/36, Growlers 0/22 then checked, Yetis 0/25. N4GIxvp51S4 8–28s confirms Yetis 24/25."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: enemy 'yeti' is definition [930073]"
+              "kind": "client",
+              "evidence": "Global.Text 93363, 388422, 388631 match the visible labels; the text reference is not an ownership claim for 93363."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_contract_trouble_in_snowhill_d00590 dated 2009-12-28 says 36 Yetis, superseded by two retail recordings."
             }
           ],
           "model_id": 930073,
-          "count": 36
+          "count": 25
         }
       ],
       "rewards": [
@@ -882,19 +1018,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row C3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -911,6 +1039,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+        },
+        {
+          "kind": "video",
+          "evidence": "tgiJzqGr7LI 282–334s, 398–442s, 506–576s: Snarlers 0/36, Growlers 0/22 then checked, Yetis 0/25. N4GIxvp51S4 8–28s confirms Yetis 24/25."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 93363, 388422, 388631 match the visible labels; the text reference is not an ownership claim for 93363."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_contract_trouble_in_snowhill_d00590 dated 2009-12-28 says 36 Yetis, superseded by two retail recordings."
         }
       ],
       "description_string_id": 388401,
@@ -922,23 +1062,80 @@
     },
     {
       "id": 3110009,
+      "job": 2,
       "title_string_id": 78861,
       "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
-        3110007
+        3110007,
+        3110006
       ],
-      "objectives": [],
-      "rewards": [
+      "objectives": [
         {
-          "coins": 0,
-          "items": [],
-          "job_xp": {
-            "2": 89
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 90458,
+          "in_fight": 12370,
+          "kinds": [
+            930053,
+            930052,
+            1300352,
+            1300354,
+            1300319
+          ],
+          "count": 15,
+          "with": {
+            "job": 2
           },
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 90458–90459 and 101346: collect harvested pollen from the bixie inhabitants of Bixie Hive as a Ninja."
+            },
+            {
               "kind": "wiki",
-              "evidence": "L926: job XP 89 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/ninja.json, record 3110009)"
+              "evidence": "fr_quest_Ninja_Nothing_to_Sneeze_At_313115ff.html: Collect harvested pollen! (0/15)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One virtual pollen per hostile Bixie defeat in Bixie Hive (scene 13003, credited encounter 12370): Unruly Warriors and Mages (including incoming waves), Unruly Elites, Bixie Drones and Drone Fauzz. Exact drops and eligible subtypes are unobserved. No tunnels, allies, harvest nodes or dungeon-clear credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000047,
+          "text_string_id": 90450,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "g7x3ZACZ99I/00250: Collect harvested pollen! checked; Return to Chloe in Blackspore (Global.Text 90450) active."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 76214,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Nokizaru Ninja Gi (fr_quest_Ninja_Nothing_to_Sneeze_At_313115ff.html; tests/fixtures/quest_wiki_facts.json). The Pro Ninja Gi is retired."
+                }
+              ]
+            }
+          ],
+          "job_xp": {
+            "2": 88
+          },
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "g7x3ZACZ99I/00274 (2013-03-01): Chloe's Nothing to Sneeze At hand-in shows Nokizaru Ninja Gi and 88 stars, not the 89 listed by Fanbyte (fr_quest_Ninja_Nothing_to_Sneeze_At_313115ff.html)."
             }
           ]
         }
@@ -957,34 +1154,18 @@
           "evidence": "(R) quest id 3110009 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Nothing_to_Sneeze_At_313115ff.html: after Achieve Level 5, before That's the Spirit. Trouble in Snowhill is a separate contract."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row C3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Require Handle with Care explicitly for saves that completed the old 3110007 shortcut after 3110004. Global.Text 78860 presumes the player has already found Chloe's bags."
         }
       ],
       "description_string_id": 78862,
       "intro_text_string_id": 78860,
       "end_text_string_id": 78863,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3110010,
@@ -993,11 +1174,68 @@
       "prerequisite_quest_ids": [
         3110009
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 90465,
+          "model_id": 930044,
+          "in_fight": 14025,
+          "count": 6,
+          "with": {
+            "job": 2
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90465 Defeat the tormented spirits."
+            },
+            {
+              "kind": "video",
+              "evidence": "g7x3ZACZ99I/00300 0/6, /00396 1/6, /00402 goal complete, /00408 return before battle clear. zyWxEY1AcmY/00000,00050 shows the separate encounter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 14025, same Tormented Spirit kind as 3160022, Ninja rather than Wizard."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 90450,
+          "npc_id": 9000000047,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90450 Return to Chloe in Blackspore."
+            },
+            {
+              "kind": "video",
+              "evidence": "g7x3ZACZ99I/00408."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 76216,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "g7x3ZACZ99I/00278,00290,00300: Chloe offers the quest; Nokizaru Ninja Cowl and ×88; accepted tracker as Ninja 5, 0/6."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 133224 Nokizaru Ninja Cowl; data/release/inventory.json 76216."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "2": 88
           },
@@ -1012,62 +1250,127 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B3; name \"Ninja: That's the Spirit\"; title id cell ucdt 2002704819 / ugdt 343530960"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B3; name \"Ninja: That's the Spirit\"; title id cell ucdt 2002704819 / ugdt 343530960"
+          "evidence": "Global.Text 78864–78867 card, 101371 tracker."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B3; name \"Ninja: That's the Spirit\"; title id cell ucdt 2002704819 / ugdt 343530960"
+          "evidence": "wiki:fr_quest_ninja_that_s_the_spirit_5490e1 (2013-05-13), raw goal 0/6, not zero kills in a parsed index."
+        },
+        {
+          "kind": "video",
+          "evidence": "g7x3ZACZ99I/00278,00290,00300: Chloe offers the quest; Nokizaru Ninja Cowl and ×88; accepted tracker as Ninja 5, 0/6."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3110010 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row B2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local stable quest key and profile 2; no inferred minimum rank, extra side contract or membership condition."
         }
       ],
       "description_string_id": 78866,
       "intro_text_string_id": 78864,
       "end_text_string_id": 78867,
-      "enabled": false
+      "enabled": true,
+      "job": 2
     },
     {
       "id": 3110011,
+      "job": 2,
       "title_string_id": 78869,
-      "giver_npc_id": 9000000506,
+      "giver_npc_id": 9000000047,
       "prerequisite_quest_ids": [
         3110010
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 90488,
+          "npc_id": 9000000093,
+          "dialogue_string_id": 92143,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90488–89: speak to Frostpetal in Snowhill about the kidnappings."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Bind 92143 to Frostpetal: the missing travelers were last seen around the Bat Caves and she asks the player to check the mines."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 90490,
+          "node_type": "quest-shadow-clue-q3110011",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90490–91: look for clues about the Shadow Talon kidnappers and their goals."
+            },
+            {
+              "kind": "video",
+              "evidence": "RFtVpxz_yuk/00000: Frostpetal checked, clue still open on the way to the Bat Cave."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One discovery, independent of the rescues. The wiki captions a single clue and gives no numeric quota; the pickup itself is not filmed."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 90492,
+          "node_type": "quest-shadow-travelers-q3110011",
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Troubled_Waters_86134683.html: rescue the missing travelers from The Bat Cave! (0/3)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90492–93 and 93962 identify the rescue and the Shadow Talon captives in the Bat Cave."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count distinct releases in the Bat Cave, not bats defeated or a dungeon clear. The exact rescue interaction is unobserved."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 90510,
+          "npc_id": 9000000093,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90510–11: return to Frostpetal and inform her of your findings. 78871 acknowledges the rescue."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 76221,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Ninja_Troubled_Waters_86134683.html (2013-05-13): Sekkou Ninja Tabi Boots replace the retired Pro Ninja Tabi Boots and Pro Ninja Scythe."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 133229, data/release/item-table.json and inventory.json: 76221 is the Ninja feet item. Rank 6 is its equip requirement."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "2": 100
           },
@@ -1082,48 +1385,29 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B4; name 'Ninja: Troubled Waters'; title id cell ucdt 406708629 / ugdt 2105105533"
+          "evidence": "Global.Text 78868–71: Chloe sends the player to Frostpetal in Snowhill; Ninja: Troubled Waters ends with thanks for rescuing the captives."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B4; name 'Ninja: Troubled Waters'; title id cell ucdt 406708629 / ugdt 2105105533"
+          "evidence": "fr_quest_Ninja_Troubled_Waters_86134683.html and fr_mob_Chloe_28e4d623.html: Chloe starts this after That's the Spirit. Return to Frostpetal, who offers Return to the Mentor."
+        },
+        {
+          "kind": "video",
+          "evidence": "RFtVpxz_yuk/00000–00022: an Adventurer tracks Ninja: Troubled Waters (101385) on the way through the mines to the Bat Cave."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3110011 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row B3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key 3110011, Ninja profile 2. Chloe's reminder 139501 names the captives and Frostpetal."
         }
       ],
       "description_string_id": 78870,
       "intro_text_string_id": 78868,
       "end_text_string_id": 78871,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3110012,
+      "job": 2,
       "title_string_id": 78873,
       "giver_npc_id": 9000000093,
       "prerequisite_quest_ids": [
@@ -1131,86 +1415,140 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "visit_position",
           "id": 1,
-          "npc_id": 9000000223,
+          "text_string_id": 90526,
+          "zone_id": 0,
+          "position": [
+            -798.9908,
+            -4.946,
+            703.8625
+          ],
+          "radius": 8.0,
           "source": [
             {
               "kind": "client",
-              "evidence": "%USERPROFILE%/Documents/Projects/CartoonMMO/lab/runs/client-baseline-20261014T203930Z/client/locale/en_us_data.dat:52274; Global.Text.78874: Speak to Ty in Lakeshore and inform him of your findings thus far."
+              "evidence": "Global.Text 90526 Return to Ty. 78874 places him in Lakeshore."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) one Talk completes this referral; target uses existing NPC content key; objective id 1, matching and completion binding by scripts/quest_audit.py; not recovered retail quest/target identifiers or reward policy"
+              "evidence": "(R) Arrival at Ty's hut uses his Lakeshore spawn (9000000223) and the 8 m visit-then-talk pattern of 3100024. The original trigger is unobserved."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 90542,
+          "npc_id": 9000000223,
+          "dialogue_string_id": 92145,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 92145,
+              "response_text_id": 4645
+            },
+            {
+              "text_id": 92147,
+              "response_text_id": 4645
+            },
+            {
+              "text_id": 92149,
+              "choices": [
+                {
+                  "response_text_id": 8073,
+                  "then": [
+                    {
+                      "text_id": 92152
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 8072,
+                  "retry": true,
+                  "then": [
+                    {
+                      "text_id": 92154,
+                      "response_text_id": 423585
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90542 Talk to Ty; 92145, 92147 and 92149 recount the Flying Dragon Clan's fall and ask whether to continue."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Return_to_the_Mentor_8555b1db.html quotes Ty's account, then Select yes to continue, 92152 and the closing line 78875."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use client responses Go on (4645), Yes/No (8073/8072) and I understand (423585). Pair 92154 with No by its wording and retry the question without credit."
             }
           ]
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "coins": 13,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Return_to_the_Mentor_8555b1db.html (2009-05-26): Coins icon and 13, not stars."
+            }
+          ]
+        }
+      ],
       "source": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T895: stays disabled: its prerequisite 3110011 (Ninja: Troubled Waters) and the earlier 3110009 and 3110010 are hollow records (no objectives), so the chain cannot be walked, and no reward is recovered; Frostpetal (9000000093) and Ty (9000000223) are drawn, so the W110 'unspawned' note above is stale."
-        },
-        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
+          "evidence": "Global.Text 78872–75: Frostpetal sends the player back to Ty in Lakeshore. His closing line warns of the danger to Snowhill."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
+          "evidence": "fr_quest_Ninja_Return_to_the_Mentor_8555b1db.html and fr_mob_Frostpetal_1847bc24.html: Frostpetal starts this after Troubled Waters. Return to Ty, then talk to Ty."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3110012 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row B4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) W110: DISABLED: existing enabled quest has unspawned giver/talk target(s) [9000000093, 9000000223]; objectives and rewards preserved."
+          "evidence": "(R) Local key 3110012, Ninja profile 2. The return to Ty matches reminder 139512, tracker 101467 and history 93964."
         }
       ],
       "description_string_id": 78874,
       "intro_text_string_id": 78872,
       "end_text_string_id": 78875,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3110013,
       "job": 2,
       "title_string_id": 387205,
-      "intro_text_string_id": 6200010,
+      "intro_text_string_id": 93739,
       "giver_npc_id": 9000000223,
       "prerequisite_quest_ids": [
-        3110004
+        3110012
       ],
       "objectives": [
         {
-          "kind": "job_level",
+          "kind": "talk_to_npc",
           "id": 1,
+          "text_string_id": 388807,
+          "npc_id": 9000000180,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Ninja: Achieve Level 10, fr_quest_Ninja_Achieve_Level_10_eff699e8: Meet with Ree Peatpants before rank 10."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
           "profile_id": 2,
           "level": 10,
           "text_string_id": 387223,
@@ -1233,12 +1571,8 @@
           "job_xp": {},
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T662: no client, wiki or repo source names a reward for this gate (quest-lines/quests.json q3110013 open: no coins, XP or item rewards found). 15 coins, no item and no job XP mirror the Warrior W5 level-gate payout (3150005, T361)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "6 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_ninja_achieve_level_10_e93190); this replaces the earlier reconstructed amount."
+              "kind": "video",
+              "evidence": "Ma6tE06mkE8 18s: You receive 6 coins."
             }
           ]
         }
@@ -1258,31 +1592,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "evidence": "(R) fr_quest_Ninja_Return_to_the_Mentor_8555b1db.html and Fandom's Ninja series put Return to the Mentor immediately before Achieve Level 10. The latter quest's own navigation skips that referral and points back to Troubled Waters."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
+          "kind": "video",
+          "evidence": "Ma6tE06mkE8 12–18s: Meet with Ree Peatpants and Achieve Level 10 checked before Ty pays 6 coins and immediately offers Shadows in the Snow. The repeatable contract is not required."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T662: prerequisite is 3110004 (Silence is Golden... and Deadly), the last enabled step of the Ninja entry line. The guide's real predecessor (B5, Return to the Mentor, 3110012) and the Chloe chain 3110005-3110011 are still disabled, so the gate skips them the way 3110004 skips the disabled 3110003. Re-point it when those are wired."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T662: job gate 2 keeps the offer Ninja-only, like 3110001 and 3110004. Ty (9000000223) is drawn (npcs/lakeshore.json legacy_data) and already lists 3110013 in quest_ids_given."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T662: enabled from quest-lines/quests.json q3110013 (live: yes, unflagged client strings); end text 387207 is the answer's completion line. The offer line was not located, so intro_text_string_id stays unset."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_ninja_achieve_level_10_e93190) is Global.Text 6200010, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "kind": "client",
+          "evidence": "93739 is Ty’s intact Tavil warning (also the retired 387204); 388807–8 name Ree in Snowhill."
         }
       ],
       "description_string_id": 387206,
@@ -1296,10 +1614,57 @@
       "prerequisite_quest_ids": [
         3110013
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388429,
+          "in_fight": 14006,
+          "count": 24,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388429–30: Blackspore Cray Marauders. Count the Marauders, not the Captain or Snappers; the filmed Cracked Claw route has no Marauders."
+            }
+          ],
+          "model_id": 930038,
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388433,
+          "in_fight": 14083,
+          "count": 6,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "F_b-gUl6Pgs 18–62s: the pink Fleetfoot Ninja assemble before Niobe. Six across visits; not Niobe. 388433–34."
+            }
+          ],
+          "model_id": 1408301,
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388425,
+          "npc_id": 9000000180,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Sharp Claws and Sharper Swords explicitly ends Return to Ree Peatpants (388425–6)."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 30,
           "items": [],
           "job_xp": {
             "2": 175
@@ -1308,6 +1673,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 175 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/ninja.json, record 3110014)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Contract: Sharp Claws and Sharper Swords: 30 coins in the Fanbyte Goals row."
             }
           ]
         }
@@ -1326,44 +1695,21 @@
           "evidence": "(R) quest id 3110014 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row B6; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/fr_quest%3AContract%3A_Sharp_Claws_and_Sharper_Swords)."
+          "evidence": "Contract: Sharp Claws and Sharper Swords: 30 175 As a ninja, defeat Cray Marauders and Fleetfoot Ninjas. Defeat Cray Marauders - 0/24 Defeat Fleetfoot Ninjas - 0/6 Return to Ree Peatpants."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Like Fernando, Ree offers work during the rank referral or afterwards (388807/388808). Optional, not a prerequisite for the next story quest. The wiki marks this repeatable but has no period; use the local one-day contract cadence."
         }
       ],
       "description_string_id": 388405,
       "intro_text_string_id": 388403,
       "end_text_string_id": 388406,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 2
     },
     {
       "id": 3110015,
@@ -1823,10 +2169,83 @@
       "prerequisite_quest_ids": [
         3110018
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388439,
+          "in_fight": 14082,
+          "count": 20,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "Yoxys3l0-vg 8/44s: enemies in Feisty Floren! are called Corrupted Floren. 388407/388440 explicitly distinguish these outside the forest from its residents."
+            }
+          ],
+          "model_id": 1408201,
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388442,
+          "in_fight": 14037,
+          "count": 20,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 388442–3: the hostile Vile, Withering and Evil Floren in Floren Forest. Do not count freed creatures, Budlings, statues or Ozymandias."
+            }
+          ],
+          "kinds": [
+            1403701,
+            1403702,
+            1403714
+          ],
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388837,
+          "in_fight": 14037,
+          "count": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388837–8: scare off the Great White Snake 45025 in Floren Forest, not Ozymandias."
+            }
+          ],
+          "model_id": 1403715,
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "text_string_id": 388498,
+          "in_fight": 14037,
+          "count": 30,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388498–500: Snakes in Floren Forest. The Twisted Serpents are the regular snakes; the Great White Snake has its own counter."
+            }
+          ],
+          "model_id": 1403703,
+          "with": {
+            "job": 2
+          }
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 30,
           "items": [],
           "job_xp": {
             "2": 250
@@ -1835,6 +2254,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 250 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/ninja.json, record 3110019)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Contract: Fending off the Floren: 30 coins in the Fanbyte Goals row."
             }
           ]
         }
@@ -1853,44 +2276,21 @@
           "evidence": "(R) quest id 3110019 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row D5; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AContract%3A_Fending_off_the_Floren)."
+          "evidence": "Contract: Fending off the Floren: 30 250 Defeat the following creatures in Floren Forest Defeat 20 Feisty Floren Defeat 20 Floren Defeat the Great White Snake Defeat 30 Snakes."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Like Fernando, Ree offers work during the rank referral or afterwards (388807/388808). Optional, not a prerequisite for the next story quest. The wiki marks this repeatable but has no period; use the local one-day contract cadence."
         }
       ],
       "description_string_id": 388409,
       "intro_text_string_id": 388407,
       "end_text_string_id": 388410,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 2
     },
     {
       "id": 3110020,
@@ -1993,7 +2393,7 @@
       ],
       "objectives": [
         {
-          "kind": "complete_dungeon",
+          "kind": "defeat",
           "id": 1,
           "text_string_id": 91332,
           "source": [
@@ -2002,11 +2402,17 @@
               "evidence": "Retrieve the tome (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_ninja_real_ultimate_power_68cf91)."
             },
             {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Real_Ultimate_Power_9b75f4a3: the Hermit guards the tome in the Cave of Secrets."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) L1223: the wiki's help (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Real_Ultimate_Power_9b75f4a3.html) says 'The Tome is within Misty Mountain, a dungeon in Shrouded Glade. It is guarded by the Misty Mountain Hermit inside the Cave of Secrets'; Misty Mountain is fights/14047.json (door misty_mountain), whose roster (the fork's) has no hermit and ends at the boss Snowface, so finishing the dungeon retrieves the tome (client 91333: 'Retrieve Ancient Evils ... from the crazy hermit')"
+              "evidence": "(R) Global.Text 91333, UgBonM1p0Z0 204–218 s and p_WNrA4rC-M 180 s: retrieve it from the Hermit in the side cave, independently of Snowface."
             }
           ],
-          "encounter_id": 14047
+          "model_id": 1404718,
+          "count": 1,
+          "in_fight": 14047
         },
         {
           "kind": "talk_to_npc",
@@ -2080,10 +2486,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -2116,11 +2518,114 @@
       "prerequisite_quest_ids": [
         3110021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "npc_id": 9500000725,
+          "text_string_id": 91368,
+          "id": 1,
+          "dialogue_string_id": 92415,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 92415
+            },
+            {
+              "text_id": 92417
+            },
+            {
+              "text_id": 92421
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "92415/92417/92421: Annabelle describes Nestor, his smoke trick and the hills."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "zone_id": 0,
+          "position": [
+            65.13323,
+            126.0666,
+            168.9454
+          ],
+          "text_string_id": 130625,
+          "id": 2,
+          "radius": 5.0,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 130625–6, c8pnKQJMMmg 0s: discovery already checked next to the pink ninja before starting. Use a 5 m arrival around Nenjai at Perry’s Lookout."
+            }
+          ]
+        },
+        {
+          "kind": "finish_minigame",
+          "minigame_id": 236,
+          "count": 1,
+          "text_string_id": 21856,
+          "id": 3,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "MiniGameData.txt 236^1^78901^387983^9550^2: Ninja: The Masterless Ninja. One win, not five rounds."
+            },
+            {
+              "kind": "video",
+              "evidence": "c8pnKQJMMmg 68–70s: Goal Complete, Catch Nenjai, You Win."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "npc_id": 9500000760,
+          "text_string_id": 92471,
+          "id": 4,
+          "dialogue_string_id": 21859,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 21859
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "92471–2: tell Nenjai to come home. (R) His corresponding 21859 reply mentions being caught and Annabelle’s request."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "npc_id": 9000000151,
+          "text_string_id": 91334,
+          "id": 5,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Ninja: The Masterless Ninja: return to Michi in Snowhill. 91334."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75102,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte Ninja: The Masterless Ninja: Ninja’s Jagged Scythe of Dragonstrike. Client item 75102, not the obsolete All-Star blade; (R) retained on later builds."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "2": 189
           },
@@ -2150,65 +2655,83 @@
           "evidence": "(R) quest id 3110022 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "video",
+          "evidence": "c8pnKQJMMmg 0–70s: Speak to Annabelle and Find where Nenjai is hiding checked, Catch Nenjai active at the summit. One timed chase with five catches, then the win screen."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row F3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "wiki",
+          "evidence": "Ninja: The Masterless Ninja, Fanbyte 2010-01-08. Speak to Annabelle, find and catch Nenjai, send him home, then report to Michi. No combat or escort."
         }
       ],
       "description_string_id": 78902,
       "intro_text_string_id": 78900,
       "end_text_string_id": 78903,
-      "enabled": false
+      "enabled": true,
+      "job": 2
     },
     {
       "id": 3110023,
       "job": 2,
       "title_string_id": 78905,
       "giver_npc_id": 9000000151,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3110022
+      ],
       "objectives": [
         {
-          "kind": "reach_poi",
+          "kind": "defeat",
           "id": 1,
-          "poi_id": 73,
-          "zone_id": 0,
-          "position": [
-            385.37256,
-            117.92403,
-            -16.92501
+          "text_string_id": 91408,
+          "in_fight": 14016,
+          "model_id": 950037,
+          "count": 1,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "l9KGu6gpmC4 64–70s: Ninja: Ice Troll Rampage / Defeat Snognosh checks on his defeat in Howling Hills. Not the outside point of interest."
+            }
           ],
-          "radius": 20.0,
-          "text_string_id": 78906,
+          "with": {
+            "job": 2
+          }
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 22209,
+          "node_type": "quest-patterwings-medicine-q3110023",
+          "quantity": 1,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 78906 'Michi was ambushed by ice trolls while speaking to her friend, Patterwings. Head into the Howling Hills to retrieve the stolen medicine.' (lab/reports/locale-id-to-text.json); Ninja.md row F5. Fixed spec lab/references/quest-lines/objective-specs-fixed.json q3110023 objective 0: reach_poi, poi_id 73, settled."
+              "evidence": "21157 directs the player to the abandoned hut. 22208 is the medicine, 22209 is the goal."
+            },
+            {
+              "kind": "video",
+              "evidence": "l9KGu6gpmC4 40s: Patterwings’ Medicine interaction by the burning hut while Snognosh lives. Distinct from Ninja Materials at 50s."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T665: POI 73 'Howling Hills' (NameId 6488) is a row of the captured client startup table (startup snapshot world.points_of_interest id 73, opcode 57; position [385.37256, 117.92403, -16.92501], heading -0.64806, teleport location 210087). FreeRealms-Legacy PointOfInterests.json:981-994 lists the same row with x 387.37256; the captured table wins. The shipped height grid (zone 0) is 117.9 m at that x/z, so the point is standable ground. The 20 m radius is a tunable choice (R). The medicine retrieval inside the dungeon and Patterwings' hut are not modelled (the server has no Howling Hills encounter), so reaching the area is the goal; no item is granted."
+              "evidence": "(R) The prompt is already visible; accept either order in the instance."
             }
           ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 91334,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Ninja: Ice Troll Rampage, Fanbyte: Return to Michi in Snowhill after both tasks. 91334, 78907."
+            }
+          ],
+          "npc_id": 9000000151
         }
       ],
       "rewards": [
         {
-          "coins": 15,
+          "coins": 0,
           "items": [
             {
               "definition_id": 76250,
@@ -2236,16 +2759,16 @@
           },
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T665: no reward line in the client for this quest (fixed spec q3110023: rewards remain empty); 15 coins is the T361 level-gate payout rung, no item and no job XP."
-            },
-            {
               "kind": "wiki",
               "evidence": "L926: job XP 593 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/ninja.json, record 3110023)"
             },
             {
               "kind": "wiki",
               "evidence": "The reward items are the wiki's reward cells (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_ninja_ice_troll_rampage_6d3a38); this replaces the earlier note that no item is granted."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Ninja: Ice Troll Rampage Goals: 593 stars, Chunin Ninja Gi and Hakama; no separate 15-coin gate reward listed."
             }
           ]
         }
@@ -2264,28 +2787,12 @@
           "evidence": "(R) quest id 3110023 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row F4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "client",
           "evidence": "T665 text ids (client locale): title 78905 'Ninja: Ice Troll Rampage', intro 78904, description/goal 78906, end 78907 (Michi: 'You did it! Patterwings is going to be okay.')."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T665: job gate 2 (client 1191913618 'As a Ninja, head into the Howling Hills'). The guide's predecessor The Masterless Ninja (3110022) is a timed minigame the server lacks and stays disabled, so its prerequisite is dropped or this quest could never be offered. live 'yes' in lab/references/quest-lines/quests.json q3110023. The hand-in is the 49/13 at the giver Michi once the area is reached."
+          "kind": "wiki",
+          "evidence": "Ninja: Ice Troll Rampage follows The Masterless Ninja; return from the Howling Hills with both objectives. A conversation with Patterwings is not a third task."
         }
       ],
       "description_string_id": 78906,
@@ -2547,6 +3054,304 @@
       "enabled": true,
       "repeatable": true,
       "repeat_hours": 24
+    },
+    {
+      "id": 3958618,
+      "job": 2,
+      "title_string_id": 418941,
+      "intro_text_string_id": 418940,
+      "description_string_id": 418942,
+      "end_text_string_id": 418943,
+      "giver_npc_id": 9000000047,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 418946, "model_id": 1410401, "in_fight": 14104, "count": 3, "source": [{"kind": "client", "evidence": "Global.Text 418940–2, 418945–6: Spawn of Necrosis in Blackspore, not the Black Widow."}, {"kind": "reconstructed", "evidence": "(R) One group of three, matching the first Spawn of Necrosis pack (wave two in 14104); the client says plural but gives no total."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 90450, "npc_id": 9000000047, "dialogue_string_id": 418954, "lines": [{"text_id": 418954}], "source": [{"kind": "client", "evidence": "Global.Text 418952 requests a return, 418954 is Chloe's farewell from Mire's Edge. 90450: Return to Chloe in Blackspore."}]},
+        {"kind": "talk_to_npc", "id": 3, "text_string_id": 416998, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) 418954 sends regards to Kazuo; 418943 is his report on the Unclouded Soul defense. Reuse his Lakeshore instruction 416998."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; no original payout recovered."}]}],
+      "source": [
+        {"kind": "client", "evidence": "Global.Text 418940–6, 418952, 418954: Foul Foes ends Chloe's Blackspore work and introduces Kazuo's defense in 418957."},
+        {"kind": "reconstructed", "evidence": "(R) Local start of the recovered defense handoff on Ninja profile 2. Earlier Blackspore prerequisites are not established; no unrelated trainer milestone substituted."}
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958610,
+      "job": 2,
+      "title_string_id": 418958,
+      "intro_text_string_id": 418957,
+      "description_string_id": 418959,
+      "end_text_string_id": 418960,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958618],
+      "objectives": [
+        {"kind": "talk_to_npc", "id": 1, "text_string_id": 418965, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 418964–5: find Sergeant Cargug in Briarwood."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [
+        {"kind": "client", "evidence": "Global.Text 418957–61: Search for the Sergeant, Flying Dragon Clan contact in Briarwood."},
+        {"kind": "reconstructed", "evidence": "(R) The speaker teaching the defense in 418957 follows Kazuo's discovery in 418943. Cargug answers at the destination."}
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3958611,
+      "job": 2,
+      "title_string_id": 418968,
+      "intro_text_string_id": 418967,
+      "description_string_id": 418969,
+      "end_text_string_id": 418970,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958610],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 418973, "model_id": 930020, "in_fight": 14011, "count": 2, "source": [{"kind": "wiki", "evidence": "FR Mob Shady Smuggler abfee1c0 links Shady Smugglers! in Briarwood."}, {"kind": "reconstructed", "evidence": "(R) 418972–3 specify Shady Smugglers, not the Smuggler Boss. Use the two explicitly named Shady Smugglers in wave two of fight 14011; quota not recovered."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 418970 comments on the smugglers."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 418967–73: Stopping the Smugglers, Cargug's camp assignment."}, {"kind": "reconstructed", "evidence": "(R) First order after Cargug's welcome at 418960; Ninja chain order reconstructed from dialogue."}],
+      "enabled": true
+    },
+    {
+      "id": 3958612,
+      "job": 2,
+      "title_string_id": 419035,
+      "intro_text_string_id": 419034,
+      "description_string_id": 419036,
+      "end_text_string_id": 419037,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958611],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419043, "model_id": 1410001, "in_fight": 14100, "count": 3, "source": [{"kind": "wiki", "evidence": "FR Mob Maze Mulcher 40bf2950: battle starter and monster in When Plants Attack!"}, {"kind": "reconstructed", "evidence": "(R) 419036 asks for a group. The Maze Mulcher starter (139401, model 142) leads to fight 14100 whose model 142 enemies are called Ravaging Vineweed. Use that fight's opening group size of three and actual Vineweed kills; the alias and quota are inferred."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 419037 gives his next challenge."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419034–7, 419042–3, 419049: Weeding the Hedges, Maze Mulchers in Briarwood."}, {"kind": "reconstructed", "evidence": "(R) 419034 continues the lack of time in 418970. Cargug's next task follows the smuggler report."}],
+      "enabled": true
+    },
+    {
+      "id": 3958613,
+      "job": 2,
+      "title_string_id": 419052,
+      "intro_text_string_id": 419051,
+      "description_string_id": 419053,
+      "end_text_string_id": 419054,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958612],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419057, "model_id": 930063, "in_fight": 14090, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419051–3, 419057, 419062: one Mushroom Gigas roaming Nettleseed."}, {"kind": "wiki", "evidence": "FR Mob The Mushroom Gigas c6bb489f links The Mushroom Gigas!; not Marasmius or Azure."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 419054 congratulates the ninja."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419051–4: Ferocious Fungus names Cargug and the player's Ninja clan."}, {"kind": "reconstructed", "evidence": "(R) Harder task promised in 419037, immediately before the Grexan assignment mentioning the gigas."}],
+      "enabled": true
+    },
+    {
+      "id": 3958614,
+      "job": 2,
+      "title_string_id": 419070,
+      "intro_text_string_id": 419069,
+      "description_string_id": 419071,
+      "end_text_string_id": 419072,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958613],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419075, "model_id": 950132, "in_fight": 14050, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419074–5: defeat General Grexan inside Grexan's Camp."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 419072 refers to his soldiers."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419069–75: Topple the Trolls follows defeat of the gigas."}, {"kind": "reconstructed", "evidence": "(R) Link this Ninja assignment to Cargug between his gigas and Treeleaf tasks."}],
+      "enabled": true
+    },
+    {
+      "id": 3958615,
+      "job": 2,
+      "title_string_id": 419082,
+      "intro_text_string_id": 419081,
+      "description_string_id": 419083,
+      "end_text_string_id": 419084,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958614],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419087, "model_id": 1406723, "in_fight": 14067, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419086–7: defeat Treeleaf in Treeleaf's Retreat."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 419084 commends the player's clan."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419081–7, 419091: Tree Trimming names Cargug and Treeleaf."}, {"kind": "reconstructed", "evidence": "(R) Ninja task after Grexan by the order of Cargug's dialogue blocks."}],
+      "enabled": true
+    },
+    {
+      "id": 3958616,
+      "job": 2,
+      "title_string_id": 419094,
+      "intro_text_string_id": 419093,
+      "description_string_id": 419095,
+      "end_text_string_id": 419096,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958615],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419100, "model_id": 1300722, "in_fight": 13007, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419099–100: defeat Amaranthus in Bristlewood Glade."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; 419096 announces his last task."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419093–6: Cargug's Eviction Notice follows Treeleaf and names Amaranthus. The similarly titled Farnum wiki page ea9fbd instead uses 4420086 and Collin."}, {"kind": "reconstructed", "evidence": "(R) Local key in the Flying Dragon Ninja sequence."}],
+      "enabled": true
+    },
+    {
+      "id": 3958617,
+      "job": 2,
+      "title_string_id": 419108,
+      "intro_text_string_id": 419107,
+      "description_string_id": 419109,
+      "end_text_string_id": 419110,
+      "giver_npc_id": 9500000209,
+      "prerequisite_quest_ids": [3958616],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419113, "model_id": 1407525, "in_fight": 14075, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419112–3 and 419123 require Azure in the Briar Patch, not his appearance in The Mushroom Gigas!"}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 18269, "npc_id": 9500000209, "dialogue_string_id": 419121, "lines": [{"text_id": 419121}], "source": [{"kind": "client", "evidence": "Global.Text 18269 Return to Sergeant Cargug; his farewell to the Flying Dragon ninja is 419121."}]},
+        {"kind": "talk_to_npc", "id": 3, "text_string_id": 416998, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Reuse 416998 for the journey to Kazuo in Lakeshore. His 419110 report on Briarwood introduces Arumune."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419107–13: End the Experiments; 419121 identifies the clan."}, {"kind": "reconstructed", "evidence": "(R) Final Cargug task promised in 419096. Separate his farewell from the Ninja master's handoff."}],
+      "enabled": true
+    },
+    {
+      "id": 3958601,
+      "job": 2,
+      "title_string_id": 419126,
+      "intro_text_string_id": 419125,
+      "description_string_id": 419127,
+      "end_text_string_id": 419128,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958617],
+      "objectives": [
+        {"kind": "talk_to_npc", "id": 1, "text_string_id": 419134, "npc_id": 9600000100, "dialogue_string_id": 419129, "lines": [{"text_id": 419129}], "source": [{"kind": "client", "evidence": "Global.Text 419125, 419134 and 419143 direct you to Akari; 419129 is her dagger report."}]},
+        {"kind": "defeat", "id": 2, "text_string_id": 419136, "model_id": 2714, "in_fight": 14057, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419129, 419136 and 419145 identify Arachnia in Arachnia's Lair."}]},
+        {"kind": "talk_to_npc", "id": 3, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for his count of the seven remaining shards, 419128."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419125–9 and 419133–6: The First Shard, Kazuo's Flying Dragon assignment."}, {"kind": "reconstructed", "evidence": "(R) Kazuo's introduction of Arumune in 419110 links the first shard to End the Experiments."}],
+      "enabled": true
+    },
+    {
+      "id": 3958602,
+      "job": 2,
+      "title_string_id": 419172,
+      "intro_text_string_id": 419171,
+      "description_string_id": 419173,
+      "end_text_string_id": 419174,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958601],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419177, "model_id": 1305225, "in_fight": 13052, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419176–7: defeat the Mysterious Stranger in the Vale of the Ancients."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for his assessment of the sword's recovery in 419174."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419171–7, 419181: The Second Shard."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments in the numbered order, following his initial count in 419128."}],
+      "enabled": true
+    },
+    {
+      "id": 3958603,
+      "job": 2,
+      "title_string_id": 419184,
+      "intro_text_string_id": 419183,
+      "description_string_id": 419185,
+      "end_text_string_id": 419186,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958602],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419191, "model_id": 1551, "in_fight": 14012, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419190–1: defeat Hannah, not Han, in Croaking Vale."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for the news about the next shard in 419186."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419183–7, 419190–1: The Third Shard, Rokuro's report on Hannah."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments in numbered order."}],
+      "enabled": true
+    },
+    {
+      "id": 3958604,
+      "job": 2,
+      "title_string_id": 419196,
+      "intro_text_string_id": 419195,
+      "description_string_id": 419197,
+      "end_text_string_id": 419198,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958603],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419203, "model_id": 1303222, "in_fight": 13032, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419202–3: defeat Marasmius in Mushroom Cavern."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "client", "evidence": "Global.Text 416902 Return to Kazuo. The speaker of 419198 references his weakness after Mari's attack."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419195–9, 419202–3: The Fourth Shard; the gigas foreshadowed in 419186."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments in numbered order."}],
+      "enabled": true
+    },
+    {
+      "id": 3958605,
+      "job": 2,
+      "title_string_id": 419240,
+      "intro_text_string_id": 419239,
+      "description_string_id": 419241,
+      "end_text_string_id": 419242,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958604],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419247, "model_id": 950105, "in_fight": 14039, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419246–7 and 419273: defeat Commander Kluggenkrush in his Tanglewood Fort challenge."}, {"kind": "video", "evidence": "CamTHGBENk4 244–292s shows the upper-camp duel; the yard commander is a noncombatant."}]},
+        {"kind": "collect_node", "id": 2, "text_string_id": 419251, "node_type": "quest-kluggenkrush-stash", "quantity": 1, "source": [{"kind": "client", "evidence": "Global.Text 419251 Take Kluggenkrush's stash; the stash name is spelled Kuggenkrush in 388160."}, {"kind": "reconstructed", "evidence": "(R) A separate pickup after his defeat, on the nearest upper-camp chest. The footage does not show a quest-specific pickup."}]},
+        {"kind": "talk_to_npc", "id": 3, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for the update on the remaining three pieces, 419242."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419239–42, 419246–7, 419251 and 419273: The Fifth Shard. The Commander holds the shard; the challenge and taking his stash are distinct instructions."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's numbered Ninja assignments. The owner Tanglewood Fort notes pp. 26–55 document the fight, not the stash location."}],
+      "enabled": true
+    },
+    {
+      "id": 3958606,
+      "job": 2,
+      "title_string_id": 419278,
+      "intro_text_string_id": 419277,
+      "description_string_id": 419279,
+      "end_text_string_id": 419280,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958605],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419283, "model_id": 1402421, "in_fight": 14024, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419282–3: defeat Necrolaceous in Dark Spore Depths."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for the sixth shard acknowledgment 419280."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419277–83, 419287: The Sixth Shard, Akari's discovery."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments in numbered order."}],
+      "enabled": true
+    },
+    {
+      "id": 3958607,
+      "job": 2,
+      "title_string_id": 419290,
+      "intro_text_string_id": 419289,
+      "description_string_id": 419291,
+      "end_text_string_id": 419292,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958606],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419295, "model_id": 1305025, "in_fight": 13050, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419294–5: defeat Sergeant Brutus in Trail of Betrayal."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for his report that only one shard remains, 419292."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; original payout unknown."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419289–95, 419299: The Seventh Shard."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments in numbered order."}],
+      "enabled": true
+    },
+    {
+      "id": 3958608,
+      "job": 2,
+      "title_string_id": 419304,
+      "intro_text_string_id": 419303,
+      "description_string_id": 419305,
+      "end_text_string_id": 419306,
+      "giver_npc_id": 9000000129,
+      "prerequisite_quest_ids": [3958607],
+      "objectives": [
+        {"kind": "defeat", "id": 1, "text_string_id": 419361, "model_id": 930045, "in_fight": 14008, "count": 1, "source": [{"kind": "client", "evidence": "Global.Text 419303–5, 419360–1 and 419366 identify Queen Verda at the Troll Fort. The short objective agrees with the boss name rather than 419360's Varda."}]},
+        {"kind": "talk_to_npc", "id": 2, "text_string_id": 416902, "npc_id": 9000000129, "source": [{"kind": "reconstructed", "evidence": "(R) Return to Kazuo (416902) for 419306, the incantation reforging Arumune."}]}
+      ],
+      "rewards": [{"coins": 5, "items": [], "job_xp": {}, "source": [{"kind": "reconstructed", "evidence": "(R) W110 five-coin turn-in convention; no matching Arumune item or documented payout recovered."}]}],
+      "source": [{"kind": "client", "evidence": "Global.Text 419303–6, 419360–1: The Final Shard."}, {"kind": "reconstructed", "evidence": "(R) Continue Kazuo's Ninja assignments after 419292's last remaining shard. Forest Troll Fort contains Queen Verda, not Hidden Troll Fort."}],
+      "enabled": true
     },
     {
       "id": 3110026,

@@ -115,6 +115,20 @@ fn rename(guild: u64, requested: &str) -> Vec<u8> {
     bytes
 }
 
+fn guild_name_request(sub: u8, guild: u64, name: &str) -> Vec<u8> {
+    let mut bytes = vec![192, 0, sub, 0, 3, 0, 0, 0];
+    bytes.extend(guild.to_le_bytes());
+    if sub != 5 {
+        bytes.extend([0; 12]);
+        push_string(&mut bytes, name);
+        push_string(&mut bytes, "");
+        if sub == 1 {
+            bytes.push(0);
+        }
+    }
+    bytes
+}
+
 struct Reader<'a> {
     bytes: &'a [u8],
     at: usize,
@@ -415,6 +429,17 @@ fn two_bots_create_invite_accept_and_chat() {
         (27, "Player202 Tester".into(), None)
     );
 
+    let renamed = service.handle(&caller_a, &resolve, &rename(guild, "Evening Lights"), 1_300);
+    for guid in [101, 202] {
+        let updated = renamed.messages.iter().find(|message| {
+            message.recipient_guid == guid && sub(&message.bytes) == 22
+        }).expect("both members see the new guild record");
+        let roster = parse_full(&updated.bytes);
+        assert_eq!(roster.name, "Evening Lights");
+        assert_eq!(roster.guild_guid, guild);
+        assert_eq!(roster.members, parsed.members);
+    }
+
     // Guild chat: `chat_session` reads `guild_guid_for`; the existing channel router then
     // reaches exactly the members of that guild.
     let sessions = [(1, 101), (2, 202), (3, 303)].map(|(session_id, character_guid)| ChatSession {
@@ -439,6 +464,176 @@ fn two_bots_create_invite_accept_and_chat() {
     let recipients =
         social_chat::resolve_recipients(&request, 1, &sessions, &IgnoreLists::default()).unwrap();
     assert_eq!(recipients, vec![1, 2]);
+}
+
+#[test]
+fn guild_rename_refreshes_online_rosters_and_restores_offline_members() {
+    let temp = TempDir::new();
+    let path = temp.path().join("guilds.json");
+    let mut service = GuildService::default();
+    let leader = name(101);
+    let a = caller(101, &leader);
+    service.handle(&a, &resolve, &create("Lantern Guild"), 1);
+    let guild = service.store().guild_guid_for(101).unwrap();
+    for id in [202, 303] {
+        service.handle(&a, &resolve, &invite(guild, id, ""), 2);
+        service.handle(&caller(id, &name(id)), &resolve, &one_guid(8, guild), 3);
+    }
+    service.handle(&a, &resolve, &pair(4, guild, 202), 4);
+    service.handle(&a, &resolve, &motd(guild, "Meet at dusk"), 5);
+    service.logout(303);
+    service.save(&path).unwrap();
+
+    let changed = service.handle(&a, &resolve, &rename(guild, "  Dawn Watch  "), 6);
+    assert!(service.is_dirty());
+    let mut update = one_guid(18, guild);
+    push_string(&mut update, "Dawn Watch");
+    assert_eq!(changed.messages.len(), 4);
+    for id in [101, 202] {
+        let mut packets = changed.messages.iter().filter(|m| m.recipient_guid == id);
+        assert_eq!(packets.next().unwrap().bytes, update);
+        let roster = parse_full(&packets.next().unwrap().bytes);
+        assert_eq!(roster.guild_guid, guild);
+        assert_eq!(roster.name, "Dawn Watch");
+        assert_eq!(roster.motd, "Meet at dusk");
+        assert_eq!(roster.members, vec![
+            (101, 1, "Player101 Tester".into(), true),
+            (202, 3, "Player202 Tester".into(), true),
+            (303, 4, "Player303 Tester".into(), false),
+        ]);
+    }
+    service.save(&path).unwrap();
+    let mut restored = GuildService::load(&path, 60_000).unwrap();
+    let stranger = name(404);
+    let outsider = caller(404, &stranger);
+    let lookup = restored.handle(&outsider, &resolve, &one_guid(14, guild), 7);
+    assert_eq!(lookup.messages[0].bytes, update);
+    let login = restored.login(303, &name(303), false);
+    let roster = parse_full(&login.messages[0].bytes);
+    assert_eq!(roster.name, "Dawn Watch");
+    assert_eq!(roster.motd, "Meet at dusk");
+    assert_eq!(roster.members, vec![
+        (101, 1, "Player101 Tester".into(), false),
+        (202, 3, "Player202 Tester".into(), false),
+        (303, 4, "Player303 Tester".into(), true),
+    ]);
+    let taken = restored.handle(&outsider, &resolve, &create("DAWN WATCH"), 8);
+    assert_eq!(error_key(&taken.messages[0].bytes), "GuildNameAlreadyExists");
+    restored.handle(&outsider, &resolve, &create("Lantern Guild"), 9);
+    assert_ne!(restored.store().guild_guid_for(404).unwrap(), guild);
+}
+
+#[test]
+fn guild_rename_checks_authority_and_name_at_commit() {
+    let temp = TempDir::new();
+    let path = temp.path().join("guilds.json");
+    let mut service = GuildService::default();
+    let (leader, officer, stranger) = (name(101), name(202), name(303));
+    let (a, b, c) = (caller(101, &leader), caller(202, &officer), caller(303, &stranger));
+    service.handle(&a, &resolve, &create("Lantern Guild"), 1);
+    let guild = service.store().guild_guid_for(101).unwrap();
+    service.handle(&a, &resolve, &invite(guild, 202, ""), 2);
+    service.handle(&b, &resolve, &one_guid(8, guild), 3);
+    for _ in 0..2 {
+        service.handle(&a, &resolve, &pair(4, guild, 202), 4);
+    }
+    assert_eq!(service.store().guild(guild).unwrap().members[&202].rank, GuildRank::Officer);
+    service.save(&path).unwrap();
+    let original = service.store().guild(guild).unwrap().clone();
+
+    let mut malformed = rename(guild, "Sunset");
+    *malformed.last_mut().unwrap() = 2;
+    assert!(service.handle(&a, &resolve, &malformed, 5).messages.is_empty());
+    let denied = service.handle(&b, &resolve, &rename(guild, "Sunset"), 5);
+    assert_eq!(error_key(&denied.messages[0].bytes), "GuildCantRenameAtThisTime");
+    for bad in ["", "  ", "AB", "New  Name", "New<Name", "Name\n", "A123", &"A".repeat(33)] {
+        let out = service.handle(&a, &resolve, &rename(guild, bad), 6);
+        assert_eq!(error_key(&out.messages[0].bytes), "GuildNameNotValid");
+    }
+    for (who, text, result) in [(&a, "Sunset", 5), (&b, "Sunset", 1), (&a, "Bad!", 2)] {
+        let mut check = one_guid(16, guild);
+        push_string(&mut check, text);
+        let out = service.handle(who, &resolve, &check, 7);
+        let mut r = Reader::new(&out.messages[0].bytes);
+        assert_eq!((r.u16(), r.u16(), r.u64()), (129, 30, guild));
+        assert_eq!((r.string(), r.u32()), (text.to_owned(), result));
+    }
+    let check = guild_name_request(1, guild, "Sunset");
+    let reply = service.handle(&a, &resolve, &check, 8);
+    let mut r = Reader::new(&reply.messages[0].bytes);
+    assert_eq!((r.u16(), r.u16(), r.name_data()), (192, 2, "Sunset".into()));
+    assert_eq!((r.u32(), r.u32(), r.u64()), (1, 3, guild));
+    assert!(!service.is_dirty());
+
+    // Another guild can take a name after a check. Both commit paths must reject it.
+    service.handle(&c, &resolve, &create("SUNSET"), 9);
+    service.save(&path).unwrap();
+    let conflict = service.handle(&a, &resolve, &rename(guild, " sunset "), 10);
+    assert_eq!(error_key(&conflict.messages[0].bytes), "GuildNameAlreadyExists");
+    for (who, claimed, text) in [(&a, guild, "Sunset"), (&b, guild, "Dawn"), (&c, guild, "Dawn")] {
+        let failed = service.handle(who, &resolve, &guild_name_request(3, claimed, text), 11);
+        assert_eq!(failed.messages.len(), 2);
+        for (msg, sub) in failed.messages.iter().zip([4, 6]) {
+            assert_eq!(msg.recipient_guid, who.character_guid);
+            let mut r = Reader::new(&msg.bytes);
+            assert_eq!((r.u16(), r.u16(), r.u32(), r.u64()), (192, sub, 3, claimed));
+            assert_eq!((r.name_data(), r.u32()), (text.to_owned(), 2));
+        }
+    }
+    assert_eq!(service.store().guild(guild), Some(&original));
+    assert!(!service.is_dirty());
+
+    service.handle(&a, &resolve, &rename(guild, "LANTERN GUILD"), 12);
+    assert_eq!(service.store().guild(guild).unwrap().name, "LANTERN GUILD");
+    service.save(&path).unwrap();
+    let retried = service.handle(&a, &resolve, &rename(guild, "LANTERN GUILD"), 13);
+    assert_eq!(retried.messages.len(), 1);
+    assert_eq!(retried.messages[0].recipient_guid, 101);
+    assert!(!service.is_dirty());
+}
+
+#[test]
+fn guild_rename_kind_three_handles_token_probe_submit_and_malformed_frames() {
+    let mut service = GuildService::default();
+    let leader = name(101);
+    let a = caller(101, &leader);
+    service.handle(&a, &resolve, &create("Lantern Guild"), 1);
+    let guild = service.store().guild_guid_for(101).unwrap();
+    let mut token = guild_name_request(1, guild, "");
+    *token.last_mut().unwrap() = 1;
+    let reply = service.handle(&a, &resolve, &token, 2);
+    let mut r = Reader::new(&reply.messages[0].bytes);
+    assert_eq!((r.u16(), r.u16(), r.name_data()), (192, 2, String::new()));
+    assert_eq!(r.u32() as i32, -5, "no invented paid credit");
+    *token.last_mut().unwrap() = 2;
+    assert!(service.handle(&a, &resolve, &token, 3).messages.is_empty());
+
+    let submit = guild_name_request(3, guild, "Dawn Watch");
+    for end in 0..submit.len() {
+        assert!(service.handle(&a, &resolve, &submit[..end], 4).messages.is_empty());
+    }
+    let mut trailing = submit.clone();
+    trailing.push(0);
+    assert!(service.handle(&a, &resolve, &trailing, 5).messages.is_empty());
+    for kind in [0, 1, 2, 4] {
+        let mut unrelated = submit.clone();
+        unrelated[4] = kind;
+        assert!(service.handle(&a, &resolve, &unrelated, 6).messages.is_empty());
+    }
+    assert_eq!(service.store().guild(guild).unwrap().name, "Lantern Guild");
+    service.handle(&a, &resolve, &guild_name_request(1, guild, "Dawn Watch"), 7);
+    let changed = service.handle(&a, &resolve, &submit, 8);
+    assert_eq!(service.store().guild(guild).unwrap().name, "Dawn Watch");
+    assert_eq!(changed.messages.len(), 4);
+    for (msg, sub) in changed.messages.iter().rev().take(2).zip([6, 4]) {
+        let mut r = Reader::new(&msg.bytes);
+        assert_eq!((r.u16(), r.u16(), r.u32(), r.u64()), (192, sub, 3, guild));
+        assert_eq!((r.name_data(), r.u32()), ("Dawn Watch".into(), 1));
+    }
+    let status = service.handle(&a, &resolve, &guild_name_request(5, guild, ""), 9);
+    let mut r = Reader::new(&status.messages[0].bytes);
+    assert_eq!((r.u16(), r.u16(), r.u32(), r.u64()), (192, 6, 3, guild));
+    assert_eq!((r.name_data(), r.u32()), (String::new(), 6));
 }
 
 #[test]
@@ -544,13 +739,10 @@ fn non_members_forged_guids_and_bad_names_change_nothing() {
     assert!(forged_delete.messages.is_empty());
     let forged_motd = service.handle(&caller_a, &resolve, &motd(guild + 1, "x"), 2_400);
     assert!(forged_motd.messages.is_empty());
-    // A member's own rename attempt is refused with a client key and no state change.
-    let refused_rename = service.handle(&caller_a, &resolve, &rename(guild, "Other Guild"), 2_500);
-    assert_eq!(refused_rename.messages.len(), 1);
-    assert_eq!(
-        error_key(&refused_rename.messages[0].bytes),
-        "GuildCantRenameAtThisTime"
-    );
+    for (who, claimed) in [(&caller_a, guild + 1), (&caller_c, guild)] {
+        let refused = service.handle(who, &resolve, &rename(claimed, "Other Guild"), 2_500);
+        assert!(refused.messages.is_empty());
+    }
 
     assert_eq!(
         store_bytes(&service, &path),

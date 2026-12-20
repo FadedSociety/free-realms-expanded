@@ -701,6 +701,30 @@ fn spending_from_an_unvalidated_oversized_wallet_is_refused() {
     );
 }
 
+#[test]
+fn sandscale_freestyle_loot_equips_with_its_client_art() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    // The short shirt actually has straps; the long L2 shirt does not, despite their aliases.
+    for (item, slot, model, texture) in [
+        (38835, 3, "chest_pushedupslvshirt", "tattered-L2"),
+        (38836, 3, "chest_tuckedlongslvshirt", "straps-L2"),
+        (38838, 3, "chest_tuckedlongslvshirt", "straps-L3"),
+        (38844, 5, "feet_boots", "plainwlacing-L2"),
+        (38849, 2, "hands_wristswraps", "clothwraps-L2"),
+        (38860, 4, "legs_bootcutpants", "cuffed-L2"),
+        (79376, 1, "head_backwardscapwglasses", "wskullandglasses-L2"),
+    ] {
+        inventory.grant(0, item, 1).unwrap();
+        let id = inventory.state().items.iter().find(|i| i.definition_id == item).unwrap().id;
+        assert!(inventory.handle(&command(42, 3, &[id, 1, slot])).unwrap().changed);
+        let art = inventory.attachment(id, slot).unwrap();
+        assert_eq!(art.model_name, format!("freestyle_<race>_<gender>_{model}.adr"));
+        assert_eq!(art.texture_alias, format!("brawler-{texture}"));
+        assert_eq!(art.tint_alias, "dyetint");
+    }
+}
+
 /// Owner 2026-11-13: "costumes and flair shards don't work". The captured profile lists gave the
 /// rune (flair shard) and costume slots to one job only; every job has them (the client's
 /// `EquipmentSlotDefinitions.txt` 8-17), and class 0 (costumes) fits any job. Brawler (43) wears

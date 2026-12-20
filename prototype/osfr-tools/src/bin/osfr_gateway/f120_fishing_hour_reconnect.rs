@@ -145,7 +145,14 @@ fn ledger(world: &SharedWorld, guid: u64) -> Vec<u64> {
 /// real dispatch produced, not only a probe clone's prediction (review finding 6).
 /// Also used by the T199 broadcast fanout test.
 pub(super) fn drain_replies(session: &mut Session, now: u64) -> Vec<Vec<u8>> {
+    drain(session, now, false)
+}
+
+/// Some shared-game lists and offers exceed one datagram. The rig delivers
+/// reliable packets in order and drains each batch completely before returning.
+pub(super) fn drain(session: &mut Session, now: u64, reassemble: bool) -> Vec<Vec<u8>> {
     let mut messages = Vec::new();
+    let mut fragments = None;
     loop {
         let wires = session.sender.poll(now).unwrap();
         if wires.is_empty() {
@@ -164,6 +171,14 @@ pub(super) fn drain_replies(session: &mut Session, now: u64) -> Vec<Vec<u8>> {
             // A two-byte reliable sequence prefixes each unfragmented application message.
             if packet.opcode == RELIABLE_DATA && packet.payload.len() > 2 {
                 messages.push(packet.payload[2..].to_vec());
+            } else if reassemble && packet.opcode == RELIABLE_FRAGMENT {
+                let receiver = fragments.get_or_insert_with(|| {
+                    ReliableReceiver::new(sequence, 512, MAX_MESSAGE, MAX_MESSAGE * 2).unwrap()
+                });
+                messages.extend(receiver.receive(&packet).unwrap().messages);
+                if receiver.fragment_bytes() == 0 {
+                    fragments = None;
+                }
             }
         }
         // A batch with no reliable packet cannot advance the sender window.

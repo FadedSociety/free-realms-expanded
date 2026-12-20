@@ -2,12 +2,11 @@
 //! `lab/references/quest-lines/wiring/round3/sanctuary.json` run end to end on this tip and are
 //! enabled in `data/content/quests/{chef,warrior,wizard}.json`: Chef: Reach Level 5, Warrior:
 //! Achieve Level 15 and the Wizard line (Reach Level 10, Helping a Friend, Reach Level 15).
-//! Become a Postman (3130001) is enabled by T542 as the Jobs window's Start quest: Flitter, the
+//! Become a Postman (3130001) is enabled by T542 as the Jobs window's Start quest: Felipe, the
 //! drawn Postman trainer, is giver, one talk target and turn-in, and the turn-in pays five
 //! coins; the Postman unlock itself stays the trainer menu's job, so completing it unlocks no
-//! job (F751 finding 1 was about substituting a coin reward for the unlock). The other
-//! fourteen stay disabled; `the_other_fifteen_still_have_a_blocker` lists every blocker and
-//! fails when any named blocker lifts.
+//! job (F751 finding 1 was about substituting a coin reward for the unlock).
+//! The Pet Trainer gate still lacks a selectable profile.
 //!
 //! Every test drives the production paths in `tests/support/npc_quest_chain.rs`: the 26/8 ->
 //! 26/10 -> 26/6 offer (49/1, decoded with the production reader), the 49/2 accept,
@@ -37,29 +36,29 @@ use npc_quest_chain::{
     coins, content_dir, counts, finish_quest, objective_complete, offer, pending_offer,
     pending_turnin, quest_end_reply, quest_reply, quest_status, read_json, realm_level,
     reference_content, release_end_screen, saved, seed_active_profile, select_job, send, talk,
-    zone_player, Fixture, ZoneQuest, ZoneQuests, ADVENTURER, CHARACTER,
+    zone_player, zone_player_with_quests, Fixture, ZoneQuest, ZoneQuests, ADVENTURER, CHARACTER,
 };
 use osfr_tools::{
     chat, gameplay::Gameplay, quest_engine::QuestStatus, quest_journal::BREADCRUMB_REFUSED,
-    world::NpcVisibility,
 };
 use quest_records::{as_u32, read_quests, RawQuest};
 use quest_target_sets::Targets;
-use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 const CHEF: i32 = 45;
 const WIZARD: i32 = 12;
 const CHEF_5: u32 = 3_050_020;
+const FINDING_FACTS: u32 = 3_150_015;
 const WARRIOR_15: u32 = 3_150_016;
-const ASKING_OLD_FOLKS: u32 = 3_150_019;
+const FASTVI_LEGEND: u32 = 3_150_018;
+const OSGOOD_REFERRAL: u32 = 3_160_016;
 const WIZARD_10: u32 = 3_160_017;
 const FRIEND: u32 = 3_160_019;
 const WIZARD_15: u32 = 3_160_024;
 const POSTMAN_QUEST: u32 = 3_130_001;
 const POSTMAN_PROFILE: i32 = 4;
 const SINGLES: [u32; 2] = [CHEF_5, WARRIOR_15];
-const WIZARD_LINE: [u32; 3] = [WIZARD_10, FRIEND, WIZARD_15];
+const WIZARD_LINE: [u32; 2] = [WIZARD_10, FRIEND];
 const MAP: ZoneQuests = ZoneQuests {
     default_file: "sanctuary.json",
     files: &[],
@@ -159,11 +158,29 @@ fn walk(game: &mut Gameplay, guid: u64, id: u32, now: &mut u64) {
     }
 }
 
+fn after_referral(fixture: &Fixture, guid: u64, active: i32) -> Gameplay {
+    zone_player_with_quests(fixture, guid, active, &[ADVENTURER], &[(OSGOOD_REFERRAL, &[1])])
+}
+
+fn gate_player(fixture: &Fixture, id: u32, active: i32) -> Gameplay {
+    if id == WIZARD_10 {
+        return after_referral(fixture, CHARACTER, active);
+    }
+    if id != WARRIOR_15 {
+        return zone_player(fixture, CHARACTER, active);
+    }
+    // Keep Whittington's unrelated daily out of this fixture, but restore both bulk-wired
+    // Warrior links on either side of the rank gate.
+    let file = "quests/warrior.json";
+    std::fs::copy(content_dir().join(file), fixture.quest_catalogue().join(file)).unwrap();
+    zone_player_with_quests(fixture, CHARACTER, active, &[ADVENTURER], &[(FINDING_FACTS, &[1])])
+}
+
 #[test]
 fn each_quest_is_offered_walked_and_paid_once() {
     for id in SINGLES {
         let fixture = Fixture::new();
-        let mut game = zone_player(&fixture, CHARACTER, job(id));
+        let mut game = gate_player(&fixture, id, job(id));
         let mut now = 1_000;
         MAP.accept(&mut game, CHARACTER, &quest(id), &mut now);
         walk(&mut game, CHARACTER, id, &mut now);
@@ -175,38 +192,26 @@ fn each_quest_is_offered_walked_and_paid_once() {
             &mut now,
         );
 
-        // Replays and a second offer change nothing.
+        // Replays cannot claim the reward again. The giver offers the next quest.
         let turnin = MAP.at(CHARACTER, named_turnin(record(id)));
         let duplicate = quest_end_reply(id);
         assert_packet_changes_nothing(&mut game, &turnin, &duplicate, now, "a duplicate 49/14");
         let replay = quest_reply(id, true);
         assert_packet_changes_nothing(&mut game, &turnin, &replay, now + 5, "a replayed 49/2");
         let giver = MAP.at(CHARACTER, record(id).giver_npc_id);
-        if id == WARRIOR_15 {
-            // T675: Sir Whittington now offers Asking Old Folks, the errand behind the gate.
-            offer(
-                &mut game,
-                &giver,
-                record(id).giver_npc_id,
-                ASKING_OLD_FOLKS,
-                now,
-            );
-            continue;
-        }
-        assert_no_offer(
-            &mut game,
-            &giver,
-            record(id).giver_npc_id,
-            &mut now,
-            "the giver after",
-        );
+        let next = match id {
+            CHEF_5 => 3_050_021,
+            WARRIOR_15 => FASTVI_LEGEND,
+            _ => unreachable!("unexpected level gate {id}"),
+        };
+        offer(&mut game, &giver, record(id).giver_npc_id, next, now);
     }
 }
 
 #[test]
-fn the_wizard_line_runs_in_order_and_each_step_pays() {
+fn the_wizard_line_stops_at_sandbur_until_the_research_is_done() {
     let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, job(WIZARD_10));
+    let mut game = after_referral(&fixture, CHARACTER, job(WIZARD_10));
     let mut now = 1_000;
     // The follow-ups wait for the level-10 gate: a forged accept before it changes nothing.
     let osgood = MAP.at(CHARACTER, record(WIZARD_10).giver_npc_id);
@@ -225,15 +230,18 @@ fn the_wizard_line_runs_in_order_and_each_step_pays() {
             &mut now,
         );
     }
+    // The full two-zone walk, including both hunts, continues in enabled_quest_menu_offers.
+    assert_no_offer(&mut game, &osgood, record(WIZARD_15).giver_npc_id, &mut now,
+        "Helping a Friend alone cannot unlock the level-15 gate");
 }
 
 #[test]
 fn only_the_quests_job_is_offered_and_forged_packets_change_nothing() {
     let fixture = Fixture::minimal(CHARACTER);
     // Another job active: no giver offers its job's quest, and a forged accept is refused.
-    for id in [CHEF_5, WARRIOR_15, WIZARD_10, FRIEND, WIZARD_15] {
+    for id in [WARRIOR_15, CHEF_5, WIZARD_10, FRIEND, WIZARD_15] {
         let wrong = if job(id) == WIZARD { CHEF } else { WIZARD };
-        let mut game = zone_player(&fixture, CHARACTER, wrong);
+        let mut game = gate_player(&fixture, id, wrong);
         let mut now = 1_000;
         let giver = MAP.at(CHARACTER, record(id).giver_npc_id);
         assert_no_offer(
@@ -253,7 +261,7 @@ fn only_the_quests_job_is_offered_and_forged_packets_change_nothing() {
 fn short_of_the_gate_nothing_completes_or_pays() {
     for id in [CHEF_5, WARRIOR_15, WIZARD_10] {
         let fixture = Fixture::new();
-        let mut game = zone_player(&fixture, CHARACTER, job(id));
+        let mut game = gate_player(&fixture, id, job(id));
         let mut now = 1_000;
         MAP.accept(&mut game, CHARACTER, &quest(id), &mut now);
         assert!(counts(&game, id).iter().all(|&count| count == 0));
@@ -289,8 +297,8 @@ fn short_of_the_gate_nothing_completes_or_pays() {
 #[test]
 fn progress_survives_a_reconnect_and_players_are_independent() {
     let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, job(WIZARD_10));
-    let mut other = zone_player(&fixture, OTHER, job(WIZARD_10));
+    let mut game = after_referral(&fixture, CHARACTER, job(WIZARD_10));
+    let mut other = after_referral(&fixture, OTHER, job(WIZARD_10));
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest(WIZARD_10), &mut now);
     walk(&mut game, CHARACTER, WIZARD_10, &mut now);
@@ -332,7 +340,7 @@ fn progress_survives_a_reconnect_and_players_are_independent() {
 }
 
 /// The Jobs window's Start quest button (49/15) maps original 1964 to Become a Postman.
-/// T542 enabled the record: Flitter, the drawn Postman trainer, is giver, one talk target
+/// T542 enabled the record: Felipe, the drawn Postman trainer, is giver, one talk target
 /// and turn-in, so the Start offers it and the turn-in pays five coins with no job XP. The
 /// quest grants no job - the Postman unlock stays the trainer menu's (F751 finding 1 was
 /// about substituting a coin reward for the unlock). The 49/1 intro and 49/13 end text stay
@@ -373,15 +381,15 @@ fn the_jobs_window_postman_start_is_refused_and_unlocks_no_job() {
 
     let fixture = Fixture::new();
     let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
-    let flitter = MAP.at(CHARACTER, postman.giver_npc_id);
-    let started = send(&mut game, &flitter, &breadcrumb_start(original), 1_000);
+    let felipe = MAP.at(CHARACTER, postman.giver_npc_id);
+    let started = send(&mut game, &felipe, &breadcrumb_start(original), 1_000);
     assert!(
         started.changed,
         "the Jobs window Start must offer Become a Postman"
     );
     assert_eq!(pending_offer(&game), Some(POSTMAN_QUEST));
     let mut now = 1_010;
-    accept(&mut game, &flitter, POSTMAN_QUEST, now);
+    accept(&mut game, &felipe, POSTMAN_QUEST, now);
     now += 10;
     MAP.turn_in(
         &mut game,
@@ -405,7 +413,7 @@ fn the_jobs_window_postman_start_is_refused_and_unlocks_no_job() {
     // A second Start is refused, pays nothing and unlocks nothing.
     let before = saved(&game);
     let coins_before = coins(&game);
-    let refused = send(&mut game, &flitter, &breadcrumb_start(original), now + 10);
+    let refused = send(&mut game, &felipe, &breadcrumb_start(original), now + 10);
     assert!(
         !refused.changed,
         "the completed quest was started from the Jobs window"
@@ -426,84 +434,21 @@ fn the_jobs_window_postman_start_is_refused_and_unlocks_no_job() {
     assert_eq!(pending_offer(&game), None);
     assert_packet_changes_nothing(
         &mut game,
-        &flitter,
+        &felipe,
         &quest_reply(POSTMAN_QUEST, true),
         now + 20,
         "a forged accept for the completed quest",
     );
 }
 
-/// Why a round-3 quest stays disabled. Every reason is checked; any change to one stops
-/// the test so the next builder re-checks the rest before wiring the quest.
-#[derive(Clone, Copy, Debug)]
-enum Blocker {
-    /// The giver has no drawn NPC row (absent, a `poi_anchor` row, or unplaced).
-    Giver,
-    /// A prerequisite is itself disabled, so the quest could never be offered.
-    Prerequisite,
-    /// No player can make this job active: the profile has no content at all.
-    NoProfile(u32),
-    /// The record carries no gate for its intended job, so enabling it would offer the
-    /// quest to every player while that job is also not selectable.
-    NoJobGate(i32),
-    /// The record has no objectives: a goal the server cannot count yet (General Concerns'
-    /// "Use your Quake ability on Changeling Marauders - 0/10" waits on the job kits).
-    NoObjectives,
-}
-
-use Blocker::{Giver, NoJobGate, NoObjectives, NoProfile, Prerequisite};
-
-/// The round-3 quests that stay disabled. Each row lists every blocker that still holds;
-/// the test fails when one lifts, so the next builder re-checks the others before wiring it
-/// (some are one content edit away, others need a mechanic the server lacks). T542 enabled
-/// Become a Postman (3130001). L1022's card games lifted 3040004 and 3040009, whose only blocker
-/// was their minigame, so the list is eleven now; the Chapter 1 wiring lifted 3000039 (Vittorio
-/// drawn, its prerequisite live), so ten; job 120's starter outfit lifted 3040003 and 3040011 (the
-/// Card Duelist line, 2026-11-08), so eight; Gavin's branch of Queensfields went live, so seven;
-/// L1202's quest pass put Fisherman 3070026 live once its giver was drawn (its Live Bait game is
-/// a nettletrout pickup, R), so six; L1216 put General Concerns (3150014, its Quake step now a
-/// `use_ability`) and Finding Facts About Fastvi (3150015) live, so four; L1225 put The Royal
-/// Smithy live (its giver is Anata's drawn row and its chain is live), so three. The test name
-/// keeps the T723 count for the protected test list.
+/// T723: only the Pet Trainer profile is still missing from this group.
 #[test]
 fn the_other_fifteen_still_have_a_blocker() {
-    const OFF: [(u32, &[Blocker]); 3] = [
-        (3_120_010, &[NoJobGate(121), NoProfile(121)]),
-        (3_160_016, &[Prerequisite]),
-        (3_160_033, &[Prerequisite]),
-    ];
-    let root = content_dir();
-    let visibility = NpcVisibility::load(&root).unwrap();
-    let drawn: BTreeSet<u64> = visibility
-        .teleport_targets(0)
-        .into_iter()
-        .filter_map(|target| visibility.content_key(target.guid))
-        .collect();
-    let targets = Targets::load(&root, &reference_content()).unwrap();
-    let quests = read_quests(&root);
-    for (id, blockers) in OFF {
-        let quest = quests
-            .iter()
-            .find(|quest| quest.id == id)
-            .unwrap_or_else(|| panic!("record {id} ships"));
-        assert!(!quest.enabled, "quest {id} is enabled, not blocked");
-        for &blocker in blockers {
-            let held = match blocker {
-                Giver => !drawn.contains(&quest.giver_npc_id),
-                Prerequisite => quest
-                    .prerequisite_quest_ids
-                    .iter()
-                    .any(|p| quests.iter().any(|q| q.id == *p && !q.enabled)),
-                NoProfile(profile) => !targets.profiles.contains(&profile),
-                NoJobGate(profile) => quest.job != Some(profile),
-                NoObjectives => quest.objectives.is_empty(),
-            };
-            assert!(
-                held,
-                "quest {id}: blocker {blocker:?} has lifted; re-check every blocker before wiring it"
-            );
-        }
-    }
+    let quest = record(3_120_010);
+    let targets = Targets::load(&content_dir(), &reference_content()).unwrap();
+    assert!(!quest.enabled);
+    assert_ne!(quest.job, Some(121));
+    assert!(!targets.profiles.contains(&121));
 }
 
 /// Job 120's starter outfit (`profiles.json` `card_duelist_kit`) is what lets the 26/13 switch go

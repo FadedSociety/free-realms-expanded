@@ -4,7 +4,7 @@
   "kind": "dungeon",
   "title_id": 30404,
   "description_id": 92659,
-  "icon_id": -1,
+  "icon_id": 9552,
   "difficulty": 1,
   "entry": {
     "min_combat_level": 0
@@ -13,10 +13,17 @@
     "zone": 1238,
     "arena": "sg_sheep_watch",
     "arrive": [
-      383.95,
+      380.29,
       -57.0,
-      545.62
+      557.47
     ],
+    "exit_requires_use": true,
+    "jump_rail": {
+      "from": [360.8, -56.9, 563.2],
+      "to": [405.5, -57.0, 566.8],
+      "span": 7.6,
+      "height": 2.8
+    },
     "exit_door": [
       386.81,
       -57.0,
@@ -24,7 +31,7 @@
     ]
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -37,246 +44,83 @@
     }
   },
   "kinds": {
-    "wolf": {
-      "definition_id": 930071,
-      "name": "Wolf",
-      "name_id": 374,
-      "model_id": 3284,
-      "rank": "normal"
-    },
-    "hooligan_wolf": {
-      "definition_id": 3156,
-      "name": "Hooligan Wolf",
-      "name_id": 5100200,
-      "model_id": 3284,
-      "rank": "normal"
-    },
-    "female_alpha_wolf": {
-      "definition_id": 1304112,
-      "name": "Female Alpha Wolf",
-      "name_id": 92655,
-      "model_id": 3284,
-      "rank": "dungeon_boss",
-      "boss": true
-    },
-    "male_alpha_wolf": {
-      "definition_id": 1304113,
-      "name": "Male Alpha Wolf",
-      "name_id": 92652,
-      "model_id": 3317,
-      "rank": "normal"
-    }
+    "ravenous": {"definition_id": 1304101, "name": "Ravenous Wolf", "name_id": 92266, "model_id": 176, "rank": "minion", "max_health": 215, "damage": 22, "nameplate": "hidden", "behaviour": {"move_speed": 5.9, "notice": 90, "chase_limit": 100, "flock_hit": 25}},
+    "female": {"definition_id": 1304112, "name": "Alpha Female Wolf", "name_id": 92276, "model_id": 3317, "rank": "tough", "max_health": 1900, "damage": 32, "nameplate": "normal",
+      "behaviour": {
+        "move_speed": 5.6, "notice": 90, "chase_limit": 100,
+        "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "charge", "when": {"engaged": {}}, "do": [{"stance": {"wait_ms": 4000, "move": "chase", "attack": "melee"}}]}]
+      },
+      "overhead_effect_id": 5486, "power_up_table": "alpha_female"},
+    "male": {"definition_id": 1304113, "name": "Alpha Male Wolf", "name_id": 92277, "model_id": 3317, "rank": "dungeon_boss", "max_health": 2800, "damage": 37, "nameplate": "normal",
+      "behaviour": {
+        "move_speed": 7.6, "notice": 90, "chase_limit": 100,
+        "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "charge", "when": {"engaged": {}}, "do": [{"stance": {"wait_ms": 4000, "move": "chase", "attack": "melee"}}]}]
+      },
+      "overhead_effect_id": 5486, "boss": true, "boss_bar_hit_to_results": true, "power_up_table": "alpha_male"},
+    "sheep": {"definition_id": 1304114, "name": "Sheep", "name_id": 2059, "model_id": 350, "rank": "object", "side": "ally", "nameplate": "normal", "max_health": 500}
   },
   "actors": {
-    "boss": {
-      "definition": "female_alpha_wolf",
-      "at": [
-        390.64,
-        -57.0,
-        562.12
-      ],
-      "heading": -2.756,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.5
-    }
+    "female": {"definition": "female", "at": [379, -55.85, 584.2], "guarded_by": "first_pack", "scale": 1.35, "heading": 2.583},
+    "boss": {"definition": "male", "guarded_by": "second_pack", "boss": true, "scale": 1.5, "heading": 3.14, "tint_alias": "basic_blue"},
+    "sheep_1": {"definition": "sheep", "at": [375.45, -56.95, 560.65], "heading": 2.761, "interact": {"cursor": 17, "gather_at": [382, -57.0, 553]}},
+    "sheep_2": {"definition": "sheep", "at": [364.4, -57.0, 556.9], "heading": 1.138, "interact": {"cursor": 17, "gather_at": [381, -57.0, 550]}},
+    "sheep_3": {"definition": "sheep", "at": [391.7, -57.0, 560.5], "heading": -1.976, "interact": {"cursor": 17, "gather_at": [385, -57.0, 553]}},
+    "sheep_4": {"definition": "sheep", "at": [398.6, -57.0, 540.7], "heading": -1.212, "interact": {"cursor": 17, "gather_at": [386, -57.0, 550]}},
+    "sheep_5": {"definition": "sheep", "at": [364.8, -57.0, 542.2], "heading": 0.852, "interact": {"cursor": 17, "gather_at": [383, -57.0, 548]}},
+    "sheep_6": {"definition": "sheep", "at": [403.05, -57.0, 549.6], "heading": -1.249, "interact": {"cursor": 17, "gather_at": [388, -57.0, 552]}}
   },
   "points": {
-    "w1": [
-      [
-        366.11,
-        -57.0,
-        539.01
-      ],
-      [
-        367.06,
-        -57.0,
-        543.24
-      ],
-      [
-        362.23,
-        -57.0,
-        542.94
-      ]
-    ],
-    "w2": [
-      [
-        372.87,
-        -57.0,
-        555.72
-      ],
-      [
-        387.4,
-        -57.0,
-        559.54
-      ],
-      [
-        369.74,
-        -57.0,
-        553.69
-      ],
-      [
-        365.11,
-        -57.0,
-        548.16
-      ]
-    ],
-    "w3": [
-      [
-        400.07,
-        -57.0,
-        562.97
-      ],
-      [
-        404.36,
-        -57.0,
-        557.57
-      ],
-      [
-        396.94,
-        -57.0,
-        548.67
-      ],
-      [
-        403.56,
-        -57.0,
-        543.3
-      ]
-    ],
-    "w4": [
-      [
-        370.81,
-        -56.96,
-        560.56
-      ],
-      [
-        375.55,
-        -57.0,
-        557.46
-      ],
-      [
-        377.85,
-        -57.0,
-        561.1
-      ]
-    ]
+    "approach": [[371, -52.24, 597]],
+    "ridge": [[379, -55.85, 584.2]],
+    "south": [[363.6, -46.59, 601.4]],
+    "far": [[371.2, -52.68, 594.8]],
+    "middle": [[369.75, -51.43, 597.85]],
+    "north": [[366.5, -49.79, 595.95]],
+    "end": [[366.9, -50.16, 595.5]]
   },
   "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "wolf",
-          "count": 3,
-          "at": "w1"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "wolf",
-          "count": 2,
-          "at": "w2"
-        },
-        {
-          "definition": "hooligan_wolf",
-          "count": 2,
-          "at": "w2"
-        }
-      ],
-      "or_after_ms": 16000
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "wolf",
-          "count": 3,
-          "at": "w3"
-        },
-        {
-          "definition": "hooligan_wolf",
-          "count": 1,
-          "at": "w3"
-        }
-      ],
-      "or_after_ms": 16000
-    },
-    {
-      "id": "w4",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "male_alpha_wolf",
-          "count": 1,
-          "at": "w4"
-        },
-        {
-          "definition": "wolf",
-          "count": 2,
-          "at": "w4"
-        }
-      ],
-      "or_after_ms": 16000
-    }
+    {"id": "female", "when": {"fight_started": {}}, "rail_entry": [382.6, -57.0, 561.0], "spawn": [{"actor": "female", "at": "approach"}]},
+    {"id": "w1", "rail_entry": [383.65, -57.0, 560.7], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "south", "tags": ["first_pack"]}]},
+    {"id": "w2", "rail_entry": [364.0, -57.0, 559.0], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "far", "tags": ["first_pack"]}]},
+    {"id": "w3", "rail_entry": [383.5, -57.0, 561.0], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "middle", "tags": ["first_pack"]}]},
+    {"id": "w4", "rail_entry": [404.95, -57.0, 563.5], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "north", "tags": ["first_pack"]}]},
+    {"id": "male", "when": {"wave_left": {"wave": "female", "left": 0}}, "rail_entry": [382.6, -57.0, 561.0], "spawn": [{"actor": "boss", "at": "ridge"}]},
+    {"id": "w5", "rail_entry": [404.7, -57.0, 563.25], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "end", "tags": ["second_pack"]}]},
+    {"id": "w6", "rail_entry": [383.5, -57.0, 561.0], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "middle", "tags": ["second_pack"]}]},
+    {"id": "w7", "rail_entry": [404.95, -57.0, 563.5], "repeat": {"times": 7, "every_ms": 400}, "spawn": [{"definition": "ravenous", "at": "north", "tags": ["second_pack"]}]}
   ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 388319,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 92660, "target": {"actor": "boss"}, "primary": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w4",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "call", "when": {"fight_started": {"after_ms": 2000}}, "once": true, "do": [{"say": {"text_id": 92655, "how": "notice_yellow"}}]},
+    {"id": "female_howls", "when": {"fight_started": {}}, "once": true, "do": [
+      {"animation": {"id": 5021}, "on": "actor:female", "wait_ms": 2800},
+      {"spawn_wave": {"id": "w1"}, "wait_ms": 10000},
+      {"animation": {"id": 5021}, "on": "actor:female", "wait_ms": 4850},
+      {"spawn_wave": {"id": "w2"}, "wait_ms": 4600},
+      {"animation": {"id": 5021}, "on": "actor:female", "wait_ms": 4150},
+      {"spawn_wave": {"id": "w3"}, "wait_ms": 4600},
+      {"animation": {"id": 5021}, "on": "actor:female", "wait_ms": 5000},
+      {"spawn_wave": {"id": "w4"}, "wait_ms": 4600}
+    ]},
+    {"id": "boss_howls", "when": {"wave_left": {"wave": "male", "left": 1}}, "once": true, "do": [
+      {"animation": {"id": 5021}, "on": "actor:boss", "wait_ms": 4600},
+      {"spawn_wave": {"id": "w5"}, "wait_ms": 4600},
+      {"animation": {"id": 5021}, "on": "actor:boss", "wait_ms": 12000},
+      {"spawn_wave": {"id": "w6"}, "wait_ms": 4600},
+      {"animation": {"id": 5021}, "on": "actor:boss", "wait_ms": 5000},
+      {"spawn_wave": {"id": "w7"}, "wait_ms": 4600}
+    ]},
+    {"id": "female_fury", "when": {"tag_dead": {"tag": "first_pack", "left": 0}}, "once": true, "do": [{"say": {"text_id": 93733, "how": "notice_yellow"}}]},
+    {"id": "alert", "when": {"wave_left": {"wave": "female", "left": 0}}, "once": true, "do": [{"say": {"text_id": 93734, "how": "notice_yellow"}}, {"say": {"text_id": 93735, "how": "notice_yellow"}}]},
+    {"id": "male_fury", "when": {"tag_dead": {"tag": "second_pack", "left": 0}}, "once": true, "do": [{"say": {"text_id": 93736, "how": "notice_yellow"}}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 14,
+    "job_xp": 122,
     "wheel": [
       {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
       {"item_id": 76213, "name_id": 133221, "icon_id": 5406, "job": 2},
@@ -314,30 +158,22 @@
     "wheel_coins": 1
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 39: scene sg_sheep_watch, 0 groups standing at the start, 4 coming later, the boss Female Alpha Wolf last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 30404, 92659, icon -1 (the field_battles.json row 12350 this entrance ran before); rewards: its 25 coins and prize rows."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_sheep_watch needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13041*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 4 later group(s) of the fork come as waves at their own spots: the first 1.5 s in, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/sheep_watch.json, its notes page and the fork battle; the entrance counts as battle 12350 for quests."
-    },
+    {"kind": "client", "evidence": "Start panel: Images.txt 9552 (icon_ui_minigamestart_panelgraphic_sheepwatch.dds); CombatPanels activity 119, not the Games thumbnail or marker."},
+    {"kind": "video", "evidence": "-zp-94_-ImE (2014) 1185.7 and 1337: focused Sheep shows a green bar over a blue name, not a permanent bar across the flock. 1176–1195: Sheep X prompt, female calls at 1177.92 and waits across the fence. Four incoming files at 1192, 1201, 1211, 1221. Female fury 1232.33, two-line defeat 1252.75. Further files 1269, 1284, 1294. Male fury 1305.92, male boss bar at 1316, exit by 1337. Only goal: Defeat all the wolves."},
+    {"kind": "video", "evidence": "QlGNe714BzA 78–220 and ROckHFaqd28 54–178: sheep within the pen, approach from beyond the fence, female before male; only the male has the large bar."},
+    {"kind": "client", "evidence": "Card: Global.Text 30404, 92659, icon -1 (the field_battles.json row 12350 this entrance ran before); rewards: its 25 coins and prize rows."},
+    {"kind": "client", "evidence": "Global.Text 2059, 92266, 92276–77, 92655, 92660, 93418, 93733–36, 101009 (tap to gather in the center). Models 350 ewe, 176 wolf, 3317 wolf_black. sg_sheep_watch_8_4.gcnk corral and terrain; gate 13041 credits 12350, verified scene 1238 at 135001Z."},
+    {"kind": "wiki", "evidence": "Fanbyte FR Place:Sheep Watch: Defeat all the wolves. Do not get knocked out five times."},
+    {"kind": "video", "evidence": "-zp-94_-ImE 1205–1207, 1271–1274: wolves surround a sheep before the player reaches them, yellow -25 over the ewe, red -22 on the player. Client 762955386: herd to the middle or attack before the wolves get there. (R) 500 sheep health, nearest stray, interception at melee range or on damage, safe on arrival. No extra loss condition."},
+    {"kind": "reconstructed", "evidence": "(R) Seven per file from separated moving diamonds at 1195.4, 1203.67, 1215.58, 1223.6, 1269.67, 1286.66, 1295.66, excluding fixed alpha and previous stragglers. Minimap registered to installed tiles at 2.843 px/m. -zp-94_-ImE 1176.5 arrival, 1193–1196.5 central file, 1201–1205 left, 1211–1215 central, 1221–1225 right. After the male appears: right, central, right. Aim through each crossing before pursuing the player. Entry points, delays to visible files and ridge estimated; Y from sg_sheep_watch_8_4 ground."},
+    {"kind": "reconstructed", "evidence": "(R) Six opening sheep: projected feet against the corral posts in QlGNe714BzA 76, 82–86, 92 and 116; near ewe cross-checked under Goals in -zp-94_-ImE 1176.75. Heights from sg_sheep_watch_8_4. Individual gathering spots and 4 m/s estimated. The later sighting by the crates at 122 s does not establish another spawn."},
+    {"kind": "client", "evidence": "Owner: the active alpha howls before each file descends. wolf_black.adr maps pet_trick_03_level1 (5021) to wolf_trick_howl_good.gr2 and the Howl event Pet_Wolf_Trick3_1 (17731). No separate night ambience 5069. -zp-94_-ImE 1177.92 notice, 1179.0–1180.5 head lift, 1188.75 first wolf high on the path. (R) Opening call ~10 s before the run; other leads 4.6 s from the 4.63 s clip. Exact sound onset uncertain."},
+    {"kind": "video", "evidence": "-zp-94_-ImE 1188.75 high on the path, 1191.17 and 1218.5: the files come down the slope, not from the flat by the alpha. Registered lead dots (371.45,585.37) at frame 14301, (370.42,590.85) at 14382 and (373.18,589.01) at 15478. (R) Fit 5.9 m/s and about 0.41s spacing from files 1/4/7. Extend each approach uphill on sg_sheep_watch_8_4; common spawn origins, release instants and hidden portions estimated from travel to the rail."},
+    {"kind": "reconstructed", "evidence": "(R) Wolf skins, scale and marker 5486 estimated from silhouette, ground covered, client FX and boss glow. Stats estimated from 215 and 285 hits and visible bars, not a recovered table. Local kind ids 13041xx. Exit placement, group size and score are reconstructed."},
+    {"kind": "video", "evidence": "-zp-94_-ImE 12 fps frames 14843–14875 and 15726–15749: both alphas cross near (382,565) despite the player approaching from opposite sides. (R) Back-projecting the minimap trails to the post gives 4.05 and 4.03 s after fury before charging. Keep female entrance speed, fit male at 7.6 m/s. QlGNe714BzA 202–204.5 shows the male leap before turning to pursue."},
+    {"kind": "video", "evidence": "-zp-94_-ImE 1194.7–1196.3: the file leaps over the pen rail. (R) Segment through sh_corral_piece_02/03 centers in sg_sheep_watch, floor from terrain. Piece 02/03 top ~1.47 m above pivot; wolf extends ~1.42 m fore/aft. Span, rise and east run-up reconstructed to clear the whole body; loc_jump 103 and loc_land 105 exist on both wolf and mauthedog."},
+    {"kind": "capture", "evidence": "client-baseline-20261219T144729Z: fight 13041 loaded sg_sheep_watch, pen, 4 + 3 packs, two alphas, Sheep X, 51 opponents, exit, wheel, returned to gate and Anne. Before coat/loot adjustments: wolf_generic.dma was brown, wolf_black.dma grey."},
+    {"kind": "video", "evidence": "-zp-94_-ImE 1255–1257: 14 coins after female; 1333–1334: 20 after male. 1356.6 shows 14 coins and 122 stars for the clear (also FR Place:Sheep Watch Totals), in addition to the class prize. (R) Fixed piles at all tiers, not the generic boss heart. Female grey at 1253.5, male blue-black at 1327: the neutral wolf_black material for both, Tints.xml basic_blue for male."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Sheep Watch' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Sheep_Watch.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

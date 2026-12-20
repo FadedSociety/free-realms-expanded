@@ -20,7 +20,46 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14064.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) Oseidon, BJy3sgpdqpw 636s."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14064,
+                "goal": "oceana",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Oceana, ZU7vyBXtrrA 308s."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 3,
+                "fight_id": 14064,
+                "goal": "bonus",
+                "count": 68,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) All authored enemies, not the shaft effects. BJy3sgpdqpw 642s."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 4,
+                "fight_id": 14064,
+                "goal": "descent",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) First landing, BJy3sgpdqpw 244–246s."
                   }
                 ]
               }
@@ -29,7 +68,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14064.json (scripts/dungeon_fights.py)."
+                "evidence": "(R) Goals map onto fights/14064.json. The two bosses can fall in either order; the descent is shared and clearing every opponent is optional."
               }
             ]
           }

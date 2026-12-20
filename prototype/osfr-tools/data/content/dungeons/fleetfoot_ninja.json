@@ -10,12 +10,30 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 14083,
+                "goal": "boss",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 76347: Defeat Niobe, leader of the Fleetfoot Ninja"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "F_b-gUl6Pgs 6–18s, 42–80s: a single objective, defeat Niobe. Three subordinates are not three extra goals."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Entrance 13092 leads to 14083, a timed ambush, not a succession of repeated waves."
               }
             ]
           }

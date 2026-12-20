@@ -46,12 +46,13 @@ const COBBLESTONE_COINS: u32 = 5;
 const COBBLESTONE_XP: u32 = 20;
 /// QF: Samantha also gives the Brawler's Bringing Back Brazenfist (the wiki's giver).
 const BRAZENFIST: u32 = 3_030_004;
+const HEWEYS_ESCAPE: u32 = 3_030_010;
 
 /// The fixture character knows Brawler, so Samantha would offer Bringing Back Brazenfist where
 /// these tests prove she offers no Introduce Yourself version: it is marked done first.
 fn game_with_brazenfist_done(fixture: &Fixture) -> Gameplay {
     let mut state = fixture.game(None).state();
-    seed_quest(&mut state, BRAZENFIST, QuestStatus::Completed, &[1, 1]);
+    seed_quest(&mut state, BRAZENFIST, QuestStatus::Completed, &[1]);
     fixture.game(Some(state))
 }
 
@@ -96,10 +97,13 @@ fn finishing_one_version_hides_the_other_two() {
     let mut game = fixture.game(None);
     let mut now = 1_000;
     finish_cobblestone(&mut game, CHARACTER, &mut now);
-    // `assert_no_offer` also proves each refused Talk leaves the save bytes equal.
-    for (giver, label) in [(MERIGOLD, "Merigold"), (VALERIE, "Valerie")] {
-        assert_no_offer(&mut game, &at(CHARACTER, giver), giver, &mut now, label);
-    }
+    // Finishing Cobblestone excludes Highroad, not Merigold's independent Brawler quest.
+    let merigold = at(CHARACTER, MERIGOLD);
+    offer(&mut game, &merigold, MERIGOLD, HEWEYS_ESCAPE, now + 10);
+    accept(&mut game, &merigold, HEWEYS_ESCAPE, now + 20);
+    now += 20;
+    assert_no_offer(&mut game, &merigold, MERIGOLD, &mut now, "Merigold");
+    assert_no_offer(&mut game, &at(CHARACTER, VALERIE), VALERIE, &mut now, "Valerie");
 }
 
 #[test]
@@ -334,6 +338,7 @@ fn players_are_independent() {
     finish_cobblestone(&mut a, CHARACTER, &mut now);
     let mut b = fixture.game_as(OTHER, None);
     offer(&mut b, &at(OTHER, MERIGOLD), MERIGOLD, HIGHROAD, now + 10);
-    now += 20;
-    assert_no_offer(&mut a, &at(CHARACTER, MERIGOLD), MERIGOLD, &mut now, "A");
+    offer(&mut a, &at(CHARACTER, MERIGOLD), MERIGOLD, HEWEYS_ESCAPE, now + 20);
+    assert_eq!(pending_offer(&b), Some(HIGHROAD));
+    assert_eq!(pending_offer(&a), Some(HEWEYS_ESCAPE));
 }

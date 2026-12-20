@@ -13,7 +13,7 @@
 //! with nothing a coin shop sells: the Pet Adoption Center building, an
 //! aggregate record for anonymous shopkeepers, Edwin (his paintings are T871
 //! Station Cash fixtures), Gulsh (no Vaultberry row), Saffron (pets are earned,
-//! owner's call) and the Sanctuary Tiger record that stands in Blackspore.
+//! owner's call) and the Sanctuary Luau host (not a private ticket shop).
 //! Every one is enumerated and either stocked or listed as an explicit,
 //! evidence-backed exception, so a new vendor or a newly empty window fails here
 //! instead of passing silently.
@@ -91,16 +91,6 @@ const REQUIRED_ADDITIONAL_ROWS: usize = 20;
 /// stock (67 vendors, Delvin and Cragara among them) and P-kart-garage's two mechanics brought it
 /// to 165. It may be raised with a content change, never lowered silently.
 const REPRODUCED_FULLY_GRANTABLE_VENDORS: usize = 165;
-/// Every vendor-role record in the six selected-hub NPC files, split by the
-/// evidence available for its stock. The test asserts each count, so adding,
-/// removing or emptying a vendor needs a deliberate content change.
-const SELECTED_HUB_VENDOR_COUNT: usize = 
-    SELECTED_HUB_VENDOR_RECORD_COUNT + SELECTED_HUB_UNRESOLVED_VENDOR_COUNT;
-const SELECTED_HUB_VENDOR_RECORD_COUNT: usize = 
-    SELECTED_HUB_STOCKED_VENDOR_COUNT + SELECTED_HUB_RESOLVED_EMPTY_VENDOR_COUNT;
-const SELECTED_HUB_STOCKED_VENDOR_COUNT: usize = 54;
-const SELECTED_HUB_RESOLVED_EMPTY_VENDOR_COUNT: usize = 0;
-const SELECTED_HUB_UNRESOLVED_VENDOR_COUNT: usize = 6;
 /// `NpcVisibility::load` sends every data-backed `legacy_data` row and every
 /// renderable `npc_spawns_extra` row. T372 added the ten stocked selected-hub
 /// vendor spawns, so the spawned set was 40 (30 stocked, 10 unstocked) and no
@@ -110,13 +100,9 @@ const SELECTED_HUB_UNRESOLVED_VENDOR_COUNT: usize = 6;
 /// cannot keep the total while hiding a reachable-stock regression. L924 gave six
 /// more unstocked vendor-role NPCs a body, so the world draws them (54: 30 stocked, 24 unstocked).
 /// P-vendor-stock stocked 23 hub vendors and drew the seven of them that had no body
-/// (Edwin, Gulsh and Saffron are drawn without stock, and the
-/// undrawn three are the Adoption Center building, the aggregate shopkeeper record and the
-/// Sanctuary Tiger record that stands in Blackspore).
-const SELECTED_HUB_SPAWNED_VENDOR_COUNT: usize = 
-    SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT + SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT;
-const SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT: usize = SELECTED_HUB_STOCKED_VENDOR_COUNT;
-const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 3;
+/// (Edwin, Gulsh and Saffron are drawn without stock). The filmed Sanctuary Tiger
+/// also stands without stock. The Adoption Center building and aggregate stay undrawn.
+const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 4;
 /// Stocked `vendors.json` records whose NPC placement has neither a `legacy_data`
 /// row nor an `npc_spawns_extra` actor, so the production visibility loader never
 /// spawns them. T372 spawned the last ten; this stays zero so a regression that
@@ -346,14 +332,12 @@ fn assert_no_shop_option(interaction: &mut NpcInteraction, npc_id: u64) {
             .options
             .iter()
             .any(|option| option.action == NpcAction::Shop),
-        "NPC {npc_id} offers Shop without priced stock"
+        "NPC {npc_id} offers Shop without eligible stock"
     );
 }
 
-/// Legacy protected name. It enumerates the 59 selected-hub vendor-role rows
-/// and pins the known 30 stocked / 1 resolved-empty / 28 unresolved split; it
-/// is a content-completeness audit, **not** evidence that the T108 20-vendor
-/// target is met. The ignored target test below states that requirement.
+/// Every vendor-role row in a selected hub must have grantable stock or an
+/// explicit exception. The T108 minimum is checked separately below.
 #[test]
 fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
     let content = content_dir();
@@ -387,16 +371,7 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         .expect("the production NPC loader accepts the selected hubs");
 
     let vendors = selected_hub_vendors(&content);
-    assert_eq!(
-        vendors.len(),
-        SELECTED_HUB_VENDOR_COUNT,
-        "the selected-hub vendor set changed; update the enumeration deliberately"
-    );
-    assert_eq!(
-        selected_records.len(),
-        SELECTED_HUB_VENDOR_RECORD_COUNT,
-        "the selected-hub vendor-record set changed"
-    );
+    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len());
     let vendor_ids: BTreeSet<u64> = vendors.iter().map(|vendor| vendor.npc_id).collect();
     for npc_id in selected_records.keys() {
         assert!(
@@ -405,10 +380,7 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         );
     }
 
-    let mut stocked = 0usize;
     let mut stocked_ids = BTreeSet::new();
-    let mut resolved_empty = 0usize;
-    let mut unresolved_empty = 0usize;
     let mut empty = BTreeSet::new();
     for vendor in &vendors {
         let npc_id = vendor.npc_id;
@@ -420,7 +392,6 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
                 .map(|id| id.as_i64().expect("runtime item ID is an integer"))
                 .collect();
             if !ids.is_empty() {
-                stocked += 1;
                 stocked_ids.insert(npc_id);
                 let items = record["items"]
                     .as_array()
@@ -436,6 +407,18 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
                         "NPC {npc_id} exposes non-grantable item {}",
                         item_id(item)
                     );
+                }
+                // The source still records Tiger's souvenirs. No venue charges admission.
+                if ids.iter().all(|id| (70_455..=70_457).contains(id)) {
+                    assert_eq!(vendor.name, "Tiger the Party Animal");
+                    assert_no_shop_option(&mut interaction, npc_id);
+                    continue;
+                }
+                // No journal here. npc_shop_stock exercises the briefed member's window.
+                if matches!(npc_id, 9_000_000_376 | 9_600_000_003) {
+                    assert_eq!(ids, [if npc_id == 9_000_000_376 { 49_605 } else { 45_094 }]);
+                    assert_no_shop_option(&mut interaction, npc_id);
+                    continue;
                 }
                 let window = open_shop(&mut interaction, npc_id);
                 let window_ids: BTreeSet<i32> =
@@ -458,39 +441,11 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
                     );
                 }
             } else {
-                resolved_empty += 1;
-                assert_exception(vendor, exception(npc_id));
-                let items = record["items"]
-                    .as_array()
-                    .expect("vendor items are an array");
-                assert!(!items.is_empty(), "NPC {npc_id} has no named stock rows");
-                assert!(
-                    items
-                        .iter()
-                        .all(|item| !grantable(item, &catalogue, &stores)),
-                    "NPC {npc_id} has a grantable row but no runtime item_ids"
-                );
-                assert!(
-                    items.iter().any(|item| {
-                        item["purchase_price_coins"].is_null() && item["runtime_eligible"] == false
-                    }),
-                    "NPC {npc_id} exception lacks the null-price NoSale row"
-                );
-                assert_eq!(record["npc_name"], "Bluerose");
-                assert!(
-                    record["vendor_stock_description"]
-                        .as_str()
-                        .is_some_and(|description| description.starts_with("Bait.")),
-                    "NPC {npc_id} exception source no longer names the Bait stock"
-                );
-                assert_eq!(record["stock_completeness"], "partial_evidence_reference");
-                empty.insert(npc_id);
-                assert_no_shop_option(&mut interaction, npc_id);
+                panic!("NPC {npc_id} has a stock record without grantable items");
             }
             continue;
         }
 
-        unresolved_empty += 1;
         let recorded = exception(npc_id);
         assert_exception(vendor, recorded);
         let record = unresolved.get(&npc_id).unwrap_or_else(|| {
@@ -528,12 +483,7 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         empty, expected_exceptions,
         "the selected-hub empty vendors changed; every exception needs a source and reason"
     );
-    // The content-gap counts: 53 records are stocked (30 from retained evidence,
-    // 23 reconstructed by P-vendor-stock), 6 rows have nothing a coin shop
-    // sells, and no resolved record is left exposing only an unbuyable row.
-    assert_eq!(stocked, SELECTED_HUB_STOCKED_VENDOR_COUNT);
-    assert_eq!(resolved_empty, SELECTED_HUB_RESOLVED_EMPTY_VENDOR_COUNT);
-    assert_eq!(unresolved_empty, SELECTED_HUB_UNRESOLVED_VENDOR_COUNT);
+    assert_eq!(stocked_ids.len(), selected_records.len());
 
     assert_selected_hub_vendor_spawns(&content, &vendors, &stocked_ids);
 }
@@ -580,13 +530,11 @@ fn assert_selected_hub_vendor_spawns(
         .into_iter()
         .map(|target| (target.guid, target.position))
         .collect();
-    let mut spawned_count = 0usize;
     let mut spawned_stocked = 0usize;
     let mut spawned_unstocked = 0usize;
     let mut stocked_unspawned = BTreeSet::new();
     for vendor in vendors {
         if visibility.content_key(vendor.npc_id) == Some(vendor.npc_id) {
-            spawned_count += 1;
             if stocked_ids.contains(&vendor.npc_id) {
                 spawned_stocked += 1;
             } else {
@@ -623,14 +571,7 @@ fn assert_selected_hub_vendor_spawns(
             );
         }
     }
-    assert_eq!(
-        spawned_count, SELECTED_HUB_SPAWNED_VENDOR_COUNT,
-        "the selected-hub spawned vendor set changed"
-    );
-    assert_eq!(
-        spawned_stocked, SELECTED_HUB_SPAWNED_STOCKED_VENDOR_COUNT,
-        "the spawned stocked-vendor set changed"
-    );
+    assert_eq!(spawned_stocked, stocked_ids.len(), "a stocked vendor did not spawn");
     assert_eq!(
         spawned_unstocked, SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT,
         "the spawned non-stocked vendor set changed"

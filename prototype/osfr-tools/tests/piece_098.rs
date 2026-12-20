@@ -143,13 +143,19 @@ fn build_gcnk(options: GcnkOptions) -> Vec<u8> {
         push_f32(&mut chunk, value);
     }
     push_f32(&mut chunk, 1.5); // scale
-    push_str(&mut chunk, "material_alias"); // version >= 6
-    push_str(&mut chunk, "tint_alias"); // version >= 6
-    for value in [0.1f32, 0.2, 0.3, 0.4] {
-        push_f32(&mut chunk, value); // tint vector because alias is non-empty
+    if version >= 6 {
+        push_str(&mut chunk, "material_alias");
+        push_str(&mut chunk, "tint_alias");
+        for value in [0.1f32, 0.2, 0.3, 0.4] {
+            push_f32(&mut chunk, value);
+        }
     }
     push_i32(&mut chunk, 0); // skipped word
-    push_i32(&mut chunk, 1254773387); // object id
+    if version == 4 {
+        push_str(&mut chunk, "sg_tree_giant_01.adr_4401455764");
+    } else {
+        push_i32(&mut chunk, 1254773387);
+    }
     push_i32(&mut chunk, 0); // Unknown11
     push_i32(&mut chunk, 0); // unknown list count
     push_i32(&mut chunk, 0); // raw light count
@@ -161,7 +167,13 @@ fn build_gcnk(options: GcnkOptions) -> Vec<u8> {
     for value in [options.batch_index_offset, 3, 0, 3] {
         push_i32(&mut chunk, value);
     }
-    push_i32(&mut chunk, 0); // height map bits per pixel
+    if version == 4 {
+        push_i32(&mut chunk, 4);
+        push_i32(&mut chunk, 2);
+        chunk.extend([0x7f; 8]);
+    } else {
+        push_i32(&mut chunk, 0); // no height map
+    }
     let first_x = if options.first_position_x == 0.0 {
         1.0
     } else {
@@ -379,7 +391,7 @@ fn terrain_chunk_loads_tiles_batches_and_vertices() {
     assert_eq!(tile.tiles[0].objects.len(), 1);
     let object = &tile.tiles[0].objects[0];
     assert_eq!(object.file_name, "sg_tree_giant_01.adr");
-    assert_eq!(object.object_id, 1254773387);
+    assert_eq!(object.object_id, Some(1254773387));
     assert!((object.position[0] + 2003.4474).abs() < 0.001);
     assert_eq!(object.scale, 1.5);
     assert!(tile.height_map.is_none());
@@ -395,6 +407,18 @@ fn terrain_chunk_loads_tiles_batches_and_vertices() {
     assert!((tile.vertices[1].normal[1] - 1.0).abs() < 1e-6);
     assert!((tile.vertices[2].normal[2] - 1.0).abs() < 1e-6);
     assert_eq!(tile.coords, (8, -32));
+}
+
+#[test]
+fn v4_placement_keys_and_height_maps_do_not_shift_the_render_mesh() {
+    let tile = load_terrain(&build_gcnk(GcnkOptions { version: 4, ..Default::default() })).unwrap();
+    let tree = &tile.tiles[0].objects[0];
+    assert_eq!(tree.object_id, None);
+    assert_eq!(tree.scale, 1.5);
+    assert_eq!(tile.height_map.unwrap().size, 2);
+    assert_eq!(tile.indices, [0, 1, 2]);
+    assert_eq!(tile.vertices[2].position, [7.0, 8.0, 9.0]);
+    assert_eq!(tile.trailing_bytes, 0);
 }
 
 #[test]
@@ -705,7 +729,7 @@ fn preserved_assets_match_community_readers() {
         );
         assert_eq!(
             first.object_id,
-            row["first_object"]["object_id"].as_i64().unwrap() as i32
+            row["first_object"]["object_id"].as_i64().map(|id| id as i32)
         );
         let expected = row["first_object"]["position"][0].as_f64().unwrap();
         assert!((first.position[0] as f64 - expected).abs() < 1e-3);

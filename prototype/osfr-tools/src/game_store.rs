@@ -53,6 +53,42 @@ fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
+/// Read only the current character save. Visiting another player's property must never
+/// create, repair, or restore their file (a backup may also contain obsolete permissions).
+pub fn read_snapshot(path: &Path) -> io::Result<Snapshot> {
+    let (document, _) = read_document(path)?;
+    Ok(Snapshot {
+        character: document.character,
+        gameplay: document.gameplay,
+        pets: document.pets,
+    })
+}
+
+/// Seed a first login from the matching legacy save, never over a character's
+/// own recovery copy. Keep the source intact and commit its exact validated bytes.
+pub fn adopt_legacy(
+    legacy: &Path,
+    path: &Path,
+    guid: u64,
+) -> io::Result<Option<CharacterState>> {
+    if path.try_exists()? || sibling(path, ".last-good").try_exists()? {
+        return Ok(None);
+    }
+    let (document, bytes) = match load_with_backup(legacy) {
+        Ok(saved) => saved,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    if document.character.guid != guid {
+        return Ok(None);
+    }
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent)?;
+    }
+    replace_bytes(path, &bytes)?;
+    Ok(Some(document.character))
+}
+
 pub fn load_or_create(path: &Path, initial: CharacterState) -> io::Result<Snapshot> {
     let document = match load_document(path) {
         Ok(document) => document,
@@ -78,9 +114,13 @@ pub fn load_or_create(path: &Path, initial: CharacterState) -> io::Result<Snapsh
 /// (it still saves read-modify-write), and so is the roster when `snapshot.pets` is `None`.
 pub fn save(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
     snapshot.character.validate()?;
-    let (housing, pets) = match load_document(path) {
-        Ok(document) => (document.housing, snapshot.pets.clone().or(document.pets)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone()),
+    let (housing, pets, previous_wallet) = match load_document(path) {
+        Ok(document) => (
+            document.housing,
+            snapshot.pets.clone().or(document.pets),
+            document.gameplay.and_then(|game| game.sc_wallet),
+        ),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => (None, snapshot.pets.clone(), None),
         Err(error) => return Err(error),
     };
     let document = Document {
@@ -98,7 +138,14 @@ pub fn save(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
         housing,
         pets,
     };
-    write_document(path, &document)
+    write_document(path, &document)?;
+    // The sale is already committed. A failed merchandising update must never retry the grant.
+    if let Some(wallet) = document.gameplay.as_ref().and_then(|game| game.sc_wallet.as_ref())
+        && let Err(error) = crate::shop_stock::publish_sales(previous_wallet.as_ref(), wallet)
+    {
+        eprintln!("Marketplace sale not reflected in Top Sellers: {error}");
+    }
+    Ok(())
 }
 
 /// L043: rewrite only the saved character's position and rotation (`rotation` `None` keeps it),
@@ -159,12 +206,12 @@ pub fn save_housing_state<T: Serialize>(path: &Path, housing: &T) -> io::Result<
     write_document(path, &document)
 }
 
-fn read_document(path: &Path) -> io::Result<Document> {
+fn read_document(path: &Path) -> io::Result<(Document, Vec<u8>)> {
     let file = File::open(path)?;
     let mut bytes = Vec::new();
     file.take((MAX_SNAPSHOT_BYTES + 1) as u64)
         .read_to_end(&mut bytes)?;
-    document_from_bytes(&bytes)
+    Ok((document_from_bytes(&bytes)?, bytes))
 }
 
 /// The checks `read_document` applies to a save's bytes: the size cap, the JSON envelope, a
@@ -192,58 +239,52 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
 }
 
 fn write_document(path: &Path, document: &Document) -> io::Result<()> {
-    // Keep the last save that loads cleanly: copy its exact bytes to `<file>.last-good`
-    // before it is replaced, so a damaged file can be recovered instead of locking the
-    // player out. A missing or damaged current file leaves `.last-good` alone.
-    if let Ok(bytes) = fs::read(path) {
-        if document_from_bytes(&bytes).is_ok() {
-            replace_bytes(&sibling(path, ".last-good"), &bytes)?;
-        }
-    }
-    let bytes = serde_json::to_vec_pretty(&document).map_err(invalid)?;
+    let bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(invalid("gameplay snapshot exceeds 1 MiB"));
+    }
+    // A refused snapshot must not rotate away the previous rollback point.
+    match read_document(path) {
+        Ok((_, previous)) => replace_bytes(&sibling(path, ".last-good"), &previous)?,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
     }
     replace_bytes(path, &bytes)
 }
 
-/// Read the save wherever this module loads one, with the `.last-good` fallback: a file that
-/// fails with `InvalidData` is moved aside as `<file>.corrupt-<unix seconds>` (never deleted,
-/// never overwritten) and the backup's bytes are restored to `path` with `replace_bytes`.
-/// Any other error passes through unchanged; a missing or also-damaged backup changes
-/// nothing on disk.
 fn load_document(path: &Path) -> io::Result<Document> {
+    load_with_backup(path).map(|(document, _)| document)
+}
+
+/// Older recovery moved the damaged file away before replacing it. A crash in
+/// that gap leaves only `.last-good`; only two missing files mean a new save.
+fn load_with_backup(path: &Path) -> io::Result<(Document, Vec<u8>)> {
+    use io::ErrorKind::{InvalidData, NotFound};
+
     let error = match read_document(path) {
-        Ok(document) => return Ok(document),
-        Err(error) => error,
+        Ok(saved) => return Ok(saved),
+        Err(error) if matches!(error.kind(), InvalidData | NotFound) => error,
+        Err(error) => return Err(error),
     };
-    if error.kind() != io::ErrorKind::InvalidData {
-        return Err(error);
-    }
-    let last_good = sibling(path, ".last-good");
-    let backup_bytes = match fs::read(&last_good) {
-        Ok(bytes) => bytes,
-        Err(_) => return Err(error),
+    let backup = match read_document(&sibling(path, ".last-good")) {
+        Ok(saved) => saved,
+        Err(_) if error.kind() == InvalidData => return Err(error),
+        Err(backup_error) => return Err(backup_error),
     };
-    let backup = match document_from_bytes(&backup_bytes) {
-        Ok(document) => document,
-        Err(_) => return Err(error),
+    let damaged = if error.kind() == InvalidData {
+        Some(preserve_damaged(path)?)
+    } else {
+        None
     };
-    let seconds = SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map(|since| since.as_secs())
-        .unwrap_or(0);
-    let damaged = unique_corrupt_path(path, seconds);
-    fs::rename(path, &damaged)?;
-    if let Err(restore) = replace_bytes(path, &backup_bytes) {
-        // The restore failed; put the damaged file back so nothing on disk changed.
-        let _ = fs::rename(&damaged, path);
+    if let Err(restore) = replace_bytes(path, &backup.1) {
+        if let Some(copy) = damaged {
+            fs::remove_file(copy)?;
+        }
         return Err(restore);
     }
     eprintln!(
-        "game store: {} failed to load ({error}); restored the last good save, damaged copy at {}",
-        path.display(),
-        damaged.display()
+        "game store: {} failed to load ({error}); restored the last good save",
+        path.display()
     );
     Ok(backup)
 }
@@ -255,15 +296,32 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// `<file>.corrupt-<seconds>`, taking `-1`, `-2`, ... while that name is already taken.
-fn unique_corrupt_path(path: &Path, seconds: u64) -> PathBuf {
+/// Keep the original in place until atomic replacement. Stream even oversized
+/// files, and never overwrite an earlier damaged copy from the same second.
+fn preserve_damaged(path: &Path) -> io::Result<PathBuf> {
+    let seconds = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    let mut original = File::open(path)?;
     let mut candidate = sibling(path, &format!(".corrupt-{seconds}"));
     let mut index = 1;
-    while fs::symlink_metadata(&candidate).is_ok() {
-        candidate = sibling(path, &format!(".corrupt-{seconds}-{index}"));
-        index += 1;
+    let mut copy = loop {
+        match File::create_new(&candidate) {
+            Ok(file) => break file,
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                candidate = sibling(path, &format!(".corrupt-{seconds}-{index}"));
+                index += 1;
+            }
+            Err(error) => return Err(error),
+        }
+    };
+    if let Err(error) = io::copy(&mut original, &mut copy).and_then(|_| copy.sync_all()) {
+        drop(copy);
+        fs::remove_file(candidate)?;
+        return Err(error);
     }
-    candidate
+    Ok(candidate)
 }
 
 #[cfg(test)]

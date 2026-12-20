@@ -9,8 +9,8 @@
 //! - `fight` names a `field_battles.json` row: the entrance runs that battle under its own
 //!   encounter id, and counts as it for quests. With `enter_scene` the battle is set down in the
 //!   entrance's scene; without it the battle keeps its own arena.
-//! - `fight` names a `fights/<id>.json` file: the entrance is that fight's starter, and the
-//!   fight's own `place` decides the scene.
+//! - `fight` names a `fights/<id>.json` file: several wandering starters can share the
+//!   same fight and quest credit. The fight's own `place` decides the scene.
 //! - No such fight is loaded: the actor stands closed. A click answers with the client's own
 //!   refusal (41/4) and nothing can begin.
 //!
@@ -110,12 +110,21 @@ pub struct Entrance {
     /// whose `field_battles.json` row was replaced by the dungeon's own fight).
     #[serde(default)]
     pub counts_as: Option<u32>,
+    /// Route an opening defeat stage through this door instead of spawning its world enemies.
+    #[serde(default)]
+    pub replaces_stage: Option<u32>,
     pub scene: Option<String>,
     #[serde(default)]
     pub enter_scene: bool,
     /// EV: an `event_calendar.json` key; the entrance stands only while that event runs.
     #[serde(default)]
     pub live_event: Option<String>,
+    /// Per-player journal gate for a story encounter.
+    pub quest_gate: Option<crate::world::QuestGate>,
+    /// Replace this regional NPC with the starter for the viewer's open dungeon objective.
+    /// Several routes may share an NPC, never a wire guid.
+    #[serde(default)]
+    pub quest_starter: Option<u64>,
     #[serde(default)]
     pub source: Vec<Value>,
 }
@@ -233,8 +242,17 @@ impl Table {
                 || !(row.scale > 0.0 && row.scale <= 20.0)
                 || !row.heading.is_finite()
                 || !(0.0..=50.0).contains(&row.roam)
+                || (row.quest_gate.is_some() && row.roam != 0.0)
             {
                 return Err(format!("{}: not a valid, unique actor", row.id));
+            }
+            if let Some(npc) = row.quest_starter {
+                if npc <= 1 || row.kind != EntranceKind::Starter || row.fight.is_none()
+                    || row.counts_as.is_some() || row.roam != 0.0
+                    || self.entrances.iter().any(|e| e.guid == npc)
+                {
+                    return Err(format!("{}: quest_starter needs a distinct NPC and a fixed starter with its own fight", row.id));
+                }
             }
             if row.scene.as_deref().is_some_and(|s| !names.contains(s)) {
                 return Err(format!("{}: its scene has no row", row.id));
@@ -262,11 +280,19 @@ struct Door {
 pub struct Doors {
     table: Option<Table>,
     rows: BTreeMap<u64, Door>,
+    /// (replaced NPC, starter guid, runtime encounter), in content order.
+    quest_starters: Vec<(u64, u64, u32)>,
     /// An entrance's own encounter id to the `field_battles.json` battle it runs.
     counts_as: BTreeMap<u32, u32>,
+    replaced_stages: BTreeSet<u32>,
 }
 
 impl Doors {
+    /// A saved outdoor defeat stage now played through a door must not spawn a second target.
+    pub(in crate::encounter) fn world_stage(&self, stage: u32) -> u32 {
+        if self.replaced_stages.contains(&stage) { 0 } else { stage }
+    }
+
     /// A fight file that names one of the table's scenes and carries no sky of its own takes
     /// the scene row's sky and geometry id.
     pub(in crate::encounter) fn complete(&self, zone: ZoneTransition) -> ZoneTransition {
@@ -286,8 +312,8 @@ impl Doors {
     /// marker beside the captured entrance). A battle whose own spawner is an entrance stands
     /// for itself: a second starter spot that counts as it does not hide it (A72 B5).
     pub(in crate::encounter) fn replaces(&self, battle: &FieldBattle) -> bool {
-        !self.rows.contains_key(&battle.spawner.guid)
-            && self.counts_as.values().any(|&old| old == battle.id)
+        battle.field_only || (!self.rows.contains_key(&battle.spawner.guid)
+            && self.counts_as.values().any(|&old| old == battle.id))
     }
 
     /// The battles whose own spawner the world draws: all but a row an entrance stands for. A
@@ -452,10 +478,22 @@ impl EncounterEngine {
                 _ => row.encounter_id,
             };
             let own_id = base.is_some() || dungeon.is_none();
-            if self.battles.iter().any(|b| b.id == id)
-                || (own_id && self.content.dungeons.iter().any(|d| d.id == id))
-            {
+            if own_id && self.content.dungeons.iter().any(|d| d.id == id) {
                 return Err(refuse(&row.id, "its encounter id is taken"));
+            }
+            if let Some(existing) = self.battles.iter().find(|b| b.id == id) {
+                // Only physical sites may differ. Do not let a second actor change
+                // a door's eligibility, scene or credit for the same run.
+                let shared = !own_id && row.kind == EntranceKind::Starter
+                    && table.entrances.iter().any(|other| {
+                        other.guid == existing.spawner.guid && other.kind == row.kind
+                            && other.fight == row.fight && other.scene == row.scene
+                            && other.counts_as == row.counts_as && other.live_event == row.live_event
+                            && other.quest_gate == row.quest_gate
+                    });
+                if !shared {
+                    return Err(refuse(&row.id, "its encounter id is taken"));
+                }
             }
             let battle = if let Some(base) = base {
                 // A `field_battles.json` battle under this entrance's own id.
@@ -497,10 +535,12 @@ impl EncounterEngine {
                     doors.counts_as.insert(id, old);
                 }
                 FieldBattle {
+                    field_only: false,
                     id,
                     title_id: dungeon.map_or(0, |d| d.title_id),
                     description_id: dungeon.map_or(0, |d| d.description_id),
                     objective_id: dungeon.map_or(0, |d| d.objective_id),
+                    completion_only: false,
                     difficulty: fight.map_or(1, |f| f.difficulty),
                     required_combat_level: fight.map_or(0, |f| f.entry.min_combat_level),
                     spawner,
@@ -517,6 +557,27 @@ impl EncounterEngine {
                     source: Value::Null,
                 }
             };
+            if let Some(stage) = row.replaces_stage {
+                if stage == 0 || row.kind != EntranceKind::Door || row.live_event.is_some()
+                    || row.quest_gate.is_some()
+                    || row.roam != 0.0 || row.fight.is_none() || !doors.replaced_stages.insert(stage)
+                {
+                    return Err(refuse(&row.id, "replaces_stage needs a unique stage and a permanent, fixed dungeon door"));
+                }
+                // A closed door (e.g. an incomplete content install) must not restore outdoor
+                // aggro. For an installed fight, every old target must still be creditable.
+                if !battle.enemies.is_empty() {
+                    let mut targets = self.content.world_enemies.iter().filter(|a| a.stages.contains(&stage)).peekable();
+                    if targets.peek().is_none() || targets.any(|a| {
+                        !battle.enemies.iter().any(|enemy| enemy.definition_id == a.definition_id)
+                    }) {
+                        return Err(refuse(&row.id, "replaces_stage must keep the stage's defeat targets in the dungeon"));
+                    }
+                }
+            }
+            if let Some(npc) = row.quest_starter {
+                doors.quest_starters.push((npc, row.guid, battle.id));
+            }
             doors.rows.insert(
                 row.guid,
                 Door {
@@ -532,6 +593,34 @@ impl EncounterEngine {
         doors.table = Some(table);
         self.fight_state.doors = Arc::new(doors);
         Ok(())
+    }
+
+    pub(crate) fn quest_starters(&self) -> &[(u64, u64, u32)] {
+        &self.fight_state.doors.quest_starters
+    }
+
+    /// A tracked quest wins a tie at a shared NPC. Otherwise use stable quest order.
+    pub(crate) fn quest_route(
+        &self,
+        npc: u64,
+        quests: &crate::quest_engine::QuestEngine,
+    ) -> Option<u32> {
+        use crate::quest_engine::{ObjectiveKind, QuestStatus};
+        let state = quests.state();
+        let active = state.quests.iter().filter_map(|(&id, progress)| {
+            (progress.status == QuestStatus::Active && Some(id) != state.selected_quest_id)
+                .then_some(id)
+        });
+        state.selected_quest_id.into_iter().chain(active).find_map(|id| {
+            quests.current_objectives(id).iter().find_map(|goal| {
+                let ObjectiveKind::CompleteDungeon { encounter_id } = goal.kind else {
+                    return None;
+                };
+                self.quest_starters().iter().any(|&(key, _, battle)| {
+                    key == npc && battle == encounter_id
+                }).then_some(encounter_id)
+            })
+        })
     }
 
     /// The placed entrance table (without its provenance and held rows; `Table::load` has
@@ -556,7 +645,7 @@ impl EncounterEngine {
                 Some((battle, u32::try_from(row.name_id).ok()?))
             });
         let field_rows = (self.battles.iter())
-            .filter(|b| self.entrance(b.spawner.guid).is_none())
+            .filter(|b| !b.field_only && self.entrance(b.spawner.guid).is_none())
             .map(|b| (b, u32::try_from(b.title_id).unwrap_or(0)));
         door_rows
             .chain(field_rows)
@@ -580,6 +669,19 @@ impl EncounterEngine {
         Some((door.encounter, door.open))
     }
 
+    /// On shared quest talkers the combat icon replaces the personal quest
+    /// marker only during the challenge. Never add a second world actor.
+    pub(crate) fn quest_combat_icon(&self, guid: u64, journal: &crate::quest_engine::QuestEngine) -> Option<i32> {
+        let (_, true) = self.entrance(guid)? else { return None };
+        let table = self.entrances()?;
+        let row = table.entrances.iter().find(|row| row.guid == guid)?;
+        let gate = row.quest_gate.as_ref()?;
+        if !gate.open(Some(journal)) {
+            return None;
+        }
+        Some(table.combat_marker?.image_id)
+    }
+
     /// Heading and scale of an entrance's actor, for the world's own view of it.
     pub fn entrance_pose(&self, guid: u64) -> Option<(f32, f32)> {
         self.fight_state.doors.pose(guid)
@@ -590,8 +692,12 @@ impl EncounterEngine {
     pub(in crate::encounter) fn entrance_click(&mut self, guid: u64) -> Option<EncounterOutcome> {
         let doors = self.fight_state.doors.clone();
         let (door, table) = (doors.rows.get(&guid)?, doors.table.as_ref()?);
-        let instance = self.state.next_instance_id;
+        let instance = self.next_battle_instance();
+        // A new click supersedes the previous linked actor's reach. 41/4 also
+        // closes the previous offer on the client, so its Go must expire here.
+        self.fight_state.card_from = None;
         let reply = if !door.open {
+            self.cancel_battle_card();
             launch_failed(door.encounter, instance, table.closed_text_id)
         } else if table.launch == Launch::Direct {
             let name = (self.battles.iter().find(|b| b.spawner.guid == guid))
@@ -607,13 +713,26 @@ impl EncounterEngine {
         })
     }
 
-    /// Whether `inner` is the client's own pick of the "Fight" entry (26/10) on the entrance
-    /// whose menu is open: the straight launch's Go.
-    /// PB2: `battle` is an entrance's (its Go switches a non-combat job), not a battle marker's.
+    /// Roaming skirmishes enter combat like placed entrances, not legacy battle markers.
     pub fn is_entrance_battle(&self, battle: u32) -> bool {
-        (self.fight_state.doors.rows.values()).any(|door| door.encounter == battle)
+        self.fight_state.doors.rows.values().any(|door| door.encounter == battle)
+            || self.battles.iter().any(|b| b.id == battle && b.field_only)
     }
 
+    /// Go has hidden the HUD and opened the hub. A closed-door notice (41/4) alone
+    /// cannot dismiss it. Fixed markers instead reopen their retryable card.
+    pub(crate) fn dismiss_entrance(&mut self, battle: u32) -> Option<Vec<u8>> {
+        if !self.is_entrance_battle(battle) {
+            return None;
+        }
+        let instance = self.next_battle_instance();
+        self.retire_battle_instance(instance);
+        self.fight_state.dismissed_battle = Some(battle);
+        Some(wire::terminate(battle, instance))
+    }
+
+    /// Whether `inner` is the client's own pick of the "Fight" entry (26/10) on the entrance
+    /// whose menu is open: the straight launch's Go.
     pub fn entrance_picked(&self, inner: &[u8]) -> bool {
         let doors = &self.fight_state.doors;
         let Some(table) = doors.table.as_ref().filter(|t| t.launch == Launch::Direct) else {
@@ -627,14 +746,10 @@ impl EncounterEngine {
                 .is_some_and(|door| self.pending_battle.map(|(id, _)| id) == Some(door.encounter))
     }
 
-    /// The 41/120 for a job the entry switched, when the start card open now is an
-    /// entrance's; `None` for the battle markers of `field_battles.json`, which keep their
-    /// refusal.
+    /// The 41/120 for an automatic job switch on a placed entrance or roaming skirmish.
     pub fn entrance_job_notice(&self, player: u64) -> Option<Vec<u8>> {
-        let doors = &self.fight_state.doors;
         let (id, instance) = self.pending_battle?;
-        let ours = doors.rows.values().any(|door| door.encounter == id);
-        let table = doors.table.as_ref().filter(|_| ours)?;
+        let table = self.fight_state.doors.table.as_ref().filter(|_| self.is_entrance_battle(id))?;
         Some(participant_message(
             id,
             instance,

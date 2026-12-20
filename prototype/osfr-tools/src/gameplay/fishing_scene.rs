@@ -4,7 +4,7 @@
 //! every end of the round zones the player back to the kept pose, once. The round itself is
 //! `crate::fishing_service`; this file only binds it to the session.
 use super::*;
-use crate::fishing_service::Change;
+use crate::fishing_service::{Change, FISHERMAN_PROFILE};
 
 #[derive(Clone, Debug)]
 pub(super) struct FishingHole {
@@ -27,6 +27,18 @@ impl Gameplay {
         character: &CharacterState,
         out: &mut Outcome,
     ) {
+        // Match ensure_tool: kits with a rod equip it on entry. Validate that
+        // weapon family again at cast time, not just the entry inventory snapshot.
+        if let Some(class) = self.profiles.as_ref().and_then(|profiles| {
+            profiles
+                .starter_items(FISHERMAN_PROFILE)
+                .iter()
+                .copied()
+                .find(|&item| self.inventory.definition_slot(item) == Some(7))
+                .and_then(|item| self.inventory.definition_class(item))
+        }) {
+            self.fishing.require_rod(character.guid, class);
+        }
         out.changed = true;
         let Some(scene) = change.scene else {
             out.replies = change.replies;
@@ -83,6 +95,7 @@ impl Gameplay {
         let garage = (self.garage.as_ref().filter(|visit| visit.entered))
             .map(|visit| visit.return_to.clone());
         self.house_return().or(hole).or(arena).or(pirates).or(garage)
+            .or_else(|| self.encounter.as_ref()?.rehearsal_return().cloned())
     }
 
     /// A reconnect leaves a house or a fishing hole and resumes at the world pose. The fishing
@@ -101,6 +114,7 @@ impl Gameplay {
             .or(arena)
             .or(pirates)
             .or(garage)
+            .or_else(|| self.encounter.as_mut()?.abandon_rehearsal())
     }
 
     /// W160 per-tick upkeep: the bite timers and the end of a round that left its spot (nothing

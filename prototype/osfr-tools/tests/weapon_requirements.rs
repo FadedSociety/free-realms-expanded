@@ -429,6 +429,27 @@ fn scratch_wizard_bot_hits_with_wand_then_unequips_and_is_refused() {
 }
 
 #[test]
+fn wearable_variants_do_not_borrow_a_combat_kit_from_matching_art_or_slot() {
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data");
+    let mut inventory = Inventory::load(&data.join("release"), None).unwrap();
+    let abilities = osfr_tools::opening_abilities::OpeningAbilities::load(&data.join("content")).unwrap();
+    // The class-29 Dragon Blades share the Ninja weapon's model. Bit Basher
+    // carries its own ability entries, but does not wield like a Brawler hammer.
+    for (profile, definition) in [(2, 55679), (2, 76470), (43, 78558)] {
+        inventory.grant(0, definition, 1).unwrap();
+        inventory.equip_owned_definition(definition, profile).unwrap();
+        assert_eq!(abilities.job_of_weapon(&inventory, definition), None);
+        assert!(abilities.weapon_facts(profile, &inventory).is_none());
+        assert!(!abilities.weapon_matches(&inventory, profile, 0, 1));
+    }
+    inventory.grant(0, 13663, 1).unwrap();
+    inventory.equip_owned_definition(13663, 2).unwrap();
+    assert_eq!(abilities.job_of_weapon(&inventory, 13663), Some(2));
+    assert_eq!(abilities.weapon_facts(2, &inventory).unwrap().item_id, 13663);
+    assert!(abilities.weapon_matches(&inventory, 2, 0, 1));
+}
+
+#[test]
 fn shipped_combat_rows_require_each_jobs_weapon_class() {
     let basics: Value =
         serde_json::from_str(include_str!("../data/content/opening-abilities.json")).unwrap();

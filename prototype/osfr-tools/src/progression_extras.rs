@@ -226,6 +226,12 @@ pub fn parse_title_content(bytes: &[u8]) -> io::Result<TitleContent> {
     serde_json::from_slice(bytes).map_err(|_| invalid("invalid title content"))
 }
 
+#[derive(Clone, Debug)]
+struct DungeonBinding {
+    id: String,
+    member_coins: u32,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct AchievementBindings {
     rules: Vec<AchievementRule>,
@@ -233,7 +239,7 @@ pub struct AchievementBindings {
     claim_bindings: Vec<AchievementClaimBinding>,
     job_slugs: BTreeMap<i32, String>,
     /// Fight id (the id a win reports) -> dungeon record id, from `dungeons/*.json` goals.
-    dungeon_by_fight: BTreeMap<u32, String>,
+    dungeon_by_fight: BTreeMap<u32, DungeonBinding>,
     /// Enemy definition id -> lower-case enemy name, from `enemies.json` and the fight files.
     kind_names: BTreeMap<u32, String>,
     /// What the client's achievement window needs to know about each live row (150/4).
@@ -309,6 +315,9 @@ impl AchievementBindings {
             ) else {
                 continue;
             };
+            if counter_key.starts_with("retired:") {
+                continue;
+            }
             let reward = definition.reward.unwrap_or_default();
             // (R) A row with no name text id is left out of the window (150/4) and never sent a
             // 150/7 or 150/3: the client would show it blank. It is still counted and saved
@@ -464,7 +473,11 @@ impl AchievementBindings {
 
     /// The dungeon whose goals name this fight, for a `dungeon_clear:<dungeon>` counter.
     pub fn dungeon_for_fight(&self, fight: u32) -> Option<&str> {
-        self.dungeon_by_fight.get(&fight).map(String::as_str)
+        self.dungeon_by_fight.get(&fight).map(|d| d.id.as_str())
+    }
+
+    pub(crate) fn member_coins_for_fight(&self, fight: u32) -> u32 {
+        self.dungeon_by_fight.get(&fight).map_or(0, |d| d.member_coins)
     }
 
     /// Lower-case enemy name for a kill's definition id.
@@ -508,7 +521,7 @@ fn collect_fight_ids(value: &serde_json::Value, out: &mut BTreeSet<u32>) {
 
 /// Dungeon record id by fight id. Missing content yields an empty map; a dungeon whose goals
 /// name no fight yet simply cannot be cleared until its record gains one.
-fn load_dungeon_fights(source: &Path) -> io::Result<BTreeMap<u32, String>> {
+fn load_dungeon_fights(source: &Path) -> io::Result<BTreeMap<u32, DungeonBinding>> {
     let mut map = BTreeMap::new();
     let Ok(entries) = fs::read_dir(source.join("dungeons")) else {
         return Ok(map);
@@ -524,8 +537,23 @@ fn load_dungeon_fights(source: &Path) -> io::Result<BTreeMap<u32, String>> {
             };
             let mut fights = BTreeSet::new();
             collect_fight_ids(&record["record"], &mut fights);
+            // Only the explicitly conditional coin grant is payable at clear. Wheel
+            // slots, ground drops and prose reward estimates are separate channels.
+            let mut member_coins = 0;
+            let grants = &record["dungeon_data"]["rewards"]["coin_grants"]["value"];
+            for row in grants.as_array().into_iter().flatten() {
+                if row["kind"] != "members_only_bonus" {
+                    continue;
+                }
+                if member_coins != 0 {
+                    return Err(invalid("duplicate dungeon member bonus"));
+                }
+                member_coins = row["grant"]["coins"].as_u64()
+                    .filter(|n| (1..=1_000_000).contains(n))
+                    .ok_or_else(|| invalid("invalid dungeon member bonus"))? as u32;
+            }
             for fight in fights {
-                map.entry(fight).or_insert_with(|| id.to_owned());
+                map.entry(fight).or_insert_with(|| DungeonBinding { id: id.to_owned(), member_coins });
             }
         }
     }
@@ -903,6 +931,10 @@ impl AchievementProgression {
         &self.state
     }
 
+    pub(crate) fn into_state(self) -> AchievementState {
+        self.state
+    }
+
     /// Incremental event: add `amount` to every rule of this counter. A rule
     /// that already completed is left untouched.
     pub fn on_event(
@@ -1085,6 +1117,22 @@ impl TitleState {
         self.active
     }
 
+    /// Public PlayerTitleData, never the private list of owned titles.
+    pub(crate) fn active_row(&self) -> [u32; 4] {
+        self.active.map_or([0; 4], |id| self.owned[&id])
+    }
+
+    /// PlayerUpdatePacketPlayerTitle (`0092f460`, case 40): the same four
+    /// words as AddPc, followed by the authenticated actor (Legacy wire order).
+    pub(crate) fn actor_update(&self, guid: u64) -> Vec<u8> {
+        let mut packet = packet_u16_u16(35, 40);
+        for field in self.active_row() {
+            put_u32(&mut packet, field);
+        }
+        packet.extend(guid.to_le_bytes());
+        packet
+    }
+
     pub fn is_empty(&self) -> bool {
         self.owned.is_empty()
     }
@@ -1095,7 +1143,7 @@ impl TitleState {
 
     pub fn validate(&self) -> io::Result<()> {
         if self.owned.len() > MAX_TITLES
-            || self.owned.keys().any(|id| *id == 0)
+            || self.owned.iter().any(|(&id, row)| id == 0 || row[0] != id)
             || self.active.is_some_and(|id| !self.owned.contains_key(&id))
         {
             return Err(invalid("invalid title state"));
@@ -1136,10 +1184,10 @@ impl TitleState {
             return Err(invalid("invalid title select request"));
         }
         let id = u32::from_le_bytes(bytes[6..10].try_into().unwrap());
-        if !self.owned.contains_key(&id) {
+        if id != 0 && !self.owned.contains_key(&id) {
             return Err(invalid("cannot select an unowned title"));
         }
-        self.active = Some(id);
+        self.active = (id != 0).then_some(id);
         self.update_all_packet()
     }
 
@@ -1180,8 +1228,7 @@ pub fn title_refresh_request() -> Vec<u8> {
     packet_u16_u32(152, 5)
 }
 
-/// One achievement-to-title binding. The caller supplies only titles emitted by
-/// `AchievementTransition::newly_completed`; title ids are not client-authoritative.
+/// A server-owned title binding for a completed achievement, including login catch-up.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AchievementTitleBinding {
     pub achievement_key: String,
@@ -1494,17 +1541,24 @@ impl ClaimWindow {
 
     pub fn list_response(&self) -> io::Result<Vec<u8>> {
         // 108/2 reader 00a04950; each row uses 00a040e0.
-        let records = self
-            .pending
-            .values()
-            .map(|item| item.record.encode())
-            .collect::<io::Result<Vec<_>>>()?;
         let mut packet = packet_u16_u16(108, 2);
         packet.push(1);
-        packet.extend(encode_claim_array(
-            &records.iter().map(Vec::as_slice).collect::<Vec<_>>(),
-        )?);
+        self.append_pending(&mut packet, &[])?;
         Ok(packet)
+    }
+
+    /// Both 108/2 and 108/4 replace the whole list, including a refused claim's rows.
+    fn append_pending(&self, packet: &mut Vec<u8>, exclude: &[u64]) -> io::Result<()> {
+        put_u32(packet, (self.pending.len() - exclude.len()) as u32);
+        for (id, item) in &self.pending {
+            if !exclude.contains(id) {
+                packet.extend(item.record.encode()?);
+            }
+        }
+        if packet.len() > MAX_PACKET_BYTES {
+            return Err(invalid("claim array exceeds packet bound"));
+        }
+        Ok(())
     }
 
     pub fn handle_claim_request(
@@ -1518,15 +1572,15 @@ impl ClaimWindow {
             let mut response = packet_u16_u16(108, 4);
             put_u32(&mut response, tracker_id);
             response.push(0);
-            response.extend(0u32.to_le_bytes());
-            ClaimTransition {
+            self.append_pending(&mut response, &[])?;
+            Ok(ClaimTransition {
                 accepted: false,
                 tracker_id,
                 claimed_ids: Vec::new(),
                 response_packet: response,
                 reward_state: reward_state.clone(),
                 reward_packets: Vec::new(),
-            }
+            })
         };
         if ids.is_empty()
             || ids.len() > MAX_CLAIM_ITEMS
@@ -1537,32 +1591,26 @@ impl ClaimWindow {
             || ids.iter().copied().collect::<BTreeSet<_>>().len() != ids.len()
             || ids.iter().any(|id| !self.pending.contains_key(id))
         {
-            return Ok(reject());
+            return reject();
         }
 
         let grants: Vec<_> = ids.iter().map(|id| &self.pending[id].grant).collect();
         let grant = match merge_grants(&grants) {
             Ok(grant) => grant,
-            Err(_) => return Ok(reject()),
+            Err(_) => return reject(),
         };
         let grant_key = claim_grant_key(&ids);
         let (next_rewards, reward_packets) = match apply_award(reward_state, &grant, &grant_key) {
             Ok(result) => result,
-            Err(_) => return Ok(reject()),
+            Err(_) => return reject(),
         };
         // gifts-codes: the 108/4 rows replace the client's whole list (ctor 00a00490 points the
         // packet at the manager's own array, which 00a04640 resizes), so they are the rows still
         // waiting, not the ones just claimed.
-        let records = (self.pending.iter())
-            .filter(|(id, _)| !ids.contains(id))
-            .map(|(_, item)| item.record.encode())
-            .collect::<io::Result<Vec<_>>>()?;
         let mut response = packet_u16_u16(108, 4);
         put_u32(&mut response, tracker_id);
         response.push(1);
-        response.extend(encode_claim_array(
-            &records.iter().map(Vec::as_slice).collect::<Vec<_>>(),
-        )?);
+        self.append_pending(&mut response, &ids)?;
 
         let item_ids: BTreeSet<u32> = grant
             .items
@@ -1809,6 +1857,47 @@ impl ProgressionExtras {
         self.claims.issue_server_grant(claim_id, grant)
     }
 
+    /// Completion is durable even when the inbox is full. A deterministic claim id
+    /// is the receipt both while the award is waiting and after it has been paid.
+    fn retry_achievement_claims(&mut self, bindings: &AchievementBindings) -> bool {
+        let before = self.claims.pending_count();
+        for binding in bindings.claim_bindings() {
+            if self.claims.pending_count() >= MAX_CLAIM_ITEMS {
+                break;
+            }
+            if !self.achievements.completed.contains(&binding.achievement_key)
+                || self.claims.pending.contains_key(&binding.claim_id)
+                || self.claims.claimed.contains(&binding.claim_id)
+            {
+                continue;
+            }
+            if let Err(error) = self.issue_server_grant(binding.claim_id, binding.grant.clone()) {
+                eprintln!("achievement: deferred claim for {}: {error}", binding.achievement_key);
+            }
+        }
+        self.claims.pending_count() != before
+    }
+
+    /// Also repairs saves from before a title or item was bound. Never replay
+    /// completion packets, change the selected title, or pay inventory here.
+    pub(crate) fn settle_achievement_rewards(
+        &mut self,
+        bindings: &AchievementBindings,
+        packets: &mut Vec<Vec<u8>>,
+    ) {
+        self.retry_achievement_claims(bindings);
+        for binding in bindings.title_bindings() {
+            if self.achievements.completed.contains(&binding.achievement_key)
+                && !self.titles.contains(binding.title[0])
+            {
+                match self.titles.add(binding.title) {
+                    Ok(packet) => packets.push(packet),
+                    Err(error) => eprintln!("achievement: deferred title: {error}"),
+                }
+            }
+        }
+    }
+
     /// Award only the titles bound to achievements completed by the existing
     /// achievement engine during this transition.
     pub fn award_completed_achievement_titles(
@@ -1837,6 +1926,7 @@ impl ProgressionExtras {
         &mut self,
         request: &[u8],
         reward_state: &RewardState,
+        bindings: &AchievementBindings,
     ) -> io::Result<ProgressionOutcome> {
         let mut outcome = ProgressionOutcome {
             handled: true,
@@ -1865,13 +1955,16 @@ impl ProgressionExtras {
             return Ok(outcome);
         }
         if request.len() >= 4 && request[..4] == [108, 0, 3, 0] {
-            let mut staged = self.claims.clone();
-            let transition = match staged.handle_claim_request(request, reward_state) {
+            let mut transition = match self.claims.handle_claim_request(request, reward_state) {
                 Ok(transition) => transition,
                 Err(_) => return Ok(outcome),
             };
             if transition.accepted {
-                self.claims = staged;
+                if self.retry_achievement_claims(bindings) {
+                    // The newly freed slot was filled before this transaction saved.
+                    transition.response_packet.truncate(9);
+                    self.claims.append_pending(&mut transition.response_packet, &[])?;
+                }
                 outcome.changed = true;
                 outcome.reward_state = Some(transition.reward_state);
             }
@@ -1957,23 +2050,6 @@ fn parse_definitions_request(bytes: &[u8]) -> io::Result<(u32, Vec<u32>)> {
         .map(|row| u32::from_le_bytes(row.try_into().unwrap()))
         .collect();
     Ok((tracker, ids))
-}
-
-fn encode_claim_array(records: &[&[u8]]) -> io::Result<Vec<u8>> {
-    let count = u32::try_from(records.len()).map_err(|_| invalid("too many claim records"))?;
-    let size = records.iter().try_fold(4usize, |size, row| {
-        size.checked_add(row.len())
-            .ok_or_else(|| invalid("claim array size overflow"))
-    })?;
-    if size > MAX_PACKET_BYTES - 9 {
-        return Err(invalid("claim array exceeds packet bound"));
-    }
-    let mut bytes = Vec::with_capacity(size);
-    put_u32(&mut bytes, count); // R: count width; per-item bytes remain opaque.
-    for record in records {
-        bytes.extend_from_slice(record);
-    }
-    Ok(bytes)
 }
 
 fn merge_grants(grants: &[&RewardGrant]) -> io::Result<RewardGrant> {

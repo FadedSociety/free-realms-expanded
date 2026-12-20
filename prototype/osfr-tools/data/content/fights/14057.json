@@ -6,526 +6,598 @@
   "description_id": 70161,
   "icon_id": 903,
   "difficulty": 2,
-  "entry": {
-    "min_combat_level": 3,
-    "interact": {
-      "npc_guid": 100000046184
-    }
-  },
+  "entry": {"interact": {"npc_guid": 100003000001}},
   "place": {
     "zone": 1216,
     "arena": "bw_spider_lair",
-    "arrive": [
-      460.13,
-      -5.28,
-      50.24
-    ],
-    "exit_door": [
-      81.05,
-      -32.38,
-      409.23
+    "arrive": [454, -4.8, 56],
+    "heading": [-0.74, 0, 0.67],
+    "exit_door": [110, -34.4, 413],
+    "exit_requires_use": true,
+    "rooms": [
+      {"id": "upper_pass", "box": [277, -15, 82, 280, 14, 107], "blocked_by": "upper_web"},
+      {"id": "lower_left", "box": [232, -25, 270, 241, 6, 279], "blocked_by": "lower_web"},
+      {"id": "lower_mid", "box": [241, -25, 264, 250, 6, 271], "blocked_by": "lower_web"},
+      {"id": "lower_right", "box": [250, -25, 254, 260, 6, 265], "blocked_by": "lower_web"}
     ]
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
+    "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "bristlewood_arachnid": {
-      "definition_id": 2723,
-      "name": "Bristlewood Arachnid",
-      "name_id": 73655,
-      "model_id": 52,
-      "rank": "normal"
+    "spiderling": {
+      "definition_id": 950144,
+      "name": "Spiderling",
+      "name_id": 3594,
+      "model_id": 743,
+      "rank": "minion",
+      "nameplate": "normal",
+      "wake_effect_id": 16334,
+      "death_effect_id": 16322,
+      "behaviour": {"notice": 14, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}},
+      "scale": 0.38
     },
+    "black_widow": {
+      "definition_id": 930028,
+      "name": "Black Widow",
+      "name_id": 118963,
+      "model_id": 52,
+      "rank": "normal",
+      "nameplate": "normal",
+      "death_effect_id": 16322,
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "stance": {"move": "chase", "attack": "bite"},
+        "rules": [{"id": "spit", "when": {"every": {"ms": 6800, "first_ms": 1600}}, "if": [{"target_within": 12}], "do": [{"attack": {"id": "spider_poison_spit"}}]}]
+      }
+    },
+    "mother": {
+      "definition_id": 1405701,
+      "name": "Spiderling Mother",
+      "name_id": 419629,
+      "model_id": 53,
+      "rank": "elite",
+      "nameplate": "normal",
+      "max_health": 9500,
+      "scale": 1.6,
+      "target_radius": 1.4,
+      "death_effect_id": 16322,
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 4.5,
+        "stance": {"move": "chase", "attack": "bite"},
+        "rules": [{"id": "spit", "when": {"every": {"ms": 6800, "first_ms": 1600}}, "if": [{"target_within": 12}], "do": [{"attack": {"id": "spider_poison_spit"}}]}]
+      }
+    },
+    "spinner": {
+      "definition_id": 1405702,
+      "name": "Large Webspinner",
+      "name_id": 5446,
+      "model_id": 52,
+      "rank": "elite",
+      "nameplate": "normal",
+      "max_health": 12000,
+      "scale": 2.05,
+      "target_radius": 1.8,
+      "death_effect_id": 16322,
+      "power_up_table": "lair_spinner",
+      "behaviour": {
+        "notice": 16,
+        "move_speed": 4.5,
+        "stance": {"move": "chase", "attack": "bite"},
+        "rules": [{"id": "spit", "when": {"every": {"ms": 6800, "first_ms": 1600}}, "if": [{"target_within": 12}], "do": [{"attack": {"id": "spider_web_spit"}}]}]
+      }
+    },
+    "princess": {
+      "definition_id": 1405703,
+      "name": "Webspinner Princess",
+      "name_id": 130545,
+      "model_id": 52,
+      "rank": "elite",
+      "nameplate": "normal",
+      "scale": 1.35,
+      "target_radius": 1.3,
+      "tags": ["princesses"],
+      "wake_effect_id": 16334,
+      "death_effect_id": 16322,
+      "behaviour": {
+        "notice": 15,
+        "move_speed": 5,
+        "stance": {"move": "chase", "attack": "bite"},
+        "rules": [{"id": "spit", "when": {"every": {"ms": 6800, "first_ms": 1600}}, "if": [{"target_within": 12}], "do": [{"attack": {"id": "spider_web_spit"}}]}]
+      }
+    },
+    "egg": {
+      "definition_id": 1405704,
+      "name": "Spider Egg",
+      "name_id": 3593,
+      "model_id": 54,
+      "rank": "object",
+      "nameplate": "hidden",
+      "target_radius": 0.65,
+      "death_effect_id": 16322,
+      "scale": 0.68,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+    },
+    "cocoon": {
+      "definition_id": 1405705,
+      "name": "Cocooned Chugawug",
+      "name_id": 3743,
+      "model_id": 59,
+      "rank": "object",
+      "nameplate": "normal",
+      "max_health": 2000,
+      "target_radius": 0.9,
+      "death_effect_id": 5237,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+    },
+    "web": {"definition_id": 1405706, "name": "Spider Web", "name_id": 103279, "model_id": 413, "rank": "object", "nameplate": "hidden", "side": "ally"},
+    "wuumba": {"definition_id": 1405707, "name": "Wuumba", "name_id": 2290, "model_id": 221, "rank": "object", "nameplate": "normal", "side": "ally"},
     "queen_arachnia": {
       "definition_id": 2714,
       "name": "Queen Arachnia",
       "name_id": 3592,
       "model_id": 53,
       "rank": "dungeon_boss",
-      "boss": true
-    },
-    "spiderling": {
-      "definition_id": 950144,
-      "name": "Spiderling",
-      "name_id": 3594,
-      "model_id": 743,
-      "rank": "normal"
-    },
-    "w58b_black_widow": {
-      "definition_id": 930028,
-      "name": "Black Widow",
-      "name_id": 118963,
-      "model_id": 52,
-      "rank": "boss"
+      "nameplate": "normal",
+      "boss": true,
+      "boss_bar_hit_to_results": true,
+      "max_health": 26000,
+      "target_radius": 3.4,
+      "power_up_table": "lair_queen",
+      "death_effect_id": 16322,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 21,
+        "stance": {"move": "hold", "attack": "spider_poison_spit"},
+        "rules": [{"id": "ensnare", "when": {"every": {"ms": 11000, "first_ms": 600}}, "if": [{"target_within": 20}], "do": [{"attack": {"id": "spider_web_spit"}}]}]
+      },
+      "scale": 4.2
     }
   },
   "actors": {
-    "a1": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        430.72,
-        -4.3,
-        77.45
-      ],
-      "heading": 1.721,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "w58b_black_widow",
-      "at": [
-        433.63,
-        -3.57,
-        80.3
-      ],
-      "heading": 1.948,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "spiderling",
-      "at": [
-        435.45,
-        -3.87,
-        77.99
-      ],
-      "heading": 1.824,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "w58b_black_widow",
-      "at": [
-        353.95,
-        -1.72,
-        101.59
-      ],
-      "heading": 2.179,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "spiderling",
-      "at": [
-        355.1,
-        -1.28,
-        99.11
-      ],
-      "heading": 2.034,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        353.62,
-        -2.76,
-        105.01
-      ],
-      "heading": 2.364,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "spiderling",
-      "at": [
-        277.41,
-        -4.36,
-        96.32
-      ],
-      "heading": 1.228,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        279.99,
-        -2.82,
-        93.44
-      ],
-      "heading": 0.856,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "w58b_black_widow",
-      "at": [
-        271.92,
-        -3.85,
-        96.26
-      ],
-      "heading": 1.34,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        220.45,
-        -3.34,
-        109.81
-      ],
-      "heading": 2.597,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "w58b_black_widow",
-      "at": [
-        217.36,
-        -4.47,
-        110.17
-      ],
-      "heading": 2.273,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "spiderling",
-      "at": [
-        216.1,
-        -4.96,
-        105.5
-      ],
-      "heading": 1.615,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "w58b_black_widow",
-      "at": [
-        186.95,
-        -14.79,
-        179.59
-      ],
-      "heading": 2.341,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "spiderling",
-      "at": [
-        186.16,
-        -14.64,
-        182.26
-      ],
-      "heading": 2.46,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        190.32,
-        -14.59,
-        179.47
-      ],
-      "heading": 2.674,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "spiderling",
-      "at": [
-        212.98,
-        -15.67,
-        242.81
-      ],
-      "heading": -1.171,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        215.19,
-        -15.67,
-        244.84
-      ],
-      "heading": -1.595,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "w58b_black_widow",
-      "at": [
-        217.73,
-        -14.83,
-        243.13
-      ],
-      "heading": -1.403,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        267.62,
-        -14.31,
-        287.67
-      ],
-      "heading": -2.99,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "w58b_black_widow",
-      "at": [
-        266.95,
-        -12.72,
-        283.29
-      ],
-      "heading": -2.992,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "spiderling",
-      "at": [
-        269.41,
-        -12.76,
-        285.21
-      ],
-      "heading": -2.718,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "w58b_black_widow",
-      "at": [
-        271.35,
-        -15.91,
-        364.89
-      ],
-      "heading": 2.644,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "spiderling",
-      "at": [
-        271.74,
-        -16.5,
-        361.63
-      ],
-      "heading": 2.509,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        274.8,
-        -14.74,
-        364.36
-      ],
-      "heading": 2.92,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a25": {
-      "definition": "spiderling",
-      "at": [
-        196.25,
-        -32.73,
-        395.74
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a26": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        195.08,
-        -32.18,
-        393.3
-      ],
-      "heading": 0.446,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a27": {
-      "definition": "w58b_black_widow",
-      "at": [
-        199.29,
-        -32.12,
-        394.58
-      ],
-      "heading": -1.207,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a28": {
-      "definition": "bristlewood_arachnid",
-      "at": [
-        121.01,
-        -34.79,
-        401.95
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a29": {
-      "definition": "w58b_black_widow",
-      "at": [
-        123.81,
-        -35.02,
-        402.15
-      ],
-      "heading": -1.644,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a30": {
-      "definition": "spiderling",
-      "at": [
-        122.35,
-        -35.04,
-        399.05
-      ],
-      "heading": -0.433,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "queen_arachnia",
-      "at": [
-        93.14,
-        -33.1,
-        406.39
-      ],
-      "heading": 1.288,
-      "boss": true,
-      "scale": 1.3,
-      "dormant": true
-    }
+    "entry_1": {"definition": "spiderling", "at": [440, -3.4, 80], "heading": 2.1, "tint_alias": "01-gold"},
+    "entry_2": {"definition": "spiderling", "at": [435, -3.9, 78], "heading": 2.1, "tint_alias": "01-gold"},
+    "entry_3": {"definition": "spiderling", "at": [433, -3.3, 83], "heading": 2.1, "tint_alias": "01-gold"},
+    "entry_4": {"definition": "spiderling", "at": [427, -3.1, 82], "heading": 2.1, "tint_alias": "01-gold"},
+    "roots_1": {"definition": "spiderling", "at": [392, -2.7, 85], "heading": 1.75, "tint_alias": "01-gold"},
+    "roots_2": {"definition": "spiderling", "at": [387, -2.6, 89], "heading": 1.75, "tint_alias": "01-gold"},
+    "roots_3": {"definition": "spiderling", "at": [382, -1.8, 84], "heading": 1.75, "tint_alias": "01-gold"},
+    "fork_1": {"definition": "black_widow", "at": [354, -2.4, 104], "heading": 1.9, "tint_alias": "01-purple"},
+    "fork_2": {"definition": "spiderling", "at": [350, -2.7, 108], "heading": 1.9, "tint_alias": "01-red"},
+    "fork_3": {"definition": "black_widow", "at": [347, -2.8, 112], "heading": 1.9, "tint_alias": "01-gold"},
+    "fork_4": {"definition": "spiderling", "at": [345, -1.0, 103], "heading": 1.9, "tint_alias": "01-gold"},
+    "fork_5": {"definition": "spiderling", "at": [341, -1.5, 106], "heading": 1.9, "tint_alias": "01-red"},
+    "ravine_1": {"definition": "black_widow", "at": [322, -1.7, 103], "heading": 1.7, "tint_alias": "01-purple"},
+    "ravine_2": {"definition": "spiderling", "at": [318, -2.7, 106], "heading": 1.7, "tint_alias": "01-purple"},
+    "ravine_3": {"definition": "black_widow", "at": [315, 0.7, 101], "heading": 1.7, "tint_alias": "01-purple"},
+    "backwater_1": {"definition": "black_widow", "at": [364, 1.0, 156], "heading": -1.65, "tint_alias": "01-purple"},
+    "backwater_2": {"definition": "black_widow", "at": [358, -0.6, 162], "heading": -1.65, "tint_alias": "01-purple"},
+    "backwater_3": {"definition": "spiderling", "at": [354, -2.2, 156], "heading": -1.65, "tint_alias": "01-gold"},
+    "backwater_4": {"definition": "spiderling", "at": [360, -0.6, 151], "heading": -1.65, "tint_alias": "01-gold"},
+    "backwater_5": {"definition": "black_widow", "at": [351, -2.3, 161], "heading": -1.65, "tint_alias": "01-red"},
+    "grove_1": {"definition": "black_widow", "at": [331, -1.9, 155], "heading": -1.57, "tint_alias": "01-purple"},
+    "grove_2": {"definition": "black_widow", "at": [327, -3.7, 151], "heading": -1.57, "tint_alias": "01-purple"},
+    "grove_3": {"definition": "spiderling", "at": [323, -4.0, 157], "heading": -1.57, "tint_alias": "01-gold"},
+    "grove_4": {"definition": "spiderling", "at": [320, -4.4, 153], "heading": -1.57, "tint_alias": "01-red"},
+    "spur_egg": {"definition": "egg", "at": "spur_egg"},
+    "spur_young": {"definition": "spiderling", "at": [294, 6.1, 139], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "spur_mother": {"definition": "mother", "at": [289, 10.3, 153], "heading": 2.95},
+    "spur_guard": {"definition": "spiderling", "at": [291, 7.6, 145], "heading": 3.1, "tint_alias": "01-red"},
+    "spur_shell_2": {"definition": "egg", "at": [290, 6.5, 140]},
+    "spur_shell_3": {"definition": "egg", "at": [293, 7.6, 147]},
+    "spur_shell_4": {"definition": "egg", "at": [287, 9.51, 149]},
+    "spur_shell_5": {"definition": "egg", "at": [290, 10.6, 154]},
+    "upper_spinner": {"definition": "spinner", "at": "upper_spinner", "heading": 1.55, "tint_alias": "01-purple"},
+    "upper_web": {"definition": "web", "at": [278, -3.8, 95], "heading": 0, "scale": 3.1},
+    "sentinel": {"definition": "black_widow", "at": [248, -1.5, 97], "heading": 1.5, "tint_alias": "01-gold"},
+    "turn_1": {"definition": "black_widow", "at": [221, -4.4, 97], "heading": 1.57, "tint_alias": "01-gold"},
+    "turn_2": {"definition": "black_widow", "at": [215, -4.3, 104], "heading": 1.57, "tint_alias": "01-purple"},
+    "turn_3": {"definition": "spiderling", "at": [219, -4.7, 101], "heading": 1.57, "tint_alias": "01-gold"},
+    "turn_4": {"definition": "spiderling", "at": [214, -0.9, 98], "heading": 1.57, "tint_alias": "01-purple"},
+    "stream_1": {"definition": "black_widow", "at": [198, -8.2, 129], "heading": 3.12, "tint_alias": "01-gold"},
+    "stream_2": {"definition": "black_widow", "at": [203, -9.9, 132], "heading": 3.12, "tint_alias": "01-purple"},
+    "stream_3": {"definition": "black_widow", "at": [194, -10.0, 136], "heading": 3.12, "tint_alias": "01-gold"},
+    "stream_4": {"definition": "black_widow", "at": [201, -11.8, 140], "heading": 3.12, "tint_alias": "01-purple"},
+    "basin_1": {"definition": "black_widow", "at": [192, -14.6, 170], "heading": -3.12, "tint_alias": "01-purple"},
+    "basin_2": {"definition": "spiderling", "at": [188, -15.4, 175], "heading": -3.12, "tint_alias": "01-gold"},
+    "basin_3": {"definition": "spiderling", "at": [193, -14.4, 176], "heading": -3.12, "tint_alias": "01-red"},
+    "basin_4": {"definition": "black_widow", "at": [196, -14.2, 179], "heading": -3.12, "tint_alias": "01-purple"},
+    "basin_5": {"definition": "spiderling", "at": [190, -14.4, 183], "heading": -3.12, "tint_alias": "01-gold"},
+    "basin_6": {"definition": "spiderling", "at": [197, -14.9, 184], "heading": -3.12, "tint_alias": "01-red"},
+    "basin_mother": {"definition": "mother", "at": [191, -16.7, 222], "heading": 3.14},
+    "bank_1": {"definition": "black_widow", "at": [197, -15.0, 217], "heading": 3.0, "tint_alias": "01-gold"},
+    "bank_2": {"definition": "spiderling", "at": [195, -14.7, 226], "heading": 3.0, "tint_alias": "01-gold"},
+    "bank_3": {"definition": "spiderling", "at": [191, -16.0, 218], "heading": 3.0, "tint_alias": "01-red"},
+    "creek_egg": {"definition": "egg", "at": "creek_egg"},
+    "creek_young": {"definition": "spiderling", "at": [181, -13.28, 175], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "creek_shell": {"definition": "egg", "at": [180, -13.12, 174]},
+    "bank_egg": {"definition": "egg", "at": "bank_egg"},
+    "bank_young": {"definition": "spiderling", "at": [204, -12.55, 211], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "bank_shell": {"definition": "egg", "at": [203, -12.53, 210]},
+    "deep_egg": {"definition": "egg", "at": "deep_egg"},
+    "deep_young": {"definition": "spiderling", "at": [187, -14.77, 229], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "deep_shell": {"definition": "egg", "at": [186, -14.72, 228]},
+    "near_nest_egg": {"definition": "egg", "at": "near_nest_egg"},
+    "near_nest_young": {"definition": "spiderling", "at": [170, -14.58, 204], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "near_nest_shell": {"definition": "egg", "at": "near_nest_shell"},
+    "far_nest_egg": {"definition": "egg", "at": "far_nest_egg"},
+    "far_nest_young": {"definition": "spiderling", "at": [168, -13.05, 230], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "far_nest_shell": {"definition": "egg", "at": "far_nest_shell"},
+    "roots_egg": {"definition": "egg", "at": "roots_egg"},
+    "roots_young": {"definition": "spiderling", "at": [199, -11.26, 254], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "roots_shell": {"definition": "egg", "at": [198, -11.68, 253]},
+    "bend_egg": {"definition": "egg", "at": "bend_egg"},
+    "bend_young": {"definition": "spiderling", "at": [195, -10.7, 257], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "bend_shell": {"definition": "egg", "at": "bend_shell"},
+    "hill_egg": {"definition": "egg", "at": "hill_egg"},
+    "hill_young": {"definition": "spiderling", "at": [233, -5.9, 234], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "hill_mother": {"definition": "mother", "at": [232, 1.2, 205], "heading": 0.0},
+    "hill_shell_1": {"definition": "egg", "at": [229, -7.6, 232]},
+    "hill_shell_3": {"definition": "egg", "at": [232, -3.2, 223]},
+    "hill_shell_4": {"definition": "egg", "at": [235, -2.0, 219]},
+    "hill_shell_5": {"definition": "egg", "at": [231, -1.5, 215]},
+    "hill_shell_6": {"definition": "egg", "at": [235, 0.3, 211]},
+    "hill_shell_7": {"definition": "egg", "at": [230, 0.6, 207]},
+    "lower_spinner": {"definition": "spinner", "at": "lower_spinner", "heading": -2.12, "tint_alias": "01-purple"},
+    "lower_web": {"definition": "web", "at": [246, -15.1, 266], "heading": -0.79, "scale": 3.6},
+    "sentries_1": {"definition": "black_widow", "at": [239, -15.6, 263], "heading": -2.12, "tint_alias": "01-gold"},
+    "sentries_2": {"definition": "black_widow", "at": [244, -13.2, 258], "heading": -2.12, "tint_alias": "01-gold"},
+    "tunnel_1": {"definition": "spiderling", "at": [268, -13.9, 287], "heading": -2.18, "tint_alias": "01-gold"},
+    "tunnel_2": {"definition": "black_widow", "at": [272, -12.8, 286], "heading": -2.18, "tint_alias": "01-gold"},
+    "tunnel_3": {"definition": "black_widow", "at": [271, -14.4, 292], "heading": -2.18, "tint_alias": "01-purple"},
+    "tunnel_4": {"definition": "spiderling", "at": [275, -13.3, 290], "heading": -2.18, "tint_alias": "01-red"},
+    "tunnel_5": {"definition": "black_widow", "at": [277, -14.1, 295], "heading": -2.18, "tint_alias": "01-gold"},
+    "tunnel_6": {"definition": "spiderling", "at": [278, -13.2, 289], "heading": -2.18, "tint_alias": "01-gold"},
+    "ridge_egg": {"definition": "egg", "at": "ridge_egg"},
+    "ridge_young": {"definition": "spiderling", "at": [300, -9.3, 314], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "ridge_mother": {"definition": "mother", "at": [299, -6.7, 326], "heading": 3.1},
+    "ridge_shell_1": {"definition": "egg", "at": [297, -9.0, 319]},
+    "ridge_shell_2": {"definition": "egg", "at": [301, -7.5, 321]},
+    "ridge_shell_3": {"definition": "egg", "at": [302, -6.7, 328]},
+    "cocoon": {"definition": "cocoon", "at": [299, -6.3, 331], "heading": 3.14},
+    "wuumba": {"definition": "wuumba", "at": [299, -6.3, 331], "heading": 3.14, "dormant": true},
+    "descent_1": {"definition": "black_widow", "at": [272, -15.8, 355], "heading": 2.85, "tint_alias": "01-gold"},
+    "descent_2": {"definition": "spiderling", "at": [267, -14.8, 356], "heading": 2.85, "tint_alias": "01-red"},
+    "descent_3": {"definition": "black_widow", "at": [272, -16.6, 361], "heading": 2.85, "tint_alias": "01-purple"},
+    "descent_4": {"definition": "black_widow", "at": [265, -18.1, 365], "heading": 2.85, "tint_alias": "01-gold"},
+    "descent_5": {"definition": "spiderling", "at": [277, -14.6, 363], "heading": 2.85, "tint_alias": "01-purple"},
+    "descent_6": {"definition": "spiderling", "at": [269, -16.0, 368], "heading": 2.85, "tint_alias": "01-gold"},
+    "horde_1": {"definition": "spiderling", "at": [203, -31.0, 389], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_2": {"definition": "spiderling", "at": [198, -31.1, 387], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_3": {"definition": "spiderling", "at": [194, -32.4, 394], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_4": {"definition": "spiderling", "at": [191, -31.6, 389], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_5": {"definition": "spiderling", "at": [187, -32.6, 395], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_6": {"definition": "spiderling", "at": [184, -32.8, 388], "heading": 1.9, "tint_alias": "01-red"},
+    "horde_8": {"definition": "spiderling", "at": [172, -33.3, 395], "heading": 1.9, "tint_alias": "01-red"},
+    "throne_1": {"definition": "spiderling", "at": [152, -33.0, 394], "heading": 1.8, "tint_alias": "01-red"},
+    "throne_2": {"definition": "spiderling", "at": [148, -34.3, 400], "heading": 1.8, "tint_alias": "01-red"},
+    "throne_3": {"definition": "spiderling", "at": [143, -33.3, 393], "heading": 1.8, "tint_alias": "01-red"},
+    "throne_4": {"definition": "spiderling", "at": [139, -34.6, 401], "heading": 1.8, "tint_alias": "01-red"},
+    "throne_5": {"definition": "spiderling", "at": [136, -33.6, 397], "heading": 1.8, "tint_alias": "01-red"},
+    "throne_7": {"definition": "spiderling", "at": [128, -33.9, 395], "heading": 1.8, "tint_alias": "01-red"},
+    "boss": {"definition": "queen_arachnia", "at": [108, -34.2, 413], "heading": 1.8},
+    "royal_egg": {"definition": "egg", "at": [112, -34.2, 416], "dormant": true},
+    "royal_young": {"definition": "spiderling", "at": [112, -34.2, 416], "heading": 1.6, "tint_alias": "01-red", "dormant": true},
+    "princess_1": {"definition": "princess", "at": [205, -32.0, 447], "heading": -2.0, "tint_alias": "01-purple", "dormant": true},
+    "princess_2": {"definition": "princess", "at": [108, -31.3, 456], "heading": 3.1, "tint_alias": "01-purple", "dormant": true},
+    "princess_3": {"definition": "princess", "at": [87, -32.9, 415], "heading": 1.57, "tint_alias": "01-purple", "dormant": true}
   },
   "points": {
-    "w1_w58b_black_widow": [
-      [
-        89.69,
-        -33.01,
-        407.78
-      ],
-      [
-        96.79,
-        -32.42,
-        405.56
-      ]
-    ]
+    "spur_egg": [[294, 6.1, 139]],
+    "upper_spinner": [[282, -3.2, 95]],
+    "creek_egg": [[181, -13.28, 175]],
+    "bank_egg": [[204, -12.55, 211]],
+    "deep_egg": [[187, -14.77, 229]],
+    "near_nest_egg": [[170, -14.58, 204]],
+    "far_nest_egg": [[168, -13.05, 230]],
+    "roots_egg": [[199, -11.26, 254]],
+    "bend_egg": [[195, -10.7, 257]],
+    "hill_egg": [[233, -5.9, 234]],
+    "lower_spinner": [[242, -15.1, 261]],
+    "ridge_egg": [[300, -9.3, 314]],
+    "near_nest_shell": [[169, -14.4, 203]],
+    "far_nest_shell": [[167, -13.08, 229]],
+    "bend_shell": [[194, -10.88, 256]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "w58b_black_widow",
-          "count": 2,
-          "at": "w1_w58b_black_widow"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 2288,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 2288, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 130550, "target": {"tag": "princesses"}, "count": 3, "bonus": true}
   ],
   "script": [
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "spur_wiggle",
+      "when": {"player_within": {"point": "spur_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:spur_egg", "min": 1}}],
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+        {"on": "actor:spur_egg", "animation": {"id": 1111}},
+        {"on": "actor:spur_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "spur"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "spur_hatch",
+      "when": {"signal": {"name": "spur"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:spur_egg", "min": 1}}],
+      "do": [{"on": "actor:spur_egg", "withdraw": {}}, {"wake": {"tag": "actor:spur_young"}}]
+    },
+    {
+      "id": "upper_warning",
+      "when": {"player_within": {"point": "upper_spinner", "m": 19}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:upper_spinner", "min": 1}}],
+      "do": [{"say": {"text_id": 2289, "how": "notice_yellow"}}]
+    },
+    {
+      "id": "upper_falls",
+      "when": {"died": {"tag": "actor:upper_spinner"}},
+      "once": true,
+      "do": [{"on": "actor:upper_web", "effect": {"id": 5237}}, {"on": "actor:upper_web", "leave": {}}]
+    },
+    {
+      "id": "creek_wiggle",
+      "when": {"player_within": {"point": "creek_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:creek_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:creek_egg", "animation": {"id": 1111}},
+        {"on": "actor:creek_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "creek"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "creek_hatch",
+      "when": {"signal": {"name": "creek"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:creek_egg", "min": 1}}],
+      "do": [{"on": "actor:creek_egg", "withdraw": {}}, {"wake": {"tag": "actor:creek_young"}}]
+    },
+    {
+      "id": "bank_wiggle",
+      "when": {"player_within": {"point": "bank_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:bank_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:bank_egg", "animation": {"id": 1111}},
+        {"on": "actor:bank_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "bank"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "bank_hatch",
+      "when": {"signal": {"name": "bank"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:bank_egg", "min": 1}}],
+      "do": [{"on": "actor:bank_egg", "withdraw": {}}, {"wake": {"tag": "actor:bank_young"}}]
+    },
+    {
+      "id": "deep_wiggle",
+      "when": {"player_within": {"point": "deep_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:deep_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:deep_egg", "animation": {"id": 1111}},
+        {"on": "actor:deep_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "deep"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "deep_hatch",
+      "when": {"signal": {"name": "deep"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:deep_egg", "min": 1}}],
+      "do": [{"on": "actor:deep_egg", "withdraw": {}}, {"wake": {"tag": "actor:deep_young"}}]
+    },
+    {
+      "id": "near_nest_wiggle",
+      "when": {"player_within": {"point": "near_nest_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:near_nest_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:near_nest_egg", "animation": {"id": 1111}},
+        {"on": "actor:near_nest_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "near_nest"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "near_nest_hatch",
+      "when": {"signal": {"name": "near_nest"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:near_nest_egg", "min": 1}}],
+      "do": [{"on": "actor:near_nest_egg", "withdraw": {}}, {"wake": {"tag": "actor:near_nest_young"}}]
+    },
+    {
+      "id": "far_nest_wiggle",
+      "when": {"player_within": {"point": "far_nest_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:far_nest_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:far_nest_egg", "animation": {"id": 1111}},
+        {"on": "actor:far_nest_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "far_nest"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "far_nest_hatch",
+      "when": {"signal": {"name": "far_nest"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:far_nest_egg", "min": 1}}],
+      "do": [{"on": "actor:far_nest_egg", "withdraw": {}}, {"wake": {"tag": "actor:far_nest_young"}}]
+    },
+    {
+      "id": "roots_wiggle",
+      "when": {"player_within": {"point": "roots_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:roots_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:roots_egg", "animation": {"id": 1111}},
+        {"on": "actor:roots_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "roots"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "roots_hatch",
+      "when": {"signal": {"name": "roots"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:roots_egg", "min": 1}}],
+      "do": [{"on": "actor:roots_egg", "withdraw": {}}, {"wake": {"tag": "actor:roots_young"}}]
+    },
+    {
+      "id": "bend_wiggle",
+      "when": {"player_within": {"point": "bend_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:bend_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:bend_egg", "animation": {"id": 1111}},
+        {"on": "actor:bend_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "bend"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "bend_hatch",
+      "when": {"signal": {"name": "bend"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:bend_egg", "min": 1}}],
+      "do": [{"on": "actor:bend_egg", "withdraw": {}}, {"wake": {"tag": "actor:bend_young"}}]
+    },
+    {
+      "id": "hill_wiggle",
+      "when": {"player_within": {"point": "hill_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:hill_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:hill_egg", "animation": {"id": 1111}},
+        {"on": "actor:hill_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "hill"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "hill_hatch",
+      "when": {"signal": {"name": "hill"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:hill_egg", "min": 1}}],
+      "do": [{"on": "actor:hill_egg", "withdraw": {}}, {"wake": {"tag": "actor:hill_young"}}]
+    },
+    {
+      "id": "lower_warning",
+      "when": {"player_within": {"point": "lower_spinner", "m": 19}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:lower_spinner", "min": 1}}],
+      "do": [{"say": {"text_id": 18480, "how": "notice_yellow"}}]
+    },
+    {
+      "id": "lower_falls",
+      "when": {"died": {"tag": "actor:lower_spinner"}},
+      "once": true,
+      "do": [{"on": "actor:lower_web", "effect": {"id": 5237}}, {"on": "actor:lower_web", "leave": {}}]
+    },
+    {
+      "id": "ridge_wiggle",
+      "when": {"player_within": {"point": "ridge_egg", "m": 8}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:ridge_egg", "min": 1}}],
+      "do": [
+        {"on": "actor:ridge_egg", "animation": {"id": 1111}},
+        {"on": "actor:ridge_egg", "animation": {"id": 1112}, "wait_ms": 1200},
+        {"signal": {"name": "ridge"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "ridge_hatch",
+      "when": {"signal": {"name": "ridge"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:ridge_egg", "min": 1}}],
+      "do": [{"on": "actor:ridge_egg", "withdraw": {}}, {"wake": {"tag": "actor:ridge_young"}}]
+    },
+    {"id": "free_wuumba", "when": {"died": {"tag": "actor:cocoon"}}, "once": true, "do": [{"wake": {"tag": "actor:wuumba"}}]},
+    {
+      "id": "royal_hatch",
+      "when": {"signal": {"name": "royal"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:royal_egg", "min": 1}}, {"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "do": [{"on": "actor:royal_egg", "withdraw": {}}, {"wake": {"tag": "actor:royal_young"}}]
+    },
+    {
+      "id": "lay_egg",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 80}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "do": [{"say": {"text_id": 70521, "how": "notice_yellow"}}, {"on": "actor:boss", "animation": {"id": 2100}}, {"signal": {"name": "royal_laid"}, "wait_ms": 1000}]
+    },
+    {
+      "id": "egg_laid",
+      "when": {"signal": {"name": "royal_laid"}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "do": [
+        {"wake": {"tag": "actor:royal_egg"}},
+        {"on": "actor:royal_egg", "animation": {"id": 1111}},
+        {"on": "actor:royal_egg", "animation": {"id": 1112}, "wait_ms": 3100},
+        {"signal": {"name": "royal"}, "wait_ms": 600}
+      ]
+    },
+    {
+      "id": "succession",
+      "when": {"died": {"tag": "actor:boss"}},
+      "once": true,
+      "do": [{"wake": {"tag": "princesses"}}, {"say": {"text_id": 130551, "how": "notice_yellow"}}]
+    },
+    {
+      "id": "near_nest_heart",
+      "when": {"died": {"tag": "actor:near_nest_shell"}},
+      "once": true,
+      "do": [{"drop_power_ups": {"table": "healing", "at": "near_nest_shell"}}]
+    },
+    {
+      "id": "far_nest_heart",
+      "when": {"died": {"tag": "actor:far_nest_shell"}},
+      "once": true,
+      "do": [{"drop_power_ups": {"table": "healing", "at": "far_nest_shell"}}]
+    },
+    {"id": "bend_heart", "when": {"died": {"tag": "actor:bend_shell"}}, "once": true, "do": [{"drop_power_ups": {"table": "healing", "at": "bend_shell"}}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "job_xp": 250,
+    "wheel_coins": 99,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75744, 75745, 75746, 75747, 75748, 75749],
+      "43": [75865, 75866, 75867, 75868, 75869, 75870],
+      "11": [76090, 76091, 76092, 76093, 76094, 76095],
+      "2": [76220, 76221, 76222, 76223, 76224, 76225],
+      "32": [76330, 76331, 76332, 76333, 76334, 76335],
+      "12": [76402, 76405, 76406, 76409]
+    },
     "wheel": [
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75094, "name_id": 131978, "icon_id": 3153, "job": 2},
       {"item_id": 75386, "name_id": 131130, "icon_id": 1199, "job": 2},
       {"item_id": 75420, "name_id": 131164, "icon_id": 3721, "job": 2},
       {"item_id": 76214, "name_id": 133222, "icon_id": 5366, "job": 2},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
       {"item_id": 75321, "name_id": 131065, "icon_id": 1199, "job": 11},
       {"item_id": 75355, "name_id": 131099, "icon_id": 3721, "job": 11},
       {"item_id": 75064, "name_id": 131948, "icon_id": 3221, "job": 11},
       {"item_id": 76084, "name_id": 133092, "icon_id": 2348, "job": 11},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
       {"item_id": 76394, "name_id": 133402, "icon_id": 2433, "job": 12},
       {"item_id": 75516, "name_id": 131260, "icon_id": 1199, "job": 12},
       {"item_id": 75550, "name_id": 131294, "icon_id": 3721, "job": 12},
       {"item_id": 75154, "name_id": 132038, "icon_id": 3157, "job": 12},
       {"item_id": 76324, "name_id": 133332, "icon_id": 2510, "job": 32},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
       {"item_id": 75124, "name_id": 132008, "icon_id": 3099, "job": 32},
       {"item_id": 75451, "name_id": 131195, "icon_id": 1199, "job": 32},
@@ -533,51 +605,26 @@
       {"item_id": 75004, "name_id": 131888, "icon_id": 3110, "job": 35},
       {"item_id": 75191, "name_id": 130935, "icon_id": 1199, "job": 35},
       {"item_id": 75225, "name_id": 130969, "icon_id": 3721, "job": 35},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
       {"item_id": 75738, "name_id": 132746, "icon_id": 2380, "job": 35},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
       {"item_id": 75034, "name_id": 131918, "icon_id": 3130, "job": 43},
       {"item_id": 75256, "name_id": 131000, "icon_id": 1199, "job": 43},
       {"item_id": 75290, "name_id": 131034, "icon_id": 3721, "job": 43},
       {"item_id": 75859, "name_id": 132867, "icon_id": 4969, "job": 43},
+      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973}
-    ],
-    "drops": [],
-    "wheel_coins": 99
+    ]
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 2273 'Arachnia's Lair' (title), 70161 (card), objective 76355; icon 903."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/arachnia_s_lair.json: difficulty 2, zone 'Briarwood (Bristlewood)', enemies ['Queen Arachnia', 'Black Widows', 'Spiderling Mothers', 'Large Webspinners', 'Webspinner Princesses', 'Queen Arachnia']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [-801.81, -70.3, 2153.67]: BJX fork Battles.lua:5 (Npcs.json Id 46184, bw_spiderweb_gate_01.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 17: scene bw_spider_lair, entry, exit, 11 waves, 33 spawns ({'Bristlewood Arachnid': 10, 'Black Widow': 12, 'Spiderling': 10, 'Queen Arachnia': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1216 is the fork's; ours must be assigned and the scene bw_spider_lair has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 30 coins / 140 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046184: reference Npcs.json Id 46184, model 413, name 2273, at [-801.81, -70.3, 2153.67]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/arachnia_s_lair.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/arachnia_s_lair.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Arachnia_s_Lair.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "client", "evidence": "bw_spider_lair: Models.txt 52 blackwidow_01, 53 blackwidowqueen, 54 spideregg, 59 bw_spider_cocoon_05, 221 chugawug_m_02, 413 bw_spiderweb_gate_01, 743 blackwidow_baby_01. The zone stamps seven nests and the entry and throne webs, not the two removable gates. AnimationTypes.xml and ADR: egg wiggle 1111, hatch 1112, lay loop 2100; composite effects 5237 web break, 16322 spider despawn, 16334 spawn."},
+    {"kind": "client", "evidence": "Global.Text 2273 and 70161 card, 2286 lives, 2288 goal, 2289 and 18480 web walls, 130550 and 130551 princesses. 2292, 3597, 3605, 3607, 3616, 70521: egg, poison and web attacks. Keep Queen 2714 for Corrupted Spiders 3957335 and Wizard: One Thing to Bind Them 3160029."},
+    {"kind": "video", "evidence": "xvWj10Yav6o 0–116s: gold, purple and red spiders, egg slope and Spiderling Mother, Large Webspinner at the first pass. 120–184s: mixed packs to the second mother. 190–212s: hill, eggs, mother. 220–248s: Warrior Materials under the roots, breakable nest eggs and hearts. 252–264s: second spinner, web disappears, 76 coins. 268–354s: ridge mother, descent and red swarms. 364–382s: Queen against the web. hhmrOdWtqDs 214–262s repeats Monica footage."},
+    {"kind": "video", "evidence": "VzVmk-5fKmQ 46–88s and 120–126s: spawn, detour and both barriers. 172–188s: boss bar on damage, web projectile, Rooted, white egg and young. 210–212s: exit with 0/3. 224–226s: Nokizaru Ninja Gi, 194 Stars. WAuFAJdCCo4 126–184s skips the high branches. 214–228s: web spit, zero bar, 153 coins, three new minimap marks, door while other red dots remain. 230–252s: You Win, Red-Winged Bat and 250 Stars."},
+    {"kind": "wiki", "evidence": "FR_Place_Arachnia_s_Lair_6f567f2a: tier two, five knockouts, three Webspinner Princesses only after defeating the Queen, one random job garment, Roving Archer set, Small Health Potion. The dungeon guide lists six class wheels, Battle Item Mystery Pack and 99-coin slot. Chugawugs are Not Spider Food: break the cocoon on a small hill along the path to Arachnia."},
+    {"kind": "reconstructed", "evidence": "(R) Enemy clusters and route from minimaps registered to DDS, Y from client terrain and zone_1216.obs nest surfaces. Exact formation, tints, species of small spiders, scales, stats, facing, timers, which eggs hatch/drop hearts, gate bounds, cocoon site, princess appearances and fixed destinations are inferred. The owner PDF p.134 is a placeholder. No princess fight or Wuumba rescue visible. No all-clear condition."},
+    {"kind": "reconstructed", "evidence": "(R) 76 per spinner and 153 Queen as pickups, no flat victory coins. Use the filmed 250 Stars pending score scaling. Keep the class wheels rather than merging the alternate miniature wheel (WAuFAJdCCo4 110s, 234–252s); potion quantity from other dungeons. Battle Item Mystery Pack 10482 from startup/snapshot.json. Other bonus jobs follow the parallel tier-two set; only unrestricted equipment. Membership and exact score scaling not established."}
   ]
 }

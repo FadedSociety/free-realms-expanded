@@ -16,7 +16,7 @@ use std::path::Path;
 
 const MAX_JSON_BYTES: u64 = 1_048_576;
 const MAX_KINDS: usize = 64;
-const MAX_TABLES: usize = 32;
+const MAX_TABLES: usize = MAX_KINDS;
 const MAX_POOL: usize = 64;
 const MAX_GUARANTEED: usize = 8;
 /// Battle tiers 1 to 5 (dungeon / field battle `difficulty`).
@@ -52,6 +52,8 @@ pub struct Kind {
     pub heal_pct_max: Option<u32>,
     #[serde(default)]
     pub group: bool,
+    /// Automatic walk-over buff, keyed by status_effects.json.
+    pub status: Option<String>,
     pub energy: Option<u32>,
     pub area: Option<Area>,
     pub damage_by_tier: Option<Vec<f64>>,
@@ -63,6 +65,8 @@ pub struct Kind {
     pub speed_pct: Option<u32>,
     /// A coin pile: the coins it pays on pickup, by battle tier 1..5 (automatic kinds only).
     pub coins_by_tier: Option<Vec<u32>>,
+    /// A personal dungeon bag: one equally likely item definition, one unit, on walk-over.
+    pub item_pool: Option<Vec<i32>>,
     pub source: String,
 }
 
@@ -259,6 +263,15 @@ impl Kind {
         let coins = (self.coins_by_tier.as_ref()).is_none_or(|t| {
             self.auto && t.len() == TIERS && t.iter().all(|c| (1..=10_000).contains(c))
         });
+        let bag = self.item_pool.as_ref().is_none_or(|ids| {
+            self.auto
+                && self.coins_by_tier.is_none()
+                && self.heal_pct_max.is_none()
+                && self.energy.is_none()
+                && self.status.is_none()
+                && (1..=MAX_POOL).contains(&ids.len())
+                && ids.iter().enumerate().all(|(i, &id)| id > 0 && !ids[..i].contains(&id))
+        });
         self.model_id > 0
             && sourced(&self.source)
             // A stored kind is shown on the client's key slot, so it needs a
@@ -270,6 +283,7 @@ impl Kind {
             && self.icon_id.is_none_or(|v| i32::try_from(v).is_ok())
             && self.scale.is_none_or(|s| in_range(s, 0.25, 4.0))
             && self.heal_pct_max.is_none_or(|v| (1..=100).contains(&v))
+            && self.status.as_ref().is_none_or(|id| self.auto && !id.trim().is_empty())
             && self.energy.is_none_or(|v| (1..=100).contains(&v))
             && self.stun_ms.is_none_or(|v| (500..=10_000).contains(&v))
             && self.duration_ms.is_none_or(|v| (500..=30_000).contains(&v))
@@ -278,6 +292,7 @@ impl Kind {
             && burn
             && tiers
             && coins
+            && bag
     }
 }
 
@@ -287,6 +302,14 @@ impl Table {
             && self.guaranteed.len() <= MAX_GUARANTEED
             && self.guaranteed.iter().all(|k| kinds.contains_key(k))
             && self.rolls().all(|r| r.valid(kinds))
+            && self.bag_slots(kinds) <= 1
+    }
+
+    /// Multiple bag kinds in one weighted pool are alternatives, not additional drops.
+    pub(crate) fn bag_slots(&self, kinds: &BTreeMap<String, Kind>) -> usize {
+        let bag = |id: &String| kinds.get(id).is_some_and(|kind| kind.item_pool.is_some());
+        self.guaranteed.iter().filter(|id| bag(id)).count()
+            + self.rolls().filter(|roll| roll.pool.keys().any(bag)).count()
     }
 
     fn rolls(&self) -> impl Iterator<Item = &Roll> {

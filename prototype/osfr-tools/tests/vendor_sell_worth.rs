@@ -124,6 +124,7 @@ fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
         &[(RING, 1), (MALLET, 1), (ORE, 3), (STARTER, 1), (DRAGON, 1)],
     );
     let mut gateway = fixture.connect(state);
+    gateway.set_game_rules(Default::default());
 
     // Buy the generated necklace through 165/4 (`00c75ed0` field order), then open the shop
     // again: the Worth rows describe the bag at open.
@@ -146,7 +147,26 @@ fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
             .any(|packet| packet.starts_with(&[165, 0, 6, 0]) && packet[4..8] == [1, 0, 0, 0]),
         "the necklace buy succeeds"
     );
-    assert_eq!(inventory_of(&gateway).coins, 10_000 - 750);
+    assert_eq!(inventory_of(&gateway).coins, 10_000 - 675, "member necklace price");
+
+    // Changing tabs does not reopen the shop. Both cache writers must agree before then.
+    let check_listing = |packets: &[Vec<u8>]| {
+        let row = &decoded(packets)[&NECKLACE];
+        assert_eq!(listed(row), Some(resale(NECKLACE)));
+        assert_eq!(row.cost, 750);
+        let batch = packets.iter().find(|p| p.starts_with(&[35, 0, 37, 0])).unwrap();
+        let added = packets.iter().find(|p| p.starts_with(&[38, 0, 2, 0])).unwrap();
+        assert!(added.ends_with(&batch[12..]), "the inline grant replaced the sale quote");
+    };
+    check_listing(&bought);
+    let necklace = inventory_of(&gateway).items.into_iter()
+        .find(|item| item.definition_id == NECKLACE).unwrap();
+    let sale = send(&mut gateway, &sell_packet(0, necklace.id, 1));
+    let sold = &completions(&sale)[0];
+    assert_eq!(sold.price, resale(NECKLACE));
+    let restored = send(&mut gateway, &gateway_vendor::buy_back_packet(sold.transaction, 1));
+    check_listing(&restored);
+    assert_eq!(inventory_of(&gateway).coins, 10_000 - 675, "member necklace price");
 
     let replies = fixture.open_shop(&mut gateway);
     let owned = inventory_of(&gateway);
@@ -206,7 +226,7 @@ fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
     }
     assert_eq!(
         inventory_of(&gateway).coins,
-        10_000 - 750 + ring_paid + necklace_paid + 1,
+        10_000 - 675 + ring_paid + necklace_paid + 1,
         "ring, necklace and one ore paid; the starters paid 0"
     );
 }
@@ -338,6 +358,52 @@ fn rides_no_sale_rows_and_worn_items_are_refused_without_change() {
         assert_eq!(done.len(), 1, "a refused sell still answers 165/6");
         assert_ne!(done[0].result, RESULT_SUCCESS, "instance {instance} sold");
         assert_eq!(gateway.snapshot(), before, "a refused sell changed state");
+    }
+}
+
+#[test]
+fn member_quotes_survive_login_definition_requests_and_seasonal_grants() {
+    let fixture = Fixture::new(&[]);
+    let inventory = Inventory::load(&fixture.content, None).unwrap();
+    let login = decoded(&[inventory.definitions_packet()]);
+    // Same 10-coin base price as the captured row, but members pay all 10.
+    let part = &login[&2197];
+    assert_eq!((part.cost, part.member_discount), (10, 0));
+    let bowl = &login[&8];
+    assert_eq!((bowl.cost, bowl.member_discount), (15, 10));
+
+    let mut state = inventory.state().clone();
+    state.coins = 100;
+    let mut shop = CoinShop::new(
+        &fixture.content,
+        Inventory::load(&fixture.content, Some(state)).unwrap(),
+        StoreCatalogue::load(&data().join("stores.json")).unwrap(),
+        100,
+        None,
+        Wallet::default(),
+    ).unwrap();
+    shop.set_member_status(osfr_tools::game_rules::MembershipState::new(true, None));
+    shop.follow_events(|key| (key == "halloween").then_some(1));
+    let mut request = vec![165, 0, 2, 0];
+    request.extend(3_i32.to_le_bytes());
+    for id in [59_611_i32, 10_501, 69_827] {
+        request.extend(id.to_le_bytes());
+    }
+    let requested = decoded(&shop.handle(&request).unwrap().replies);
+    let dynamic = decoded(&shop.handle(&[165, 0, 8, 0]).unwrap().replies);
+    for (id, price) in [(59_611, 25), (10_501, 1), (69_827, 60)] {
+        let quote = &requested[&id];
+        assert_eq!((quote.cost, quote.member_discount), (price, 0), "{id}");
+        if id == 69_827 {
+            assert_eq!(dynamic[&id], *quote);
+        }
+        let before = shop.inventory().state().coins;
+        let buy = shop.handle(&gateway_vendor::coin_buy_packet(0, 0, id, 1)).unwrap();
+        assert_eq!(buy.result_code, RESULT_SUCCESS, "{id}");
+        assert_eq!(before - shop.inventory().state().coins, price as u32);
+        let granted = decoded(&buy.replies);
+        let row = &granted[&id];
+        assert_eq!((row.cost, row.member_discount), (price, 0), "{id}");
     }
 }
 

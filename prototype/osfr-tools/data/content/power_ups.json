@@ -1,6 +1,18 @@
 {
   "schema_version": 1,
   "kinds": {
+    "mesa_bag": {"model_id": 808, "auto": true, "name_id": 139650, "duration_ms": 500, "item_pool": [38836, 38838, 79376, 38849, 38860, 38844, 38823, 38822, 38824, 10482, 38827, 38835, 38825], "source": "FR_Place:Sandscale_Oasis (2012-11-01): named loot bag items. rWTxDOHv-eY 54s: Coyote Juice Bottle in combat. (R) Small bag 808, personal roll and equal weights; the job armor roll is on the bandit bonus."},
+    "mesa_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [6, 6, 6, 6, 6], "source": "rWTxDOHv-eY 156s: 6 coins. (R) Use the observed pile for each tier."},
+    "dome_bronze": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [4, 4, 4, 4, 4], "source": "MGbXhwbWFV4 60 s: 4 coins. (R) Use that observed amount for the PvE pile; other levels, boosts and party scaling unknown."},
+    "floren_elite": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [38, 38, 38, 38, 38], "source": "VbNvSzewTdI 86, 310 s: Vile Floren. (R) The snake pile at 130 s is blurred; amount inferred. (R) One observed amount across tiers."},
+    "floren_idol": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [250, 250, 250, 250, 250], "source": "VbNvSzewTdI 402–404 s: idol defeat. (R) One observed amount across tiers."},
+    "dome_gold": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [22, 22, 22, 22, 22], "source": "PQwyCEP7uWM 72 s: 22 coins. (R) Use that observed amount for the PvE pile; other levels, boosts and party scaling unknown."},
+    "damage_sword": {
+      "model_id": 746,
+      "auto": true,
+      "status": "damage_sword",
+      "source": "TjpDl22Lwpk 276.0–278.4 s: rotating blade with purple sparks by the rock; automatic on approach. Models.txt 746 powerup_damage_buff.adr, locale 103699."
+    },
     "health_small": {
       "model_id": 736,
       "auto": true,
@@ -52,6 +64,79 @@
       "speed_pct": 30,
       "source": "Model 1951 powerup_super_shield.adr; name 103799; description 103800 'prevents you from being hurt and increases your run speed for a few seconds'. (R) 5 s and +30% speed; mesh and icon are missing from the extracted pack set."
     },
+    "alpha_female_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [14, 14, 14, 14, 14],
+      "source": "Sheep Watch -zp-94_-ImE 1255–1257: 14 coins after the female falls."
+    },
+    "alpha_male_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [20, 20, 20, 20, 20],
+      "source": "Sheep Watch -zp-94_-ImE 1333–1334: 20 coins after the male falls."
+    },
+    "chillblaine_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [440, 440, 440, 440, 440],
+      "source": "dEZ9xaerhXg 315s and Dungeons_Battles Doc p.100: 440 coins after Chillblaine falls."
+    },
+    "trove_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [90, 90, 90, 90, 90],
+      "source": "qCG_K2piQgE 110–112s: wallet 421 to 511 after the Armored Robgoblin."
+    },
+    "mine_silver": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [17, 17, 17, 17, 17],
+      "source": "FR_Place_Deep_Mines: 17 per pile; ntfl7iPCKT8 184s shows 34 on collecting two."
+    },
+    "cave_silver": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [21, 21, 21, 21, 21],
+      "source": "R-92eVzRIGM 117–119s: visible gold pile, wallet 4901 to 4922. 152–154s: 21 coins from Calren."
+    },
+    "misty_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [25, 25, 25, 25, 25], "source": "FR Place: Misty Mountain: 25 per Broodmother or chest; UgBonM1p0Z0 84 s."},
+    "sweetwater_elite": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [31, 31, 31, 31, 31], "source": "f_g_J3CBXu8 34/60/140 s: +62 with member multiplier; FR Place: Sweetwater Climb 31."},
+    "sweetwater_boss": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [135, 135, 135, 135, 135], "source": "f_g_J3CBXu8 164 s: +270 with member multiplier; FR Place: Sweetwater Climb 135."},
+    "cellar_guard_wolf": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [35, 35, 35, 35, 35], "source": "FR Place: Tavern Cellar, ADuqe93Ric8 58 s: separate guard wolf coin drop."},
+    "cellar_cal": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [88, 88, 88, 88, 88], "source": "1glY4phUS-w 134 s: Cal drops 88; separate from member clear."},
+    "lair_spinner_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [76, 76, 76, 76, 76], "source": "xvWj10Yav6o 262–264s: Large Webspinner. (R) Constant across tiers."},
+    "lair_queen_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [153, 153, 153, 153, 153], "source": "WAuFAJdCCo4 226s, doubled at xvWj10Yav6o 382s: Arachnia. (R) Constant across tiers."},
+    "tanglewood_trainee_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [20, 20, 20, 20, 20], "source": "CamTHGBENk4 18–20 and 62–64s: Training Soldier. (R) Constant across tiers."},
+    "mugwort_elite_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [13, 13, 13, 13, 13], "source": "OawnLys6j-o: elite purse, separate from the members clear award. (R) Constant across tiers."},
+    "grexan_mother_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [98, 98, 98, 98, 98], "source": "uhTVdXTyarQ 42s: Spiderling Mother. (R) Constant across tiers."},
+    "grexan_boss_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [65, 65, 65, 65, 65], "source": "1qqVwVCxjGM 38s: Grexan. (R) Constant across tiers."},
+    "vale_fateeater_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [15, 15, 15, 15, 15], "source": "n5B-UbM6Rco 72–74s: Fateeater. (R) Constant across tiers."},
+    "treeleaf_vineclaw_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [48, 48, 48, 48, 48], "source": "fU5DUPYeUGk 238–240 and 320–324s: +96 with Power Hour. (R) Constant across tiers."},
+    "briar_wolf_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [37, 37, 37, 37, 37], "source": "aqvZX0lVUhY 48 and 80 s: 37 coins for the Briar Patch Wolf. (R) Same across tiers."},
+    "vilebloom_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [26, 26, 26, 26, 26], "source": "TrPEXI-fkiU 20 and 138 s: Coin Drop after a Vilebloom dies. FR_Place_Bristlewood_Glade gives 26 coins. (R) Use that value at all tiers."},
+    "mushroom_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [47, 47, 47, 47, 47], "source": "Uf9-gNfwEI4 70–72, 94–96 and 212–214 s: 47 coins per Giant Man Eating Fungus. (R) Use that run across tiers; tMgLd0Dxb5w 66 s shows a different payout."},
+    "fungus_golem_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [39, 39, 39, 39, 39], "source": "OrfNBeSJByM 106 and 276 s: 39 coins after the Fungus Golem. (R) Reuse across tiers."},
+    "haven_bouncer_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [9, 9, 9, 9, 9],
+      "source": "e9fd77v24Fk 100s: 9 coins, no boost icon. tyRJ6Vt2hac 72 and 212s: 18 with gold coin/up-arrow. (R) 9 base across tiers; apply the player's booster once at settlement. Automatic pickup, no extra exit payment."
+    },
+    "hedge_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [18, 18, 18, 18, 18],
+      "source": "8COnkBTNgfw 1:16 and 3:30: 18 coins after a Hedge Guardian falls."
+    },
+    "briarwood_five": {
+      "model_id": 841,
+      "auto": true,
+      "name_id": 139649,
+      "duration_ms": 500,
+      "coins_by_tier": [5, 5, 5, 5, 5],
+      "source": "ATNDJ0I3sf0 0:44 and 1:24: five coins from a ground pile."
+    },
+    "briarwood_three": {
+      "model_id": 841,
+      "auto": true,
+      "name_id": 139649,
+      "duration_ms": 500,
+      "coins_by_tier": [3, 3, 3, 3, 3],
+      "source": "KLx739bZjNs 1:08-1:10 and 1:28, ATNDJ0I3sf0 2:12: You receive 3 coins."
+    },
     "coins_small": {
       "model_id": 841,
       "auto": true,
@@ -71,6 +156,84 @@
     }
   },
   "tables": {
+    "mesa": {"health_roll": {"chance": 0.12, "pool": {"health_small": 85, "health_big": 15}}, "other_roll": {"chance": 0.18, "pool": {"energy": 15, "flame_wave": 12, "earth_shard": 12, "super_shield": 10, "mesa_bag": 40}}, "coin_roll": {"chance": 0.35, "pool": {"mesa_coins": 1}}, "source": "FR_Place:Sandscale_Oasis (2012-11-01): chances for coins or bags throughout the dungeon. (R) Standard health/coin chances and a separate utility or equipment roll."},
+    "dome_bronze": {"guaranteed": ["dome_bronze"], "source": "(R) MGbXhwbWFV4 60 s. One personal Coin Drop on defeat, not an additional win payment."},
+    "floren_elite": {"guaranteed": ["floren_elite"], "source": "(R) VbNvSzewTdI 86, 310 s: Vile Floren. (R) The snake pile at 130 s is blurred; amount inferred. No additional win payment."},
+    "floren_idol": {"guaranteed": ["floren_idol"], "source": "(R) VbNvSzewTdI 402–404 s: idol defeat. No additional win payment."},
+    "dome_gold": {"guaranteed": ["dome_gold"], "source": "(R) PQwyCEP7uWM 72 s. One personal Coin Drop on defeat, not an additional win payment."},
+    "hewey_flame": {"guaranteed": ["flame_wave"], "source": "_PEkuJgkSDw at 192/220 s and fktAs_GRrjM at 426/452 s: orange Flame Wave under the combatants during the lesson, not a kill roll."},
+    "cray_egg": {
+      "guaranteed": ["flame_wave"],
+      "source": "(R) Dungeons_Battles Doc p.106: one egg drops a consumable. 8-n-7P6VAHQ 02:13–02:18: rotating orange pickup; powerup_flame_wave.adr uses powerup_orange.xml. Type inferred."
+    },
+    "crest_sword": {
+      "guaranteed": ["damage_sword"],
+      "source": "(R) One filmed pickup on the Bone Bog climb, not evidence of a general enemy drop rate."
+    },
+    "nettleseed_nibbler": {
+      "coin_roll": { "chance": 0.35, "pool": { "briarwood_three": 100 } },
+      "source": "(R) KLx739bZjNs 0:44, 0:56 and 1:12 show small piles. Keep the standard chance; the recording establishes the amount, not the odds."
+    },
+    "alpha_female": {
+      "guaranteed": ["alpha_female_coins"],
+      "source": "(R) Sheep Watch: only the observed coin pile replaces the default elite rolls."
+    },
+    "alpha_male": {
+      "guaranteed": ["alpha_male_coins"],
+      "source": "(R) Sheep Watch: only the observed coin pile replaces the default boss heart."
+    },
+    "chillblaine": {
+      "guaranteed": ["chillblaine_coins"],
+      "source": "Frostfang Caverns: boss only, separate from the chest and wheel."
+    },
+    "trove_guard": {
+      "guaranteed": ["trove_coins"],
+      "source": "FR_Place_Robgoblin_Treasure_Trove: coins are earned by defeating the Armored Robgoblin."
+    },
+    "trove_pack": {
+      "health_roll": {"chance": 0.12, "pool": {"health_small": 85, "health_big": 15}},
+      "other_roll": {"chance": 0.1, "pool": {"energy": 30, "flame_wave": 25, "earth_shard": 25, "super_shield": 20}},
+      "source": "(R) Keep normal health and power-up rolls; only the Armored Robgoblin pays coins in the Trove."
+    },
+    "mine_guardian": {
+      "guaranteed": ["mine_silver"],
+      "source": "Deep Mines: five Robgoblin Wizards and Taraz, not every Robgoblin."
+    },
+    "cave_guardian": {
+      "guaranteed": ["cave_silver"],
+      "source": "FR_Place_The_Bat_Cave: 21 for each of three Elder Deep Bats and Calren. Not a second purse on exit."
+    },
+    "misty_coins": {"guaranteed": ["misty_coins"], "source": "FR Place: Misty Mountain: 25 per Broodmother or chest; UgBonM1p0Z0 84 s."},
+    "sweetwater_elite": {"guaranteed": ["sweetwater_elite"], "source": "f_g_J3CBXu8 34/60/140 s: +62 with member multiplier; FR Place: Sweetwater Climb 31."},
+    "sweetwater_boss": {"guaranteed": ["sweetwater_boss"], "source": "f_g_J3CBXu8 164 s: +270 with member multiplier; FR Place: Sweetwater Climb 135."},
+    "cellar_guard_wolf": {"guaranteed": ["cellar_guard_wolf"], "source": "FR Place: Tavern Cellar, ADuqe93Ric8 58 s: separate guard wolf coin drop."},
+    "cellar_cal": {"guaranteed": ["cellar_cal"], "source": "1glY4phUS-w 134 s: Cal drops 88; separate from member clear."},
+    "lair_spinner": {"guaranteed": ["lair_spinner_coins"], "source": "(R) Personal purse on defeat. xvWj10Yav6o 262–264s: Large Webspinner."},
+    "lair_queen": {"guaranteed": ["lair_queen_coins"], "source": "(R) Personal purse on defeat. WAuFAJdCCo4 226s, doubled at xvWj10Yav6o 382s: Arachnia."},
+    "tanglewood_trainee": {"guaranteed": ["tanglewood_trainee_coins"], "source": "(R) Personal purse on defeat. CamTHGBENk4 18–20 and 62–64s: Training Soldier."},
+    "mugwort_elite": {"guaranteed": ["mugwort_elite_coins"], "source": "(R) Personal purse on defeat. OawnLys6j-o: elite purse, separate from the members clear award."},
+    "grexan_mother": {"guaranteed": ["grexan_mother_coins"], "source": "(R) Personal purse on defeat. uhTVdXTyarQ 42s: Spiderling Mother."},
+    "grexan_boss": {"guaranteed": ["grexan_boss_coins"], "source": "(R) Personal purse on defeat. 1qqVwVCxjGM 38s: Grexan."},
+    "vale_fateeater": {"guaranteed": ["vale_fateeater_coins"], "source": "(R) Personal purse on defeat. n5B-UbM6Rco 72–74s: Fateeater."},
+    "treeleaf_vineclaw": {"guaranteed": ["treeleaf_vineclaw_coins"], "source": "(R) Personal purse on defeat. fU5DUPYeUGk 238–240 and 320–324s: +96 with Power Hour."},
+    "briar_wolf": {"guaranteed": ["briar_wolf_coins"], "source": "(R) Personal drop after each wolf, independent of the members-only clear payment."},
+    "vilebloom": {"guaranteed": ["vilebloom_coins"], "source": "(R) One personal pickup for each Vilebloom, not a payment on exit."},
+    "mushroom_fungus": {"guaranteed": ["mushroom_coins"], "source": "Uf9-gNfwEI4: each fungus drops its own pile, independent of the chest."},
+    "fungus_golem": {"guaranteed": ["fungus_golem_coins"], "source": "OrfNBeSJByM 106–128 s: separate golem and chest payouts."},
+    "haven_bouncer": {
+      "guaranteed": ["haven_bouncer_coins"],
+      "health_roll": {"chance": 0.25, "pool": {"health_small": 70, "health_big": 30}},
+      "other_roll": {"chance": 0.25, "pool": {"energy": 25, "flame_wave": 25, "earth_shard": 25, "super_shield": 25}},
+      "source": "(R) Coin award on both observed Bouncers. Retain elite non-coin odds; tyRJ6Vt2hac 212s also shows a heart."
+    },
+    "hedge_keeper": {
+      "guaranteed": ["hedge_coins"],
+      "source": "FR_Place_The_Snarling_Hedges: 18 per Guardian or Knight, not a separate 126 on exit."
+    },
+    "moldy_shamblers": {
+      "coin_roll": { "chance": 0.35, "pool": { "briarwood_five": 2, "briarwood_three": 1 } },
+      "source": "(R) ATNDJ0I3sf0 0:44, 1:24, 2:12. Observed denominations, estimated mix and standard chance."
+    },
     "standard": {
       "health_roll": { "chance": 0.12, "pool": { "health_small": 85, "health_big": 15 } },
       "other_roll": {

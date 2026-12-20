@@ -128,7 +128,8 @@ const RECEIVE_HOLD: f32 = 0.4;
 /// no animation at all.
 const SLIDE_MIDDLE: u8 = 37;
 const SLIDE_END: u8 = 38;
-const SLIDE_STEPS: [(f32, u8); 2] = [(0.32, SLIDE_MIDDLE), (0.37, SLIDE_END)];
+const SLIDE_STEPS: [(f32, u8); 2] =
+    [(0.32, SLIDE_MIDDLE), (crate::soccer_bots::SLIDE_DURATION, SLIDE_END)];
 const SLIDE_HOLD: f32 = 0.8;
 /// L955: how long the player's slide can still take the ball (R): the client slides them about
 /// 5 m over 0.7 s, and live resolved a tackle 0.1-0.4 s into the slide; we judged it once, at the
@@ -780,6 +781,7 @@ pub struct SoccerService {
     bot_stick: BTreeMap<u64, [i8; 2]>,
     bot_at: BTreeMap<u64, [f32; 3]>,
     bots_filled: bool,
+    lobby: bool,
     cancelled: bool,
     /// L940: the live setup records and whether the first kickoff has sent its steps.
     setup: Option<Setup>,
@@ -802,7 +804,7 @@ pub struct SoccerService {
     slides: Vec<(f32, u64, u8)>,
     /// L955: the player's slide tackle while it can still land (player, until), and when each
     /// player's next slide counts.
-    sliding: Option<(u64, f32)>,
+    sliding: BTreeMap<u64, f32>,
     slide_ready: BTreeMap<u64, f32>,
     /// R relay bookkeeping: last holder reported on the service wire (`0` none).
     last_holder: u64,
@@ -825,6 +827,7 @@ impl SoccerService {
             bot_stick: BTreeMap::new(),
             bot_at: BTreeMap::new(),
             bots_filled: false,
+            lobby: false,
             cancelled: false,
             offer_card: (0, 0, 0, 1),
             setup: None,
@@ -838,7 +841,7 @@ impl SoccerService {
             ball_effect: [0.0; 2],
             kick_hold: BTreeMap::new(),
             slides: Vec::new(),
-            sliding: None,
+            sliding: BTreeMap::new(),
             slide_ready: BTreeMap::new(),
             last_holder: NO_HOLDER,
         })
@@ -853,19 +856,11 @@ impl SoccerService {
     /// reach of an opposing carrier steals the ball and knocks the carrier down; anything else
     /// (out of reach, no carrier, not in play) changes nothing.
     pub fn player_tackle(&mut self, player: u64) -> io::Result<Vec<ServiceEvent>> {
-        if self.cancelled || self.authority.phase() != MatchPhase::Running {
+        if !self.sessions.contains_key(&player) || self.authority.phase() != MatchPhase::Running {
             return Ok(Vec::new());
         }
-        // L955: a juking carrier dodges it. The bots' protect window after winning the ball stops
-        // their back-and-forth steals; the player's tackle ignores it (it read as the ball never
-        // coming loose).
         let now = self.authority.server_time();
-        let dodging = |carrier: u64| {
-            self.bot_memory
-                .get(&carrier)
-                .is_some_and(|m| now < m.dodge_until)
-        };
-        if self.authority.possession().is_some_and(dodging)
+        if self.tackle_blocked(player, now)
             || self
                 .slide_ready
                 .get(&player)
@@ -876,9 +871,18 @@ impl SoccerService {
         self.slide_ready.insert(player, now + SLIDE_COOLDOWN);
         let events = self.land_tackle(player)?;
         if events.is_empty() {
-            self.sliding = Some((player, now + PLAYER_SLIDE_WINDOW));
+            self.sliding.insert(player, now + PLAYER_SLIDE_WINDOW);
         }
         Ok(events)
+    }
+
+    // Check at slide start and again at contact: either player can change state in between.
+    // Only bots respect the additional protection window after a steal.
+    fn tackle_blocked(&self, player: u64, now: f32) -> bool {
+        self.bot_memory.get(&player).is_some_and(|m| now < m.down_until)
+            || self.authority.possession()
+                .and_then(|carrier| self.bot_memory.get(&carrier))
+                .is_some_and(|m| now < m.dodge_until)
     }
 
     /// L955: the player's tackle against the carrier as things stand; nothing when it misses. A
@@ -889,7 +893,7 @@ impl SoccerService {
         let Some(victim) = self.authority.tackle(player, reach)? else {
             return Ok(Vec::new());
         };
-        self.sliding = None;
+        self.sliding.remove(&player);
         crate::soccer_bots::won_by_tackle(&mut self.bot_memory, player, victim, now);
         self.last_holder = player;
         let mut events = vec![
@@ -917,7 +921,7 @@ impl SoccerService {
     /// L955: the player's own juke (client 76/14 states 4-6, the Ctrl dodge): no tackle lands on
     /// them for `soccer_bots::DODGE_TIME`. A juke that counts is a dodge on the results board.
     pub fn player_juke(&mut self, player: u64) -> Vec<ServiceEvent> {
-        if self.cancelled || self.authority.phase() != MatchPhase::Running {
+        if !self.sessions.contains_key(&player) || self.authority.phase() != MatchPhase::Running {
             return Vec::new();
         }
         let now = self.authority.server_time();
@@ -1095,7 +1099,9 @@ impl SoccerService {
     /// relays for the joining session. Duplicate joins, an
     /// out-of-range team and a taken slot are refused before any mutation.
     pub fn join(&mut self, session: u64, team: u32, slot: u32) -> io::Result<Vec<ServiceEvent>> {
-        if self.cancelled || self.bots_filled || session == 0 || session >= BOT_ID_BASE {
+        if self.cancelled || self.bots_filled || self.phase() != MatchPhase::Kickoff
+            || session == 0 || session >= BOT_ID_BASE
+        {
             return Err(invalid("soccer session cannot join this match"));
         }
         if self.sessions.contains_key(&session) {
@@ -1118,6 +1124,30 @@ impl SoccerService {
         Ok(events)
     }
 
+    /// A lobby fills the field slots on alternate sides, in seat order.
+    /// A bad seat or pitch must not leave a partial team.
+    pub fn join_lobby(&mut self, seats: &[u64]) -> io::Result<Vec<ServiceEvent>> {
+        if !(2..=2 * crate::soccer_bots::KEEPER_SLOT as usize).contains(&seats.len())
+            || !self.sessions.is_empty()
+            || !self.authority.config().bot_ai
+        {
+            return Err(invalid("soccer lobby roster is invalid"));
+        }
+        let mut staged = self.clone();
+        staged.lobby = true;
+        let mut roster = Vec::new();
+        for (i, &guid) in seats.iter().enumerate() {
+            roster.extend(staged.join(guid, (i % 2) as u32, (i / 2) as u32)?);
+        }
+        roster.extend(staged.fill_open_slots()?);
+        *self = staged;
+        Ok(roster)
+    }
+
+    pub(crate) fn humans(&self) -> impl Iterator<Item = u64> + '_ {
+        self.sessions.keys().copied()
+    }
+
     /// R: fill every open 4v4 roster slot with server bots for solo play. Bots
     /// never submit client intents; with `bot_ai` they play (`soccer_bots`).
     pub fn fill_bots_for_solo(&mut self, session: u64) -> io::Result<Vec<ServiceEvent>> {
@@ -1129,13 +1159,17 @@ impl SoccerService {
         {
             return Err(invalid("soccer solo bot fill is not available"));
         }
+        self.fill_open_slots()
+    }
+
+    fn fill_open_slots(&mut self) -> io::Result<Vec<ServiceEvent>> {
         let mut fill = Vec::new();
         for team in 0..2 {
             for slot in 0..TEAM_SLOT_COUNT {
                 if self
                     .sessions
-                    .get(&session)
-                    .is_some_and(|entry| entry.team == team && entry.slot == slot)
+                    .values()
+                    .any(|entry| entry.team == team && entry.slot == slot)
                 {
                     continue;
                 }
@@ -1161,9 +1195,28 @@ impl SoccerService {
             });
         }
         self.bots_filled = true;
+        events.extend(self.line_up_humans()?);
         let lined = crate::soccer_bots::line_up(&mut self.authority, &self.bots)?;
         events.extend(snapped(self.bot_poses(lined, true, 0.0)));
         Ok(events)
+    }
+
+    /// Seed the movement budget at each field player's own spot, not the single
+    /// solo spawn. A restart or a side change moves the same players together.
+    fn line_up_humans(&mut self) -> io::Result<Vec<ServiceEvent>> {
+        if !self.lobby {
+            return Ok(Vec::new());
+        }
+        let players = self.humans().collect();
+        let mut poses = Vec::with_capacity(self.sessions.len());
+        for event in crate::soccer_bots::line_up(&mut self.authority, &players)? {
+            if let crate::soccer_bots::BotEvent::Moved { player, position, facing, speed } = event {
+                poses.push(ServiceEvent::PlayerPos {
+                    player, position, facing, speed, time: self.authority.server_time(), snap: true,
+                });
+            }
+        }
+        Ok(poses)
     }
 
     /// L955: the team-mate a kick is passed to, as the client picks it (`00b77480`: the mate best
@@ -1314,11 +1367,7 @@ impl SoccerService {
                 });
             }
             // L948: a kicker shows its kick first; then its state goes out again.
-            if self
-                .kick_hold
-                .get(&player)
-                .is_some_and(|until| time < *until)
-            {
+            if !force && self.kick_hold.get(&player).is_some_and(|until| time < *until) {
                 continue;
             }
             let after_kick = self.kick_hold.remove(&player).is_some();
@@ -1382,6 +1431,7 @@ impl SoccerService {
             },
         );
         (spec.name_id, spec.icon_id, spec.description_id, spec.difficulty) = self.offer_card;
+        spec.hidden_offer = self.lobby;
         let offered = runs.offer(spec)?;
         if !offered.accepted {
             return Err(invalid("soccer minigame offer was refused"));
@@ -1398,8 +1448,17 @@ impl SoccerService {
         Ok(offered)
     }
 
-    /// Route shared 39/* lifecycle messages to MinigameRuns. A cancellation or a quit in play
-    /// also removes the soccer roster entry and releases any held ball.
+    /// A room's countdown already supplied Go. Only the authenticated seat's
+    /// Loaded may start its encounter; the shared pitch still waits on the others.
+    pub(crate) fn loaded_in_lobby(&mut self, guid: u64) -> io::Result<Vec<Vec<u8>>> {
+        let run = self.runs.get_mut(&guid).ok_or_else(|| invalid("soccer seat has no offer"))?;
+        let started = run.runs.start(run.instance_id)?;
+        self.mark_ready(guid)?;
+        Ok(started.replies)
+    }
+
+    /// Route shared 39/* lifecycle messages to MinigameRuns. A cancellation
+    /// or quit relinquishes control even if the player stays on the loss screen.
     pub fn handle_minigame_lifecycle(
         &mut self,
         session: u64,
@@ -1439,6 +1498,16 @@ impl SoccerService {
     /// R adapter: complete the generic start handshake. The match begins when
     /// all connected humans have reached Playing; local bots need no run.
     pub fn mark_started(&mut self, session: u64) -> io::Result<Vec<ServiceEvent>> {
+        self.mark_ready(session)?;
+        if self.ready() {
+            self.start()
+        } else {
+            Ok(Vec::new())
+        }
+    }
+
+    /// Hosted kickoff is published once from the World's clock, not to the last seat alone.
+    pub(crate) fn mark_ready(&mut self, session: u64) -> io::Result<()> {
         if self.cancelled {
             return Err(invalid("soccer match is cancelled"));
         }
@@ -1450,16 +1519,11 @@ impl SoccerService {
         if !started.changed {
             return Err(invalid("soccer minigame is not starting"));
         }
-        let all_ready = self.sessions.keys().all(|guid| {
-            self.runs
-                .get(guid)
-                .is_some_and(|run| run.runs.state(run.instance_id) == Some(RunState::Playing))
-        });
-        if all_ready {
-            self.start()
-        } else {
-            Ok(Vec::new())
-        }
+        Ok(())
+    }
+
+    pub(crate) fn ready(&self) -> bool {
+        !self.sessions.is_empty() && self.humans().all(|id| self.run_state(id) == Some(RunState::Playing))
     }
 
     /// Settle the terminal score through MinigameRuns and rewards. The grant is
@@ -1489,9 +1553,8 @@ impl SoccerService {
         }
     }
 
-    /// Session departure. The roster entry is removed; if the leaver held the
-    /// ball it is released at the authoritative position. The relay fields are
-    /// R because the client reader does not establish server output values.
+    /// A lobby keeps the same on-pitch actor under AI control, including possession.
+    /// The departing controller loses its run and all client input rights.
     pub fn leave(&mut self, session: u64) -> io::Result<Vec<ServiceEvent>> {
         if self.sessions.remove(&session).is_none() {
             return Err(invalid("soccer session is not joined"));
@@ -1499,25 +1562,26 @@ impl SoccerService {
         if let Some(run) = self.runs.get_mut(&session) {
             let _ = run.runs.disconnect();
         }
+        self.sliding.remove(&session);
+        self.slide_ready.remove(&session);
+        self.cancelled = self.sessions.is_empty();
+        if self.lobby && !self.cancelled && self.phase() != MatchPhase::Finished {
+            self.bots.insert(session);
+            return Ok(Vec::new());
+        }
         let released = self.authority.possession() == Some(session);
         let ball = self.authority.ball_position();
         self.authority.unregister(session)?;
         if self.last_holder == session {
             self.last_holder = NO_HOLDER;
         }
-        if self.sliding.is_some_and(|(player, _)| player == session) {
-            self.sliding = None;
-        }
-        self.slide_ready.remove(&session);
         if released {
-            self.cancelled = self.sessions.is_empty();
             Ok(vec![ServiceEvent::FreeBall {
                 position: ball,
                 scale: FREE_BALL_SCALE,
                 previous: session,
             }])
         } else {
-            self.cancelled = self.sessions.is_empty();
             Ok(Vec::new())
         }
     }
@@ -1527,8 +1591,7 @@ impl SoccerService {
         self.disconnect(session)
     }
 
-    /// Disconnect cancels that player's run without reward and removes them
-    /// from authority. A solo match is cancelled when no human remains.
+    /// Disconnect never pays; no human left cancels the match.
     pub fn disconnect(&mut self, session: u64) -> io::Result<Vec<ServiceEvent>> {
         self.leave(session)
     }
@@ -1539,13 +1602,7 @@ impl SoccerService {
         if self.cancelled {
             return Err(invalid("soccer match is cancelled"));
         }
-        if self.sessions.is_empty()
-            || self.sessions.keys().any(|guid| {
-                self.runs.get(guid).map_or(true, |run| {
-                    run.runs.state(run.instance_id) != Some(RunState::Playing)
-                })
-            })
-        {
+        if !self.ready() {
             return Err(invalid("soccer minigame start handshake is incomplete"));
         }
         self.authority.kickoff()?;
@@ -1573,7 +1630,10 @@ impl SoccerService {
             .values_mut()
             .for_each(crate::soccer_bots::BotMemory::forget_plans);
         self.slides.clear();
-        self.sliding = None;
+        self.sliding.clear();
+        if !opening {
+            events.extend(self.line_up_humans()?);
+        }
         let poses = self.bot_poses(lined, true, 0.0);
         events.extend(if opening { snapped(poses) } else { poses });
         events.extend(self.ball_drop());
@@ -1594,7 +1654,8 @@ impl SoccerService {
             .values_mut()
             .for_each(crate::soccer_bots::BotMemory::forget_plans);
         self.slides.clear();
-        self.sliding = None;
+        self.sliding.clear();
+        events.extend(self.line_up_humans()?);
         events.extend(self.bot_poses(lined, true, 0.0));
         events.extend(self.ball_drop());
         events.push(self.game_time());
@@ -1609,14 +1670,28 @@ impl SoccerService {
         if self.cancelled {
             return Err(invalid("soccer match is cancelled"));
         }
-        let before_phase = self.authority.phase();
-        let before_score = self.authority.score();
-        let mut before_possession = self.authority.possession();
-        let mut previous_holder = self.last_holder;
-        // L932: the bots act on the match before it advances; a refused step moves nobody.
         if !(dt > 0.0 && dt <= self.authority.config().physics.max_tick) {
             return Err(invalid("soccer tick step is out of range"));
         }
+        if self.authority.phase() != MatchPhase::Running {
+            return Err(invalid("soccer tick requires a running match"));
+        }
+        // The authority checks the clock before ball motion. A whistle must likewise
+        // precede bot actions, pending tackles and their scoreboard updates.
+        if dt >= self.remaining() {
+            self.authority.advance(dt)?;
+            self.last_holder = NO_HOLDER;
+            let mut events = match self.authority.phase() {
+                MatchPhase::HalfTime => self.stages(&[8]),
+                MatchPhase::Finished => self.stages(&[10]),
+                _ => return Err(invalid("match clock expired without a whistle")),
+            };
+            events.push(self.game_time());
+            return Ok(events);
+        }
+        let before_score = self.authority.score();
+        let mut before_possession = self.authority.possession();
+        let mut previous_holder = self.last_holder;
         let acted =
             crate::soccer_bots::step(&mut self.authority, &self.bots, &mut self.bot_memory, dt)?;
         let mut bot_events = Vec::new();
@@ -1700,24 +1775,29 @@ impl SoccerService {
             let after = SLIDE_STEPS.iter().find(|s| s.1 == state).map_or(0.0, |s| s.0);
             bot_events.push(self.show(bot, state, SLIDE_HOLD - after));
         }
-        if let Some((player, until)) = self.sliding {
-            if time > until {
-                self.sliding = None;
-            } else {
-                let landed = self.land_tackle(player)?;
-                if !landed.is_empty() {
-                    // Its free and acquire are out: the change below must not send them again.
-                    before_possession = self.authority.possession();
-                    previous_holder = self.last_holder;
-                }
-                counted.extend(landed);
+        self.sliding.retain(|_, until| time <= *until);
+        for player in self.sliding.keys().copied().collect::<Vec<_>>() {
+            if self.tackle_blocked(player, time) {
+                continue;
             }
+            let landed = self.land_tackle(player)?;
+            if !landed.is_empty() {
+                // Its free and acquire are out: the change below must not send them again.
+                before_possession = self.authority.possession();
+                previous_holder = self.last_holder;
+            }
+            counted.extend(landed);
         }
         bot_events.extend(self.bot_poses(acted, false, dt));
         let toucher = self.authority.last_touch();
         let carried = self.authority.ball_velocity();
         let passed_to = self.authority.live_pass();
-        self.authority.advance(dt)?;
+        // A diving keeper is stationary, not knocked down: it can still make the save.
+        let memory = &self.bot_memory;
+        self.authority.advance_with(dt, |id, slot| {
+            slot == crate::soccer_bots::KEEPER_SLOT
+                || memory.get(&id).is_none_or(|mind| time >= mind.down_until)
+        })?;
 
         if self.authority.score() != before_score {
             for participant in self.runs.values_mut() {
@@ -1818,14 +1898,6 @@ impl SoccerService {
             {
                 self.ball_sent_at = time;
                 events.push(self.ball(IN_PLAY, self.authority.ball_velocity(), false));
-            }
-        }
-        // L946: the half-time board and the end of the match.
-        if before_phase == MatchPhase::Running {
-            match self.authority.phase() {
-                MatchPhase::HalfTime => events.extend(self.stages(&[8])),
-                MatchPhase::Finished => events.extend(self.stages(&[10])),
-                _ => {}
             }
         }
         events.push(self.game_time());

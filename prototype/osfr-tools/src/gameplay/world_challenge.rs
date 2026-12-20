@@ -80,6 +80,10 @@ impl State {
         })
     }
 
+    pub(super) fn playing(&self) -> bool {
+        self.session.is_some()
+    }
+
     /// A reconnect drops whatever was up, unpaid; the new client holds no state of it.
     pub(super) fn reset(&mut self) {
         self.session = None;
@@ -158,10 +162,24 @@ impl Gameplay {
         }
     }
 
+    // Trina's timed courses are not the team queue. They need both events, even
+    // after the start screen has opened and before the journal is reconciled.
+    fn challenge_season_open(&self, id: u32) -> bool {
+        !world_challenge::snowball_round(id)
+            || (self.event_running("twelve_days") && self.event_running("snow_days"))
+    }
+
     fn challenge_available(&self, id: u32) -> bool {
-        !crate::world_challenge::snowball_round(id)
-            || (self.event_running("twelve_days")
-                && self.event_running("snow_days")
+        if matches!(id, world_challenge::FLU_SEASON | world_challenge::MASTERLESS_NINJA) {
+            let job = if id == world_challenge::MASTERLESS_NINJA { 2 } else { 11 };
+            return self.active_profile() == Some(job)
+                && self.npc_quests.as_ref().is_some_and(|engine| engine.wants_minigame(id));
+        }
+        if crate::world_challenge::bucket_quest(id).is_some() {
+            return crate::world_challenge::bucket_unlocked(id, self.npc_quests.as_ref());
+        }
+        !world_challenge::snowball_round(id)
+            || (self.challenge_season_open(id)
                 && self.npc_quests.as_ref().is_some_and(|engine| engine.wants_minigame(id)))
     }
 
@@ -209,11 +227,15 @@ impl Gameplay {
             return Ok(refuse(BUSY));
         }
         self.world_challenge.offered = Some(Offered { id, instance, zone });
-        Ok(Outcome {
-            replies: offer.replies,
-            changed: true,
-            ..Outcome::default()
-        })
+        let mut out = Outcome { changed: true, ..Outcome::default() };
+        if let Some(quest) = crate::world_challenge::bucket_quest(id)
+            && let Some(engine) = &mut self.npc_quests
+        {
+            let result = engine.use_bucket(quest, giver)?;
+            self.append_npc_quest_outcome_synced(result, &mut out)?;
+        }
+        out.replies.extend(offer.replies);
+        Ok(out)
     }
 
     /// The daily wheel's and the in-world challenge's client packets.
@@ -241,13 +263,31 @@ impl Gameplay {
         let Some(offered) = self.world_challenge.offered else {
             return Ok(None);
         };
-        if inner.starts_with(&[26, 0, 8, 0]) {
-            let step = npc_interaction::decode_npc_interact_26_8(inner)
-                .ok()
-                .zip(self.world_challenge.session.as_mut())
-                .and_then(|(request, session)| {
-                    session.click(request.target, character.position, now_ms)
-                });
+        if inner.starts_with(&[26, 0, 8, 0]) && self.world_challenge.playing() {
+            if self.pursuit_interrupted(offered, character) {
+                let mut out = Outcome::default();
+                self.finish_world_challenge(End::Left, now_ms, character.guid, &mut out);
+                return Ok(Some(out));
+            }
+            let step = npc_interaction::decode_npc_interact_26_8(inner).ok().and_then(|request| {
+                // A click can beat the next tick after zoning. Never score it against
+                // the old course or swallow a regular NPC click in the new zone.
+                if offered.zone != character.zone_id || !self.challenge_season_open(offered.id) {
+                    return world_challenge::is_challenge_prop(request.target).then_some(Step {
+                        end: Some(End::Left),
+                        ..Step::default()
+                    });
+                }
+                // Resolve shared buckets through the visible actor table, not a guessed key.
+                let target = if crate::world_challenge::bucket_quest(offered.id).is_some()
+                    && !crate::world_challenge::is_challenge_prop(request.target)
+                {
+                    self.content_npc_key(request.target)?
+                } else {
+                    request.target
+                };
+                self.world_challenge.session.as_mut()?.click(target, character.position, now_ms)
+            });
             return match step {
                 Some(step) => Ok(Some(self.world_challenge_step(step, character, now_ms))),
                 None => Ok(None),
@@ -255,14 +295,25 @@ impl Gameplay {
         }
         let runs = &self.world_challenge.runs;
         // Closing the start screen sends 26/42 and then 39/6: only the 39/6 answers it.
-        let close = inner == [26, 0, 42, 0]
-            && !matches!(runs.state(offered.instance), None | Some(RunState::Offered));
+        // A finished course doesn't block a new activity. After its 39/7 ack,
+        // the next unnumbered Close can belong to that newer game (e.g. Seaside
+        // Mail Sorting after Invitation Investigation), not the old results.
+        let close = inner == [26, 0, 42, 0] && match runs.state(offered.instance) {
+            None | Some(RunState::Offered) => false,
+            Some(RunState::Won | RunState::Lost) => !self.activity_busy(),
+            _ => true,
+        };
         if !(runs.names_run(inner) || close) {
             return Ok(None);
         }
         // Quitting mid-game still needs the 39/18, or the client's HUD never comes back
         // (`009bf190`; the same trap as `minigame.rs`'s closing note).
         if inner.starts_with(&[39, 0, 6]) && self.world_challenge.session.is_some() {
+            // names_run also recognizes the previous instance. Only the current
+            // run's complete Leave may bypass handle_client to show a loss.
+            if inner[3..7] != offered.instance.to_le_bytes() || inner[7..] != [0xff; 8] {
+                return Ok(Some(Outcome::default()));
+            }
             let mut out = Outcome::default();
             self.finish_world_challenge(End::Left, now_ms, character.guid, &mut out);
             return Ok(Some(out));
@@ -283,6 +334,9 @@ impl Gameplay {
                 // The player left the game: its things and HUD go, and no verdict is shown.
                 if let Some(session) = self.world_challenge.session.take() {
                     out.replies.extend(session.cleanup_packets());
+                    if session.challenge().pursuit().is_some() {
+                        self.set_pursued_giver(None, &mut out)?;
+                    }
                 }
                 self.world_challenge.offered = None;
                 out.replies.extend(run.replies);
@@ -291,6 +345,21 @@ impl Gameplay {
             _ => out.replies.extend(run.replies),
         }
         Ok(Some(out))
+    }
+
+    /// A stale interaction after zoning, changing jobs or abandoning the quest cannot score.
+    fn pursuit_interrupted(&self, offered: Offered, character: &CharacterState) -> bool {
+        offered.id == world_challenge::MASTERLESS_NINJA && self.world_challenge.playing()
+            && (offered.zone != character.zone_id || !self.challenge_available(offered.id))
+    }
+
+    /// Per-viewer: the shared writer sees the revision, the local writer refreshes immediately.
+    fn set_pursued_giver(&mut self, key: Option<u64>, out: &mut Outcome) -> io::Result<()> {
+        if let Some(view) = &mut self.npc_visibility {
+            view.set_challenge_giver_hidden(key);
+            out.replies.extend(view.refresh()?);
+        }
+        Ok(())
     }
 
     /// Go was pressed: lay the run out around the giver, or refuse it where it cannot be.
@@ -307,7 +376,10 @@ impl Gameplay {
         ) else {
             return Ok(());
         };
-        let Some(row) = content.get(offered.id).filter(|_| self.challenge_available(offered.id)).cloned() else {
+        let Some(row) = content.get(offered.id)
+            .filter(|_| offered.zone == character.zone_id && self.challenge_available(offered.id))
+            .cloned()
+        else {
             self.world_challenge.cancel(out, UNAVAILABLE);
             return Ok(());
         };
@@ -318,13 +390,25 @@ impl Gameplay {
             self.world_challenge.cancel(out, UNAVAILABLE);
             return Ok(());
         };
-        if !Session::within_start_range(&tuning, giver, character.position) {
+        if !Session::within_start_range(&tuning, giver, character.position)
+            || (row.pursuit().is_some()
+                && (offered.zone != character.zone_id
+                    || !interaction.is_some_and(|npcs| {
+                        npcs.in_reach(row.giver, character.zone_id, character.position)
+                    })))
+        {
             self.world_challenge.cancel(out, FAR);
             return Ok(());
         }
         let recipients = (row.stages.iter())
-            .flat_map(|stage| &stage.recipients)
-            .filter_map(|key| Some((*key, interaction?.location(*key)?.1)))
+            .flat_map(|stage| stage.recipients.iter().copied().chain(stage.bucket.map(|b| b.key)))
+            .filter_map(|key| {
+                let position = interaction
+                    .and_then(|npcs| npcs.location(key))
+                    .map(|(_, at)| at)
+                    .or_else(|| self.npc_visibility.as_ref()?.actor_position(key))?;
+                Some((key, position))
+            })
             .collect();
         let zone = character.zone_id;
         let terrain = self.terrain.clone();
@@ -361,6 +445,9 @@ impl Gameplay {
         npc_event(serde_json::json!({
             "event": "world_challenge_laid", "id": row.id, "stages": session.laid_positions()
         }));
+        if row.pursuit().is_some() {
+            self.set_pursued_giver(Some(row.giver), out)?;
+        }
         let (before, after) = session.start_packets();
         out.replies.extend(before);
         out.replies.extend(ack);
@@ -379,15 +466,18 @@ impl Gameplay {
         out: &mut Outcome,
     ) {
         out.replies.extend(self.daily_wheel.day_rollover()); // the wheel's count at UTC midnight
-        let Some(session) = self.world_challenge.session.as_mut() else {
-            let state = &mut self.world_challenge;
-            if state.offered.is_some_and(|o| {
-                o.zone != character.zone_id && state.runs.state(o.instance) == Some(RunState::Offered)
-            }) {
-                state.cancel(out, UNAVAILABLE);
+        let Some(offered) = self.world_challenge.offered else { return };
+        if self.world_challenge.playing() {
+            if self.pursuit_interrupted(offered, character) || !self.challenge_season_open(offered.id) {
+                self.finish_world_challenge(End::Left, now_ms, character.guid, out);
+                return;
             }
-            return;
-        };
+        } else if self.world_challenge.runs.state(offered.instance) == Some(RunState::Offered)
+            && (offered.zone != character.zone_id || !self.challenge_season_open(offered.id))
+        {
+            self.world_challenge.cancel(out, UNAVAILABLE);
+        }
+        let Some(session) = self.world_challenge.session.as_mut() else { return };
         let step = session.tick(character.zone_id, character.position, now_ms);
         out.replies.extend(step.packets);
         if let Some(end) = step.end {
@@ -414,6 +504,8 @@ impl Gameplay {
     /// Settle on a staged copy, so a refusal part-way changes nothing. A run that cannot settle
     /// is dropped with its course taken away, not retried every tick.
     fn finish_world_challenge(&mut self, end: End, now_ms: u64, player: u64, out: &mut Outcome) {
+        let reveal = self.world_challenge.session.as_ref()
+            .is_some_and(|s| s.challenge().pursuit().is_some());
         let mut staged = self.clone();
         let mut settled = Outcome::default();
         match staged.settle_world_challenge(end, now_ms, player, &mut settled) {
@@ -430,6 +522,11 @@ impl Gameplay {
                 }
                 self.world_challenge.cancel(out, UNPAID);
             }
+        }
+        if reveal && let Err(error) = self.set_pursued_giver(None, out) {
+            npc_event(serde_json::json!({
+                "event": "world_challenge_giver_refresh_failed", "error": error.to_string()
+            }));
         }
     }
 
@@ -448,14 +545,20 @@ impl Gameplay {
         };
         let row = Arc::clone(session.challenge());
         let won = end == End::Won && self.challenge_available(row.id);
-        let verdict = Verdict {
+        let grant = self.challenge_grant(&row, &session, now_ms, player);
+        let snapshot = self.reward_snapshot();
+        // apply_grant raises the base amounts once. Display the same settlement-time
+        // boost, including a scroll bought after the offer or expired during the run.
+        let mut verdict = Verdict {
             won,
-            stars: if won { session.xp() } else { 0 },
+            stars: if won && !grant.job_xp.is_empty() {
+                snapshot.boost.stars(session.xp())
+            } else {
+                0
+            },
             elapsed: session.elapsed_seconds(now_ms),
             score: session.done(),
         };
-        let grant = self.challenge_grant(&row, &session, now_ms, player);
-        let snapshot = self.reward_snapshot();
         let runs = &mut self.world_challenge.runs;
         let paid = if won {
             runs.finish(offered.instance, &verdict, Some((&snapshot, &grant)))
@@ -467,18 +570,17 @@ impl Gameplay {
             Some(run) => run,
             None if won => {
                 out.replies.push(chat::system(UNPAID));
+                verdict.stars = 0;
                 runs.finish_win_without_reward(offered.instance, &verdict)?
             }
             None => runs.finish(offered.instance, &verdict, None)?,
         };
-        out.replies.extend(session.ending_packets(won, now_ms));
+        out.replies.extend(session.ending_packets(won.then_some(verdict.stars), now_ms));
         if run.reward_state.is_some() {
             // The score screen's rewards tab reads the bundle this replaces.
             let mut spec = row.run_spec(session.xp());
-            spec.reward_bundles = row.bundles(
-                Some((row.coins.saturating_add(session.bonus_coins(now_ms)), session.xp())),
-                session.xp(),
-            );
+            let coins = snapshot.boost.coins(grant.coins);
+            spec.reward_bundles = row.bundles(Some((coins, verdict.stars)), session.xp());
             out.replies
                 .push(minigame::reward_update_packet(offered.instance, &spec)?);
         }

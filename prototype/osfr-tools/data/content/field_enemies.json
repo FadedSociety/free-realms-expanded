@@ -428,7 +428,9 @@
       "respawn_seconds": 30,
       "aggro_range": 10.0,
       "quest_ids": [
-        3030007
+        3030007,
+        3010010,
+        3090015
       ],
       "source": [
         {
@@ -449,15 +451,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) present only while Brawler: Delinquent Dilemma (3030007) is active, per the owner's field notes (overworld enemies belong to active quests)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) L1192: a Hooligan Delinquent (definition 4154, was the Alpha Wolf's 930050); a Battle Starter on the wiki whose battle is Hooligan Brawling Club! (fight 14017, the hut 100000004156, about 147 m away)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 528–530s: an Archer with All Around Win clicks a Delinquent under the tree to start Hooligan Brawling Club!"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Share the non-hostile selectors with the Brawler and Medic assignments for these same Delinquents. No outdoor kill credit."
         }
       ],
       "attacks_in_overworld": false,
@@ -483,7 +489,9 @@
       "respawn_seconds": 30,
       "aggro_range": 10.0,
       "quest_ids": [
-        3030007
+        3030007,
+        3010010,
+        3090015
       ],
       "source": [
         {
@@ -504,15 +512,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) present only while Brawler: Delinquent Dilemma (3030007) is active, per the owner's field notes (overworld enemies belong to active quests)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) L1192: a Hooligan Delinquent (definition 4154, was the Alpha Wolf's 930050); a Battle Starter on the wiki whose battle is Hooligan Brawling Club! (fight 14017, the hut 100000004156, about 147 m away)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 528–530s: an Archer with All Around Win clicks a Delinquent under the tree to start Hooligan Brawling Club!"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Share the non-hostile selectors with the Brawler and Medic assignments for these same Delinquents. No outdoor kill credit."
         }
       ],
       "attacks_in_overworld": false,
@@ -538,7 +550,9 @@
       "respawn_seconds": 30,
       "aggro_range": 10.0,
       "quest_ids": [
-        3030007
+        3030007,
+        3010010,
+        3090015
       ],
       "source": [
         {
@@ -559,15 +573,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) present only while Brawler: Delinquent Dilemma (3030007) is active, per the owner's field notes (overworld enemies belong to active quests)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) L1192: a Hooligan Delinquent (definition 4154, was the Alpha Wolf's 930050); a Battle Starter on the wiki whose battle is Hooligan Brawling Club! (fight 14017, the hut 100000004156, about 147 m away)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 528–530s: an Archer with All Around Win clicks a Delinquent under the tree to start Hooligan Brawling Club!"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Share the non-hostile selectors with the Brawler and Medic assignments for these same Delinquents. No outdoor kill credit."
         }
       ],
       "attacks_in_overworld": false,
@@ -593,7 +611,9 @@
       "respawn_seconds": 30,
       "aggro_range": 10.0,
       "quest_ids": [
-        3030007
+        3030007,
+        3010010,
+        3090015
       ],
       "source": [
         {
@@ -614,15 +634,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) present only while Brawler: Delinquent Dilemma (3030007) is active, per the owner's field notes (overworld enemies belong to active quests)"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) L1192: a Hooligan Delinquent (definition 4154, was the Alpha Wolf's 930050); a Battle Starter on the wiki whose battle is Hooligan Brawling Club! (fight 14017, the hut 100000004156, about 147 m away)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 528–530s: an Archer with All Around Win clicks a Delinquent under the tree to start Hooligan Brawling Club!"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Share the non-hostile selectors with the Brawler and Medic assignments for these same Delinquents. No outdoor kill credit."
         }
       ],
       "attacks_in_overworld": false,
@@ -633,8 +657,8 @@
       "guid": 131000102001,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -1899.204,
@@ -661,7 +685,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -677,7 +701,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -686,13 +710,13 @@
       "guid": 131000102002,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
-        -1887.867,
-        -51.14,
-        291.159
+        -1886.0,
+        -52.0,
+        297.0
       ],
       "max_health": 100,
       "damage": 7,
@@ -703,9 +727,9 @@
       "spawn_area": {
         "id": "W102-F2",
         "centre": [
-          -1887.867,
-          -51.14,
-          291.159
+          -1886.0,
+          -52.0,
+          297.0
         ],
         "radius": 6.0,
         "count": 1
@@ -714,7 +738,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -730,7 +754,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -739,8 +763,8 @@
       "guid": 131000102003,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -1962.89,
@@ -767,7 +791,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -783,7 +807,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -836,7 +860,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -889,7 +913,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -942,7 +966,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -995,7 +1019,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1048,7 +1072,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1101,7 +1125,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1154,7 +1178,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1207,7 +1231,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1264,7 +1288,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1273,8 +1297,8 @@
       "guid": 131000102013,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -2004.0,
@@ -1301,7 +1325,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -1317,7 +1341,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1326,8 +1350,8 @@
       "guid": 131000102014,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -2016.0,
@@ -1354,7 +1378,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -1370,7 +1394,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1423,7 +1447,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1476,7 +1500,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1529,7 +1553,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1582,7 +1606,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1635,7 +1659,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -1740,7 +1764,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -1801,8 +1825,8 @@
       "guid": 131000102021,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -2136.0,
@@ -1829,7 +1853,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -1845,7 +1869,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1854,13 +1878,13 @@
       "guid": 131000102022,
       "definition_id": 3156,
       "model_id": 3284,
-      "name_id": 5100200,
-      "name": "Hooligan Wolf",
+      "name_id": 374,
+      "name": "Wolf",
       "texture_alias": "",
       "position": [
         -2148.0,
-        -37.8,
-        516.0
+        -38.5,
+        520.0
       ],
       "max_health": 100,
       "damage": 7,
@@ -1872,8 +1896,8 @@
         "id": "HIGH-F2",
         "centre": [
           -2148.0,
-          -37.8,
-          516.0
+          -38.5,
+          520.0
         ],
         "radius": 6.0,
         "count": 1
@@ -1882,7 +1906,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json row 83073: locale 5100200 = Hooligan Wolf. These prove resource identities, not the model/name pairing or free-field use."
+          "evidence": "Resources/Models.txt row 2470: model 3284 = wolf_generic.adr; lab/reports/locale-id-to-text.json: 374 = Wolf. Locale 5100200 exists but does not establish a separate field species."
         },
         {
           "kind": "reference",
@@ -1898,7 +1922,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -1951,7 +1975,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2004,7 +2028,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2049,7 +2073,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2094,7 +2118,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2139,7 +2163,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -2236,7 +2260,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -2333,7 +2357,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2378,7 +2402,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2419,7 +2443,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2461,7 +2485,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2502,7 +2526,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2545,7 +2569,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2568,6 +2592,7 @@
       "respawn_seconds": 90,
       "aggro_range": 8.0,
       "quest_ids": [
+        3150007,
         3160006
       ],
       "level": 9,
@@ -2578,15 +2603,15 @@
         },
         {
           "kind": "client",
-          "evidence": "locale 39582 'Robgoblin Initiate'; quest q3160006 objective 0.0 (lab/references/quest-lines/wiring/enemy-rows-needed.json)"
+          "evidence": "Global.Text 39582 Robgoblin Initiate; quest 3150007 step 2 (141397) and quest 3160006 step 1."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) level 9, health 180, damage 8, respawn 90 s and aggro 8.0 m are local balance on the shipped field ladder; the position is the reference spawn, not a recovered 2014 overworld placement. Present only while quest 3160006 is active, per the owner's field notes (overworld enemies belong to active quests). The GUID is a fresh actor id, not the retail actor GUID that npc_spawns_extra.json draws for the same NPC, so removing this quest actor never removes the NPC. No power-up table and a 0/0 field_kill_rewards.json override: a kill only reports to the quest"
+          "evidence": "(R) level 9, health 180, damage 8, respawn 90 s and aggro 8.0 m are local balance on the shipped field ladder; the position is the reference spawn, not a recovered 2014 overworld placement. Present only while either Initiate quest is active, per the owner's field notes (overworld enemies belong to active quests). The GUID is a fresh actor id, not the retail actor GUID that npc_spawns_extra.json draws for the same NPC, so removing this quest actor never removes the NPC. No power-up table and a 0/0 field_kill_rewards.json override: a kill only reports to the quest"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2627,7 +2652,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2668,7 +2693,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2709,7 +2734,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2750,7 +2775,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -2843,7 +2868,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2884,7 +2909,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -2925,53 +2950,10 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
-    },
-    {
-      "guid": 5064655448674664464,
-      "definition_id": 3592,
-      "model_id": 1938,
-      "name_id": 78096,
-      "name": "Frostfang Snarler",
-      "texture_alias": "",
-      "position": [
-        458.109,
-        42.04036,
-        447.6769
-      ],
-      "max_health": 200,
-      "damage": 10,
-      "boss": false,
-      "respawn_seconds": 120,
-      "aggro_range": 8.0,
-      "quest_ids": [
-        3150002
-      ],
-      "level": 13,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2335 spawns Npcs 3592 (sg_spawner_wolf_01.adr, NameId 78096) at [458.109, 42.04036, 447.6769] heading -1.24983"
-        },
-        {
-          "kind": "client",
-          "evidence": "locale 78096 'Frostfang Snarler'; quest q3150002 objective 0.0 (lab/references/quest-lines/wiring/enemy-rows-needed.json)"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) level 13, health 200, damage 10, respawn 120 s and aggro 8.0 m are local balance on the shipped field ladder; the position is the reference spawn, not a recovered 2014 overworld placement. Present only while quest 3150002 is active, per the owner's field notes (overworld enemies belong to active quests). The GUID is a fresh actor id, not the retail actor GUID that npc_spawns_extra.json draws for the same NPC, so removing this quest actor never removes the NPC. No power-up table and a 0/0 field_kill_rewards.json override: a kill only reports to the quest"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. Opens Frostfang Snarlers (100000003592, nearest actor 311 m): (R) no wiki mob page; the 2014 frames show the Snarler den as this battle's starter."
-        }
-      ],
-      "attacks_in_overworld": false,
-      "instance_enemy": true,
-      "instance": 100000003592
     },
     {
       "guid": 5064655448674664465,
@@ -3009,7 +2991,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -3046,7 +3028,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -3145,7 +3127,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "attacks_in_overworld": false
@@ -3194,7 +3176,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
         }
       ],
       "behaviour": {
@@ -3250,6 +3232,346 @@
         ]
       },
       "attacks_in_overworld": false
+    },
+    {
+      "guid": 100000003963,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [519.2341, 3.0124, 2164.401],
+      "heading": -0.165298,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy FabledRealms.lua:2630, Npcs.json 3963: dwarf_m_biker_on_bike.agr 4031, name 439299, [519.2341, 3.042873, 2164.401], heading -0.165298."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Quest:Under_Pressure (488a13e6): defeat six Skullz Roughriders and return to Sarkin. Global.Text 439906 specifies Roughriders, not all Skullz."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Under Pressure uses two Legacy homes grounded on zone_0.hgt plus four nearby riders, not a recovered six-body formation. Local quest-only definition and timers; level and base stats follow the nearby Skullz Brawler. Reuse the original body GUID instead of drawing a second rider."
+        }
+      ]
+    },
+    {
+      "guid": 100000003964,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [517.8357, 3.2032, 2172.787],
+      "heading": -0.165298,
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy FabledRealms.lua:2631, Npcs.json 3964: model 4031, name 439299, [517.8357, 3.268281, 2172.787], heading -0.165298."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Grounded the second Legacy rider on zone_0.hgt. Same quest gate, local stats and respawn as rider 3963."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664467,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [512.0, 3.15, 2165.0],
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Under Pressure: extend the Legacy 3963/3964 pack toward the Skullz Thugs, using the same bike, name and local combat policy. Home sampled on zone_0.hgt, not a recorded spawn."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664468,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [511.0, 3.35, 2176.0],
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Under Pressure: extra rider on the flank of Legacy 3964, matching the pack's model, name and local combat policy. Home sampled on zone_0.hgt."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664469,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [520.0, 2.9, 2156.0],
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Under Pressure: extra rider beyond Legacy 3963, matching the pack's model, name and local combat policy. Home sampled on zone_0.hgt."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664470,
+      "definition_id": 1307640,
+      "model_id": 4031,
+      "name_id": 439299,
+      "name": "Skullz Roughrider",
+      "texture_alias": "",
+      "position": [526.0, 3.2, 2169.0],
+      "max_health": 180,
+      "damage": 8,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958640],
+      "respawn_seconds": 45,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Under Pressure: extra outer rider beside Legacy 3963/3964, matching the pack's model, name and local combat policy. Home sampled on zone_0.hgt."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664471,
+      "definition_id": 1307643,
+      "model_id": 1339,
+      "name_id": 440346,
+      "name": "Tarantula Ambusher",
+      "texture_alias": "",
+      "position": [424.0, 17.8, 2302.0],
+      "max_health": 100,
+      "damage": 5,
+      "boss": false,
+      "level": 5,
+      "quest_ids": [3958643],
+      "respawn_seconds": 15,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 439923-24: defend Sarkin and his crew from giant spiders; 440346 Tarantula Ambusher. Models.txt 1339 = tarantula_01.adr."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) It's Too Quiet...: four independently respawning melee attackers at the approach from the ruins to Sarkin [425.4948, 18.20083, 2309.097]. Adult spider model, levels, stats and timing are local choices. Only real defeats count; this is not a scripted wave or damage to an NPC. All four homes sampled on zone_0.hgt away from the entrance."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664472,
+      "definition_id": 1307643,
+      "model_id": 1339,
+      "name_id": 440346,
+      "name": "Tarantula Ambusher",
+      "texture_alias": "",
+      "position": [428.0, 18.4, 2304.0],
+      "max_health": 100,
+      "damage": 5,
+      "boss": false,
+      "level": 5,
+      "quest_ids": [3958643],
+      "respawn_seconds": 15,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Global.Text 439923-24, 440346: camp defense. Second approach to Sarkin on zone_0.hgt; adult tarantula and ordinary respawn as for the first ambusher."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664473,
+      "definition_id": 1307643,
+      "model_id": 1339,
+      "name_id": 440346,
+      "name": "Tarantula Ambusher",
+      "texture_alias": "",
+      "position": [420.0, 17.3, 2304.0],
+      "max_health": 100,
+      "damage": 5,
+      "boss": false,
+      "level": 5,
+      "quest_ids": [3958643],
+      "respawn_seconds": 15,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Global.Text 439923-24, 440346: camp defense. Between Sarkin and his crew on zone_0.hgt; adult tarantula and ordinary respawn as for the first ambusher."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664474,
+      "definition_id": 1307643,
+      "model_id": 1339,
+      "name_id": 440346,
+      "name": "Tarantula Ambusher",
+      "texture_alias": "",
+      "position": [416.0, 16.3, 2300.0],
+      "max_health": 100,
+      "damage": 5,
+      "boss": false,
+      "level": 5,
+      "quest_ids": [3958643],
+      "respawn_seconds": 15,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Global.Text 439923-24, 440346: camp defense. Outer approach by the crew on zone_0.hgt; adult tarantula and ordinary respawn as for the first ambusher."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664475,
+      "definition_id": 1307647,
+      "model_id": 1640,
+      "name_id": 0,
+      "name": "Ridgerider Loyal",
+      "combat_marker": {"kind": 3, "image_id": 24, "name_id": 437581, "subtext_id": -1, "hide_overhead": true},
+      "texture_alias": "",
+      "position": [514.0, 68.4, 1838.0],
+      "max_health": 150,
+      "damage": 7,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958647],
+      "respawn_seconds": 60,
+      "aggro_range": 7.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 406708-10, 406856-57: Griff of Sunstone Gateway wants the Ridgerider Loyals stopped. 437581 Freewheeler; Models.txt 1640 = dwarf_m_bikerthug.adr."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Literal singular of the plural objective for the nameplate, Freewheeler for the compact marker. Two bikers ahead of Amaran on the Gateway mesa between Glandak and McGubbin; count, model, stats, timer and zone_0.hgt placement inferred, not recovered."
+        }
+      ]
+    },
+    {
+      "guid": 5064655448674664476,
+      "definition_id": 1307647,
+      "model_id": 1640,
+      "name_id": 0,
+      "name": "Ridgerider Loyal",
+      "combat_marker": {"kind": 3, "image_id": 24, "name_id": 437581, "subtext_id": -1, "hide_overhead": true},
+      "texture_alias": "",
+      "position": [520.0, 68.4, 1838.0],
+      "max_health": 150,
+      "damage": 7,
+      "boss": false,
+      "level": 7,
+      "quest_ids": [3958647],
+      "respawn_seconds": 60,
+      "aggro_range": 7.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Global.Text 406856-57: second Ridgerider Loyal flanking the Gateway approach on zone_0.hgt. Same inferred literal name, Freewheeler marker, neutral biker model and combat policy as the other Loyal."
+        }
+      ]
+    },
+    {
+      "guid": 9500000798,
+      "definition_id": 1307648,
+      "model_id": 1638,
+      "name_id": 407541,
+      "name": "Amaran Ridgerider",
+      "texture_alias": "",
+      "position": [517.0, 69.35, 1846.0],
+      "max_health": 220,
+      "damage": 9,
+      "boss": false,
+      "level": 8,
+      "quest_ids": [3958647],
+      "respawn_seconds": 60,
+      "aggro_range": 6.0,
+      "leash_radius": 12.0,
+      "attacks_in_overworld": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 407541 Amaran Ridgerider, 407733-34 knock him out before the ambush, 409199 second-in-command. Models.txt 1638 = dwarf_m_bikerthug_boss.adr."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the regional Amaran identity, not a second friendly zone-centre copy. Inferred biker leader model and local combat balance; behind the Loyals on the Gateway mesa (zone_0.hgt). He retaliates when struck; the quest gate does not delay his spawn until the Loyals fall."
+        }
+      ]
     }
   ]
 }

@@ -9,12 +9,13 @@
 //!
 //! T524 adds the community `collection_nodes.json` hardpoints as a third kind: a sparkling
 //! personal node that grants one item from its pool's drop table and fills that item's
-//! collection entry. It has no job gate (R: Sanctuary's `HandleCollectionNode`), and the
-//! parent module owns the grant and the ledger tick (`gameplay/collection_pickup.rs`). Only the
+//! collection entry. Open-world pools have no job gate (R: Sanctuary's `HandleCollectionNode`).
+//! Dungeon materials use one hardpoint per crate and the active job's appearance and drops.
+//! The parent owns the grant and the ledger tick (`gameplay/collection_pickup.rs`). Only the
 //! collection kind sends the type's full AddNpc presentation (effect, integer range, rare
-//! subtitle, extra-effect companion); the Chef mushrooms only gain their sparkle, and mining
-//! and quest actors keep the captured template fields. Every kind draws its type's `scale` and
-//! optional `texture_alias` (T547). Node actors send no heading: static actors keep the
+//! subtitle, extra-effect companion). Mining veins and Chef mushrooms show the activity icon
+//! and name to distinguish them from pickups. Every kind draws its type's `scale` and
+//! optional texture and tint aliases. Node actors send no heading: static actors keep the
 //! template facing, so a spawn row's `heading` is loaded content only.
 //!
 //! T553: a harvest pool may name the MiniGameData Harvesting game its nodes start (`game_id`,
@@ -47,11 +48,9 @@ use std::{
 const MAX_FILE_BYTES: u64 = 1 << 22;
 /// AddNpc prefixes each appearance string with its byte length; the other actor kinds cap their
 /// alias at the same 120 bytes.
-const MAX_TEXTURE_ALIAS: usize = 120;
+const MAX_NODE_ALIAS: usize = 120;
 /// The largest model scale a node type may ask for.
 const MAX_NODE_SCALE: f32 = 100.0;
-/// EV: the regrow deadline of a node whose event is not running: it never comes back by time.
-const OUT_OF_EVENT: u64 = u64::MAX;
 /// Node actor guids: "NOD", the node file's tag byte, then the content spawn id. The tag is
 /// OR-ed into a zero byte, so every tag needs its own value; see `NODE_FILES`. Clear of NPC,
 /// placement and pickup ids.
@@ -143,9 +142,19 @@ pub struct HarvestNodeType {
     pub scale: f32,
     /// Sanctuary's recolour alias (`TextureAlias`, e.g. "Copper"), drawn as AddNpc
     /// `texture_alias` (35/2 reader `00921a10`). Absent or empty keeps the model's own
-    /// textures; at most [`MAX_TEXTURE_ALIAS`] bytes.
+    /// textures; at most [`MAX_NODE_ALIAS`] bytes.
     #[serde(default)]
     pub texture_alias: Option<String>,
+    /// The base actor's named tint, independent of its texture.
+    #[serde(default)]
+    pub tint_alias: Option<String>,
+    /// Imported quest rows carry a treasure-reward burst even without a pre-pickup
+    /// effect. Only draw a loop when the pickup has evidence for one.
+    #[serde(default)]
+    pub show_pickup_effect: bool,
+    /// Override the usual hidden pickup label only where the original shows one.
+    #[serde(default)]
+    pub hide_nameplate: Option<bool>,
     /// T555: the minimap and overhead notifications each drawn node of this type shows (35/10,
     /// `npc_notifications.rs`). Empty sends none.
     #[serde(default)]
@@ -165,6 +174,9 @@ pub struct HarvestNodeType {
     /// T524 sends it for collection nodes only.
     #[serde(default)]
     pub sub_text_name_id: Option<i32>,
+    /// Dungeon-only alternatives for one physical crate, keyed by combat profile.
+    #[serde(default)]
+    pub job_materials: BTreeMap<i32, JobMaterials>,
     /// Legacy drop table; unused by the Type8 payout, and absent for mining nodes.
     #[serde(default)]
     pub drop_table: Vec<HarvestNodeDrop>,
@@ -172,6 +184,15 @@ pub struct HarvestNodeType {
     pub source_tag: Option<String>,
     #[serde(default)]
     pub source_tags: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct JobMaterials {
+    pub name_id: i32,
+    pub model_id: u32,
+    /// Class-specific direct drops; completion rewards come from the catalogue chain.
+    pub drop_table: Vec<HarvestNodeDrop>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -198,6 +219,7 @@ pub struct HarvestNodePool {
     /// name a region; the Miner file (P-quest-games) one of the client's ore rows
     /// (`mining::is_ore_row`, the rich veins 92-100). The engine must offer the game
     /// (`harvesting.json` / `mining.json` `games`) or a click is refused as unavailable.
+    /// For a job materials pool this is instead the fight that owns the hardpoints.
     #[serde(default)]
     pub game_id: Option<i32>,
     /// Sanctuary keeps the loot table on the pool, Legacy on the type. T524's collection
@@ -209,6 +231,15 @@ pub struct HarvestNodePool {
     pub source_tag: Option<String>,
     #[serde(default)]
     pub source_tags: BTreeMap<String, String>,
+}
+
+/// Actors can look different while advancing the same personal pickup counter.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PickupAppearance {
+    pub name: String,
+    pub name_id: i32,
+    pub model_id: u32,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -223,6 +254,11 @@ pub struct HarvestNodeSpawn {
     /// sent as the AddNpc `terrain_object_id` (see `NodePresentation::terrain_object_id`).
     #[serde(default)]
     pub terrain_object_id: Option<i32>,
+    /// Different placed props (such as picks and shovels) can share one pickup objective.
+    #[serde(default)]
+    pub terrain_model_id: Option<u32>,
+    #[serde(default)]
+    pub appearance: Option<PickupAppearance>,
     /// EV: an `event_calendar.json` key; the node stands only while that event runs.
     #[serde(default)]
     pub live_event: Option<String>,
@@ -315,6 +351,7 @@ impl Gather {
 #[derive(Clone, Debug, PartialEq)]
 pub struct NodeActor {
     pub guid: u64,
+    pub zone_id: u32,
     pub name: String,
     pub model_id: u32,
     pub position: [f32; 3],
@@ -335,17 +372,22 @@ impl NodeActor {
 
 /// T524: the AddNpc presentation fields a node kind adds to the captured static-actor
 /// template. A `None` field keeps the template's captured value. Only collection nodes send
-/// the effect, range, subtitle and companion; the Chef mushrooms override the sparkle alone
-/// (the brief's "only the mushroom types start sparkling"). `scale` and `texture_alias` (T547)
-/// are set for every kind from its type.
+/// the effect, range, subtitle and companion together. Chef mushrooms also sparkle, but
+/// carry a Harvesting marker. All kinds take their scale and appearance from the type.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct NodePresentation {
+    /// A wounded quest patient awaiting the player's help, not a downed combatant.
+    pub prone: bool,
     /// AddNpc `composite_effect_id` (after `vertical_offset`): the node type's sparkle.
     pub composite_effect_id: Option<u32>,
     /// AddNpc `interact_range` (after `speed`/flag 28): the type's integer range. The client's
     /// X-prompt radius is the AddNpc float `unknown_float_51`, not this field, and server
     /// admission uses [`Site::range`].
     pub interact_range: Option<u32>,
+    /// An explicit overhead label rule, independent of the X prompt.
+    pub hide_nameplate: Option<bool>,
+    /// Limit the client's default seven-metre X prompt to the actual pickup reach.
+    pub prompt_radius: Option<u32>,
     /// AddNpc `name_string_id` from the type's `name_id`.
     pub name_id: Option<i32>,
     /// AddNpc `sub_text_name_string_id` (after the three animation ids): the rare-node
@@ -359,6 +401,8 @@ pub struct NodePresentation {
     /// AddNpc `texture_alias` (after `disposition`): the type's recolour alias, when it
     /// declares one.
     pub texture_alias: Option<String>,
+    /// AddNpc tint from the actor's palette, e.g. the brown book cover.
+    pub tint_alias: Option<String>,
     /// T555: the type's notifications, sent after the node's 35/2.
     pub notifications: Vec<Notification>,
     /// rc-0136 F4 gather 2: the type's 35/12 hover cursor, sent after the node's 35/2. Its
@@ -402,6 +446,7 @@ enum SiteKind {
     Gather(Gather),
     Pickup(String),
     Collect { drops: Arc<[HarvestNodeDrop]> },
+    Materials { fight: u32, jobs: Arc<BTreeMap<i32, JobMaterials>> },
 }
 
 struct Site {
@@ -472,16 +517,21 @@ pub struct Visitor<'a> {
 
 /// Node actors and their state for one player (R: nodes are personal, so one player gathering
 /// never hides a node for another, and nothing is shared between gateway sessions). Not saved:
-/// a fresh login sees every node.
+/// a fresh login resets depletion, but pickups wait for the character's journal.
 #[derive(Clone)]
 pub struct GatheringNodes {
     sites: Arc<BTreeMap<u64, Site>>,
     shown: BTreeSet<u64>,
+    /// (Fight, active job) last drawn. The run owns the spent GUIDs, including on relog.
+    material_view: Option<(u32, i32)>,
+    /// Open `collect_node` types, independent of event gates and depletion deadlines.
+    pickup_objectives: BTreeSet<String>,
     /// Node of the running run, from `begin` until the run ends.
     current: Option<u64>,
     /// Paid nodes waiting for the run to close before they hide.
     paid: Vec<u64>,
-    /// Hidden nodes and the time they return.
+    /// A calendar change cannot erase a personal respawn deadline.
+    running_events: Arc<BTreeSet<String>>,
     regrow: BTreeMap<u64, u64>,
     /// T524: this player's collection roll stream, seeded from OS entropy at load and drawn
     /// when a click commits ([`Self::consume`]); a refused click draws nothing. Not saved: a
@@ -494,8 +544,8 @@ impl GatheringNodes {
     /// (quest pickups, T503) and `collection_nodes.json` (sparkling collection nodes, T524)
     /// from `dir`; `None` when none exists. Per pool only `max_active_nodes` spawn rows are
     /// placed, spread across the pool's rows (R: Legacy moves nodes between rows as they
-    /// respawn; ours stay put). Nodes live in the open-world coordinate space whatever
-    /// `zone_definition_id` says.
+    /// respawn; ours stay put). Quest pools use definition 1 for the continent
+    /// (runtime zone 0) and the scene's own zone id for dungeon pickups.
     pub fn load(dir: &Path) -> io::Result<Option<Self>> {
         let mut sites = BTreeMap::new();
         for (file, source, tag) in NODE_FILES {
@@ -508,36 +558,45 @@ impl GatheringNodes {
         if sites.is_empty() {
             return Ok(None);
         }
-        let mut nodes = Self {
+        Ok(Some(Self {
             sites: Arc::new(sites),
             shown: BTreeSet::new(),
+            material_view: None,
+            pickup_objectives: BTreeSet::new(),
             current: None,
             paid: Vec::new(),
+            running_events: Arc::default(),
             regrow: BTreeMap::new(),
             // The stream is the only roll source; a missing OS seed fails the load closed
             // rather than falling back to a predictable seed a client could learn.
             rolls: Rng::from_entropy()?,
-        };
-        // EV: closed until the session's calendar names the running events.
-        nodes.set_running_events(&BTreeSet::new());
-        Ok(Some(nodes))
+        }))
     }
 
-    /// EV: follow the events running now (`EventCalendar::active_at`, the one gate). A node whose
-    /// `live_event` is not among them waits like a regrowing node with no deadline, so the next
-    /// [`Self::sync`] hides it and every click on it is refused as gone; once its event runs the
-    /// wait is lifted and the next sync shows it. Untagged nodes are untouched.
+    /// Event gates close immediately for clicks. The next sync reconciles the actors
+    /// without interrupting the cooldown of an already gathered site.
     pub fn set_running_events(&mut self, running: &BTreeSet<String>) {
-        for (guid, site) in self.sites.iter() {
-            let Some(key) = &site.live_event else {
-                continue;
-            };
-            if !running.contains(key) {
-                self.regrow.insert(*guid, OUT_OF_EVENT);
-            } else if self.regrow.get(guid) == Some(&OUT_OF_EVENT) {
-                self.regrow.remove(guid);
-            }
+        if self.running_events.as_ref() != running {
+            self.running_events = Arc::new(running.clone());
         }
+    }
+
+    fn eligible(&self, site: &Site) -> bool {
+        site.live_event.as_ref().is_none_or(|key| self.running_events.contains(key))
+            && match &site.kind {
+                SiteKind::Pickup(kind) => self.pickup_objectives.contains(kind),
+                SiteKind::Gather(_) | SiteKind::Collect { .. } | SiteKind::Materials { .. } => true,
+            }
+    }
+
+    /// Set this player's current pickup types. The next `sync` draws or retires all
+    /// matching sites together. Returns whether the objective gate changed.
+    pub fn set_pickup_objectives(&mut self, needed: BTreeSet<String>) -> bool {
+        if self.pickup_objectives == needed {
+            return false;
+        }
+        self.pickup_objectives = needed;
+        true
     }
 
     /// (R) Replace the collection roll stream. Tests and offline fixtures only: [`Self::load`]
@@ -565,8 +624,66 @@ impl GatheringNodes {
     pub fn is_collect(&self, guid: u64) -> bool {
         matches!(
             self.sites.get(&guid).map(|site| &site.kind),
-            Some(SiteKind::Collect { .. })
+            Some(SiteKind::Collect { .. } | SiteKind::Materials { .. })
         )
+    }
+
+    /// Reconcile only when entering/leaving a fight or changing jobs, not on every combat hit.
+    /// Remove the old appearance before adding a replacement with the same GUID.
+    pub(crate) fn sync_materials(
+        &mut self,
+        room: Option<(&crate::encounter::ActiveEncounter, i32)>,
+        visibility: &mut NpcVisibility,
+        replies: &mut Vec<Vec<u8>>,
+    ) -> io::Result<()> {
+        let next = room.map(|(run, job)| (run.encounter_id, job));
+        if self.material_view == next {
+            return Ok(());
+        }
+        if self.material_view.is_some() {
+            let mut removed = false;
+            for (&guid, site) in self.sites.iter() {
+                if matches!(site.kind, SiteKind::Materials { .. }) && self.shown.remove(&guid) {
+                    removed |= visibility.remove(guid);
+                }
+            }
+            if removed {
+                replies.extend(visibility.refresh()?);
+            }
+        }
+        self.material_view = next;
+        let Some((run, job)) = room else { return Ok(()) };
+        let mut changes = Vec::new();
+        for (&guid, site) in self.sites.iter() {
+            let SiteKind::Materials { fight, jobs } = &site.kind else { continue };
+            if *fight != run.encounter_id || run.material_nodes.contains(&guid) {
+                continue;
+            }
+            let Some(materials) = jobs.get(&job) else { continue };
+            let mut actor = site.actor.clone();
+            actor.model_id = materials.model_id;
+            actor.presentation.name_id = Some(materials.name_id);
+            let Some(name) = crate::profiles::job_name(job) else { continue };
+            actor.name = format!("{name} Materials");
+            self.shown.insert(guid);
+            changes.push(NodeChange::Show(actor));
+        }
+        if !changes.is_empty() {
+            apply_node_changes(visibility, changes);
+            replies.extend(visibility.refresh()?);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn material_fight(&self, guid: u64) -> Option<u32> {
+        match self.sites.get(&guid)?.kind {
+            SiteKind::Materials { fight, .. } => Some(fight),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn material_view(&self) -> Option<(u32, i32)> {
+        self.material_view
     }
 
     /// Ordinary entry check for a click on a gather node `guid` (the caller has checked
@@ -576,12 +693,23 @@ impl GatheringNodes {
         let SiteKind::Gather(gather) = &site.kind else {
             return Err(Denied::NotNeeded);
         };
+        // A second interaction can arrive after results close but before the idle tick
+        // removes the actor. The first payout has already spent this node.
+        if self.paid.contains(&guid) {
+            return Err(Denied::Gone);
+        }
         gather.admit_job(who.unlocked_jobs)?;
         Ok(*gather)
     }
 
+    pub(crate) fn nearby_pickup(&self, kind: &str, zone: u32, position: [f32; 3]) -> Option<u64> {
+        self.shown.iter().copied().find(|&guid| {
+            self.pickup_kind(guid) == Some(kind) && self.admit_common(guid, zone, position, false).is_ok()
+        })
+    }
+
     /// T503: the quest pickup admission rule (R). A pickup is admitted only while it is a
-    /// placed pickup, shown, the player is not busy, the player is in zone 0 within the
+    /// placed pickup, shown, the player is not busy, the player is in its zone within the
     /// pool's range, and one of the player's active quests has an open collect step for its
     /// node type.
     pub fn admit_pickup(
@@ -592,19 +720,16 @@ impl GatheringNodes {
         busy: bool,
         needed: bool,
     ) -> Result<(), Denied> {
-        let site = self.admit_common(guid, zone, position, busy)?;
-        if !matches!(site.kind, SiteKind::Pickup(_)) {
-            return Err(Denied::Gone);
-        }
-        if !needed {
+        let kind = self.pickup_kind(guid).ok_or(Denied::Gone)?;
+        // A stale click after a step closes is NotNeeded, not a claim it will regrow.
+        if !needed || !self.pickup_objectives.contains(kind) {
             return Err(Denied::NotNeeded);
         }
-        Ok(())
+        self.admit_common(guid, zone, position, busy).map(drop)
     }
 
     /// T524: the collection-node admission rule. The same placed, shown, busy, zone and
-    /// range lines as [`Self::admit_common`] with the same [`Denied`] texts, and no job
-    /// gate (R: Sanctuary's `HandleCollectionNode` has none).
+    /// range lines as [`Self::admit_common`]. Dungeon crates are shown only for the active job.
     pub fn admit_collect(
         &self,
         guid: u64,
@@ -614,7 +739,7 @@ impl GatheringNodes {
     ) -> Result<(), Denied> {
         let site = self.admit_common(guid, zone, position, busy)?;
         match site.kind {
-            SiteKind::Collect { .. } => Ok(()),
+            SiteKind::Collect { .. } | SiteKind::Materials { .. } => Ok(()),
             _ => Err(Denied::Gone),
         }
     }
@@ -641,8 +766,13 @@ impl GatheringNodes {
         guid: u64,
         held: impl Fn(i32) -> bool,
     ) -> Option<(u32, Option<i32>)> {
-        let SiteKind::Collect { drops } = &self.sites.get(&guid)?.kind else {
-            return None;
+        let drops: &[HarvestNodeDrop] = match &self.sites.get(&guid)?.kind {
+            SiteKind::Collect { drops } => drops,
+            SiteKind::Materials { fight, jobs } => {
+                let (_, job) = self.material_view.filter(|(id, _)| id == fight)?;
+                &jobs.get(&job)?.drop_table
+            }
+            _ => return None,
         };
         let live = |drop: &&HarvestNodeDrop| {
             drop.item_definition_id != 0 || !drop.collection_entry_id.is_some_and(&held)
@@ -655,7 +785,7 @@ impl GatheringNodes {
         .map(|drop| (drop.item_definition_id, drop.collection_entry_id))
     }
 
-    /// The admission lines every node shares: placed, shown, not busy, in the open world and
+    /// The admission lines every node shares: placed, shown, not busy, in the right zone and
     /// within the node's own interact range. The caller adds its kind rule.
     fn admit_common(
         &self,
@@ -665,13 +795,16 @@ impl GatheringNodes {
         busy: bool,
     ) -> Result<&Site, Denied> {
         let site = self.sites.get(&guid).ok_or(Denied::Gone)?;
-        if !self.shown.contains(&guid) {
+        if !self.shown.contains(&guid) || !self.eligible(site) {
             return Err(Denied::Gone);
+        }
+        if zone != site.actor.zone_id {
+            return Err(Denied::TooFar);
         }
         if busy {
             return Err(Denied::Busy);
         }
-        if zone != 0 || !site.in_reach(position) {
+        if !site.in_reach(position) {
             return Err(Denied::TooFar);
         }
         Ok(site)
@@ -681,7 +814,7 @@ impl GatheringNodes {
     pub fn pickup_kind(&self, guid: u64) -> Option<&str> {
         match &self.sites.get(&guid)?.kind {
             SiteKind::Pickup(node_type) => Some(node_type),
-            SiteKind::Gather(_) | SiteKind::Collect { .. } => None,
+            SiteKind::Gather(_) | SiteKind::Collect { .. } | SiteKind::Materials { .. } => None,
         }
     }
 
@@ -701,13 +834,15 @@ impl GatheringNodes {
     /// the stream.
     pub fn consume(&mut self, guid: u64, now_ms: u64) -> Option<NodeChange> {
         let site = self.sites.get(&guid)?;
-        if !self.shown.remove(&guid) {
+        if !self.eligible(site) || !self.shown.remove(&guid) {
             return None;
         }
-        if matches!(site.kind, SiteKind::Collect { .. }) {
+        if matches!(site.kind, SiteKind::Collect { .. } | SiteKind::Materials { .. }) {
             self.rolls.next_u64();
         }
-        self.regrow.insert(guid, now_ms + site.respawn_ms);
+        if !matches!(site.kind, SiteKind::Materials { .. }) {
+            self.regrow.insert(guid, now_ms.saturating_add(site.respawn_ms));
+        }
         Some(NodeChange::Hide {
             guid,
             companion: site.actor.companion_guid(),
@@ -725,23 +860,38 @@ impl GatheringNodes {
         self.paid.extend(self.current.take());
     }
 
-    /// Show every node not waiting to grow back, hide the paid ones once the player is idle, and
-    /// bring back the ones whose time is up. Called each tick; returns what the world must draw.
+    /// Reconcile eligible actors with the current view. Regrowth never overrides a quest
+    /// or event gate. Paid gathering runs hide their node once the player is idle.
     pub fn sync(&mut self, now_ms: u64, busy: bool) -> Vec<NodeChange> {
+        self.sync_with_spent(now_ms, busy, None, &[])
+    }
+
+    /// A per-visit objective stays consumed for this run, even past its ordinary regrow time.
+    pub(crate) fn sync_with_spent(
+        &mut self,
+        now_ms: u64,
+        busy: bool,
+        spent: Option<&BTreeSet<u64>>,
+        rescued: &[(u32, u64)],
+    ) -> Vec<NodeChange> {
         if !busy {
             self.current = None; // quit, lost or dropped run: the node stays
             for guid in self.paid.drain(..) {
                 if let Some(site) = self.sites.get(&guid) {
-                    // An event that ended meanwhile keeps its node waiting (EV).
-                    let back = now_ms + site.respawn_ms;
-                    (self.regrow.entry(guid)).and_modify(|at| *at = back.max(*at)).or_insert(back);
+                    self.regrow.insert(guid, now_ms.saturating_add(site.respawn_ms));
                 }
             }
         }
         self.regrow.retain(|_, ready| *ready > now_ms);
         let mut changes = Vec::new();
         for (guid, site) in self.sites.iter() {
-            let want = !self.regrow.contains_key(guid);
+            if matches!(site.kind, SiteKind::Materials { .. }) {
+                continue; // only sync_materials may place these
+            }
+            let want = self.eligible(site) && !self.regrow.contains_key(guid)
+                && (!matches!(site.kind, SiteKind::Pickup(_))
+                    || (!spent.is_some_and(|s| s.contains(guid))
+                        && !rescued.iter().any(|(_, actor)| actor == guid)));
             if want && self.shown.insert(*guid) {
                 changes.push(NodeChange::Show(site.actor.clone()));
             } else if !want && self.shown.remove(guid) {
@@ -760,6 +910,12 @@ impl GatheringNodes {
 /// the same id would get one guid.
 fn node_guid(tag: u64, spawn_id: u32) -> u64 {
     NODE_GUID_BASE | tag << 32 | u64::from(spawn_id)
+}
+
+pub(crate) const INJURED_BIXIE: &str = "quest-injured-bixie-q3090002";
+
+pub(crate) fn medic_patient(node_type: &str) -> bool {
+    matches!(node_type, INJURED_BIXIE | "quest-wounded-chugawug-q3090032") || node_type.starts_with("quest-vale-private-")
 }
 
 fn add_sites(
@@ -808,14 +964,44 @@ fn add_sites(
     {
         return Err(bad("a node spawn names an unknown pool"));
     }
+    for spawn in &content.spawns {
+        if let Some(body) = &spawn.appearance
+            && (!matches!(source, NodeSource::Pickup) || spawn.terrain_object_id.is_some()
+                || body.name.is_empty() || body.name_id <= 0 || !(1..=i32::MAX as u32).contains(&body.model_id))
+        {
+            return Err(bad("a pickup appearance requires a free-standing actor with a name and model"));
+        }
+        if let Some(model) = spawn.terrain_model_id
+            && (spawn.terrain_object_id.unwrap_or(0) == 0 || !(1..=i32::MAX as u32).contains(&model))
+        {
+            return Err(bad("a terrain model needs a bound object and a positive client model ID"));
+        }
+    }
     for pool in &content.pools {
         let node_type = content
             .node_types
             .iter()
             .find(|node_type| node_type.key == pool.node_type)
             .ok_or_else(|| bad("pool names an unknown node type"))?;
+        let materials = !node_type.job_materials.is_empty();
+        if materials && (!matches!(source, NodeSource::Collect)
+            || pool.zone_definition_id <= 1
+            || !pool.drop_table.is_empty()
+            || !node_type.extra_composite_effect_ids.is_empty()
+            || node_type.job_materials.iter().any(|(&profile, row)| {
+                crate::profiles::job_name(profile).is_none()
+                    || row.name_id <= 0
+                    || !(1..=i32::MAX as u32).contains(&row.model_id)
+                    || row.drop_table.is_empty()
+                    || row.drop_table.iter().any(|drop| drop.weight == 0
+                        || drop.item_definition_id > i32::MAX as u32
+                        || (drop.item_definition_id == 0 && drop.collection_entry_id.is_none_or(|id| id <= 0)))
+            }))
+        {
+            return Err(bad("invalid dungeon materials type or pool"));
+        }
         if !(1..=50).contains(&node_type.interact_range)
-            || !(1..=86_400).contains(&pool.respawn_seconds)
+            || if materials { pool.respawn_seconds != 0 } else { !(1..=86_400).contains(&pool.respawn_seconds) }
         {
             return Err(bad("node range or respawn out of bounds"));
         }
@@ -838,7 +1024,7 @@ fn add_sites(
             NodeSource::Gather(Gather::Mining) => crate::mining::is_ore_row(game),
             _ => false,
         };
-        if pool.game_id.is_some_and(|game| !starts(game)) {
+        if !materials && pool.game_id.is_some_and(|game| !starts(game)) {
             return Err(bad("a node pool names a game it cannot start"));
         }
         // T547: a model scale or alias the client cannot draw is refused at load, not sent.
@@ -848,16 +1034,13 @@ fn add_sites(
         {
             return Err(bad("node scale out of bounds"));
         }
-        let texture_alias = node_type
-            .texture_alias
-            .clone()
-            .filter(|alias| !alias.is_empty());
-        if texture_alias
-            .as_ref()
-            .is_some_and(|alias| alias.len() > MAX_TEXTURE_ALIAS)
-        {
-            return Err(bad("node texture alias out of bounds"));
-        }
+        let alias = |value: &Option<String>| {
+            let value = value.as_ref().filter(|s| !s.is_empty());
+            if value.is_some_and(|s| s.len() > MAX_NODE_ALIAS || s.chars().any(char::is_control)) {
+                return Err(bad("node appearance alias out of bounds"));
+            }
+            Ok(value.cloned())
+        };
         if node_type.notifications.len() > npc_notifications::MAX_ENTRIES
             || node_type
                 .notifications
@@ -869,7 +1052,15 @@ fn add_sites(
         let kind = match source {
             NodeSource::Gather(gather) => SiteKind::Gather(gather),
             NodeSource::Pickup => SiteKind::Pickup(pool.node_type.clone()),
+            NodeSource::Collect if materials => SiteKind::Materials {
+                fight: pool.game_id.filter(|id| *id > 0)
+                    .ok_or_else(|| bad("a dungeon materials pool needs a fight"))? as u32,
+                jobs: Arc::new(node_type.job_materials.clone()),
+            },
             NodeSource::Collect => {
+                if pool.zone_definition_id != 1 {
+                    return Err(bad("an instance collection pool needs job materials"));
+                }
                 // T524: a collect pool must be able to yield one item; an empty or all-zero
                 // table would make every click a silent no-op.
                 if pool
@@ -892,10 +1083,8 @@ fn add_sites(
                 }
             }
         };
-        // T524: collection nodes send the type's effect, AddNpc range, rare subtitle and one
-        // extra-effect companion; the Chef mushrooms override the sparkle alone; mining and
-        // quest actors keep the pre-T524 captured template fields. T547 adds every type's own
-        // scale and recolour.
+        // Only collections have a rarity subtitle and effect companion. Names, markers
+        // and cursors come from the type, not the model (Chef and Ring share models).
         let mut presentation = match source {
             NodeSource::Collect => NodePresentation {
                 composite_effect_id: Some(node_type.composite_effect_id),
@@ -908,15 +1097,25 @@ fn add_sites(
                 composite_effect_id: Some(node_type.composite_effect_id),
                 ..NodePresentation::default()
             },
+            NodeSource::Pickup if node_type.show_pickup_effect => NodePresentation {
+                composite_effect_id: Some(node_type.composite_effect_id),
+                ..NodePresentation::default()
+            },
             NodeSource::Gather(Gather::Mining | Gather::Mail | Gather::Artifact)
-            | NodeSource::Pickup => {
-                NodePresentation::default()
-            }
+            | NodeSource::Pickup => NodePresentation::default(),
         };
+        if matches!(source, NodeSource::Pickup) || materials {
+            presentation.prone = medic_patient(&pool.node_type);
+            presentation.hide_nameplate = node_type.hide_nameplate;
+            if node_type.interact_range < 7 {
+                presentation.prompt_radius = Some(node_type.interact_range);
+            }
+        }
         presentation.scale = Some(node_type.scale);
         presentation.cursor = cursor.map(|id| Cursor { id, flag: false });
         presentation.name_id = node_type.name_id;
-        presentation.texture_alias = texture_alias;
+        presentation.texture_alias = alias(&node_type.texture_alias)?;
+        presentation.tint_alias = alias(&node_type.tint_alias)?;
         presentation
             .notifications
             .clone_from(&node_type.notifications);
@@ -928,6 +1127,11 @@ fn add_sites(
         let placed = (pool.max_active_nodes as usize).min(rows.len());
         for slot in 0..placed {
             let spawn = rows[slot * rows.len() / placed];
+            if materials && (spawn.zone_definition_id != pool.zone_definition_id
+                || spawn.terrain_object_id.is_some() || spawn.live_event.is_some())
+            {
+                return Err(bad("a dungeon materials spawn must be an unbound site in its room"));
+            }
             if !spawn.position.iter().all(|v| v.is_finite()) {
                 return Err(bad("node position is not finite"));
             }
@@ -935,11 +1139,21 @@ fn add_sites(
             let [x, y, z] = spawn.position;
             let mut presentation = presentation.clone();
             presentation.terrain_object_id = spawn.terrain_object_id;
+            let (name, model_id) = if let Some(body) = &spawn.appearance {
+                presentation.name_id = Some(body.name_id);
+                (&body.name, body.model_id)
+            } else {
+                (&node_type.name, spawn.terrain_model_id.unwrap_or(node_type.model_id))
+            };
             let site = Site {
                 actor: NodeActor {
                     guid,
-                    name: node_type.name.clone(),
-                    model_id: node_type.model_id,
+                    zone_id: match (source, pool.zone_definition_id) {
+                        (NodeSource::Pickup | NodeSource::Collect, zone) if zone != 1 => zone,
+                        _ => 0,
+                    },
+                    name: name.clone(),
+                    model_id,
                     position: [x, y + node_type.placement_y_offset, z],
                     presentation,
                 },
@@ -964,6 +1178,7 @@ pub fn apply_node_changes(visibility: &mut NpcVisibility, changes: Vec<NodeChang
         match change {
             NodeChange::Show(node) => {
                 visibility.add_prepared_actor(
+                    node.zone_id,
                     node_spawn(&node, true),
                     node.name.clone(),
                     node.position,
@@ -975,6 +1190,7 @@ pub fn apply_node_changes(visibility: &mut NpcVisibility, changes: Vec<NodeChang
                 visibility.set_cursor(node.guid, node.presentation.cursor);
                 if let Some(companion) = companion_actor(&node) {
                     visibility.add_prepared_actor(
+                    node.zone_id,
                         node_spawn(&companion, false),
                         companion.name.clone(),
                         companion.position,
@@ -1017,15 +1233,27 @@ fn node_spawn(node: &NodeActor, interactable: bool) -> NpcSpawn {
     if let Some(alias) = &node.presentation.texture_alias {
         spawn.texture_alias.clone_from(alias);
     }
+    if let Some(alias) = &node.presentation.tint_alias {
+        spawn.tint_alias.clone_from(alias);
+    }
     if let Some(terrain) = node.presentation.terrain_object_id {
         spawn.terrain_object_id = terrain;
     }
     spawn.is_interactable = u8::from(interactable);
-    let hide = nameplate::hidden(spawn.model_id, &node.name, Kind::Pickup, None);
+    if let Some(radius) = node.presentation.prompt_radius {
+        spawn.unknown_float_51 = radius as f32;
+    }
+    let hide = nameplate::hidden(
+        spawn.model_id, &node.name, Kind::Pickup, node.presentation.hide_nameplate,
+    );
     spawn.hide_nameplate = u8::from(hide);
     if let Some(name) = node.presentation.name_id {
         spawn.name_string_id = name;
         spawn.rotation = [0.0, 0.0, 0.0, 1.0];
+    }
+    if node.presentation.prone {
+        // (R) com_death_static_01, the resting pose used by encounter knockdowns.
+        spawn.animation_id = 1152;
     }
     spawn
 }
@@ -1036,6 +1264,7 @@ fn node_spawn(node: &NodeActor, interactable: bool) -> NpcSpawn {
 fn companion_actor(node: &NodeActor) -> Option<NodeActor> {
     Some(NodeActor {
         guid: node.companion_guid()?,
+        zone_id: node.zone_id,
         name: String::new(),
         model_id: INVISIBLE_CUBE_MODEL,
         position: node.position,
@@ -1125,6 +1354,39 @@ mod tests {
         let companion = water.companion_guid().expect("the water companion");
         assert_eq!((companion >> 32) & 0xff, COMPANION_TAG);
         assert_eq!(companion & 0xffff_ffff, water.guid & 0xffff_ffff);
+    }
+
+    #[test]
+    fn trail_medic_patients_spawn_prone_but_weapon_crates_do_not() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut nodes = GatheringNodes::load(&dir).unwrap().unwrap();
+        nodes.set_pickup_objectives(BTreeSet::from([
+            "quest-wounded-chugawug-q3090032".to_owned(),
+            "quest-weapon-crate-q3090032".to_owned(),
+        ]));
+        nodes.sync(0, false);
+        let mut spent = BTreeSet::new();
+        for id in 100270..=100277 {
+            let guid = node_guid(QUEST_NODE_TAG, id);
+            let actor = &nodes.sites[&guid].actor;
+            let spawn = node_spawn(actor, true);
+            assert_eq!(spawn.name_string_id, if id < 100274 { 130695 } else { 130697 });
+            assert_eq!(spawn.animation_id == 1152, id < 100274);
+            assert!(nodes.admit_pickup(guid, 1224, actor.position, false, true).is_ok());
+            nodes.consume(guid, 1).unwrap();
+            spent.insert(guid);
+        }
+        // Even after the normal respawn time, only a fresh visit reopens a used site.
+        nodes.sync_with_spent(60_000, false, Some(&spent), &[]);
+        for &guid in &spent {
+            let at = nodes.sites[&guid].actor.position;
+            assert!(matches!(nodes.admit_pickup(guid, 1224, at, false, true), Err(Denied::Gone)));
+        }
+        nodes.sync(60_001, false);
+        for guid in spent {
+            let at = nodes.sites[&guid].actor.position;
+            assert!(nodes.admit_pickup(guid, 1224, at, false, true).is_ok());
+        }
     }
 
     /// The committed collection file loads beside the quest file on its own tag. The pool

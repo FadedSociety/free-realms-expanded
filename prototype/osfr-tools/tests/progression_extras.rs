@@ -782,6 +782,24 @@ fn shipped_achievement_rules_join_every_title_by_name() {
     assert!(bindings.rules().len() >= 313);
     assert!(bindings.title_bindings().len() >= 17);
     assert_eq!(bindings.job_slug(1), Some("adventurer"));
+    let mut ranks = BTreeMap::<_, Vec<_>>::new();
+    for rule in bindings.rules() {
+        let Some(job) = rule.counter_key.strip_prefix("job_rank:") else {
+            continue;
+        };
+        ranks.entry(job).or_default().push(rule.threshold + 1);
+        let title = bindings.title_bindings().iter().find(|b| b.achievement_key == rule.key);
+        assert_eq!(title.is_some(), rule.threshold == 19, "{}", rule.key);
+        if job == "postman" && rule.threshold == 19 {
+            assert_eq!(title.unwrap().title, [17, 2, 14538, 1339]);
+        }
+    }
+    assert!(!ranks.contains_key("pet_trainer"));
+    assert_eq!(ranks.len(), 16);
+    for (job, mut levels) in ranks {
+        levels.sort_unstable();
+        assert_eq!(levels, [4, 8, 12, 16, 20], "{job}");
+    }
 }
 
 /// Why each `waiting:<event>` row has no trigger yet: the game, hook or data it needs does not
@@ -794,7 +812,6 @@ const WAITING: &[(&str, &str)] = &[
     ("enemy_missing", "no enemy of that name exists in the enemy or fight files"),
     ("recipes_unlearnable", "learn_recipe refuses recipes with no pattern item; quests teach 8 of 36"),
     ("questline", "the questline has no quest records yet"),
-    ("quest_repeat_completions", "quest state keeps no count of repeat completions"),
     ("pvp_duel_won", "there is no player-versus-player duel"),
     ("pvp_duel_won_with_gleam", "no PvP duel and no Gleam Strength buff"),
     ("pvp_duel_won_with_gloam", "no PvP duel and no Gloam Power buff"),
@@ -803,12 +820,8 @@ const WAITING: &[(&str, &str)] = &[
     ("checkers_win", "checkers.rs raises no minigame result (MG's file)"),
     ("chess_win", "chess_service.rs raises no minigame result (MG's file)"),
     ("coins_rewarded", "no lifetime count of coins paid by rewards (rewards.rs, shared)"),
-    ("style_card_equipped", "style_card_use.rs raises no event (CE's file)"),
     ("marketplace_visited", "the Marketplace window open is not an event (F3's file)"),
     ("rocket_launched", "housing placement raises no event (PL's files)"),
-    ("house_items_max", "housing placement raises no item count (PL's files)"),
-    ("house_visited", "housing visits raise no event (PL's files)"),
-    ("house_customized", "housing customization raises no event (PL's files)"),
     ("tcg_cards_played", "the card DLL plays the game; the server sees only win/loss and time"),
     ("tcg_cards_played_type", "the card DLL plays the game; the server sees only win/loss and time"),
     ("tcg_battle_margin", "the card DLL plays the game; the server sees only win/loss and time"),
@@ -817,7 +830,6 @@ const WAITING: &[(&str, &str)] = &[
     ("tcg_point_margin", "the card DLL plays the game; the server sees only win/loss and time"),
     ("spooktacular_three_of_three", "the One/Two/Three of Three fight is not built"),
     ("spooktacular_great_scare", "The Great Scare quest is not built"),
-    ("spectral_spectacles_equipped", "no Spectral Spectacles item hook"),
     ("costume_shop_visited", "no Dress Up! costume shop visit event"),
     ("gifting_tree_gift", "the Snowhill Gifting Tree is not built"),
     ("snowhill_presents_solved", "the present-thief quest is not built"),
@@ -852,6 +864,8 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
     };
     // quest id -> enabled
     let mut quests_by_id = BTreeMap::new();
+    let mut repeatable = BTreeMap::new();
+    let mut quest_items = BTreeSet::new();
     for entry in fs::read_dir(root.join("quests")).unwrap() {
         let quests: Value =
             serde_json::from_slice(&fs::read(entry.unwrap().path()).unwrap()).unwrap();
@@ -860,6 +874,18 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 record["id"].as_u64().unwrap(),
                 record["enabled"].as_bool().unwrap_or(false),
             );
+            if record["enabled"] == true {
+                if record["repeatable"] == true {
+                    repeatable.insert(record["id"].as_u64().unwrap(), record["live_event"].clone());
+                }
+                for reward in record["rewards"].as_array().into_iter().flatten() {
+                    for item in reward["items"].as_array().into_iter().flatten() {
+                        if let Some(id) = item["definition_id"].as_u64() {
+                            quest_items.insert(id);
+                        }
+                    }
+                }
+            }
         }
     }
     let bindings = AchievementBindings::load(&root).unwrap();
@@ -951,6 +977,21 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                     problems.push(format!("{name}: quest {arg} is not an enabled record"));
                 }
             }
+            "quest_repeat_completions" => {
+                if !repeatable.contains_key(&arg.parse::<u64>().unwrap_or(0)) {
+                    problems.push(format!("{name}: quest {arg} is not repeatable"));
+                }
+            }
+            "event_repeat_completions" => {
+                if !repeatable.values().any(|event| event.as_str() == Some(arg)) {
+                    problems.push(format!("{name}: event {arg} has no repeatable quest"));
+                }
+            }
+            "item_equipped" => {
+                if !quest_items.contains(&arg.parse::<u64>().unwrap_or(0)) {
+                    problems.push(format!("{name}: no enabled quest grants item {arg}"));
+                }
+            }
             "mounts_owned_of" => {
                 for id in arg.split('|') {
                     if !mount_ids.contains(&id.parse::<u64>().unwrap_or(0)) {
@@ -994,7 +1035,8 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             }
             "quest_completed_count" | "pet_trick" | "consumable_use" | "tcg_win"
             | "tcg_win_under" | "join_dance_team" | "job_rank_max" | "opening_complete"
-            | "pets_owned" | "mounts_owned" | "recipes_all" => {}
+            | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
+            | "house_visited" | "house_customized" | "house_items_max" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {

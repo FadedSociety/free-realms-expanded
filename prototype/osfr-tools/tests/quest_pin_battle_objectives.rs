@@ -1,7 +1,7 @@
 //! T427: the "Take Me There" pin (47/14) for dungeon and battle-only objectives, and the
 //! pin re-sync after movement, shared-field kill credit and ticks.
 //!
-//! A `complete_dungeon` step pins its field battle's marker (the spawner actor); a kill
+//! Entry and victory both pin the field battle's marker (the spawner actor); a kill
 //! step whose kind never roams the field pins the lowest-id battle that fields it (R).
 //! Movement (`Gameplay::on_location`), the killer's shared-field request
 //! (`handle_shared_field`), the shared tick (`tick_shared_effects`) and the world tick
@@ -49,13 +49,13 @@ use std::{
 
 const ADVENTURER: i32 = 1;
 const BRAWLER: i32 = 43;
-/// "Investigate the Wolves": Anne's one `complete_dungeon 12350` step.
+/// Anne's wolf hunt uses the Sheep Watch credit id, even without a door table.
 const INVESTIGATE: u32 = 3_000_061;
 const ANNE: u64 = 9_500_000_266;
 /// Sheep Watch (battle 12350): the spawner marker in `field_battles.json`.
 const SHEEP_WATCH_GUID: u64 = 100_001_235_000;
 const SHEEP_WATCH: [f32; 3] = [-2165.513, -32.96, 328.1112];
-/// Carlos's C2: `complete_dungeon 12400`, then a Talk back to Carlos.
+/// Carlos's C2: enter battle 12400, win it, then return to Carlos.
 const RING_RETURN: u32 = 3_030_005;
 const RING_FIRST: u32 = 3_030_004;
 const CARLOS: u64 = 9_000_000_042;
@@ -188,7 +188,7 @@ fn investigate_the_wolves_pins_the_sheep_watch_marker_and_idle_ticks_send_nothin
     let accepted = accept(&mut game, &at, INVESTIGATE, 1_010);
     assert!(pins(&accepted).is_empty());
 
-    // The client's 47/12 selects it: the complete_dungeon step pins the battle marker.
+    // The client's 47/12 selects the hunt. This fixture has only the field marker.
     let selected = send(&mut game, &at, &select_packet(INVESTIGATE), 1_020);
     assert_eq!(
         pins(&selected),
@@ -214,16 +214,35 @@ fn go(details: &[u8]) -> Vec<u8> {
 }
 
 #[test]
+fn an_unwon_ring_after_entry_still_pins_the_same_gate() {
+    let fixture = Fixture::new();
+    let at = character_at_for(CHARACTER, 0, content_position("cobblestone_village.json", CARLOS));
+    let quests = ledger(
+        CHARACTER,
+        &[(RING_FIRST, vec![1])],
+        RING_RETURN,
+        CARLOS,
+        vec![1, 0, 0],
+    );
+    let mut game = player(&fixture, CHARACTER, BRAWLER, Some(quests), &at);
+    let selected = send(&mut game, &at, &select_packet(RING_RETURN), 1_000);
+    assert_eq!(
+        pins(&selected),
+        vec![active_pin(RING_RETURN, 2, GATE, GATE_POSITION)]
+    );
+}
+
+#[test]
 fn the_pin_clears_in_the_arena_and_moves_to_the_talk_back_after_the_return() {
     let fixture = Fixture::new();
     let carlos = content_position("cobblestone_village.json", CARLOS);
     let mut at = character_at_for(CHARACTER, 0, carlos);
     let quests = ledger(
         CHARACTER,
-        &[(RING_FIRST, vec![1, 1])],
+        &[(RING_FIRST, vec![1])],
         RING_RETURN,
         CARLOS,
-        vec![0, 0],
+        vec![0, 0, 0],
     );
     let mut game = player(&fixture, CHARACTER, BRAWLER, Some(quests), &at);
     game.set_dev_tools(true);
@@ -250,12 +269,13 @@ fn the_pin_clears_in_the_arena_and_moves_to_the_talk_back_after_the_return() {
     at.position = ARENA_ARRIVAL;
     let loaded = game.initialize_world(&at, 1_300).unwrap();
     assert_eq!(pins(&loaded), vec![CLEARED.to_vec()]);
+    assert_eq!(counts(&game, RING_RETURN), [1, 0, 0]);
 
     // The win completes the dungeon step; the Talk back is in another zone, so the pin
     // stays cleared inside the arena.
     let won = send(&mut game, &at, &chat::local_request("realm win"), 1_400);
     assert!(won.changed);
-    assert_eq!(counts(&game, RING_RETURN), [1, 0]);
+    assert_eq!(counts(&game, RING_RETURN), [1, 1, 0]);
     assert!(pins(&won).is_empty());
 
     // 26/42 Close and the open world's zone ready: the pin moves to Carlos.
@@ -266,7 +286,7 @@ fn the_pin_clears_in_the_arena_and_moves_to_the_talk_back_after_the_return() {
     let returned = game.initialize_world(&at, 1_600).unwrap();
     assert_eq!(
         pins(&returned),
-        vec![active_pin(RING_RETURN, 2, CARLOS, carlos)]
+        vec![active_pin(RING_RETURN, 3, CARLOS, carlos)]
     );
 }
 

@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 74754,
   "description_id": 74755,
-  "icon_id": 310,
+  "icon_id": 674,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -283,6 +283,7 @@
     "wheel_coins": 235
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 74754 'Hooligan Bullies!' (title), 74755 (card), objective 74757; icon 310."

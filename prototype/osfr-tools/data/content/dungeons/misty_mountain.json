@@ -19,8 +19,25 @@
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14047.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14047,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
                   }
                 ]
               }
@@ -29,7 +46,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14047.json (scripts/dungeon_fights.py); not mapped: bonus 'Search throughout the Misty Mountains to find the 4 pieces of the lost teachings of the Oracle! ' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14047.json. Fight 14047: Snowface alone completes main. Four separate Tablet Fragment uses earn the optional clothing award. The Hermit is a Ninja 3110021 target, not a shrine prerequisite."
               }
             ]
           }
@@ -47,6 +64,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Dungeons (Atlas entries, category Dungeon) > Misty Mountain; cited guide source index"
+          },
+          {
+            "kind": "video",
+            "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."
           }
         ]
       },
@@ -133,6 +154,10 @@
               {
                 "kind": "wiki",
                 "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Requirements > Combat job level; cited [client] [video PqWJjsgvi_s/00014] [wiki]"
+              },
+              {
+                "kind": "video",
+                "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."
               }
             ]
           },
@@ -267,30 +292,30 @@
             ]
           },
           "description": {
-            "value": "Click the gate in Shrouded Glade. It has an Atlas icon. On the world map and as a distance marker it shows as a red marker named \"Misty Mountain\" (47 to 130 m away) with a crossed-swords battle icon. | [wiki] [video KYKRXeDqYDc/00018, EkNbw2nCVQc/00012, NemdyF6pHTs/00242]",
+            "value": "Use the crossed-swords Misty Mountain gate in Shrouded Glade. The nearby outdoor clips do not depict the dungeon interior.",
             "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Overview > Entrance; cited [wiki] [video KYKRXeDqYDc/00018, EkNbw2nCVQc/00012, NemdyF6pHTs/00242]"
-              },
-              {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Overview > Entrance; cited [wiki] [video KYKRXeDqYDc/00018, EkNbw2nCVQc/00012, NemdyF6pHTs/00242]"
+                "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."
               }
             ]
           },
           "position": {
             "value": [
-              160.5,
-              44.95,
-              1072.5
+              158.58,
+              44.72,
+              1075.0
             ],
             "reason": null,
             "source": [
               {
+                "kind": "reconstructed",
+                "evidence": "(R) Use fight 14047’s Shrouded Glade gate 100003000029 from entrances.json, within the placement index’s 3.8 m uncertainty."
+              },
+              {
                 "kind": "video",
-                "evidence": "Video archive placement index (2026-10-29): the Misty Mountain entrance solved at x=160.5 z=1072.5, error 3.8 m, 10 sightings in 7 videos (dots), confidence high; height sampled from the zone-0 terrain grid."
+                "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."
               }
             ]
           },
@@ -342,20 +367,20 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Find the pieces of the Oracle's lost tablet of teachings! - 1/4\" (counter seen at 1/4 and 2/4). Client detail: \"Search throughout the Misty Mountains to find the 4 pieces of the lost teachings of the Oracle!\" (loc 2142119447). Dev group: \"Misty Mountain - Bonus Objective\" (loc 1957291602). | [client] [video UgBonM1p0Z0/00140, 00292] [wiki]",
+              "value": "Bonus: Find the pieces of the Oracle's lost tablet of teachings! Use four distinct Tablet Fragments. The filmed counter reaches 1/4, 2/4 and 3/4, not 4/4. The main goal still completes.",
               "reason": null,
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Goals > Bonus; cited [client] [video UgBonM1p0Z0/00140, 00292] [wiki]"
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
                 },
                 {
                   "kind": "video",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Goals > Bonus; cited [client] [video UgBonM1p0Z0/00140, 00292] [wiki]"
+                  "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Goals > Bonus; cited [client] [video UgBonM1p0Z0/00140, 00292] [wiki]"
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
                 }
               ]
             },
@@ -391,16 +416,138 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) Goal wording is preserved without inventing model or objective IDs."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
             }
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Snow paths and torch bridge",
+              "value": "The lower den has a treasure chest; a second route leads uphill past white wolves and two more dens. The tree near the bridge hides a Tablet Fragment.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
+                }
+              ]
+            },
+            {
+              "label": "Cray pools",
+              "value": "Cross to the blue cray packs and the larger Broodmother with four smaller cray. Collect the coin drop and hearts.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
+                }
+              ]
+            },
+            {
+              "label": "Elemental pass",
+              "value": "A Guardian pleads for the party to turn back before the ice Floren packs. The crystal cave side path has a tablet, wolves, the Hermit and a chest.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+                }
+              ]
+            },
+            {
+              "label": "Cave of Secrets",
+              "value": "Defeat the Hermit for Ninja: Real Ultimate Power (3110021), then return to Michi. The encounter remains available without this quest. No separate elemental sample objective is documented for a normal run.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
+                }
+              ]
+            },
+            {
+              "label": "High path",
+              "value": "More ice groups guard the approach. A short detour leads to a sparkling tablet before the shrine.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+                }
+              ]
+            },
+            {
+              "label": "Shrine of Knowledge",
+              "value": "Approaching the central Rose starts her warning. Snowface attacks from behind with five Guardians around the shrine. His death frees the Rose even if guards remain or pieces are missing.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Aggro distances, speeds, HP, replenishing den pups and brood, retreat guards, dialogue spacing, 15 m shrine trigger, swing, stomp and four reinforcements at half health are estimates. Use the PDF rear spawn and let surviving guards remain when Snowface falls. The observed 2011 five-KO bonus version takes precedence over 2010."
+                }
+              ]
+            },
+            {
+              "label": "Departure",
+              "value": "Use the green Exit near the shrine for the class wheel and results. The Rose delivers four closing lines.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Misty Mountain.md does not define phase/wave ordering or triggers."
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+            },
+            {
+              "kind": "video",
+              "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
+            },
+            {
+              "kind": "video",
+              "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
             }
           ]
         },
@@ -426,16 +573,24 @@
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Boss; cited [client] [video UgBonM1p0Z0/00300, 00302] [wiki]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
                   }
                 ]
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "Visual match in fight 14047, not a captured model ID.",
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt: 176 wolf, 1938 sg_spawner_wolf_01, 471 cray_arctic_swamp, 677 cray_boss_swamp, 134 floren, 468 fairy_druid_m, 98 treesoldier_ice. gl_winter_rose.adr is already placed at 223.12/53.41/551.54 in the shrine. Global.Text 140442, 140444–45, 140652–53, 140657, 140660, 420749, 140655–56 and 420750 supply the dialogue."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Misty Mountain.md does not map Boss to a model ID."
+                    "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
                   }
                 ]
               },
@@ -461,6 +616,14 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Boss; cited [client] [video UgBonM1p0Z0/00300, 00302] [wiki]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
                 }
               ]
             },
@@ -470,26 +633,34 @@
                 "Elemental Guardian"
               ],
               "description": {
-                "value": "Elemental Guardian (loc 1079243857, 3019122702), \"Elemental Guardian Patrol\" (loc 2106945594) | The first enemies. Quest text says \"ice elementals\" and names Earth, Fire, Air and Wind Elemental dev tags. | [client] [video UgBonM1p0Z0/00144, 00314]",
+                "value": "Elemental Guardian (103636) pleads on the pass, well after the wolves and cray. Small blue Floren-like creatures approach in groups and guard the Rose. Historical Earth, Fire, Air and Wind labels do not establish four separate active species.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies; cited [client] [video UgBonM1p0Z0/00144, 00314]"
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies; cited [client] [video UgBonM1p0Z0/00144, 00314]"
+                    "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
                   }
                 ]
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "Visual match in fight 14047, not a captured model ID.",
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt: 176 wolf, 1938 sg_spawner_wolf_01, 471 cray_arctic_swamp, 677 cray_boss_swamp, 134 floren, 468 fairy_druid_m, 98 treesoldier_ice. gl_winter_rose.adr is already placed at 223.12/53.41/551.54 in the shrine. Global.Text 140442, 140444–45, 140652–53, 140657, 140660, 420749, 140655–56 and 420750 supply the dialogue."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Misty Mountain.md does not map Enemies to a model ID."
+                    "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
                   }
                 ]
               },
@@ -511,6 +682,14 @@
                 {
                   "kind": "video",
                   "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies; cited [client] [video UgBonM1p0Z0/00144, 00314]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
                 }
               ]
             },
@@ -524,16 +703,20 @@
                 "Misty Mountain Hermit"
               ],
               "description": {
-                "value": "Wolves, Cray, Broodmother, Floren, Misty Mountain Hermit | Wiki list. The client has \"Broodmother\" (loc 1861603980), \"Misty Mountain Hermit\" (loc 1779674673, 2355546867) and \"snow cray\" (loc 2755439790). No video of these in the instance. | [wiki] [client]",
+                "value": "Wolves and named Wolf Dens, blue Snow Cray, Broodlings and Broodmother, then ice Floren, the Misty Mountain Hermit and his wolf in the side cave.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
                   },
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                    "kind": "video",
+                    "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
                   }
                 ]
               },
@@ -565,6 +748,18 @@
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
                 }
               ]
             }
@@ -574,6 +769,18 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+            },
+            {
+              "kind": "video",
+              "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
             }
           ]
         },
@@ -599,16 +806,24 @@
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Boss; cited [client] [video UgBonM1p0Z0/00300, 00302] [wiki]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
                   }
                 ]
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "Visual match in fight 14047, not a captured model ID.",
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt: 176 wolf, 1938 sg_spawner_wolf_01, 471 cray_arctic_swamp, 677 cray_boss_swamp, 134 floren, 468 fairy_druid_m, 98 treesoldier_ice. gl_winter_rose.adr is already placed at 223.12/53.41/551.54 in the shrine. Global.Text 140442, 140444–45, 140652–53, 140657, 140660, 420749, 140655–56 and 420750 supply the dialogue."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Misty Mountain.md does not map Boss to a model ID."
+                    "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
                   }
                 ]
               },
@@ -634,6 +849,14 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Enemies and boss > Boss; cited [client] [video UgBonM1p0Z0/00300, 00302] [wiki]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
                 }
               ]
             }
@@ -651,12 +874,16 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"334 Stars or less\" (wiki wording). No video result screen. | [wiki]",
+                "value": "250 Stars and 1,260,000 total score in the older Ninja run. The guide lists up to 334 Stars and the cached battle page lists 262; a fixed formula is unconfirmed.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Stars; cited [wiki]"
+                    "kind": "video",
+                    "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                   }
                 ]
               },
@@ -729,6 +956,17 @@
                     "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Collection; cited [client]"
                   }
                 ]
+              },
+              {
+                "label": "In-instance coins",
+                "value": "25 coins from Broodmother and 25 from each of the two chests. The 125-coin members-only line is distinct.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "wiki",
+                    "evidence": "FR Place:Misty Mountain (fr_place_misty_mountain_19961b.html and fanbyte-battles-20261112/FR_Place_Misty_Mountain.html): five knockouts, 25 coins per chest and Broodmother, 125 members only, random job clothing. The general list includes Small Health Potion; the Misty Mountain build guide also lists a 54-coin wedge, class gloves and Battle Item Mystery Pack."
+                  }
+                ]
               }
             ],
             "reason": null,
@@ -736,6 +974,14 @@
               {
                 "kind": "reconstructed",
                 "evidence": "(R) Reward rows are claims, not necessarily deterministic payouts."
+              },
+              {
+                "kind": "video",
+                "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
+              },
+              {
+                "kind": "wiki",
+                "evidence": "FR Place:Misty Mountain (fr_place_misty_mountain_19961b.html and fanbyte-battles-20261112/FR_Place_Misty_Mountain.html): five knockouts, 25 coins per chest and Broodmother, 125 members only, random job clothing. The general list includes Small Health Potion; the Misty Mountain build guide also lists a 54-coin wedge, class gloves and Battle Item Mystery Pack."
               }
             ]
           },
@@ -836,12 +1082,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75010,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -874,12 +1120,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75187,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -912,12 +1158,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75215,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -950,12 +1196,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -988,12 +1234,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75758,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1046,12 +1292,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1084,12 +1330,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75040,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1122,12 +1368,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75252,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1160,12 +1406,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75280,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1198,12 +1444,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75879,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1256,12 +1502,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1294,12 +1540,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75070,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1332,12 +1578,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75317,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1370,12 +1616,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75345,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1408,12 +1654,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 76104,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1466,12 +1712,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1504,12 +1750,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75382,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1542,12 +1788,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75410,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1580,12 +1826,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75100,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1608,60 +1854,26 @@
                   },
                   {
                     "name": {
-                      "value": "Shinobi Ninja Gloves (wiki: \"Shinobi Ninja Wristguard\"",
+                      "value": "Shinobi Ninja Gloves",
                       "reason": null,
                       "source": [
                         {
                           "kind": "wiki",
-                          "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
+                          "evidence": "FR Place:Misty Mountain (fr_place_misty_mountain_19961b.html and fanbyte-battles-20261112/FR_Place_Misty_Mountain.html): five knockouts, 25 coins per chest and Broodmother, 125 members only, random job clothing. The general list includes Small Health Potion; the Misty Mountain build guide also lists a 54-coin wedge, class gloves and Battle Item Mystery Pack."
+                        },
+                        {
+                          "kind": "reconstructed",
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
-                      "source": [
-                        {
-                          "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
-                        }
-                      ]
-                    },
-                    "count": {
-                      "value": null,
-                      "reason": "Guide does not state a numeric grant count for this wheel entry.",
-                      "source": [
-                        {
-                          "kind": "reconstructed",
-                          "evidence": "(R) Prize-wheel item count is not a RewardGrant count."
-                        }
-                      ]
-                    },
-                    "source": [
-                      {
-                        "kind": "wiki",
-                        "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
-                      }
-                    ]
-                  },
-                  {
-                    "name": {
-                      "value": "not in the client; see Conflicts)",
+                      "value": 76234,
                       "reason": null,
                       "source": [
                         {
-                          "kind": "wiki",
-                          "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
-                        }
-                      ]
-                    },
-                    "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
-                      "source": [
-                        {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1714,12 +1926,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1752,12 +1964,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 76344,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1790,12 +2002,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75130,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1828,12 +2040,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75447,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1866,12 +2078,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75475,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1924,12 +2136,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 10482,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -1962,12 +2174,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 76421,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -2000,12 +2212,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75160,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -2038,12 +2250,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75512,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -2076,12 +2288,12 @@
                       ]
                     },
                     "definition_id": {
-                      "value": null,
-                      "reason": "Guide gives a display name, not an item definition ID.",
+                      "value": 75540,
+                      "reason": null,
                       "source": [
                         {
                           "kind": "reconstructed",
-                          "evidence": "(R) Prize item has no item-definition ID crosswalk."
+                          "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
                         }
                       ]
                     },
@@ -2140,20 +2352,15 @@
           "behavior": {
             "value": [
               {
-                "text": "| End | After the fight, an Exit door appears (\"Press X or mouse\" over a glowing green door). | [video UgBonM1p0Z0/00328, 00332] |",
+                "text": "Snowface falls, the main goal ticks and the green door becomes usable. Press X to leave the shrine, spin the job wheel and return to the Shrouded Glade gate.",
                 "source": [
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > exit evidence; cited [video UgBonM1p0Z0/00328, 00332]"
-                  }
-                ]
-              },
-              {
-                "text": "3. The Rose that Knows: \"But beware! The enemy approaches! Prepare yourself...\" Snowface (red text): \"The oracle is mine! You will never leave here!\" (client loc 3649534776) [video UgBonM1p0Z0/00292, 00294]",
-                "source": [
+                    "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+                  },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > exit evidence; cited [video UgBonM1p0Z0/00292, 00294]"
+                    "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
                   }
                 ]
               }
@@ -2161,8 +2368,12 @@
             "reason": null,
             "source": [
               {
-                "kind": "reconstructed",
-                "evidence": "(R) Exit wording follows explicit page evidence."
+                "kind": "video",
+                "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+              },
+              {
+                "kind": "video",
+                "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
               }
             ]
           },
@@ -2353,12 +2564,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Archer's Composite Bow of Stunning",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75010,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Archer; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2366,12 +2577,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Archer's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75187,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Archer; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2379,12 +2590,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Archer's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75215,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Archer; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2392,12 +2603,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Battle Item Mystery Pack",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 10482,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Wizard; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2405,12 +2616,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Cross Wind Archer Gloves",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75758,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Archer; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2418,12 +2629,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Brawler's Anvil Hammer of Cheapshot",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75040,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Brawler; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2431,12 +2642,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Brawler's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75252,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Brawler; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2444,12 +2655,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Brawler's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75280,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Brawler; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2457,12 +2668,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Rubber Match Brawler Gloves",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75879,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Brawler; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2470,12 +2681,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Medic's Bonesaw of Vitamins",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75070,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Medic; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2483,12 +2694,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Medic's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75317,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Medic; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2496,12 +2707,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Medic's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75345,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Medic; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2509,12 +2720,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Trauma Care Medic Gloves",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 76104,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Medic; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2522,12 +2733,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Ninja's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75382,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2535,12 +2746,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Ninja's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75410,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2548,38 +2759,25 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Ninja's Scythe of Shadow Armies",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75100,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
           {
             "owner": "misty_mountain",
             "kind": "item",
-            "target_name": "Shinobi Ninja Gloves (wiki: \"Shinobi Ninja Wristguard\"",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_name": "Shinobi Ninja Gloves",
+            "target_id": 76234,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
-              }
-            ]
-          },
-          {
-            "owner": "misty_mountain",
-            "kind": "item",
-            "target_name": "not in the client; see Conflicts)",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
-            "source": [
-              {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Ninja; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2587,12 +2785,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Charge Attack Warrior Gauntlets",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 76344,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Warrior; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2600,12 +2798,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Warrior's Battle Hammer of Whirlwind",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75130,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Warrior; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2613,12 +2811,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Warrior's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75447,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Warrior; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2626,12 +2824,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Warrior's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75475,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Warrior; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2639,12 +2837,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Practitioner Wizard Gloves",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 76421,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Wizard; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2652,12 +2850,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Wizard's Bone Wand of Vortex",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75160,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Wizard; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2665,12 +2863,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Wizard's Necklace of Bark Skin III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75512,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Wizard; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           },
@@ -2678,12 +2876,12 @@
             "owner": "misty_mountain",
             "kind": "item",
             "target_name": "Wizard's Power Shard of Regeneration III",
-            "target_id": null,
-            "reason": "Prize wheel item is named but no item definition ID is supplied.",
+            "target_id": 75540,
+            "reason": null,
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Misty Mountain.md > Rewards > Prize wheel by job > Wizard; cited guide source index"
+                "kind": "reconstructed",
+                "evidence": "(R) Retain common potion once, not also per job. Class items use release/item-table.json and pack 10482; 76234 is Shinobi Ninja Gloves, not a separate Wristguard. Adopt filmed 250 Stars; PDF ceiling 334, cached total 262, exact score curve unknown. No extra flat coins on top of the two chests, Broodmother and global membership treatment."
               }
             ]
           }
@@ -2700,6 +2898,38 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Dungeons (Atlas entries, category Dungeon) > Misty Mountain; cited guide source index"
+          },
+          {
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."
+          },
+          {
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 140–150 s: Elemental Guardian pleads in three yellow lines and bubbles, then an icy burst. 156–194 s: pale blue flower creatures split around the ridge. 198–200 s: 2/4 at the crystal cave approach. 202–218 s: Misty Mountain Hermit, wolf and chest. 228–264 s: packed uphill groups, snowflake bursts and 3/4 on the overlook."
+          },
+          {
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 274–278, 292–296 s: the Rose speaks, red Snowface threat, named Elemental Guardians and boss bar. 300–302 s: stunned warning, attacks resume by 304 s. 312–316 s: main goal ticks at 3/4 with guardians present; green Exit. 328–332 s: farewell and use prompt."
+          },
+          {
+            "kind": "video",
+            "evidence": "p_WNrA4rC-M 0–74 s: Ninja 14, 15 knockouts and one goal in this earlier run; approaches the den below the bridge from the opposite direction. 78–114 s: five, four and three cray, then smaller dark brood, Broodmother and straggler. 132–134 s: Guardian. 172–182 s: hostile Hermit (-1492, -2238), wolf and chest; no tracked Hermit quest visible."
+          },
+          {
+            "kind": "video",
+            "evidence": "p_WNrA4rC-M 220–240 s: Rose then Snowface. 244–268 s: crested ice giant with a long blade; bar falls about a tenth for -2238, more Guardians by 266 s. 270–292 s: win, 125-coin message and four yellow closing lines. 294–310 s: Ninja necklace, score 1260000, 250 Stars, separate member panel, back at the Shrouded Glade gate."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Dungeons_Battles Doc.pdf pp. 57–60 anchors arrival, patrols, hill ambush, cave, Snowface and Exit. Y sampled from community-filled-v5 gl_misty_mountain GCNK terrain and zone_1228.obs (including cave floors below roofs). Drop two repeated ridge rows; separate the overlapping pair at the shrine. Headings and patrol grouping estimated."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Registering both filmed minimaps against gl_misty_mountain tiles puts the lower den and chest under the bridge, not on the PDF’s identical low tablet/den point. Keep the low fork and tree tablets; use the filmed 198 s cave lip and 262 s outlook instead of the PDF exit and high cliff alternatives. The missed fourth pickup, facing, sparkle 5440 and upright shard 109 are estimates, not captured IDs."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Visual matches, not recovered actor packets: use the ice Floren for the blue Elemental Guardians (no four-element roster), the winged druid for the Hermit and the three-toed ice soldier for Snowface. Scales, tints, plates, dust 16364, ice 5196/15799, invisible Rose speaker and chest positions inferred. Hermit is present in both runs; Ninja 3110021 targets him, not a boss clear. No filmed sample or shard quest drops."
           }
         ],
         "enemy_refs": [

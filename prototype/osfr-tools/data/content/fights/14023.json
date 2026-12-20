@@ -6,492 +6,562 @@
   "description_id": 91647,
   "icon_id": 897,
   "difficulty": 4,
-  "entry": {
-    "min_combat_level": 9,
-    "interact": {
-      "npc_guid": 100000046201
-    }
-  },
+  "entry": {"min_combat_level": 9, "interact": {"npc_guid": 100003000031}},
   "place": {
     "zone": 1222,
     "arena": "sg_mugworts_hollow",
-    "arrive": [
-      435.98,
-      -3.49,
-      69.18
-    ],
-    "exit_door": [
-      146.82,
-      -27.0,
-      455.38
-    ]
+    "arrive": [438, -3.3, 68],
+    "exit_door": [124, -30.7, 385],
+    "heading": [-0.936, 0, 0.352],
+    "exit_requires_use": true,
+    "fall_below": -40
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500},
+    "wire": {"lives": true}
   },
   "kinds": {
-    "elder_mugwort": {
-      "definition_id": 930057,
-      "name": "Elder Mugwort",
-      "name_id": 16811,
-      "model_id": 512,
-      "rank": "boss",
-      "boss": true
+    "battle_warthog": {
+      "definition_id": 4857,
+      "name": "Warthog",
+      "name_id": 23196,
+      "model_id": 139,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "scale": 0.78,
+      "max_health": 3400,
+      "damage": 153,
+      "behaviour": {"notice": 13, "move_speed": 6, "stance": {"move": "chase", "attack": "melee"}}
     },
-    "ghostly_raven": {
-      "definition_id": 950050,
-      "name": "Ghostly Raven",
-      "name_id": 118942,
-      "model_id": 1010,
-      "rank": "normal"
+    "raven": {
+      "definition_id": 930064,
+      "name": "Raven",
+      "name_id": 5159,
+      "model_id": 198,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "max_health": 2250,
+      "damage": 113,
+      "behaviour": {"notice": 15, "move_speed": 8, "stance": {"move": "chase", "attack": "bite"}}
     },
-    "ghostly_snake": {
-      "definition_id": 950051,
-      "name": "Ghostly Snake",
-      "name_id": 118984,
-      "model_id": 1011,
-      "rank": "normal"
+    "forest_snake": {
+      "definition_id": 950100,
+      "name": "Forest Snake",
+      "name_id": 15847,
+      "model_id": 180,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "max_health": 2350,
+      "damage": 113,
+      "behaviour": {"notice": 13, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "giant_toad": {
+      "definition_id": 930059,
+      "name": "Giant Toad",
+      "name_id": 433528,
+      "model_id": 141,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "texture_alias": "brown",
+      "max_health": 3100,
+      "damage": 153,
+      "behaviour": {"notice": 13, "move_speed": 5, "stance": {"move": "chase", "attack": "frog_poison"}}
     },
     "warthog_spirit": {
       "definition_id": 950049,
       "name": "Warthog Spirit",
       "name_id": 16874,
       "model_id": 266,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "hidden",
+      "wake_effect_id": 15948,
+      "max_health": 3400,
+      "damage": 153,
+      "behaviour": {"notice": 19, "move_speed": 7, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "ghostly_raven": {
+      "definition_id": 950050,
+      "name": "Ghostly Raven",
+      "name_id": 118942,
+      "model_id": 1010,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "wake_effect_id": 15948,
+      "max_health": 2250,
+      "damage": 113,
+      "behaviour": {"notice": 22, "move_speed": 8, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "ghostly_snake": {
+      "definition_id": 950051,
+      "name": "Ghostly Snake",
+      "name_id": 118984,
+      "model_id": 1011,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "wake_effect_id": 15948,
+      "max_health": 2350,
+      "damage": 113,
+      "behaviour": {"notice": 19, "move_speed": 7, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "ghostly_toad": {
+      "definition_id": 1402305,
+      "name": "Ghostly Toad",
+      "name_id": 118950,
+      "model_id": 1012,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "wake_effect_id": 15948,
+      "max_health": 3100,
+      "damage": 153,
+      "behaviour": {"notice": 19, "move_speed": 6, "stance": {"move": "chase", "attack": "frog_poison"}}
+    },
+    "warthog_charger": {
+      "definition_id": 1402302,
+      "name": "Warthog Charger",
+      "name_id": 16809,
+      "model_id": 139,
+      "rank": "elite",
+      "nameplate": "normal",
+      "scale": 1.4,
+      "power_up_table": "mugwort_elite",
+      "max_health": 13200,
+      "damage": 235,
+      "behaviour": {"notice": 16, "move_speed": 8, "stance": {"move": "chase", "attack": "warthog_gore"}, "reach": 3}
+    },
+    "toad_bouncer": {
+      "definition_id": 1402303,
+      "name": "Toad Bouncer",
+      "name_id": 20116,
+      "model_id": 1648,
+      "rank": "elite",
+      "nameplate": "normal",
+      "scale": 1.55,
+      "power_up_table": "mugwort_elite",
+      "max_health": 11800,
+      "damage": 235,
+      "behaviour": {"notice": 15, "move_speed": 7, "stance": {"move": "chase", "attack": "toad_bowl"}, "reach": 3}
+    },
+    "snake_nest": {
+      "definition_id": 1402304,
+      "name": "Snake Nest",
+      "name_id": 420205,
+      "model_id": 1937,
+      "rank": "object",
+      "nameplate": "normal",
+      "target_radius": 2.5,
+      "death_effect_id": 16366,
+      "max_health": 10500,
+      "behaviour": {"mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null}}
+    },
+    "scary_fire": {
+      "definition_id": 1402307,
+      "name": "Scary Fire",
+      "name_id": 141045,
+      "model_id": 204,
+      "rank": "object",
+      "nameplate": "hidden",
+      "side": "ally",
+      "scale": 0.75
+    },
+    "elder_visit": {
+      "definition_id": 1402301,
+      "name": "Elder Mugwort",
+      "name_id": 16811,
+      "model_id": 512,
+      "rank": "elite",
+      "nameplate": "normal",
+      "death_effect_id": 46,
+      "max_health": 16500,
+      "damage": 235,
+      "behaviour": {"mode": "stationary", "notice": 22, "stance": {"move": "hold", "attack": "mugwort_bolt"}, "reach": 22}
+    },
+    "elder_mugwort": {
+      "definition_id": 930057,
+      "name": "Elder Mugwort",
+      "name_id": 16811,
+      "model_id": 512,
+      "rank": "dungeon_boss",
+      "nameplate": "normal",
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "max_health": 39000,
+      "damage": 253,
+      "behaviour": {"mode": "stationary", "notice": 22, "stance": {"move": "hold", "attack": "mugwort_bolt"}, "reach": 22}
+    },
+    "elder_farewell": {
+      "definition_id": 1402306,
+      "name": "Elder Mugwort",
+      "name_id": 16811,
+      "model_id": 512,
+      "rank": "elite",
+      "nameplate": "normal",
+      "side": "ally",
+      "interact": {"cursor": 5}
     }
   },
   "actors": {
-    "a1": {
-      "definition": "warthog_spirit",
-      "at": [
-        406.59,
-        -3.06,
-        77.7
-      ],
-      "heading": 1.314,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "ghostly_raven",
-      "at": [
-        406.14,
-        -2.97,
-        80.44
-      ],
-      "heading": 1.557,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "ghostly_snake",
-      "at": [
-        403.69,
-        -2.88,
-        77.2
-      ],
-      "heading": 1.332,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "warthog_spirit",
-      "at": [
-        409.76,
-        -3.25,
-        77.07
-      ],
-      "heading": 1.15,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "ghostly_raven",
-      "at": [
-        305.89,
-        -2.53,
-        109.0
-      ],
-      "heading": 1.295,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "ghostly_snake",
-      "at": [
-        304.66,
-        -2.23,
-        106.27
-      ],
-      "heading": 1.124,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "warthog_spirit",
-      "at": [
-        304.05,
-        -2.25,
-        110.86
-      ],
-      "heading": 1.474,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "ghostly_raven",
-      "at": [
-        308.72,
-        -2.77,
-        109.84
-      ],
-      "heading": 1.299,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "ghostly_snake",
-      "at": [
-        205.79,
-        -8.97,
-        126.1
-      ],
-      "heading": 2.758,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "warthog_spirit",
-      "at": [
-        203.02,
-        -9.59,
-        128.98
-      ],
-      "heading": 2.687,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "ghostly_raven",
-      "at": [
-        199.78,
-        -8.98,
-        129.27
-      ],
-      "heading": 2.566,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "ghostly_snake",
-      "at": [
-        198.68,
-        -7.45,
-        126.19
-      ],
-      "heading": 2.443,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "warthog_spirit",
-      "at": [
-        187.49,
-        -15.47,
-        226.3
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "ghostly_raven",
-      "at": [
-        189.13,
-        -15.03,
-        228.58
-      ],
-      "heading": -2.517,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "ghostly_snake",
-      "at": [
-        184.81,
-        -15.49,
-        226.46
-      ],
-      "heading": 1.63,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "warthog_spirit",
-      "at": [
-        187.98,
-        -16.12,
-        223.28
-      ],
-      "heading": -0.163,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "ghostly_raven",
-      "at": [
-        283.59,
-        -13.76,
-        304.4
-      ],
-      "heading": -2.588,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "ghostly_snake",
-      "at": [
-        283.85,
-        -13.97,
-        307.98
-      ],
-      "heading": -2.71,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "warthog_spirit",
-      "at": [
-        282.03,
-        -13.57,
-        300.53
-      ],
-      "heading": -2.473,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "ghostly_raven",
-      "at": [
-        281.01,
-        -13.64,
-        307.63
-      ],
-      "heading": -2.909,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "ghostly_snake",
-      "at": [
-        250.33,
-        -21.04,
-        381.28
-      ],
-      "heading": 2.702,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "warthog_spirit",
-      "at": [
-        248.16,
-        -20.89,
-        383.3
-      ],
-      "heading": 2.599,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "ghostly_raven",
-      "at": [
-        251.3,
-        -20.97,
-        378.46
-      ],
-      "heading": 2.636,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "ghostly_snake",
-      "at": [
-        249.07,
-        -20.19,
-        377.05
-      ],
-      "heading": 2.132,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a25": {
-      "definition": "warthog_spirit",
-      "at": [
-        159.34,
-        -31.22,
-        424.7
-      ],
-      "heading": 3.031,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a26": {
-      "definition": "ghostly_raven",
-      "at": [
-        158.83,
-        -31.58,
-        421.05
-      ],
-      "heading": 2.916,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a27": {
-      "definition": "ghostly_snake",
-      "at": [
-        158.3,
-        -30.99,
-        427.21
-      ],
-      "heading": 2.978,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a28": {
-      "definition": "warthog_spirit",
-      "at": [
-        155.3,
-        -31.01,
-        425.55
-      ],
-      "heading": 2.732,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "elder_mugwort",
-      "at": [
-        147.9,
-        -27.67,
-        450.34
-      ],
-      "heading": 2.624,
-      "boss": true,
-      "scale": 1.2,
-      "dormant": true
-    }
+    "path_1": {"definition": "warthog_charger", "at": [366, -3.5, 103], "heading": 1.9},
+    "path_2": {"definition": "battle_warthog", "at": [368, -3.8, 101], "heading": 1.9},
+    "path_3": {"definition": "raven", "at": [364, -3.1, 108], "heading": 1.9},
+    "path_4": {"definition": "forest_snake", "at": [369, -3.2, 110], "heading": 1.9},
+    "path_5": {"definition": "battle_warthog", "at": [362, -3.3, 102], "heading": 1.9},
+    "rise_1": {"definition": "raven", "at": [367, 1.8, 125], "heading": 2.7, "behaviour": {"notice": 33, "move_speed": 8, "stance": {"move": "chase", "attack": "bite"}}},
+    "rise_2": {"definition": "forest_snake", "at": [365, 2.0, 127], "heading": 2.7, "behaviour": {"notice": 33, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "rise_3": {"definition": "battle_warthog", "at": [366, 1.6, 123], "heading": 2.7, "behaviour": {"notice": 33, "move_speed": 6, "stance": {"move": "chase", "attack": "melee"}}},
+    "stump_1": {"definition": "battle_warthog", "at": [341, -1.6, 107], "heading": 1.9},
+    "stump_2": {"definition": "battle_warthog", "at": [335, -3.7, 109], "heading": 1.9},
+    "stump_3": {"definition": "forest_snake", "at": [346, -2.7, 113], "heading": 1.9},
+    "stump_4": {"definition": "raven", "at": [344, -1.3, 108], "heading": 1.9},
+    "boulder_1": {"definition": "forest_snake", "at": [338, -2.9, 125], "heading": 2.6},
+    "boulder_2": {"definition": "forest_snake", "at": [334, -2.9, 127], "heading": 2.6},
+    "boulder_3": {"definition": "raven", "at": [329, -3.2, 128], "heading": 2.6},
+    "boulder_4": {"definition": "battle_warthog", "at": [322, -4.8, 127], "heading": 2.6},
+    "meadow_1": {"definition": "warthog_charger", "at": [332, -4.4, 146], "heading": 2.8},
+    "meadow_2": {"definition": "battle_warthog", "at": [325, -4.9, 145], "heading": 2.8},
+    "meadow_3": {"definition": "battle_warthog", "at": [328, -4.2, 148], "heading": 2.8},
+    "meadow_4": {"definition": "forest_snake", "at": [331, -3.2, 151], "heading": 2.8},
+    "meadow_5": {"definition": "giant_toad", "at": [336, -1.4, 156], "heading": 2.8},
+    "meadow_6": {"definition": "forest_snake", "at": [337, -2.2, 152], "heading": 2.8},
+    "shade_1": {"definition": "raven", "at": [355, -1.6, 144], "heading": -2.7},
+    "shade_2": {"definition": "battle_warthog", "at": [358, -0.8, 145], "heading": -2.7},
+    "shelf_1": {"definition": "warthog_charger", "at": [295, 5.9, 139], "heading": 1.6},
+    "shelf_2": {"definition": "battle_warthog", "at": [291, 7.3, 144], "heading": 1.6},
+    "shelf_3": {"definition": "battle_warthog", "at": [293, 6.7, 142], "heading": 1.6},
+    "shelf_4": {"definition": "forest_snake", "at": [298, 4.4, 137], "heading": 1.6},
+    "thorn_1": {"definition": "forest_snake", "at": [312, -1.8, 158], "heading": 2.4},
+    "thorn_2": {"definition": "raven", "at": [316, -3.5, 155], "heading": 2.4},
+    "thorn_3": {"definition": "giant_toad", "at": [319, -4.1, 156], "heading": 2.4},
+    "spur": {"definition": "toad_bouncer", "at": [319, 1.2, 181], "heading": 3.0},
+    "bank_1": {"definition": "battle_warthog", "at": [312, 2.4, 94], "heading": 0.5},
+    "bank_2": {"definition": "forest_snake", "at": [317, 0.8, 97], "heading": 0.5},
+    "bank_3": {"definition": "forest_snake", "at": [310, 2.1, 97], "heading": 0.5},
+    "bank_4": {"definition": "battle_warthog", "at": [313, 3.0, 91], "heading": 0.5},
+    "pass_1": {"definition": "battle_warthog", "at": [259, -1.2, 86], "heading": 1.6},
+    "pass_2": {"definition": "battle_warthog", "at": [257, -2.3, 91], "heading": 1.6},
+    "pass_3": {"definition": "forest_snake", "at": [261, -2.0, 92], "heading": 1.6},
+    "pass_4": {"definition": "raven", "at": [256, -1.4, 86], "heading": 1.6},
+    "pass_5": {"definition": "giant_toad", "at": [251, -3.7, 89], "heading": 1.6},
+    "pass_6": {"definition": "toad_bouncer", "at": [240, -1.9, 89], "heading": 1.6},
+    "first_nest": {"definition": "snake_nest", "at": [174, -14.1, 178], "heading": 1.35},
+    "second_nest": {"definition": "snake_nest", "at": [215, -11.3, 210], "heading": -2.4},
+    "third_nest": {"definition": "snake_nest", "at": [182, -11.6, 257], "heading": 2.95},
+    "glen_1": {"definition": "forest_snake", "at": [190, -14.5, 168], "heading": 2.45, "tags": ["yard_snakes"]},
+    "glen_2": {"definition": "forest_snake", "at": [192, -14.5, 171], "heading": 2.45, "tags": ["yard_snakes"]},
+    "glen_3": {"definition": "forest_snake", "at": [188, -14.8, 174], "heading": 2.45, "tags": ["yard_snakes"]},
+    "glen_4": {"definition": "forest_snake", "at": [196, -14.0, 187], "heading": 2.45, "tags": ["yard_snakes"], "behaviour": {"notice": 17, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "glen_5": {"definition": "forest_snake", "at": [202, -13.0, 189], "heading": 2.45, "tags": ["yard_snakes"], "behaviour": {"notice": 17, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "glen_6": {"definition": "forest_snake", "at": [198, -13.1, 195], "heading": 2.45, "tags": ["yard_snakes"]},
+    "gully_1": {"definition": "forest_snake", "at": [182, -15.4, 189], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_2": {"definition": "forest_snake", "at": [185, -13.9, 195], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_3": {"definition": "forest_snake", "at": [177, -15.9, 193], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_4": {"definition": "forest_snake", "at": [179, -14.8, 204], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_5": {"definition": "forest_snake", "at": [188, -14.0, 205], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_6": {"definition": "forest_snake", "at": [193, -14.1, 210], "heading": 2.8, "tags": ["yard_snakes"]},
+    "gully_7": {"definition": "forest_snake", "at": [202, -12.6, 203], "heading": 2.8, "tags": ["yard_snakes"]},
+    "basin_1": {"definition": "forest_snake", "at": [182, -16.4, 219], "heading": 2.7, "tags": ["yard_snakes"], "behaviour": {"notice": 23, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "basin_2": {"definition": "forest_snake", "at": [193, -14.7, 229], "heading": 2.7, "tags": ["yard_snakes"]},
+    "basin_3": {"definition": "forest_snake", "at": [199, -14.4, 231], "heading": 2.7, "tags": ["yard_snakes"]},
+    "basin_4": {"definition": "forest_snake", "at": [203, -15.6, 237], "heading": 2.7, "tags": ["yard_snakes"]},
+    "basin_5": {"definition": "forest_snake", "at": [208, -14.2, 236], "heading": 2.7, "tags": ["yard_snakes"]},
+    "basin_6": {"definition": "forest_snake", "at": [196, -15.5, 241], "heading": 2.7, "tags": ["yard_snakes"]},
+    "basin_7": {"definition": "forest_snake", "at": [202, -14.5, 245], "heading": 2.7, "tags": ["yard_snakes"]},
+    "hollow_1": {"definition": "forest_snake", "at": [172, -10.8, 247], "heading": 1.95, "tags": ["yard_snakes"], "behaviour": {"notice": 17, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "hollow_2": {"definition": "forest_snake", "at": [175, -10.0, 252], "heading": 1.95, "tags": ["yard_snakes"]},
+    "hollow_3": {"definition": "forest_snake", "at": [184, -13.1, 251], "heading": 1.95, "tags": ["yard_snakes"]},
+    "hollow_4": {"definition": "forest_snake", "at": [188, -14.2, 245], "heading": 1.95, "tags": ["yard_snakes"]},
+    "hatch_west_1": {"definition": "forest_snake", "at": [177, -13.9, 178], "heading": 1.5, "dormant": true, "tags": ["west_brood", "yard_snakes"]},
+    "hatch_west_2": {"definition": "forest_snake", "at": [176, -13.9, 175], "heading": 1.5, "dormant": true, "tags": ["west_brood", "yard_snakes"]},
+    "hatch_west_3": {"definition": "forest_snake", "at": [177, -14.1, 181], "heading": 1.5, "dormant": true, "tags": ["west_brood", "yard_snakes"]},
+    "hatch_north_1": {"definition": "forest_snake", "at": [212, -11.6, 208], "heading": -2.1, "dormant": true, "tags": ["north_brood", "yard_snakes"]},
+    "hatch_north_2": {"definition": "forest_snake", "at": [213, -11.4, 205], "heading": -2.1, "dormant": true, "tags": ["north_brood", "yard_snakes"]},
+    "hatch_north_3": {"definition": "forest_snake", "at": [211, -11.9, 211], "heading": -2.1, "dormant": true, "tags": ["north_brood", "yard_snakes"]},
+    "hatch_east_1": {"definition": "forest_snake", "at": [181, -12.2, 254], "heading": 3.1, "dormant": true, "tags": ["east_brood", "yard_snakes"]},
+    "hatch_east_2": {"definition": "forest_snake", "at": [179, -11.6, 255], "heading": 3.1, "dormant": true, "tags": ["east_brood", "yard_snakes"]},
+    "hatch_east_3": {"definition": "forest_snake", "at": [184, -12.5, 254], "heading": 3.1, "dormant": true, "tags": ["east_brood", "yard_snakes"]},
+    "clearing_1": {"definition": "raven", "at": [239, -14.3, 260], "heading": -2.2},
+    "clearing_2": {"definition": "battle_warthog", "at": [248, -14.8, 267], "heading": -2.2},
+    "clearing_3": {"definition": "battle_warthog", "at": [252, -15.4, 272], "heading": -2.2},
+    "clearing_4": {"definition": "raven", "at": [255, -15.1, 278], "heading": -2.2},
+    "clearing_5": {"definition": "battle_warthog", "at": [258, -14.9, 280], "heading": -2.2},
+    "slope_1": {"definition": "toad_bouncer", "at": [278, -13.4, 296], "heading": -2.45},
+    "slope_2": {"definition": "forest_snake", "at": [275, -13.3, 292], "heading": -2.45},
+    "slope_3": {"definition": "giant_toad", "at": [274, -13.5, 296], "heading": -2.45},
+    "slope_4": {"definition": "forest_snake", "at": [278, -13.1, 292], "heading": -2.45},
+    "crest_1": {"definition": "warthog_charger", "at": [300, -6.5, 327], "heading": -2.7},
+    "crest_2": {"definition": "battle_warthog", "at": [299, -6.3, 329], "heading": -2.7},
+    "ridge_1": {"definition": "battle_warthog", "at": [274, -15.9, 357], "heading": 2.7},
+    "ridge_2": {"definition": "battle_warthog", "at": [277, -15.8, 355], "heading": 2.7},
+    "ridge_3": {"definition": "raven", "at": [273, -14.8, 360], "heading": 2.7},
+    "ridge_4": {"definition": "giant_toad", "at": [276, -15.5, 359], "heading": 2.7},
+    "ridge_5": {"definition": "forest_snake", "at": [271, -15.3, 356], "heading": 2.7},
+    "turn_1": {"definition": "forest_snake", "at": [259, -18.5, 368], "heading": 2.1},
+    "turn_2": {"definition": "raven", "at": [255, -20.1, 374], "heading": 2.1},
+    "turn_3": {"definition": "battle_warthog", "at": [252, -20.2, 373], "heading": 2.1},
+    "ledge_1": {"definition": "warthog_charger", "at": [233, -21.8, 400], "heading": 2.55},
+    "ledge_2": {"definition": "giant_toad", "at": [234, -22.0, 397], "heading": 2.55},
+    "ledge_3": {"definition": "giant_toad", "at": [236, -21.3, 401], "heading": 2.55},
+    "foot_1": {"definition": "toad_bouncer", "at": [187, -31.8, 381], "heading": 1.6},
+    "foot_2": {"definition": "raven", "at": [183, -31.5, 378], "heading": 1.6},
+    "foot_3": {"definition": "battle_warthog", "at": [186, -32.6, 386], "heading": 1.6},
+    "foot_4": {"definition": "giant_toad", "at": [190, -31.6, 384], "heading": 1.6},
+    "grove_1": {"definition": "toad_bouncer", "at": [154, -28.2, 365], "heading": 1.3},
+    "grove_2": {"definition": "battle_warthog", "at": [158, -28.1, 372], "heading": 1.3},
+    "grove_3": {"definition": "battle_warthog", "at": [156, -27.9, 370], "heading": 1.3},
+    "grove_4": {"definition": "giant_toad", "at": [153, -28.1, 373], "heading": 1.3},
+    "grove_5": {"definition": "raven", "at": [155, -28.4, 377], "heading": 1.3},
+    "grove_6": {"definition": "raven", "at": [151, -28.3, 369], "heading": 1.3},
+    "grove_7": {"definition": "forest_snake", "at": [152, -28.4, 376], "heading": 1.3},
+    "grove_8": {"definition": "forest_snake", "at": [159, -28.3, 366], "heading": 1.3},
+    "root": {"definition": "toad_bouncer", "at": [132, -30.4, 364], "heading": 0.9},
+    "bodyguard": {"definition": "warthog_charger", "at": [111, -31.3, 375], "heading": 1.5, "behaviour": {"notice": 21, "move_speed": 8, "stance": {"move": "chase", "attack": "warthog_gore"}, "reach": 3}},
+    "far_bank_1": {"definition": "battle_warthog", "at": [145, -34.4, 401], "heading": -3.0},
+    "far_bank_2": {"definition": "battle_warthog", "at": [142, -34.8, 404], "heading": -3.0},
+    "far_bank_3": {"definition": "giant_toad", "at": [140, -32.0, 413], "heading": -3.0},
+    "far_bank_4": {"definition": "giant_toad", "at": [149, -33.9, 409], "heading": -3.0},
+    "far_bank_5": {"definition": "forest_snake", "at": [147, -32.5, 414], "heading": -3.0, "behaviour": {"notice": 17, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}},
+    "far_bank_6": {"definition": "forest_snake", "at": [143, -33.3, 410], "heading": -3.0},
+    "first": {"definition": "elder_visit", "at": [290, 10.8, 157], "heading": 2.9},
+    "middle": {"definition": "elder_visit", "at": [231, -2.8, 221], "heading": -1.75, "dormant": true, "tags": ["second_visit"]},
+    "boss": {"definition": "elder_mugwort", "at": [130, -29.0, 374], "heading": 1.43, "dormant": true, "tags": ["final_visit"], "boss": true},
+    "first_spirit": {"definition": "ghostly_raven", "at": [291, 10.0, 152], "heading": 2.9, "dormant": true, "tags": ["first_call"]},
+    "second_spirits_1": {"definition": "ghostly_snake", "at": [225, -2.7, 222], "heading": -1.85, "dormant": true, "tags": ["second_call"]},
+    "second_spirits_2": {"definition": "ghostly_raven", "at": [217, -11.2, 229], "heading": -1.85, "dormant": true, "tags": ["second_call"]},
+    "second_spirits_3": {"definition": "warthog_spirit", "at": [227, -2.9, 221], "heading": -1.85, "dormant": true, "tags": ["second_call"]},
+    "second_spirits_4": {"definition": "ghostly_toad", "at": [226, -2.8, 219], "heading": -1.85, "dormant": true, "tags": ["second_call"]},
+    "final_spirits_1": {"definition": "ghostly_snake", "at": [141, -29.7, 374], "heading": 1.43, "dormant": true, "tags": ["final_call"]},
+    "final_spirits_2": {"definition": "ghostly_raven", "at": [133, -29.3, 377], "heading": 1.43, "dormant": true, "tags": ["final_call"]},
+    "final_spirits_3": {"definition": "warthog_spirit", "at": [136, -29.7, 370], "heading": 1.43, "dormant": true, "tags": ["final_call"]},
+    "final_spirits_4": {"definition": "ghostly_toad", "at": [134, -29.5, 379], "heading": 1.43, "dormant": true, "tags": ["final_call"]},
+    "last_call_1": {"definition": "ghostly_raven", "at": [126, -30.0, 373], "heading": 1.45, "dormant": true, "tags": ["last_call"]},
+    "last_call_2": {"definition": "ghostly_snake", "at": [128, -29.8, 371], "heading": 1.45, "dormant": true, "tags": ["last_call"]},
+    "farewell": {"definition": "elder_farewell", "at": [130, -29.0, 374], "heading": 1.43, "dormant": true, "tags": ["farewell"]},
+    "fire_in": {"definition": "scary_fire", "at": [207, -6.1, 169], "heading": 1.9},
+    "fire_west": {"definition": "scary_fire", "at": [176, -16.4, 226], "heading": 1.9},
+    "fire_rise": {"definition": "scary_fire", "at": [204, -13.7, 230], "heading": 1.9},
+    "fire_out": {"definition": "scary_fire", "at": [224, -13.6, 247], "heading": 1.9}
   },
   "points": {
-    "w1_warthog_spirit": [
-      [
-        147.17,
-        -28.0,
-        446.34
-      ]
-    ],
-    "w1_ghostly_raven": [
-      [
-        144.64,
-        -27.15,
-        452.11
-      ]
-    ]
+    "first_approach": [[308, -2.3, 142], [290, 10.8, 157]],
+    "first": [[290, 10.8, 157], [300, 3.4, 132]],
+    "middle": [[231, -2.8, 221], [221, -9.3, 228]],
+    "boss": [[130, -29.0, 374]],
+    "first_nest": [[174, -14.1, 178]],
+    "second_nest": [[215, -11.3, 210]],
+    "third_nest": [[182, -11.6, 257]],
+    "fire_in": [[207, -6.1, 169]],
+    "fire_west": [[176, -16.4, 226]],
+    "fire_rise": [[204, -13.7, 230]],
+    "fire_out": [[224, -13.6, 247]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "warthog_spirit",
-          "count": 1,
-          "at": "w1_warthog_spirit"
-        },
-        {
-          "definition": "ghostly_raven",
-          "count": 1,
-          "at": "w1_ghostly_raven"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 16174,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 16174, "target": {"actor": "boss"}, "primary": true, "delay_ms": 10000},
+    {"id": "bonus", "kind": "defeat", "text_id": 76355, "text": "Defeat all enemies!", "target": {"all": true}, "bonus": true}
   ],
   "script": [
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "first_warning",
+      "when": {"player_within": {"point": "first_approach", "m": 25}},
+      "if": [{"tag_alive": {"tag": "actor:first", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:first", "say": {"text_id": 419737, "how": "red"}}]
+    },
+    {
+      "id": "first_taunt_46",
+      "when": {"health_below": {"tag": "actor:first", "pct": 46}},
+      "once": true,
+      "do": [{"on": "actor:first", "say": {"text_id": 419740, "how": "bubble"}}]
+    },
+    {
+      "id": "first_taunt_18",
+      "when": {"health_below": {"tag": "actor:first", "pct": 18}},
+      "once": true,
+      "do": [{"on": "actor:first", "say": {"text_id": 419741, "how": "bubble"}}]
+    },
+    {"id": "first_retreat", "when": {"died": {"tag": "actor:first"}}, "once": true, "do": [{"wake": {"tag": "second_visit"}}]},
+    {
+      "id": "middle_warning",
+      "when": {"player_within": {"point": "middle", "m": 20}},
+      "if": [{"tag_alive": {"tag": "actor:middle", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:middle", "say": {"text_id": 419737, "how": "red"}}]
+    },
+    {
+      "id": "middle_taunt_46",
+      "when": {"health_below": {"tag": "actor:middle", "pct": 46}},
+      "once": true,
+      "do": [{"on": "actor:middle", "say": {"text_id": 419740, "how": "bubble"}}]
+    },
+    {
+      "id": "middle_taunt_18",
+      "when": {"health_below": {"tag": "actor:middle", "pct": 18}},
+      "once": true,
+      "do": [{"on": "actor:middle", "say": {"text_id": 419741, "how": "bubble"}}]
+    },
+    {"id": "middle_retreat", "when": {"died": {"tag": "actor:middle"}}, "once": true, "do": [{"wake": {"tag": "final_visit"}}]},
+    {
+      "id": "boss_warning",
+      "when": {"player_within": {"point": "boss", "m": 30}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 419737, "how": "red"}}]
+    },
+    {
+      "id": "shelf_spirit",
+      "when": {"player_within": {"point": "first", "m": 32}},
+      "if": [{"tag_alive": {"tag": "actor:first", "min": 1}}],
+      "once": true,
+      "do": [{"wake": {"tag": "first_call"}}]
+    },
+    {
+      "id": "first_nest_hatch",
+      "when": {"player_within": {"point": "first_nest", "m": 19}},
+      "once": true,
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
+        {"on": "actor:first_nest", "animation": {"id": 2001}},
+        {"on": "actor:first_nest", "effect": {"id": 16367}, "wait_ms": 250},
+        {"wake": {"tag": "west_brood"}, "wait_ms": 250}
+      ]
+    },
+    {
+      "id": "second_nest_hatch",
+      "when": {"player_within": {"point": "second_nest", "m": 19}},
+      "once": true,
+      "do": [
+        {"on": "actor:second_nest", "animation": {"id": 2001}},
+        {"on": "actor:second_nest", "effect": {"id": 16367}, "wait_ms": 250},
+        {"wake": {"tag": "north_brood"}, "wait_ms": 250}
+      ]
+    },
+    {
+      "id": "third_nest_hatch",
+      "when": {"player_within": {"point": "third_nest", "m": 19}},
+      "once": true,
+      "do": [
+        {"on": "actor:third_nest", "animation": {"id": 2001}},
+        {"on": "actor:third_nest", "effect": {"id": 16367}, "wait_ms": 250},
+        {"wake": {"tag": "east_brood"}, "wait_ms": 250}
+      ]
+    },
+    {
+      "id": "fire_in_ward",
+      "when": {"player_within": {"point": "fire_in", "m": 4}},
+      "cooldown_ms": 6500,
+      "do": [
+        {"say": {"text_id": 90323, "how": "notice_yellow"}},
+        {"on": "yard_snakes", "stance": {"move": {"flee": {"ms": 3000, "speed": 6}}}},
+        {"on": "yard_snakes", "stance": {"move": "chase", "attack": "bite"}, "wait_ms": 3000}
+      ]
+    },
+    {
+      "id": "fire_west_ward",
+      "when": {"player_within": {"point": "fire_west", "m": 4}},
+      "cooldown_ms": 6500,
+      "do": [
+        {"say": {"text_id": 90323, "how": "notice_yellow"}},
+        {"on": "yard_snakes", "stance": {"move": {"flee": {"ms": 3000, "speed": 6}}}},
+        {"on": "yard_snakes", "stance": {"move": "chase", "attack": "bite"}, "wait_ms": 3000}
+      ]
+    },
+    {
+      "id": "fire_rise_ward",
+      "when": {"player_within": {"point": "fire_rise", "m": 4}},
+      "cooldown_ms": 6500,
+      "do": [
+        {"say": {"text_id": 90323, "how": "notice_yellow"}},
+        {"on": "yard_snakes", "stance": {"move": {"flee": {"ms": 3000, "speed": 6}}}},
+        {"on": "yard_snakes", "stance": {"move": "chase", "attack": "bite"}, "wait_ms": 3000}
+      ]
+    },
+    {
+      "id": "fire_out_ward",
+      "when": {"player_within": {"point": "fire_out", "m": 4}},
+      "cooldown_ms": 6500,
+      "do": [
+        {"say": {"text_id": 90323, "how": "notice_yellow"}},
+        {"on": "yard_snakes", "stance": {"move": {"flee": {"ms": 3000, "speed": 6}}}},
+        {"on": "yard_snakes", "stance": {"move": "chase", "attack": "bite"}, "wait_ms": 3000}
+      ]
+    },
+    {
+      "id": "second_call",
+      "when": {"player_within": {"point": "middle", "m": 20}},
+      "if": [{"tag_alive": {"tag": "actor:middle", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:middle", "animation": {"id": 1113}}, {"wake": {"tag": "second_call"}, "wait_ms": 600}]
+    },
+    {
+      "id": "second_call_cry",
+      "when": {"player_within": {"point": "middle", "m": 20}},
+      "if": [{"tag_alive": {"tag": "actor:middle", "min": 1}}],
+      "once": true,
+      "do": [
+        {"on": "actor:middle", "say": {"text_id": 419738, "how": "white"}, "wait_ms": 10000},
+        {"on": "actor:middle", "say": {"text_id": 419738, "how": "white"}, "wait_ms": 12000}
+      ]
+    },
+    {
+      "id": "final_call",
+      "when": {"player_within": {"point": "boss", "m": 30}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "once": true,
+      "do": [{"on": "actor:boss", "animation": {"id": 1113}}, {"wake": {"tag": "final_call"}, "wait_ms": 600}]
+    },
+    {
+      "id": "final_call_cry",
+      "when": {"player_within": {"point": "boss", "m": 30}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "once": true,
+      "do": [
+        {"on": "actor:boss", "say": {"text_id": 419738, "how": "white"}, "wait_ms": 18000},
+        {"on": "actor:boss", "say": {"text_id": 419738, "how": "white"}, "wait_ms": 14000},
+        {"on": "actor:boss", "say": {"text_id": 419738, "how": "white"}, "wait_ms": 16000}
+      ]
+    },
+    {
+      "id": "last_spirits",
+      "when": {"player_within": {"point": "boss", "m": 30}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "once": true,
+      "do": [{"wake": {"tag": "last_call"}, "wait_ms": 6300}]
+    },
+    {
+      "id": "farewell",
+      "when": {"died": {"tag": "actor:boss"}},
+      "once": true,
+      "do": [
+        {"wake": {"tag": "farewell"}},
+        {"on": "actor:farewell", "animation": {"id": 3106}, "wait_ms": 100},
+        {"on": "actor:farewell", "say": {"text_id": 91191, "how": "red"}},
+        {"on": "actor:farewell", "say": {"text_id": 91192, "how": "red"}, "wait_ms": 2000},
+        {"on": "actor:farewell", "say": {"text_id": 91193, "how": "red"}, "wait_ms": 2000},
+        {"on": "actor:farewell", "effect": {"id": 16862}, "wait_ms": 5500},
+        {"on": "actor:farewell", "leave": {}, "wait_ms": 400}
+      ]
+    },
+    {
+      "id": "farewell_talk",
+      "when": {"talked": {"tag": "actor:farewell"}},
+      "once": true,
+      "do": [{"on": "actor:farewell", "animation": {"id": 3104}}]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 370,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76244, 76245, 76246, 76247, 76248, 76249],
+      "11": [76114, 76115, 76116, 76117, 76118, 76119],
+      "12": [76434, 76437, 76438, 76441],
+      "32": [76354, 76355, 76356, 76357, 76358, 76359],
+      "35": [75768, 75769, 75770, 75771, 75772, 75773],
+      "43": [75889, 75890, 75891, 75892, 75893, 75894]
+    },
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75105, "name_id": 131989, "icon_id": 3100, "job": 2},
@@ -531,40 +601,47 @@
   "source": [
     {
       "kind": "client",
-      "evidence": "Global.Text 5704 'Mugwort's Hollow' (title), 91647 (card), objective 76355; icon 897."
+      "evidence": "Global.Text: 5704 title, 91647 card, 16174 main, 140172 bonus group; 76355 is the available imperative equivalent of the filmed bonus. 419737 warning, 419738 spirit call, 419740–41 retreat, 91191–93 farewell. Models.txt 512 fairy_druidmugwort_m.adr: com_cast_03 (1113), emo_talk_neutral_short/long (3104/3106)."
     },
     {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/mugwort_s_hollow.json: difficulty 4, zone 'Northern Wilds (near Shrouded Glade)', enemies ['Elder Mugwort', 'Elder Mugwort']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [-115.6, 20.98, 800.97]: BJX fork Battles.lua:22 (Npcs.json Id 46201, sh_gates_01.adr). (R) the fork's own placement, not a captured one. Region The Wilds, place The Wilds."
+      "kind": "client",
+      "evidence": "Models.txt: 139 warthog, 141 toad (brown in toad.adr), 1648 toad_black, 198 birds_raven, 180 snake. 266, 1010, 1011 and 1012 name the ghost warthog, raven, snake and toad as used in Mugwort's Hollow. 1937 sg_spawner_snake_01.adr binds amb_oneshot_01 (2001) to com_spawn. Effects 16367 snake-spawn and 16366 snake-despawn. 90322–25 Snake Bite and Snake Scare; 141045–46 Scary Fire and its aura."
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 23: scene sg_mugworts_hollow, entry, exit, 8 waves, 31 spawns ({'Warthog Spirit': 11, 'Ghostly Raven': 10, 'Ghostly Snake': 9, 'Elder Druid Mugwort': 1})."
+      "evidence": "Dungeons_Battles Doc.pdf p.136 entry 94; BJX Resources/Battles.json 23 identifies sg_mugworts_hollow. Its 31 mostly spectral spawns and far exit conflict with the filmed route. Encounter 13031 links barrier 100003000031 to 14023."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1222 is the fork's; ours must be assigned and the scene sg_mugworts_hollow has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 60 coins / 220 stars."
+      "kind": "video",
+      "evidence": "OawnLys6j-o 0–10s: five lives, two goals, unobstructed approach. 8–20s: rise contacts converge on the opening fight. 24–54s: living packs and Charger. 56s red warning in meadow, 60–62s bird spirit on shelf, then Elder with overhead plate, Charger, taunts and retreat by 78s. 82–142s: side Bouncer, return through surviving packs, another Bouncer at the pass."
+    },
+    {
+      "kind": "video",
+      "evidence": "OawnLys6j-o 154–184s, 188–206s, 232–252s: three labeled Snake Nests and dense groups of snakes. 154, 178, 202, 252–254s: orange fires. 190s warning at the lower nest, 200/212s spirit calls, mixed spectral animals, 220–226s taunts and second retreat. No remaining basin contacts by 250s. 258–362s: living animals over the ridge and down the far slope."
+    },
+    {
+      "kind": "video",
+      "evidence": "OawnLys6j-o 366s warning, Bouncers, spirits and green shots. White spirit calls at 384/398/414s. Boss strip absent at 398s, present at 400s; Charger joins at 402s. Health remains at 422s, zero at 428–438s; friendly Elder prompt and 428/430/432s final lines. 438–440s: departure, main checked, 264 coins on VIP character. 448–458s: clear remaining animals for bonus. 460–464s: blue marker, exit, win. Thirteen coins at 52, 78, 94, 142, 292, 306, 346 and 382s."
     },
     {
       "kind": "wiki",
-      "evidence": "The quest step and the wiki put 'Elder Mugwort' in this fight; the fork's layout had 'elder_druid_mugwort' there. (R) 'Elder Mugwort' takes those spots (wiki over the fork's roster)."
+      "evidence": "FR Place:Mugwort's Hollow and dungeon_data in dungeons/mugwort_s_hollow.json: level 9, difficulty 4, living and spirit families, 370 Stars or less, separate job wheels with 97-coin slot, 264 coins for members only, optional job clothing. Older three-encounter account supports two retreats; the filmed five lives and separate goals take precedence."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046201: reference Npcs.json Id 46201, model 111, name 5704, at [-115.6, 20.98, 800.97]."
+      "evidence": "(R) Projected the minimap and moving contacts onto the client tile mosaic (~0.94 px/m; +Z right, +X up). First contact near [373,-2.6,97]. Y from zone_1222.hgt (decimetres), checked against zone_1222.obs. Positions, headings, counts within overlapping contacts, notice radii and attack tuning are estimates. No physical gates observed. Only final Elder carries 930057. Each retreat enables the next appearance, not an all-clear."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
+      "evidence": "(R) Lower approach points follow the meadow, ramp and second nest, not the cliff-top Elder's elevation. Calls follow the filmed intervals while that Elder lives; an exact timer or a spawn per call is not established. Local notice distances approximate pulls along the recorded path: rise to opening lane, snakes in the basin, Charger about 19 m from the final Elder, and last animals on the far bank. No extra kills inferred from quest counts."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/mugwort_s_hollow.json."
+      "evidence": "(R) Green bolts, melee variants, spirit and flash effects approximate the footage. The 420–422s boss strip falls ~30 of ~480 px for 2490 damage (~39k HP); the 17,729 catalogue fit counted only seven sampled hits. Other health, power drops, size, skins and timing are inferred. A finite brood at each nest and a brief local retreat near model 204 campfires stand in for unknown spawn and aura parameters. Only living snakes in the basin flee; no scavenger, quest item or forced interaction counts as a kill."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/mugwort_s_hollow.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The final 10-second farewell is timed from the first lines to the main check, not from the last optional kill. The interaction prompt is visible; its click response is unknown, so talking only plays a short speech motion. The star cap and job clothing from matching wheel sets are estimates; no unconditional member coins."
+    }
   ]
 }

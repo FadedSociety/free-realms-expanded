@@ -4456,14 +4456,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3ABanx portrait https://zam.zamimg.com/images/1/e/1e33704cdc85c08d94ef5b3841ad0443.th96.png: Narrow central mohawk, bare sides, red collar and shorts."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ABanx"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3ABanx portrait https://zam.zamimg.com/images/1/e/1e33704cdc85c08d94ef5b3841ad0443.th96.png: Narrow central mohawk, bare sides, red collar and shorts."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ABanx"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -4473,8 +4481,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 242,
+      "model_file_name": "fairychild_m_mohawkshorts.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -7448,13 +7456,43 @@
       "location_evidence": [
         "Briarwood (wiki)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "\"Every time Buttercup Webbywand tries exploring Briarwood a troll captures her pet spider!\" (client 4235866062; related to Grexan's Camp). Title not found."
+      "quests_given": [
+        {
+          "quest_id": 3958551,
+          "title": "Eight-Legged Friend",
+          "title_string_id": 390870,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_mob_Buttercup_Webbywand_7f8937ec.html: starts Eight-Legged Friend outside the tunnel to Grexan's Camp."
+            }
+          ]
+        }
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [
+        3958551
+      ],
+      "quests_given_text": [
+        "Eight-Legged Friend: rescue Buttercup's pet spider from Grexan's Camp (Global.Text 390869-390871)."
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3958551,
+          "title": "Eight-Legged Friend",
+          "title_string_id": 390870,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390874: Return to Buttercup Webbywand."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "model_id": 4589,
+      "model_file_name": "fairy_f_merchant_wizard_caucasian_mayfly.agr",
+      "greeting_reason": "Global.Text 390869, 390876 and 390872 are Buttercup's quest offer, reminder and thanks, not a separate greeting.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -7694,12 +7732,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 52; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Buttercup_Webbywand_7f8937ec.html: starts Eight-Legged Friend."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local quest key 3958551 for wiki:fr_quest_eight_legged_friend_e81f58."
           }
         ],
         "quests_given_text": [
@@ -7714,14 +7756,32 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 390874 and 390872: Buttercup receives her pet back."
           }
         ],
         "quests_accepted_reason": [
           {
+            "kind": "wiki",
+            "evidence": "fr_quest_Eight_Legged_Friend_49c5bd0c.html names Buttercup for the hand-in."
+          }
+        ],
+        "model_id": [
+          {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) fr_mob_Buttercup_Webbywand_7f8937ec.html portrait 03188931c69e6d3919d2a2253266d86f: red-haired female pixie in glasses; Global.Text 390871 identifies a wizard. Models.txt 4589 female pixie wizard; exact outfit and hair unconfirmed."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4589: fairy_f_merchant_wizard_caucasian_mayfly.agr."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390869-390876: Buttercup's quest dialogue, no independent greeting identified."
           }
         ],
         "vendor_stock": [
@@ -9938,14 +9998,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AChicory portrait https://zam.zamimg.com/images/2/6/2670eae7ae8a5af5a26d1dc69dfba920.th96.png: Broad straw hat, blonde braid and blue overalls."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AChicory"
+            "evidence": "(R) Portrait match to Zinnea Magnolio (9500000965), Resources/Models.txt 377 fairy_farmer_f.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AChicory portrait https://zam.zamimg.com/images/2/6/2670eae7ae8a5af5a26d1dc69dfba920.th96.png: Broad straw hat, blonde braid and blue overalls."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AChicory"
+            "evidence": "(R) Portrait match to Zinnea Magnolio (9500000965), Resources/Models.txt 377 fairy_farmer_f.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -9955,8 +10023,8 @@
           }
         ]
       },
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "model_id": 377,
+      "model_file_name": "fairy_farmer_f.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -11334,6 +11402,7 @@
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": "Bodkin Archer set; Recurve Bows of Stunning and Splintering. Added 6 Aug 2013.",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
         "Bodkin Archer set; Recurve Bows of Stunning and Splintering. Added 6 Aug 2013."
@@ -11610,6 +11679,16 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Gear merchants (wiki-era shops, 2013), row 202; source cell: [client name][wiki]"
           }
         ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 3:04-3:32: Cissie merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
+          }
+        ],
         "vendor_stock_reason": [
           {
             "kind": "client",
@@ -11767,16 +11846,16 @@
       ],
       "services_reason": null,
       "position": [
-        -811.586319,
-        -21.1793,
-        1631.222909
+        -273.882,
+        -59.453,
+        1967.59
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.06994284733753277,
+        -0.9238794387170145,
         0.0,
-        0.9975510002532796
+        0.38268365880441557
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -11789,7 +11868,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 4. This is not a recovered NPC transform.",
+      "position_reason": "(R) Set beside Cale Yardbird at the Tangletrack gate per 0mJBW1a0EIc/00204 and /00212; surveyed ground, facing the approach to the gate. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -13622,8 +13701,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -19076,14 +19155,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob:Dayflower portrait https://zam.zamimg.com/images/0/b/0b668eb2ab5ce855f01f81e25a1c6cbb.th96.png: Side-swept fringe over one eye, paired long pigtails and purple top."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Dayflower"
+            "evidence": "(R) Portrait match to Blazing Star (9500000874), Resources/Models.txt 241 fairychild_f_pigtailsdress.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob:Dayflower portrait https://zam.zamimg.com/images/0/b/0b668eb2ab5ce855f01f81e25a1c6cbb.th96.png: Side-swept fringe over one eye, paired long pigtails and purple top."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Dayflower"
+            "evidence": "(R) Portrait match to Blazing Star (9500000874), Resources/Models.txt 241 fairychild_f_pigtailsdress.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -19093,8 +19180,8 @@
           }
         ]
       },
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "model_id": 241,
+      "model_file_name": "fairychild_f_pigtailsdress.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -19151,8 +19238,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -20322,8 +20409,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -20890,6 +20977,18 @@
           ]
         },
         {
+          "quest_id": 3958593,
+          "title": "Infected Wounds",
+          "title_string_id": 22301,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Infected Wounds (c7d3e195): repeatable, a level 15 combat job. Gather 15 Corrupted Hound saliva samples and return to Docaloc for 24 coins."
+            }
+          ]
+        },
+        {
           "quest_id": 3090024,
           "title": "Medic: The Missing Patrol",
           "title_string_id": 74725,
@@ -20939,13 +21038,41 @@
         3090020,
         3090021,
         3090023,
-        3090024
+        3090024,
+        3958593
       ],
       "quests_given_text": [
         "Medic: Into the Bristlewood (sent by Mayor Crystalline), Medic: Virtuous Venom, Medic: Dewpetal Tea, Medic: Achieve Level 15, Medic: Shock Paddles and You, Medic: The Missing Patrol, Medic: Night of the Shamblers."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3090018,
+          "title": "Medic: Into the Bristlewood",
+          "title_string_id": 74064,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74070–74071 send the player to Docaloc; 74066 acknowledges help from Snowhill."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Into_the_Bristlewood_c16577d2: Mayor Crystalline is the giver and Docaloc the destination."
+            }
+          ]
+        },
+        {
+          "quest_id": 3090019,
+          "title": "Medic: Virtuous Venom",
+          "title_string_id": 74073,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 22613: return to Docaloc; 74075 thanks the Medic for the supply."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -21391,14 +21518,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 74066, 74070–74071 and 22613 name the hand-ins to Docaloc."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) Return steps identify the recipient directly."
           }
         ],
         "vendor_stock": [
@@ -32003,8 +32130,20 @@
       "quests_given_text": [
         "Fisherman: Hungry Chugs, Fisherman: Fishy Fungus, Fisherman: Ink Cod Ink, Fisherman: Restocking the Stream, Fisherman: Undercover, Fisherman: VIP Fish, Fisherman: Say Cheese!."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3070021,
+          "title": "Fisherman: Ink Cod Ink",
+          "title_string_id": 409326,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409338: Talk to Gunther after pouring the ink. 409328 is his reply, not Reed’s."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "409338: Talk to Gunther after pouring the ink. 409328 is his reply, not Reed’s.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -32411,8 +32550,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -33909,6 +34048,108 @@
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
+      "npc_id": 9600000050,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Mary",
+      "name_reason": null,
+      "name_string_id": 17290,
+      "name_string_ids": [{"table": "client_locale", "id": 17290}],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": ["Briarwood"],
+      "presence": "listed",
+      "title_or_role": ["Joey's mother, Andrew's wife."],
+      "roles": ["quest_giver"],
+      "enemy_kind": null,
+      "location_evidence": ["Bristlewood, Briarwood (fr_mob_Mary_8d8c66c0.html)."],
+      "quests_given": [
+        {
+          "quest_id": 3958560,
+          "title": "Lost Little Joey",
+          "title_string_id": 17283,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_quest_Lost_Little_Joey_03a6c54d.html: speak to Mary in Bristlewood."}]
+        }
+      ],
+      "quest_ids_given": [3958560],
+      "quests_given_text": ["Lost Little Joey"],
+      "quests_accepted": [
+        {
+          "quest_id": 3958560,
+          "title": "Lost Little Joey",
+          "title_string_id": 17283,
+          "source": [{"kind": "client", "evidence": "Global.Text 37636–7: return to Mary."}]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "vendor_stock": null,
+      "vendor_stock_reason": "Mary is a quest giver, not a shopkeeper.",
+      "services": [],
+      "services_reason": "No other service on Mary's page.",
+      "position": [-779.4124, -66.17873, 1955.875],
+      "position_w": null,
+      "rotation": [0, 0.7140838091861126, 0, 0.7000602213083182],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "FreeRealms-Legacy FabledRealms.lua:1322, Mary 2579 in Bristlewood.",
+      "heading": 1.590629,
+      "model_id": 439,
+      "model_file_name": "human_f_mary.agr",
+      "greeting_string_id": 17292,
+      "source": [
+        {"kind": "legacy-data", "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1322; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2579 (ModelId=439, ModelFileName=human_f_mary.agr, NameId=17290)."},
+        {"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: Human female in Bristlewood who starts Lost Little Joey."},
+        {"kind": "client", "evidence": "Global.Text 17290, 17292, 24916 and 9632: Mary asks for her son and thanks the player."}
+      ],
+      "field_sources": {
+        "npc_id": [{"kind": "reconstructed", "evidence": "(R) Regional key for the existing legacy Mary 2579."}],
+        "id_kind": [{"kind": "reconstructed", "evidence": "(R) Regional content key, not a captured GUID."}],
+        "reference_ids": [{"kind": "reconstructed", "evidence": "(R) No trainer aliases."}],
+        "name": [{"kind": "client", "evidence": "Global.Text 17290: Mary."}],
+        "name_reason": [{"kind": "client", "evidence": "Global.Text 17290 identifies Mary."}],
+        "name_string_id": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2579 NameId 17290."}],
+        "name_string_ids": [{"kind": "client", "evidence": "Global.Text 17290."}],
+        "name_string_id_reason": [{"kind": "client", "evidence": "Global.Text 17290."}],
+        "zone": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: Briarwood."}],
+        "zone_id": [{"kind": "reconstructed", "evidence": "(R) Briarwood regional content key 2."}],
+        "zone_reason": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: Briarwood."}],
+        "region_pages": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: Bristlewood in Briarwood."}],
+        "presence": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html lists Mary."}],
+        "title_or_role": [{"kind": "client", "evidence": "Global.Text 24916 and 9632: Joey's mother and Andrew's wife."}],
+        "roles": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: quest giver."}],
+        "enemy_kind": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: friendly quest NPC."}],
+        "location_evidence": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: Bristlewood."}],
+        "quests_given": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html: starts Lost Little Joey."}],
+        "quest_ids_given": [{"kind": "reconstructed", "evidence": "(R) Local Lost Little Joey quest key 3958560."}],
+        "quests_given_text": [{"kind": "client", "evidence": "Global.Text 17283: Lost Little Joey."}],
+        "quests_accepted": [{"kind": "client", "evidence": "Global.Text 37636: return to Mary."}],
+        "quests_accepted_reason": [{"kind": "client", "evidence": "Global.Text 37636 identifies the turn-in."}],
+        "vendor_stock": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html lists no vendor stock."}],
+        "vendor_stock_reason": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html lists only a quest."}],
+        "services": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html lists no services."}],
+        "services_reason": [{"kind": "wiki", "evidence": "fr_mob_Mary_8d8c66c0.html lists only a quest."}],
+        "position": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322, NPC 2579."}],
+        "position_w": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322 has no fourth coordinate."}],
+        "rotation": [{"kind": "reconstructed", "evidence": "(R) Yaw quaternion from legacy heading 1.590629."}],
+        "placement": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322, NPC 2579."}],
+        "placement_source": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322."}],
+        "placement_confidence": [{"kind": "legacy-data", "evidence": "Npcs.json 2579 matches Mary's name and model."}],
+        "placement_candidates": [{"kind": "legacy-data", "evidence": "Direct spawn for NPC 2579 in FabledRealms.lua:1322."}],
+        "capture_match": [{"kind": "reconstructed", "evidence": "(R) Legacy placement, no capture match."}],
+        "position_reason": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322."}],
+        "heading": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:1322."}],
+        "model_id": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2579: ModelId 439."}],
+        "model_file_name": [{"kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2579: human_f_mary.agr."}],
+        "greeting_string_id": [{"kind": "client", "evidence": "Global.Text 17292: Mary asks whether anyone has seen her son Joey."}]
+      }
+    },
+    {
       "npc_id": 9500000147,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
@@ -33939,13 +34180,27 @@
       "location_evidence": [
         "Near the entrance to Treeleaf's Retreat in Thistlerow (wiki). [video: gate prompt reading \"Jenny Greenteeth\", 0mJBW1a0EIc/00068]"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "Plant friendly plants in Treeleaf's Retreat (client 3548979879). Title not found."
+      "quests_given": [
+        {
+          "quest_id": 3958561,
+          "title": "Peer Pressure",
+          "title_string_id": 390451,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_mob_Jenny_Greenteeth_1372e6c6.html: starts Peer Pressure at the Treeleaf's Retreat entrance."}]
+        }
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [3958561],
+      "quests_given_text": ["Peer Pressure: plant friendly plants in Treeleaf's Retreat."],
+      "quests_accepted": [
+        {
+          "quest_id": 3958561,
+          "title": "Peer Pressure",
+          "title_string_id": 390451,
+          "source": [{"kind": "client", "evidence": "Global.Text 390909: return to Jenny Greenteeth."}]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "greeting_reason": "Jenny's planting offer, thanks and reminder are quest dialogue, not separate greetings.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -34243,38 +34498,11 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 47; source cell: [client][video][wiki]"
           }
         ],
-        "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
-        ],
-        "quests_given_text": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 47; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 47; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 47; source cell: [client][video][wiki]"
-          }
-        ],
-        "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
-        "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
+        "quest_ids_given": [{"kind": "reconstructed", "evidence": "(R) Local Peer Pressure quest key 3958561."}],
+        "quests_given_text": [{"kind": "client", "evidence": "Global.Text 390451–2: Peer Pressure, plant friendly plants."}],
+        "quests_accepted": [{"kind": "client", "evidence": "Global.Text 390909: return to Jenny Greenteeth."}],
+        "quests_accepted_reason": [{"kind": "client", "evidence": "Global.Text 390909 identifies the turn-in."}],
+        "greeting_reason": [{"kind": "client", "evidence": "Global.Text 390904, 390907 and 390912 are the offer, closing and reminder."}],
         "vendor_stock": [
           {
             "kind": "reconstructed",
@@ -34450,8 +34678,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -34859,8 +35087,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -36898,8 +37126,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -37812,8 +38040,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -38991,8 +39219,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -39403,16 +39631,53 @@
               "evidence": "Lazi's Pigs (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lazi_s_pigs_fb5d44)."
             }
           ]
+        },
+        {
+          "quest_id": 3958541,
+          "title": "The Strongest Net",
+          "title_string_id": 16706,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_mob_Lazi_0db5d3c1 and fr_quest_The_Strongest_Net_c45bf7f2: Lazi offers this after I'm Okay!"
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3954150
+        3954150,
+        3958541
       ],
       "quests_given_text": [
-        "Lazi's Pigs (minigame Pig Pen Panic, client 34451600)."
+        "Lazi's Pigs (minigame Pig Pen Panic, client 34451600).",
+        "The Strongest Net (bring back silk from Arachnia's Lair, Global.Text 24903)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3953201,
+          "title": "I'm Okay!",
+          "title_string_id": 16540,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 16573–16574 and 9630: tell Lazi his son is safe."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958541,
+          "title": "The Strongest Net",
+          "title_string_id": 16706,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 16715–16716: return the silk to Lazi."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -39590,30 +39855,38 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Farms and the Bayou, row 88; source cell: [client]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_The_Strongest_Net_c45bf7f2: Lazi offers The Strongest Net after receiving news about Slothi."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local catalogue keys for Lazi's Pigs and The Strongest Net."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Farms and the Bayou, row 88; source cell: [client]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_The_Strongest_Net_c45bf7f2: Lazi offers The Strongest Net after receiving news about Slothi."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 16573–16574 and 16715–16716: both quests end with Lazi."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) The return steps identify the recipient."
           }
         ],
         "vendor_stock": [
@@ -43966,8 +44239,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -45582,8 +45855,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -48882,6 +49155,18 @@
           ]
         },
         {
+          "quest_id": 3958591,
+          "title": "Thirty Point Buck",
+          "title_string_id": 72015,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Thirty Point Buck (9b67e370): after What's the Point?, find the buck in the woods across from the Mysterious Stranger; return to Miss Artie for 38 coins."
+            }
+          ]
+        },
+        {
           "quest_id": 3956165,
           "title": "What's the Point",
           "title_string_id": 71396,
@@ -48900,7 +49185,8 @@
       ],
       "quest_ids_given": [
         3956011,
-        3956165
+        3956165,
+        3958591
       ],
       "quests_given_text": [
         "Report on wild deer, does and bucks, and the \"thirty point buck\" in the Vale of the Ancients (client 744063359, 3797784632, 3739837653, 910503836). \"Miss Artie's Hunting Dog\" (client title 1804852243)."
@@ -49277,8 +49563,8 @@
         0.0,
         0.7730094338744549
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -49288,8 +49574,12 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 52 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) The POI coordinates are retained for reference only. Hide 'n Seek uses the personal Morgan actor inside the second valley, quest_nodes.json site 100230.",
       "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_hide_n_seek_c2b0be and fr_mob_Morgan_d9e4a106 place Morgan inside Arachnia's Lair, not beside Drixi outside."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Farms and the Bayou, row 87; source cell: [client]"
@@ -49501,7 +49791,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) POI 52 is only an entrance reference. Use the personal actor at site 100230 inside the scene."
           }
         ],
         "position_w": [
@@ -49522,20 +49812,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "wiki",
+            "evidence": "fr_quest_hide_n_seek_c2b0be: Morgan hides in Arachnia's Lair."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) instance_interior: use the personal actor at site 100230, not a hub spawn."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The scene is documented; no exact actor transform was recovered."
           }
         ],
         "placement_candidates": [
@@ -49552,14 +49842,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AMorgan portrait https://zam.zamimg.com/images/6/c/6cbb2610f37f7cc83b051404b704c978.th96.png: Purple pointed hair, red vest, yellow sash and cropped blue trousers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMorgan"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AMorgan portrait https://zam.zamimg.com/images/6/c/6cbb2610f37f7cc83b051404b704c978.th96.png: Purple pointed hair, red vest, yellow sash and cropped blue trousers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMorgan"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -49569,8 +49867,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 12,
+      "model_file_name": "fairychild_m_pointyhair.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -51354,13 +51652,53 @@
       "location_evidence": [
         "\"In Bristlewood\" (\"Return the Magic Pouches to Oakheart in Bristlewood\", client 3467204085). [video: tall tree-like character with an interaction prompt, piWfe7lXZ9I/00180; markers 36 m, /00183]"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "Oakheart's Heart, Oakheart's Bigger, Better Heart, Oakheart's Missing Something...."
+      "quests_given": [
+        {
+          "quest_id": 3958562,
+          "title": "Oakheart's Heart",
+          "title_string_id": 16593,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: speak to Oakheart in Bristlewood."}]
+        },
+        {
+          "quest_id": 3958563,
+          "title": "Oakheart's Bigger, Better Heart",
+          "title_string_id": 16681,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: speak to Oakheart in Bristlewood."}]
+        },
+        {
+          "quest_id": 3958564,
+          "title": "Oakheart's Missing Something...",
+          "title_string_id": 17170,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: speak to Oakheart in Bristlewood."}]
+        }
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [3958562, 3958563, 3958564],
+      "quests_given_text": ["Oakheart's Heart", "Oakheart's Bigger, Better Heart", "Oakheart's Missing Something..."],
+      "quests_accepted": [
+        {
+          "quest_id": 3958562,
+          "title": "Oakheart's Heart",
+          "title_string_id": 16593,
+          "source": [{"kind": "client", "evidence": "Global.Text 16675: return the pouches to Oakheart."}]
+        },
+        {
+          "quest_id": 3958563,
+          "title": "Oakheart's Bigger, Better Heart",
+          "title_string_id": 16681,
+          "source": [{"kind": "client", "evidence": "Global.Text 16697: return the cores to Oakheart."}]
+        },
+        {
+          "quest_id": 3958564,
+          "title": "Oakheart's Missing Something...",
+          "title_string_id": 17170,
+          "source": [{"kind": "client", "evidence": "Global.Text 17188: return Treeleaf's splinter to Oakheart."}]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "greeting_string_id": 16581,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -51598,34 +51936,11 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 72; source cell: [client][video]"
           }
         ],
-        "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
-        ],
-        "quests_given_text": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 72; source cell: [client][video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 72; source cell: [client][video]"
-          }
-        ],
-        "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
-        "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
+        "quest_ids_given": [{"kind": "reconstructed", "evidence": "(R) Local quest keys 3958562–4 follow Oakheart's three Bristlewood quests."}],
+        "quests_given_text": [{"kind": "wiki", "evidence": "fr_mob_Oakheart_638d9709.html lists all three titles."}],
+        "quests_accepted": [{"kind": "client", "evidence": "Global.Text 16675, 16697 and 17188: bring the pouches, cores and splinter back to Oakheart."}],
+        "quests_accepted_reason": [{"kind": "client", "evidence": "Global.Text 16674 and 16690 identify the turn-in."}],
+        "greeting_string_id": [{"kind": "client", "evidence": "Global.Text 16581: Hello, young one. I don't get visitors out here very often. Have you come to help me with my problem?"}],
         "vendor_stock": [
           {
             "kind": "reconstructed",
@@ -51794,14 +52109,19 @@
               "evidence": "Button Down Mushrooms (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_button_down_mushrooms_0a08b6)."
             }
           ]
+        },
+        {
+          "quest_id": 3958600, "title": "I'm Chopping Mad", "title_string_id": 45066, "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "Fanbyte Old Corky 36627093 and quest-table wiki:fr_quest_i_m_chopping_mad_aeb94e: after Button Down Mushrooms."}]
         }
       ],
       "quest_ids_given": [
         3955059,
-        3954823
+        3954823,
+        3958600
       ],
       "quests_given_text": [
-        "Plant trees to replace felled ones (client 1782896953); recover axes in Tanglewood Fort (3787195752). Titles not found."
+        "Plant trees to replace felled ones (client 1782896953); I'm Chopping Mad (45066): recover axes in Tanglewood Fort (3787195752)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -51982,13 +52302,11 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Nettleseed, row 156; source cell: [client]"
-          }
+          },
+          {"kind": "wiki", "evidence": "Fanbyte Old Corky 36627093 lists You've Got to Keep it Vegetated, Button Down Mushrooms and I'm Chopping Mad."}
         ],
         "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
+          {"kind": "reconstructed", "evidence": "(R) Local keys for Old Corky's three Nettleseed quests in Fanbyte order."}
         ],
         "quests_given_text": [
           {
@@ -52153,7 +52471,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Briarwood (\"Return to Orson in Briarwood\", client 1532196259). Exact stand unknown."
+        "Uphill from the Briarwood Warpstone toward Grexan's Camp, on the left in front of a tree."
       ],
       "quests_given": [
         {
@@ -52163,40 +52481,12 @@
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3010027 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11-16: Orson sends the Archer to the Nettleseed border."
             },
             {
               "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2452881847 to Global.Text id 78443 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "Global.Text 78442-78444: Orson's offer, title and summary."
             }
           ]
         },
@@ -52207,40 +52497,12 @@
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3010028 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:11-16: Orson sends the Archer into the Croaking Vale."
             },
             {
               "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 464590162 to Global.Text id 78448 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "Global.Text 78447-78449: Orson's offer, title and summary."
             }
           ]
         },
@@ -52251,40 +52513,12 @@
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3010029 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 26; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+              "evidence": "fr_quest_Archer_New_Challenges_de019749.html:11-15: Orson offers the meeting with Bullseye."
             },
             {
               "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 580722156 to Global.Text id 78460 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "Global.Text 78459-78461: Orson's offer, title and summary."
             }
           ]
         }
@@ -52295,38 +52529,82 @@
         3010029
       ],
       "quests_given_text": [
-        "Archer: Finding Vicki, Archer: Remain Vigilant (wiki: also New Challenges)."
+        "Archer: Finding Vicki",
+        "Archer: Remain Vigilant",
+        "Archer: New Challenges"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3010026,
+          "title": "Archer: Cutting Out the Buyers",
+          "title_string_id": 78436,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100873 Find Orson in Briarwood; 78438 welcomes the Archer."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:11-17: Bilter sends the Archer to Orson after Grexan's Camp."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010027,
+          "title": "Archer: Finding Vicki",
+          "title_string_id": 78443,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100901 Return to Orson in Briarwood; 78445 responds to the Croaking Vale lead."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: return to Orson after the smugglers."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010028,
+          "title": "Archer: Remain Vigilant",
+          "title_string_id": 78448,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100901 Return to Orson in Briarwood; 78450 acknowledges defeating the bosses."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Remain_Vigilant_79d5a229.html:16: return to Orson after Han and Hannah."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -804.555047,
-        -20.8278,
-        1633.188058
+        -814,
+        5,
+        1589
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.06994284733753277,
+        -0.33100694,
         0.0,
-        0.9975510002532796
+        0.94362832
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 4,
-          "poi_name": "Briarwood",
-          "match_score": 9
-        }
-      ],
+      "heading": -0.67474094,
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 4 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Left of the climb in front of the giant tree at [-815.91,2.97,1581.66]. Clear sightline from X -818, Z 1594; 1.96 m south of the temporary 3010021 cage's nearest X face. Exact tree, position and facing not filmed.",
+      "greeting_reason": "(R) Global.Text 78438 is the introduction after Grexan's Camp, not an ambient greeting. No separate greeting identified.",
       "source": [
         {
           "kind": "client",
@@ -52334,11 +52612,19 @@
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
+          "evidence": "fr_mob_Orson_594c78a8.html:20-26: male Pixie Archer uphill toward Grexan's Camp on the left in front of a tree."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 100866, 100873 and 100901. FabledRealms_24_-16.gcnk, fr-spatial-20261029/prop_placements_2014.tsv:26292: bw_tree_giant_01.adr."
+        },
+        {
+          "kind": "video",
+          "evidence": "vHEQBrKLzg4 56s shows the tunnel approach and Buttercup Webbywand, not an identified Orson."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          "evidence": "(R) Regional key and hill position, not a captured spawn. Keep the existing male Pixie model 468; Orson's actual outfit is unknown."
         }
       ],
       "field_sources": {
@@ -52528,174 +52814,38 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
+            "evidence": "fr_mob_Orson_594c78a8.html:24: uphill from the Briarwood Warpstone on the left, in front of a tree."
           }
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010027 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010028 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010029 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 26; mapped that page label to the preceding batch content key"
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11, fr_quest_Archer_Remain_Vigilant_79d5a229.html:11 and fr_quest_Archer_New_Challenges_de019749.html:11 quote Orson."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 25; name 'Archer: Finding Vicki'; title id cell ucdt 2452881847 / ugdt 1133665529"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) quest id 3010027 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 26; name 'Archer: Remain Vigilant'; title id cell ucdt 464590162 / ugdt 3602893203"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010028 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 27; name 'Archer: New Challenges'; title id cell ucdt 580722156 / ugdt 818880508"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010029 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 26; mapped that page label to the preceding batch content key"
+            "evidence": "(R) Archer keys 3010027, 3010028 and 3010029 correspond to titles 78443, 78448 and 78460."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
+            "evidence": "Global.Text 78443, 78448 and 78460."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 100873 and 100901 direct the Archer to Orson; 78438, 78445 and 78450 close the visits."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "Fanbyte Archer: Cutting Out the Buyers, Finding Vicki and Remain Vigilant each name Orson as the final contact."
           }
         ],
         "vendor_stock": [
@@ -52706,12 +52856,8 @@
         ],
         "vendor_stock_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
+            "evidence": "fr_mob_Orson_594c78a8.html:20-26 lists a quest contact, not a vendor."
           }
         ],
         "services": [
@@ -52722,74 +52868,78 @@
         ],
         "services_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 66; source cell: [client][wiki Archer page]"
+            "evidence": "fr_mob_Orson_594c78a8.html:20-26 identifies an Archer quest contact."
           }
         ],
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=4 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=4 NameId=18140 matches native name_string_id."
+            "evidence": "fr-spatial-20261029/prop_placements_2014.tsv:26292: giant tree at [-815.91,2.97,1581.66]. zone_0.hgt gives Y 5 at X -814, Z 1589."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) zone_0.obs columns at center and +/-0.8 m clear; leave 1.96 m to the nearest X face of cage 100857. Face the uphill approach at X -818, Z 1594."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Match the left-hand tree description to the tunnel approach in vHEQBrKLzg4 56s. Exact tree unknown."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured spawn transform."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=4 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=4 NameId=18140 matches native name_string_id."
-          },
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis quaternion toward the approach at X -818, Z 1594."
+          }
+        ],
+        "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face the approach at X -818, Z 1594."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Terrain reconstruction relative to the wiki's tree, not a warpstone spawn."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) No direct spawn transform at this landmark."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The wiki identifies the approach, not the exact tree."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI match used."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No identified capture."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 78438 closes Cutting Out the Buyers; no independent greeting established."
           }
         ],
         "model_id": [
@@ -55195,9 +55345,9 @@
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9445918673002849,
+        0.3000551810504024,
         0.0,
-        0.3282471694168298
+        0.953921846025559
       ],
       "placement": "legacy_data",
       "placement_source": "legacy_data_spawn",
@@ -55221,6 +55371,10 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1315; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2572 (ModelId=65, ModelFileName=chugawug_m_greenwood_soldier.adr, NameId=3518)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) P33: face down the descending road toward junction 585, preserving paired guard positions."
         }
       ],
       "field_sources": {
@@ -55563,7 +55717,7 @@
           }
         ]
       },
-      "heading": -2.472698,
+      "heading": 0.609501,
       "model_id": 65,
       "model_file_name": "chugawug_m_greenwood_soldier.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
@@ -57296,9 +57450,9 @@
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9657836048963518,
+        0.4677240067566396,
         0.0,
-        0.2593492404334497
+        0.8838745688747442
       ],
       "placement": "legacy_data",
       "placement_source": "legacy_data_spawn",
@@ -57322,6 +57476,10 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1316; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2573 (ModelId=65, ModelFileName=chugawug_m_greenwood_soldier.adr, NameId=3519)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) P33: face down the descending road toward junction 585, preserving paired guard positions."
         }
       ],
       "field_sources": {
@@ -57658,7 +57816,7 @@
           }
         ]
       },
-      "heading": -2.616896,
+      "heading": 0.973428,
       "model_id": 65,
       "model_file_name": "chugawug_m_greenwood_soldier.adr"
     },
@@ -59253,8 +59411,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -61795,12 +61953,24 @@
       "location_evidence": [
         "\"He stands guard at the entrance to Nettleseed\" (client 3637816292, 1789311537); wiki: in the middle of Bristlewood and Nettleseed. [video: markers 74 m to 90 m, piWfe7lXZ9I/00162, /00237]"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {"quest_id": 3958611, "title": "Stopping the Smugglers", "title_string_id": 418968, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 418967–70: Cargug's smuggler order."}]},
+        {"quest_id": 3958612, "title": "Weeding the Hedges", "title_string_id": 419035, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 419034 picks up Cargug's complaint from 418970; 419037 promises a harder order."}]},
+        {"quest_id": 3958613, "title": "Ferocious Fungus", "title_string_id": 419052, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 419053 explicitly names Cargug."}]},
+        {"quest_id": 3958614, "title": "Topple the Trolls", "title_string_id": 419070, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) 419069 references Cargug's gigas challenge; 419072 mentions his soldiers."}]},
+        {"quest_id": 3958615, "title": "Tree Trimming", "title_string_id": 419082, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 419083 explicitly names Cargug."}]},
+        {"quest_id": 3958616, "title": "Eviction Notice", "title_string_id": 419094, "relation": "gives", "source": [{"kind": "client", "evidence": "Global.Text 419095 explicitly names Cargug and Amaranthus."}]},
+        {"quest_id": 3958617, "title": "End the Experiments", "title_string_id": 419108, "relation": "gives", "source": [{"kind": "reconstructed", "evidence": "(R) The last order promised in 419096, ending in the chug farewell 419121."}]}
+      ],
+      "quest_ids_given": [3958611, 3958612, 3958613, 3958614, 3958615, 3958616, 3958617],
       "quests_given_text": [
-        "Chapter 1: The Weapon Shipment (his wife: client 3897364578); Treeleaf's Retreat (client 3309875870); Amaranthus in Bristlewood Glade (575707451); the shambler in Dark Spore Depths (1116511517); The Mushroom Gigas (1791384205); a smuggler camp (60850863, Shady Smugglers); the taste-tester escort (275365818). Titles beyond the Chapter 1 quest are not proven."
+        "Chapter 1: The Weapon Shipment (his wife: client 3897364578); Treeleaf's Retreat (client 3309875870); Amaranthus in Bristlewood Glade (575707451); the shambler in Dark Spore Depths (1116511517); The Mushroom Gigas (1791384205); a smuggler camp (60850863, Shady Smugglers); the taste-tester escort (275365818). Flying Dragon assignments: Global.Text 418967–419121."
       ],
       "quests_accepted": [
+        {
+          "quest_id": 3958610, "title": "Search for the Sergeant", "title_string_id": 418958,
+          "source": [{"kind": "client", "evidence": "Global.Text 418960 and 418965: Cargug welcomes the Flying Dragon ninja."}]
+        },
         {
           "quest_id": 3000392,
           "title": "Briarwood's Not So Bad",
@@ -61817,7 +61987,7 @@
           ]
         }
       ],
-      "quests_accepted_reason": "T502: Briarwood's Not So Bad (3000392) is handed in to Sergeant Cargug, the fork's TargetGuid (R); see the entry's source.",
+      "quests_accepted_reason": "Search for the Sergeant names Cargug directly (418965). Briarwood's Not So Bad (3000392) uses the fork's TargetGuid (R); see the entry's source.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -62113,13 +62283,11 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Nettleseed, row 148; source cell: [client][video][wiki]"
-          }
+          },
+          {"kind": "client", "evidence": "Global.Text 418967–419121: Cargug's Flying Dragon assignments and farewell."}
         ],
         "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
+          {"kind": "reconstructed", "evidence": "(R) Local keys 3958611–17 follow the smuggler, Mulcher, gigas, Grexan, Treeleaf, Amaranthus and Azure dialogue blocks."}
         ],
         "quests_given_text": [
           {
@@ -62136,16 +62304,12 @@
           }
         ],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T502: Briarwood's Not So Bad (3000392) is handed in to Sergeant Cargug, the fork's TargetGuid (R); see the entry's source."
-          }
+          {"kind": "client", "evidence": "Global.Text 418960, 418965: Search for the Sergeant ends at Sergeant Cargug."},
+          {"kind": "reconstructed", "evidence": "(R) T502: Briarwood's Not So Bad (3000392) is handed in to Sergeant Cargug, the fork's TargetGuid (R); see the entry's source."}
         ],
         "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T502: Briarwood's Not So Bad (3000392) is handed in to Sergeant Cargug, the fork's TargetGuid (R); see the entry's source."
-          }
+          {"kind": "client", "evidence": "Global.Text 418965 explicitly names the contact."},
+          {"kind": "reconstructed", "evidence": "(R) T502: Briarwood's Not So Bad (3000392) is handed in to Sergeant Cargug, the fork's TargetGuid (R); see the entry's source."}
         ],
         "vendor_stock": [
           {
@@ -63054,6 +63218,18 @@
           ]
         },
         {
+          "quest_id": 3958590,
+          "title": "Precious?",
+          "title_string_id": 22288,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Precious? (d6393902): repeatable, members only, a level 15 combat job. Collect seven paper-like Strange Artifacts in the Vale, then return to Sir Wellington for 24 coins and five Medium Health Potions."
+            }
+          ]
+        },
+        {
           "quest_id": 3040040,
           "title": "Cardie Partay",
           "title_string_id": 413811,
@@ -63100,7 +63276,8 @@
       ],
       "quest_ids_given": [
         3040036,
-        3040040
+        3040040,
+        3958590
       ],
       "quests_given_text": [
         "Shattered Past card duels (client 1006820340, 732423513); see Card Duelist."
@@ -66742,6 +66919,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3958550,
+          "title": "Untamed Spirit",
+          "title_string_id": 23120,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Untamed_Spirit_f10602bf.html: Spinnerette offers this after Gorg's Spinnerette."
+            }
+          ]
+        },
+        {
           "quest_id": 3957335,
           "title": "Corrupted Spiders",
           "title_string_id": 16239,
@@ -66759,13 +66948,37 @@
         }
       ],
       "quest_ids_given": [
-        3957335
+        3957335,
+        3958550
       ],
       "quests_given_text": [
-        "Untamed Spirit (wiki; free her son from the cage in Grexan's Camp, client 183411461). Wiki also lists Corrupted Soldiers (no client title). Defeated for Gorg in Spinnerette."
+        "Untamed Spirit (wiki; free her son from the cage in Grexan's Camp, client 183411461). Corrupted Spiders (Global.Text 16239). Both follow Gorg's Spinnerette, in which she asks to be spared."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3957335,
+          "title": "Corrupted Spiders",
+          "title_string_id": 16239,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 37612–37613: inform Spinnerette of her sister's death."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958550,
+          "title": "Untamed Spirit",
+          "title_string_id": 23120,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 36412-36413: let Spinnerette know her son has been freed."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -67001,12 +67214,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 64; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Spinnerette_2103433d.html: starts Corrupted Spiders and Untamed Spirit."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local quest keys for Corrupted Spiders and Untamed Spirit (wiki:fr_quest_untamed_spirit_291c97)."
           }
         ],
         "quests_given_text": [
@@ -67017,18 +67234,30 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 64; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Corrupted_Spiders_9bc797ad: Corrupted Spiders follows Spinnerette."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 36412-36413 and 9664: Spinnerette's hand-in for her son."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 37612–37613: return to Spinnerette after defeating the Queen."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Untamed_Spirit_f10602bf.html identifies Spinnerette as the return NPC."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Corrupted_Spiders_9bc797ad also names Spinnerette as return NPC."
           }
         ],
         "vendor_stock": [
@@ -68678,11 +68907,25 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116247, 76351, 116243: Sven leaves for Briarheart and is gone on return."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hide Sven for this viewer after Ironfist until the rescue hand-in."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_gate": {
+        "missing_after": 3160032,
+        "returns_after": 3160033
+      }
     },
     {
       "npc_id": 9500000221,
@@ -71757,43 +72000,44 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: north of the Bristlewood warpstone in front of a thorny root, with an accomplice. Client: \"last seen near the border to Nettleseed\" (837247663)."
+        "North of the Bristlewood Warpstone toward Nettleseed, across the path behind a large mushroom, in front of a thorny root. Her accomplice stands to her left."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "Target of Archer: Finding Vicki."
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Conversation step only. Orson closes Finding Vicki.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -529.316845,
-        -66.509,
-        2222.896143
+        -472,
+        -72.7,
+        2212
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.5375256121392393,
+        -0.70710678,
         0.0,
-        0.8432474229396352
+        0.70710678
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 93,
-          "poi_name": "Bristlewood",
-          "match_score": 11
-        }
-      ],
+      "heading": -1.57079633,
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 93 by longest normalized whole-name score 11; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) North of the path, facing south beside her accomplice. The mushroom at [-485.42,-74.2,2213.44] blocks a 1.45 m sightline from the warpstone, but not from the left flank at X -490, Z 2208. Exact root unknown.",
+      "greeting_reason": "(R) Global.Text 100892 is Vicki's response to the first talk, not an ambient greeting.",
+      "quest_gate": {
+        "quest": 3010027,
+        "objectives": [
+          1,
+          2
+        ]
+      },
       "source": [
         {
           "kind": "client",
@@ -71801,11 +72045,19 @@
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+          "evidence": "fr_mob_Vicki_14c3a570.html:22 and fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: both speakers are behind the mushroom and disappear after the second talk."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 77630, 100892, 100897-100899. FabledRealms_32_-8.gcnk, fr-spatial-20261029/prop_placements_2014.tsv:29525: bw_mushroom_05.adr."
+        },
+        {
+          "kind": "video",
+          "evidence": "WJdIbVSgg94 198s shows Bristlewood's mushrooms, path and Sergeant Cargug, not the quest pair."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+          "evidence": "(R) Use the Bristlewood key and the same appearance as farm Vicki. Position and facing inferred, not recovered."
         }
       ],
       "field_sources": {
@@ -71991,50 +72243,38 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+            "evidence": "fr_mob_Vicki_14c3a570.html:22 and fr_quest_Archer_Finding_Vicki_a85171cd.html:17: behind a mushroom across the path, accomplice on her left."
           }
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11,16: Orson gives the quest, Vicki is a talk target."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) No offers at this location."
           }
         ],
         "quests_given_text": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) No offers at this location."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 100901 sends the Archer back to Orson."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: Orson takes the report."
           }
         ],
         "vendor_stock": [
@@ -72045,12 +72285,8 @@
         ],
         "vendor_stock_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+            "evidence": "fr_mob_Vicki_14c3a570.html:20-24 lists a quest contact."
           }
         ],
         "services": [
@@ -72061,86 +72297,100 @@
         ],
         "services_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Bristlewood: warpstone, chugawug camps and the roads, row 65; source cell: [client][wiki]"
+            "evidence": "fr_mob_Vicki_14c3a570.html:20-24 lists a quest contact."
           }
         ],
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=93 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=93 NameId=3203 matches native name_string_id."
+            "evidence": "fr-spatial-20261029/prop_placements_2014.tsv:29525,29564,29623: mushroom and trees. zone_0.hgt gives Y -72.7 at X -472, Z 2212."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Clear zone_0.obs columns within the sampled +/-0.6 m grid. Face south toward the path; the mushroom hides both speakers on the direct line from the warpstone."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Reconstruct the detour left of the mushroom described in fr_quest_Archer_Finding_Vicki_a85171cd.html:17."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured spawn transform."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=93 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=93 NameId=3203 matches native name_string_id."
-          },
+            "kind": "reconstructed",
+            "evidence": "(R) South-facing Y-axis quaternion."
+          }
+        ],
+        "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face south toward the path with her accomplice to the east on her left."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Terrain reconstruction, not the warpstone POI."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) No direct spawn transform at this landmark."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Exact root unknown."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI match used."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No identified capture."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 100892 answers the first talk. No separate ambient line established."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: Vicki and her accomplice stand together and vanish after both conversations."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "data/content/npcs/farnum_farmstead.json npc_id=9000000230 (same name)"
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:14759-63: Vicki 3775, NameId 77630, ModelId 551."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Retain the farm model; no Bristlewood-specific costume established."
           }
         ],
         "model_file_name": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/farnum_farmstead.json npc_id=9000000230 (same name)"
+            "kind": "client",
+            "evidence": "Models.txt:552 and Assets_manifest.txt:15801: human_f_freestyle_10.agr."
           }
         ]
       },
@@ -74294,14 +74544,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AWhisperwing portrait https://zam.zamimg.com/images/3/5/355d2eb6a30a720fad2d51dffeeabc62.th96.png: Red central mohawk, bare sides and red collar."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AWhisperwing"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AWhisperwing portrait https://zam.zamimg.com/images/3/5/355d2eb6a30a720fad2d51dffeeabc62.th96.png: Red central mohawk, bare sides and red collar."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AWhisperwing"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -74311,8 +74569,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 242,
+      "model_file_name": "fairychild_m_mohawkshorts.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -75984,8 +76242,8 @@
         0.0,
         0.7730094338744549
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -75995,8 +76253,12 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 52 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) The POI coordinates are retained for reference only. Wuumba is fight 14057's ally 1405707, revealed inside the lair when cocoon 1405705 breaks.",
       "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Wuumba_61303fe9 and fr_quest_Chugawugs_are_Not_Spider_Food_8c5fd501: cocooned inside Arachnia's Lair."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Dungeon and battle NPCs, row 222; source cell: Chugawug guard to rescue (client 1578340936). [client]"
@@ -76208,7 +76470,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) POI 52 is only an entrance reference. Use the ally 1405707 in fight 14057 inside the scene."
           }
         ],
         "position_w": [
@@ -76229,20 +76491,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "wiki",
+            "evidence": "fr_quest_Chugawugs_are_Not_Spider_Food_8c5fd501: Wuumba is cocooned inside the lair."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) instance_interior: use the ally 1405707 in fight 14057, not a hub spawn."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The scene is documented; no exact actor transform was recovered."
           }
         ],
         "placement_candidates": [
@@ -76609,14 +76871,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AXander portrait https://zam.zamimg.com/images/8/d/8deff6e01b0aa54a83f854ef11c15d1e.th96.png: Pointed purple hair, red vest, yellow sash and cropped blue trousers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AXander"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AXander portrait https://zam.zamimg.com/images/8/d/8deff6e01b0aa54a83f854ef11c15d1e.th96.png: Pointed purple hair, red vest, yellow sash and cropped blue trousers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AXander"
+            "evidence": "(R) Portrait match to Anura (9500000438), Resources/Models.txt 12 fairychild_m_pointyhair.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -76626,8 +76896,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 12,
+      "model_file_name": "fairychild_m_pointyhair.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -77691,8 +77961,8 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -78441,27 +78711,31 @@
       "services": [],
       "services_reason": "(R) No distinct service is recorded for this prop.",
       "position": [
-        -797.3745,
-        -64.77139,
-        2290.513
+        -791.7317,
+        -65.48631,
+        2309.354
       ],
       "position_w": null,
       "rotation": [
         0.0,
+        -0.976435586637529,
         0.0,
-        0.0,
-        1.0
+        0.21580904788220656
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video).",
+      "position_reason": "(R) Quest anchor follows the single bound Legacy tripod 100000002732. Its spawn handles ordinary hunts; this key handles quest steps.",
       "source": [
         {
           "kind": "reconstructed",
           "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1475; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2732 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=20530)."
         }
       ],
       "field_sources": {
@@ -78624,11 +78898,7 @@
         "position": [
           {
             "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1471; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2728 (ModelId=510, ModelFileName=human_m_sirwellington.agr, NameId=17867)."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) 4 m from NPC 9500000211, the person whose quests name this dig site."
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1475; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2732 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=20530)."
           }
         ],
         "position_w": [
@@ -78639,8 +78909,8 @@
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1475; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2732 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=20530)."
           }
         ],
         "placement": [
@@ -78652,13 +78922,13 @@
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000002732. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000002732. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_candidates": [
@@ -78676,13 +78946,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000002732. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 683), placed beside the person the quest sends you to. Sir Wellington and Edwin Goldstory stand at the dig site in Briarwood (their records and video)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1475; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2732 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=20530)."
           }
         ],
         "model_id": [
@@ -78704,10 +78974,356 @@
           }
         ]
       },
-      "heading": 0.0,
+      "heading": -2.706552,
       "model_id": 310,
       "model_file_name": "sg_archaeologist_tool_node_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9500002006,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Vicki's Accomplice",
+      "name_reason": null,
+      "name_string_id": 100885,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 100885
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pixie smuggler beside Vicki in Bristlewood"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "North of the Bristlewood Warpstone behind the large mushroom, in front of a thorny root. Vicki stands to his right."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Conversation step only. Orson closes Finding Vicki.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock identified.",
+      "services": [],
+      "services_reason": "No service identified.",
+      "position": [
+        -472,
+        -73.1,
+        2214
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.70710678,
+        0.0,
+        0.70710678
+      ],
+      "heading": -1.57079633,
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Two metres east of Vicki, facing south. The mushroom at [-485.42,-74.2,2213.44] blocks a 1.45 m sightline from the warpstone, but not from the left flank at X -490, Z 2208. Exact root unknown.",
+      "model_id": 443,
+      "model_file_name": "fairy_m_freestyle_01.agr",
+      "greeting_reason": "(R) Global.Text 100894 reveals the Croaking Vale after Vicki speaks, not on an earlier greeting.",
+      "quest_gate": {
+        "quest": 3010027,
+        "objectives": [
+          1,
+          2
+        ]
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 100885 Vicki's Accomplice, 100899 talk instruction, 100894 Croaking Vale confession."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:214,218: male Pixie with Vicki on his right. fr_mob_Vicki_14c3a570.html:22 confirms the pair."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: talk to Vicki then her accomplice; both vanish after he reveals the Croaking Vale."
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_32_-8.gcnk, fr-spatial-20261029/prop_placements_2014.tsv:29525: bw_mushroom_05.adr."
+        },
+        {
+          "kind": "video",
+          "evidence": "WJdIbVSgg94 198s shows the path and mushrooms by Sergeant Cargug, not the quest pair."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional key, south-facing position and generic male Pixie appearance. No identified spawn or costume."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate regional key for the second speaker in Finding Vicki."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Project key, not a retail actor ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No prior regional key identified."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100885 Vicki's Accomplice."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100885 supplies the exact name."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100885 Vicki's Accomplice."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100885 Vicki's Accomplice."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100885 supplies the exact name."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11-17: Bristlewood in Briarwood."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Briarwood region 2, same as the adjacent Vicki."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:218 places him north of the Bristlewood Warpstone."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bristlewood speakers share the Briarwood regional catalogue."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:218 lists the speaker."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:17 identifies the Pixie accomplice."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Talk target only, like Bristlewood Vicki."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: talk to him; fight the smugglers separately."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:218 and fr_mob_Vicki_14c3a570.html:22: thorny root north of the warpstone, on Vicki's left."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:11: Orson gives the quest."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No offers identified."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No offers identified."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 100901 directs the return to Orson."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: Orson receives the report."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No vendor stock identified."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:212-218 identifies a quest contact."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate service identified."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:212-218 identifies a quest contact."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "fr-spatial-20261029/prop_placements_2014.tsv:29525,29564,29623: mushroom and trees. zone_0.hgt gives Y -73.1 at X -472, Z 2214."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Clear zone_0.obs columns within the sampled +/-0.6 m grid. Face south toward the path; the mushroom hides both speakers on the direct line from the warpstone."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No captured spawn transform."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) South-facing Y-axis quaternion."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Face south toward the path with Vicki to the west on his right."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Terrain reconstruction, not the warpstone POI."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct spawn transform at this landmark."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Exact root unknown."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No POI match used."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No identified capture."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Match the mushroom detour in fr_quest_Archer_Finding_Vicki_a85171cd.html:17."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_vicki_s_accomplice_cf23f0.html:214: male Pixie, no job."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Generic male Pixie 443 as in FreeRealms-Legacy/src/Resources/Npcs.json:5589-5593,10491-10496, not a recovered binding to NameId 100885."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt:444 and Assets_manifest.txt:15671: fairy_m_freestyle_01.agr."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 100894 is the second talk only. No separate greeting established."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Finding_Vicki_a85171cd.html:16-17: present beside Vicki through the two talks, then both disappear."
+          }
+        ]
+      }
     }
   ]
 }

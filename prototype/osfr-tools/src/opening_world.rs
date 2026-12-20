@@ -1,5 +1,5 @@
 //! Native actors and interaction menus for the bounded opening content.
-use crate::opening::{OpeningActor, OpeningEngine};
+use crate::opening::{OpeningActor, OpeningEngine, OpeningTrigger};
 use crate::world::NpcVisibility;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -8,8 +8,9 @@ use std::{collections::BTreeSet, fs, io, path::Path, sync::Arc};
 /// Some opening actors stand exactly where a world NPC does, so both were drawn on one spot (owner
 /// playtest 2026-11-05: two Bartles). The world NPC holds the quests, shops and trainers, the actor
 /// the campaign's steps. A guide takes the world NPC's GUID so one drawn body serves both, and
-/// `content_npc_key` gives a click to the campaign while it wants that actor. Resource actors stay
-/// as they are: a world table and its tutorial table both work. Returns the GUIDs now shared.
+/// `content_npc_key` gives a click to the campaign while it wants that actor. The same applies to
+/// wild plants with a harvest at the tutorial plant's exact model and spot, and to Cooking
+/// 101's table when it coincides with a world table. Returns the GUIDs now shared.
 pub fn share_world_npcs(
     opening: &mut OpeningEngine,
     visibility: &NpcVisibility,
@@ -17,9 +18,17 @@ pub fn share_world_npcs(
     let twins: Vec<_> = opening
         .actors()
         .iter()
-        .filter(|actor| actor.kind == "guide")
         .filter_map(|actor| {
+            let gather = matches!(actor.action, Some(OpeningTrigger::Gather { .. }));
+            let stove = matches!(actor.action, Some(OpeningTrigger::Craft { recipe_id })
+                if recipe_id == crate::recipes::CraftingJob::Chef.opening_recipe_id());
+            if actor.kind != "guide" && !gather && !stove {
+                return None;
+            }
             let world = visibility.actor_at(actor.model_id, actor.position)?;
+            if gather && visibility.dressing(world)?.0.item_id.is_none() {
+                return None;
+            }
             Some((actor.guid, world))
         })
         .collect();
@@ -115,7 +124,10 @@ impl OpeningWorld {
         bytes.extend(actor.guid.to_le_bytes());
         bytes.push(0);
         bytes.extend(1i32.to_le_bytes());
-        let label = if actor.kind == "npc" { 3300 } else { 432156 }; // verified English locale: Talk / Interact
+        let label = match actor.kind.as_str() {
+            "npc" | "guide" => 3300, // Talk
+            _ => 432156,             // Interact
+        };
         for value in [1i32, 0, label, 0, 0, 0, 0] {
             bytes.extend(value.to_le_bytes());
         }

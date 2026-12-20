@@ -95,7 +95,7 @@ fn a_list_reply_has_the_header_its_page_and_an_end() {
 /// each record), one per id, named from the locale or `#id`.
 #[test]
 fn item_rows_read_the_catalogue_records() {
-    use osfr_tools::{gm_panel::item_rows, startup_snapshot::ItemDefinitionSnapshot};
+    use osfr_tools::{gm_panel::startup_item_rows, startup_snapshot::ItemDefinitionSnapshot};
     let record = |id: i32, name_id: i32, icon: i32| {
         let hex: String = [id, name_id, 0, icon, 261]
             .iter()
@@ -114,7 +114,7 @@ fn item_rows_read_the_catalogue_records() {
     ];
     let named = |id: i32| (id == 393077).then(|| "Heart Bed".to_owned());
     assert_eq!(
-        item_rows(
+        startup_item_rows(
             items.iter().map(|i| (i.id, i.serialized_hex.as_str())),
             named
         ),
@@ -123,6 +123,23 @@ fn item_rows_read_the_catalogue_records() {
             vec!["56757", "3897", "", "", "Heart Bed"],
         ]
     );
+}
+
+#[test]
+fn items_search_finds_pc_art_and_supplement_items_not_in_the_startup_snapshot() {
+    let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let game = osfr_tools::gameplay::Gameplay::load(&release, None).unwrap();
+    let rows = game.panel_item_rows(|name| match name {
+        118942 => Some("Ghostly Raven".into()),
+        9913 => Some("Candy Corn".into()),
+        22959 => Some("Snowball".into()),
+        _ => None,
+    });
+    for (name, id, icon) in [("Ghostly Raven", 17514, 6924), ("Candy Corn", 30589, 8042)] {
+        let page = list(ListKind::Items, 1, name, &rows);
+        assert!(page.contains(&format!("{TOKEN}|item|{id}|{icon}|||{name}")), "{page:?}");
+    }
+    assert!(rows.iter().any(|row| row[0] == "76628" && row[4] == "Snowball"));
 }
 
 /// L072: a locale row is `hash<TAB>tag<TAB>text`; the text may hold tabs, the BOM and CRLF go.

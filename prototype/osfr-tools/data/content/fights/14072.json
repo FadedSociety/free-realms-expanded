@@ -4,580 +4,235 @@
   "kind": "dungeon",
   "title_id": 5700,
   "description_id": 71726,
-  "icon_id": 892,
+  "icon_id": 315,
   "difficulty": 5,
-  "entry": {
-    "min_combat_level": 13,
-    "interact": {
-      "npc_guid": 100000046218
-    }
-  },
+  "entry": {"min_combat_level": 13, "interact": {"npc_guid": 100003000065}},
   "place": {
     "zone": 1214,
     "arena": "sg_haunted_mines_150",
-    "arrive": [
-      146.21,
-      17.61,
-      150.23
-    ],
-    "exit_door": [
-      33.14,
-      10.36,
-      77.65
-    ]
+    "arrive": [29.6, 10.807, 78.1],
+    "exit_door": [224.5, 20.47, 126.8],
+    "heading": [0.53, 0, 0.848],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 15,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "enraged_shambler": {
-      "definition_id": 950177,
-      "name": "Enraged Shambler",
-      "name_id": 71201,
-      "model_id": 71,
-      "rank": "normal"
-    },
-    "foreman_ironfist": {
-      "definition_id": 1495,
-      "name": "Foreman Ironfist",
-      "name_id": 71199,
-      "model_id": 10,
-      "rank": "dungeon_boss",
-      "boss": true
-    },
-    "hulking_shambler": {
-      "definition_id": 950178,
-      "name": "Hulking Shambler",
-      "name_id": 71202,
-      "model_id": 73,
-      "rank": "normal"
-    },
-    "w58b_ghost_miner": {
-      "definition_id": 930033,
-      "name": "Ghost Miner",
-      "name_id": 6481,
-      "model_id": 10,
-      "rank": "normal"
-    }
+    "enraged_shambler": {"definition_id": 950177, "name": "Enraged Shambler", "name_id": 71201, "model_id": 71, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12, "move_speed": 4}},
+    "foreman_ironfist": {"definition_id": 1495, "name": "Foreman Ironfist", "name_id": 71199, "model_id": 10, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {"notice": 18, "move_speed": 5, "rules": [{"id": "spin", "when": {"every": {"ms": 12500, "first_ms": 1400}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "miner_spin"}}]}]}},
+    "hulking_shambler": {"definition_id": 950178, "name": "Hulking Shambler", "name_id": 71202, "model_id": 73, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12, "move_speed": 4}},
+    "ghost_miner": {"definition_id": 930033, "name": "Ghost Miner", "name_id": 6481, "model_id": 10, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12, "move_speed": 5}},
+    "widow": {"definition_id": 1407201, "name": "Black Widow", "name_id": 118963, "model_id": 52, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12, "move_speed": 5}},
+    "brood": {"definition_id": 1407202, "name": "Baby Black Widow", "name_id": 118964, "model_id": 743, "rank": "minion", "nameplate": "normal", "behaviour": {"notice": 12, "move_speed": 5}, "wake_effect_id": 16334, "death_effect_id": 16322},
+    "necrosis": {"definition_id": 1407203, "name": "Necrosis", "name_id": 70627, "model_id": 53, "rank": "elite", "nameplate": "normal", "scale": 1.7, "behaviour": {"notice": 12, "move_speed": 5}, "target_radius": 1.8},
+    "remains": {"definition_id": 1407204, "name": "Buried Remains", "name_id": 419804, "model_id": 1918, "rank": "object", "nameplate": "normal", "max_health": 7500, "target_radius": 2, "death_effect_id": 16319},
+    "egg": {"definition_id": 1407205, "name": "Spider Egg", "name_id": 3593, "model_id": 54, "rank": "object", "nameplate": "hidden", "target_radius": 0.65, "death_effect_id": 16322, "scale": 0.68, "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}}
   },
   "actors": {
-    "a1": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        159.16,
-        19.6,
-        115.97
-      ],
-      "heading": -0.04,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "enraged_shambler",
-      "at": [
-        156.31,
-        20.0,
-        119.65
-      ],
-      "heading": 0.236,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "hulking_shambler",
-      "at": [
-        162.1,
-        19.72,
-        116.93
-      ],
-      "heading": -0.276,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        160.47,
-        20.0,
-        119.86
-      ],
-      "heading": -0.195,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "enraged_shambler",
-      "at": [
-        163.91,
-        18.06,
-        68.09
-      ],
-      "heading": 0.198,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "hulking_shambler",
-      "at": [
-        165.49,
-        19.58,
-        71.19
-      ],
-      "heading": 0.052,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        161.84,
-        16.78,
-        65.03
-      ],
-      "heading": 0.307,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "enraged_shambler",
-      "at": [
-        157.78,
-        16.57,
-        64.32
-      ],
-      "heading": 0.545,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "hulking_shambler",
-      "at": [
-        146.99,
-        16.07,
-        28.2
-      ],
-      "heading": -0.183,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        146.63,
-        16.0,
-        30.85
-      ],
-      "heading": -0.241,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "enraged_shambler",
-      "at": [
-        144.28,
-        16.23,
-        32.52
-      ],
-      "heading": 1.349,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "hulking_shambler",
-      "at": [
-        150.21,
-        15.78,
-        27.06
-      ],
-      "heading": -0.608,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        91.15,
-        19.91,
-        29.71
-      ],
-      "heading": 2.506,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "enraged_shambler",
-      "at": [
-        87.45,
-        20.11,
-        28.87
-      ],
-      "heading": 2.016,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "hulking_shambler",
-      "at": [
-        88.27,
-        19.6,
-        33.64
-      ],
-      "heading": 2.507,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        89.03,
-        21.36,
-        26.07
-      ],
-      "heading": 1.646,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "enraged_shambler",
-      "at": [
-        54.12,
-        15.72,
-        34.54
-      ],
-      "heading": 1.967,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "hulking_shambler",
-      "at": [
-        55.84,
-        15.71,
-        37.2
-      ],
-      "heading": 2.618,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        56.79,
-        15.74,
-        33.62
-      ],
-      "heading": 2.065,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "enraged_shambler",
-      "at": [
-        50.03,
-        15.61,
-        35.44
-      ],
-      "heading": 1.882,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "hulking_shambler",
-      "at": [
-        60.52,
-        18.36,
-        77.19
-      ],
-      "heading": -1.553,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        62.8,
-        18.36,
-        79.17
-      ],
-      "heading": -1.676,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "enraged_shambler",
-      "at": [
-        56.29,
-        18.19,
-        75.3
-      ],
-      "heading": -1.358,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "hulking_shambler",
-      "at": [
-        53.58,
-        18.11,
-        76.32
-      ],
-      "heading": -1.416,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a25": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        42.6,
-        10.84,
-        103.03
-      ],
-      "heading": 0.502,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a26": {
-      "definition": "enraged_shambler",
-      "at": [
-        39.53,
-        10.52,
-        102.23
-      ],
-      "heading": 1.064,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a27": {
-      "definition": "hulking_shambler",
-      "at": [
-        43.07,
-        10.36,
-        99.75
-      ],
-      "heading": 0.055,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a28": {
-      "definition": "w58b_ghost_miner",
-      "at": [
-        40.32,
-        10.36,
-        99.62
-      ],
-      "heading": 0.566,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "foreman_ironfist",
-      "at": [
-        29.52,
-        10.36,
-        79.44
-      ],
-      "heading": 0.744,
-      "boss": true,
-      "scale": 1.6,
-      "dormant": true
-    }
+    "basin_1": {"definition": "widow", "at": [40.2, 10.36, 96.2], "heading": -2.4},
+    "basin_2": {"definition": "widow", "at": [44.4, 10.36, 97.8], "heading": -2.6},
+    "basin_3": {"definition": "widow", "at": [46.3, 10.36, 94.5], "heading": -2.1},
+    "crates_1": {"definition": "brood", "at": [44, 10.36, 92.5], "heading": -0.3, "dormant": true, "tags": ["crates1_young"]},
+    "crates_2": {"definition": "brood", "at": [48.8, 10.36, 93.2], "heading": 0.1, "dormant": true, "tags": ["crates2_young"]},
+    "crates_3": {"definition": "brood", "at": [51, 10.36, 89.7], "heading": -0.8, "dormant": true, "tags": ["crates3_young"]},
+    "crates_4": {"definition": "brood", "at": [53.5, 10.36, 88.1], "heading": 0.6, "dormant": true, "tags": ["crates3_young"]},
+    "rim_1": {"definition": "widow", "at": [47.8, 18.11, 75.4], "heading": 0.45},
+    "rim_2": {"definition": "widow", "at": [50.2, 17.95, 72.6], "heading": 0.6},
+    "rim_3": {"definition": "widow", "at": [44.1, 16.02, 57], "heading": 0.1},
+    "bend_1": {"definition": "brood", "at": [46.1, 14.8, 42.6], "heading": 0.3, "dormant": true, "tags": ["bend1_young"]},
+    "bend_2": {"definition": "brood", "at": [48.6, 15.32, 38.1], "heading": -0.4, "dormant": true, "tags": ["bend2_young"]},
+    "bend_3": {"definition": "brood", "at": [56.5, 15.75, 31.4], "heading": -1, "dormant": true, "tags": ["bend3_young"]},
+    "bend_4": {"definition": "brood", "at": [60.3, 15.95, 30.9], "heading": 0.2, "dormant": true, "tags": ["bend3_young"]},
+    "mouth_1": {"definition": "widow", "at": [67, 17.64, 36.6], "heading": -1.6},
+    "mouth_2": {"definition": "widow", "at": [71.5, 18.41, 39], "heading": -1.75},
+    "nursery_1": {"definition": "widow", "at": [92.3, 19.85, 47.1], "heading": -2},
+    "nursery_2": {"definition": "widow", "at": [96.6, 19.86, 49.4], "heading": -2.4},
+    "nursery_3": {"definition": "widow", "at": [104.1, 19.99, 44.8], "heading": -2.15},
+    "nursery_4": {"definition": "widow", "at": [116.8, 21.69, 51.1], "heading": -1.2},
+    "nursery_5": {"definition": "widow", "at": [115.8, 20.9, 54], "heading": -1.14},
+    "nursery_6": {"definition": "widow", "at": [98.4, 19.03, 22.7], "heading": -0.1},
+    "nursery_7": {"definition": "widow", "at": [104.8, 19.76, 34.5], "heading": -1.9},
+    "nursery_8": {"definition": "widow", "at": [116.7, 19.22, 19.8], "heading": 0.6},
+    "web_1": {"definition": "brood", "at": [86, 26.18, 9.6], "heading": 0},
+    "web_2": {"definition": "brood", "at": [91.5, 25.86, 12], "heading": -1.3},
+    "web_3": {"definition": "brood", "at": [115.2, 32.06, 13.9], "heading": 0.2},
+    "web_4": {"definition": "brood", "at": [118.2, 32.06, 15.1], "heading": -0.2},
+    "queen": {"definition": "necrosis", "at": [104.8, 30.05, 22], "heading": 1, "dormant": true},
+    "far_bend_1": {"definition": "brood", "at": [117.7, 19.41, 26.8], "heading": -1.5, "dormant": true, "tags": ["far_bend1_young"]},
+    "far_bend_2": {"definition": "brood", "at": [128.3, 16.75, 24.3], "heading": -1.3, "dormant": true, "tags": ["far_bend2_young"]},
+    "far_bend_3": {"definition": "brood", "at": [134.3, 16.87, 23.8], "heading": -1.7, "dormant": true, "tags": ["far_bend3_young"]},
+    "far_bend_4": {"definition": "brood", "at": [137.1, 16.92, 23.1], "heading": -2, "dormant": true, "tags": ["far_bend3_young"]},
+    "gallery_1": {"definition": "ghost_miner", "at": [152, 16.03, 54], "heading": -2.8},
+    "gallery_2": {"definition": "ghost_miner", "at": [157, 15.87, 55.5], "heading": -2.6},
+    "gallery_3": {"definition": "ghost_miner", "at": [161.3, 16.08, 60.5], "heading": -2.85},
+    "gallery_4": {"definition": "ghost_miner", "at": [161, 17.79, 68], "heading": -2.8},
+    "gallery_5": {"definition": "ghost_miner", "at": [158, 19.41, 106], "heading": 3.1},
+    "gallery_6": {"definition": "ghost_miner", "at": [164, 19.51, 104.8], "heading": -2.9},
+    "road_1": {"definition": "hulking_shambler", "at": [164.4, 19.4, 92], "heading": 3.12},
+    "road_2": {"definition": "hulking_shambler", "at": [157.6, 20.0, 125.4], "heading": 2.9},
+    "road_3": {"definition": "hulking_shambler", "at": [164.6, 20.0, 130.3], "heading": 2.84},
+    "crossing_1": {"definition": "enraged_shambler", "at": [151, 20.0, 135], "heading": 0.7},
+    "crossing_2": {"definition": "enraged_shambler", "at": [142.6, 18.1, 148.5], "heading": 1.28},
+    "crossing_3": {"definition": "enraged_shambler", "at": [157.7, 13.59, 164.4], "heading": 2.4},
+    "crossing_4": {"definition": "enraged_shambler", "at": [169.8, 12.8, 166.3], "heading": -2.2},
+    "branch_1": {"definition": "ghost_miner", "at": [159, 19.58, 142], "heading": 2.3},
+    "branch_2": {"definition": "ghost_miner", "at": [188, 12.49, 157.5], "heading": -1.85},
+    "branch_3": {"definition": "ghost_miner", "at": [193, 14.26, 135.7], "heading": -0.2},
+    "branch_4": {"definition": "ghost_miner", "at": [203.6, 16.69, 127], "heading": -1.1},
+    "branch_5": {"definition": "ghost_miner", "at": [208.8, 17.12, 125], "heading": -1.05},
+    "pit_1": {"definition": "hulking_shambler", "at": [220, 25.01, 149.7], "heading": -3},
+    "pit_2": {"definition": "hulking_shambler", "at": [238.8, 13.96, 153], "heading": -2.7},
+    "pit_3": {"definition": "hulking_shambler", "at": [231.6, 24.35, 168], "heading": 2.9},
+    "guard_1": {"definition": "ghost_miner", "at": [222.1, 20.0, 123], "heading": -1.34},
+    "guard_2": {"definition": "ghost_miner", "at": [223.6, 20.92, 134], "heading": -1.94},
+    "guard_3": {"definition": "ghost_miner", "at": [232, 20.68, 132.2], "heading": -2.03},
+    "boss": {"definition": "foreman_ironfist", "at": [229.4, 20.7, 128.4], "heading": -1.66, "boss": true, "scale": 1.6, "dormant": true},
+    "remains_1": {"definition": "remains", "at": [161.8, 20.25, 76.8], "heading": 2.85, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16336, "forward_m": 0.5}, "rules": [{"id": "haunt", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "remains_1_ghosts", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "remains_1_ghost_1": {"definition": "ghost_miner", "at": [161.8, 20.25, 76.8], "heading": 2.85, "dormant": true, "tags": ["remains_1_ghosts", "replenishing"]},
+    "remains_1_ghost_2": {"definition": "ghost_miner", "at": [161.8, 20.25, 76.8], "heading": 2.85, "dormant": true, "tags": ["remains_1_ghosts", "replenishing"]},
+    "remains_1_ghost_3": {"definition": "ghost_miner", "at": [161.8, 20.25, 76.8], "heading": 2.85, "dormant": true, "tags": ["remains_1_ghosts", "replenishing"]},
+    "remains_2": {"definition": "remains", "at": [190.3, 13.94, 141.5], "heading": 0.12, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16336, "forward_m": 0.5}, "rules": [{"id": "haunt", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "remains_2_ghosts", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "remains_2_ghost_1": {"definition": "ghost_miner", "at": [190.3, 13.94, 141.5], "heading": 0.12, "dormant": true, "tags": ["remains_2_ghosts", "replenishing"]},
+    "remains_2_ghost_2": {"definition": "ghost_miner", "at": [190.3, 13.94, 141.5], "heading": 0.12, "dormant": true, "tags": ["remains_2_ghosts", "replenishing"]},
+    "remains_2_ghost_3": {"definition": "ghost_miner", "at": [190.3, 13.94, 141.5], "heading": 0.12, "dormant": true, "tags": ["remains_2_ghosts", "replenishing"]},
+    "remains_3": {"definition": "remains", "at": [220, 24.98, 166.6], "heading": -2.57, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16336, "forward_m": 0.5}, "rules": [{"id": "haunt", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "remains_3_ghosts", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "remains_3_ghost_1": {"definition": "ghost_miner", "at": [220, 24.98, 166.6], "heading": -2.57, "dormant": true, "tags": ["remains_3_ghosts", "replenishing"]},
+    "remains_3_ghost_2": {"definition": "ghost_miner", "at": [220, 24.98, 166.6], "heading": -2.57, "dormant": true, "tags": ["remains_3_ghosts", "replenishing"]},
+    "remains_3_ghost_3": {"definition": "ghost_miner", "at": [220, 24.98, 166.6], "heading": -2.57, "dormant": true, "tags": ["remains_3_ghosts", "replenishing"]},
+    "remains_4": {"definition": "remains", "at": [145.2, 17.86, 148.4], "heading": -2.8, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16336, "forward_m": 0.5}, "rules": [{"id": "haunt", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "remains_4_ghosts", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "remains_4_ghost_1": {"definition": "ghost_miner", "at": [145.2, 17.86, 148.4], "heading": -2.8, "dormant": true, "tags": ["remains_4_ghosts", "replenishing"]},
+    "remains_4_ghost_2": {"definition": "ghost_miner", "at": [145.2, 17.86, 148.4], "heading": -2.8, "dormant": true, "tags": ["remains_4_ghosts", "replenishing"]},
+    "remains_4_ghost_3": {"definition": "ghost_miner", "at": [145.2, 17.86, 148.4], "heading": -2.8, "dormant": true, "tags": ["remains_4_ghosts", "replenishing"]},
+    "remains_5": {"definition": "remains", "at": [233.7, 24.34, 169.8], "heading": -2.26, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16336, "forward_m": 0.5}, "rules": [{"id": "haunt", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "remains_5_ghosts", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "remains_5_ghost_1": {"definition": "ghost_miner", "at": [233.7, 24.34, 169.8], "heading": -2.26, "dormant": true, "tags": ["remains_5_ghosts", "replenishing"]},
+    "remains_5_ghost_2": {"definition": "ghost_miner", "at": [233.7, 24.34, 169.8], "heading": -2.26, "dormant": true, "tags": ["remains_5_ghosts", "replenishing"]},
+    "remains_5_ghost_3": {"definition": "ghost_miner", "at": [233.7, 24.34, 169.8], "heading": -2.26, "dormant": true, "tags": ["remains_5_ghosts", "replenishing"]},
+    "crates1_egg1": {"definition": "egg", "at": [44, 10.36, 92.5], "tags": ["crates1_eggs"]},
+    "crates1_egg2": {"definition": "egg", "at": [45.3, 10.38, 91.5], "tags": ["crates1_eggs"]},
+    "crates1_egg3": {"definition": "egg", "at": [46.3, 10.36, 93.4], "tags": ["crates1_eggs"]},
+    "crates1_egg4": {"definition": "egg", "at": [47.2, 10.36, 91.9], "tags": ["crates1_eggs"]},
+    "crates1_egg5": {"definition": "egg", "at": [47.4, 10.36, 94.7], "tags": ["crates1_eggs"]},
+    "crates2_egg1": {"definition": "egg", "at": [48.8, 10.36, 93.2], "tags": ["crates2_eggs"]},
+    "crates2_egg2": {"definition": "egg", "at": [49.6, 10.36, 91.5], "tags": ["crates2_eggs"]},
+    "crates2_egg3": {"definition": "egg", "at": [51.1, 10.36, 91.3], "tags": ["crates2_eggs"]},
+    "crates2_egg4": {"definition": "egg", "at": [51.5, 10.36, 93.1], "tags": ["crates2_eggs"]},
+    "crates3_egg1": {"definition": "egg", "at": [51, 10.36, 89.7], "tags": ["crates3_eggs"]},
+    "crates3_egg2": {"definition": "egg", "at": [52, 10.41, 88], "tags": ["crates3_eggs"]},
+    "crates3_egg3": {"definition": "egg", "at": [53.5, 10.36, 88.1], "tags": ["crates3_eggs"]},
+    "crates3_egg4": {"definition": "egg", "at": [54.6, 10.36, 86.8], "tags": ["crates3_eggs"]},
+    "crates3_egg5": {"definition": "egg", "at": [54.7, 10.36, 89.7], "tags": ["crates3_eggs"]},
+    "loft1_egg1": {"definition": "egg", "at": [27.3, 18.11, 92.1], "tags": ["loft1_eggs"]},
+    "loft1_egg2": {"definition": "egg", "at": [27.8, 18.11, 93.7], "tags": ["loft1_eggs"]},
+    "loft1_egg3": {"definition": "egg", "at": [26.3, 18.11, 93.3], "tags": ["loft1_eggs"]},
+    "loft1_egg4": {"definition": "egg", "at": [25.4, 18.11, 91.6], "tags": ["loft1_eggs"]},
+    "loft_1": {"definition": "brood", "at": [27.3, 18.11, 92.1], "heading": 1.7, "dormant": true, "tags": ["loft1_young"]},
+    "loft2_egg1": {"definition": "egg", "at": [23.2, 18.11, 94], "tags": ["loft2_eggs"]},
+    "loft2_egg2": {"definition": "egg", "at": [24, 18.11, 95.3], "tags": ["loft2_eggs"]},
+    "loft2_egg3": {"definition": "egg", "at": [25.6, 18.11, 95.9], "tags": ["loft2_eggs"]},
+    "loft_2": {"definition": "brood", "at": [23.2, 18.11, 94], "heading": 1.7, "dormant": true, "tags": ["loft2_young"]},
+    "loft3_egg1": {"definition": "egg", "at": [22.2, 18.11, 98], "tags": ["loft3_eggs"]},
+    "loft3_egg2": {"definition": "egg", "at": [23.9, 18.11, 99.2], "tags": ["loft3_eggs"]},
+    "loft3_egg3": {"definition": "egg", "at": [25.9, 18.11, 98.6], "tags": ["loft3_eggs"]},
+    "loft3_egg4": {"definition": "egg", "at": [24.4, 18.11, 101.2], "tags": ["loft3_eggs"]},
+    "loft_3": {"definition": "brood", "at": [22.2, 18.11, 98], "heading": 1.7, "dormant": true, "tags": ["loft3_young"]},
+    "loft_4": {"definition": "brood", "at": [25.9, 18.11, 98.6], "heading": 1.7, "dormant": true, "tags": ["loft3_young"]},
+    "bend1_egg1": {"definition": "egg", "at": [46.1, 14.8, 42.6], "tags": ["bend1_eggs"]},
+    "bend1_egg2": {"definition": "egg", "at": [47.8, 14.89, 42.1], "tags": ["bend1_eggs"]},
+    "bend1_egg3": {"definition": "egg", "at": [49.1, 14.84, 43.2], "tags": ["bend1_eggs"]},
+    "bend2_egg1": {"definition": "egg", "at": [48.6, 15.32, 38.1], "tags": ["bend2_eggs"]},
+    "bend2_egg2": {"definition": "egg", "at": [50.5, 15.25, 39.5], "tags": ["bend2_eggs"]},
+    "bend2_egg3": {"definition": "egg", "at": [52.1, 15.56, 38.2], "tags": ["bend2_eggs"]},
+    "bend2_egg4": {"definition": "egg", "at": [53.8, 15.68, 36.8], "tags": ["bend2_eggs"]},
+    "bend3_egg1": {"definition": "egg", "at": [56.5, 15.75, 31.4], "tags": ["bend3_eggs"]},
+    "bend3_egg2": {"definition": "egg", "at": [58.3, 15.78, 30.2], "tags": ["bend3_eggs"]},
+    "bend3_egg3": {"definition": "egg", "at": [60.3, 15.95, 30.9], "tags": ["bend3_eggs"]},
+    "bend3_egg4": {"definition": "egg", "at": [61.4, 16.57, 28.7], "tags": ["bend3_eggs"]},
+    "far_bend1_egg1": {"definition": "egg", "at": [117.7, 19.41, 26.8], "tags": ["far_bend1_eggs"]},
+    "far_bend1_egg2": {"definition": "egg", "at": [120, 18.85, 24.9], "tags": ["far_bend1_eggs"]},
+    "far_bend1_egg3": {"definition": "egg", "at": [122.4, 18.14, 26.2], "tags": ["far_bend1_eggs"]},
+    "far_bend2_egg1": {"definition": "egg", "at": [128.3, 16.75, 24.3], "tags": ["far_bend2_eggs"]},
+    "far_bend2_egg2": {"definition": "egg", "at": [129, 16.76, 22.7], "tags": ["far_bend2_eggs"]},
+    "far_bend2_egg3": {"definition": "egg", "at": [130.4, 16.79, 25.1], "tags": ["far_bend2_eggs"]},
+    "far_bend3_egg1": {"definition": "egg", "at": [134.3, 16.87, 23.8], "tags": ["far_bend3_eggs"]},
+    "far_bend3_egg2": {"definition": "egg", "at": [135.8, 17.05, 22.1], "tags": ["far_bend3_eggs"]},
+    "far_bend3_egg3": {"definition": "egg", "at": [137.1, 16.92, 23.1], "tags": ["far_bend3_eggs"]},
+    "far_bend3_egg4": {"definition": "egg", "at": [139.2, 16.91, 22.5], "tags": ["far_bend3_eggs"]}
   },
   "points": {
-    "w1_hulking_shambler": [
-      [
-        29.64,
-        10.36,
-        83.87
-      ]
-    ],
-    "w1_w58b_ghost_miner": [
-      [
-        29.62,
-        10.36,
-        75.27
-      ]
-    ]
+    "web": [[104.8, 30.05, 22], [117, 28.83, 34]],
+    "foreman": [[229.4, 20.7, 128.4]],
+    "crates1": [[44, 10.36, 92.5], [45.3, 10.38, 91.5], [46.3, 10.36, 93.4], [47.2, 10.36, 91.9], [47.4, 10.36, 94.7]],
+    "crates2": [[48.8, 10.36, 93.2], [49.6, 10.36, 91.5], [51.1, 10.36, 91.3], [51.5, 10.36, 93.1]],
+    "crates3": [[51, 10.36, 89.7], [52, 10.41, 88], [53.5, 10.36, 88.1], [54.6, 10.36, 86.8], [54.7, 10.36, 89.7]],
+    "loft1": [[27.3, 18.11, 92.1], [27.8, 18.11, 93.7], [26.3, 18.11, 93.3], [25.4, 18.11, 91.6]],
+    "loft2": [[23.2, 18.11, 94], [24, 18.11, 95.3], [25.6, 18.11, 95.9]],
+    "loft3": [[22.2, 18.11, 98], [23.9, 18.11, 99.2], [25.9, 18.11, 98.6], [24.4, 18.11, 101.2]],
+    "bend1": [[46.1, 14.8, 42.6], [47.8, 14.89, 42.1], [49.1, 14.84, 43.2]],
+    "bend2": [[48.6, 15.32, 38.1], [50.5, 15.25, 39.5], [52.1, 15.56, 38.2], [53.8, 15.68, 36.8]],
+    "bend3": [[56.5, 15.75, 31.4], [58.3, 15.78, 30.2], [60.3, 15.95, 30.9], [61.4, 16.57, 28.7]],
+    "far_bend1": [[117.7, 19.41, 26.8], [120, 18.85, 24.9], [122.4, 18.14, 26.2]],
+    "far_bend2": [[128.3, 16.75, 24.3], [129, 16.76, 22.7], [130.4, 16.79, 25.1]],
+    "far_bend3": [[134.3, 16.87, 23.8], [135.8, 17.05, 22.1], [137.1, 16.92, 23.1], [139.2, 16.91, 22.5]],
+    "diggers": [[190.3, 13.94, 141.5]],
+    "pit_watch": [[223.6, 20.92, 134]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "objective_done": {
-          "id": "guards"
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hulking_shambler",
-          "count": 1,
-          "at": "w1_hulking_shambler"
-        },
-        {
-          "definition": "w58b_ghost_miner",
-          "count": 1,
-          "at": "w1_w58b_ghost_miner"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "guards",
-      "kind": "defeat",
-      "text_id": 76355,
-      "target": {
-        "tag": "guards"
-      },
-      "primary": true
-    },
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "waves": [
-          "w1"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 76349,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 76349, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 139310, "target": {"actor": "queen"}, "bonus": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "web_warning", "when": {"player_within": {"point": "web", "m": 11}}, "once": true, "if": [{"phase": 0}], "do": [{"phase": {"n": 1}}, {"wake": {"tag": "actor:queen"}}, {"on": "actor:queen", "say": {"text_id": 70792, "how": "red"}}]},
+    {"id": "late_warning", "when": {"objective_done": {"id": "main"}}, "once": true, "if": [{"phase": 0}], "do": [{"phase": {"n": 1}}, {"wake": {"tag": "actor:queen"}}, {"on": "actor:queen", "say": {"text_id": 70792, "how": "red"}}]},
+    {"id": "pit", "when": {"player_within": {"point": "foreman", "m": 18}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}, {"on": "actor:boss", "say": {"text_id": 70922, "how": "bubble"}, "wait_ms": 1400}]},
+    {"id": "crates1_stir", "when": {"player_within": {"point": "crates1", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "crates1_eggs", "min": 1}}], "do": [{"on": "crates1_eggs", "animation": {"id": 1111}}, {"on": "crates1_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "crates1"}, "wait_ms": 600}]},
+    {"id": "crates1_hatch", "when": {"signal": {"name": "crates1"}}, "once": true, "if": [{"tag_alive": {"tag": "crates1_eggs", "min": 1}}], "do": [{"on": "crates1_eggs", "withdraw": {}}, {"wake": {"tag": "crates1_young"}}]},
+    {"id": "crates2_stir", "when": {"player_within": {"point": "crates2", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "crates2_eggs", "min": 1}}], "do": [{"on": "crates2_eggs", "animation": {"id": 1111}}, {"on": "crates2_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "crates2"}, "wait_ms": 600}]},
+    {"id": "crates2_hatch", "when": {"signal": {"name": "crates2"}}, "once": true, "if": [{"tag_alive": {"tag": "crates2_eggs", "min": 1}}], "do": [{"on": "crates2_eggs", "withdraw": {}}, {"wake": {"tag": "crates2_young"}}]},
+    {"id": "crates3_stir", "when": {"player_within": {"point": "crates3", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "crates3_eggs", "min": 1}}], "do": [{"on": "crates3_eggs", "animation": {"id": 1111}}, {"on": "crates3_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "crates3"}, "wait_ms": 600}]},
+    {"id": "crates3_hatch", "when": {"signal": {"name": "crates3"}}, "once": true, "if": [{"tag_alive": {"tag": "crates3_eggs", "min": 1}}], "do": [{"on": "crates3_eggs", "withdraw": {}}, {"wake": {"tag": "crates3_young"}}]},
+    {"id": "loft1_stir", "when": {"player_within": {"point": "loft1", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "loft1_eggs", "min": 1}}], "do": [{"on": "loft1_eggs", "animation": {"id": 1111}}, {"on": "loft1_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "loft1"}, "wait_ms": 600}]},
+    {"id": "loft1_hatch", "when": {"signal": {"name": "loft1"}}, "once": true, "if": [{"tag_alive": {"tag": "loft1_eggs", "min": 1}}], "do": [{"on": "loft1_eggs", "withdraw": {}}, {"wake": {"tag": "loft1_young"}}]},
+    {"id": "loft2_stir", "when": {"player_within": {"point": "loft2", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "loft2_eggs", "min": 1}}], "do": [{"on": "loft2_eggs", "animation": {"id": 1111}}, {"on": "loft2_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "loft2"}, "wait_ms": 600}]},
+    {"id": "loft2_hatch", "when": {"signal": {"name": "loft2"}}, "once": true, "if": [{"tag_alive": {"tag": "loft2_eggs", "min": 1}}], "do": [{"on": "loft2_eggs", "withdraw": {}}, {"wake": {"tag": "loft2_young"}}]},
+    {"id": "loft3_stir", "when": {"player_within": {"point": "loft3", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "loft3_eggs", "min": 1}}], "do": [{"on": "loft3_eggs", "animation": {"id": 1111}}, {"on": "loft3_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "loft3"}, "wait_ms": 600}]},
+    {"id": "loft3_hatch", "when": {"signal": {"name": "loft3"}}, "once": true, "if": [{"tag_alive": {"tag": "loft3_eggs", "min": 1}}], "do": [{"on": "loft3_eggs", "withdraw": {}}, {"wake": {"tag": "loft3_young"}}]},
+    {"id": "bend1_stir", "when": {"player_within": {"point": "bend1", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "bend1_eggs", "min": 1}}], "do": [{"on": "bend1_eggs", "animation": {"id": 1111}}, {"on": "bend1_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "bend1"}, "wait_ms": 600}]},
+    {"id": "bend1_hatch", "when": {"signal": {"name": "bend1"}}, "once": true, "if": [{"tag_alive": {"tag": "bend1_eggs", "min": 1}}], "do": [{"on": "bend1_eggs", "withdraw": {}}, {"wake": {"tag": "bend1_young"}}]},
+    {"id": "bend2_stir", "when": {"player_within": {"point": "bend2", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "bend2_eggs", "min": 1}}], "do": [{"on": "bend2_eggs", "animation": {"id": 1111}}, {"on": "bend2_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "bend2"}, "wait_ms": 600}]},
+    {"id": "bend2_hatch", "when": {"signal": {"name": "bend2"}}, "once": true, "if": [{"tag_alive": {"tag": "bend2_eggs", "min": 1}}], "do": [{"on": "bend2_eggs", "withdraw": {}}, {"wake": {"tag": "bend2_young"}}]},
+    {"id": "bend3_stir", "when": {"player_within": {"point": "bend3", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "bend3_eggs", "min": 1}}], "do": [{"on": "bend3_eggs", "animation": {"id": 1111}}, {"on": "bend3_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "bend3"}, "wait_ms": 600}]},
+    {"id": "bend3_hatch", "when": {"signal": {"name": "bend3"}}, "once": true, "if": [{"tag_alive": {"tag": "bend3_eggs", "min": 1}}], "do": [{"on": "bend3_eggs", "withdraw": {}}, {"wake": {"tag": "bend3_young"}}]},
+    {"id": "far_bend1_stir", "when": {"player_within": {"point": "far_bend1", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend1_eggs", "min": 1}}], "do": [{"on": "far_bend1_eggs", "animation": {"id": 1111}}, {"on": "far_bend1_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "far_bend1"}, "wait_ms": 600}]},
+    {"id": "far_bend1_hatch", "when": {"signal": {"name": "far_bend1"}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend1_eggs", "min": 1}}], "do": [{"on": "far_bend1_eggs", "withdraw": {}}, {"wake": {"tag": "far_bend1_young"}}]},
+    {"id": "far_bend2_stir", "when": {"player_within": {"point": "far_bend2", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend2_eggs", "min": 1}}], "do": [{"on": "far_bend2_eggs", "animation": {"id": 1111}}, {"on": "far_bend2_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "far_bend2"}, "wait_ms": 600}]},
+    {"id": "far_bend2_hatch", "when": {"signal": {"name": "far_bend2"}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend2_eggs", "min": 1}}], "do": [{"on": "far_bend2_eggs", "withdraw": {}}, {"wake": {"tag": "far_bend2_young"}}]},
+    {"id": "far_bend3_stir", "when": {"player_within": {"point": "far_bend3", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend3_eggs", "min": 1}}], "do": [{"on": "far_bend3_eggs", "animation": {"id": 1111}}, {"on": "far_bend3_eggs", "animation": {"id": 1112}, "wait_ms": 1200}, {"signal": {"name": "far_bend3"}, "wait_ms": 600}]},
+    {"id": "far_bend3_hatch", "when": {"signal": {"name": "far_bend3"}}, "once": true, "if": [{"tag_alive": {"tag": "far_bend3_eggs", "min": 1}}], "do": [{"on": "far_bend3_eggs", "withdraw": {}}, {"wake": {"tag": "far_bend3_young"}}]},
+    {"id": "diggers", "when": {"player_within": {"point": "diggers", "m": 13}}, "once": true, "do": [{"on": "actor:branch_3", "say": {"text_id": 71103, "how": "bubble"}}, {"on": "actor:branch_4", "say": {"text_id": 71103, "how": "bubble"}}]},
+    {"id": "pit_watch", "when": {"player_within": {"point": "pit_watch", "m": 13}}, "once": true, "do": [{"on": "actor:guard_1", "say": {"text_id": 70922, "how": "bubble"}}, {"on": "actor:guard_2", "say": {"text_id": 70922, "how": "bubble"}}]}
   ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
-    "wheel": [
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76262, "name_id": 133270, "icon_id": 5361, "job": 2},
-      {"item_id": 75423, "name_id": 131167, "icon_id": 3721, "job": 2},
-      {"item_id": 75394, "name_id": 131138, "icon_id": 556, "job": 2},
-      {"item_id": 75112, "name_id": 131996, "icon_id": 3152, "job": 2},
-      {"item_id": 76261, "name_id": 133269, "icon_id": 5401, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 75358, "name_id": 131102, "icon_id": 3721, "job": 11},
-      {"item_id": 75329, "name_id": 131073, "icon_id": 556, "job": 11},
-      {"item_id": 75082, "name_id": 131966, "icon_id": 3122, "job": 11},
-      {"item_id": 76132, "name_id": 133140, "icon_id": 5731, "job": 11},
-      {"item_id": 76131, "name_id": 133139, "icon_id": 3565, "job": 11},
-      {"item_id": 76458, "name_id": 133466, "icon_id": 5032, "job": 12},
-      {"item_id": 76457, "name_id": 133465, "icon_id": 5667, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 75172, "name_id": 132056, "icon_id": 3160, "job": 12},
-      {"item_id": 75553, "name_id": 131297, "icon_id": 3721, "job": 12},
-      {"item_id": 75524, "name_id": 131268, "icon_id": 556, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 76371, "name_id": 133379, "icon_id": 5460, "job": 32},
-      {"item_id": 76372, "name_id": 133380, "icon_id": 5412, "job": 32},
-      {"item_id": 75488, "name_id": 131232, "icon_id": 3721, "job": 32},
-      {"item_id": 75459, "name_id": 131203, "icon_id": 556, "job": 32},
-      {"item_id": 75142, "name_id": 132026, "icon_id": 3219, "job": 32},
-      {"item_id": 75228, "name_id": 130972, "icon_id": 3721, "job": 35},
-      {"item_id": 75022, "name_id": 131906, "icon_id": 3106, "job": 35},
-      {"item_id": 75199, "name_id": 130943, "icon_id": 556, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75786, "name_id": 132794, "icon_id": 4933, "job": 35},
-      {"item_id": 75785, "name_id": 132793, "icon_id": 4955, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 75052, "name_id": 131936, "icon_id": 3126, "job": 43},
-      {"item_id": 75293, "name_id": 131037, "icon_id": 3721, "job": 43},
-      {"item_id": 75264, "name_id": 131008, "icon_id": 556, "job": 43},
-      {"item_id": 75907, "name_id": 132915, "icon_id": 5629, "job": 43},
-      {"item_id": 75906, "name_id": 132914, "icon_id": 5657, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
-    ],
+    "wheel": [{"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2}, {"item_id": 76262, "name_id": 133270, "icon_id": 5361, "job": 2}, {"item_id": 75423, "name_id": 131167, "icon_id": 3721, "job": 2}, {"item_id": 75394, "name_id": 131138, "icon_id": 556, "job": 2}, {"item_id": 75112, "name_id": 131996, "icon_id": 3152, "job": 2}, {"item_id": 76261, "name_id": 133269, "icon_id": 5401, "job": 2}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11}, {"item_id": 75358, "name_id": 131102, "icon_id": 3721, "job": 11}, {"item_id": 75329, "name_id": 131073, "icon_id": 556, "job": 11}, {"item_id": 75082, "name_id": 131966, "icon_id": 3122, "job": 11}, {"item_id": 76132, "name_id": 133140, "icon_id": 5731, "job": 11}, {"item_id": 76131, "name_id": 133139, "icon_id": 3565, "job": 11}, {"item_id": 76458, "name_id": 133466, "icon_id": 5032, "job": 12}, {"item_id": 76457, "name_id": 133465, "icon_id": 5667, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12}, {"item_id": 75172, "name_id": 132056, "icon_id": 3160, "job": 12}, {"item_id": 75553, "name_id": 131297, "icon_id": 3721, "job": 12}, {"item_id": 75524, "name_id": 131268, "icon_id": 556, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32}, {"item_id": 76371, "name_id": 133379, "icon_id": 5460, "job": 32}, {"item_id": 76372, "name_id": 133380, "icon_id": 5412, "job": 32}, {"item_id": 75488, "name_id": 131232, "icon_id": 3721, "job": 32}, {"item_id": 75459, "name_id": 131203, "icon_id": 556, "job": 32}, {"item_id": 75142, "name_id": 132026, "icon_id": 3219, "job": 32}, {"item_id": 75228, "name_id": 130972, "icon_id": 3721, "job": 35}, {"item_id": 75022, "name_id": 131906, "icon_id": 3106, "job": 35}, {"item_id": 75199, "name_id": 130943, "icon_id": 556, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35}, {"item_id": 75786, "name_id": 132794, "icon_id": 4933, "job": 35}, {"item_id": 75785, "name_id": 132793, "icon_id": 4955, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43}, {"item_id": 75052, "name_id": 131936, "icon_id": 3126, "job": 43}, {"item_id": 75293, "name_id": 131037, "icon_id": 3721, "job": 43}, {"item_id": 75264, "name_id": 131008, "icon_id": 556, "job": 43}, {"item_id": 75907, "name_id": 132915, "icon_id": 5629, "job": 43}, {"item_id": 75906, "name_id": 132914, "icon_id": 5657, "job": 43}, {"item_id": 10482, "name_id": 6666, "icon_id": 973}],
     "drops": [],
     "wheel_coins": 77
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 5700 'Haunted Mines' (title), 71726 (card), objective 76355; icon 892."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/haunted_mines.json: difficulty 5, zone 'Blackspore Swamp', enemies ['Foreman Ironfist', 'Necrosis', 'Black Widows', 'Ghost Dwarves', 'Necrowart Zombies', 'Hulking Shamblers', 'Ghost Dwarf', 'Hulking Shambler', 'Shambler Miner', 'Ghost Miner', 'Foreman Ironfist', 'Necrosis']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [-2587.95, -19.11, 1024.19]: BJX fork Battles.lua:39 (Npcs.json Id 46218, sh_cave_entrance_bat_cave_01.adr). (R) the fork's own placement, not a captured one. Region Blackspore, place Blackspore."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 15: scene sg_haunted_mines_150, entry, exit, 8 waves, 31 spawns ({'Ghost Miner': 11, 'Enraged Shambler': 9, 'Hulking Shambler': 10, 'Foreman Ironfist': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1214 is the fork's; ours must be assigned and the scene sg_haunted_mines_150 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 75 coins / 260 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046218: reference Npcs.json Id 46218, model 251, name 5700, at [-2587.95, -19.11, 1024.19]."
-    },
+    {"kind": "client", "evidence": "Start panel: Images.txt 315 (icon_ui_combatstart_panelgraphicspider.dds); CombatPanels activity 91, not the Games thumbnail or marker."},
+    {"kind": "client", "evidence": "Global.Text 5700, 71726, 76349, 139310, 70792 and 70922. Scene sg_haunted_mines_150, zone 1214. Models 52/743/53 (widows and queen), 10 (ghost miner), 71/73 (shamblers), 1918 (undead spawner)."},
+    {"kind": "wiki", "evidence": "data/content/dungeons/haunted_mines.json: difficulty 5, zone 'Blackspore Swamp', enemies ['Foreman Ironfist', 'Necrosis', 'Black Widows', 'Ghost Dwarves', 'Necrowart Zombies', 'Hulking Shamblers', 'Ghost Dwarf', 'Hulking Shambler', 'Shambler Miner', 'Ghost Miner', 'Foreman Ironfist', 'Necrosis']."},
+    {"kind": "video", "evidence": "sighiuPA0kY 4–60s: level 13, two goals, from starting pocket around the nursery and through the mine. 92–100s: exit and win with enemies still on radar and bonus unchecked. 2yrjrGyvpKI 62–64s: Foreman bar and line."},
+    {"kind": "video", "evidence": "X6zfuEFRcQk 12–54s spiders and eggs, 66–78s warning and Necrosis on the upper web; 104–106s and 144–146s Buried Remains. 158–220s: Foreman by the pit, then exit. This version shows only the main goal."},
+    {"kind": "video", "evidence": "6uz1SKXbUtQ 174–198s crosses the upper web without a visible warning. 218–224s eggs below the web. Buried Remains attacked at 248–262s, 304–320s, 376–392s, 460–474s and 478–490s; a fresh bar after moving along the pit wall. 378s miner calls, 406–408s Foreman and ghosts, 576–582s warning with bonus still open. 9UIVO7buUuQ 0–26s queen credit before Foreman."},
+    {"kind": "video", "evidence": "X6zfuEFRcQk 16–18s white bursts in the low clutch, 28–34s warm webbed loft, 44–54s bend, 86–88s lower cart. 124–126s second grave before the loop. sighiuPA0kY 58–60s miners speak before the boss bar."},
+    {"kind": "client", "evidence": "sg_haunted_mines_150: web walls, lamps, crates and cart; the scene has no fixed egg models. 54 spideregg.adr, 743 blackwidow_baby_01.adr, egg wiggle / hatch 1111 / 1112, spider spawn / smoke 16334 / 16322. Global.Text 3593, 71103 and 70922."},
+    {"kind": "reconstructed", "evidence": "(R) Positions, facing, packs, model variants, drops and balance from radar, scene geometry and recorded approaches. Egg counts, clutch grouping, proximity, hatch timings and spawner output inferred; not the personal Small Spider Egg quest pickups. Miner line assignments and timing approximate. Keep both early high-web and late Foreman triggers. Crossing alone did not always warn in the two-goal recording; original early condition unresolved."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/haunted_mines.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Haunted_Mines.html) lists only 2 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

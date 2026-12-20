@@ -219,11 +219,12 @@ fn smelting_rounds(gateway: &mut Gateway) {
             );
         }
     }
+    smelting_text(gateway, "FRServer_StatUpdate\t-1\t8\t5)");
 }
 
 fn play_smelting(gateway: &mut Gateway) {
     smelting_rounds(gateway);
-    smelting_text(gateway, "FRServer_GameWon\t900\t1");
+    smelting_text(gateway, "FRServer_GameWon\t3400\t10");
     cooking_movie::send(gateway, &[26, 0, 42, 0], 2_000);
 }
 
@@ -377,7 +378,7 @@ fn a_moved_or_removed_station_refuses_completion_without_changing_state() {
         gateway.set_world_dir(Some(dir.clone())).unwrap();
         let before = gateway.snapshot();
         let id = recipe_at(&gateway, Craft::Smelting).unwrap();
-        let mut win = smelting::payload_packet(id, "FRServer_GameWon\t900\t1").unwrap();
+        let mut win = smelting::payload_packet(id, "FRServer_GameWon\t3400\t10").unwrap();
         win[11..15].copy_from_slice(&(-1i32).to_le_bytes());
         let refused = cooking_movie::send(&mut gateway, &win, 2_000);
         assert!(
@@ -582,6 +583,47 @@ fn a_world_station_spawn_offers_the_x_prompt_at_the_station_radius() {
     assert_eq!(spawn.unknown_float_51, 12.0);
 }
 
+/// A marker and even a visible terrain table do not guarantee a working X prompt.
+#[test]
+fn atlas_tables_have_a_reachable_interaction_at_arrival() {
+    // Use the checkout's placements, not the older opening capture.
+    let content = std::env::temp_dir().join(format!("osfr-atlas-tables-{}", std::process::id()));
+    content_copy::copy_release(&content);
+    let mut state = Gameplay::load(&content, None).unwrap().state();
+    state.profiles.as_mut().unwrap().unlocked.insert(CraftingJob::Chef.profile_id());
+    let mut game = Gameplay::load(&content, Some(state)).unwrap();
+    let mut here = Gateway::reference_state(&paths().1).unwrap();
+    here.zone_id = 0;
+    here.position = WORLD_COOKING_TABLE;
+    let world = osfr_tools::world::NpcVisibility::load(&content).unwrap();
+    let atlas: Value = serde_json::from_slice(&fs::read(content.join("travel.json")).unwrap()).unwrap();
+    let mut now = 2_000;
+    for point in atlas["points"].as_array().unwrap() {
+        let (model, reply): (_, &[u8]) = match point["name_id"].as_i64() {
+            Some(2061) => (419, &[26, 0, 25, 0, 10]),
+            Some(382885) => (309, &[26, 0, 9, 0]),
+            _ => continue,
+        };
+        let id = point["id"].as_i64().unwrap() as i32;
+        now += 6_000;
+        let request = [&[90, 0][..], &id.to_le_bytes()].concat();
+        let trip = game.handle_in_world(&request, &here, now).unwrap();
+        here.position = trip.relocation.unwrap_or_else(|| panic!("no travel to {id}")).position;
+        let (_, packets) = world.shared_view(0, here.position, &[], &Default::default()).unwrap();
+        let mut nearby = packets.iter()
+            .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| startup_world::parse_add_npc(p).unwrap())
+            .filter(|a| a.model_id == model && a.position.iter().zip(here.position)
+                .map(|(a, b)| (a - b).powi(2)).sum::<f32>() <= 7.0_f32.powi(2));
+        let table = nearby.next().unwrap_or_else(|| panic!("no table at {id}"));
+        assert!(nearby.next().is_none(), "duplicate table at {id}");
+        let click = [&[26, 0, 8, 0][..], &table.actor_id.to_le_bytes(), &[0]].concat();
+        let out = game.handle_in_world(&click, &here, now + 1).unwrap();
+        assert!(out.replies.iter().any(|p| inner(p).starts_with(reply)), "no interaction at {id}");
+    }
+    fs::remove_dir_all(content).unwrap();
+}
+
 #[test]
 fn interacting_with_each_world_station_opens_its_recipe_window() {
     for case in CASES {
@@ -599,27 +641,44 @@ fn interacting_with_each_world_station_opens_its_recipe_window() {
 }
 
 #[test]
+fn learned_blacksmith_patterns_survive_the_switch_to_client_recipe_ids() {
+    let content = paths().0;
+    let mut saved = Gameplay::load(&content, None).unwrap().state();
+    saved.learned_recipes.extend([180, 202, 43]);
+    let mut expected = saved.learned_recipes.clone();
+    expected.remove(&180);
+    expected.remove(&202);
+    expected.extend([28, 68]);
+
+    let restored = Gameplay::load(&content, Some(saved)).unwrap().state();
+    assert_eq!(restored.learned_recipes, expected);
+    let again = Gameplay::load(&content, Some(restored)).unwrap().state();
+    assert_eq!(again.learned_recipes, expected);
+}
+
+#[test]
 fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
-    use gateway_vendor::{merchant_status, select, send, vendor_buy_packet};
-    use osfr_tools::npc_interaction::{NpcAction, NpcInteraction};
+    use gateway_vendor::{coin_buy_packet, completions, merchant_status, select, send, vendor_buy_packet};
+    use osfr_tools::npc_interaction::{NpcAction, NpcInteraction, decode_coin_merchant_list_165_10};
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let mut npcs = NpcInteraction::load(&root.join("npcs"), &root.join("stores.json")).unwrap();
     // The captured opening inventory alone lacks most of these cards. A release loads both.
     let content = content_copy::opening_with_release_items("merchant-patterns");
-    let stock: &[(u64, &[(i32, u32)])] = &[
-        // Assistant Chef Edward, Tennin and Seppa. Includes all six Cooking with Cloo dishes.
-        (9_000_000_016, &[
+    let stock: &[(&Case, u64, &[(i32, u32)])] = &[
+        // Assistant Chef Edward, Tennin, Seppa and Ishi. Includes all six Cooking with Cloo dishes.
+        (&CASES[0], 9_000_000_016, &[
             (850, 40), (855, 45), (858, 48), (860, 50), (861, 51), (862, 52), (868, 58),
             (55_825, 43), (55_826, 46), (55_827, 59), (55_828, 56),
         ]),
-        (9_000_000_487, &[(382, 5), (383, 6), (384, 7), (385, 8)]),
-        (9_500_000_939, &[
+        (&CASES[1], 9_000_000_487, &[(382, 5), (383, 6), (384, 7), (385, 8)]),
+        (&CASES[2], 9_500_000_939, &[
             (2513, 18), (2515, 20), (2517, 22), (2520, 25), (2521, 26),
             (2522, 27), (2524, 29), (2525, 30), (2526, 31),
         ]),
+        (&CASES[2], 9_500_000_826, &[(2523, 28), (49_383, 67), (49_384, 68)]),
     ];
-    for (case, &(merchant, cards)) in CASES.iter().zip(stock) {
+    for &(case, merchant, cards) in stock {
         let (zone, position) = npcs.location(merchant).unwrap();
         let menu = npcs.interact(merchant, zone, position, None).unwrap();
         let option = menu.options.iter().find(|o| o.action == NpcAction::Shop).unwrap();
@@ -633,8 +692,19 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
         let menu = send(&mut player, &gateway_vendor::interact(merchant));
         assert!(menu.iter().any(|p| p.starts_with(&[26, 0, 9, 0])), "merchant {merchant} not visible");
         let opened = send(&mut player, &select(merchant, option.id.try_into().unwrap()));
-        assert!(opened.iter().any(|p| p.starts_with(&[165, 0, 10, 0])), "merchant {merchant}");
+        let merchant_window = opened.iter().find_map(|p| decode_coin_merchant_list_165_10(p).ok())
+            .unwrap_or_else(|| panic!("no stock for merchant {merchant}"));
+        if merchant == 9_000_000_016 {
+            // Snowberry shares index 43 with Gummyfruit but has no lesson of its own.
+            assert!(!merchant_window.entries.iter().any(|entry| entry.item_id == 853));
+            let before = player.snapshot();
+            let stale = coin_buy_packet(merchant, merchant_window.fields[0], 853, 1);
+            let reply = send(&mut player, &stale);
+            assert_eq!(completions(&reply)[0].result, osfr_tools::coin_shop::RESULT_INVALID_ITEM);
+            assert_eq!(player.snapshot(), before);
+        }
         for &(card, recipe) in cards {
+            assert!(merchant_window.entries.iter().any(|entry| entry.item_id == card as u32));
             let reply = send(&mut player, &vendor_buy_packet(recipe, card, 1));
             assert_eq!(merchant_status(reply.last().unwrap()), 1, "merchant {merchant}, card {card}");
             assert_eq!(count(&player, card), 1, "card {card}");
@@ -649,6 +719,10 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
         assert_eq!(windows(&learned), [window(case.filter)]);
         let after = player.snapshot().gameplay.unwrap();
         for &(card, recipe) in cards {
+            assert!(!bought.learned_recipes.contains(&recipe), "premature lesson for card {card}");
+            assert!(learned.replies.iter().map(|p| inner(p)).any(|p| {
+                p.starts_with(&[63, 0, 1]) && p[3..7] == recipe.to_le_bytes()
+            }), "no AddRecipe for card {card}");
             assert!(after.learned_recipes.contains(&recipe), "card {card} teaches {recipe}");
         }
     }
@@ -747,16 +821,21 @@ fn a_station_opens_on_any_job_the_player_has() {
 
 #[test]
 fn the_farm_cooking_table_keeps_its_tutorial_menu_until_the_tutorial_craft_is_done() {
-    // The opening actor and the world spawn of the same Legacy table (2537) share
-    // the farm position; run 133027 delivered both to the client.
+    // Only the world body should arrive, still answering both kinds of click.
     const FARM_TABLE: [f32; 3] = [-2109.244, -56.61908, 210.265];
-    const OPENING_TABLE: u64 = 5_715_144_128_442_925_070;
     const WORLD_TABLE: u64 = 100_000_002_537;
     let case = &CASES[0];
-    let (mut done, content, reference) = gateway_at(case, FARM_TABLE);
-    for guid in [OPENING_TABLE, WORLD_TABLE] {
-        assert_eq!(windows(&interact(&mut done, guid)), [window(10)], "{guid}");
-    }
+    let (gateway, content, reference) = gateway_at(case, FARM_TABLE);
+    let (mut done, login) = reload(&gateway, &content, &reference, |_| {});
+    let tables: Vec<_> = login.iter().flat_map(|out| &out.replies)
+        .map(|packet| inner(packet))
+        .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
+        .map(|packet| startup_world::parse_add_npc(packet).unwrap())
+        .filter(|npc| npc.model_id == 419 && npc.position[..3] == FARM_TABLE)
+        .map(|npc| npc.actor_id)
+        .collect();
+    assert_eq!(tables, [WORLD_TABLE]);
+    assert_eq!(windows(&interact(&mut done, WORLD_TABLE)), [window(10)]);
     // Cooking 101 (910004) accepted with only its craft objective left; the
     // stages after it are not started yet (content order is by id).
     let (mut pending, _) = reload(&done, &content, &reference, |saved| {
@@ -769,7 +848,7 @@ fn the_farm_cooking_table_keeps_its_tutorial_menu_until_the_tutorial_craft_is_do
         }
         opening.stages.get_mut(&910004).unwrap().counts = vec![1, 1, 1, 4, 4, 0];
     });
-    let outcome = interact(&mut pending, OPENING_TABLE);
+    let outcome = interact(&mut pending, WORLD_TABLE);
     assert!(windows(&outcome).is_empty());
     assert!(
         outcome

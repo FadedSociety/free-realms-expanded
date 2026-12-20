@@ -1,4 +1,6 @@
 //! NPC quest glue: catalogue binding, breadcrumbs, eligibility and quest events for NPC interactions.
+#[path = "holiday_treats.rs"]
+mod holiday_treats;
 use super::npc::quest_offer_packet;
 use super::*;
 use crate::quest_markers::{encode_add_notifications, encode_remove_notifications, marker_for};
@@ -48,9 +50,13 @@ impl Gameplay {
             crate::quest_engine::CharacterEligibility::default(),
             state,
         )?;
+        engine.set_job_referrals(job_browser.referrals);
+        // Restore held-item progress before the login journal is sent.
+        engine.sync_inventory_turnins(self.inventory.state(), &mut Vec::new());
         engine.continue_revision(self.quest_marker_revision());
         self.quest_markers.content = markers.map(Arc::new);
         self.npc_quests = Some(engine);
+        self.sync_quest_actors();
         self.saved_npc_quests = None;
         // L1208: a save that finished opening stages before their twins were settled.
         let finished: Vec<u32> = self.opening.as_ref().map_or_else(Vec::new, |opening| {
@@ -188,6 +194,9 @@ impl Gameplay {
         let eligibility = self.character_eligibility(now_unix_seconds);
         if let Some(engine) = &mut self.npc_quests {
             engine.set_eligibility(eligibility);
+            if engine.state().pending_offer.is_some_and(|id| engine.learned_referral(id)) {
+                engine.drop_open_offer();
+            }
         }
     }
 
@@ -221,6 +230,11 @@ impl Gameplay {
         self.pet_earn_job_ranks();
         // L1241: a new rank can bring a recipe (`teach_rank_recipes`).
         self.teach_rank_recipes(out);
+        self.credit_job_level_goals(out)
+    }
+
+    // An accept can reveal a goal, but is not itself a change of rank.
+    pub(super) fn credit_job_level_goals(&mut self, out: &mut Outcome) -> io::Result<()> {
         let Some(engine) = &self.npc_quests else {
             return Ok(());
         };
@@ -258,13 +272,19 @@ impl Gameplay {
         let activated = quest.activated_step();
         self.append_npc_quest_outcome(quest, out)?;
         if activated {
-            self.sync_job_level_objectives(out)?;
+            self.credit_job_level_goals(out)?;
         }
         Ok(())
     }
 
+    fn sync_quest_actors(&mut self) -> bool {
+        self.npc_visibility.as_mut().is_some_and(|view| {
+            view.sync_quest_actors(self.npc_quests.as_ref(), self.encounter.as_ref())
+        })
+    }
+
     pub(super) fn append_npc_quest_outcome(
-        &self,
+        &mut self,
         quest: crate::quest_engine::QuestOutcome,
         out: &mut Outcome,
     ) -> io::Result<()> {
@@ -311,6 +331,7 @@ impl Gameplay {
                     if let Some(packet) = message.encode_exact() {
                         out.replies.push(packet);
                     }
+                    self.refresh_training_goal(&message, out)?;
                 }
                 crate::quest_engine::OutboundMessage::Reward(packet) => out.replies.push(packet),
             }
@@ -325,6 +346,22 @@ impl Gameplay {
         {
             out.replies.push(chat::system(line));
         }
+        // Abandonment and completing the collect step both retire unclaimed
+        // personal drops. This also covers credit earned outside a pickup.
+        if quest.changed && let Some(engine) = &mut self.encounter {
+            let quests = self.npc_quests.as_ref();
+            engine.retain_quest_pickups(
+                |_, quest, item| quests.is_some_and(|q| q.wants_quest_drop(quest, item)),
+                &mut out.replies,
+            );
+        }
+        self.retire_quest_escort(out);
+        // Both views must reconcile, even when the same step changes both.
+        if quest.changed && (self.sync_node_gates(false) | self.sync_quest_actors())
+            && let Some(view) = self.npc_visibility.as_mut()
+        {
+            out.replies.extend(view.refresh()?);
+        }
         Ok(())
     }
 
@@ -333,6 +370,10 @@ impl Gameplay {
         event: crate::quest_engine::QuestEvent,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        // Item uses and automatic events can arrive outside the encounter result path.
+        if self.in_rehearsal() {
+            return Ok(());
+        }
         self.pet_earn_quest_event(&event);
         let achievement_events = self.achievement_events_for(&event);
         if let Some(engine) = &mut self.npc_quests {
@@ -349,11 +390,57 @@ impl Gameplay {
         Ok(())
     }
 
+    /// Called only after local quick-chat delivery was authorized for this character.
+    pub fn on_local_emote(&mut self, character: &CharacterState, phrase_id: u32) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        if self.npc_quests.is_none() || self.in_rehearsal() || self.blocks(|gates| gates.location) {
+            return Ok(out);
+        }
+        if phrase_id == 219 {
+            self.scare_treat_giver(character, &mut out);
+        }
+        self.npc_quest_event(
+            crate::quest_engine::QuestEvent::Emote {
+                phrase_id,
+                zone_id: character.zone_id,
+                position: character.position,
+            },
+            &mut out,
+        )?;
+        if out.changed {
+            self.sync_tracked_target(character, &mut out);
+        }
+        Ok(out)
+    }
+
     pub(super) fn npc_location_event(
         &mut self,
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        // Only the owner can discover Sven's empty camp or his captive body.
+        let search = match character.zone_id {
+            0 => Some(3_160_032),
+            1215 => Some(3_160_033),
+            _ => None,
+        };
+        if let Some(id) = search
+            && self.npc_quests.as_ref().is_some_and(|q| q.state().character_id == character.guid
+                && q.progress(id).is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active
+                    && matches!((id, p.counts.as_slice()), (3_160_032, [1, 0, _]) | (3_160_033, [0, ..]))))
+            && !self.in_rehearsal()
+            && (id == 3_160_032 || (self.active_profile() == Some(12)
+                && self.encounter.as_ref().is_some_and(|e| e.state().player_health > 0
+                    && e.run_phase() == Some(crate::encounter::EncounterPhase::Fighting)
+                    && e.supports_location(character)
+                    && e.fight_run().is_some_and(|r| r.definition().id == 14003))))
+            && let Some(q) = &mut self.npc_quests
+        {
+            let visit = q.personal_visit(id, character.zone_id, character.position)?;
+            if visit.changed {
+                self.append_npc_quest_outcome_synced(visit, out)?;
+            }
+        }
         // (R) Scene entry is an authoritative location event. Area and reach
         // objectives must advance without waiting for the first movement packet.
         self.npc_quest_event(
@@ -374,6 +461,9 @@ impl Gameplay {
     ) -> io::Result<()> {
         if self.npc_quests.is_none() {
             return Ok(());
+        }
+        if let Some(engine) = &mut self.npc_quests {
+            out.changed |= engine.sync_inventory_turnins(self.inventory.state(), &mut out.replies);
         }
         let totals = |state: &InventoryState| {
             let mut counts = std::collections::BTreeMap::<i32, u64>::new();
@@ -432,10 +522,8 @@ impl Gameplay {
         self.npc_minigame_win_with(replies, true, out)
     }
 
-    /// The same settle when the 39/18 score and timer came from the client
-    /// (cooking, smelting): only the game id is quest authority, so the result
-    /// event is never emitted.
-    pub(super) fn npc_minigame_win_id_only(
+    /// The movie's score can veto a score goal, never certify a server result.
+    pub(super) fn npc_movie_win(
         &mut self,
         replies: &[Vec<u8>],
         out: &mut Outcome,
@@ -461,10 +549,17 @@ impl Gameplay {
             } else {
                 self.pet_earn_minigame(id);
                 self.achievement_minigame_win(id, out);
-                self.npc_quest_event(
-                    crate::quest_engine::QuestEvent::FinishMinigame { minigame_id: id },
-                    out,
-                )?;
+                use crate::quest_engine::QuestEvent;
+                // Only the settled result, never a ScoreSet or movie win message.
+                let event = if crate::content::reports_movie_score(id) && packet.starts_with(&[39, 0, 18]) {
+                    QuestEvent::MovieWin {
+                        minigame_id: id,
+                        reported_score: game_over_field(packet, 24, crate::content::MAX_MINIGAME_SCORE).unwrap_or(0),
+                    }
+                } else {
+                    QuestEvent::FinishMinigame { minigame_id: id }
+                };
+                self.npc_quest_event(event, out)?;
             }
         }
         Ok(())
@@ -528,7 +623,7 @@ impl Gameplay {
         if self.npc_quests_synced {
             return Ok(());
         }
-        let Some(engine) = self.npc_quests.as_ref() else {
+        let Some(engine) = self.npc_quests.as_mut() else {
             return Ok(());
         };
         let opening_ids = self
@@ -544,6 +639,14 @@ impl Gameplay {
             .unwrap_or_default();
         out.replies
             .extend(engine.active_login_packets(&opening_ids)?);
+        engine.recover_acceptance(|id, grant| {
+            super::crafting::give_quest_supplies(
+                grant, &mut self.inventory, &mut self.learned_recipes, &self.recipe_catalog, out,
+            ).inspect_err(|error| {
+                out.replies.push(chat::system(&format!("Quest supplies not delivered: {error}. Relog to try again.")));
+                npc_event(serde_json::json!({"event":"quest_supplies_refused","quest_id":id,"reason":error.to_string()}));
+            }).is_ok()
+        });
         // The Jobs window's Become-a list: the same static rows for everyone (R).
         if !self.job_browser_packet.is_empty() {
             out.replies.push(self.job_browser_packet.clone());
@@ -642,17 +745,24 @@ impl Gameplay {
         ) else {
             return Vec::new();
         };
+        let treats = engine.treats();
         let (mut show, mut clear) = (Vec::new(), Vec::new());
         let mut drawn = (self.quest_markers.drawn.lock()).unwrap_or_else(|poison| poison.into_inner());
         for (guids, respawned) in [(fresh, true), (known, false)] {
             if guids.is_empty() {
                 continue;
             }
-            for (guid, key, name_id) in npcs.marker_targets(guids) {
+            for (guid, key, name_id) in npcs.marker_candidates(guids) {
                 if respawned {
                     drawn.remove(&guid); // A new actor carries no icon.
                 }
-                let wanted = marker_for(engine, key).map(|marker| content.image_id(marker));
+                let wanted = if treats.is_some_and(|run| run.contains(guid)) {
+                    Some(crate::quest_engine::treats::ICON)
+                } else {
+                    self.encounter.as_ref()
+                        .and_then(|battles| battles.quest_combat_icon(guid, engine))
+                        .or_else(|| key.and_then(|key| marker_for(engine, key)).map(|marker| content.image_id(marker)))
+                };
                 let shown = drawn.get(&guid).copied();
                 if wanted == shown {
                     continue;

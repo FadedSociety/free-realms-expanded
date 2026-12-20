@@ -830,9 +830,17 @@ fn opening_actors_never_draw_a_second_body_on_a_world_npc() {
     let original = opening.actors().iter().find(is_bartle).unwrap().guid;
     let shared = opening_world::share_world_npcs(&mut opening, &world);
     assert!(shared.contains(&BARTLE), "{shared:?}");
-    // The 35-quest batch draws Queen Valerian's world body (9500000519), so the opening's Queen
-    // Valerian shares it too (lead 2026-11-10): nine, every pair the same character.
-    assert_eq!(shared.len(), 9, "{shared:?}");
+    assert!(shared.contains(&100_000_002_537), "Cooking 101 and the recipe book share a table");
+    for plant in opening.actors().iter().filter(|actor| {
+        matches!(actor.action, Some(osfr_tools::opening::OpeningTrigger::Gather { .. }))
+    }) {
+        if let Some(guid) = world.actor_at(plant.model_id, plant.position)
+            && world.dressing(guid).is_some_and(|(click, ..)| click.item_id.is_some())
+        {
+            assert_eq!(plant.guid, guid, "{} must use the world plant", plant.name);
+            assert!(shared.contains(&guid));
+        }
+    }
     let bartle = opening.actors().iter().find(|a| a.name == "Bartle").unwrap();
     assert_eq!(bartle.guid, BARTLE);
     assert!(!opening.wants_actor(BARTLE), "the campaign has not reached him");

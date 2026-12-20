@@ -14,6 +14,8 @@ use super::*;
 mod bind;
 pub mod entrances;
 pub mod fight;
+pub(crate) mod grexan;
+mod rehearsal;
 pub mod run;
 
 pub use self::fight::{Catalogue, Fight};
@@ -72,6 +74,10 @@ pub enum DirectorAct {
     },
     /// Roll a pickup table at each location in a fight's named point list.
     DropPowerUps { table: String, at: String },
+    /// Play a one-shot animation, including the model's own timed sound events.
+    Animation { slot: usize, id: i32 },
+    /// Play once at the actor's position or attach to its skeleton for a body-bound cast.
+    Effect { slot: usize, id: i32, attach: bool },
     /// A signal for every actor's rules.
     Signal(String),
     OpenExit,
@@ -123,29 +129,45 @@ pub fn load_dir(directory: &Path) -> io::Result<Vec<Fight>> {
     }
     let mut fights: Vec<Fight> = Vec::new();
     for path in paths {
-        let name = format!(
-            "fights/{}",
-            path.file_name().unwrap_or_default().to_string_lossy()
-        );
-        if fs::metadata(&path)?.len() > fight::MAX_FILE_BYTES {
-            return Err(invalid(&format!("{name}: file too large")));
-        }
-        let fight = Fight::parse_paced(&fs::read(&path)?, &catalogue, &name, &pacing)?;
-        if path.file_stem().and_then(|s| s.to_str()) != Some(fight.id.to_string().as_str()) {
-            return Err(invalid(&format!("{name}: the file is named after its id")));
-        }
+        let fight = load_file(&path, &catalogue, &pacing)?;
         if fights.iter().any(|other| other.id == fight.id) {
-            return Err(invalid(&format!("{name}: duplicate fight id")));
+            return Err(invalid(&format!("fights/{}.json: duplicate fight id", fight.id)));
         }
         fights.push(fight);
     }
     Ok(fights)
 }
 
+fn load_file(path: &Path, catalogue: &Catalogue, pacing: &pacing::PacingTable) -> io::Result<Fight> {
+    let name = format!("fights/{}", path.file_name().unwrap_or_default().to_string_lossy());
+    if fs::metadata(path)?.len() > fight::MAX_FILE_BYTES {
+        return Err(invalid(&format!("{name}: file too large")));
+    }
+    let fight = Fight::parse_paced(&fs::read(path)?, catalogue, &name, pacing)?;
+    if path.file_stem().and_then(|s| s.to_str()) != Some(fight.id.to_string().as_str()) {
+        return Err(invalid(&format!("{name}: the file is named after its id")));
+    }
+    Ok(fight)
+}
+
+/// Personal display totals, never an instruction to grant more coins.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+pub(super) struct PaidCoins {
+    pub(super) piles: u32,
+    pub(super) member: u32,
+}
+
+impl PaidCoins {
+    fn empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
 /// What this player's client has been told about the run, so each member of a shared run
 /// gets their own goal rows, facts and results.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Seen {
+    pub(super) paid: PaidCoins,
     goals: Vec<(fight::GoalState, u32, u32)>,
     knockouts: u32,
     settings: bool,
@@ -164,14 +186,21 @@ pub struct RunSlot {
 /// What of a run is saved with the character (`ActiveEncounter::run_save`), so a relog resumes
 /// the fight: `run::Saved` as JSON. A save that does not fit the fight is dropped.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
-#[serde(transparent)]
-pub struct RunSave(pub serde_json::Value);
+pub struct RunSave {
+    // Keep the director's existing save keys at the top level for older builds.
+    #[serde(flatten)]
+    run: serde_json::Value,
+    #[serde(default, skip_serializing_if = "PaidCoins::empty")]
+    paid: PaidCoins,
+}
 
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a
 /// run (it outlives `reset_session`, and a shared arena never carries it).
 #[derive(Clone, Debug, Default)]
 pub struct FightState {
     pub(super) fights: Arc<BTreeMap<u32, Arc<Fight>>>,
+    pub(super) rehearsal: Option<rehearsal::Rehearsal>,
+    pub(super) rehearsal_generation: u64,
     /// Chance drops of the fights that are not `field_battles.json` rows.
     pub(super) drops: Arc<BTreeMap<u32, Vec<battle_drops::BattleDrop>>>,
     /// The placed entrances of `entrances.json` (`director/entrances.rs`).
@@ -185,6 +214,10 @@ pub struct FightState {
     /// When the tick first saw this player's run lost with its results card up (the fallback
     /// return of `revive.lost_exit_ms` counts from it).
     pub(super) lost_since: Option<u64>,
+    /// Session-only lower bound after cancelling a card. A preview never advances the save.
+    pub(super) card_instance_floor: i32,
+    /// Reconfigure Atlas after a refused Go's 39/7 confirms hub removal.
+    pub(super) dismissed_battle: Option<u32>,
     /// Where the player stood when a linked enemy's click opened the waiting card: Go is
     /// measured from here, since the enemy wanders while the card is read.
     pub(super) card_from: Option<[f32; 3]>,

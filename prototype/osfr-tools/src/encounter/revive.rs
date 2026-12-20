@@ -64,28 +64,26 @@ impl EncounterEngine {
         if self.state.player_health != 0 {
             return Ok(EncounterOutcome::default());
         }
-        if self.down_in_fight() {
-            // (R) A fight with knockouts left: stand up where you fell.
-            let mut out = EncounterOutcome::default();
-            self.stand_up(now_ms, &mut out);
-            return Ok(out);
-        }
         if let Some(a) = &self.state.active {
-            // A lost instance revives through its existing exit (return
-            // location, full health). A header naming another instance is a
-            // replay from an earlier one.
+            // Native requests use zeroes. An explicit different run is a
+            // replay, whether the knockout is recoverable or ends the run.
             let (Some(encounter), Some(instance)) =
                 (crate::le::i32(inner, 4), crate::le::i32(inner, 8))
             else {
                 return Err(invalid("malformed encounter resume"));
             };
-            if a.phase == EncounterPhase::Lost
-                && (encounter == 0 || encounter == a.encounter_id as i32)
-                && (instance == 0 || instance == a.instance_id)
+            if (encounter != 0 && encounter != a.encounter_id as i32)
+                || (instance != 0 && instance != a.instance_id)
             {
+                return Ok(EncounterOutcome::default());
+            }
+            if a.phase == EncounterPhase::Lost {
                 return self.exit();
             }
-            return Ok(EncounterOutcome::default());
+            // Stand up in place only if the fight still allows recovery.
+            let mut out = EncounterOutcome::default();
+            self.stand_up(now_ms, &mut out);
+            return Ok(out);
         }
         Ok(self.revive_at_safe_location(now_ms))
     }

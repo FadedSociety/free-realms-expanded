@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 415192,
   "description_id": 415509,
-  "icon_id": 310,
+  "icon_id": 665,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -230,6 +230,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 665 (icon_ui_combatstart_panelgraphic_cliffsofinsanity.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 415192 'Village in distress!' (title), 415509 (card), objective 76355; icon 310."

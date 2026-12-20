@@ -95,17 +95,23 @@ pub(super) fn move_character(
     let online = owning_session(sessions, owner, guid);
     let (from, to) = match online {
         Some(key) => move_online(key, guid, &request, sessions, world, membership, now_ms)?,
-        None => osfr_tools::game_store::replace_pose(
-            &character_state_path(&options.state, guid),
-            OPEN_WORLD_ZONE,
-            request.position,
-            request.rotation,
-        )
-        .map_err(|error| match error.kind() {
-            io::ErrorKind::NotFound => "that character has never entered the world",
-            io::ErrorKind::InvalidInput => "that character was saved outside the open world",
-            _ => "that character's save could not be rewritten",
-        })?,
+        None => {
+            let path = character_state_path(&options.state, guid);
+            let moved = osfr_tools::game_store::replace_pose(
+                &path,
+                OPEN_WORLD_ZONE,
+                request.position,
+                request.rotation,
+            )
+            .map_err(|error| match error.kind() {
+                io::ErrorKind::NotFound => "that character has never entered the world",
+                io::ErrorKind::InvalidInput => "that character was saved outside the open world",
+                _ => "that character's save could not be rewritten",
+            })?;
+            // This committed offline move supersedes an earlier failed logout pose.
+            world.pending_placements.remove(&path);
+            moved
+        }
     };
     let row = AdminMoveRow {
         account_id: admin.account,

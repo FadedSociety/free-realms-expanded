@@ -43,8 +43,9 @@ const PONDBLASTER: u32 = 3_010_011;
 const DEPARTURE: u32 = 3_010_012;
 const BLACKSMITH_15: u32 = 3_020_019;
 const BETTER_WIZARD: u32 = 3_160_001;
-/// Oath of Honor, the last enabled step of the Hilforn chain: Archer 5 follows it.
+const EDDIE: u64 = 9_500_000_245;
 const OATH: u32 = 3_010_006;
+const EXPEDITION: u32 = 3_010_008;
 /// Fizzlesticks' other ungated entry quest (T542); a save has it done so only the quest under
 /// test is left to offer a player who is not a Wizard.
 const BECOME_A_WIZARD: u32 = 3_160_035;
@@ -54,6 +55,7 @@ const BECOME_A_MINER: u32 = 3_100_001;
 const MAP: ZoneQuests = ZoneQuests {
     default_file: "greenwood_forest.json",
     files: &[
+        (EDDIE, "cobblestone_village.json"),
         (VICKI, "farnum_farmstead.json"),
         (FIZZLESTICKS, "wilds.json"),
     ],
@@ -69,10 +71,10 @@ fn player(fixture: &Fixture, active: i32, unlocked: &[i32], done: &[(u32, &[u32]
     zone_player_with_quests(fixture, CHARACTER, active, unlocked, done)
 }
 
-/// An Archer who finished the Oath and holds Archer 5 unfinished, so Hilforn offers nothing.
+/// A rank-four Archer who already took the assignment after Explosive Expedition.
 fn archer_with_gate_open(fixture: &Fixture) -> Gameplay {
-    let mut state = player(fixture, ARCHER, &[ADVENTURER], &[(OATH, &[1])]).state();
-    seed_quest(&mut state, ARCHER_5, QuestStatus::Active, &[0, 0]);
+    let mut state = player(fixture, ARCHER, &[ADVENTURER], &[(EXPEDITION, &[30, 1, 1])]).state();
+    seed_quest(&mut state, ARCHER_5, QuestStatus::Active, &[0, 0, 0]);
     fixture.game_as(CHARACTER, Some(state))
 }
 
@@ -85,12 +87,13 @@ fn run_level_gate(id: u32, giver: u64, profile: i32, unlocked: &[i32], done: &[(
     let gate = quest(id, giver, giver, profile);
     assert!(gate.coins > 0, "the reward is authored, not empty");
 
-    let fixture = Fixture::new();
+    let fixture = Fixture::new().with_bulk_quests();
     let mut game = player(&fixture, profile, unlocked, done);
     let at = MAP.at(CHARACTER, giver);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &gate, &mut now);
-    assert_eq!(counts(&game, id), [0, 0]);
+    let mut expected = vec![0; record.objectives.len()];
+    assert_eq!(counts(&game, id), expected);
 
     // The rank goal is open: the giver's Talk and an early hand-in change nothing.
     assert_no_offer(&mut game, &at, giver, &mut now, "rank goal open");
@@ -103,10 +106,16 @@ fn run_level_gate(id: u32, giver: u64, profile: i32, unlocked: &[i32], done: &[(
         shipped_quest(id).job_level_goal() - 1,
         now + 20,
     );
-    assert_eq!(counts(&game, id), [0, 0], "one rank short");
+    assert_eq!(counts(&game, id), expected, "one rank short");
+    if id == ARCHER_5 {
+        MAP.talk(&mut game, CHARACTER, EDDIE, now + 25);
+        expected[1] = 1;
+        assert_eq!(counts(&game, id), expected, "can meet Eddie before rank five");
+    }
     let reached = realm_level(&mut game, &at, shipped_quest(id).job_level_goal(), now + 30);
     assert!(objective_complete(&reached, id, 1));
-    assert_eq!(counts(&game, id), [1, 0]);
+    expected[0] = 1;
+    assert_eq!(counts(&game, id), expected);
     assert_eq!(
         pending_turnin(&game),
         None,
@@ -134,7 +143,7 @@ fn hilforn_archer_level_five_gate_runs_and_pays_once() {
         HILFORN,
         ARCHER,
         &[ADVENTURER, ARCHER],
-        &[(OATH, &[1])],
+        &[(OATH, &[1]), (3_010_007, &[10, 1]), (EXPEDITION, &[30, 1, 1])],
     );
 }
 
@@ -163,7 +172,7 @@ fn archer_departure_visits_the_farm_then_finds_vicki_and_survives_a_reconnect() 
         &fixture,
         ARCHER,
         &[ADVENTURER, ARCHER],
-        &[(OATH, &[1]), (ARCHER_5, &[1, 1]), (PONDBLASTER, &[1, 1])],
+        &[(OATH, &[1]), (ARCHER_5, &[1; 3]), (PONDBLASTER, &[1, 1])],
     );
     let (hilforn, vicki) = (MAP.at(CHARACTER, HILFORN), MAP.at(CHARACTER, VICKI));
     let mut now = 1_000;
@@ -256,7 +265,7 @@ fn wrong_job_or_point_in_the_line_is_refused_and_changes_nothing() {
         MAP.at(CHARACTER, MILI),
         MAP.at(CHARACTER, VICKI),
     );
-    // Archer 5 needs the Archer job and the Oath; Departure needs Archer 5 done; the Blacksmith
+    // Archer 5 needs the Archer job and Explosive Expedition; Departure needs Archer 5 done; the Blacksmith
     // gate needs the Blacksmith job. A forged accept at the right NPC adds nothing either.
     let cases = [
         (
@@ -265,14 +274,14 @@ fn wrong_job_or_point_in_the_line_is_refused_and_changes_nothing() {
             &hilforn,
             // rc-0136: a learned Archer would be offered it in another job, so not learned.
             "an Adventurer at Hilforn",
-            player(&fixture, ADVENTURER, &[], &[(OATH, &[1])]),
+            player(&fixture, ADVENTURER, &[], &[(EXPEDITION, &[30, 1, 1])]),
         ),
         (
             ARCHER_5,
             HILFORN,
             &hilforn,
-            "an Archer without the Oath",
-            player(&fixture, ARCHER, &[ADVENTURER], &[]),
+            "an Archer with only the Oath",
+            player(&fixture, ARCHER, &[ADVENTURER], &[(OATH, &[1])]),
         ),
         (
             DEPARTURE,
@@ -309,7 +318,7 @@ fn wrong_job_or_point_in_the_line_is_refused_and_changes_nothing() {
         &fixture,
         ARCHER,
         &[ADVENTURER],
-        &[(OATH, &[1]), (ARCHER_5, &[1, 1])],
+        &[(OATH, &[1]), (ARCHER_5, &[1; 3])],
     );
     assert_packet_changes_nothing(
         &mut game,

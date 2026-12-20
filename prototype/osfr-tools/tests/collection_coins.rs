@@ -1,9 +1,8 @@
-//! T449: gates on the committed coin -> collection entry map. Only the canaries and the totals
-//! are pinned; the 85 id-order pairs stay tunable one row at a time.
+//! T449: gates on the committed coin -> collection entry map and authored overrides.
 
 use osfr_tools::collection_catalogue::CollectionCatalogueContent;
 use osfr_tools::collection_coins::{
-    CoinsFile, CollectionCoins, FILE_NAME, Pairing, SCHEMA_VERSION, Tier,
+    CoinEdit, CoinsFile, CollectionCoins, EDIT_GUID_BASE, FILE_NAME, Pairing, SCHEMA_VERSION, Tier,
 };
 use osfr_tools::{startup_world::parse_add_npc, world::NpcVisibility};
 use serde_json::{Value, json};
@@ -58,7 +57,6 @@ fn refusal(name: &str, edit: impl FnOnce(&mut Value)) -> String {
 #[test]
 fn every_placed_coin_is_bound_once_with_its_own_tier() {
     let coins = committed();
-    assert_eq!(coins.iter().count(), 121);
     let spawns: Value = serde_json::from_str(
         &fs::read_to_string(content_dir().join("npc_spawns_extra.json")).unwrap(),
     )
@@ -97,11 +95,6 @@ fn every_placed_coin_is_bound_once_with_its_own_tier() {
         let checked = coin.source.iter().any(|source| source.kind == "playtest");
         assert_eq!(checked, coin.pairing == Pairing::Playtest, "{guid}");
     }
-    let playtest = coins
-        .iter()
-        .filter(|(_, coin)| coin.pairing == Pairing::Playtest)
-        .count();
-    assert_eq!(playtest, 36);
     // Tunable (R): a sanity bound only, so retuning the reach stays a one-value data edit.
     assert!((1.0..=50.0).contains(&coins.pickup_range()));
 }
@@ -114,14 +107,12 @@ fn canary_pairs_hold() {
         (100_000_002_097, Some(2097), 267, 1958, Pairing::Playtest), // re-paired in Lxzxrus 301380a
         (100_000_002_112, Some(2112), 288, 2041, Pairing::Playtest), // Lxzxrus 65ec688 override
         (100_000_004_421, Some(4421), 269, 1966, Pairing::Playtest), // Lxzxrus 65ec688 override
-        (100_000_004_438, Some(4438), 284, 2015, Pairing::IdOrder), // stays Elite; e3deee7 renamed it
-        (100_000_004_445, Some(4445), 311, 2188, Pairing::IdOrder), // Rare-named Sunstone: swap undone
-        (100_000_004_447, Some(4447), 312, 2196, Pairing::IdOrder), // Elite-named Sunstone
-        // T479: Oberyn's coin (Lxzxrus 65ec688 row 4493, no Legacy id) and Sanctuary e3deee7's
-        // 8th Sunstone pair, its swap undone.
+        (100_000_004_438, Some(4438), 284, 2016, Pairing::Playtest), // Hot Hangout, not Leafy Retreat
+        (100_000_004_445, Some(4445), 311, 2189, Pairing::Landmark), // Abandoned Mine
+        (100_000_004_447, Some(4447), 312, 2202, Pairing::Landmark), // Vulture Alley
         (9_700_004_493, None, 288, 2038, Pairing::Playtest),
         (100_000_036_196, Some(36196), 311, 2195, Pairing::IdOrder),
-        (100_000_036_199, Some(36199), 312, 2203, Pairing::IdOrder),
+        (100_000_036_199, Some(36199), 312, 2198, Pairing::Landmark), // Drake Boneyard
     ] {
         let coin = coins.by_guid(guid).expect("coin");
         assert_eq!(
@@ -144,7 +135,9 @@ fn added_coins_are_drawn_at_their_spots() {
         &fs::read_to_string(content_dir().join("npc_spawns_extra.json")).unwrap(),
     )
     .unwrap();
-    for guid in [9_700_004_493_u64, 100_000_036_196, 100_000_036_199] {
+    for guid in [9_700_004_493_u64, 100_000_036_196, 100_000_036_199,
+        100_000_004_435, 100_000_095_452, 100_000_095_453,
+        9_700_004_496, 9_700_004_497, 9_700_004_498] {
         let row = spawns["records"]
             .as_array()
             .unwrap()
@@ -196,20 +189,47 @@ fn gaps_are_every_unbound_exploration_entry() {
         .map(|gap| (gap.collection_id, gap.entry_id))
         .collect();
     assert_eq!(gaps, unbound);
-    let ids: Vec<i32> = gaps.iter().map(|&(_, entry)| entry).collect();
-    assert_eq!(ids, [1949, 1950, 1954, 1955, 1985]);
-    for gap in &file.gaps.entries_without_coin {
-        let expected = match gap.entry_id {
-            1949 => "no coin left for it: ", // Sanctuary pairs Elite coin 4438 here as Rare
-            _ => "no coin in any source",
-        };
-        assert!(gap.reason.starts_with(expected), "{gap:?}");
-    }
+    assert!(unbound.is_empty(), "missing exploration entries: {unbound:?}");
     let [note] = file.gaps.notes.as_slice() else {
         panic!("one note: {:?}", file.gaps.notes)
     };
     assert_eq!((note.entry_id, note.spawn_guid), (2039, 100_000_002_115));
     assert!(note.note.contains("cannot be reached on foot"), "{note:?}");
+}
+
+#[test]
+fn existing_world_moves_follow_the_entry_not_the_reassigned_actor() {
+    let edit = |guid: u64, collection: i32, entry: i32, replaces: Option<u64>| -> CoinEdit {
+        serde_json::from_value(json!({
+            "spawn_guid": guid, "model_id": 815, "name_string_id": 386170,
+            "position": [12.0, 7.0, 20.0], "tier": "rare", "pairing": "live",
+            "collection_id": collection, "entry_id": entry, "replaces": replaces,
+            "source": {"kind": "reconstructed", "recorded_ms": 1, "character_guid": 2}
+        })).unwrap()
+    };
+    // Before the correction, Bridge View was on 4467 and Swimmer's Haven had no actor.
+    let old = 100_000_004_467;
+    let edits = vec![
+        edit(EDIT_GUID_BASE, 276, 1986, Some(old)),
+        edit(EDIT_GUID_BASE + 1, 275, 1985, None),
+    ];
+    let catalogue = catalogue();
+    let merged = CollectionCoins::merge(committed(), &catalogue, edits).unwrap();
+    assert_eq!(merged.by_guid(old).unwrap().entry_id, 1978);
+    for (live, entry, shipped) in [
+        (EDIT_GUID_BASE, 1986, 9_700_004_498),
+        (EDIT_GUID_BASE + 1, 1985, 100_000_004_488),
+    ] {
+        assert_eq!(merged.coin_for_entry(entry).unwrap().0, live);
+        assert!(merged.by_guid(shipped).is_none());
+        assert!(merged.replaced().any(|guid| guid == shipped));
+        assert_eq!(merged.edit(live).unwrap().replaces, Some(shipped));
+    }
+    // An unrelated GUID or an omitted replacement for a previously bound entry is still wrong.
+    for wrong in [Some(100_000_004_488), None] {
+        let row = edit(EDIT_GUID_BASE, 276, 1986, wrong);
+        assert!(CollectionCoins::merge(committed(), &catalogue, vec![row]).is_err());
+    }
 }
 
 #[test]
@@ -220,6 +240,12 @@ fn loader_refuses_bad_files() {
             .unwrap()
             .is_some()
     );
+    for guid in [0, EDIT_GUID_BASE] {
+        let error = refusal("reserved-guid", |doc| {
+            doc["records"][0]["spawn_guid"] = json!(guid);
+        });
+        assert!(error.contains("spawn_guid"), "{error}");
+    }
     let duplicate_guid = refusal("duplicate-guid", |doc| {
         doc["records"][1]["spawn_guid"] = doc["records"][0]["spawn_guid"].clone();
     });

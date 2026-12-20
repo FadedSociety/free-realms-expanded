@@ -29,6 +29,8 @@ pub struct WeaponFacts {
     pub power: u32,
 }
 
+pub(crate) const PADDLES_LESSON: u32 = 14098;
+
 /// The cast being resolved. P2's cast path sets `KitState::cast` around its strikes; every
 /// `PlayerHit` built meanwhile carries it (`player_hit_packets`).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -344,6 +346,7 @@ fn resolve_with_radius<'a>(
         let length = flat(facing, [0.0; 3]);
         d < 0.01 || length < 0.001 || (to[0] * facing[0] + to[2] * facing[2]) / (d * length) >= limit - 1e-4
     };
+    let helps = ability.heal.is_some() || !ability.buffs.is_empty() || ability.summon.is_some();
     let hit: Vec<&Body> = match ability.shape {
         Shape::Own => Vec::new(),
         Shape::Single => {
@@ -356,6 +359,11 @@ fn resolve_with_radius<'a>(
             lead_with(&mut hit, targets.selected);
             hit.truncate(cap);
             primary = hit.first().map(|b| b.guid);
+            // A hostile circle must not spend the bar on bystanders when the
+            // requested enemy is out of reach. Self and group support need no victim.
+            if !helps && targets.selected.is_some() && primary != targets.selected {
+                return Err(288);
+            }
             hit
         }
         Shape::Front { cone_deg, targets: cap } => {
@@ -413,7 +421,6 @@ fn resolve_with_radius<'a>(
             hit
         }
     };
-    let helps = ability.heal.is_some() || !ability.buffs.is_empty() || ability.summon.is_some();
     if hit.is_empty() && !helps {
         return Err(288);
     }
@@ -527,7 +534,7 @@ pub(super) struct KitRun {
     pub(super) table: Option<Arc<KitTable>>,
     pub(super) statuses: Arc<StatusTable>,
     pub(super) book: status::Book,
-    /// Enemy clicked with 26/8. The client addresses the following 36/10 basic to self.
+    /// Enemy clicked with 26/8. A following 36/10 cast can be addressed to self.
     pub(super) focus: Option<u64>,
     /// Critical hits rolled, so a cast can tell whether one of its own hits was critical.
     pub(super) crits: u32,
@@ -536,6 +543,8 @@ pub(super) struct KitRun {
     pub(super) passive: cast::Passives,
     pub(super) taunt_threat: u32,
     pub(super) helpers: Option<cast::Helpers>,
+    /// Caster-only challenge payoff (deadline, cast-time amount); never a shared enemy status.
+    pub(super) survival_heal: Option<(u64, u32)>,
     /// Where the player last cast from: the centre for helpers and trait effects.
     pub(super) position: Option<[f32; 3]>,
 }
@@ -547,6 +556,7 @@ impl KitRun {
         self.focus = None;
         self.crit_against = 0;
         self.helpers = None;
+        self.survival_heal = None;
         self.position = None;
     }
 }

@@ -44,7 +44,7 @@ use crate::housing_native::{
     PositionUpdate, ZoneData,
 };
 use crate::inventory::{
-    Inventory, InventoryItem, InventoryState, instance_ids::allocate_from_snapshot,
+    BAG_STACKS, Inventory, InventoryItem, InventoryState, instance_ids::allocate_from_snapshot,
 };
 use crate::startup_world::{self, ActorLook, NpcSpawn};
 use crate::world;
@@ -67,6 +67,8 @@ mod wire;
 
 pub mod creative;
 mod surfaces;
+mod teleport;
+pub(crate) use teleport::Teleporters;
 
 /// Base opcode of the whole housing family (`BaseHousingPacket`).
 pub const BASE_OPCODE: u16 = 127;
@@ -705,20 +707,33 @@ impl FurnitureStock for Inventory {
     }
 
     fn return_instance(&mut self, definition_id: i32, tint_id: i32) -> Result<(), ServiceError> {
-        // Inventory hands a returned unit a fresh instance id; the placed fixture's id is released
-        // with the fixture itself, so conservation holds per definition and tint, not per id.
-        self.grant_with_tint(0, definition_id, 1, tint_id)
-            .map_err(|_| ServiceError::StockRejected {
-                operation: StockOperation::Return,
-                instance_id: 0,
-            })?;
-        Ok(())
+        self.return_instances(&[(definition_id, tint_id)])
     }
 
     fn return_instances(&mut self, items: &[(i32, i32)]) -> Result<(), ServiceError> {
+        if items.is_empty() {
+            return Ok(());
+        }
+        let shown = self.state().bag_stacks();
+        let grant = |bag: &mut Inventory, (definition, tint)| {
+            bag.grant_with_tint(0, definition, 1, tint)
+                .map(|_| ())
+                .map_err(|_| return_refused())
+        };
+        if let &[item] = items
+            && shown < BAG_STACKS
+        {
+            return grant(self, item);
+        }
+
+        // A full bag can merge into a visible stack, but even a merge into a fully
+        // banked record opens another visible slot. Check the whole batch before commit.
         let mut staged = self.clone();
-        for &(definition_id, tint_id) in items {
-            staged.return_instance(definition_id, tint_id)?;
+        for &item in items {
+            grant(&mut staged, item)?;
+        }
+        if staged.state().bag_stacks() > shown.max(BAG_STACKS) {
+            return Err(return_refused());
         }
         *self = staged;
         Ok(())
@@ -727,8 +742,8 @@ impl FurnitureStock for Inventory {
     fn first_free_instance_id(&self) -> Result<u32, ServiceError> {
         let live: Vec<i32> = self.state().items.iter().map(|item| item.id).collect();
         let (id, _) = allocate_from_snapshot(self.state().next_instance_id, &live)
-            .map_err(|_| kit_refused())?;
-        u32::try_from(id).map_err(|_| kit_refused())
+            .map_err(|_| return_refused())?;
+        u32::try_from(id).map_err(|_| return_refused())
     }
 
     fn grant_kit(&mut self, item_id: i32, ids: &[u32]) -> Result<(), ServiceError> {
@@ -737,17 +752,17 @@ impl FurnitureStock for Inventory {
         // check on the next load).
         let first = FurnitureStock::first_free_instance_id(self)?;
         let (Some(&unit), Some(&last)) = (ids.first(), ids.last()) else {
-            return Err(kit_refused());
+            return Err(return_refused());
         };
         if unit < first || ids.windows(2).any(|pair| pair[0] >= pair[1]) {
-            return Err(kit_refused());
+            return Err(return_refused());
         }
         let mut state = self.state().clone();
         state.next_instance_id = Some(i64::from(last) + 1);
         state.items.push(InventoryItem {
             definition_id: item_id,
             tint: 0,
-            id: i32::try_from(unit).map_err(|_| kit_refused())?,
+            id: i32::try_from(unit).map_err(|_| return_refused())?,
             count: 1,
             consumed_count: 0,
             stored_count: 0,
@@ -758,13 +773,13 @@ impl FurnitureStock for Inventory {
         });
         // Commits only if the whole bag validates: a known definition, at most MAX_ITEMS rows (a
         // full bag refuses), and the counter above every row and within the i32 id range.
-        self.adopt_state(state).map_err(|_| kit_refused())?;
+        self.adopt_state(state).map_err(|_| return_refused())?;
         Ok(())
     }
 }
 
-/// The bag refused the kit; nothing was committed.
-fn kit_refused() -> ServiceError {
+/// The bag refused a furniture return or starter kit; nothing was committed.
+fn return_refused() -> ServiceError {
     ServiceError::StockRejected {
         operation: StockOperation::Return,
         instance_id: 0,
@@ -773,7 +788,12 @@ fn kit_refused() -> ServiceError {
 
 fn owned_instance(item: &InventoryItem) -> Option<OwnedInstance> {
     let instance_id = u32::try_from(item.id).ok()?;
-    if item.count == 0 || item.tint < 0 || creative::is_reserved_id(instance_id) {
+    // Require a visible bag unit. Keep the total count: a partially banked
+    // stack still shares one instance ID and cannot back a placed fixture.
+    if item.spendable() <= item.consumed_count
+        || item.tint < 0
+        || creative::is_reserved_id(instance_id)
+    {
         return None;
     }
     Some(OwnedInstance {
@@ -1355,7 +1375,8 @@ pub struct HousingService {
     /// Session state: the lot each actor last entered, and its last edit-mode request. Neither is
     /// persisted, because a reconnect re-enters.
     entered: BTreeMap<u64, u64>,
-    edit_mode: BTreeMap<u64, bool>,
+    /// Active editors and the optional floor group registered for each edit session.
+    edit_mode: BTreeMap<u64, Option<u64>>,
     /// RECONSTRUCTED binding from the client's placement selection dword to a real inventory
     /// instance, keyed by actor. The client guide documents the selection echo; its owning
     /// catalogue is unrecovered, so inventory authorization remains an explicit server binding.
@@ -1365,7 +1386,9 @@ pub struct HousingService {
     starter_kit: Option<StarterKit>,
     /// T872: other characters' lots copied in for a visit. Served like any lot (edits stay the
     /// owner's through `can_enter`), never saved, and dropped when the visit ends.
-    foreign: BTreeSet<u64>,
+    /// True only when the gateway has admitted the copy for the current lookup. A retained
+    /// copy still supplies the actors to remove on departure, even after a permission change.
+    foreign: BTreeMap<u64, bool>,
     /// T870: the decorate tray offers every fixture row, unowned and unlimited (`creative`).
     /// Content, not save state; off until `with_creative_catalog`.
     creative_catalog: bool,
@@ -1382,7 +1405,7 @@ impl HousingService {
             house_definitions: BTreeMap::new(),
             starter_property_id: None,
             starter_kit: None,
-            foreign: BTreeSet::new(),
+            foreign: BTreeMap::new(),
             creative_catalog: false,
         }
     }
@@ -1561,6 +1584,15 @@ impl HousingService {
         inventory: &InventoryState,
     ) -> Result<Self, StateError> {
         config.validate().map_err(StateError::Config)?;
+        let mut service = Self::new(config);
+        service.housing = Self::restore_housing(state, inventory)?;
+        Ok(service)
+    }
+
+    fn restore_housing(
+        state: &HousingServiceState,
+        inventory: &InventoryState,
+    ) -> Result<Housing, StateError> {
         if !(1..=SERVICE_SCHEMA_VERSION).contains(&state.schema_version) {
             return Err(StateError::SchemaVersion {
                 found: state.schema_version,
@@ -1606,18 +1638,7 @@ impl HousingService {
                 }
             }
         }
-        Ok(Self {
-            config: Arc::new(config),
-            housing,
-            entered: BTreeMap::new(),
-            edit_mode: BTreeMap::new(),
-            selections: BTreeMap::new(),
-            house_definitions: BTreeMap::new(),
-            starter_property_id: None,
-            starter_kit: None,
-            foreign: BTreeSet::new(),
-            creative_catalog: false,
-        })
+        Ok(housing)
     }
 
     pub fn from_state_with_content(
@@ -1629,10 +1650,14 @@ impl HousingService {
         content.validate().map_err(StateError::Config)?;
         let mut service = Self::from_state(config, state, inventory)?;
         service.adopt_content(content).map_err(StateError::Config)?;
+        service.validate_surface_targets(state)?;
+        Ok(service)
+    }
+
+    fn validate_surface_targets(&self, state: &HousingServiceState) -> Result<(), StateError> {
         for lot in &state.lots {
             if lot.surfaces.keys().any(|&slot| {
-                service
-                    .house_definitions
+                self.house_definitions
                     .get(&lot.property_id)
                     .and_then(|d| d.scene.as_ref())
                     .is_none_or(|scene| surfaces::targets(&scene.name, slot).is_empty())
@@ -1640,7 +1665,41 @@ impl HousingService {
                 return Err(StateError::Housing(HousingError::CorruptSnapshot));
             }
         }
-        Ok(service)
+        Ok(())
+    }
+
+    /// Check candidate character IDs against enabled definitions, not a scan of player saves.
+    pub fn matches_house_id(&self, owner: u64, house: u64) -> bool {
+        self.house_definitions.values().any(|definition| {
+            definition.enabled && self.housing.lot_guid(owner, definition.property_id) == Ok(house)
+        })
+    }
+
+    /// Apply login's migration, integrity and inventory checks without making the guest the
+    /// owner or reloading the catalog. Only configured, enterable lots may be offered.
+    pub fn stored_visit_lots(
+        &self,
+        state: &HousingServiceState,
+        inventory: &InventoryState,
+        house: Option<u64>,
+    ) -> Option<Vec<LotSnapshot>> {
+        let housing = Self::restore_housing(state, inventory).ok()?;
+        self.validate_surface_targets(state).ok()?;
+        let mut lots = Vec::new();
+        for lot in &state.lots {
+            if house.is_some_and(|guid| guid != lot.lot_guid) {
+                continue;
+            }
+            if self.house_definitions.get(&lot.property_id).is_some_and(|d| {
+                d.enabled
+                    && d.scene.is_some()
+                    && d.zone_id == lot.zone_id
+                    && d.name_id == lot.name_id
+            }) {
+                lots.push(housing.saved_fixtures(lot.lot_guid).ok()?);
+            }
+        }
+        Some(lots)
     }
 
     /// The persisted half of this service, for the lead's canonical snapshot.
@@ -1649,7 +1708,7 @@ impl HousingService {
         HousingServiceState {
             schema_version: SERVICE_SCHEMA_VERSION,
             lots: (self.housing.snapshot_lots().into_iter())
-                .filter(|lot| !self.foreign.contains(&lot.lot_guid))
+                .filter(|lot| !self.has_foreign_lot(lot.lot_guid))
                 .collect(),
         }
     }
@@ -1680,37 +1739,50 @@ impl HousingService {
         lot.locked = false;
         let guid = lot.lot_guid;
         self.housing.admit_lot(lot)?;
-        self.foreign.insert(guid);
+        self.foreign.insert(guid, true);
         Ok(())
     }
 
     /// Whether this session's player has the lot in edit mode (op 6): the client greys its ride
     /// button then (`GameDock:SetState`, `Housing.editMode`), so the server refuses rides too.
     pub fn editing(&self) -> bool {
-        self.edit_mode.values().any(|on| *on)
+        !self.edit_mode.is_empty()
     }
 
     /// The house a visitor's copy is of, if any: the gateway refreshes only copies it handed out.
     pub fn has_foreign_lot(&self, house_guid: u64) -> bool {
-        self.foreign.contains(&house_guid)
+        self.foreign.contains_key(&house_guid)
     }
 
     /// F874: whether this character owns the lot (never a visit's copy); a cheap check before
     /// the gateway clones one lot for a visitor.
     pub fn has_own_lot(&self, house_guid: u64) -> bool {
-        !self.foreign.contains(&house_guid) && self.housing.has_lot(house_guid)
+        !self.has_foreign_lot(house_guid) && self.housing.has_lot(house_guid)
+    }
+
+    pub(crate) fn expire_visit_passes(&mut self) {
+        for pass in self.foreign.values_mut() {
+            *pass = false;
+        }
+    }
+
+    fn check_visit(&self, actor: u64, house: u64) -> Result<(), HousingError> {
+        if self.foreign.get(&house) == Some(&false) {
+            return Err(HousingError::LotNotFound);
+        }
+        self.housing.can_visit(actor, house)
     }
 
     /// Drop every foreign copy except the one being visited (a visit keeps its own lot). F874:
     /// the gateway calls this after every message, so a listing or a refused enter keeps nothing.
     pub fn forget_foreign_lots(&mut self, keep: Option<u64>) {
-        for guid in std::mem::take(&mut self.foreign) {
+        self.foreign.retain(|&guid, _| {
             if Some(guid) == keep {
-                self.foreign.insert(guid);
-            } else {
-                self.housing.forget_lot(guid);
+                return true;
             }
-        }
+            self.housing.forget_lot(guid);
+            false
+        });
     }
 
     pub fn config(&self) -> &FixtureConfig {
@@ -1930,7 +2002,7 @@ impl HousingService {
         house_guid: u64,
         stock: &dyn FurnitureStock,
     ) -> Result<ServiceOutcome, ServiceError> {
-        self.housing.can_visit(actor_guid, house_guid)?;
+        self.check_visit(actor_guid, house_guid)?;
         let lot = self.housing.saved_fixtures(house_guid)?;
         let definition = self
             .house_definitions
@@ -1948,7 +2020,10 @@ impl HousingService {
         let mut replies = vec![
             HousingReply::ZoneData(self.zone_data(&lot, definition)),
             HousingReply::InstanceData(self.instance_data(&lot, definition)?),
-            HousingReply::HouseInfo(self.house_info(actor_guid, &lot)),
+            HousingReply::HouseInfo(HouseInfo {
+                in_edit_mode: false,
+                ..self.house_info(actor_guid, &lot)
+            }),
             HousingReply::FixtureItemList(self.fixture_item_list(stock)?),
         ];
         let mut actors = Vec::with_capacity(lot.fixtures.len());
@@ -1963,7 +2038,7 @@ impl HousingService {
         let (spawn_position, spawn_rotation) =
             (definition.spawn_position, definition.spawn_rotation);
         self.entered.insert(actor_guid, house_guid);
-        self.edit_mode.insert(actor_guid, false);
+        self.edit_mode.remove(&actor_guid);
         self.selections.retain(|(owner, _), _| *owner != actor_guid);
         self.forget_foreign_lots(Some(house_guid));
         Ok(ServiceOutcome {
@@ -2032,7 +2107,7 @@ impl HousingService {
         let ids = (0..=kit.placed_positions.len())
             .map(|offset| first.checked_add(u32::try_from(offset).ok()?))
             .collect::<Option<Vec<u32>>>()
-            .ok_or_else(kit_refused)?;
+            .ok_or_else(return_refused)?;
         let fixture_definition_id = self
             .config
             .row_for_item_definition(kit.placed_item_id)?
@@ -2063,7 +2138,7 @@ impl HousingService {
         let records = self
             .lots_of(owner_guid)
             .into_iter()
-            .filter(|lot| self.housing.can_visit(actor_guid, lot.lot_guid).is_ok())
+            .filter(|lot| self.check_visit(actor_guid, lot.lot_guid).is_ok())
             .filter_map(|lot| {
                 let definition = self.house_definitions.get(&lot.property_id)?;
                 Some(self.instance_info(&lot, definition))
@@ -2135,18 +2210,30 @@ impl HousingService {
         let house_guid = self.house_of(actor_guid)?;
         self.housing.can_enter(actor_guid, house_guid)?;
         let lot = self.housing.saved_fixtures(house_guid)?;
-        let previous = self.edit_mode.insert(actor_guid, in_edit_mode);
-        let mut replies = vec![HousingReply::HouseInfo(self.house_info(actor_guid, &lot))];
-        if actor_guid == lot.owner_guid
-            && previous.unwrap_or(false) != in_edit_mode
-            && let Some(scene) = self
+        let group = if !in_edit_mode {
+            self.selections.retain(|&(actor, _), _| actor != actor_guid);
+            // The floor may have been cleared or its last bag item put in storage.
+            // Unregister exactly what this client received when editing began.
+            self.edit_mode
+                .remove(&actor_guid)
+                .flatten()
+                .map(|fixture_guid| HousingReply::FixtureRemove(FixtureRemove { fixture_guid }))
+        } else if let std::collections::btree_map::Entry::Vacant(edit) =
+            self.edit_mode.entry(actor_guid)
+        {
+            let floor = self
                 .house_definitions
                 .get(&lot.property_id)
+                .filter(|_| actor_guid == lot.owner_guid)
                 .and_then(|d| d.scene.as_ref())
-            && let Some(group) = surfaces::floor_group(&scene.name, &lot, stock, in_edit_mode)
-        {
-            replies.push(group);
-        }
+                .and_then(|scene| surfaces::floor_group(&scene.name, &lot, stock));
+            edit.insert(floor.as_ref().map(|group| group.instance.guid));
+            floor.map(HousingReply::FixtureUpdate)
+        } else {
+            None
+        };
+        let mut replies = vec![HousingReply::HouseInfo(self.house_info(actor_guid, &lot))];
+        replies.extend(group);
         Ok(ServiceOutcome {
             replies,
             ..ServiceOutcome::default()
@@ -2320,6 +2407,7 @@ impl HousingService {
         // partially emptied lot with only some fixtures restored to the backpack.
         stock.return_instances(&returns)?;
         self.housing = staged;
+        self.selections.retain(|&(actor, _), _| actor != actor_guid);
         let saved = self.housing.saved_fixtures(house_guid)?;
         removed.push(HousingReply::HouseInfo(self.house_info(actor_guid, &saved)));
         Ok(ServiceOutcome {
@@ -2338,7 +2426,7 @@ impl HousingService {
     }
 
     fn require_edit_mode(&self, actor_guid: u64) -> Result<(), ServiceError> {
-        if self.edit_mode.get(&actor_guid).copied().unwrap_or(false) {
+        if self.edit_mode.contains_key(&actor_guid) {
             Ok(())
         } else {
             Err(ServiceError::EditModeRequired)
@@ -2381,7 +2469,7 @@ impl HousingService {
 
     fn house_info(&self, actor_guid: u64, lot: &LotSnapshot) -> HouseInfo {
         HouseInfo {
-            in_edit_mode: self.edit_mode.get(&actor_guid).copied().unwrap_or(false),
+            in_edit_mode: self.edit_mode.contains_key(&actor_guid),
             unused: RECONSTRUCTED_HOUSE_UNUSED,
             is_locked: lot.locked,
             is_flora_allowed: RECONSTRUCTED_FLORA_ALLOWED,

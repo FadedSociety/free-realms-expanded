@@ -6,449 +6,148 @@
   "description_id": 76456,
   "icon_id": 9555,
   "difficulty": 2,
-  "entry": {
-    "min_combat_level": 3
-  },
+  "entry": {"min_combat_level": 3, "interact": {"npc_guid": 100003000009}},
   "place": {
     "zone": 1209,
     "arena": "ss_cray_caves",
-    "arrive": [
-      387.7,
-      84.9,
-      122.57
-    ],
-    "exit_door": [
-      419.48,
-      79.18,
-      358.99
-    ]
+    "arrive": [387.7, 84.9, 122.57],
+    "exit_door": [155, 71.04, 253],
+    "heading": [-0.71, 0, 0.704],
+    "exit_requires_use": true,
+    "fall_below": 20,
+    "rooms": [{"id": "fall", "box": [383, 46, 312, 414, 67, 344]}, {"id": "shaft", "box": [383, -30, 312, 414, 46, 344], "landing": {"at": [251, 78.291, 374], "heading": [-0.42, 0, -0.908]}}, {"id": "lower", "box": [104, 44, 182, 282, 111, 396]}]
   },
   "rules": {
     "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "w58_cray_snapper_l5_enemy": {
-      "definition_id": 930008,
-      "name": "Cray Snapper",
-      "name_id": 91930,
-      "model_id": 470,
-      "rank": "normal"
-    },
-    "swamp_cray": {
-      "definition_id": 930075,
-      "name": "Cray",
-      "name_id": 90007,
-      "model_id": 471,
-      "rank": "normal"
-    },
-    "tideweaver_oceana": {
-      "definition_id": 1406419,
-      "name": "Tideweaver Oceana",
-      "name_id": 76366,
-      "model_id": 676,
-      "rank": "elite"
-    },
-    "kelp_knight_oseidon": {
-      "definition_id": 1406420,
-      "name": "Kelp Knight Oseidon",
-      "name_id": 76369,
-      "model_id": 4446,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "scavenger": {"definition_id": 1406401, "name": "Ocean Cray Scavenger", "name_id": 76156, "model_id": 470, "scale": 1, "rank": "normal", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "defender": {"definition_id": 1406402, "name": "Ocean Cray Defender", "name_id": 76159, "model_id": 470, "scale": 1.08, "rank": "normal", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "brood_mother": {"definition_id": 1406403, "name": "Ocean Cray Brood Mother", "name_id": 419788, "model_id": 470, "scale": 1.65, "rank": "tough", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}, "max_health": 14800, "target_radius": 1.4},
+    "broodling": {"definition_id": 1406404, "name": "Ocean Cray Broodling", "name_id": 419789, "model_id": 470, "scale": 0.55, "rank": "minion", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "shaft_marker": {"definition_id": 1406405, "name": "Cave pit", "name_id": 0, "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "kelp_knight_oseidon": {"definition_id": 1406420, "name": "Kelp Knight Oseidon", "name_id": 76369, "model_id": 4446, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "prominent", "scale": 1.38, "target_radius": 1.5, "max_health": 33000, "behaviour": {"notice": 20, "move_speed": 5}},
+    "tideweaver_oceana": {"definition_id": 1406419, "name": "Tideweaver Oceana", "name_id": 76366, "model_id": 676, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "prominent", "scale": 1.38, "target_radius": 1.5, "max_health": 33000, "behaviour": {"notice": 20, "move_speed": 5, "rules": [{"id": "gather", "when": {"every": {"ms": 500}}, "if": [{"health_below": 51}, {"target_within": 16}], "cooldown_ms": 17000, "do": [{"say": {"text_id": 431704, "how": "red"}}, {"stance": {"move": "hold", "attack": null}}, {"attack": {"id": "oceana_surge", "wait_ms": 6000}}, {"stance": {"move": "chase", "attack": "melee", "wait_ms": 1400}}]}]}}
   },
   "actors": {
-    "g1": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        355.26,
-        79.53,
-        118.33
-      ],
-      "heading": 0.407,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "swamp_cray",
-      "at": [
-        352.08,
-        79.49,
-        117.31
-      ],
-      "heading": 0.54,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        357.66,
-        79.71,
-        120.82
-      ],
-      "heading": 0.316,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "swamp_cray",
-      "at": [
-        357.42,
-        71.24,
-        151.57
-      ],
-      "heading": 2.75,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        358.83,
-        71.14,
-        148.91
-      ],
-      "heading": 2.768,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "swamp_cray",
-      "at": [
-        358.16,
-        71.42,
-        155.98
-      ],
-      "heading": 2.852,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        381.42,
-        69.94,
-        178.25
-      ],
-      "heading": -2.225,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "swamp_cray",
-      "at": [
-        383.74,
-        69.83,
-        181.01
-      ],
-      "heading": -2.26,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        377.81,
-        69.99,
-        180.39
-      ],
-      "heading": -2.452,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "swamp_cray",
-      "at": [
-        407.64,
-        70.02,
-        203.43
-      ],
-      "heading": -1.756,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        404.98,
-        69.99,
-        202.84
-      ],
-      "heading": 1.257,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "swamp_cray",
-      "at": [
-        403.32,
-        70.08,
-        206.82
-      ],
-      "heading": 2.595,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        385.85,
-        72.95,
-        261.22
-      ],
-      "heading": -2.629,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "swamp_cray",
-      "at": [
-        384.92,
-        72.8,
-        257.34
-      ],
-      "heading": 0.16,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        382.59,
-        72.77,
-        261.68
-      ],
-      "heading": 1.981,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "swamp_cray",
-      "at": [
-        370.32,
-        73.32,
-        311.5
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "w58_cray_snapper_l5_enemy",
-      "at": [
-        371.35,
-        72.98,
-        308.08
-      ],
-      "heading": -0.293,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "swamp_cray",
-      "at": [
-        373.88,
-        73.04,
-        310.81
-      ],
-      "heading": -1.379,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "kelp_knight_oseidon",
-      "at": [
-        412.87,
-        79.54,
-        358.53
-      ],
-      "heading": -2.04,
-      "boss": true,
-      "dormant": true
-    }
+    "wreck_1": {"definition": "scavenger", "at": [363, 81.01, 136.4], "heading": 1.82},
+    "wreck_2": {"definition": "scavenger", "at": [366.7, 81.32, 139.2], "heading": 1.82},
+    "wreck_3": {"definition": "scavenger", "at": [361, 80.72, 132.1], "heading": 1.82},
+    "wreck_4": {"definition": "scavenger", "at": [365.2, 81.15, 134], "heading": 1.82},
+    "cages_1": {"definition": "scavenger", "at": [379.4, 70.0, 105.7], "heading": -1.77},
+    "cages_2": {"definition": "scavenger", "at": [377, 70.0, 110.6], "heading": -1.77},
+    "cages_3": {"definition": "scavenger", "at": [373.8, 70.0, 114.6], "heading": -1.77},
+    "cages_4": {"definition": "scavenger", "at": [368.4, 70.0, 117.1], "heading": -1.77},
+    "cages_5": {"definition": "scavenger", "at": [364.7, 70.0, 112.5], "heading": -1.77},
+    "shallows_1": {"definition": "defender", "at": [362, 69.8, 176], "heading": 3.14},
+    "shallows_2": {"definition": "defender", "at": [355.2, 70.13, 183.6], "heading": 3.14},
+    "shallows_3": {"definition": "defender", "at": [350.5, 70.2, 185.4], "heading": 3.14},
+    "shallows_4": {"definition": "defender", "at": [332, 70.0, 189.2], "heading": 3.14},
+    "shallows_5": {"definition": "defender", "at": [329.8, 69.99, 187], "heading": 3.14},
+    "north_1": {"definition": "brood_mother", "at": [409.6, 77.33, 144.1], "heading": -0.95},
+    "north_2": {"definition": "brood_mother", "at": [400, 70.04, 186], "heading": -0.95},
+    "north_3": {"definition": "brood_mother", "at": [407.5, 69.97, 201.4], "heading": -0.95},
+    "north_4": {"definition": "brood_mother", "at": [394, 70.36, 231], "heading": -0.95},
+    "north_5": {"definition": "brood_mother", "at": [385.3, 72.89, 257.9], "heading": -0.95},
+    "north_guard_1": {"definition": "defender", "at": [419, 75.4, 166], "heading": -1.8},
+    "north_guard_2": {"definition": "defender", "at": [389.5, 69.92, 181.4], "heading": -1.8},
+    "north_guard_3": {"definition": "defender", "at": [409.8, 70.15, 194.8], "heading": -1.8},
+    "north_guard_4": {"definition": "defender", "at": [413, 70.55, 230.4], "heading": -1.8},
+    "north_guard_5": {"definition": "defender", "at": [402, 70.13, 234.4], "heading": -1.8},
+    "isthmus_1": {"definition": "defender", "at": [375, 72.02, 205], "heading": 3.14},
+    "isthmus_2": {"definition": "defender", "at": [369, 72.63, 213], "heading": 3.14},
+    "isthmus_3": {"definition": "defender", "at": [362, 71.75, 216], "heading": 3.14},
+    "isthmus_4": {"definition": "defender", "at": [356, 70.64, 218], "heading": 3.14},
+    "isthmus_5": {"definition": "defender", "at": [351, 69.81, 221], "heading": 3.14},
+    "south_1": {"definition": "brood_mother", "at": [323, 70.02, 230], "heading": 2.15},
+    "south_2": {"definition": "brood_mother", "at": [343.5, 70.13, 259], "heading": 2.15},
+    "south_3": {"definition": "brood_mother", "at": [361.4, 69.98, 274.2], "heading": 2.15},
+    "south_guard_1": {"definition": "defender", "at": [328.6, 69.96, 224], "heading": 2.81},
+    "south_guard_2": {"definition": "defender", "at": [326.2, 69.92, 239], "heading": 2.81},
+    "south_guard_3": {"definition": "defender", "at": [360.1, 69.92, 269], "heading": 2.81},
+    "south_guard_4": {"definition": "defender", "at": [366, 70.1, 278], "heading": 2.81},
+    "lip_1": {"definition": "brood_mother", "at": [397, 72.79, 307], "heading": 3.14},
+    "lip_2": {"definition": "defender", "at": [379, 73.25, 314], "heading": 3.14},
+    "lip_3": {"definition": "brood_mother", "at": [379, 76.34, 337], "heading": 3.14},
+    "lip_4": {"definition": "brood_mother", "at": [411, 78.35, 353], "heading": 3.14},
+    "lip_young_1": {"definition": "broodling", "at": [399, 72.43, 302], "heading": 3.14},
+    "lip_young_2": {"definition": "broodling", "at": [405, 73.6, 311], "heading": 3.14},
+    "lip_young_3": {"definition": "broodling", "at": [375, 73.47, 316], "heading": 3.14},
+    "lip_young_4": {"definition": "broodling", "at": [373, 77.13, 337], "heading": 3.14},
+    "lip_young_5": {"definition": "brood_mother", "at": [375, 80.89, 350], "heading": 3.14},
+    "lip_young_6": {"definition": "broodling", "at": [410, 74.71, 321], "heading": 3.14},
+    "lip_young_7": {"definition": "broodling", "at": [414, 76.31, 337], "heading": 3.14},
+    "lip_young_8": {"definition": "broodling", "at": [407, 79.39, 359], "heading": 3.14},
+    "drop_1": {"definition": "defender", "at": [245, 78.19, 348], "heading": 0.51},
+    "drop_2": {"definition": "defender", "at": [237, 78.29, 341], "heading": 0.51},
+    "drop_3": {"definition": "defender", "at": [232, 78.26, 359], "heading": 0.51},
+    "drop_4": {"definition": "defender", "at": [228, 77.97, 364], "heading": 0.51},
+    "drop_5": {"definition": "defender", "at": [254, 78.41, 347], "heading": 0.51},
+    "spur_1": {"definition": "brood_mother", "at": [182.3, 75.26, 352], "heading": -0.36},
+    "spur_2": {"definition": "brood_mother", "at": [177, 75.27, 356], "heading": -0.36},
+    "spur_3": {"definition": "brood_mother", "at": [173, 75.13, 366], "heading": -0.36},
+    "pass_1": {"definition": "defender", "at": [214.5, 70.51, 315], "heading": 0.32},
+    "pass_2": {"definition": "defender", "at": [217, 70.0, 300], "heading": 0.32},
+    "pass_3": {"definition": "brood_mother", "at": [210.2, 70.27, 277], "heading": 0.32},
+    "pass_4": {"definition": "defender", "at": [204.8, 70.51, 262], "heading": 0.32},
+    "pass_5": {"definition": "defender", "at": [194, 70.51, 272], "heading": 0.32},
+    "shore_1": {"definition": "brood_mother", "at": [182.2, 72.45, 289], "heading": 0.61},
+    "shore_2": {"definition": "brood_mother", "at": [193, 71.32, 232], "heading": 0.61},
+    "shore_3": {"definition": "brood_mother", "at": [169.3, 70.31, 216], "heading": 0.61},
+    "shore_4": {"definition": "brood_mother", "at": [149.1, 70.52, 226], "heading": 0.61},
+    "shore_5": {"definition": "brood_mother", "at": [150, 70.75, 270], "heading": 0.61},
+    "boss": {"definition": "kelp_knight_oseidon", "at": [148, 71.45, 245], "heading": 1.91, "boss": true, "dormant": true},
+    "oceana": {"definition": "tideweaver_oceana", "at": [149.5, 71.61, 252], "heading": 1.91, "boss": true, "dormant": true},
+    "vortex": {"definition": "shaft_marker", "at": [398, 73, 328], "pose": {"effect": 15393}},
+    "arrow": {"definition": "shaft_marker", "at": [398, 76, 328], "pose": {"effect": 16830}}
   },
   "points": {
-    "w1": [
-      [
-        409.82,
-        79.36,
-        357.26
-      ],
-      [
-        416.21,
-        79.24,
-        359.35
-      ]
-    ]
+    "pool": [[149.5, 71.52, 248]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tideweaver_oceana",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "w58_cray_snapper_l5_enemy",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 76459,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 76459, "target": {"actor": "boss"}, "primary": true},
+    {"id": "oceana", "kind": "defeat", "text_id": 76857, "target": {"actor": "oceana"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"all": true}, "bonus": true},
+    {"id": "descent", "kind": "reach", "text_id": 130277, "target": {"point": "lower"}, "count": 1, "primary": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "both_leaders", "when": {"fight_started": {}}, "once": true, "do": [{"set_objective": {"id": "oceana", "state": "active"}}]},
+    {"id": "fall_fall", "when": {"room_entered": {"id": "fall"}}, "once": true, "if": [{"phase": 0}], "do": [{"phase": {"n": 1}}, {"set_objective": {"id": "descent", "state": "active"}}, {"say": {"text_id": 422893, "how": "notice_green"}}]},
+    {"id": "fall_lower", "when": {"room_entered": {"id": "lower"}}, "once": true, "if": [{"phase": 0}], "do": [{"phase": {"n": 1}}, {"set_objective": {"id": "descent", "state": "active"}}, {"say": {"text_id": 422893, "how": "notice_green"}}]},
+    {"id": "pool", "when": {"player_within": {"point": "pool", "m": 22}}, "once": true, "do": [{"wake": {"tag": "boss"}}]}
   ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
-    "wheel": [
-      {"item_id": 76263, "name_id": 133271, "icon_id": 5367, "job": 2},
-      {"item_id": 76256, "name_id": 133264, "icon_id": 5359, "job": 2},
-      {"item_id": 75423, "name_id": 131167, "icon_id": 3721, "job": 2},
-      {"item_id": 75384, "name_id": 131128, "icon_id": 1197, "job": 2},
-      {"item_id": 75110, "name_id": 131994, "icon_id": 3152, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76133, "name_id": 133141, "icon_id": 5732, "job": 11},
-      {"item_id": 76126, "name_id": 133134, "icon_id": 3554, "job": 11},
-      {"item_id": 75358, "name_id": 131102, "icon_id": 3721, "job": 11},
-      {"item_id": 75319, "name_id": 131063, "icon_id": 1197, "job": 11},
-      {"item_id": 75080, "name_id": 131964, "icon_id": 3122, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 76459, "name_id": 133467, "icon_id": 5040, "job": 12},
-      {"item_id": 76450, "name_id": 133458, "icon_id": 5030, "job": 12},
-      {"item_id": 75553, "name_id": 131297, "icon_id": 3721, "job": 12},
-      {"item_id": 75514, "name_id": 131258, "icon_id": 1197, "job": 12},
-      {"item_id": 75170, "name_id": 132054, "icon_id": 3160, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76373, "name_id": 133381, "icon_id": 5795, "job": 32},
-      {"item_id": 76366, "name_id": 133374, "icon_id": 5413, "job": 32},
-      {"item_id": 75488, "name_id": 131232, "icon_id": 3721, "job": 32},
-      {"item_id": 75449, "name_id": 131193, "icon_id": 1197, "job": 32},
-      {"item_id": 75140, "name_id": 132024, "icon_id": 3219, "job": 32},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 75787, "name_id": 132795, "icon_id": 4940, "job": 35},
-      {"item_id": 75780, "name_id": 132788, "icon_id": 2375, "job": 35},
-      {"item_id": 75228, "name_id": 130972, "icon_id": 3721, "job": 35},
-      {"item_id": 75189, "name_id": 130933, "icon_id": 1197, "job": 35},
-      {"item_id": 75020, "name_id": 131904, "icon_id": 3106, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75908, "name_id": 132916, "icon_id": 5630, "job": 43},
-      {"item_id": 75901, "name_id": 132909, "icon_id": 4964, "job": 43},
-      {"item_id": 75293, "name_id": 131037, "icon_id": 3721, "job": 43},
-      {"item_id": 75254, "name_id": 130998, "icon_id": 1197, "job": 43},
-      {"item_id": 75050, "name_id": 131934, "icon_id": 3126, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
-    ],
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76256, 76257, 76258, 76259, 76260, 76261],
+      "11": [76126, 76127, 76128, 76129, 76130, 76131],
+      "12": [76450, 76453, 76454, 76457],
+      "32": [76366, 76367, 76368, 76369, 76370, 76371],
+      "35": [75780, 75781, 75782, 75783, 75784, 75785],
+      "43": [75901, 75902, 75903, 75904, 75905, 75906]
+    },
+    "wheel": [{"item_id": 76263, "name_id": 133271, "icon_id": 5367, "job": 2}, {"item_id": 76256, "name_id": 133264, "icon_id": 5359, "job": 2}, {"item_id": 75423, "name_id": 131167, "icon_id": 3721, "job": 2}, {"item_id": 75384, "name_id": 131128, "icon_id": 1197, "job": 2}, {"item_id": 75110, "name_id": 131994, "icon_id": 3152, "job": 2}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2}, {"item_id": 76133, "name_id": 133141, "icon_id": 5732, "job": 11}, {"item_id": 76126, "name_id": 133134, "icon_id": 3554, "job": 11}, {"item_id": 75358, "name_id": 131102, "icon_id": 3721, "job": 11}, {"item_id": 75319, "name_id": 131063, "icon_id": 1197, "job": 11}, {"item_id": 75080, "name_id": 131964, "icon_id": 3122, "job": 11}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11}, {"item_id": 76459, "name_id": 133467, "icon_id": 5040, "job": 12}, {"item_id": 76450, "name_id": 133458, "icon_id": 5030, "job": 12}, {"item_id": 75553, "name_id": 131297, "icon_id": 3721, "job": 12}, {"item_id": 75514, "name_id": 131258, "icon_id": 1197, "job": 12}, {"item_id": 75170, "name_id": 132054, "icon_id": 3160, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12}, {"item_id": 76373, "name_id": 133381, "icon_id": 5795, "job": 32}, {"item_id": 76366, "name_id": 133374, "icon_id": 5413, "job": 32}, {"item_id": 75488, "name_id": 131232, "icon_id": 3721, "job": 32}, {"item_id": 75449, "name_id": 131193, "icon_id": 1197, "job": 32}, {"item_id": 75140, "name_id": 132024, "icon_id": 3219, "job": 32}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32}, {"item_id": 75787, "name_id": 132795, "icon_id": 4940, "job": 35}, {"item_id": 75780, "name_id": 132788, "icon_id": 2375, "job": 35}, {"item_id": 75228, "name_id": 130972, "icon_id": 3721, "job": 35}, {"item_id": 75189, "name_id": 130933, "icon_id": 1197, "job": 35}, {"item_id": 75020, "name_id": 131904, "icon_id": 3106, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35}, {"item_id": 75908, "name_id": 132916, "icon_id": 5630, "job": 43}, {"item_id": 75901, "name_id": 132909, "icon_id": 4964, "job": 43}, {"item_id": 75293, "name_id": 131037, "icon_id": 3721, "job": 43}, {"item_id": 75254, "name_id": 130998, "icon_id": 1197, "job": 43}, {"item_id": 75050, "name_id": 131934, "icon_id": 3126, "job": 43}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43}, {"item_id": 10482, "name_id": 6666, "icon_id": 973}],
     "wheel_coins": 214,
     "drops": []
   },
   "source": [
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Kelp Knight Oseidon: the fork's model 11122 is its own id for cray_king_lowtide.adr; the 2014 client's Models.txt names that file 4446"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 10: scene ss_cray_caves, 6 groups standing at the start, 1 coming later, the boss Tideweaver Oceana last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 71694, 76456, icon 9555 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene ss_cray_caves needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14064*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/cray_caves.json, its notes page and the fork battle; under the id (14064) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_cray_caves_b205d3.html); the generator's default was 15"
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: Kelp Knight Oseidon is the boss the main goal names (Global.Text 76459 'Defeat Kelp Knight Oseidon!'; the page: 'Primary: Defeat Kelp Knight Oseidon! Secondary: Defeat Tideweaver Oceania!'); the fork had Tideweaver Oceana last and Oseidon in the first wave, so they trade places"
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Tideweaver Oceana keeps the fork's wave spot as an elite (a secondary boss, no goal row of its own: the engine shows one primary goal)"
-    },
+    {"kind": "reconstructed", "evidence": "(R) Kelp Knight Oseidon: the fork's model 11122 is its own id for cray_king_lowtide.adr; the 2014 client's Models.txt names that file 4446"},
+    {"kind": "client", "evidence": "Card: Global.Text 71694, 76456, icon 9555 (the fork battle's own ids)."},
+    {"kind": "video", "evidence": "7rR9RjQFISA 2–36s: two Scavenger packs, then the upper pools. The Surfer Kid objective in this version is not shown in the two complete runs."},
+    {"kind": "video", "evidence": "BJy3sgpdqpw 0–42s wreck and cages on two levels. 244–246s shared descent before this member jumps, 278s Brood Mother by rim, 322–326s arrow, vortex, separate transfer. 338–382s side branch and lake. 512–516s both bosses. Oseidon checked 636s, Oceana and clear bonus 642s."},
+    {"kind": "video", "evidence": "ZU7vyBXtrrA 174–178s green warning, fourth goal and change of map. 242–250s both bosses, 276–284s charging then stun. Oceana checked first 308s, Knight 320s. Exit with red markers and unfinished bonus at 322–326s."},
+    {"kind": "client", "evidence": "Global.Text 76156, 76159, 419788–9, 76366, 76369, 76459, 76857, 130277, 422893, 431704; composite 15393 cray-cave-pit. Zone 1209 tileinfo and terrain: upper pit bottom near Y27; second area landing near X251 Y78 Z374."},
+    {"kind": "video", "evidence": "BJy3sgpdqpw 246–268s: Ocean Cray Defender by shaft. 276–280 and 316–320s: Brood Mothers by coral. 606–612 and 622–630s gather; 642s Oceana and full-clear checks coincide with Soke Ninja Wristguards. Empty strip to 650s, gone by 652s (Mystery Chest); Exit still ahead at 658s."},
+    {"kind": "video", "evidence": "ZU7vyBXtrrA 194–202s: Brood Mother with Defender in lower passage. Warnings 276 and 294s; empty Oceana strip through 316s, empty Knight 318–324s. Exit without bonus."},
+    {"kind": "wiki", "evidence": "FR_Place_Cray_Caves.html:53–54: defeat all enemies, one random piece, Soke Ninja gear. Separate from the prize wheel."},
+    {"kind": "reconstructed", "evidence": "(R) Exact actor slots inferred from mapped player paths. First warning near half health (observed after ~26 s solo versus ~90 s grouped), 17 s repeat at close range. Death strip uses the existing delayed removal. Soke 76256–61 includes filmed 76258. Other jobs inferred from same-tier Forest Troll Fort sets; weights and dye not recovered."},
+    {"kind": "reconstructed", "evidence": "(R) Radar registration and ground samples estimate each arrangement. Overlapping dots, individual variants, facings, pack counts, shaft cutoff, arrow and effects, ability cadence, balance and loot not exact. Use the full-run bonus with client 76355 (opponents rather than enemies) and a live count. Entry gate, score and reward wheel retained."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cray Caves' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cray_Caves.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Pinhole Archer Hoodie' as 'Pin Hole Archer Hoodie'; 'Wizard Power Shard of Vitality V' as 'Wizard's Power Shard of Vitality V'."}
   ]
 }

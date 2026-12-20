@@ -3,49 +3,9 @@ use osfr_tools::portrait_upload::{
     self, CONTENT_TYPE, MAX_REQUEST, crc32, parse_request, rebuild_png, request_length,
 };
 
-/// A PNG of `size` with `colour` 2 or 6, every row using `filter`, plus `extra` chunks before
-/// IDAT. `rows` overrides the pixel stream (to build broken images).
-fn png(size: (u32, u32), colour: u8, filter: u8, extra: &[(&[u8; 4], &[u8])]) -> Vec<u8> {
-    let pixel = if colour == 6 { 4 } else { 3 };
-    let stride = 1 + size.0 as usize * pixel;
-    let mut rows = vec![0x5a; stride * size.1 as usize];
-    for row in rows.chunks_mut(stride) {
-        row[0] = filter;
-    }
-    png_with_rows(size, colour, extra, &rows)
-}
-
-fn png_with_rows(
-    size: (u32, u32),
-    colour: u8,
-    extra: &[(&[u8; 4], &[u8])],
-    rows: &[u8],
-) -> Vec<u8> {
-    let mut out = vec![137, 80, 78, 71, 13, 10, 26, 10];
-    let mut ihdr = size.0.to_be_bytes().to_vec();
-    ihdr.extend(size.1.to_be_bytes());
-    ihdr.extend([8, colour, 0, 0, 0]);
-    chunk(&mut out, b"IHDR", &ihdr);
-    for (kind, data) in extra {
-        chunk(&mut out, kind, data);
-    }
-    chunk(
-        &mut out,
-        b"IDAT",
-        &miniz_oxide::deflate::compress_to_vec_zlib(rows, 6),
-    );
-    chunk(&mut out, b"IEND", &[]);
-    out
-}
-
-fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
-    out.extend((data.len() as u32).to_be_bytes());
-    let start = out.len();
-    out.extend(kind);
-    out.extend(data);
-    let crc = crc32(&out[start..]);
-    out.extend(crc.to_be_bytes());
-}
+#[path = "common/portrait_png.rs"]
+mod portrait_png;
+use portrait_png::{png, png_with_rows};
 
 /// The client's request: the fixed boundary, the two fields, then the two files.
 fn request(guid: &str, image_type: &str, files: &[(&str, &str, &[u8])]) -> Vec<u8> {
@@ -162,6 +122,65 @@ fn the_client_request_parses_and_stores_by_guid() {
     assert!(portrait_upload::image(&root, 4242, "../4242").is_empty());
     assert!(portrait_upload::image(&root, 9, "Portrait").is_empty());
     let _ = std::fs::remove_dir_all(root);
+}
+
+#[test]
+fn portrait_refresh_invalidates_only_its_own_thumbnail_and_recovers_after_interruption() {
+    let root = std::env::temp_dir().join(format!("osfr-portrait-refresh-{}", std::process::id()));
+    let first = png((180, 330), 6, 0, &[]);
+    let next = png((180, 330), 2, 1, &[]);
+    let headshot = png((70, 70), 2, 0, &[]);
+    for guid in ["10", "11"] {
+        let upload = parse_request(&request(
+            guid,
+            "portrait",
+            &[
+                ("imageFile", "portrait.png", &first),
+                ("thumbnailFile", "headshot.png", &headshot),
+            ],
+        ))
+        .unwrap();
+        portrait_upload::store(&root, &upload).unwrap();
+    }
+    let refresh = parse_request(&request("10", "portrait", &[("imageFile", "portrait.png", &next)]))
+        .unwrap();
+    let crc = root.join("10/portrait.crc");
+    std::fs::remove_file(&crc).unwrap();
+    std::fs::create_dir(&crc).unwrap();
+    assert!(portrait_upload::store(&root, &refresh).is_err());
+    assert!(portrait_upload::image(&root, 10, "Portrait").is_empty());
+    assert!(portrait_upload::image(&root, 10, "Headshot").is_empty());
+    std::fs::remove_dir(&crc).unwrap();
+    portrait_upload::store(&root, &refresh).unwrap();
+    assert_eq!(portrait_upload::image(&root, 10, "Portrait"), next);
+    assert!(portrait_upload::image(&root, 10, "Headshot").is_empty());
+    assert_eq!(portrait_upload::image(&root, 11, "Portrait"), first);
+    assert_eq!(portrait_upload::image(&root, 11, "Headshot"), headshot);
+
+    let path = root.join("11/headshot.png");
+    std::fs::write(&path, &first).unwrap();
+    assert!(portrait_upload::image(&root, 11, "Headshot").is_empty());
+    std::fs::File::create(&path)
+        .unwrap()
+        .set_len(MAX_REQUEST as u64 + 1)
+        .unwrap();
+    assert!(portrait_upload::image(&root, 11, "Headshot").is_empty());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn ambiguous_portrait_identity_and_off_route_posts_are_refused() {
+    let portrait = png((180, 330), 6, 0, &[]);
+    let file: &[(&str, &str, &[u8])] = &[("imageFile", "portrait.png", &portrait)];
+    for (name, value) in [("characterId", "11"), ("imageType", "portrait")] {
+        let duplicate = format!(
+            "10\r\n--AaBb432101234bBaA\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}"
+        );
+        assert!(parse_request(&request(&duplicate, "portrait", file)).is_err());
+    }
+    let mut wrong_path = request("10", "portrait", file);
+    wrong_path[6..11].copy_from_slice(b"other");
+    assert!(parse_request(&wrong_path).is_err());
 }
 
 /// Every other shape is refused before anything is stored.

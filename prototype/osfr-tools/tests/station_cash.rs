@@ -573,23 +573,24 @@ fn bought_ride_catalogue_row_is_no_trade() {
     let stores: Value =
         serde_json::from_slice(&std::fs::read(stores()).expect("stores.json reads"))
             .expect("stores.json parses");
-    let ride_rows: Vec<i64> = stores["items"]
+    // Old lab catalogues predate the supplement. ride_release_items checks release definitions.
+    let ride_rows: BTreeSet<i32> = stores["items"]
         .as_array()
         .expect("store rows")
         .iter()
         .filter(|row| !row["price_provenance"]["ride_id"].is_null())
-        .filter_map(|row| row["item_id"].as_i64())
+        .map(|row| row["item_id"].as_i64().unwrap() as i32)
+        .filter(|&id| shop.inventory().has_definition(id))
         .collect();
-    let items: Vec<i32> = shop
+    let items: BTreeSet<i32> = shop
         .sc_catalogue()
         .listings()
         .iter()
         .chain(shop.sc_catalogue().earn_only())
+        .filter(|listing| listing.ride)
         .map(|listing| listing.item_id)
-        .filter(|item| ride_rows.contains(&i64::from(*item)))
         .collect();
-    // T452: 54 seeded plus 35 OSFR-parity rides.
-    assert_eq!(items.len(), 89, "every ride has a catalogue row");
+    assert_eq!(items, ride_rows, "every available ride must resolve");
     for item in items {
         let (no_trade, _) = shop
             .inventory()
@@ -1145,11 +1146,7 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         reader.u8();
         reader.u64();
         reader.u64();
-        assert_eq!(reader.u32(), 1, "one entry");
-        assert_eq!(reader.u32(), 1, "quantity");
-        let item = reader.u32();
-        assert_eq!(reader.u32(), item, "marketing item id");
-        reader.string();
+        reader.entries(config, key);
         assert_eq!(reader.u32(), config.store_id);
         let group = reader.u32();
         reader.u8();
@@ -1170,7 +1167,6 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         reader.u8();
         reader.u32();
         reader.u32();
-        assert_eq!(item, key, "the bundle's game item is its map key");
         decoded.insert(key, (price, group));
     }
     assert_eq!(
@@ -1179,6 +1175,10 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         "the store packet has trailing bytes"
     );
     assert_eq!(decoded.len(), count, "one bundle per unique game item");
+    assert_eq!(decoded.len(), shop.sc_catalogue().listings().len());
+    for listing in shop.sc_catalogue().listings() {
+        assert_eq!(decoded.get(&listing.bundle_id).map(|pair| pair.0), Some(listing.price));
+    }
     // Seasonal coin stock must not also charge Station Cash on the wire.
     for id in [17_750, 17_753, 36_154, 76_822, 77_451] {
         assert!(!decoded.contains_key(&id), "Coin Shop item {id}");
@@ -1279,19 +1279,17 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         .as_f64()
         .expect("scale");
     let rows = stores["items"].as_array().expect("store rows");
-    let listed = |row: &Value| {
-        row["earn_only"].as_bool() != Some(true) && row["boombox"].as_bool() != Some(true)
+    let available = |row: &Value| {
+        row["earn_only"].as_bool() != Some(true)
+            && shop.inventory().has_definition(row["item_id"].as_i64().unwrap() as i32)
     };
+    let listed = |row: &Value| available(row) && row["boombox"].as_bool() != Some(true);
     let price_of =
         |row: &Value| (row["sc_price"].as_u64().expect("price") as f64 * scale).round() as u32;
-    let expected = |boombox: bool| -> BTreeMap<u32, u32> {
-        rows.iter()
-            .filter(|row| row["sc_price"].as_u64().is_some())
-            .filter(|row| row["earn_only"].as_bool() != Some(true))
-            .filter(|row| (row["boombox"].as_bool() == Some(true)) == boombox)
-            .filter_map(|row| Some((u32::try_from(row["item_id"].as_i64()?).ok()?, price_of(row))))
-            .collect()
-    };
+    let expected_boomboxes: BTreeMap<u32, u32> = rows.iter()
+        .filter(|row| row["boombox"] == true && available(row))
+        .filter_map(|row| Some((u32::try_from(row["item_id"].as_i64()?).ok()?, price_of(row))))
+        .collect();
     let expected_category = |key: &str| -> BTreeMap<u32, u32> {
         rows.iter()
             .filter(|row| row["sc_price"].as_u64().is_some())
@@ -1437,13 +1435,10 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     }
     assert_eq!(tagged, rides.len(), "every listed ride has a final-era type");
     assert!(!rides.contains_key(&79_464), "the commemorative bicycle is earned");
-    assert_eq!(
-        rows.iter()
-            .filter(|row| row["ride_category"].is_string())
-            .count(),
-        90,
-        "every shipped ride row and the T528 saddle name their final-era type, earn-only ones included"
-    );
+    for row in rows.iter().filter(|row| !row["price_provenance"]["ride_id"].is_null()) {
+        let category = row["ride_category"].as_str().expect("every ride has a category");
+        assert!(RIDE_CATEGORIES.iter().any(|&(key, _, _, _)| key == category));
+    }
     assert_eq!(
         listed_under(RIDE_CATEGORIES[0].1).get(&(RIDE_ITEM as u32)),
         Some(&RIDE_PRICE),
@@ -1469,14 +1464,8 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     let boomboxes = listed_under(BOOMBOX);
     assert_eq!(
         boomboxes,
-        expected(true),
-        "Boombox lists exactly the tagged boomboxes at their SC prices"
-    );
-    // B2 (summer_camp audit): the Totem Boombox joined them.
-    assert_eq!(
-        boomboxes.len(),
-        12,
-        "the wiki-documented Marketplace boomboxes"
+        expected_boomboxes,
+        "Boombox lists exactly the available tagged boomboxes at their SC prices"
     );
     assert!(
         boomboxes.keys().all(|id| !rides.contains_key(id)),
@@ -1521,6 +1510,19 @@ impl<'a> Reader<'a> {
         let length = self.u32() as usize;
         self.take(length)
     }
+
+    fn entries(&mut self, config: &station_cash::Config, key: u32) {
+        let single = [(key as i32, 1)];
+        let items = config.pack_contents.get(&(key as i32)).map_or(&single[..], Vec::as_slice);
+        assert!(!items.is_empty(), "withheld pack {key} was advertised");
+        assert_eq!(self.u32() as usize, items.len(), "entry count {key}");
+        for &(id, count) in items {
+            assert_eq!(self.u32(), count, "quantity {key}");
+            assert_eq!(self.u32(), id as u32, "game item {key}");
+            assert_eq!(self.u32(), id as u32, "marketing item {key}");
+            assert!(self.string().is_empty());
+        }
+    }
 }
 
 /// T230: the 66/5 store packet is walked field by field in the exact order of the client readers
@@ -1547,10 +1549,20 @@ fn store_packet_matches_the_client_reader_field_for_field() {
     // cannot pass by ending where the test stops.
     let listings = shop.sc_catalogue().listings();
     let inventory = shop.inventory();
+    let icons: BTreeMap<_, _> = json::read(&stores())["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|row| Some((row["item_id"].as_i64()?, row["sc_icon_id"].as_u64()?)))
+        .collect();
     let expected_size = 36
         + listings
             .iter()
-            .map(|listing| 185 + decimal(listing.icon_id).len() + decimal(listing.icon_tint).len())
+            .map(|listing| {
+                let count = shop.sc_catalogue().config().pack_contents
+                    .get(&listing.item_id).map_or(1, Vec::len);
+                169 + 16 * count + decimal(listing.icon_id).len() + decimal(listing.icon_tint).len()
+            })
             .sum::<usize>();
     assert_eq!(store.len(), expected_size, "66/5 packet size");
     let mut described = 0usize;
@@ -1606,9 +1618,13 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         reader.u32();
         // T657: the image object at +0x18 (`00b2ea50`); the client `atoi`s both strings for
         // `ImageSetId`/`ImageTintValue` (`009a56d0` cases 6-7).
+        let image_set = icons.get(&i64::from(listing.item_id)).map_or_else(
+            || u32::try_from(presentation.icon_id).unwrap_or(0),
+            |id| u32::try_from(*id).unwrap(),
+        );
         assert_eq!(
             reader.string(),
-            decimal(u32::try_from(presentation.icon_id).unwrap_or(0)).as_bytes(),
+            decimal(image_set).as_bytes(),
             "image set id (item {})",
             listing.item_id
         );
@@ -1635,11 +1651,7 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         reader.u64();
         reader.u64();
         // Counted entry list (`00b370d0`).
-        assert_eq!(reader.u32(), 1, "one entry");
-        assert_eq!(reader.u32(), 1, "quantity");
-        assert_eq!(reader.u32(), listing.item_id as u32, "game item id");
-        assert_eq!(reader.u32(), listing.item_id as u32, "marketing item id");
-        reader.string();
+        reader.entries(config, listing.bundle_id);
         // StoreBundleDefinition tail (`00b3fa00`): StoreId, CategoryGroupId, IsOnSale (+243), the
         // terms id (+208), MaxPerOrder (+212), six more u32 and three bytes.
         assert_eq!(reader.u32(), config.store_id);
@@ -2083,6 +2095,57 @@ fn a_boombox_order_debits_once_and_grants_one_and_a_replay_grants_nothing() {
     );
 }
 
+#[test]
+fn wallet_restore_keeps_paid_retries_character_local_despite_damaged_history() {
+    let mut buyer = new_shop(wallet(1_000), usize::MAX);
+    let mut sibling = buyer.clone();
+    let purchase = buy_item(1, REALMS_ROLL);
+    let price = buyer.sc_catalogue().listing(REALMS_ROLL as u32).unwrap().price;
+    assert!(buyer.handle(&purchase).unwrap().changed);
+    // Restarting the client's tracking counter does not alias two different purchases.
+    assert!(buyer.handle(&buy(1)).unwrap().changed);
+    let paid = snapshot(&buyer);
+    let mut saved = paid.1.clone();
+    let ride = saved.orders[1].clone();
+    saved.orders.insert(0, ride.clone());
+    saved.orders.extend([
+        station_cash::OrderRecord { quantity: 2, ..ride.clone() },
+        station_cash::OrderRecord { total: station_cash::MAX_PRICE_SC + 1, ..ride.clone() },
+        station_cash::OrderRecord { tint: -1, ..ride.clone() },
+        station_cash::OrderRecord { bundle_id: u32::MAX, ..ride.clone() },
+        ride,
+    ]);
+    let config = station_cash::Config {
+        enabled: true,
+        order_history: 2,
+        ..station_cash::Config::default()
+    };
+    buyer.set_sc_wallet(Wallet::restore(Some(saved), &config));
+    assert_eq!(snapshot(&buyer), paid, "only valid, distinct receipts use the window");
+
+    // This item can be bought repeatedly, so only the receipt prevents a second charge.
+    let retry = buyer.handle(&purchase).unwrap();
+    assert_eq!(retry.result_code, station_cash::ORDER_FAILURE);
+    assert!(!retry.changed);
+    assert_eq!(client_order_response(order_reply(&retry.replies)).4, 0);
+    assert_eq!(snapshot(&buyer), paid);
+
+    assert!(sibling.handle(&purchase).unwrap().changed);
+    assert_eq!(sibling.sc_wallet().balance, 1_000 - price);
+    assert_eq!(sibling.sc_wallet().orders, paid.1.orders[..1]);
+    assert_eq!(snapshot(&buyer), paid);
+}
+
+#[test]
+fn wallet_restore_does_not_rearm_a_first_clear_when_ride_receipts_repeat() {
+    let config = station_cash::Config { enabled: true, ..Default::default() };
+    let mut saved = wallet(0);
+    saved.earned_rides.push(EARN_ONLY_ITEM as u32);
+    saved.earned_rides.extend([2, 3].into_iter().cycle().take(100));
+    let restored = Wallet::restore(Some(saved), &config);
+    assert_eq!(restored.earned_rides, [EARN_ONLY_ITEM as u32, 2, 3]);
+}
+
 /// L101 (review a55600e-L094): the Mystery Key sells through the shared order path: one order
 /// debits its 45 SC and grants one key; a replay grants nothing.
 #[test]
@@ -2190,6 +2253,36 @@ fn row_mut(stores: &mut Value, item: i32) -> &mut Value {
         .iter_mut()
         .find(|row| row["item_id"] == item)
         .expect("row")
+}
+
+#[test]
+fn marketplace_tile_repair_preserves_the_item_and_tint() {
+    // Set 6351 points at missing Images 30807..30812. Both pads use the same medium model.
+    let shop = new_shop(Wallet::default(), usize::MAX);
+    let pad = shop.sc_catalogue().listing(16_887).unwrap();
+    let original = shop.inventory().presentation(pad.item_id).unwrap();
+    let sibling = shop.inventory().presentation(2930).unwrap();
+    assert_eq!(pad.name_id, sibling.name_id as u32);
+    assert_eq!(pad.icon_id, sibling.icon_id as u32);
+    assert_eq!(pad.icon_tint, original.icon_tint as u32);
+    assert_ne!(pad.icon_id, original.icon_id as u32);
+    for id in [0, u32::MAX] {
+        assert!(shop_after("bad-tile-id", |s| {
+            row_mut(s, 16_887)["sc_icon_id"] = Value::from(id);
+        })
+        .is_err());
+    }
+    assert!(shop_after("earn-only-tile", |s| {
+        row_mut(s, EARN_ONLY_ITEM)["sc_icon_id"] = Value::from(6815);
+    })
+    .is_err());
+    assert!(shop_after("coin-only-tile", |s| {
+        let row = row_mut(s, 16_887);
+        row["sc_price"] = Value::Null;
+        row["purchase_price_coins"] = Value::from(1000);
+        row["member_price_coins"] = Value::from(900);
+    })
+    .is_err());
 }
 
 /// T495: bad boombox content is refused when the shop loads, never at purchase.

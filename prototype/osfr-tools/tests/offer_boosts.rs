@@ -9,6 +9,10 @@ use osfr_tools::{
     offer_boosts::{StorePush, Table, Watch, ad_packet},
     station_cash::Wallet,
 };
+#[path = "common/content_copy.rs"]
+mod content_copy;
+#[path = "support/encounter_card.rs"]
+mod encounter_card;
 use serde_json::Value;
 use std::path::PathBuf;
 
@@ -43,10 +47,14 @@ fn who() -> CharacterState {
 
 /// An ordinary player in the world with `balance` Station Cash.
 fn game(balance: u32) -> Gameplay {
-    let mut state = Gameplay::load(&content(), None).unwrap().state();
+    game_at(&content(), balance, &who())
+}
+
+fn game_at(root: &std::path::Path, balance: u32, player: &CharacterState) -> Gameplay {
+    let mut state = Gameplay::load(root, None).unwrap().state();
     state.sc_wallet = Some(Wallet { balance, ..Wallet::default() });
-    let mut game = Gameplay::load(&content(), Some(state)).unwrap();
-    game.initialize_world(&who(), 500).unwrap();
+    let mut game = Gameplay::load(root, Some(state)).unwrap();
+    game.initialize_world(player, 500).unwrap();
     game
 }
 
@@ -148,7 +156,16 @@ fn the_shipped_ads_are_marketplace_boosters() {
     assert_eq!(ads, [SUPER_STAR, SUPER_COIN]);
     let stores = json("stores.json");
     let consumables = json("consumables.json");
+    let items: Value = serde_json::from_slice(&std::fs::read(content().join("item-table.json")).unwrap()).unwrap();
     for id in ads {
+        let (name, icon, raises) = match id {
+            SUPER_STAR => (2440, 1157, "stars"),
+            SUPER_COIN => (2443, 1156, "coins"),
+            _ => unreachable!(),
+        };
+        let item = items["rows"].as_array().unwrap().iter().find(|r| r[0] == id).unwrap();
+        assert_eq!(item[1][0], name);
+        assert_eq!(item[1][2], icon);
         let row = (stores["items"].as_array().unwrap().iter())
             .find(|row| row["item_id"] == id)
             .expect("an advertised item is a store row");
@@ -156,7 +173,159 @@ fn the_shipped_ads_are_marketplace_boosters() {
         let effect = (consumables["consumables"].as_array().unwrap().iter())
             .find(|row| row["definition"] == id)
             .expect("an advertised booster has its effect");
-        assert!(effect["effect"]["boost"]["percent"].as_u64() > Some(0));
+        let boost = &effect["effect"]["boost"];
+        assert_eq!(effect["name_id"], name);
+        assert_eq!(boost["icon_id"], icon);
+        assert_eq!(boost["raises"], raises);
+        assert_eq!(boost["percent"], 50);
+        assert_eq!(boost["duration_ms"], 1_800_000);
+    }
+}
+
+#[test]
+fn captured_vehicle_offer_replaces_unlisted_ads_and_leaves_update_alone() {
+    let captured = json("kart_entry.json");
+    let frame = |key: &str| serde_json::from_value::<Vec<u8>>(captured[key].clone()).unwrap();
+    let update = frame("details_ready");
+    let mut watch = Watch::load(&data()).unwrap();
+    let wrap = |inner: &[u8]| {
+        let mut packet = vec![5, 0, 1];
+        packet.extend((inner.len() as u32).to_le_bytes());
+        packet.extend(inner);
+        packet
+    };
+    let mut replies = vec![wrap(&frame("details_loading")), wrap(&update)];
+    watch.dress(&mut replies, 7, wrap, false, |id| id == SUPER_STAR, || vec![vec![66, 0, 5, 0]]);
+    assert_eq!(replies[0], wrap(&[66, 0, 5, 0]));
+    let card = &replies[1];
+    assert_eq!(word(card, 3) as usize, card.len() - 7);
+    assert_eq!(&card[card.len()-13..], &[0, 62, 0, 0, 0, 1, 0, 0, 0, 78, 0, 0, 0]);
+    assert_eq!(replies[2], wrap(&update));
+}
+
+fn hooligan_game(name: &str) -> (Gameplay, CharacterState, Vec<u8>) {
+    let entrances = json("entrances.json");
+    let door = entrances["entrances"].as_array().unwrap().iter()
+        .find(|r| r["id"] == "hooligan_brawling_club").unwrap();
+    let player = CharacterState { position: serde_json::from_value(door["at"].clone()).unwrap(), ..who() };
+    let mut click = vec![26, 0, 8, 0];
+    click.extend(door["guid"].as_u64().unwrap().to_le_bytes());
+    click.push(0);
+    // As in release_content: the release overlay supplies the shop items; the base
+    // supplies the opening engine, director fights and the clickable hut.
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("offer-{name}-{}", std::process::id()));
+    content_copy::copy_release(&root);
+    let game = game_at(&root, 3 * PRICE, &player);
+    std::fs::remove_dir_all(root).unwrap();
+    (game, player, click)
+}
+
+#[test]
+fn stale_battle_controls_do_not_close_the_chess_booster_offer() {
+    let (mut game, player, click) = hooligan_game("chess-overlap");
+    let mut card = game.handle_in_world(&click, &player, 600).unwrap();
+    dress(&mut game, &mut card);
+    let battle = find(&card.replies, &[41, 0, 114, 0]).unwrap();
+    let play = [&[167, 0, 1, 2][..], &515_u32.to_le_bytes(), &[0; 4]].concat();
+    let mut chess = game.handle_in_world(&play, &player, 700).unwrap();
+    dress(&mut game, &mut chess);
+    let instance = word(find(&chess.replies, &[39, 0, 16]).unwrap(), 3);
+    assert_eq!(instance, word(battle, 8), "exercise colliding instance numbers");
+    for sub in [108, 109] {
+        let stale = [&[41, 0, sub, 0][..], &battle[4..12]].concat();
+        let mut refused = game.handle_in_world(&stale, &player, 800).unwrap();
+        dress(&mut game, &mut refused);
+        assert!(!refused.changed && refused.zoning.is_none());
+    }
+    let bought = game.handle_in_world(&buy(1, SUPER_COIN), &player, 900).unwrap();
+    assert_eq!(order_result(&bought), 1);
+    assert_eq!(game.consumable_effects().boost().coins, 50);
+    let started = game.handle_in_world(&lifecycle(5, instance), &player, 1_000).unwrap();
+    assert!(find(&started.replies, &[39, 0, 17]).is_some());
+    let late = game.handle_in_world(&buy(2, SUPER_STAR), &player, 1_100).unwrap();
+    assert_ne!(order_result(&late), 1, "Chess Go closed its own offer");
+    assert_eq!(game.state().sc_wallet.unwrap().balance, 2 * PRICE);
+}
+
+#[test]
+fn hooligan_card_lists_both_scrolls_and_the_real_order_applies_once_before_go() {
+    let (mut game, player, click) = hooligan_game("hooligans");
+    let open = |game: &mut Gameplay, now| {
+        let mut out = game.handle_in_world(&click, &player, now).unwrap();
+        dress(game, &mut out);
+        let packet = find(&out.replies, &[41, 0, 114, 0]).expect("the Hooligan Brawling Club card");
+        let card = encounter_card::read_card(packet);
+        assert!(!card.launch);
+        assert_eq!(card.id, 14017);
+        assert_eq!(card.marketplace_id, card.id & 0xffff);
+        assert_eq!(card.ads, [78, 81]);
+        assert!(!card.preview.items.is_empty());
+        assert!(find(&out.replies, &[39, 0, 44]).is_none());
+        let go = [&[41, 0, 108, 0][..], &packet[4..12], &[1, 0, 0, 0, 0, 0, 0, 0]].concat();
+        (out, go)
+    };
+    let (out, cancelled) = open(&mut game, 700);
+    let pos = |prefix: &[u8]| out.replies.iter().position(|p| p.starts_with(prefix)).unwrap();
+    assert!(pos(&[66, 0, 5, 0]) < pos(&[41, 0, 114, 0]));
+    for (id, bundle) in [(1, SUPER_STAR), (2, SUPER_COIN)] {
+        let mut preview = buy(id, bundle);
+        preview[2] = 1;
+        put_string(&mut preview, "");
+        let out = game.handle_in_world(&preview, &player, 710).unwrap();
+        let quote = find(&out.replies, &[66, 0, 2, 0]).unwrap();
+        assert_eq!((word(quote, 8), word(quote, 16)), (1, PRICE as i32));
+    }
+    game.handle_in_world(&[26, 0, 42, 0], &player, 720).unwrap();
+    assert_eq!(game.state().sc_wallet.unwrap().balance, 3 * PRICE);
+    assert_eq!(game.consumable_effects().boost().stars, 0);
+    let (again, go) = open(&mut game, 800);
+    assert_ne!(cancelled[8..12], go[8..12]);
+    assert!(game.handle_in_world(&cancelled, &player, 805).unwrap().zoning.is_none());
+    assert!(find(&again.replies, &[66, 0, 5, 0]).is_none());
+    game.handle_in_world(&[26, 0, 13, 0, 43, 0, 0, 0], &player, 810).unwrap();
+    assert_eq!(game.active_profile(), Some(43), "the open offer still permits Brawler");
+    // A delayed leave for a different run must not turn these into ordinary bag purchases.
+    let mut stale_leave = vec![41, 0, 109, 0, 0, 0, 0, 0];
+    stale_leave.extend((word(&go, 8) + 1).to_le_bytes());
+    game.handle_in_world(&stale_leave, &player, 820).unwrap();
+    for (id, bundle) in [(3, SUPER_STAR), (4, SUPER_COIN)] {
+        let order = buy(id, bundle);
+        let paid = game.handle_in_world(&order, &player, 900).unwrap();
+        assert_eq!(order_result(&paid), 1);
+        assert!(find(&paid.replies, &[38, 0, 16]).is_some());
+        let duplicate = game.handle_in_world(&order, &player, 901).unwrap();
+        assert_ne!(order_result(&duplicate), 1);
+    }
+    assert_eq!(game.state().sc_wallet.unwrap().balance, PRICE);
+    let extra = game.handle_in_world(&buy(5, SUPER_STAR), &player, 910).unwrap();
+    assert_eq!(order_result(&extra), 1);
+    assert!(find(&extra.replies, &[38, 0, 16]).is_none());
+    assert!(game.inventory_state().items.iter().any(|item| item.definition_id == 78));
+    let poor = game.handle_in_world(&buy(6, SUPER_COIN), &player, 920).unwrap();
+    assert_ne!(order_result(&poor), 1);
+    assert_eq!(game.state().sc_wallet.unwrap().balance, 0);
+    let boost = game.consumable_effects().boost();
+    assert_eq!((boost.stars, boost.coins), (50, 50));
+    let mut started = game.handle_in_world(&go, &player, 1000).unwrap();
+    dress(&mut game, &mut started);
+    assert!(game.in_encounter(), "Go still starts the same fight");
+    assert!(find(&started.replies, &[39, 0, 44]).is_none());
+}
+
+#[test]
+fn both_boosts_expire_at_their_own_deadlines() {
+    let mut game = game(2 * PRICE);
+    let (_, instance) = offer(&mut game);
+    for (id, bundle, now) in [(1, SUPER_STAR, 900), (2, SUPER_COIN, 1_000)] {
+        let out = game.handle_in_world(&buy(id, bundle), &who(), now).unwrap();
+        assert_eq!(order_result(&out), 1);
+    }
+    game.handle_in_world(&lifecycle(6, instance), &who(), 1_100).unwrap();
+    for (now, expected) in [(1_800_899, (50, 50)), (1_800_900, (0, 50)), (1_801_000, (0, 0))] {
+        game.tick(&who(), now).unwrap();
+        let boost = game.consumable_effects().boost();
+        assert_eq!((boost.stars, boost.coins), expected);
     }
 }
 

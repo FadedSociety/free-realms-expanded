@@ -16,15 +16,13 @@
     "zone": 1218,
     "arena": "sh_howling_hills",
     "arrive": [
-      135.13,
-      50.2,
-      192.14
+      266.2,
+      37.03,
+      204.1
     ],
-    "exit_door": [
-      39.92,
-      21.7,
-      59.74
-    ]
+    "heading": [-0.984, 0, 0.18],
+    "exit_door": [50.0, 21.27, 25.4],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 15,
@@ -40,13 +38,22 @@
     }
   },
   "kinds": {
-    "ice_troll": {
-      "definition_id": 930061,
-      "name": "Ice Troll",
-      "name_id": 4212,
-      "model_id": 100,
-      "rank": "boss"
+    "cub": {"definition_id": 0, "name": "Lost Ice Bear Cub", "name_id": 139322, "model_id": 91, "scale": 0.45, "side": "ally", "interact": {"goal": "bonus", "cursor": 5}},
+    "mother": {"definition_id": 0, "name": "Wild Mother Ice Bear", "name_id": 139321, "model_id": 91, "side": "ally"},
+    "wolf_house": {
+      "definition_id": 1401601,
+      "name": "Wolf House",
+      "name_id": 21386,
+      "model_id": 1938,
+      "rank": "object",
+      "death_effect_id": 16364,
+      "target_radius": 2.5,
+      "max_health": 11600
     },
+    "chest": {"definition_id": 1401603, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424596, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 16}}},
+    "ice_scout": {"definition_id": 930061, "name": "Ice Troll", "name_id": 4212, "model_id": 100, "rank": "minion", "nameplate": "hidden"},
+    "trained_wolf": {"definition_id": 1401602, "name": "Trained Ice Wolf", "name_id": 14569, "model_id": 176, "rank": "minion", "nameplate": "hidden"},
+    "big_mean_ice_troll": {"definition_id": 930061, "name": "Big Mean Ice Troll", "name_id": 422751, "model_id": 100, "rank": "boss", "scale": 1.25, "behaviour": "howling_ice_troll"},
     "ice_wolf_trainer": {
       "definition_id": 950036,
       "name": "Ice Wolf Trainer",
@@ -60,321 +67,171 @@
       "name_id": 5044,
       "model_id": 100,
       "rank": "dungeon_boss",
-      "boss": true
-    },
-    "snow_wolf": {
-      "definition_id": 950035,
-      "name": "Snow Wolf",
-      "name_id": 103604,
-      "model_id": 176,
-      "rank": "normal"
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "max_health": 32000,
+      "behaviour": {"preset": "snognosh", "notice": 11, "move_speed": 5.9}
     }
   },
   "actors": {
-    "a1": {
-      "definition": "ice_troll",
-      "at": [
-        163.85,
-        41.44,
-        172.79
-      ],
-      "heading": -1.336,
-      "tags": [
-        "guards"
-      ]
+    "cub_1": {"definition": "cub", "at": [164.5, 39.78, 169.29]},
+    "cub_2": {"definition": "cub", "at": [225.17, 37.08, 119.94]},
+    "cub_3": {"definition": "cub", "at": [131.0, 36.86, 78.0]},
+    "mother": {"definition": "mother", "at": [54.0, 21.41, 68.0]},
+    "ridge_scout": {"definition": "ice_scout", "at": [158.74, 46.59, 185.47], "heading": 2.814, "behaviour": {"notice": 14}},
+    "ridge_guard": {"definition": "ice_scout", "at": [135.73, 50.17, 194.4], "heading": 2.36, "behaviour": {"notice": 14}},
+    "ridge_wolf_1": {"definition": "trained_wolf", "at": [150.25, 48.93, 195.66], "heading": 2.995, "behaviour": {"notice": 14}},
+    "ridge_wolf_2": {"definition": "trained_wolf", "at": [145.39, 48.73, 192.66], "heading": 2.689, "behaviour": {"notice": 14}},
+    "ridge_wolf_3": {"definition": "trained_wolf", "at": [141.83, 48.57, 188.76], "heading": 2.382, "behaviour": {"notice": 14}},
+    "ridge_wolf_4": {"definition": "trained_wolf", "at": [137.28, 48.91, 186.69], "heading": 2.123, "behaviour": {"notice": 14}},
+    "firepit_troll_1": {"definition": "ice_scout", "at": [92.88, 36.92, 61.2], "heading": 1.765, "behaviour": {"notice": 14}},
+    "firepit_troll_2": {"definition": "ice_scout", "at": [96.49, 36.7, 63.97], "heading": 2.233, "behaviour": {"notice": 14}},
+    "firepit_troll_3": {"definition": "ice_scout", "at": [99.46, 36.62, 65.22], "heading": 2.671, "behaviour": {"notice": 14}},
+    "firepit_troll_4": {"definition": "ice_scout", "at": [104.68, 36.72, 64.49], "heading": -2.738, "behaviour": {"notice": 14}},
+    "firepit_troll_5": {"definition": "ice_scout", "at": [108.36, 36.68, 62.04], "heading": -2.005, "behaviour": {"notice": 14}},
+    "firepit_troll_6": {"definition": "ice_scout", "at": [107.7, 36.99, 56.94], "heading": -1.145, "behaviour": {"notice": 14}},
+    "firepit_wolf_1": {"definition": "trained_wolf", "at": [97.04, 37.19, 58.15], "heading": 1.125, "behaviour": {"notice": 14}},
+    "firepit_wolf_2": {"definition": "trained_wolf", "at": [100.11, 37.44, 56.3], "heading": 0.551, "behaviour": {"notice": 14}},
+    "ridge_east_house": {
+      "definition": "wolf_house", "at": [135.19, 50.66, 200.63], "heading": 2.64,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 18,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.75},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"target_within": 18}], "do": [{"summon": {"kind": "ridge_east_pack", "count": 1, "at": "self", "radius": 0.05}}]}]
+      }
     },
-    "a2": {
-      "definition": "snow_wolf",
-      "at": [
-        162.89,
-        42.26,
-        176.25
-      ],
-      "heading": -1.703,
-      "tags": [
-        "guards"
-      ]
+    "ridge_east_pup_1": {"definition": "trained_wolf", "at": [135.19, 50.66, 200.63], "heading": 2.64, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_east_pack", "replenishing"]},
+    "ridge_east_pup_2": {"definition": "trained_wolf", "at": [135.19, 50.66, 200.63], "heading": 2.64, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_east_pack", "replenishing"]},
+    "ridge_east_pup_3": {"definition": "trained_wolf", "at": [135.19, 50.66, 200.63], "heading": 2.64, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_east_pack", "replenishing"]},
+    "ridge_east_pup_4": {"definition": "trained_wolf", "at": [135.19, 50.66, 200.63], "heading": 2.64, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_east_pack", "replenishing"]},
+    "ridge_west_house": {
+      "definition": "wolf_house", "at": [129.55, 51.84, 190.12], "heading": 2.13,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 18,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.75},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"target_within": 18}], "do": [{"summon": {"kind": "ridge_west_pack", "count": 1, "at": "self", "radius": 0.05}}]}]
+      }
     },
-    "a3": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        160.32,
-        42.21,
-        172.57
-      ],
-      "heading": -1.178,
-      "tags": [
-        "guards"
-      ]
+    "ridge_west_pup_1": {"definition": "trained_wolf", "at": [129.55, 51.84, 190.12], "heading": 2.13, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_west_pack", "replenishing"]},
+    "ridge_west_pup_2": {"definition": "trained_wolf", "at": [129.55, 51.84, 190.12], "heading": 2.13, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_west_pack", "replenishing"]},
+    "ridge_west_pup_3": {"definition": "trained_wolf", "at": [129.55, 51.84, 190.12], "heading": 2.13, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_west_pack", "replenishing"]},
+    "ridge_west_pup_4": {"definition": "trained_wolf", "at": [129.55, 51.84, 190.12], "heading": 2.13, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "ridge_west_pack", "replenishing"]},
+    "firepit_house": {
+      "definition": "wolf_house", "at": [93.75, 37.44, 56.42], "heading": 1.11,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 18,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.75},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"target_within": 18}], "do": [{"summon": {"kind": "firepit_pack", "count": 1, "at": "self", "radius": 0.05}}]}]
+      }
     },
-    "a4": {
-      "definition": "snow_wolf",
-      "at": [
-        211.49,
-        38.4,
-        158.33
-      ],
-      "heading": -1.626,
-      "tags": [
-        "guards"
-      ]
+    "firepit_pup_1": {"definition": "trained_wolf", "at": [93.75, 37.44, 56.42], "heading": 1.11, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "firepit_pack", "replenishing"]},
+    "firepit_pup_2": {"definition": "trained_wolf", "at": [93.75, 37.44, 56.42], "heading": 1.11, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "firepit_pack", "replenishing"]},
+    "firepit_pup_3": {"definition": "trained_wolf", "at": [93.75, 37.44, 56.42], "heading": 1.11, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "firepit_pack", "replenishing"]},
+    "firepit_pup_4": {"definition": "trained_wolf", "at": [93.75, 37.44, 56.42], "heading": 1.11, "dormant": true, "behaviour": {"notice": 18, "move_speed": 5.9}, "tags": ["brood", "firepit_pack", "replenishing"]},
+    "ridge_chest": {"definition": "chest", "at": [128.45, 50.86, 198.99], "heading": 2.22},
+    "pass_scout_1": {"definition": "ice_scout", "at": [219.49, 35.99, 185.29], "heading": 0.691, "behaviour": {"notice": 10}},
+    "pass_scout_2": {"definition": "ice_scout", "at": [214.0, 37.0, 174.67], "heading": 0.601, "behaviour": {"notice": 10}},
+    "fork_troll_1": {"definition": "ice_scout", "at": [192.09, 37.0, 155.36], "heading": 0.982, "behaviour": {"notice": 15}},
+    "fork_troll_2": {"definition": "ice_scout", "at": [196.46, 37.0, 158.2], "heading": 0.979, "behaviour": {"notice": 15}},
+    "fork_troll_3": {"definition": "ice_scout", "at": [201.39, 37.17, 160.45], "heading": 0.923, "behaviour": {"notice": 15}},
+    "fork_troll_4": {"definition": "ice_scout", "at": [202.73, 37.1, 157.07], "heading": 0.717, "behaviour": {"notice": 15}},
+    "fork_troll_5": {"definition": "ice_scout", "at": [207.87, 38.26, 156.53], "heading": 0.427, "behaviour": {"notice": 15}},
+    "fork_wolf_1": {"definition": "trained_wolf", "at": [220.44, 40.54, 159.43], "heading": -0.547, "behaviour": {"notice": 12}},
+    "fork_wolf_2": {"definition": "trained_wolf", "at": [216.37, 38.62, 161.55], "heading": -0.273, "behaviour": {"notice": 12}},
+    "fork_wolf_3": {"definition": "trained_wolf", "at": [212.9, 37.78, 165.17], "heading": 0.224, "behaviour": {"notice": 12}},
+    "ice_cave_troll_1": {"definition": "ice_scout", "at": [244.69, 40.13, 183.23], "heading": -2.742, "behaviour": {"notice": 14}},
+    "ice_cave_troll_2": {"definition": "ice_scout", "at": [239.76, 41.1, 187.24], "heading": -3.018, "behaviour": {"notice": 14}},
+    "ice_cave_troll_3": {"definition": "ice_scout", "at": [238.93, 41.26, 180.74], "heading": -3.02, "behaviour": {"notice": 14}},
+    "ice_cave_troll_4": {"definition": "ice_scout", "at": [234.37, 40.56, 174.14], "heading": 2.861, "behaviour": {"notice": 14}},
+    "ice_cave_wolf_1": {"definition": "trained_wolf", "at": [238.91, 40.68, 173.41], "heading": -2.918, "behaviour": {"notice": 14}},
+    "ice_cave_wolf_2": {"definition": "trained_wolf", "at": [248.41, 40.21, 180.3], "heading": -2.501, "behaviour": {"notice": 14}},
+    "ice_cave_guard": {"definition": "big_mean_ice_troll", "at": [246.82, 41.22, 175.93], "heading": -2.41, "behaviour": {"notice": 14, "preset": "howling_ice_troll"}},
+    "bend_wolf_1": {"definition": "trained_wolf", "at": [219.0, 37.1, 106.0], "heading": 0.29, "behaviour": {"notice": 15, "move_speed": 2.65, "patrol_to": [232.3, 41.25, 150.5]}},
+    "bend_wolf_2": {"definition": "trained_wolf", "at": [220.5, 37.1, 106.0], "heading": 0.29, "behaviour": {"notice": 15, "move_speed": 2.65, "patrol_to": [233.8, 41.25, 150.5]}},
+    "bend_wolf_3": {"definition": "trained_wolf", "at": [222.0, 37.1, 106.0], "heading": 0.29, "behaviour": {"notice": 15, "move_speed": 2.65, "patrol_to": [235.3, 41.15, 150.5]}},
+    "bend_troll_1": {"definition": "ice_scout", "at": [218.94, 37.1, 103.8], "heading": 0.29, "behaviour": {"notice": 15, "move_speed": 2.65, "patrol_to": [232.24, 41.08, 148.3]}},
+    "bend_troll_2": {"definition": "ice_scout", "at": [220.74, 37.1, 103.8], "heading": 0.29, "behaviour": {"notice": 15, "move_speed": 2.65, "patrol_to": [234.04, 41.03, 148.3]}},
+    "bridge_house": {
+      "definition": "wolf_house",
+      "at": [195.2, 36.98, 92.6],
+      "heading": 1.2,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 28,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.75},
+        "rules": [{
+          "id": "brood",
+          "when": {"every": {"ms": 5000, "first_ms": 400}},
+          "if": [{"target_within": 30}],
+          "do": [{"summon": {"kind": "bridge_pack", "count": 1, "at": "self", "radius": 0.05}}]
+        }]
+      }
     },
-    "a5": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        208.13,
-        38.05,
-        158.16
-      ],
-      "heading": -1.628,
-      "tags": [
-        "guards"
-      ]
+    "bridge_wolf_1": {"definition": "trained_wolf", "at": [195.2, 36.98, 92.6], "heading": 1.2, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "bridge_pack", "replenishing"]},
+    "bridge_wolf_2": {"definition": "trained_wolf", "at": [195.2, 36.98, 92.6], "heading": 1.2, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "bridge_pack", "replenishing"]},
+    "bridge_wolf_3": {"definition": "trained_wolf", "at": [195.2, 36.98, 92.6], "heading": 1.2, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "bridge_pack", "replenishing"]},
+    "bridge_wolf_4": {"definition": "trained_wolf", "at": [195.2, 36.98, 92.6], "heading": 1.2, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "bridge_pack", "replenishing"]},
+    "bridge_left": {"definition": "trained_wolf", "at": [150.2, 37.01, 92.45], "heading": 1.57},
+    "bridge_guard": {"definition": "big_mean_ice_troll", "at": [149.8, 37.19, 94.8], "heading": 1.57},
+    "bridge_right": {"definition": "trained_wolf", "at": [150.3, 37.06, 97.65], "heading": 1.57},
+    "slope_1": {"definition": "trained_wolf", "at": [108.9, 28.02, 90.5], "heading": 1.694, "behaviour": {"notice": 14}},
+    "slope_2": {"definition": "ice_scout", "at": [105.91, 27.44, 86.15], "heading": 1.384, "behaviour": {"notice": 14}},
+    "slope_3": {"definition": "ice_scout", "at": [103.46, 26.75, 92.73], "heading": 1.78, "behaviour": {"notice": 14}},
+    "fence_1": {"definition": "ice_scout", "at": [98.16, 25.29, 91.56], "heading": 1.984, "behaviour": {"notice": 13}},
+    "fence_2": {"definition": "trained_wolf", "at": [93.84, 24.07, 90.99], "heading": 1.764, "behaviour": {"notice": 13}},
+    "fence_3": {"definition": "ice_scout", "at": [89.69, 23.14, 90.45], "heading": 1.672, "behaviour": {"notice": 13}},
+    "fence_4": {"definition": "ice_scout", "at": [92.07, 23.8, 86.9], "heading": 1.397, "behaviour": {"notice": 13}},
+    "logs_1": {"definition": "ice_scout", "at": [66.67, 21.0, 92.35], "heading": 1.847, "behaviour": {"notice": 13}},
+    "logs_2": {"definition": "ice_scout", "at": [69.91, 21.01, 90.15], "heading": 1.747, "behaviour": {"notice": 13}},
+    "logs_3": {"definition": "ice_scout", "at": [71.96, 21.1, 82.13], "heading": 1.042, "behaviour": {"notice": 13}},
+    "logs_4": {"definition": "trained_wolf", "at": [68.61, 21.09, 75.9], "heading": 0.836, "behaviour": {"notice": 13}},
+    "logs_5": {"definition": "ice_scout", "at": [69.95, 21.0, 73.4], "heading": 0.69, "behaviour": {"notice": 13}},
+    "hut_house": {
+      "definition": "wolf_house",
+      "at": [53.2, 21.64, 84.6],
+      "heading": 1.571,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 28,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.75},
+        "rules": [{
+          "id": "brood",
+          "when": {"every": {"ms": 5000, "first_ms": 400}},
+          "if": [{"target_within": 30}],
+          "do": [{"summon": {"kind": "hut_pack", "count": 1, "at": "self", "radius": 0.05}}]
+        }]
+      }
     },
-    "a6": {
-      "definition": "ice_troll",
-      "at": [
-        214.34,
-        38.59,
-        158.94
-      ],
-      "heading": -1.651,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        226.3,
-        37.04,
-        118.9
-      ],
-      "heading": 0.199,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "ice_troll",
-      "at": [
-        224.44,
-        37.04,
-        116.24
-      ],
-      "heading": 0.287,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "snow_wolf",
-      "at": [
-        226.34,
-        37.06,
-        122.05
-      ],
-      "heading": 0.266,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "ice_troll",
-      "at": [
-        192.79,
-        37.03,
-        95.62
-      ],
-      "heading": 1.808,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "snow_wolf",
-      "at": [
-        188.28,
-        37.01,
-        93.14
-      ],
-      "heading": 1.422,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        197.4,
-        37.01,
-        94.5
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "snow_wolf",
-      "at": [
-        135.4,
-        36.93,
-        78.04
-      ],
-      "heading": 0.577,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        133.17,
-        37.06,
-        76.06
-      ],
-      "heading": 0.626,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "ice_troll",
-      "at": [
-        135.71,
-        37.23,
-        74.49
-      ],
-      "heading": 0.444,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        94.36,
-        24.28,
-        88.48
-      ],
-      "heading": 1.59,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "ice_troll",
-      "at": [
-        89.44,
-        23.11,
-        88.78
-      ],
-      "heading": 1.599,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "snow_wolf",
-      "at": [
-        99.25,
-        25.69,
-        89.8
-      ],
-      "heading": 1.694,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "ice_troll",
-      "at": [
-        57.1,
-        21.33,
-        79.15
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "snow_wolf",
-      "at": [
-        59.56,
-        21.95,
-        80.07
-      ],
-      "heading": -1.927,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "ice_wolf_trainer",
-      "at": [
-        56.94,
-        21.07,
-        82.18
-      ],
-      "heading": 3.088,
-      "tags": [
-        "guards"
-      ]
-    },
+    "hut_wolf_1": {"definition": "trained_wolf", "at": [53.2, 21.64, 84.6], "heading": 1.571, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "hut_pack", "replenishing"]},
+    "hut_wolf_2": {"definition": "trained_wolf", "at": [53.2, 21.64, 84.6], "heading": 1.571, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "hut_pack", "replenishing"]},
+    "hut_wolf_3": {"definition": "trained_wolf", "at": [53.2, 21.64, 84.6], "heading": 1.571, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "hut_pack", "replenishing"]},
+    "hut_wolf_4": {"definition": "trained_wolf", "at": [53.2, 21.64, 84.6], "heading": 1.571, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["brood", "hut_pack", "replenishing"]},
+    "hut_watch_1": {"definition": "big_mean_ice_troll", "at": [57.38, 21.1, 82.8], "heading": 1.453, "behaviour": {"notice": 22, "preset": "howling_ice_troll", "move_speed": 3.6}},
+    "hut_watch_2": {"definition": "ice_scout", "at": [55.39, 21.14, 79.78], "heading": 1.323, "behaviour": {"notice": 14}},
+    "hut_watch_3": {"definition": "ice_scout", "at": [58.98, 21.7, 72.05], "heading": 0.92, "behaviour": {"notice": 14}},
+    "hut_watch_4": {"definition": "ice_scout", "at": [60.8, 22.33, 79.6], "heading": 1.229, "behaviour": {"notice": 14}},
     "boss": {
       "definition": "snognosh",
-      "at": [
-        46.15,
-        21.45,
-        55.75
-      ],
-      "heading": 1.178,
+      "at": [46.1, 21.47, 46.9],
+      "heading": 0.56,
       "boss": true,
-      "scale": 1.6,
-      "dormant": true
-    }
+      "scale": 1.6
+    },
+    "door_trainer": {"definition": "ice_wolf_trainer", "at": [39.3, 22.02, 42.85], "heading": 0.75, "behaviour": "howling_guard", "tags": ["camp_guard"]},
+    "door_wolf": {"definition": "trained_wolf", "at": [37.65, 22.08, 40], "heading": 0.75, "behaviour": "howling_guard", "tags": ["camp_guard"]},
+    "fire_trainer": {"definition": "ice_wolf_trainer", "at": [33.7, 22.98, 42.6], "heading": 1.02, "behaviour": "howling_guard", "tags": ["camp_guard"]},
+    "fire_wolf": {"definition": "trained_wolf", "at": [33.3, 22.61, 40.6], "heading": 1.02, "behaviour": "howling_guard", "tags": ["camp_guard"]},
+    "door_reinforcement": {"definition": "trained_wolf", "at": [36.7, 22.26, 39.4], "heading": 0.75, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["camp_pack"]},
+    "fire_reinforcement": {"definition": "trained_wolf", "at": [35, 22.48, 40.6], "heading": 1.02, "dormant": true, "behaviour": {"notice": 28, "move_speed": 5.9}, "tags": ["camp_pack"]}
   },
-  "points": {
-    "w1_ice_wolf_trainer": [
-      [
-        44.81,
-        21.68,
-        52.39
-      ]
-    ],
-    "w1_snow_wolf": [
-      [
-        49.9,
-        21.39,
-        54.5
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "ice_wolf_trainer",
-          "count": 1,
-          "at": "w1_ice_wolf_trainer"
-        },
-        {
-          "definition": "snow_wolf",
-          "count": 1,
-          "at": "w1_snow_wolf"
-        }
-      ]
-    }
-  ],
   "objectives": [
     {
       "id": "main",
@@ -384,29 +241,65 @@
         "actor": "boss"
       },
       "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "escort",
+      "text_id": 139323,
+      "target": {"definition": "cub"},
+      "to": "mother",
+      "count": 3,
+      "speed": 9.0,
+      "radius": 6.0,
+      "bonus": true,
+      "follow_text_id": 140091,
+      "delivered_text_id": 140093
     }
   ],
   "script": [
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "secure_the_area",
+      "when": {"fight_started": {"after_ms": 16000}},
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
+        {"say": {"text_id": 93114, "how": "red"}, "on": "actor:boss"},
+        {"say": {"text_id": 93117, "how": "notice_red"}, "on": "actor:boss", "wait_ms": 4000},
+        {"say": {"text_id": 93116, "how": "notice_red"}, "on": "actor:boss", "wait_ms": 4000}
       ],
+      "once": true
+    },
+    {
+      "id": "unleash_the_wolves",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 100}},
+      "do": [
+        {"say": {"text_id": 424556, "how": "red"}, "on": "actor:boss", "wait_ms": 1000},
+        {"stance": {"move": "chase", "attack": "melee"}, "on": "camp_guard"}
+      ],
+      "once": true
+    },
+    {
+      "id": "camp_pack",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 60}},
+      "do": [{"signal": {"name": "send_pack"}, "wait_ms": 1000}],
+      "once": true
+    },
+    {
+      "id": "send_pack",
+      "when": {"signal": {"name": "send_pack"}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}],
+      "do": [{"wake": {"tag": "camp_pack"}}],
       "once": true
     }
   ],
   "rewards": {
     "coins": 25,
+    "bonus_by_job": {
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882]
+    },
     "job_xp": 50,
     "wheel": [
       {"item_id": 75097, "name_id": 131981, "icon_id": 3217, "job": 2},
@@ -439,6 +332,25 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "video", "evidence": "kpRQm2dl3Ac 89-96s and kXeF2h7Xsoo 50-57s: a single Wolf House against the rock before the bridge; a wolf emerges in a flash and the house bursts in a brown cloud. No patrol at this end. kpRQm2dl3Ac 101-103s and kXeF2h7Xsoo 60-62s: Big Mean Ice Troll with one unlabelled wolf on either side at the far end."},
+    {"kind": "video", "evidence": "kpRQm2dl3Ac 19–30s: two Ice Trolls before the fork, small trolls and three wolves at the split. 70–82s: a Big Mean Ice Troll, four small trolls and two wolves inside the ice cave. Its entrance is off the main trail."},
+    {"kind": "video", "evidence": "kXeF2h7Xsoo (2013) 20–40s: minimap cluster moves from the bridge approach to the bend while the cave cluster stays put. 40–46s: the second pack meets the player at the fence. l9KGu6gpmC4 7.3–9.5s: dark wolves ahead of small trolls. This pack is not visible at the bend in the slower 2010 clear."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp.101–102 for fork and cave anchors; cave Y from the collision floor, not the snow above. Inferred three wolves and two trolls in staggered lanes, turn points near X/Z 220/106 and 234/150, 2.65 m/s, headings, notice, and reuse of small quiet guards. Reference runs differ in entry composition."},
+    {"kind": "video", "evidence": "kpRQm2dl3Ac 120–122s looking down from the high camp: two dark wolves and five little trolls split along the sloping rails. 125–129s both ranks close. 131–134s: small trolls on both sides of the logs, dark wolf on the right, Big Mean Ice Troll in front of the Wolf House. kXeF2h7Xsoo 73–90s: downhill group, then log clearing; the big troll closes before the player reaches the porch."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp.101–102 and foot projections against sh_corral_piece_02, snow bushes, fire and cart. Guide has fewer downhill guards than the overlook frame. Positions at rest, ranks, aggro radii and guard speed inferred. Hut guard placed to the right of the doorway, out of the wolf outlet."},
+    {"kind": "video", "evidence": "l9KGu6gpmC4 27-34s: lower house between the lit hut and the fence. kXeF2h7Xsoo 81/86/91/96s: one flare per release, then dust at 99s. No arrow, warning or global kill gate."},
+    {"kind": "client", "evidence": "Global.Text 21386 Wolf House, 422751 Big Mean Ice Troll. Models.txt 1938 sg_spawner_wolf_01.adr: amb_oneshot_01 (2001) plays com_spawn. Spawn 16363; break 16364."},
+    {"kind": "video", "evidence": "kpRQm2dl3Ac 34–41s: one troll on the incline, then four wolves and a troll below two Wolf Houses. 43–54s: separate breaks. 55–59s: Treasure Chest prompt, then You receive 16 coins. 111–119s: six trolls and two wolves around the high fire with another house against the cliff."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp.101–102: guard, chest and four Wolf House anchors; wolves keep coming until destruction. Video supplies the fifth house. West ridge porch estimated from barrels and the 49–54s minimap. Headings, side-path notice ranges, hidden minion ranks, four simultaneous wolves per house and chest interaction using the Highroad model are inferred. A single payout is visible, not a drop range or lock condition."},
+    {"kind": "reconstructed", "evidence": "(R) Grounded minimap and prop fits, heading and porch offset, first release and range (28 m + 0.4 s against 51.2 and 81.4 s), pursuit speed. 11600 HP estimated from five 2372 hits and the 4166 then 1566 hits in the later video. Hidden wolves use Trained Ice Wolf (14569); large guards share Ice Troll kill credit. Scale and ranks estimated."},
+    {"kind": "client", "evidence": "Global.Text 139321-139324: mother, lost cub and return objective; 140091/140093: follow and reunion lines. Models.txt 91 bear_normal; 1770 lacks bearcub_m.dme in the playable packs."},
+    {"kind": "wiki", "evidence": "Build Guides/Content/Dungeons/Howling Hills: return three cubs for an extra clothing reward for each party member's current job."},
+    {"kind": "reconstructed", "evidence": "(R) Camps one, three and five, mother near final approach, model sizes, follow speed and reunion radius. One roll like the wheel, restricted to body-neutral pieces for Wizard."},
+    {
+      "kind": "video",
+      "evidence": "kXeF2h7Xsoo 106s: damaged Snognosh bar, no line. 108-114s: red Snognosh: Attackers! Unleash the Wolves! (Global.Text 424556). l9KGu6gpmC4 62s vs 64-70s shows the same call at different health. (R) One second after first damage, not a fixed HP threshold. This line alone does not establish a summon count."
+    },
+
     {
       "kind": "client",
       "evidence": "Global.Text 6488 'Howling Hills' (title), 92500 (card), objective 141088; icon 28605."
@@ -453,11 +365,35 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 19: scene sh_howling_hills, entry, exit, 8 waves, 24 spawns ({'Ice Troll': 7, 'Snow Wolf': 8, 'Ice Wolf Trainer': 8, 'Snognosh': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 19: scene sh_howling_hills and 24 enemies (7 Ice Trolls, 8 Snow Wolves, 8 Ice Wolf Trainers, Snognosh). The fork's entry, exit and kill gates do not match the footage."
+    },
+    {
+      "kind": "video",
+      "evidence": "kXeF2h7Xsoo: boss falls at 124s. Blue Exit marker 126/128s, X prompt at 130s, results at 132s. (R) Marker fits give X/Z 49.2/27.3 and 50.7/23.5; midpoint on sh_howling_hills_0_0.gcnk terrain. Require interaction, not walking near it."
+    },
+    {
+      "kind": "video",
+      "evidence": "kXeF2h7Xsoo 34/38/42s and kpRQm2dl3Ac 32/36/40s: Snognosh: Well done! Now secure the area. Then two red lines without a speaker. Same order in l9KGu6gpmC4 6/10/16s already running at clip start. (R) Start 16s after arrival; exact trigger uncertain."
+    },
+    {
+      "kind": "video",
+      "evidence": "l9KGu6gpmC4 6-12s skips the opening patrol, 56-68s kills Snognosh with hostile dots still on the map. kXeF2h7Xsoo 102-106s: boss visible before first damage and bar; 124s zero bar, gone by 126s before exit. No map-wide kill gate."
+    },
+    {
+      "kind": "video",
+      "evidence": "l9KGu6gpmC4 56.5/58.7: Snognosh in the road, charges alone. kpRQm2dl3Ac 148-153: small trolls and dark wolves by the hut and the fire. kXeF2h7Xsoo 113.8-117.5: at least four dark wolves close in, including arrivals from behind the first pair."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1218 is the fork's; ours must be assigned and the scene sh_howling_hills has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 45 coins / 180 stars."
+      "evidence": "(R) Camera fits from the two buckets, shovel, tree, mailbox and fire. Guard positions, trainer identities, notice, speed, release on call and a second pair one second after crossing 60% estimated; exact count and release trigger unresolved. Solo health 32000 fits kpRQm2dl3Ac 151-157 (8302, 2372 basics, 4744 critical) and l9KGu6gpmC4 61-67 (2490 basics) within two bar percentage points."
+    },
+    {
+      "kind": "video",
+      "evidence": "kpRQm2dl3Ac 14s and kXeF2h7Xsoo 18s: on the ridge facing the gap between two corral corners. (R) Minimap fits to the original sh_howling_hills tiles give X/Z 266.27/204.13 and 266.19/204.08. Height 37.03 from sh_howling_hills_0_4.gcnk. Aim toward the gap at 255.64/206.05; exact yaw uncertain."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 45 coins / 180 stars."
     },
     {
       "kind": "reconstructed",

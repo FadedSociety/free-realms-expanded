@@ -25,7 +25,7 @@ pub struct BankSlice {
 }
 
 impl DrivingBank {
-    pub(super) fn valid(&self) -> bool {
+    pub(crate) fn valid(&self) -> bool {
         self.max_grip.is_none_or(|grip| (0.0..=16.0).contains(&grip))
             && (2..=128).contains(&self.slices.len())
             && self.slices.windows(2).all(|s| s[1].z - s[0].z >= 0.001)
@@ -35,7 +35,7 @@ impl DrivingBank {
                 && s.samples.windows(2).all(|p| p[1][0] - p[0][0] >= 0.001))
     }
 
-    pub(super) fn sample(&self, x: f32, z: f32) -> Option<(f32, [f32; 2])> {
+    pub(crate) fn sample(&self, x: f32, z: f32) -> Option<(f32, [f32; 2])> {
         let rows = &self.slices;
         if z < rows.first()?.z || z > rows.last()?.z { return None; }
         let iz = rows.partition_point(|s| s.z <= z).clamp(1, rows.len() - 1) - 1;

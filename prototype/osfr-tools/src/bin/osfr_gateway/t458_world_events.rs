@@ -803,6 +803,44 @@ fn t538_wears(session: &mut Session, definition_id: i32, name_id: i32) {
     );
 }
 
+#[test]
+fn t538_a_costume_arriving_on_the_decision_tick_gets_no_join_credit() {
+    let Some(mut rig) = Rig::new("t538-late-join", None) else {
+        return;
+    };
+    let at = rig.server.sessions[&rig.admin].gateway.state().position;
+    let content = rig.server.options.content.as_ref().unwrap();
+    fs::write(content.join("world_events.json"), t538_event(at).to_string()).unwrap();
+    assert_eq!(
+        rig.realm("event start dance_off", T0),
+        ["World event dance_off started."]
+    );
+    rig.tick(T0);
+    let serial = rig.server.world.world_events.open_dance_offs()[0].1;
+    t538_wears(
+        rig.server.sessions.get_mut(&rig.admin).unwrap(),
+        17_736,
+        14_690,
+    );
+    rig.tick(T0 + 4_000);
+    rig.session_tick(rig.admin, T0 + 4_001);
+    let admin = &rig.server.sessions[&rig.admin];
+    assert_eq!(
+        rig.server
+            .world
+            .world_events
+            .dance_off_participant(serial, admin.character_guid),
+        None
+    );
+    assert!(
+        !admin
+            .gateway
+            .gameplay()
+            .unwrap()
+            .dance_off_join_credited(serial, osfr_tools::quest_engine::DanceTeam::Werewolf)
+    );
+}
+
 /// T538 end to end: the real `route_application` for 26/8 and 26/6, the world tick's costume
 /// join, the votes choosing the ending and the winning cake serving each participant once.
 #[test]
@@ -855,7 +893,7 @@ fn t538_costume_votes_choose_the_cake_which_serves_participants_once() {
         .first()
         .map(|(_, serial)| *serial)
         .expect("the open dance-off");
-    // The world tick joined the werewolf costume before the event steps; the team is the run's
+    // The first world tick joined the werewolf costume; the team is the run's
     // record, keyed by character guid (the same key a reconnect reuses).
     assert_eq!(
         rig.server

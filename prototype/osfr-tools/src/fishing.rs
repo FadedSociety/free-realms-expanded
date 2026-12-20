@@ -340,6 +340,15 @@ fn frame(sub: Sub, body: &[u8]) -> Vec<u8> {
     out
 }
 
+/// 138/13 (`00b66b80`): the existing school's id and absolute scene position.
+/// The receiver finds that school and moves its models (`00b6e3dd`, `00cd0df0`).
+pub(crate) fn encode_update_school(school: u32, position: Vec4) -> Vec<u8> {
+    let mut body = [0; 20];
+    body[..4].copy_from_slice(&school.to_le_bytes());
+    body[4..].copy_from_slice(&position.encode());
+    frame(Sub::UpdateSchool, &body)
+}
+
 fn unframe(bytes: &[u8]) -> Result<(Sub, &[u8]), Error> {
     let code = crate::le::u16(bytes, 0).ok_or(Error::Truncated)?;
     if code != OPCODE {

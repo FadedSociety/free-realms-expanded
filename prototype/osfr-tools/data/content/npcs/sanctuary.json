@@ -4023,7 +4023,7 @@
       "services_reason": null,
       "position": [
         -1272.5175,
-        -15.0,
+        -14.195691,
         212.49059
       ],
       "position_w": null,
@@ -4038,7 +4038,7 @@
       "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3650; replaces reconstructed guess [-1408.763, -27.631, 354.654] The height is the street there (-15.0): the reference height left her 0.8 m in the air.",
+      "position_reason": "Sanctuary-main@10f129e FabledRealms.lua:3650 places Baxi on sg_shop_sidewalk_02.adr (Y -14.264), not the ground beneath it (Y -15).",
       "source": [
         {
           "kind": "client",
@@ -4245,7 +4245,7 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) y set to the ground under her spot (-15.0), 0.8 m below the reference height."
+            "evidence": "(R) Verified the reference height against the raised sidewalk in FabledRealms_0_-20.gcnk."
           }
         ],
         "position_reason": [
@@ -10570,14 +10570,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob:Buzz portrait https://zam.zamimg.com/images/c/9/c9a4066b795c3b640ba05565c70873f4.th96.png: Narrow mohawk with bare sides, red collar and pale shirt; not the adult farmer with a straw hat."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob:Buzz"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob:Buzz portrait https://zam.zamimg.com/images/c/9/c9a4066b795c3b640ba05565c70873f4.th96.png: Narrow mohawk with bare sides, red collar and pale shirt; not the adult farmer with a straw hat."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob:Buzz"
+            "evidence": "(R) Portrait match to Swatch Dozen (9500002306), Resources/Models.txt 242 fairychild_m_mohawkshorts.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -10587,8 +10595,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 242,
+      "model_file_name": "fairychild_m_mohawkshorts.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -13303,41 +13311,21 @@
         },
         {
           "quest_id": 3090015,
-          "title": "Medic: A Strong Supplement",
-          "title_string_id": null,
+          "title": "Medic: Thirty Minutes a day...",
+          "title_string_id": 92488,
           "relation": "gives",
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 92487–90, 92522 and 92524: exercise, Vitamins, and Gordon’s hooligans southeast of Queensfields. 388007 supplies Gordon’s warning."
+            },
+            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Medic.md: Quest line > Band 3: level 10 to 15 (Snowhill and Briarwood), row 15; name 'Medic: A Strong Supplement'; title id cell none found"
+              "evidence": "fr_quest_Medic_A_Strong_Supplement_416c9823: Clover after level 10, Gordon, Vitamins, three Delinquents, report to Gordon before Flu Season."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) quest id 3090015 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) title_string_id is null because this row has no unambiguous ucdt title ID; page title is 'Medic: A Strong Supplement'"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 13; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+              "evidence": "(R) Earlier title linked by giver, exact ordered tasks and recipients. Use the client title. Medic rank 10 from the preceding gate."
             }
           ]
         },
@@ -13384,19 +13372,53 @@
               "evidence": "title_string_id corrected from raw locale hash 321435442 to Global.Text id 74768 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3090026,
+          "title": "Medic: Omitted Admission",
+          "title_string_id": 74783,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: To Start: Speak to Clover in Sanctuary."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74782 introduces Gordon in the third person; 74783 title."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3090012,
         3090013,
         3090015,
-        3090025
+        3090025,
+        3090026
       ],
       "quests_given_text": [
-        "Medic: Clover's Crisis; Medic: Shocking Developments; Medic: Omitted Admission; Medic: Achieve Level 10; Medic: A Strong Supplement (wiki title only, not found in client) (Medic)"
+        "Medic: Clover's Crisis; Medic: Shocking Developments; Medic: Omitted Admission; Medic: Achieve Level 10; Medic: A Strong Supplement (wiki title only, not found in client) (Medic)",
+        "Medic: Omitted Admission"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3090024,
+          "title": "Medic: The Missing Patrol",
+          "title_string_id": 74725,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388101, 73767, 74727: Docaloc sends the Medic to Clover in Sanctuary; Clover receives the report."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Medic_The_Missing_Patrol_d754b562: speak to Clover after returning to Docaloc."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -13778,6 +13800,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: To Start: Speak to Clover in Sanctuary."
           }
         ],
         "quest_ids_given": [
@@ -13864,6 +13890,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: To Start: Speak to Clover in Sanctuary."
           }
         ],
         "quests_given_text": [
@@ -13878,18 +13908,22 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 43; source cell: [client] [video `qCG_K2piQgE/00030` quest tracker only] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Medic_Omitted_Admission_90255b94.html: To Start: Speak to Clover in Sanctuary."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 388101, 73767, 74727: Clover receives the report."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Medic_The_Missing_Patrol_d754b562 identifies the hand-in."
           }
         ],
         "vendor_stock": [
@@ -15607,8 +15641,20 @@
       "quests_given_text": [
         "Creepy Crawly Cards (Super Spooktacular, wiki); pet-trick audience (4174833278)"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3060030,
+          "title": "Demo Derby: Stunt Double",
+          "title_string_id": 403471,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "395794 and 395796 send the driver to Dani; she delivers the wardrobe closing line 393436."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -15989,12 +16035,26 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33373 (NameId=14701, ModelId=384); fairy_sanctuary_f.adr contains the named variant."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33373 (NameId=14701, ModelId=384); fairy_sanctuary_f.adr contains the named variant."
+          }
         ]
       },
       "heading": 1.44925404,
       "model_id": 384,
       "model_file_name": "fairy_sanctuary_f.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "sanctuary_02",
+      "tint_alias": "sanctuary_02_Amber"
     },
     {
       "npc_id": 9500000468,
@@ -20885,6 +20945,7 @@
         }
       ],
       "quest_ids_given": [
+        3130001,
         3130003,
         3130004,
         3130005,
@@ -22796,11 +22857,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1151; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2408 (ModelId=398, ModelFileName=fairy_sanctuary_m_01.adr, NameId=14697)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2408 (NameId=14697, ModelId=398); fairy_sanctuary_m_01.adr contains the named variant."
+          }
         ]
       },
       "heading": 0.18276,
       "model_id": 398,
-      "model_file_name": "fairy_sanctuary_m_01.adr"
+      "model_file_name": "fairy_sanctuary_m_01.adr",
+      "texture_alias": "sanctuary-m-02"
     },
     {
       "npc_id": 9500000480,
@@ -23305,8 +23373,7 @@
       "quest_ids_given": [
         3130006,
         3130007,
-        3130008,
-        3130001
+        3130008
       ],
       "quests_given_text": [
         "Birthday Invitation (Birthday Bash daily; client title 1512697018, wiki); Sanctuary Mail Sorting minigame (262167511); tutorial walk of Sunrise and Sunset Boulevards (403291592)"
@@ -30278,6 +30345,7 @@
       "npc_id": 9500000492,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
+      "greeting_string_id": 435364,
       "name": "Gulsh",
       "name_reason": null,
       "name_string_id": 10087,
@@ -30352,6 +30420,16 @@
         }
       ],
       "field_sources": {
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text.435364: Gulsh names himself, the overgrown vault, and his treasure seeds."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The late-era vault dialogue on Talk; the separate passing warning in vijdqjgQVvQ at 06:30 is 141706."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -35466,13 +35544,31 @@
               "evidence": "title_string_id corrected from raw locale hash 2193190725 to Global.Text id 76439 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3160034,
+          "relation": "gives",
+          "title": "Wizard: Parts and Labor",
+          "title_string_id": 103656,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103655–103658. Karin sends the player to Osgood; his 116591 requires a purchase. 116375 names the hand-in. 384722 explicitly requires Wizard: Parts and Labor."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3160033
+        3160033,
+        3160034
       ],
       "quests_given_text": [
-        "Wizard: Rescue Mission (Wizard)"
+        "Wizard: Rescue Mission (Wizard)",
+        "Wizard: Parts and Labor (Wizard)"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -35743,6 +35839,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "quest_ids_given": [
@@ -35777,6 +35877,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "quests_given_text": [
@@ -35787,6 +35891,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 62; source cell: [client] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "quests_accepted": [
@@ -37496,7 +37604,8 @@
       "title_or_role": [],
       "roles": [
         "ambient",
-        "trainer"
+        "trainer",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -37507,8 +37616,8 @@
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Orb of Spectral Fire during Wizard: Parts and Labor (Global.Text 116591, 384722, 384723).",
+      "vendor_stock_reason": null,
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
@@ -37650,20 +37759,16 @@
         ],
         "roles": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part F. Other Sanctuary residents named only in client quest text, row 186 has no explicit source marker"
+            "kind": "client",
+            "evidence": "Global.Text 79014, 3227 Merchant, 116591 and 384723."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+            "kind": "video",
+            "evidence": "m0tNUY3z0AI 6–8s: Merchant on sidewalk beside Osgood."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) trainer classification follows the unchanged jobs.json trainer_npc_ids reference; the page may not give a trainer title"
+            "kind": "wiki",
+            "evidence": "fr_mob_Lavarius_Sparksizzle_b3bd8515.html: Wizard Weapons merchant, western side of Pixiewood Hills."
           }
         ],
         "enemy_kind": [
@@ -37710,14 +37815,30 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "client",
+            "evidence": "Global.Text 79014, 3227 Merchant, 116591 and 384723."
+          },
+          {
+            "kind": "video",
+            "evidence": "m0tNUY3z0AI 6–8s: Merchant on sidewalk beside Osgood."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Lavarius_Sparksizzle_b3bd8515.html: Wizard Weapons merchant, western side of Pixiewood Hills."
           }
         ],
         "vendor_stock_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part F. Other Sanctuary residents named only in client quest text, row 186 has no explicit source marker"
+            "kind": "client",
+            "evidence": "Global.Text 79014, 3227 Merchant, 116591 and 384723."
+          },
+          {
+            "kind": "video",
+            "evidence": "m0tNUY3z0AI 6–8s: Merchant on sidewalk beside Osgood."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Lavarius_Sparksizzle_b3bd8515.html: Wizard Weapons merchant, western side of Pixiewood Hills."
           }
         ],
         "services": [
@@ -42411,64 +42532,35 @@
               "evidence": "title_string_id corrected from raw locale hash 1406086208 to Global.Text id 22309 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
-        },
-        {
-          "quest_id": 3160034,
-          "title": "Wizard: Parts and Labor",
-          "title_string_id": 103656,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3160034 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2154900495 to Global.Text id 103656 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
         }
       ],
       "quest_ids_given": [
         3160017,
         3160019,
         3160024,
-        3160026,
-        3160034
+        3160026
       ],
       "quests_given_text": [
-        "Wizard: Reach Level 10; Wizard: Helping a Friend; Wizard: Reach Level 15; Wizard: Missing Student Sven; Wizard: Parts and Labor (Wizard); target of Wizard: Osgood as it Gets"
+        "Wizard: Reach Level 10; Wizard: Helping a Friend; Wizard: Reach Level 15; Wizard: Missing Student Sven (Wizard); target of Wizard: Osgood as it Gets"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3160034,
+          "title": "Wizard: Parts and Labor",
+          "title_string_id": 103656,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116373, 116591, 116375 and 103658 make Osgood the two-step destination and final receiver."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -42786,22 +42878,6 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3160034 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
           }
         ],
         "quest_ids_given": [
@@ -42880,44 +42956,36 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3160034 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 60; source cell: [client] [wiki]"
+            "evidence": "Global.Text 116373, 116591, 116375 and 103658 make Osgood the two-step destination and final receiver."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 60; source cell: [client] [wiki]"
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 116373, 116591, 116375 and 103658 make Osgood the two-step destination and final receiver."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 116373, 116591, 116375 and 103658 make Osgood the two-step destination and final receiver."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
           }
         ],
         "vendor_stock": [
@@ -43382,12 +43450,19 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2429 (NameId=10176, ModelId=398); fairy_sanctuary_m_01.adr contains the named variant."
+          }
         ]
       },
       "heading": 2.074912,
       "model_id": 398,
       "model_file_name": "fairy_sanctuary_m_01.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "sanctuary-m-03"
     },
     {
       "npc_id": 9000000170,
@@ -45554,12 +45629,19 @@
             "kind": "reconstructed",
             "evidence": "(R) T280: the quest-offer link is inferred, not recovered from a client greeting binding. Client locale block: title_string_id 415267 (Apples!), description_string_id 415268 names Pucca De'Flor, and this offer intro is locale row 415266 = title-1. Guide notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md line 93."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2426 (NameId=23790, ModelId=384); fairy_sanctuary_f.adr contains the named variant."
+          }
         ]
       },
       "heading": -2.236274,
       "model_id": 384,
       "model_file_name": "fairy_sanctuary_f.adr",
-      "greeting_string_id": 415266
+      "greeting_string_id": 415266,
+      "texture_alias": "sanctuary_03"
     },
     {
       "npc_id": 9500000516,
@@ -59824,39 +59906,23 @@
       ],
       "services_reason": null,
       "position": [
-        -2150.498818,
-        -32.948,
-        1041.435018
+        -1319.1,
+        -17.255,
+        309.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3485278377731611,
+        -0.58103516,
         0.0,
-        0.9372984296888399
+        0.81387846
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 16,
-          "poi_name": "Blackspore",
-          "match_score": 10
-        },
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        },
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 16 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) The registered minimap locates the player at X -1321.26, Z 310.06, not the actor. Approximate visible offset and facing, floor from zone_0.hgt.",
       "source": [
         {
           "kind": "client",
@@ -59873,6 +59939,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "-MqKL9895kc 00:26–00:28: straw hat, vest, skirt and interaction prompt at the Sanctuary road edge. yBwnL7jnweI 00:24–00:34 confirms the location and outfit."
         }
       ],
       "field_sources": {
@@ -60226,88 +60296,77 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
+            "kind": "video",
+            "evidence": "The placement index (2026-10-29) groups Tiger by name at Seaside. -MqKL9895kc 00:26–00:28: straw hat, vest, skirt and interaction prompt at the Sanctuary road edge. yBwnL7jnweI 00:24–00:34 confirms the location and outfit."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) The registered minimap locates the player at X -1321.26, Z 310.06, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The registered minimap locates the player at X -1321.26, Z 310.06, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured actor position."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) The registered minimap locates the player at X -1321.26, Z 310.06, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:26–00:28: straw hat, vest, skirt and interaction prompt at the Sanctuary road edge. yBwnL7jnweI 00:24–00:34 confirms the location and outfit."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "-MqKL9895kc 00:26–00:28: straw hat, vest, skirt and interaction prompt at the Sanctuary road edge. yBwnL7jnweI 00:24–00:34 confirms the location and outfit."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The registered minimap locates the player at X -1321.26, Z 310.06, not the actor. Approximate visible offset and facing, floor from zone_0.hgt."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI fallback; each filmed stop has a different minimap."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No startup AddNpc capture for this body."
           }
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000774 (same name)"
+            "kind": "video",
+            "evidence": "-MqKL9895kc 28s, 60s and 126s: straw hat, blue vest and yellow skirt, as at the Luau sale in yBwnL7jnweI 34s."
           }
         ],
         "model_file_name": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000774 (same name)"
-          }
-        ],
-        "body_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Review 2026-11-09 (P-vendor-stock): the body was removed because this Sanctuary record stands at the Blackspore POI 2 m from the Blackspore Tiger 9500000069; one Tiger per hub."
+            "kind": "client",
+            "evidence": "Models.txt 1799 human_m_tiger_the_party_animal_luau.agr; 1813 is the pet party and 1963 the holiday variant."
           }
         ]
       },
-      "model_id": null,
-      "model_file_name": null,
-      "body_reason": "(R) Review 2026-11-09 (P-vendor-stock): the body was removed. This Sanctuary record stands at the Blackspore POI 2 m from the Blackspore Tiger (9500000069), which keeps the body and the shop; one Tiger per hub. It is drawn again when a Sanctuary placement is found."
+      "model_id": 1799,
+      "model_file_name": "human_m_tiger_the_party_animal_luau.agr"
     },
     {
       "npc_id": 9500000541,
@@ -63509,6 +63568,12 @@
             "evidence": "lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3563; lab/references/Sanctuary-main-20261019/src/Resources/Npcs.json Id=33333 (ModelId=151, ModelFileName=sg_treasure_chest_01.adr, NameId=5091)."
           }
         ],
+        "texture_alias": [
+          {
+            "kind": "client",
+            "evidence": "sg_treasure_chest_01.adr Default3 maps to sg_treasure_chest_03.dds, the gold and red filigree in vijdqjgQVvQ 06:34. Sanctuary-main-20261019@10f129e Npcs.json 33333 agrees."
+          }
+        ],
         "model_file_name": [
           {
             "kind": "legacy-data",
@@ -63524,6 +63589,7 @@
       },
       "heading": -1.56930697,
       "model_id": 151,
+      "texture_alias": "Default3",
       "model_file_name": "sg_treasure_chest_01.adr",
       "objective_ids": [
         "q3070046-o0",
@@ -63532,6 +63598,7 @@
     },
     {
       "npc_id": 9500001013,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Sanctuary Postboxes",
@@ -63601,6 +63668,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 238, 239, 240, 270, 302; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -64594,9 +64667,9 @@
       "position_w": 1.0,
       "rotation": [
         0.0,
+        -0.92052886455035,
         0.0,
-        0.0,
-        1.0
+        0.3906745570543893
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -64615,9 +64688,9 @@
       ],
       "capture_match": null,
       "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [-1358.0, -29.31, 159.8]: it stood 5 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at a Sanctuary-main Lua spawn: ../lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3633 spawnNpcWithGuid(33409, 100000033409); Sanctuary-main-20261019 src/Resources/Npcs.json Id=33409; the new spot is on walkable ground clear of props and other bodies.",
-      "heading": 0.0,
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "heading": -2.33886411,
+      "model_id": 384,
+      "model_file_name": "fairy_sanctuary_f.adr",
       "source": [
         {
           "kind": "wiki",
@@ -64808,7 +64881,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
           }
         ],
         "placement": [
@@ -64850,19 +64923,19 @@
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
           }
         ],
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
           }
         ],
         "greeting_reason": [
@@ -64870,9 +64943,23 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "sanctuary_02",
+      "tint_alias": "sanctuary_02_Purple"
     }
   ]
 }

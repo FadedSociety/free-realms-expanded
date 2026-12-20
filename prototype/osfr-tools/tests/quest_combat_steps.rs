@@ -11,8 +11,8 @@
 //!   zone ready.
 //!
 //! The quest catalogue is the production split loader over a scratch copy of `data/content`
-//! with one synthetic quest added, because no shipped quest uses the new step shapes yet (this
-//! piece enables none). Facts the fight engine does not report yet (`ability`, `item`, `area`,
+//! with a synthetic quest for isolated steps, plus the shipped quests below.
+//! Facts the fight engine does not report yet (`ability`, `item`, `area`,
 //! fight goals, freed captives) are covered next to their consumer, in
 //! `src/gameplay/quest_combat.rs`.
 #[path = "common/combat_scale.rs"]
@@ -383,6 +383,7 @@ fn enter_dungeon(
                 dormant: false,
             })
             .collect(),
+        material_nodes: Default::default(),
         run_save: None,
     });
     let kinds = rows
@@ -545,15 +546,13 @@ const SHIPPED_DEFEATS: &[(u32, usize, u32)] = &[
     (3_000_010, 0, 920_001),
     (3_000_029, 1, 3_156),
     (3_010_011, 0, 1_294),
-    (3_030_007, 0, 4_154), // L1192: the Hooligan Delinquent (930050 is the Alpha Wolf)
+
     (3_110_002, 0, 930_096),
 ];
 const SHIPPED_DUNGEONS: &[(u32, usize, u32)] = &[
     (3_000_024, 0, 14_080),
     (3_000_032, 0, 12_340),
-    (3_000_061, 0, 12_350),
-    (3_030_004, 1, 12_400),
-    (3_030_005, 0, 12_400),
+    (3_030_005, 1, RING), // Honor Lost: enter, win, return to Carlos.
 ];
 
 /// The shipped catalogue with `quest` active and every step before `step` done.
@@ -574,6 +573,103 @@ fn shipped_engine_at(quest: u32, step: usize) -> QuestEngine {
         },
     );
     QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(state)).unwrap()
+}
+
+fn hunt_kill(kind: u32, fight: u32, job: u32) -> QuestEvent {
+    let QuestEvent::Kill { mut fact } = kill_of(kind) else { unreachable!() };
+    fact.fight = Some(fight);
+    fact.job = job;
+    QuestEvent::Kill { fact }
+}
+
+#[test]
+fn warrior_warm_up_needs_warrior_defeats_and_rites_wait_for_morninglory() {
+    let mut warm = shipped_engine_at(3150002, 0);
+    for (kind, fight, job) in [(3592, 14055, 32), (46032, 14013, 32), (46032, 14055, 35), (34050, 14055, 35)] {
+        warm.on_event(hunt_kill(kind, fight, job)).unwrap();
+    }
+    assert_eq!(warm.progress(3150002).unwrap().counts, [0, 0]);
+    for kind in [46032, 34050, 46032, 46032] {
+        warm.on_event(hunt_kill(kind, 14055, 32)).unwrap();
+    }
+    assert_eq!(warm.progress(3150002).unwrap().counts, [3, 0]);
+
+    let mut rites = shipped_engine_at(3150003, 0);
+    rites.on_event(hunt_kill(950031, 14013, 32)).unwrap();
+    assert_eq!(rites.progress(3150003).unwrap().counts, [0, 0, 0]);
+    let mut rites = shipped_engine_at(3150003, 1);
+    for (kind, fight, job) in [(930073, 14013, 32), (950032, 14013, 32), (950033, 14013, 32),
+                               (950031, 14055, 32), (950031, 14013, 2)] {
+        rites.on_event(hunt_kill(kind, fight, job)).unwrap();
+    }
+    assert_eq!(rites.progress(3150003).unwrap().counts, [1, 0, 0]);
+    for _ in 0..7 { rites.on_event(hunt_kill(950031, 14013, 32)).unwrap(); }
+    let saved = serde_json::from_slice(&serde_json::to_vec(rites.state()).unwrap()).unwrap();
+    let mut rites = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
+    assert_eq!(rites.progress(3150003).unwrap().counts, [1, 7, 0]);
+    rites.on_event(hunt_kill(950031, 14013, 32)).unwrap();
+    assert_eq!(rites.progress(3150003).unwrap().counts, [1, 8, 0]);
+}
+
+#[test]
+fn archer_hunts_require_the_right_job_target_and_instance() {
+    for (id, step, fight, kind, other) in [
+        (3010026, 0, 14050, 3148, 1405098), // Sleepy Trainer is a separate side encounter.
+        (3010027, 2, 14011, 950023, 930068), // not the boss
+        (3010033, 0, 14119, 1411901, 425), // The outdoor model is not a duel victory.
+        (3010034, 0, 14008, 1400807, 3115), // Not Roughguards.
+    ] {
+        let mut engine = shipped_engine_at(id, step);
+        for event in [hunt_kill(kind, fight, 43), hunt_kill(kind, 14012, 35), hunt_kill(other, fight, 35)] {
+            assert!(!engine.on_event(event).unwrap().changed);
+        }
+        engine.on_event(hunt_kill(kind, fight, 35)).unwrap();
+        assert_eq!(engine.progress(id).unwrap().counts[step], 1);
+    }
+}
+
+#[test]
+fn remain_vigilant_shows_one_tracker_but_needs_two_different_bosses() {
+    use osfr_tools::quest_engine::{OutboundMessage::Quest, QuestMessage::*};
+    const ID: u32 = 3010028;
+    for (first, second) in [(1551, 2834), (2834, 1551)] {
+        let mut engine = shipped_engine_at(ID, 0);
+        assert!(!engine.on_event(hunt_kill(first, 14011, 35)).unwrap().changed);
+        let out = engine.on_event(hunt_kill(first, 14012, 35)).unwrap();
+        assert!(matches!(out.outbound.as_slice(), [Quest(ObjectiveUpdate { objective_id: 1, current: 1, .. })]));
+        let saved = serde_json::from_slice(&serde_json::to_vec(engine.state()).unwrap()).unwrap();
+        let mut engine = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
+        let packets = engine.active_login_packets(&BTreeSet::new()).unwrap();
+        let read = |p: &[u8], offset: usize| u32::from_le_bytes(p[offset..offset + 4].try_into().unwrap());
+        let fields: Vec<_> = packets.iter().filter(|p| read(p, 6) == ID).collect();
+        // QuestAdd: two rows (20472 and report), followed by one 49/8 and one 49/9.
+        assert_eq!(fields.iter().map(|p| p[2]).collect::<Vec<_>>(), [3, 8, 9]);
+        let add = fields[0];
+        assert_eq!([109, 121, 203, 207].map(|offset| read(add, offset)), [2, 20472, 1, 2]);
+        assert_eq!([read(fields[1], 10), read(fields[1], 14)], [1, 2]);
+        assert_eq!([read(fields[2], 10), read(fields[2], 14)], [1, 1]);
+        assert!(!engine.on_event(hunt_kill(first, 14012, 35)).unwrap().changed);
+        assert!(!engine.on_event(QuestEvent::TalkToNpc { npc_id: 9_000_000_163 }).unwrap().changed);
+        let out = engine.on_event(hunt_kill(second, 14012, 35)).unwrap();
+        assert!(matches!(out.outbound.as_slice(), [
+            Quest(ObjectiveUpdate { objective_id: 1, current: 2, .. }),
+            Quest(ObjectiveComplete { objective_id: 1, .. }),
+            Quest(ObjectiveActivated { objective_id: 3, .. }),
+        ]));
+        assert_eq!(engine.progress(ID).unwrap().counts, [1, 1, 0]);
+    }
+}
+
+#[test]
+fn jarvies_blocker_is_the_local_geomancer_on_a_wizard_only() {
+    let mut engine = shipped_engine_at(3160014, 2);
+    for (fight, job, credit) in [(14078, 12, false), (14118, 43, false), (14118, 12, true)] {
+        let QuestEvent::Kill { mut fact } = kill_of(950187) else { unreachable!() };
+        fact.job = job;
+        fact.fight = Some(fight);
+        engine.on_event(QuestEvent::Kill { fact }).unwrap();
+        assert_eq!(engine.progress(3160014).unwrap().counts[2], u32::from(credit));
+    }
 }
 
 /// Every step's required count, read from the shipped record itself.
@@ -602,6 +698,189 @@ fn engine_required(engine: &QuestEngine, quest: u32) -> Vec<u32> {
             .collect();
     }
     panic!("quest {quest} is not in data/content/quests");
+}
+
+#[test]
+fn vickis_bow_can_be_recovered_before_the_last_archer_but_is_not_a_report() {
+    let mut q = shipped_engine_at(3_010_014, 0);
+    let node = "quest-vicki-bow-q3010014";
+    assert!(q.wants_node(node));
+    q.on_event(QuestEvent::CollectNode { node_type: node.into() }).unwrap();
+    assert!(!q.wants_node(node));
+    q.on_event(QuestEvent::TalkToNpc { npc_id: 9_000_000_230 }).unwrap();
+    assert_eq!(q.progress(3_010_014).unwrap().counts, [0, 1, 0]);
+    assert_eq!(q.state().pending_turnin, None);
+}
+
+#[test]
+fn contracts_credit_later_targets_first_but_do_not_open_the_report_early() {
+    for (id, kind, fight, job, expected) in [
+        (3_010_010, 1300352, 12370, 35, vec![0, 0, 0, 1, 0]),
+        (3_010_031, 1401201, 14012, 35, vec![0, 1, 0]),
+        (3_110_008, 2529, 12365, 2, vec![0, 1, 0]),
+        (3_160_018, 1404503, 14045, 12, vec![0, 0, 1, 0]),
+        (3_160_025, 1404702, 14047, 12, vec![0, 1, 0]),
+    ] {
+        let mut engine = shipped_engine_at(id, 0);
+        let QuestEvent::Kill { mut fact } = kill_of(kind) else { unreachable!() };
+        fact.fight = Some(fight);
+        if matches!(job, 12 | 35) {
+            assert!(!engine.on_event(QuestEvent::Kill { fact: fact.clone() }).unwrap().changed);
+        }
+        fact.job = job;
+        engine.on_event(QuestEvent::Kill { fact }).unwrap();
+        engine.on_event(QuestEvent::TalkToNpc { npc_id: 9_500_000_360 }).unwrap();
+        assert_eq!(engine.progress(id).unwrap().counts, expected, "contract {id}");
+        assert_eq!(engine.state().pending_turnin, None);
+    }
+}
+
+#[test]
+fn a_delinquent_credits_only_the_matching_job_inside_the_club() {
+    let (jones, eddie) = (3_030_007, 3_010_010);
+    let mut state = shipped_engine_at(jones, 0).state().clone();
+    state.quests.insert(eddie, QuestProgress { status: QuestStatus::Active, counts: vec![0; 5] });
+    let mut q = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(state)).unwrap();
+    let QuestEvent::Kill { mut fact } = kill_of(4154) else { unreachable!() };
+    assert!(!q.on_event(QuestEvent::Kill { fact: fact.clone() }).unwrap().changed);
+    fact.fight = Some(14017);
+    q.on_event(QuestEvent::Kill { fact: fact.clone() }).unwrap();
+    assert_eq!(q.progress(jones).unwrap().counts, [1, 0]);
+    assert_eq!(q.progress(eddie).unwrap().counts, [0; 5]);
+    fact.job = 35;
+    fact.guid += 1;
+    q.on_event(QuestEvent::Kill { fact }).unwrap();
+    assert_eq!(q.progress(jones).unwrap().counts, [1, 0]);
+    assert_eq!(q.progress(eddie).unwrap().counts, [1, 0, 0, 0, 0]);
+}
+
+#[test]
+fn old_jones_and_hilforn_saves_keep_earned_steps_but_not_unmade_reports() {
+    let (jones, rank) = (3_030_007, 3_010_009);
+    let mut state = shipped_engine_at(jones, 0).state().clone();
+    state.quests.get_mut(&jones).unwrap().counts = vec![9];
+    state.quests.insert(rank, QuestProgress { status: QuestStatus::Active, counts: vec![1, 0] });
+    let load = |state| QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(state)).unwrap();
+    let active = load(state.clone());
+    assert_eq!(active.progress(jones).unwrap().counts, [9, 0]);
+    assert_eq!(active.progress(rank).unwrap().counts, [1, 0, 0]);
+    state.quests.get_mut(&jones).unwrap().counts = vec![15];
+    state.pending_turnin = Some(jones);
+    state.pending_turnin_actor = Some(9_000_000_121);
+    state.quests.insert(rank, QuestProgress { status: QuestStatus::Completed, counts: vec![1, 1] });
+    let restored = load(state);
+    assert_eq!(restored.progress(jones).unwrap().counts, [15, 1]);
+    assert_eq!(restored.state().pending_turnin, Some(jones));
+    assert_eq!(restored.progress(rank).unwrap().counts, [1; 3]);
+    assert_eq!(restored.progress(rank).unwrap().status, QuestStatus::Completed);
+}
+
+#[test]
+fn existing_yeti_credit_saturates_without_losing_the_other_hunts() {
+    let mut state = shipped_engine_at(3_110_008, 0).state().clone();
+    for yetis in [19, 25, 26, 36] {
+        state.quests.get_mut(&3_110_008).unwrap().counts = vec![20, 11, yetis];
+        let engine = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(state)).unwrap();
+        assert_eq!(engine.progress(3_110_008).unwrap().counts, [20, 11, yetis.min(25)]);
+        state = engine.state().clone();
+    }
+}
+
+#[test]
+fn old_petra_rank_saves_keep_the_rank_but_only_prior_reports_cover_fernando() {
+    const ID: u32 = 3030021;
+    let mut save = shipped_engine_at(ID, 0).state().clone();
+    let load = |s| QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(s)).unwrap();
+    for (status, pending, report) in [
+        (QuestStatus::Active, false, 0), (QuestStatus::Active, true, 1), (QuestStatus::Completed, false, 1),
+    ] {
+        save.quests.insert(ID, QuestProgress { status: status.clone(), counts: vec![1, report] });
+        save.pending_turnin = pending.then_some(ID);
+        save.pending_turnin_actor = pending.then_some(9_000_000_428);
+        let restored = load(save.clone());
+        let again = load(restored.state().clone());
+        assert_eq!(again.progress(ID).unwrap().counts, [1, report, report]);
+        assert_eq!(again.progress(ID).unwrap().status, status);
+        assert_eq!(again.state().pending_turnin, save.pending_turnin);
+    }
+}
+
+#[test]
+fn hello_fernando_needs_real_brawler_hunts_not_the_gate_or_generic_snakes() {
+    const ID: u32 = 3030022;
+    let mut q = shipped_engine_at(ID, 0);
+    for (kind, fight, job) in [
+        (950022, 14010, 43), (1294, 14010, 35), (4419, 14038, 43), (950100, 14038, 43),
+        (950101, 14038, 43), (1403801, 14042, 43), (1403802, 14038, 32),
+    ] {
+        assert!(!q.on_event(hunt_kill(kind, fight, job)).unwrap().changed);
+    }
+    for _ in 0..5 { q.on_event(hunt_kill(1403802, 14038, 43)).unwrap(); }
+    q.on_event(hunt_kill(1403801, 14038, 43)).unwrap();
+    q.on_event(QuestEvent::TalkToNpc { npc_id: 9_500_000_785 }).unwrap();
+    assert_eq!(q.progress(ID).unwrap().counts, [0, 1, 4, 0]);
+    assert_eq!(q.state().pending_turnin, None);
+}
+#[test]
+fn old_petra_referrals_keep_one_earned_handin_and_never_reopen_paid_history() {
+    let (first, second) = (3_030_009, 3_030_019);
+    let mut state = shipped_engine_at(first, 0).state().clone();
+    state.quests.insert(second, QuestProgress { status: QuestStatus::Active, counts: vec![1] });
+    state.selected_quest_id = Some(first);
+    state.pending_turnin = Some(second);
+    state.pending_turnin_actor = Some(9_000_000_428);
+    let load = |s| QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(s)).unwrap();
+    let q = load(state.clone());
+    assert!(q.progress(first).is_none());
+    assert_eq!(q.state().pending_turnin, Some(second));
+    assert_eq!(q.state().selected_quest_id, None);
+    state.selected_quest_id = Some(second);
+    state.quests.insert(first, QuestProgress { status: QuestStatus::Completed, counts: vec![1] });
+    let q = load(state);
+    assert_eq!(q.progress(first).unwrap().status, QuestStatus::Completed);
+    assert!(q.progress(second).is_none());
+    assert_eq!(q.state().pending_turnin, None);
+    assert_eq!(q.state().pending_turnin_actor, None);
+}
+
+#[test]
+fn annes_old_clear_and_new_partial_progress_are_distinct_on_reload() {
+    let quest = 3_000_061;
+    let mut engine = shipped_engine_at(quest, 0);
+    assert!(!engine.on_event(QuestEvent::CompleteDungeon { encounter_id: 12_350 }).unwrap().changed);
+    assert!(!engine.on_event(kill_of(930_071)).unwrap().changed);
+    for (old, expected) in [
+        (vec![0], [0, 0]), (vec![1], [6, 0]), (vec![1, 0], [1, 0]), (vec![5, 0], [5, 0]),
+    ] {
+        let mut saved = engine.state().clone();
+        saved.quests.get_mut(&quest).unwrap().counts = old;
+        for _ in 0..2 {
+            let restored = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
+            assert_eq!(restored.progress(quest).unwrap().counts, expected);
+            saved = restored.state().clone();
+        }
+    }
+    let mut saved = engine.state().clone();
+    saved.quests.get_mut(&quest).unwrap().counts = vec![1];
+    saved.pending_turnin = Some(quest);
+    let restored = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
+    assert_eq!(restored.progress(quest).unwrap().counts, [6, 1]);
+    assert_eq!(restored.state().pending_turnin, Some(quest));
+}
+
+#[test]
+fn honor_lost_requires_entry_before_one_mongo_win() {
+    const HONOR_LOST: u32 = 3_030_005;
+    let mut engine = shipped_engine_at(HONOR_LOST, 0);
+    let won = || QuestEvent::CompleteDungeon { encounter_id: RING };
+    assert!(!engine.on_event(won()).unwrap().changed);
+    assert!(!engine.on_event(QuestEvent::EnterFight { fight_id: 12_340 }).unwrap().changed);
+    assert_eq!(engine.progress(HONOR_LOST).unwrap().counts, [0, 0, 0]);
+    assert!(engine.on_event(QuestEvent::EnterFight { fight_id: RING }).unwrap().changed);
+    assert_eq!(engine.progress(HONOR_LOST).unwrap().counts, [1, 0, 0]);
+    assert!(engine.on_event(won()).unwrap().changed);
+    assert!(!engine.on_event(won()).unwrap().changed);
+    assert_eq!(engine.progress(HONOR_LOST).unwrap().counts, [1, 1, 0]);
 }
 
 #[test]

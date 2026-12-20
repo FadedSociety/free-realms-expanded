@@ -42,6 +42,8 @@ pub struct Card {
     /// The details' own flag: set, the client refreshes the running game (`HandlerMiniGameStatus_Populate`)
     /// instead of opening the start screen (`HandleMiniGameStart`).
     pub launch: bool,
+    pub marketplace_id: i32,
+    pub ads: Vec<i32>,
 }
 
 struct Reader<'a> {
@@ -151,11 +153,16 @@ pub fn read_card(card: &[u8]) -> Card {
     let goals = (0..count)
         .map(|_| {
             let (key, name, description) = (r.i32(), r.i32(), r.i32());
-            r.u8();
+            let bonus = r.u8();
             r.bundle();
             let counters = [(); 4].map(|()| r.i32());
             r.u8();
             let category = r.i32();
+            assert_eq!(
+                bonus,
+                u8::from(category == 4),
+                "results and Goals panel disagree on bonus status for {key}"
+            );
             CardGoal {
                 key,
                 name,
@@ -176,8 +183,10 @@ pub fn read_card(card: &[u8]) -> Card {
     r.take(2);
     // 00aa32d0
     let launch = r.u8() != 0;
-    r.i32();
-    r.empty_list("int tree");
+    let marketplace_id = r.i32();
+    let count = r.i32();
+    assert!((0..=osfr_tools::offer_boosts::MAX_ADS as i32).contains(&count));
+    let ads = (0..count).map(|_| r.i32()).collect();
     assert_eq!(r.at, card.len(), "the client reads the card to its last byte or drops it");
     Card {
         id,
@@ -187,5 +196,7 @@ pub fn read_card(card: &[u8]) -> Card {
         preview,
         goals,
         launch,
+        marketplace_id,
+        ads,
     }
 }

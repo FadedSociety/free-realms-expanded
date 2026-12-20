@@ -380,7 +380,7 @@ fn node_types_and_pools_pin_the_client_props() {
         assert_eq!(node_type.model_id, model_id, "{key} model");
         assert_eq!(node_type.scale, 1.0, "{key} scale");
         assert_eq!(node_type.interact_range, 12, "{key} interact range");
-        assert_eq!(node_type.composite_effect_id, 5386, "{key} effect");
+        assert_eq!(node_type.show_pickup_effect, key == "box-o-rocks", "{key} sparkle");
         assert_eq!(node_type.cursor_id, 17, "{key} cursor");
         assert_eq!(node_type.placement_y_offset, 0.0, "{key} y offset");
         assert!(node_type.drop_table.is_empty(), "{key} grants an item");

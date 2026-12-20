@@ -142,6 +142,15 @@
       },
       "source": "(R) rc-0136 pacing for Shady Smugglers: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
     },
+    "14017": {
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) Same local swing and heart budget as the other fixed clearing packs. No additional waves or delays: NxCRMj7CYrM 536–572s shows the three groups in one visit."
+    },
     "14021": {
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
@@ -175,6 +184,16 @@
       },
       "source": "(R) rc-0136 pacing for Tormented Spirits!: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 5 waves 15 s apart"
     },
+    "14028": {
+      "wave_gap_ms": 8500,
+      "attack_ms": 2300,
+      "heals": {
+        "chance": 0.8,
+        "budget_pct": 400,
+        "cooldown_ms": 3000
+      },
+      "source": "(R) Crafty Robgoblins: keep the four authored packs and their 20 kills. Use the field approach, recovery interval, swing cadence and capped heart drops for solo play."
+    },
     "14033": {
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
@@ -183,8 +202,8 @@
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) rc-0136 pacing for Ice Troll Scout: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 15 s apart",
-      "waves": 4
+      "source": "(R) rc-0136: four waves of normal guards with one tough Scout ended in 53 s for the level 3 solo Brawler. Cycle one more pack, retaining the natural health curve and shared mobile wave gap.",
+      "waves": 5
     },
     "14038": {
       "waves": 5,
@@ -240,16 +259,6 @@
       },
       "source": "(R) rc-0136 pacing for Explosive Robgoblins: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
     },
-    "14070": {
-      "wave_gap_ms": 15000,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 0.8,
-        "budget_pct": 400,
-        "cooldown_ms": 3000
-      },
-      "source": "(R) rc-0136 pacing for Moldy Shamblers: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
-    },
     "14078": {
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
@@ -261,17 +270,7 @@
       "source": "(R) rc-0136 pacing for Robgoblin Geomancer: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 4 waves 15 s apart",
       "waves": 5
     },
-    "14017": {
-      "wave_gap_ms": 15000,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 1.0,
-        "budget_pct": 500,
-        "cooldown_ms": 2000
-      },
-      "source": "(R) L1198 pacing for Hooligan Brawling Club (L1192): Hooligan Bullies' row (the same hooligan fight shape) with 4 waves 15 s apart, so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); the owner kept the natural enemy curve (2026-11-13), so pace comes from waves; every value is local balance",
-      "waves": 5
-    },
+
     "14080": {
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
@@ -383,7 +382,6 @@
       "source": "(R) A72 B5 (2026-11-30) pacing for fight 14081: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     },
     "14082": {
-      "waves": 6,
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
       "heals": {
@@ -391,10 +389,9 @@
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) A72 B5 (2026-11-30) pacing for fight 14082: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
+      "source": "Yoxys3l0-vg: ten Corrupted Floren present on entry; do not cycle new waves. (R) Retain local combat cadence and healing budget."
     },
     "14083": {
-      "waves": 6,
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
       "heals": {
@@ -402,7 +399,7 @@
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) A72 B5 (2026-11-30) pacing for fight 14083: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
+      "source": "F_b-gUl6Pgs: Niobe summons one team of three, not six waves. (R) Retain local combat cadence and healing budget."
     },
     "14084": {
       "waves": 6,
@@ -436,17 +433,6 @@
         "cooldown_ms": 3000
       },
       "source": "(R) A72 B5 (2026-11-30) pacing for fight 14086: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
-    },
-    "14087": {
-      "waves": 6,
-      "wave_gap_ms": 15000,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 0.8,
-        "budget_pct": 400,
-        "cooldown_ms": 3000
-      },
-      "source": "(R) A72 B5 (2026-11-30) pacing for fight 14087: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 3 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     },
     "14088": {
       "waves": 6,
@@ -569,17 +555,6 @@
       },
       "source": "(R) A72 B5 (2026-11-30) pacing for fight 14097: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 2 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     },
-    "14098": {
-      "waves": 6,
-      "wave_gap_ms": 15000,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 0.8,
-        "budget_pct": 400,
-        "cooldown_ms": 3000
-      },
-      "source": "(R) A72 B5 (2026-11-30) pacing for fight 14098: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 2 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
-    },
     "14099": {
       "waves": 6,
       "wave_gap_ms": 15000,
@@ -646,17 +621,6 @@
       },
       "source": "(R) A72 B5 (2026-11-30) pacing for fight 14104: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 4 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     },
-    "14105": {
-      "waves": 6,
-      "wave_gap_ms": 15000,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 0.8,
-        "budget_pct": 400,
-        "cooldown_ms": 3000
-      },
-      "source": "(R) A72 B5 (2026-11-30) pacing for fight 14105: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 4 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
-    },
     "14106": {
       "waves": 6,
       "wave_gap_ms": 15000,
@@ -721,7 +685,33 @@
         "cooldown_ms": 3000
       },
       "source": "(R) A72 B5 (2026-11-30): fight 14111 is fight 14033 at a second starter spot, paced as 14033",
-      "waves": 4
+      "waves": 5
+    },
+    "14113": {
+      "attack_ms": 2300,
+      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
+      "source": "(R) Cake-Eating Cakelings: groups are present together as in a1p2wZhNao0 0:22. No repeat waves."
+    },
+    "14114": {
+      "attack_ms": 2300,
+      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
+      "source": "(R) Cakenstein Attacks!: the boss's health controls the adds."
+    },
+    "14115": {
+      "attack_ms": 2300,
+      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
+      "source": "(R) Bigfoot Defender: four counselors arrive together. Optional bears."
+    },
+    "14116": {
+      "attack_ms": 2300,
+      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
+      "source": "(R) Bigfoot’s Lair: boss plus nearby bears. Scale from level 5, with the existing solo recovery budget."
+    },
+    "14118": {
+      "waves": 3,
+      "wave_gap_ms": 8500,
+      "attack_ms": 2300,
+      "source": "(R) Jarvie: keep all nine legacy slots and three original packs. Use the shared regrouping interval without recycling waves or multiplying enemy HP."
     }
   }
 }

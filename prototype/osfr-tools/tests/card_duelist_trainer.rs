@@ -199,8 +199,9 @@ fn learning_card_duelist_unlocks_profile_120_once() {
     );
 
     let learned_save = saved(&game);
-    let again = learn_card_duelist(&mut game, &sam, 2_000);
-    assert!(!again.changed && said(&again, "already know"));
+    let menu = interact(&mut game, &sam, SAM, 2_000);
+    assert!(!labels(&menu).contains(&BECOME_A_CARD_DUELIST));
+    assert!(labels(&menu).contains(&TALK_LABEL));
     assert_eq!(
         saved(&game),
         learned_save,
@@ -209,8 +210,8 @@ fn learning_card_duelist_unlocks_profile_120_once() {
 
     let mut game = fixture.reload_serialized(&game);
     assert_eq!(saved(&game), learned_save, "reload changed the save");
-    let again = learn_card_duelist(&mut game, &sam, 3_000);
-    assert!(!again.changed && said(&again, "already know"));
+    let menu = interact(&mut game, &sam, SAM, 3_000);
+    assert!(!labels(&menu).contains(&BECOME_A_CARD_DUELIST));
     assert_eq!(saved(&game), learned_save);
 }
 

@@ -12,19 +12,13 @@
   "place": {
     "zone": 1236,
     "arena": "bw_corrupted_vale",
-    "arrive": [
-      149.6,
-      -1.55,
-      154.65
-    ],
-    "exit_door": [
-      102.46,
-      -33.7,
-      436.5
-    ]
+    "arrive": [150, -1.4, 155],
+    "heading": [-0.56745, 0, 0.82341],
+    "exit_door": [121, -31.4, 443],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 5,
+    "knockouts": 15,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -37,402 +31,177 @@
     }
   },
   "kinds": {
-    "corrupted_wolf": {
-      "definition_id": 1305201,
-      "name": "Corrupted Wolf",
-      "name_id": 6285,
-      "model_id": 177,
-      "rank": "normal"
+    "hound": {
+      "definition_id": 1305201, "name": "Corrupted Hound", "name_id": 18877, "model_id": 175,
+      "rank": "normal", "nameplate": "normal", "max_health": 4200, "scale": 0.8,
+      "behaviour": {"notice": 14, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}
     },
-    "gloam_hound": {
-      "definition_id": 1305202,
-      "name": "Gloam Hound",
-      "name_id": 437671,
-      "model_id": 3317,
-      "rank": "normal"
+    "vulture": {
+      "definition_id": 1305202, "name": "Bristlewood Vulture", "name_id": 73654, "model_id": 343,
+      "rank": "normal", "nameplate": "normal", "max_health": 3600,
+      "behaviour": {"notice": 13, "move_speed": 5.5, "stance": {"move": "chase", "attack": "melee"}}
+    },
+    "vale_fateeater": {
+      "definition_id": 1305203, "name": "Howling Fate-eater", "name_id": 130274, "model_id": 175,
+      "rank": "tough", "nameplate": "normal", "max_health": 15500, "scale": 1.2,
+      "power_up_table": "vale_fateeater", "overhead_effect_id": 5655,
+      "behaviour": {
+        "notice": 14, "move_speed": 5.5, "stance": {"move": "chase", "attack": "bite"},
+        "rules": [
+          {"id": "flame", "when": {"engaged": {}}, "once": true, "do": [{"attack": {"id": "vale_blue_flame"}}]}
+        ]
+      }
+    },
+    "savage": {
+      "definition_id": 1305204, "name": "Savage", "name_id": 77008, "model_id": 175,
+      "rank": "elite", "nameplate": "normal", "max_health": 19000, "scale": 1.45,
+      "power_up_table": "vale_fateeater",
+      "behaviour": {"notice": 15, "move_speed": 6, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "greater": {
+      "definition_id": 1305205, "name": "Greater Corrupted Hound", "name_id": 19607, "model_id": 175,
+      "rank": "elite", "nameplate": "normal", "max_health": 17000, "scale": 1.35,
+      "overhead_effect_id": 5655, "wake_effect_id": 44,
+      "behaviour": {"notice": 30, "move_speed": 6.5, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "corrupted_artifact": {
+      "definition_id": 1305206, "name": "Corrupted Artifact", "name_id": 419733, "model_id": 3965,
+      "rank": "object", "nameplate": "normal", "max_health": 3000, "target_radius": 1.1,
+      "scale": 0.85, "death_effect_id": 5388,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+    },
+    "chest": {
+      "definition_id": 1305210, "name": "Treasure Chest", "name_id": 5091, "model_id": 151,
+      "rank": "object", "side": "ally",
+      "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424596, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 25}}
     },
     "mysterious_stranger": {
-      "definition_id": 1305225,
-      "name": "Mysterious Stranger",
-      "name_id": 18891,
-      "model_id": 733,
-      "rank": "dungeon_boss",
-      "boss": true
+      "definition_id": 1305225, "name": "Mysterious Stranger", "name_id": 18891, "model_id": 733,
+      "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "max_health": 62000,
+      "boss_bar_hit_to_results": true, "overhead_effect_id": 5486, "death_effect_id": 16296,
+      "behaviour": {"mode": "stationary", "notice": 27, "stance": {"move": "hold", "attack": "vale_fire_column"}}
     }
   },
   "actors": {
-    "g1": {
-      "definition": "corrupted_wolf",
-      "at": [
-        140.01,
-        2.22,
-        186.79
-      ],
-      "heading": 3.106,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "gloam_hound",
-      "at": [
-        140.01,
-        3.16,
-        183.96
-      ],
-      "heading": 3.089,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "corrupted_wolf",
-      "at": [
-        140.04,
-        1.69,
-        189.15
-      ],
-      "heading": 3.116,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "gloam_hound",
-      "at": [
-        139.7,
-        0.67,
-        197.7
-      ],
-      "heading": 3.11,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "gloam_hound",
-      "at": [
-        165.95,
-        -1.45,
-        249.3
-      ],
-      "heading": -2.277,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "corrupted_wolf",
-      "at": [
-        167.15,
-        -1.44,
-        252.66
-      ],
-      "heading": -2.435,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "gloam_hound",
-      "at": [
-        169.71,
-        -2.47,
-        250.9
-      ],
-      "heading": -2.175,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "corrupted_wolf",
-      "at": [
-        163.52,
-        -1.49,
-        245.92
-      ],
-      "heading": -2.036,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "corrupted_wolf",
-      "at": [
-        231.83,
-        -15.04,
-        256.64
-      ],
-      "heading": -2.102,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "gloam_hound",
-      "at": [
-        229.67,
-        -14.81,
-        258.62
-      ],
-      "heading": -2.369,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "corrupted_wolf",
-      "at": [
-        233.6,
-        -14.92,
-        258.73
-      ],
-      "heading": -2.168,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "gloam_hound",
-      "at": [
-        229.54,
-        -14.85,
-        254.82
-      ],
-      "heading": -2.051,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "gloam_hound",
-      "at": [
-        275.91,
-        -14.68,
-        311.56
-      ],
-      "heading": 2.425,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "corrupted_wolf",
-      "at": [
-        278.09,
-        -14.49,
-        313.7
-      ],
-      "heading": 2.661,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "gloam_hound",
-      "at": [
-        272.58,
-        -14.92,
-        312.65
-      ],
-      "heading": 2.311,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "corrupted_wolf",
-      "at": [
-        276.96,
-        -13.96,
-        307.37
-      ],
-      "heading": 2.204,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "corrupted_wolf",
-      "at": [
-        231.8,
-        -20.69,
-        361.05
-      ],
-      "heading": 2.548,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "gloam_hound",
-      "at": [
-        229.09,
-        -21.01,
-        360.96
-      ],
-      "heading": 2.377,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "corrupted_wolf",
-      "at": [
-        232.7,
-        -20.16,
-        358.05
-      ],
-      "heading": 2.443,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "gloam_hound",
-      "at": [
-        230.0,
-        -21.0,
-        367.5
-      ],
-      "heading": 2.663,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "gloam_hound",
-      "at": [
-        184.25,
-        -34.37,
-        410.04
-      ],
-      "heading": 3.125,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "corrupted_wolf",
-      "at": [
-        181.43,
-        -34.2,
-        409.39
-      ],
-      "heading": 2.81,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g23": {
-      "definition": "gloam_hound",
-      "at": [
-        184.32,
-        -33.78,
-        406.0
-      ],
-      "heading": 3.127,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g24": {
-      "definition": "corrupted_wolf",
-      "at": [
-        181.47,
-        -34.46,
-        413.17
-      ],
-      "heading": 2.909,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "mysterious_stranger",
-      "at": [
-        108.25,
-        -33.86,
-        423.6
-      ],
-      "heading": 3.042,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.1
-    }
+    "bridge_end_1": {"definition": "hound", "at": [153, 1.7, 238], "heading": -2.6, "tint_alias": "mauthedog_mud"},
+    "bridge_end_2": {"definition": "hound", "at": [150, 1.4, 247], "heading": -2.8, "tint_alias": "mauthedog_mud"},
+    "bridge_end_3": {"definition": "vulture", "at": [162, -0.4, 251], "heading": -2.3},
+    "bridge_end_4": {"definition": "hound", "at": [165, -0.7, 256], "heading": -2.1, "tint_alias": "mauthedog_mud"},
+    "underpass_1": {"definition": "hound", "at": [163, -15.1, 203], "heading": 1.3, "tint_alias": "mauthedog_mud"},
+    "underpass_2": {"definition": "vulture", "at": [170, -16.1, 193], "heading": 0.6},
+    "underpass_3": {"definition": "hound", "at": [172, -15, 201], "heading": 0.5, "tint_alias": "mauthedog_mud"},
+    "underpass_4": {"definition": "vale_fateeater", "at": [175, -15.9, 195], "heading": 0.2, "tint_alias": "mauthedog_grape"},
+    "dig_1": {"definition": "hound", "at": [208, -10.3, 179], "heading": -0.7, "tint_alias": "mauthedog_mud"},
+    "dig_2": {"definition": "vulture", "at": [204, -11.4, 181], "heading": -0.5},
+    "dig_3": {"definition": "hound", "at": [204, -10.3, 174], "heading": -0.4, "tint_alias": "mauthedog_mud"},
+    "dig_chest": {"definition": "chest", "at": [189, -14.6, 180], "heading": -0.2},
+    "descent_1": {"definition": "hound", "at": [181, -15.2, 229], "heading": 0.3, "tint_alias": "mauthedog_mud"},
+    "descent_2": {"definition": "vulture", "at": [201, -14.3, 226], "heading": -0.2},
+    "descent_3": {"definition": "hound", "at": [212, -13.5, 237], "heading": -0.5, "tint_alias": "mauthedog_mud"},
+    "savage": {"definition": "savage", "at": [249, -15.2, 269], "heading": -2.0, "tint_alias": "mauthedog_green"},
+    "bend_1": {"definition": "hound", "at": [252, -13.5, 264], "heading": -1.5, "tint_alias": "mauthedog_mud"},
+    "bend_2": {"definition": "vulture", "at": [257, -15.1, 280], "heading": -1.9},
+    "bend_3": {"definition": "hound", "at": [260, -12.4, 271], "heading": -1.5, "tint_alias": "mauthedog_mud"},
+    "crest_01": {"definition": "hound", "at": [278, -14, 308], "heading": -2.7, "tint_alias": "mauthedog_mud"},
+    "crest_02": {"definition": "hound", "at": [282, -13.9, 311], "heading": -2.4, "tint_alias": "mauthedog_mud"},
+    "crest_03": {"definition": "hound", "at": [279, -14.2, 315], "heading": -2.1, "tint_alias": "mauthedog_mud"},
+    "crest_04": {"definition": "hound", "at": [285, -12.2, 316], "heading": -2.0, "tint_alias": "mauthedog_mud"},
+    "crest_05": {"definition": "hound", "at": [278, -13.5, 320], "heading": -1.5, "tint_alias": "mauthedog_mud"},
+    "crest_06": {"definition": "hound", "at": [289, -10.6, 319], "heading": -1.8, "tint_alias": "mauthedog_mud"},
+    "crest_07": {"definition": "hound", "at": [292, -9.4, 322], "heading": -1.7, "tint_alias": "mauthedog_mud"},
+    "crest_08": {"definition": "hound", "at": [288, -8.8, 325], "heading": -1.9, "tint_alias": "mauthedog_mud"},
+    "crest_09": {"definition": "hound", "at": [284, -10.6, 322], "heading": -1.6, "tint_alias": "mauthedog_mud"},
+    "crest_10": {"definition": "hound", "at": [291, -8.2, 328], "heading": -2.3, "tint_alias": "mauthedog_mud"},
+    "crest_11": {"definition": "hound", "at": [275, -14.7, 310], "heading": -2.8, "tint_alias": "mauthedog_mud"},
+    "side_path_1": {"definition": "hound", "at": [291, -18.6, 365], "heading": -2.7, "tint_alias": "mauthedog_mud"},
+    "side_path_2": {"definition": "vulture", "at": [289, -19.9, 370], "heading": -2.8},
+    "side_path_3": {"definition": "hound", "at": [285, -20, 375], "heading": -2.6, "tint_alias": "mauthedog_mud"},
+    "side_path_4": {"definition": "vale_fateeater", "at": [277, -20, 383], "heading": -2.0, "tint_alias": "mauthedog_grape"},
+    "side_path_5": {"definition": "vulture", "at": [269, -20, 390], "heading": -2.4},
+    "arch_1": {"definition": "vulture", "at": [245, -20, 340], "heading": 2.3},
+    "arch_2": {"definition": "vulture", "at": [235, -20, 350], "heading": 2.1},
+    "arch_3": {"definition": "vulture", "at": [238, -20, 346], "heading": 2.5},
+    "arch_4": {"definition": "hound", "at": [232, -20, 355], "heading": 2.1, "tint_alias": "mauthedog_mud"},
+    "arch_5": {"definition": "vulture", "at": [241, -20, 349], "heading": 2.4},
+    "ruins_1": {"definition": "hound", "at": [195, -34.4, 406], "heading": 3.0, "tint_alias": "mauthedog_mud"},
+    "ruins_2": {"definition": "vulture", "at": [196, -34.3, 409], "heading": 2.9},
+    "ruins_3": {"definition": "hound", "at": [187, -33.9, 404], "heading": 2.8, "tint_alias": "mauthedog_mud"},
+    "ruins_4": {"definition": "vulture", "at": [191, -34.7, 412], "heading": 3.0},
+    "ruins_5": {"definition": "hound", "at": [168, -29.5, 355], "heading": 0.3, "tint_alias": "mauthedog_mud"},
+    "ruins_6": {"definition": "vulture", "at": [166, -30.2, 367], "heading": 0.7},
+    "ruins_7": {"definition": "hound", "at": [172, -29.9, 359], "heading": 0.5, "tint_alias": "mauthedog_mud"},
+    "ruins_8": {"definition": "vulture", "at": [177, -30.5, 366], "heading": 0.2},
+    "basin_1": {"definition": "vale_fateeater", "at": [162, -34.2, 403], "heading": 2.7, "tint_alias": "mauthedog_grape"},
+    "basin_2": {"definition": "hound", "at": [155, -34, 409], "heading": 2.9, "tint_alias": "mauthedog_mud"},
+    "basin_3": {"definition": "vulture", "at": [142, -35, 403], "heading": 2.1},
+    "basin_4": {"definition": "hound", "at": [148, -34.4, 409], "heading": 2.7, "tint_alias": "mauthedog_mud"},
+    "basin_5": {"definition": "vulture", "at": [153, -34.2, 400], "heading": 2.5},
+    "tree_1": {"definition": "vulture", "at": [96, -31.9, 401], "heading": 0.8},
+    "tree_2": {"definition": "vulture", "at": [103, -32.1, 400], "heading": 1.0},
+    "pool_1": {"definition": "hound", "at": [107, -34, 411], "heading": 1.1, "tint_alias": "mauthedog_mud"},
+    "pool_2": {"definition": "vale_fateeater", "at": [127, -34.2, 412], "heading": 1.9, "tint_alias": "mauthedog_grape"},
+    "pool_3": {"definition": "hound", "at": [132, -32.7, 419], "heading": 2.2, "tint_alias": "mauthedog_mud"},
+    "artifact_1": {"definition": "corrupted_artifact", "at": [155, 0.6, 241]},
+    "artifact_2": {"definition": "corrupted_artifact", "at": [191, -13.6, 194]},
+    "artifact_3": {"definition": "corrupted_artifact", "at": [211, -12.9, 224]},
+    "artifact_4": {"definition": "corrupted_artifact", "at": [291, -8, 331]},
+    "artifact_5": {"definition": "corrupted_artifact", "at": [264, -20, 386]},
+    "artifact_6": {"definition": "corrupted_artifact", "at": [218, -25.6, 379]},
+    "artifact_7": {"definition": "corrupted_artifact", "at": [232, -26.3, 416]},
+    "artifact_8": {"definition": "corrupted_artifact", "at": [194, -34, 418]},
+    "artifact_9": {"definition": "corrupted_artifact", "at": [184, -31.1, 359]},
+    "sentinel": {"definition": "greater", "at": [118, -31.3, 445], "heading": 3.14, "tint_alias": "mauthedog_black", "dormant": true, "tags": ["greater", "first_guard"]},
+    "left_1": {"definition": "greater", "at": [115, -31.2, 448], "heading": 2.8, "tint_alias": "mauthedog_black", "dormant": true, "tags": ["greater", "first_pair"]},
+    "right_1": {"definition": "greater", "at": [121, -30.8, 448], "heading": -2.8, "tint_alias": "mauthedog_black", "dormant": true, "tags": ["greater", "first_pair"]},
+    "left_2": {"definition": "greater", "at": [114, -31.4, 446], "heading": 2.9, "tint_alias": "mauthedog_black", "dormant": true, "tags": ["greater", "last_pair"]},
+    "right_2": {"definition": "greater", "at": [122, -30.7, 450], "heading": -2.8, "tint_alias": "mauthedog_black", "dormant": true, "tags": ["greater", "last_pair"]},
+    "boss": {"definition": "mysterious_stranger", "at": [118, -31, 448], "heading": 3.14, "boss": true, "protection": {"tag": "greater", "damage_percent": 0}}
   },
-  "points": {
-    "w1": [
-      [
-        105.17,
-        -34.28,
-        423.85
-      ],
-      [
-        107.24,
-        -34.11,
-        418.24
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "gloam_hound",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "corrupted_wolf",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "points": {"pool": [[118, -31, 448]]},
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 18908,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 18908, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 430443, "target": {"definition": "corrupted_artifact"}, "count": 9, "bonus": true}
   ],
   "script": [
     {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
+      "id": "defend_ruins", "when": {"player_within": {"point": "pool", "m": 27}},
+      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 19973, "how": "red"}}, {"wake": {"tag": "first_guard"}}]
+    },
+    {
+      "id": "fight_back", "when": {"health_below": {"tag": "actor:boss", "pct": 100}}, "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 19972, "how": "red"}}]
+    },
+    {
+      "id": "summon_hounds", "when": {"health_below": {"tag": "actor:boss", "pct": 60}}, "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 35761, "how": "red"}}, {"wake": {"tag": "first_pair"}}]
+    },
+    {
+      "id": "last_stand", "when": {"health_below": {"tag": "actor:boss", "pct": 20}}, "once": true,
+      "do": [{"on": "actor:boss", "say": {"text_id": 35764, "how": "red"}}, {"wake": {"tag": "last_pair"}}]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 30,
+    "job_xp": 173,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76244, 76245, 76246, 76247, 76248, 76249],
+      "11": [76114, 76115, 76116, 76117, 76118, 76119],
+      "12": [76434, 76437, 76438, 76441],
+      "32": [76354, 76355, 76356, 76357, 76358, 76359],
+      "35": [75768, 75769, 75770, 75771, 75772, 75773],
+      "43": [75889, 75890, 75891, 75892, 75893, 75894]
+    },
     "wheel": [
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 2},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 11},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 12},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 32},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 35},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85, "job": 43},
+      {"item_id": 378, "name_id": 2404, "icon_id": 2131, "quantity": 85},
       {"item_id": 75411, "name_id": 131155, "icon_id": 3717, "job": 2},
       {"item_id": 75378, "name_id": 131122, "icon_id": 550, "job": 2},
       {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 2},
@@ -461,34 +230,12 @@
     "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 37: scene bw_corrupted_vale, 6 groups standing at the start, 1 coming later, the boss Mysterious Stranger last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 18143, 77964, icon 886 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_corrupted_vale needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13052*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/vale_of_the_ancients.json, its notes page and the fork battle; under the id (13052) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_vale_of_the_ancients_544bed.html); the generator's default was 15"
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Vale of the Ancients' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Vale_of_the_Ancients.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "video", "evidence": "JYASoEUYplE 0–12s: Vale marker near Wellington Dig Site in Bristlewood. Exterior only. n5B-UbM6Rco 2–16s: 15 knockouts, Savage, pink vultures and brown hound pack. 18–34s: downhill arch and two visible floating Corrupted Artifacts. 36–40s: blue fire."},
+    {"kind": "video", "evidence": "n5B-UbM6Rco 42–44s warning; 46–48s fire; 50–64s white shaft and full boss bar amid pursuing hounds, blue pillars, purple Howling Fate-eaters; 66s first boss damage. 74–94s and 100–112s bar holds at 54.0% and 16.7% during summons. 76s and 102s taunts, black hounds with blue feet in orange smoke, recurring orange columns. 118–122s main checked and exit door in pool despite remaining hostiles."},
+    {"kind": "video", "evidence": "Lym1bCP6xsE / mScP1WiTQ6o 2–54s: Medic has completed the optional objective with the boss still alive. Greater hound at full health phase, orange columns 8–12s and 36–40s, boss plateau at 54% 32–56s. Private Tubtom in chat, Flubtum interaction by two vultures at 52–54s: personal rescue, not a shared objective."},
+    {"kind": "client", "evidence": "Global.Text 18908, 430443, 19973, 19972, 35761, 35764; Models 175 mauthedog, 343 vulture, 733 human_f_gloam_agent, 3965 sg_corruptstone_01. ActorCompositeEffectDefinitions 44, 5123, 5388, 5486, 5593, 5655, 16296. bw_corrupted_vale GCNKs and 16 minimap tiles; zone_1236 height and obstacle meshes."},
+    {"kind": "wiki", "evidence": "FR Place:Vale of the Ancients (FR_Place_Vale_of_the_Ancients_f3c97074.html): nine destructibles; four Howling Fateeaters, Savage and one chest; stationary blue flame opener; wolf protects boss. Combat tips predate the December 2009 update. Job wheels plus 202 coins, three potions and bonus job clothing (Threat Range for Warrior)."},
+    {"kind": "reconstructed", "evidence": "(R) Entry snapped from fork scene 37 with heading -0.6034. Minimap registration u=2z,v=1024-2x; inferred spawn positions, unseen side paths, artifact distribution, chest site, models, tints, effects, attack timings, ranks and combat stats. Opening guard and two pairs at below 60/20% fit the observed damage windows; exact thresholds and guard counts not exposed. No prerequisite clear or artifact gate. No native comparison."},
+    {"kind": "reconstructed", "evidence": "(R) n5B-UbM6Rco 72–74s 15-coin pickup, 132–144s wheel 85 Treasure Tickets, result 30 coins/173 stars on a rush. Ticket extrapolated across jobs; full-clear and member totals differ on wiki. Peer clothing pools from matching release gear tier. Personal quest interactions are separate from shared spawns."}
   ]
 }

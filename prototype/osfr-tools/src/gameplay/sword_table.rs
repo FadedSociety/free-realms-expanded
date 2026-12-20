@@ -61,7 +61,8 @@ impl Gameplay {
 
     /// One packet while a game is open (`None` otherwise). As for a song, only the lifecycle
     /// result (39/18) credits the minigame, once, and a win pays its coins first. The 39/18 score
-    /// is the client's own total, so only the game id is quest authority (T787).
+    /// is the movie's own total. It can disqualify a low Hammer Quality win,
+    /// but never certifies a server-measured score or elapsed time.
     pub(super) fn handle_sword(
         &mut self,
         inner: &[u8],
@@ -89,7 +90,7 @@ impl Gameplay {
         }
         out.replies.extend(run.reward_packets);
         if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win_id_only(&run.replies, &mut out)?;
+            self.npc_movie_win(&run.replies, &mut out)?;
         }
         Ok(Some(out))
     }

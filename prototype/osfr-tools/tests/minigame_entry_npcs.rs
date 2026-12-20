@@ -13,6 +13,9 @@
 //! the shipped `data/content/npcs` through the production fallback, so a gate id has to resolve to
 //! a real NPC record. All timing values here are test clocks, not game data.
 
+#[path = "common/gateway_vendor.rs"]
+mod gateway_vendor;
+
 use osfr_tools::{
     character_store::CharacterState,
     derby_gateway::{DerbyGates, DerbyGateway, DerbyGatewayContent},
@@ -636,7 +639,7 @@ fn the_wildwood_turnstile_offers_and_starts_the_kart_race_for_two_players() {
 fn the_mechanic_opens_the_garage_for_a_driver_and_turns_the_carless_away() {
     const ANDREA: u64 = 9_000_000_008;
     const GARAGE_LABEL: u32 = 407_334;
-    let content = Content::new();
+    let content = Content::new().with_release_items();
     let position = npc_position(ANDREA);
 
     let mut stranger = gateway_at(&content, content.state(), position);
@@ -657,13 +660,10 @@ fn the_mechanic_opens_the_garage_for_a_driver_and_turns_the_carless_away() {
     // A Kart Driver with a kart: the same row opens the Games row's offer.
     let mut state = content.state();
     state.profiles.as_mut().unwrap().unlocked.insert(KART_JOB);
-    let table = osfr_tools::vehicle_parts::Vehicles::load(&data())
-        .unwrap()
-        .expect("vehicles.json");
-    let kart_state = state.kart_entry.as_mut().expect("the kart package's state");
-    kart_state
-        .loadouts
-        .add(table.by_item(48_316).unwrap(), [0; osfr_tools::vehicle_parts::SLOTS]);
+    // The garage adopts a real vehicle and grants its kit, not a list of empty slots.
+    let mut bag = osfr_tools::inventory::Inventory::load(&content.0, Some(state.inventory)).unwrap();
+    bag.grant(0, 48_316, 1).unwrap();
+    state.inventory = bag.state().clone();
     let mut driver = gateway_at(&content, state, position);
     let menu = bodies(&click(&mut driver, ANDREA, NOW));
     let option = menu_option(&menu, GARAGE_LABEL).expect("the mechanic lists the garage");
@@ -735,6 +735,69 @@ fn a_kart_bought_from_the_mechanic_is_a_loadout_at_once() {
         1
     );
     assert!(!bodies(&again).iter().any(|packet| packet.starts_with(&[137, 0, 3])));
+}
+
+#[test]
+fn mechanic_reserves_the_whole_kit_before_charging_on_both_routes() {
+    use gateway_vendor::{coin_buy_packet, completions, merchant_status, vendor_buy_packet};
+    use osfr_tools::inventory::{BAG_STACKS, Inventory};
+    use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
+
+    const ANDREA: u64 = 9_000_000_008;
+    const BLAST: i32 = 56_984;
+    let content = Content::new().with_release_items();
+    let mut state = content.state();
+    state.inventory.coins = 1_000;
+    let mut bag = Inventory::load(&content.0, Some(state.inventory)).unwrap();
+    for _ in bag.state().bag_stacks()..BAG_STACKS - 7 {
+        bag.grant(0, 60_920, 1).unwrap();
+    }
+
+    for free in [7, 6] {
+        if free == 6 {
+            bag.grant(0, 60_920, 1).unwrap();
+        }
+        state.inventory = bag.state().clone();
+        let mut driver = gateway_at(&content, state.clone(), npc_position(ANDREA));
+        let menu = bodies(&click(&mut driver, ANDREA, NOW));
+        let option = menu_option(&menu, 30_139).unwrap();
+        let window = bodies(&choose(&mut driver, ANDREA, option, NOW + 100));
+        let packet = window.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+        let context = decode_coin_merchant_list_165_10(packet).unwrap().fields[0];
+        let before = driver.snapshot().gameplay.unwrap();
+        assert_eq!(before.inventory.bag_stacks(), BAG_STACKS - free);
+        for native in [true, false] {
+            let mut buyer = driver.clone();
+            let request = if native {
+                coin_buy_packet(ANDREA, context, BLAST, 1)
+            } else {
+                vendor_buy_packet(7, BLAST, 1)
+            };
+            let reply = bodies(&buyer.handle_at(&wrap(&request), NOW + 200).unwrap());
+            let success = if native {
+                completions(&reply)[0].result == osfr_tools::coin_shop::RESULT_SUCCESS
+            } else {
+                merchant_status(reply.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap()) == 1
+            };
+            assert_eq!(success, free == 7);
+            let after = buyer.snapshot().gameplay.unwrap();
+            let garage = &after.kart_entry.as_ref().unwrap().loadouts;
+            if free == 6 {
+                assert_eq!(after.inventory, before.inventory);
+                assert_eq!(garage, &before.kart_entry.as_ref().unwrap().loadouts);
+                assert!(!reply.iter().any(|p| p.starts_with(&[137, 0, 3])));
+            } else {
+                assert_eq!(after.inventory.coins, 940);
+                assert_eq!(after.inventory.bag_stacks(), BAG_STACKS);
+                let car = garage.cars.iter().find(|c| c.item == BLAST).unwrap();
+                assert_eq!(car.slots.iter().filter(|&&id| id != 0).count(), 6);
+                let repeat = coin_buy_packet(ANDREA, context, BLAST, 1);
+                let reply = bodies(&buyer.handle_at(&wrap(&repeat), NOW + 300).unwrap());
+                assert_eq!(completions(&reply)[0].result, osfr_tools::coin_shop::RESULT_FAILURE);
+                assert_eq!(buyer.snapshot().gameplay.unwrap().inventory, after.inventory);
+            }
+        }
+    }
 }
 
 #[test]
@@ -944,7 +1007,9 @@ fn a_tower_defense_chain_runs_from_the_table_to_the_turn_in() {
 fn every_tower_defense_table_is_bound_to_its_spawn() {
     let content = data();
     let td = TdContent::load(&content).unwrap();
-    assert_eq!(td.tables.len(), 20);
+    let sanctuary = td.tables.iter().find(|t| t.npc == 100_000_002_344).unwrap();
+    assert_eq!(sanctuary.name, "Briarwood Defense");
+    assert_eq!(sanctuary.games, [452, 454]);
     let extras = read_json(&content.join("npc_spawns_extra.json"));
     let bodies = extras["records"].as_array().unwrap();
     for table in &td.tables {

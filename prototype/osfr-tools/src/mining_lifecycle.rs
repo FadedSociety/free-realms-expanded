@@ -68,18 +68,11 @@ impl Activity for MiningActivity<'_> {
             Type8Phase::Lost => false,
             _ => return None,
         };
-        let elapsed_seconds = self
-            .0
-            .spec()
-            .duration_seconds
-            .saturating_mul(1000)
-            .saturating_sub(run.remaining_ms)
-            / 1000;
         Some(ActivityFinish {
             won,
             // (R) Mining's original star calculation was not recovered.
             stars: 0,
-            elapsed_seconds,
+            elapsed_seconds: self.0.elapsed_seconds(),
         })
     }
 }
@@ -212,7 +205,9 @@ impl MiningLifecycle {
             replies: activity.replies,
             ..Default::default()
         };
-        if engine
+        if activity.changed && !engine.active() {
+            out.state = runs.disconnect().state;
+        } else if engine
             .state()
             .active
             .as_ref()
@@ -312,8 +307,13 @@ impl MiningLifecycle {
             ..Default::default()
         };
 
-        let id = runs.current_instance_id();
-        if let Some(id) = id {
+        if activity.changed && !engine.active() {
+            out.state = runs.disconnect().state;
+            if out.state.is_none() {
+                // The shared terminal result already removed the movie.
+                out.replies.clear();
+            }
+        } else if let Some(id) = runs.current_instance_id() {
             if engine
                 .state()
                 .active

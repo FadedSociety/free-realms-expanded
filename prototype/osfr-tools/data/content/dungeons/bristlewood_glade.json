@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/13007.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/13007.json goal 'main': defeat Grumpy Amaranthus."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13007,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "TrPEXI-fkiU 0, 18, 78 and 138 s: the optional Vilebloom counter advances from 0/4 to 3/4 while the Amaranthus goal remains active."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13007.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat all 4 Vileblooms!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/13007.json: defeat Amaranthus and optionally defeat four Vileblooms."
               }
             ]
           }
@@ -316,12 +329,12 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "bw_bristlewood_glade",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Bristlewood Glade.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "Assets_manifest.txt lists bw_bristlewood_glade.gzne.z and its four gcnk tiles; bw_bristlewood_gladeAreas.xml places fireflies in the west grove and waterfalls near the boss."
             }
           ]
         },
@@ -389,12 +402,29 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Glade",
+              "value": "The route is populated before approaching each pack. Four Vileblooms count toward the bonus, not the main goal.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "TrPEXI-fkiU 0–20, 42–82 and 96–138 s: three Vileblooms and visible groups ahead. The recording ends at 168 s with 3/4."}
+              ]
+            },
+            {
+              "label": "Grumpy Amaranthus",
+              "value": "Confronting Amaranthus brings in a Man-Eating Plant and four plant spawners. The spawners disappear when Amaranthus falls and the exit opens.",
+              "reason": null,
+              "source": [
+                {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp. 15–18, Bristlewood Glade: confrontation, spawner positions, cleanup and door. Neither gameplay clip reaches the boss."}
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Bristlewood Glade.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) The recorded route and the Bristlewood Glade encounter notes are combined in fights/13007.json."
             }
           ]
         },
@@ -639,23 +669,27 @@
               },
               {
                 "label": "Coins on the prize wheel",
-                "value": null,
-                "reason": "Blank in the wiki text. The page's template fields hold seven coin values: one 128 then six 162. By the order of the page, 128 probably sits with the members-only line and the six 162s with the six wheels. This is an inference, not stated. | [wiki: template fields]",
+                "value": "162 Coins",
+                "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Bristlewood Glade.md > Rewards > Coins on the prize wheel; cited [wiki: template fields]"
+                    "evidence": "Bristlewood Glade wiki template: six 162-coin values, one per class."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Dungeons_Battles Doc pp. 15–18 explicitly lists 162 Coins on each of the six Bristlewood Glade prize wheels."
                   }
                 ]
               },
               {
                 "label": "Members-only bonus",
-                "value": "Listed as \"coins\" with no number. Probably 128 (see above). | [wiki]",
+                "value": "128 Coins",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Bristlewood Glade.md > Rewards > Members-only bonus; cited [wiki]"
+                    "evidence": "FR_Place_Bristlewood_Glade.html: the Members Only Bonus is 128 coins, separate from the wheel."
                   }
                 ]
               },

@@ -92,7 +92,7 @@
 //!   (R): no client spawn-time pick was located. The song is attached by 35/41 with the owner as
 //!   the effect's source guid, as `Placed::show` passes it; the reader (`008d7ad0`) calls that
 //!   field the source, and what the client does with it for a song is unrecovered.
-//! * A viewer who leaves the box's range is sent the removal (35/3) and sees the box again, with
+//! * A viewer who leaves the box's range is sent the song stop and removal and sees the box again, with
 //!   its song, on re-entry. One box per owner: a second press before the first ends replaces it
 //!   (the default recast equals the duration, so this only happens if the two are tuned apart).
 //! * A box outlives its owner's session until it expires.
@@ -798,18 +798,24 @@ impl Placed {
         }
     }
 
-    /// The song stops, the box poofs and is removed, for everyone who was shown it.
-    fn end(self, sends: &mut Sends) {
-        for session in self.seen_by {
-            if self.song.is_some() {
-                let stop = effect_packets::encode_remove_composite_effect(self.guid, self.tag);
-                sends.push((session, stop));
-            }
+    fn hide(&self, session: SessionId, poof: bool, sends: &mut Sends) {
+        if self.song.is_some() {
+            let stop = effect_packets::encode_remove_composite_effect(self.guid, self.tag);
+            sends.push((session, stop));
+        }
+        if poof {
             sends.push((
                 session,
                 effect_packets::encode_play_composite_effect(self.guid, POOF_EFFECT, self.position),
             ));
-            sends.push((session, SharedFieldState::removal(self.guid)));
+        }
+        sends.push((session, SharedFieldState::removal(self.guid)));
+    }
+
+    /// The song stops, the box poofs and is removed, for everyone who was shown it.
+    fn end(self, sends: &mut Sends) {
+        for &session in &self.seen_by {
+            self.hide(session, true, sends);
         }
     }
 }
@@ -985,6 +991,16 @@ impl Boomboxes {
         sends
     }
 
+    /// Permanent radios use the ordinary NPC view, not this pressed-box audience.
+    pub fn visible_to(&self, guid: u64, viewer: SessionId, zone: ZoneInstance, now_ms: u64) -> bool {
+        self.live.iter().any(|b| {
+            b.guid == guid
+                && b.zone == zone
+                && b.ends_ms.is_some_and(|end| now_ms < end)
+                && b.seen_by.contains(&viewer)
+        })
+    }
+
     /// End `owner`'s pressed box now, as a replacement or a closing party venue does: its dancers
     /// are released for the next tick and its viewers get the stop, poof and removal.
     pub fn end_owner(&mut self, owner: u64) -> Sends {
@@ -1011,7 +1027,7 @@ impl Boomboxes {
         pets: &BTreeMap<u64, PetPresence>,
     ) -> Sends {
         let mut sends = Sends::new();
-        if self.live.is_empty() {
+        if self.live.is_empty() && self.released.is_empty() {
             return sends;
         }
         let (ended, live): (Vec<_>, Vec<_>) = std::mem::take(&mut self.live)
@@ -1032,7 +1048,7 @@ impl Boomboxes {
                     // A session that left the zone or the server is not told: its client already
                     // dropped the box with the scene.
                     if players.get(session).is_some_and(|p| p.zone == placed.zone) {
-                        sends.push((session, SharedFieldState::removal(placed.guid)));
+                        placed.hide(session, false, &mut sends);
                     }
                     placed.seen_by.remove(&session);
                 }
@@ -1078,6 +1094,11 @@ impl Boomboxes {
                 let dz = player.position[2] - placed.position[2];
                 let distance = dx.hypot(dz);
                 if distance > placed.range_m {
+                    continue;
+                }
+                // (R) Mission stealth depends on the visible Manguana disguise.
+                // Release even an existing box override via the normal restore path.
+                if player.presentation.temporary_model == 3922 {
                     continue;
                 }
                 let model = player.presentation.display_model();
@@ -1694,7 +1715,10 @@ mod tests {
         let gone = live.tick(150, &mut players);
         assert_eq!(
             scenery(&to(&gone, 3)),
-            [SharedFieldState::removal(guid).as_slice()]
+            [
+                effect_packets::encode_remove_composite_effect(guid, 1).as_slice(),
+                SharedFieldState::removal(guid).as_slice(),
+            ]
         );
         arrive(&mut players);
         assert_eq!(scenery(&to(&live.tick(200, &mut players), 3)).len(), 2);
@@ -2691,6 +2715,23 @@ mod tests {
         }
 
         #[test]
+        fn mission_cover_reclaims_a_box_transform_until_the_disguise_ends() {
+            let mut players = world(16, &[(1, HUMAN_M, 0.0, 0.0, ZONE)]);
+            let mut live = Boomboxes::default();
+            press(&mut live, &row(REALMS_ROLL), 600, 0, &players);
+            live.tick(0, &mut players);
+            let mut look = players.get(SessionId(1)).unwrap().presentation.clone();
+            look.temporary_model = 3922;
+            players.set_presentation(SessionId(1), look.clone()).unwrap();
+            let sends = live.tick(50, &mut players);
+            assert!(to(&sends, 1).contains(&appearance(601, 3922).as_slice()));
+            assert!(to(&live.tick(100, &mut players), 1).is_empty());
+            look.temporary_model = 0;
+            players.set_presentation(SessionId(1), look).unwrap();
+            assert!(to(&live.tick(150, &mut players), 1).contains(&appearance(601, MODEL).as_slice()));
+        }
+
+        #[test]
         fn leaving_range_restores_a_live_consumable_transform_after_the_revert() {
             let mut players = world(
                 16,
@@ -2821,6 +2862,24 @@ mod tests {
             assert_eq!(appearances(&sends, 1), [(MODEL, 601)]);
             assert!(animations(&sends, 1).is_empty(), "no 3541 mounted");
             assert_eq!(appearances(&sends, 2), [(MODEL, 601)]);
+        }
+
+        #[test]
+        fn frx276_ending_the_last_box_reverts_every_dancer_without_waiting_for_another_box() {
+            let mut players = world(
+                16,
+                &[(1, HUMAN_M, 0.0, 0.0, ZONE), (2, HUMAN_M, 20.0, 0.0, ZONE)],
+            );
+            let mut live = Boomboxes::default();
+            press(&mut live, &row(REALMS_ROLL), 600, 0, &players);
+            live.tick(1_000, &mut players);
+            live.end_owner(600);
+            let released = live.tick(1_050, &mut players);
+            for session in [1, 2] {
+                assert_eq!(reversions(&released, session), [601]);
+                assert_eq!(idles(&released, session), [601]);
+            }
+            assert!(live.tick(1_100, &mut players).is_empty());
         }
 
         #[test]

@@ -123,37 +123,31 @@ pub fn create_character(
         return fail(CharacterCreateStatus::TooManyCharacters);
     }
 
-    let effective_first = if creation.first_name.is_empty() {
-        &creation.temporary_first_name
-    } else {
-        &creation.first_name
-    };
-    let effective_last = if creation.last_name.is_empty() {
-        &creation.temporary_last_name
-    } else {
-        &creation.last_name
-    };
-    if !valid_client_name(effective_first, effective_last) {
+    // The picker can send only the temporary pair (client 0x0070cfa0). Check each
+    // supplied pair as a unit: the resolver otherwise mixes parts, and even a
+    // half-empty temporary name reserves its folded words in the store.
+    if creation.first_name.is_empty() && creation.temporary_first_name.is_empty() {
         return fail(CharacterCreateStatus::InvalidName);
     }
-
-    if let Some((first, last)) = nonempty_pair(&creation.first_name, &creation.last_name) {
-        if !valid_client_name(first, last) {
-            return fail(CharacterCreateStatus::InvalidName);
+    for (first, last, taken) in [
+        (
+            &creation.first_name,
+            &creation.last_name,
+            CharacterCreateStatus::NameTaken,
+        ),
+        (
+            &creation.temporary_first_name,
+            &creation.temporary_last_name,
+            CharacterCreateStatus::TemporaryNameTaken,
+        ),
+    ] {
+        if first.is_empty() && last.is_empty() {
+            continue;
         }
-        if store.character_name_taken(first, last) {
-            return fail(CharacterCreateStatus::NameTaken);
-        }
-    }
-    if let Some((first, last)) = nonempty_pair(
-        &creation.temporary_first_name,
-        &creation.temporary_last_name,
-    ) {
-        if !valid_client_name(first, last) {
-            return fail(CharacterCreateStatus::InvalidName);
-        }
-        if store.character_name_taken(first, last) {
-            return fail(CharacterCreateStatus::TemporaryNameTaken);
+        match check_name_status(store, first, last) {
+            NameCheckStatus::Available => {}
+            NameCheckStatus::Taken => return fail(taken),
+            _ => return fail(CharacterCreateStatus::InvalidName),
         }
     }
 
@@ -162,9 +156,6 @@ pub fn create_character(
         Ok(identity) => identity,
         Err(_) => return fail(CharacterCreateStatus::Failed),
     };
-    if !valid_client_name(&identity.first_name, &identity.last_name) {
-        return fail(CharacterCreateStatus::InvalidName);
-    }
     match store.insert_character(account_id, identity, None) {
         Ok(guid) => CharacterCreateReply {
             status: CharacterCreateStatus::Created,
@@ -173,10 +164,6 @@ pub fn create_character(
         },
         Err(_) => fail(CharacterCreateStatus::Failed),
     }
-}
-
-fn nonempty_pair<'a>(first: &'a str, last: &'a str) -> Option<(&'a str, &'a str)> {
-    (!first.is_empty() && !last.is_empty()).then_some((first, last))
 }
 
 /// Longest first and last name of a new character, in characters, and no combined cap.
@@ -193,10 +180,6 @@ fn nonempty_pair<'a>(first: &'a str, last: &'a str) -> Option<(&'a str, &'a str)
 ///   picker's own 9-letter "Ari Oxarm" breaks; no client number caps the total, so 5 is unproduced.
 const MAX_FIRST_NAME_CHARS: usize = 14;
 const MAX_LAST_NAME_CHARS: usize = 16;
-
-fn valid_client_name(first: &str, last: &str) -> bool {
-    name_shape_status(first, last) == NameCheckStatus::Available
-}
 
 /// A first or last name of a new character (and of its temporary pair).
 ///
@@ -267,7 +250,15 @@ pub struct NameCheckReply {
 }
 
 pub fn check_name(store: &AccountStore, server_id: i32, first: &str, last: &str) -> NameCheckReply {
-    let status = check_name_status(store, first, last);
+    name_check_reply(server_id, first, last, check_name_status(store, first, last))
+}
+
+pub(crate) fn name_check_reply(
+    server_id: i32,
+    first: &str,
+    last: &str,
+    status: NameCheckStatus,
+) -> NameCheckReply {
     let suggestions = Vec::new();
     let mut packet = 211i16.to_le_bytes().to_vec();
     put_string(&mut packet, first);

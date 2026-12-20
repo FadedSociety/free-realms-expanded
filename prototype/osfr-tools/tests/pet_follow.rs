@@ -353,6 +353,28 @@ fn a_walking_pet_does_not_stand_between_owner_updates() {
     assert!(pet.settled() && !pet.moving());
 }
 
+#[test]
+fn a_jump_before_the_first_tick_uses_the_owner_not_the_offset_pet() {
+    let sh = shipped();
+    let cfg = &sh.cfg;
+    let pet = spawn(cfg, [0.0; 3]);
+    // Just inside the leash from the pet's side, but beyond it from the owner.
+    let owner = OwnerPose {
+        position: [cfg.warp_owner_jump_m + cfg.side_m / 2.0, 0.0, 0.0],
+        at_ms: 80_000,
+    };
+    let (caught, frame) = step(cfg, sh.pace, owner, pet, flat, None, false, false);
+    let frame = frame.expect("immediate catch-up");
+    assert_eq!(frame.kind, MoveKind::Warp);
+    assert!((dist(frame.position, owner.position) - cfg.side_m).abs() < 0.001);
+    let next = OwnerPose {
+        at_ms: 80_050,
+        ..owner
+    };
+    let (_, frame) = step(cfg, sh.pace, next, caught, flat, None, false, false);
+    assert_ne!(frame.map(|f| f.kind), Some(MoveKind::Warp));
+}
+
 /// Only an owner jump past `warp_owner_jump_m` (a warp or a zone change) teleports the pet.
 #[test]
 fn only_a_jump_beyond_the_leash_teleports() {
@@ -584,11 +606,7 @@ fn a_follow_click_is_bounded_around_the_owner() {
     assert_eq!(cfg.click_max_m, 40.0, "the client's own maximum");
     let owner = [10.0, 0.0, 10.0];
     let pet = spawn(cfg, owner);
-    assert_eq!(
-        pet.owner_position(),
-        pet.position,
-        "before the first owner update the spawn stands in for the owner"
-    );
+    assert_eq!(pet.owner_position(), owner);
     assert!(
         cfg.admits_click(owner, [owner[0] + cfg.click_max_m, owner[1], owner[2], 0.0]),
         "the boundary itself is admitted"

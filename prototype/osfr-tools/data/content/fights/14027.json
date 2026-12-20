@@ -15,11 +15,8 @@
   "place": {
     "zone": 1212,
     "arena": "sh_frostfang_cavern",
-    "arrive": [
-      257.99,
-      88.71,
-      218.7
-    ],
+    "arrive": [354.15, 86.538, 229.67],
+    "heading": [-0.662, 0, 0.75],
     "exit_door": [
       289.45,
       88.25,
@@ -40,451 +37,162 @@
     }
   },
   "kinds": {
-    "chillblaine": {
-      "definition_id": 950060,
-      "name": "Chillblaine",
-      "name_id": 6477,
-      "model_id": 176,
-      "rank": "dungeon_boss",
-      "boss": true
-    },
-    "elder_rock_crawler": {
-      "definition_id": 950063,
-      "name": "Elder Rock Crawler",
-      "name_id": 6479,
-      "model_id": 412,
-      "rank": "normal"
-    },
-    "frostfang_wolf": {
-      "definition_id": 950061,
-      "name": "Frostfang Wolf",
-      "name_id": 6468,
-      "model_id": 177,
-      "rank": "normal"
-    },
-    "rock_crawler": {
-      "definition_id": 950062,
-      "name": "Rock Crawler",
-      "name_id": 6478,
-      "model_id": 412,
-      "rank": "normal"
-    }
+    "frostfang_wolf": {"definition_id": 950061, "name": "Frostfang Wolf", "name_id": 6468, "model_id": 176, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 14, "move_speed": 6, "chase_limit": 35}, "scale": 0.82},
+    "icy_crawler": {"definition_id": 1402701, "name": "Icy Crawler", "name_id": 14560, "model_id": 412, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 14, "move_speed": 5}, "scale": 0.69},
+    "mammoth": {"definition_id": 1402702, "name": "Mammoth Crawler", "name_id": 41430, "model_id": 412, "rank": "tough", "nameplate": "normal", "scale": 1.17, "target_radius": 1.5, "behaviour": {"notice": 16, "move_speed": 4.5}},
+    "bat": {"definition_id": 1402703, "name": "Frostfang Bat", "name_id": 41440, "model_id": 28, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 14, "move_speed": 7.5}, "texture_alias": "bat2", "scale": 0.8},
+    "giant_bat": {"definition_id": 1402704, "name": "Giant Bat", "name_id": 100588, "model_id": 28, "rank": "elite", "nameplate": "normal", "scale": 1.65, "target_radius": 1.5, "behaviour": {"notice": 12, "move_speed": 5}, "texture_alias": "bat2"},
+    "bat_hole": {"definition_id": 1402705, "name": "Bat Hole", "name_id": 5507, "model_id": 1915, "rank": "object", "nameplate": "normal", "max_health": 6600, "target_radius": 2, "death_effect_id": 16322},
+    "tunnel": {"definition_id": 1402706, "name": "Spider Tunnel", "name_id": 420197, "model_id": 1915, "rank": "object", "nameplate": "normal", "max_health": 6600, "target_radius": 2, "death_effect_id": 16322},
+    "chest": {"definition_id": 1402707, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424597, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 82, "announce_blocked": true}}},
+    "teek": {"definition_id": 1402708, "name": "Teek", "name_id": 21414, "model_id": 7, "rank": "minion", "side": "ally", "nameplate": "normal"},
+    "chillblaine": {"definition_id": 950060, "name": "Chillblaine", "name_id": 6477, "model_id": 177, "rank": "dungeon_boss", "nameplate": "normal", "boss": true, "boss_bar_hit_to_results": true, "scale": 1.38, "target_radius": 1.27, "power_up_table": "chillblaine", "behaviour": {"notice": 24, "move_speed": 6, "reach": 3.5, "rules": [{"id": "pursue", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 2850}}]}, {"id": "hail", "when": {"every": {"ms": 16000, "first_ms": 1200}}, "if": [{"phase": 0}, {"target_within": 22}], "do": [{"attack": {"id": "chillblaine_hail"}}]}, {"id": "charge", "when": {"health_below": {"pct": 40}}, "once": true, "do": [{"phase": {"n": 1}}, {"say": {"text_id": 430749, "how": "red"}}, {"stance": {"move": "hold", "attack": null}}, {"attack": {"id": "chillblaine_nova", "wait_ms": 4400}}, {"stance": {"move": "chase", "attack": "melee", "wait_ms": 1100}}, {"phase": {"n": 0}}]}], "stance": {"move": "hold", "attack": null}}}
   },
   "actors": {
-    "a1": {
-      "definition": "frostfang_wolf",
-      "at": [
-        223.83,
-        89.29,
-        219.26
-      ],
-      "heading": 2.191,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "rock_crawler",
-      "at": [
-        228.81,
-        89.88,
-        216.24
-      ],
-      "heading": 2.246,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        220.15,
-        88.84,
-        221.28
-      ],
-      "heading": 2.163,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "frostfang_wolf",
-      "at": [
-        227.08,
-        89.66,
-        218.47
-      ],
-      "heading": 2.307,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "rock_crawler",
-      "at": [
-        257.03,
-        83.53,
-        250.46
-      ],
-      "heading": -2.311,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        259.07,
-        83.5,
-        248.84
-      ],
-      "heading": -1.848,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "frostfang_wolf",
-      "at": [
-        254.81,
-        82.77,
-        247.05
-      ],
-      "heading": -1.407,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "rock_crawler",
-      "at": [
-        252.42,
-        82.84,
-        248.74
-      ],
-      "heading": 2.495,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        276.93,
-        80.29,
-        269.36
-      ],
-      "heading": -3.014,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "frostfang_wolf",
-      "at": [
-        278.53,
-        80.51,
-        266.62
-      ],
-      "heading": -2.794,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "rock_crawler",
-      "at": [
-        272.3,
-        80.08,
-        272.34
-      ],
-      "heading": 2.917,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        274.8,
-        80.2,
-        270.89
-      ],
-      "heading": 3.085,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "frostfang_wolf",
-      "at": [
-        257.18,
-        79.94,
-        292.0
-      ],
-      "heading": 2.785,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "rock_crawler",
-      "at": [
-        257.85,
-        79.97,
-        294.7
-      ],
-      "heading": 2.902,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        256.88,
-        80.12,
-        297.17
-      ],
-      "heading": 2.88,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "frostfang_wolf",
-      "at": [
-        255.9,
-        79.96,
-        288.98
-      ],
-      "heading": 2.53,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "rock_crawler",
-      "at": [
-        257.48,
-        80.16,
-        350.46
-      ],
-      "heading": -2.793,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        260.78,
-        80.1,
-        348.84
-      ],
-      "heading": -2.592,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "frostfang_wolf",
-      "at": [
-        258.17,
-        80.2,
-        354.04
-      ],
-      "heading": -2.819,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "rock_crawler",
-      "at": [
-        261.03,
-        80.04,
-        351.86
-      ],
-      "heading": -2.657,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        264.8,
-        82.82,
-        411.44
-      ],
-      "heading": 3.041,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "frostfang_wolf",
-      "at": [
-        262.56,
-        82.6,
-        409.7
-      ],
-      "heading": 2.88,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "rock_crawler",
-      "at": [
-        265.68,
-        82.27,
-        408.54
-      ],
-      "heading": 3.085,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        269.42,
-        82.17,
-        408.61
-      ],
-      "heading": -2.921,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a25": {
-      "definition": "frostfang_wolf",
-      "at": [
-        282.95,
-        88.25,
-        447.9
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a26": {
-      "definition": "rock_crawler",
-      "at": [
-        286.08,
-        88.2,
-        449.45
-      ],
-      "heading": -2.031,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a27": {
-      "definition": "elder_rock_crawler",
-      "at": [
-        285.84,
-        88.22,
-        445.87
-      ],
-      "heading": -0.957,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a28": {
-      "definition": "frostfang_wolf",
-      "at": [
-        279.61,
-        88.29,
-        451.23
-      ],
-      "heading": 2.355,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "chillblaine",
-      "at": [
-        299.56,
-        88.23,
-        428.56
-      ],
-      "heading": -0.2,
-      "boss": true,
-      "scale": 2.2,
-      "dormant": true
-    }
+    "wolf_a1": {"definition": "frostfang_wolf", "at": [346.46, 80.616, 253.76], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a2": {"definition": "frostfang_wolf", "at": [346.0, 81.082, 247.99], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a3": {"definition": "frostfang_wolf", "at": [335.99, 80.468, 245.97], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a4": {"definition": "frostfang_wolf", "at": [327.47, 80.189, 257.11], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a5": {"definition": "frostfang_wolf", "at": [319.21, 80.156, 253.05], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a6": {"definition": "frostfang_wolf", "at": [322.04, 80.049, 246.57], "heading": 1.91, "tint_alias": "base_grey"},
+    "wolf_a7": {"definition": "frostfang_wolf", "at": [319.26, 80.16, 240.57], "heading": 0.464, "tint_alias": "base_grey"},
+    "wolf_a8": {"definition": "frostfang_wolf", "at": [325.3, 80.336, 239.93], "heading": 0.464, "tint_alias": "base_grey"},
+    "wolf_a9": {"definition": "frostfang_wolf", "at": [323.16, 80.279, 233.69], "heading": 0.464, "tint_alias": "base_grey"},
+    "wolf_a10": {"definition": "frostfang_wolf", "at": [327.49, 80.391, 233.57], "heading": 0.464, "tint_alias": "base_grey"},
+    "wolf_b1": {"definition": "frostfang_wolf", "at": [309.36, 81.601, 264.46], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b2": {"definition": "frostfang_wolf", "at": [304.57, 82.807, 259.42], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b3": {"definition": "frostfang_wolf", "at": [305.46, 82.503, 263.83], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b4": {"definition": "frostfang_wolf", "at": [303.16, 83.019, 265.55], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b5": {"definition": "frostfang_wolf", "at": [297.18, 83.816, 262.16], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b6": {"definition": "frostfang_wolf", "at": [295.95, 83.933, 260.21], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_b7": {"definition": "frostfang_wolf", "at": [296.3, 84.017, 264.87], "heading": 1.728, "tint_alias": "base_grey"},
+    "wolf_c1": {"definition": "frostfang_wolf", "at": [283.36, 81.613, 265.26], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_c2": {"definition": "frostfang_wolf", "at": [280.36, 80.734, 265.41], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_c3": {"definition": "frostfang_wolf", "at": [276.6, 80.136, 265.37], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_c4": {"definition": "frostfang_wolf", "at": [272.78, 80.0, 264.55], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_c5": {"definition": "frostfang_wolf", "at": [282.85, 81.284, 260.05], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_c6": {"definition": "frostfang_wolf", "at": [278.74, 80.472, 259.05], "heading": 1.214, "tint_alias": "base_grey"},
+    "wolf_d1": {"definition": "frostfang_wolf", "at": [266.95, 80.0, 371.79], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d2": {"definition": "frostfang_wolf", "at": [268.73, 80.066, 377.38], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d3": {"definition": "frostfang_wolf", "at": [268.26, 80.049, 380.43], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d4": {"definition": "frostfang_wolf", "at": [269.87, 80.073, 385.2], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d5": {"definition": "frostfang_wolf", "at": [266.39, 80.1, 387.61], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d6": {"definition": "frostfang_wolf", "at": [261.82, 80.579, 388.23], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d7": {"definition": "frostfang_wolf", "at": [263.7, 80.501, 382.7], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d8": {"definition": "frostfang_wolf", "at": [263.84, 80.485, 394.92], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d9": {"definition": "frostfang_wolf", "at": [266.31, 80.675, 397.96], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_d10": {"definition": "frostfang_wolf", "at": [269.31, 80.265, 391.97], "heading": 3.14, "tint_alias": "base_grey"},
+    "wolf_e1": {"definition": "frostfang_wolf", "at": [232.06, 85.222, 427.31], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e2": {"definition": "frostfang_wolf", "at": [227.86, 85.383, 431.33], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e3": {"definition": "frostfang_wolf", "at": [222.67, 85.479, 430.46], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e4": {"definition": "frostfang_wolf", "at": [230.9, 85.189, 434.19], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e5": {"definition": "frostfang_wolf", "at": [233.56, 85.097, 434.06], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e6": {"definition": "frostfang_wolf", "at": [237.13, 85.123, 437.84], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e7": {"definition": "frostfang_wolf", "at": [239.6, 85.195, 440.95], "heading": 1.57, "tint_alias": "base_grey"},
+    "wolf_e8": {"definition": "frostfang_wolf", "at": [237.24, 85.38, 444.41], "heading": 1.57, "tint_alias": "base_grey"},
+    "bat_1": {"definition": "bat", "at": [261.65, 83.475, 251.26], "heading": 0.25},
+    "bat_2": {"definition": "bat", "at": [258.48, 83.601, 253.04], "heading": 0.25},
+    "bat_3": {"definition": "bat", "at": [254.32, 82.25, 244.19], "heading": 0.25},
+    "bat_4": {"definition": "bat", "at": [252.15, 80.398, 236.69], "heading": 0.25},
+    "bat_5": {"definition": "bat", "at": [225.15, 80.0, 208.95], "heading": 1.57},
+    "bat_6": {"definition": "bat", "at": [226.11, 80.0, 204.49], "heading": 1.57},
+    "bat_7": {"definition": "bat", "at": [221.84, 80.03, 205.83], "heading": 1.57},
+    "bat_8": {"definition": "bat", "at": [243.2, 88.533, 206.24], "heading": 1.57, "tags": ["treasure"]},
+    "bat_9": {"definition": "bat", "at": [248.22, 88.724, 213.72], "heading": 1.57, "tags": ["treasure"]},
+    "bat_10": {"definition": "bat", "at": [256.64, 88.787, 215.6], "heading": 1.57, "tags": ["treasure"]},
+    "bat_11": {"definition": "bat", "at": [255.14, 88.845, 210.17], "heading": 1.57, "tags": ["treasure"]},
+    "bat_12": {"definition": "bat", "at": [253.48, 88.855, 205.35], "heading": 1.57, "tags": ["treasure"]},
+    "bat_13": {"definition": "bat", "at": [249.97, 88.76, 203.45], "heading": 1.57, "tags": ["treasure"]},
+    "chest": {"definition": "chest", "at": [251.94, 88.804, 209.13], "heading": 1.5, "guarded_by": "treasure"},
+    "giant_bat": {"definition": "giant_bat", "at": [246.81, 88.855, 210.46], "heading": 1.5},
+    "mammoth_1": {"definition": "mammoth", "at": [254.07, 79.912, 290.86], "heading": 2.512, "tint_alias": "01-ice"},
+    "mammoth_2": {"definition": "mammoth", "at": [191.82, 82.286, 332.7], "heading": 2.91, "tint_alias": "01-ice"},
+    "mammoth_3": {"definition": "mammoth", "at": [263.64, 84.899, 422.63], "heading": 2.91, "tint_alias": "01-ice"},
+    "bend_1": {"definition": "icy_crawler", "at": [255.79, 79.884, 290.59], "heading": 2.512},
+    "bend_2": {"definition": "icy_crawler", "at": [253.64, 79.956, 288.12], "heading": 2.512},
+    "bend_3": {"definition": "icy_crawler", "at": [247.55, 80.033, 288.29], "heading": 2.512},
+    "bend_4": {"definition": "icy_crawler", "at": [245.53, 80.433, 293.11], "heading": 2.512},
+    "bend_5": {"definition": "icy_crawler", "at": [252.13, 80.595, 299.57], "heading": 2.512},
+    "chamber_1": {"definition": "icy_crawler", "at": [195.65, 81.877, 331.41], "heading": 2.91},
+    "chamber_2": {"definition": "icy_crawler", "at": [197.59, 81.702, 335.64], "heading": 2.91},
+    "chamber_3": {"definition": "icy_crawler", "at": [195.63, 81.594, 325.13], "heading": 2.91},
+    "chamber_4": {"definition": "icy_crawler", "at": [202.85, 80.874, 319.32], "heading": 2.91},
+    "chamber_5": {"definition": "icy_crawler", "at": [206.79, 80.534, 322.14], "heading": 2.91},
+    "chamber_6": {"definition": "icy_crawler", "at": [206.87, 80.737, 327.89], "heading": 2.91},
+    "left_1": {"definition": "icy_crawler", "at": [247.76, 81.387, 310.21], "heading": 2.91},
+    "left_2": {"definition": "icy_crawler", "at": [245.61, 81.373, 311.63], "heading": 2.91},
+    "left_3": {"definition": "icy_crawler", "at": [243.46, 81.373, 313.05], "heading": 2.91},
+    "left_4": {"definition": "icy_crawler", "at": [246.25, 81.501, 320.8], "heading": 2.91},
+    "left_5": {"definition": "icy_crawler", "at": [250.65, 81.506, 321.35], "heading": 2.91},
+    "left_6": {"definition": "icy_crawler", "at": [248.5, 81.501, 322.77], "heading": 2.91},
+    "left_7": {"definition": "icy_crawler", "at": [255.7, 81.204, 331.08], "heading": 2.91},
+    "left_8": {"definition": "icy_crawler", "at": [253.55, 81.024, 332.5], "heading": 2.91},
+    "left_9": {"definition": "icy_crawler", "at": [251.4, 80.843, 333.92], "heading": 2.91},
+    "left_10": {"definition": "icy_crawler", "at": [260.74, 81.606, 340.8], "heading": 2.91},
+    "left_11": {"definition": "icy_crawler", "at": [258.59, 80.604, 342.22], "heading": 2.91},
+    "left_12": {"definition": "icy_crawler", "at": [256.44, 80.325, 343.64], "heading": 2.91},
+    "right_1": {"definition": "icy_crawler", "at": [205.43, 81.798, 297.6], "heading": 2.91},
+    "right_2": {"definition": "icy_crawler", "at": [206.65, 81.56, 299.83], "heading": 2.91},
+    "right_3": {"definition": "icy_crawler", "at": [207.87, 81.263, 302.06], "heading": 2.91},
+    "right_4": {"definition": "icy_crawler", "at": [212.36, 80.941, 295.99], "heading": 2.91},
+    "right_5": {"definition": "icy_crawler", "at": [213.58, 80.765, 298.22], "heading": 2.91},
+    "right_6": {"definition": "icy_crawler", "at": [214.8, 80.57, 300.45], "heading": 2.91},
+    "right_7": {"definition": "icy_crawler", "at": [220.51, 80.193, 296.62], "heading": 2.91},
+    "right_8": {"definition": "icy_crawler", "at": [221.73, 80.06, 298.85], "heading": 2.91},
+    "right_9": {"definition": "icy_crawler", "at": [222.95, 80.065, 301.08], "heading": 2.91},
+    "right_10": {"definition": "icy_crawler", "at": [227.44, 80.317, 295.01], "heading": 2.91},
+    "right_11": {"definition": "icy_crawler", "at": [228.66, 80.31, 297.24], "heading": 2.91},
+    "right_12": {"definition": "icy_crawler", "at": [229.88, 80.54, 299.47], "heading": 2.91},
+    "upper_1": {"definition": "icy_crawler", "at": [266.29, 84.497, 421.23], "heading": 2.91},
+    "upper_2": {"definition": "icy_crawler", "at": [266.98, 85.336, 426.26], "heading": 2.91},
+    "upper_3": {"definition": "icy_crawler", "at": [262.25, 85.472, 425.14], "heading": 2.91},
+    "bat_hole_1": {"definition": "bat_hole", "at": [247.33, 80.0, 221.32], "heading": 0.51, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "bat_hole_1_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "bat_hole_1_spawn_1": {"definition": "bat", "at": [247.33, 80.0, 221.32], "heading": 0.51, "dormant": true, "tags": ["bat_hole_1_brood", "replenishing"]},
+    "bat_hole_1_spawn_2": {"definition": "bat", "at": [247.33, 80.0, 221.32], "heading": 0.51, "dormant": true, "tags": ["bat_hole_1_brood", "replenishing"]},
+    "bat_hole_1_spawn_3": {"definition": "bat", "at": [247.33, 80.0, 221.32], "heading": 0.51, "dormant": true, "tags": ["bat_hole_1_brood", "replenishing"]},
+    "bat_hole_2": {"definition": "bat_hole", "at": [218.27, 80.0, 212.55], "heading": 1.43, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "bat_hole_2_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "bat_hole_2_spawn_1": {"definition": "bat", "at": [218.27, 80.0, 212.55], "heading": 1.43, "dormant": true, "tags": ["bat_hole_2_brood", "replenishing"]},
+    "bat_hole_2_spawn_2": {"definition": "bat", "at": [218.27, 80.0, 212.55], "heading": 1.43, "dormant": true, "tags": ["bat_hole_2_brood", "replenishing"]},
+    "bat_hole_2_spawn_3": {"definition": "bat", "at": [218.27, 80.0, 212.55], "heading": 1.43, "dormant": true, "tags": ["bat_hole_2_brood", "replenishing"]},
+    "bat_hole_3": {"definition": "bat_hole", "at": [210.12, 88.497, 226.36], "heading": 2.2, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "bat_hole_3_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "bat_hole_3_spawn_1": {"definition": "bat", "at": [210.12, 88.497, 226.36], "heading": 2.2, "dormant": true, "tags": ["bat_hole_3_brood", "replenishing"]},
+    "bat_hole_3_spawn_2": {"definition": "bat", "at": [210.12, 88.497, 226.36], "heading": 2.2, "dormant": true, "tags": ["bat_hole_3_brood", "replenishing"]},
+    "bat_hole_3_spawn_3": {"definition": "bat", "at": [210.12, 88.497, 226.36], "heading": 2.2, "dormant": true, "tags": ["bat_hole_3_brood", "replenishing"]},
+    "tunnel_1": {"definition": "tunnel", "at": [239.42, 80.09, 351.99], "heading": 2.62, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_1_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "tunnel_1_spawn_1": {"definition": "icy_crawler", "at": [239.42, 80.09, 351.99], "heading": 2.62, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
+    "tunnel_1_spawn_2": {"definition": "icy_crawler", "at": [239.42, 80.09, 351.99], "heading": 2.62, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
+    "tunnel_1_spawn_3": {"definition": "icy_crawler", "at": [239.42, 80.09, 351.99], "heading": 2.62, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
+    "tunnel_2": {"definition": "tunnel", "at": [188.77, 80.518, 310.29], "heading": 1.44, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_2_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "tunnel_2_spawn_1": {"definition": "icy_crawler", "at": [188.77, 80.518, 310.29], "heading": 1.44, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
+    "tunnel_2_spawn_2": {"definition": "icy_crawler", "at": [188.77, 80.518, 310.29], "heading": 1.44, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
+    "tunnel_2_spawn_3": {"definition": "icy_crawler", "at": [188.77, 80.518, 310.29], "heading": 1.44, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
+    "tunnel_3": {"definition": "tunnel", "at": [254.98, 84.282, 418.6], "heading": 1.67, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_3_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "tunnel_3_spawn_1": {"definition": "icy_crawler", "at": [254.98, 84.282, 418.6], "heading": 1.67, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
+    "tunnel_3_spawn_2": {"definition": "icy_crawler", "at": [254.98, 84.282, 418.6], "heading": 1.67, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
+    "tunnel_3_spawn_3": {"definition": "icy_crawler", "at": [254.98, 84.282, 418.6], "heading": 1.67, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
+    "teek": {"definition": "teek", "at": [296.25, 88.205, 439.27], "heading": -1.75, "tint_alias": "purple"},
+    "boss": {"definition": "chillblaine", "at": [296.25, 88.205, 439.27], "heading": -1.75, "tint_alias": "evil_black", "boss": true, "dormant": true}
   },
   "points": {
-    "w1_frostfang_wolf": [
-      [
-        300.11,
-        88.29,
-        425.56
-      ],
-      [
-        302.55,
-        88.46,
-        428.28
-      ]
-    ]
+    "cold": [[309.36, 81.601, 264.46]],
+    "wrong_turn": [[261.65, 83.475, 251.26]],
+    "path": [[261.67, 80.0, 362.27]],
+    "child": [[296.25, 88.205, 439.27]],
+    "ledge": [[354.15, 86.538, 229.67]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "frostfang_wolf",
-          "count": 2,
-          "at": "w1_frostfang_wolf"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 6590,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 6590, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 139544, "target": {"actor": "giant_bat"}, "bonus": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "help", "when": {"player_within": {"point": "ledge", "m": 10}}, "once": true, "if": [{"tag_alive": {"tag": "actor:teek", "min": 1}}], "do": [{"on": "actor:teek", "say": {"text_id": 36303, "how": "white"}}]},
+    {"id": "cold", "when": {"player_within": {"point": "cold", "m": 7}}, "once": true, "if": [{"tag_alive": {"tag": "actor:teek", "min": 1}}], "do": [{"on": "actor:teek", "say": {"text_id": 36302, "how": "white"}}]},
+    {"id": "wrong_turn", "when": {"player_within": {"point": "wrong_turn", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "actor:teek", "min": 1}}], "do": [{"on": "actor:teek", "say": {"text_id": 36398, "how": "white"}}]},
+    {"id": "path", "when": {"player_within": {"point": "path", "m": 6}}, "once": true, "if": [{"tag_alive": {"tag": "actor:teek", "min": 1}}], "do": [{"on": "actor:teek", "say": {"text_id": 36405, "how": "white"}}]},
+    {"id": "child", "when": {"player_within": {"point": "child", "m": 14}}, "once": true, "if": [{"tag_alive": {"tag": "actor:teek", "min": 1}}], "do": [{"on": "actor:teek", "say": {"text_id": 36406, "how": "white"}}, {"wake": {"tag": "actor:boss"}, "wait_ms": 2800}, {"on": "actor:boss", "say": {"text_id": 36407, "how": "bubble"}, "wait_ms": 150}, {"on": "actor:teek", "leave": {}, "wait_ms": 600}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "job_xp": 242,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75104, "name_id": 131988, "icon_id": 3100, "job": 2},
@@ -522,38 +230,13 @@
     "wheel_coins": 97
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 5698 'Frostfang Caverns' (title), 7071 (card), objective 76355; icon 670."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/frostfang_caverns.json: difficulty 4, zone 'Snowhill', enemies ['Chillblaine', 'Wolves', 'Bats', 'Ice Crawlers', 'Mammoth Crawlers', 'Giant Bat', 'Chillblaine']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [92.82, 66.34, 554.86]: BJX fork FabledRealms.lua:3994 (Npcs.json Id 33823, sh_cave_entrance_bat_cave_01.adr). (R) the fork's own placement, not a captured one. Region Snowhill, place Snowhill."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 13: scene sh_frostfang_cavern, entry, exit, 8 waves, 31 spawns ({'Frostfang Wolf': 12, 'Rock Crawler': 9, 'Elder Rock Crawler': 9, 'Chillblaine': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1212 is the fork's; ours must be assigned and the scene sh_frostfang_cavern has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 60 coins / 220 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000033823: reference Npcs.json Id 33823, model 251, name 5698, at [92.82, 66.34, 554.86]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/frostfang_caverns.json."
-    },
+    {"kind": "client", "evidence": "Global.Text 5698 (Frostfang Caverns), 7071 (card), 6590 and 139544 (goals); icon 670. Door and job wheel from the existing encounter."},
+    {"kind": "video", "evidence": "dEZ9xaerhXg 0–42s: ledge, wolves, two goals and white Teek lines; 39–96s: three Bat Holes, guarded chest, 82 coins with bonus still incomplete; 108–248s: Mammoth Crawlers, tunnels, wolves; 294–316s: warning, freeze, snowflakes, exit and 440 coins."},
+    {"kind": "video", "evidence": "dEZ9xaerhXg 54.7s: teal with violet wings matches bat_02.dds (bat2), not the orange default. 109s: pale small crawlers, larger teal Mammoth. qiQ0G64UQts 194–197s: Chillblaine stays put through the first icicles before closing."},
+    {"kind": "video", "evidence": "qiQ0G64UQts 0–45s: same start, straight past the bat branch. 190.8–194.9s: approach, Teek speaks, then wolf and roar, briefly both present. Icicles at 195, 211 and 227s."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.95–100: entrance, packs, tunnels, ledges, chest, Teek and path cue. Heights follow the sh_frostfang_cavern collision floor. Guide lists 242 stars and 97 wheel coins."},
+    {"kind": "client", "evidence": "Global.Text 6590, 139544, 36302–3, 36398, 36405–7, 424597, 430749. wolf, wolf_evil, bat_01, shaggyspider_01, humanchild_f_skirtandtunic and sg_spawner_spider descriptors."},
+    {"kind": "reconstructed", "evidence": "(R) Giant Bat is the guide estimate near the treasure, not confirmed in either recording. Only the six upper bats guard the chest. Left and right 12-crawler bands fitted between endpoints; third upper crawler inferred from count. Trigger radii, missing headings, variants, scales, ranks, 40% charge threshold, outlet cadence and pool sizes are estimates. Exit position retained from the fork."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/frostfang_caverns.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

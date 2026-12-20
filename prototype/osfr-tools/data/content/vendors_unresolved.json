@@ -77,7 +77,7 @@
       ],
       "item_name": "Luau Party Ticket",
       "status": "unmatched_item_id",
-      "reason": "Wiki identifies Tiger as selling Luau Party Tickets and video shows a Luau Party Ticket in a Merchant Store after Tiger nameplates. The store frame has no seller field or zone, so no regional NPC key is assigned. No exact ClientItemDefinitions NameId match or startup ID exists.",
+      "reason": "The Sanctuary purchase is visible, but the original item definition is unresolved. Global.Text.5102398 and 5102399 are the name and immediate zone-party effect, not item IDs. The blue balloon ticket matches ImageSet 4869, not the private invitation or VIP art.",
       "source_tags": [
         "wiki",
         "video",
@@ -100,19 +100,25 @@
         {
           "frame": "yBwnL7jnweI/00026.jpg",
           "confidence": "medium",
-          "observation": "Tiger the Party Animal nameplate and interaction prompt"
+          "observation": "Tiger the Party Animal beside the Sanctuary road. The foreground interaction prompt reads Speedy. The minimap matches X -1322.0 Z 309.8."
         },
         {
           "frame": "yBwnL7jnweI/00030.jpg",
           "confidence": "medium",
-          "observation": "Merchant Store Buy tab lists Luau Party Ticket at 18000 coins with a 2000-coin sale discount; regular price is unreadable and seller is not named in the window"
+          "observation": "Merchant Store Buy lists one Luau Party Ticket, 18000 coins after a 2000 discount. The description says purchase immediately begins a party in the current zone."
+        },
+        {
+          "frame": "yBwnL7jnweI/00034.jpg",
+          "confidence": "high",
+          "observation": "Purchase confirmation, Tiger the Party Animal interaction prompt, teal tiki torches and outfit displays at the same Sanctuary spot. The next shot at 36s cuts to a different beach."
         }
       ],
       "association_is_inference": true,
       "price_evidence": {
         "sale_price_coins": 18000,
         "discount_coins": 2000,
-        "regular_price_coins": null,
+        "regular_price_coins": 20000,
+        "basis": "Regular price derived from displayed total plus sale discount.",
         "currency": "coins"
       },
       "item_id_mapping": {
@@ -1011,14 +1017,17 @@
     {
       "npc_id": 9500000034,
       "source": "blackspore_swamp.json",
-      "vendor_stock": "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe",
+      "vendor_stock": "Welding and Refining Blacksmith sets; Flair Shards of Glamour and Tempests; Timing IV and Talent IV shards, necklace, ring, tongs and hammers; Savage Sting Bow Recipe; Strong Scrapper Hammer Recipe",
       "resolved_item_ids": [
         2519,
         49382,
+        75576,
+        75577,
         75578,
         75579,
         75624,
         75625,
+        75634,
         75635,
         75644,
         75653,
@@ -1040,27 +1049,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Blacksmith's Power Shard of Talen IV",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Hess",
-            "url": "https://freerealms.fandom.com/wiki/Hess",
-            "revision_timestamp": "2025-03-08T00:09:51Z",
-            "section": "Sells",
-            "listed_as": "Blacksmith's Power Shard of Talen IV",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -1069,9 +1058,13 @@
         {
           "kind": "wiki",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Blackspore Swamp.md#Part E. Merchants and vendors, row 90; source cell: [client name] [wiki Hess]"
+        },
+        {
+          "kind": "video",
+          "evidence": "https://www.youtube.com/watch?v=AANbmfy98CE&t=86s"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "AANbmfy98CE 1:26–2:04 shows the stock. At 1:46 the client spells Talent IV, not the wiki’s Talen IV; at 1:54 Hess also sells both hammers.",
       "w118_research": {
         "npc_name": "Hess",
         "wiki_exact_page": "Hess",
@@ -4373,14 +4366,20 @@
     {
       "npc_id": 9500000408,
       "source": "merry_vale.json",
-      "vendor_stock": "Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki).",
+      "vendor_stock": "Saved by the Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki).",
       "resolved_item_ids": [
         75031,
         75245,
         75255,
         75289,
         75295,
-        75296
+        75296,
+        75853,
+        75854,
+        75855,
+        75856,
+        75857,
+        75858
       ],
       "wiki_stock_page": {
         "title": "Miesha",
@@ -4389,122 +4388,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Bell Brawler Shoulderpads",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Shoulderpads",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Pants",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Pants",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Bandana",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Bandana",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Gloves",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Gloves",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Boots",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Boots",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Shirt",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Miesha",
-            "url": "https://freerealms.fandom.com/wiki/Miesha",
-            "revision_timestamp": "2023-05-28T15:31:36Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Shirt",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -4513,9 +4397,13 @@
         {
           "kind": "wiki",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part H. Gear vendors, row 137; source cell: [client name][wiki]"
+        },
+        {
+          "kind": "video",
+          "evidence": "https://www.youtube.com/watch?v=AANbmfy98CE&t=464s"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "AANbmfy98CE 7:44 shows all six Saved by the Bell Brawler pieces, not the abbreviated Bell Brawler names on the wiki.",
       "w118_research": {
         "npc_name": "Miesha",
         "wiki_exact_page": "Miesha",

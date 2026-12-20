@@ -1,5 +1,83 @@
 {
   "schema_version": 1,
+  "skirmishes": {
+    "open_combat_region": 10,
+    "panel_by_definition": {
+      "1294": 11209,
+      "1474": 4541,
+      "1638": 660,
+      "1639": 660,
+      "2644": 900,
+      "2660": 898,
+      "2872": 886,
+      "3115": 669,
+      "3135": 669,
+      "3148": 669,
+      "3156": 28605,
+      "3491": 660,
+      "3592": 670,
+      "3936": 4542,
+      "3965": 39979,
+      "4154": 674,
+      "4857": 660,
+      "920001": 39241,
+      "920002": 674,
+      "930001": 4540,
+      "930008": 9555,
+      "930009": 12616,
+      "930010": 9554,
+      "930012": 674,
+      "930013": 11410,
+      "930015": 311,
+      "930016": 311,
+      "930017": 39977,
+      "930018": 39977,
+      "930019": 11410,
+      "930020": 12614,
+      "930021": 11409,
+      "930025": 4543,
+      "930028": 315,
+      "930032": 11413,
+      "930038": 9555,
+      "930050": 674,
+      "930051": 11412,
+      "930053": 662,
+      "930055": 12049,
+      "930058": 681,
+      "930060": 674,
+      "930067": 39977,
+      "930069": 311,
+      "930071": 28605,
+      "940102": 662
+    },
+    "patrols": {
+      "4154": 4.0,
+      "930050": 6.0,
+      "930060": 6.0,
+      "930012": 4.0,
+      "930058": 4.0,
+      "930008": 4.0,
+      "930038": 4.0,
+      "930016": 4.0
+    },
+    "zone": {
+      "zone_id": 9600,
+      "name": "sg_random_encounter_clearing",
+      "sky": "sky_wilds24.xml",
+      "geometry_id": 214,
+      "position": [136.0, -0.5, 155.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "tutorial": false
+    },
+    "positions": [[136.0, -0.6, 175.0], [133.0, -0.6, 173.0], [139.0, -0.6, 173.0], [130.0, -0.6, 177.0], [142.0, -0.6, 177.0]],
+    "objective_id": 76355,
+    "count": 3,
+    "encounters": {
+      "3156": {"name": "Wolf", "name_id": 374, "title_id": 4420074, "objective_id": 92660, "count": 5},
+      "920001": {"name": "Gloam Creature", "name_id": 5101961, "title_id": 5101961, "objective_id": 76355, "count": 1},
+      "920002": {"name": "Mac", "name_id": 5100344, "title_id": 5100344, "objective_id": 76355, "count": 1}
+    }
+  },
   "combat_marker": {
     "kind": 3,
     "image_id": 24,
@@ -768,6 +846,7 @@
       "title_id": 389672,
       "description_id": 390607,
       "objective_id": 389734,
+      "completion_only": true,
       "difficulty": 2,
       "required_combat_level": 5,
       "spawner": {
@@ -963,7 +1042,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "FRX-10 (2026-12-07), eq2.fanbyte.com wiki cache (lab/references/fanbyte-battles-20261112): page 'The Bandit Thugamug (FR Battle)' (modified 2013-03-03) shows Difficulty 2 of 5 icons filled (img 153876 twice, 127946 three times empty), category 'Tier 2 Battles (FR)', and battles.json record tier 'Tier 2'; the page's card and goal text (390607, 389734) are this row's description and objective verbatim. Difficulty set to 2 from that evidence; required combat level 5 kept as local balance because the page and the guide give no level and the engine has no quest-entry gate."
+          "evidence": "FRX-10 (2026-12-07), eq2.fanbyte.com wiki cache (lab/references/fanbyte-battles-20261112): page 'The Bandit Thugamug (FR Battle)' (modified 2013-03-03) shows Difficulty 2 of 5 icons filled (img 153876 twice, 127946 three times empty), category 'Tier 2 Battles (FR)', and battles.json record tier 'Tier 2'; the page's card and goal text (390607, 389734) are this row's description and objective verbatim. Difficulty set to 2 from that evidence; required combat level 5 kept as local balance because the page and the guide give no level and the engine has no quest-entry gate. L1313: db53WZqLX58 at 0, 10, 26, 34 and 38 s shows a single Defeat Thugamug! goal without a roster tally. (R) Complete it once on victory: the card says and his allies, quest 90715 names both Hands, and the film does not prove a boss-only win. Local paced rounds are unchanged."
         },
         {
           "kind": "video",
@@ -1012,7 +1091,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 660,
       "prizes": [
         {
           "item_id": 10482,
@@ -2004,7 +2083,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 30191,
       "prizes": [
         {
           "item_id": 76471,
@@ -2163,7 +2242,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 9552,
       "prizes": [
         {
           "item_id": 75091,
@@ -2675,9 +2754,9 @@
         "sky": "sky_snowhill24.xml",
         "geometry_id": 214,
         "position": [
-          139.56,
-          0.65,
-          141.72
+          127.55,
+          0.31,
+          142.14
         ],
         "rotation": [
           0.0,
@@ -2686,7 +2765,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 316,
       "prizes": [
         {
           "item_id": 75094,
@@ -3040,7 +3119,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 9554,
       "prizes": [
         {
           "item_id": 75420,
@@ -3331,7 +3410,7 @@
         ],
         "tutorial": false
       },
-      "icon_id": -1,
+      "icon_id": 1355,
       "prizes": [
         {
           "item_id": 76210,

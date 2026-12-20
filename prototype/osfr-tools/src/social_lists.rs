@@ -454,13 +454,21 @@ impl SocialService {
                 encode_friend_online(guid, &self.profiles[&guid].name)?,
             ));
         }
-        // Requests made while this character was away: the 26/16 pop-up opens now (R).
-        for (requester_guid, stored_name) in &self.profiles[&guid].pending_from {
+        // Older saves may contain a request that predates an ignore. Do not reopen it.
+        let mut blocked = Vec::new();
+        for (&requester_guid, stored_name) in &profile.pending_from {
+            if self.ignores_either(guid, requester_guid) {
+                blocked.push(requester_guid);
+                continue;
+            }
             let name = self
                 .profiles
-                .get(requester_guid)
+                .get(&requester_guid)
                 .map_or(stored_name, |requester| &requester.name);
-            out.push(message(guid, encode_friend_invite(*requester_guid, name)?));
+            out.push(message(guid, encode_friend_invite(requester_guid, name)?));
+        }
+        for requester in blocked {
+            self.cancel_pair_invites(guid, requester);
         }
         Ok(out)
     }
@@ -515,7 +523,7 @@ impl SocialService {
         {
             return Err(SocialError::AlreadyFriend);
         }
-        if target_profile.ignored.contains_key(&requester_guid) {
+        if self.ignores_either(requester_guid, target.character_guid) {
             // (R) An ignored requester is told "did not respond" at once; the ignore stays
             // private and nothing is stored.
             return Ok(vec![message(
@@ -630,6 +638,10 @@ impl SocialService {
         requester_guid: u64,
         target_guid: u64,
     ) -> Result<(SocialLists, SocialLists), SocialError> {
+        if self.ignores_either(requester_guid, target_guid) {
+            self.cancel_pair_invites(requester_guid, target_guid);
+            return Err(SocialError::NoPendingFriendRequest);
+        }
         let requester = self
             .profiles
             .get(&requester_guid)
@@ -693,11 +705,10 @@ impl SocialService {
         if owner.ignored.contains_key(&target.character_guid) {
             return Err(SocialError::AlreadyIgnored);
         }
+        let packet = encode_ignore_add(target.character_guid, &target.name)?;
         owner.ignored.insert(target.character_guid, target.name);
-        Ok(vec![message(
-            owner_guid,
-            encode_ignore_add(target.character_guid, name)?,
-        )])
+        self.cancel_pair_invites(owner_guid, target.character_guid);
+        Ok(vec![message(owner_guid, packet)])
     }
 
     pub fn remove_ignore<L: CharacterLookup>(
@@ -714,10 +725,30 @@ impl SocialService {
         if owner.ignored.remove(&target.character_guid).is_none() {
             return Err(SocialError::NotIgnored);
         }
+        // The other profile may have just been loaded from an older offline save.
+        self.cancel_pair_invites(owner_guid, target.character_guid);
         Ok(vec![message(
             owner_guid,
             encode_ignore_remove(target.character_guid),
         )])
+    }
+
+    /// (R) Invitations require both players' consent. Invalidate outstanding prompts in
+    /// both directions without announcing the ignore, changing memberships or touching
+    /// requests from other players. A cancelled group invite immediately frees its slot.
+    fn cancel_pair_invites(&mut self, a: u64, b: u64) {
+        for (target, sender) in [(a, b), (b, a)] {
+            if let Some(profile) = self.profiles.get_mut(&target) {
+                profile.pending_from.remove(&sender);
+            }
+            if self
+                .group_invites
+                .get(&target)
+                .is_some_and(|invite| invite.inviter_guid == sender)
+            {
+                self.group_invites.remove(&target);
+            }
+        }
     }
 
     /// Reuse the same directional ignore model as `social_chat::IgnoreLists`.
@@ -749,16 +780,16 @@ impl SocialService {
             return Ok(vec![message(inviter_guid, encode_group_result(2, 1))]);
         };
         target.validate()?;
-        let Some(target_profile) = self.profiles.get(&target.character_guid) else {
+        if !self.profiles.contains_key(&target.character_guid) {
             return Ok(vec![message(inviter_guid, encode_group_result(2, 1))]);
-        };
+        }
         if target.character_guid == inviter_guid {
             // (R) A self-invite would reserve the inviter's own slot; report the
             // client's already-grouped result before any group is created.
             return Ok(vec![message(inviter_guid, encode_group_result(2, 3))]);
         }
-        if target_profile.ignored.contains_key(&inviter_guid) {
-            // (R) Ignore blocks group invites. Result 2 has no client notice.
+        if self.ignores_either(inviter_guid, target.character_guid) {
+            // Match the player wheel even for a direct 40/1. Result 2 has no client notice.
             return Ok(vec![message(inviter_guid, encode_group_result(2, 2))]);
         }
         if self.member_group.contains_key(&target.character_guid) {
@@ -849,6 +880,10 @@ impl SocialService {
             // the 40/4 writer `00a983b0` copies it through `00a8b640`. Compare the
             // per-invitation generation: a stale pop-up must not consume a same-group
             // replacement invitation, which reuses the group id.
+            return Ok(vec![message(target_guid, encode_group_result(5, 3))]);
+        }
+        if self.ignores_either(target_guid, invite.inviter_guid) {
+            self.group_invites.remove(&target_guid);
             return Ok(vec![message(target_guid, encode_group_result(5, 3))]);
         }
         let Some(group) = self.groups.get(&invite.group_id) else {

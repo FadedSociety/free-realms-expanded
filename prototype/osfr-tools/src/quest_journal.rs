@@ -30,8 +30,7 @@
 
 use crate::content::{SCHEMA_VERSION, SourceTag, VersionedFile};
 use crate::quest_engine::{
-    ObjectiveKind, OutboundMessage, QuestDenial, QuestEngine, QuestMessage, QuestObjective,
-    QuestOutcome, QuestStatus,
+    ObjectiveKind, QuestDenial, QuestEngine, QuestObjective, QuestOutcome, QuestStatus,
 };
 use crate::world::OPEN_WORLD_ZONE;
 use serde::Deserialize;
@@ -132,12 +131,10 @@ fn breadcrumb(
             ..QuestOutcome::default()
         };
     };
-    // Offer still open (window closed, button pressed again): show it again.
+    // Each 49/1 also prints the offer in chat. A repeated Start while the same
+    // window is pending is not a new offer; declining or reconnecting clears it.
     if status == Some(QuestStatus::Offered) && engine.state().pending_offer == Some(quest_id) {
-        return QuestOutcome {
-            outbound: vec![OutboundMessage::Quest(QuestMessage::QuestInfo { quest_id })],
-            ..QuestOutcome::default()
-        };
+        return QuestOutcome::default();
     }
     // Prerequisites, level, job, membership, limit and hollow content are all
     // checked by the engine's regular offer path.
@@ -285,8 +282,8 @@ impl Pin {
 pub struct Places<'a> {
     /// NPC id -> position (zone 0, the one continent; regional labels are not zones).
     pub npc: &'a dyn Fn(u64) -> Option<[f32; 3]>,
-    /// Actor kind -> (guid, home position) of a field enemy of that kind.
-    pub enemy: &'a dyn Fn(u32) -> Option<(u64, [f32; 3])>,
+    /// Actor kind and optional required starter -> (guid, home position) of a field enemy.
+    pub enemy: &'a dyn Fn(u32, Option<u64>) -> Option<(u64, [f32; 3])>,
     /// Reach-POI id -> (zone, position).
     pub poi: &'a dyn Fn(u32) -> Option<(u32, [f32; 3])>,
     /// Field battle id -> (spawner guid, position): the battle's zone-0 marker.
@@ -299,6 +296,11 @@ pub struct Places<'a> {
 /// (items, jobs, crafting, minigames, a whole zone). An `any_of` pins its first alternative,
 /// as the journal text does. Never a guess (R).
 pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Option<Pin> {
+    // Finding Vicki: the mushroom conceals the pair. Only the nearby direction
+    // indicator reveals Vicki; Take Me There must not give away her hiding spot.
+    if quest_id == 3_010_027 && objective.id == 1 {
+        return None;
+    }
     let (guid, zone_id, position) = match &objective.kind {
         ObjectiveKind::TalkToNpc { npc_id }
         | ObjectiveKind::InteractNpc { npc_id }
@@ -309,10 +311,21 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
             // A field enemy of the kind wins; a kind that only fights inside a battle
             // points at that battle's marker (R: the lowest battle id that fields it).
             let (guid, position) =
-                (places.enemy)(*actor_kind_id).or_else(|| (places.battle_enemy)(*actor_kind_id))?;
+                (places.enemy)(*actor_kind_id, None).or_else(|| (places.battle_enemy)(*actor_kind_id))?;
             (guid, OPEN_WORLD_ZONE, position)
         }
-        ObjectiveKind::CompleteDungeon { encounter_id } => {
+        ObjectiveKind::Kill { rule } => {
+            // A visible mob can open this exact fight. Do not point at a same-kind
+            // mob from a different encounter or at a multi-species hunt's first kind.
+            let marker = (places.battle)(rule.fight?)?;
+            let (guid, position) = match rule.kinds.as_slice() {
+                [kind] => (places.enemy)(*kind, Some(marker.0)).unwrap_or(marker),
+                _ => marker,
+            };
+            (guid, OPEN_WORLD_ZONE, position)
+        }
+        ObjectiveKind::EnterFight { fight_id: encounter_id }
+        | ObjectiveKind::CompleteDungeon { encounter_id } => {
             let (guid, position) = (places.battle)(*encounter_id)?;
             (guid, OPEN_WORLD_ZONE, position)
         }
@@ -320,9 +333,8 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
             let (zone, position) = (places.poi)(*poi_id)?;
             (0, zone, position)
         }
-        ObjectiveKind::VisitPosition {
-            zone_id, position, ..
-        } => (0, *zone_id, *position),
+        ObjectiveKind::VisitPosition { zone_id, position, .. }
+        | ObjectiveKind::EmoteAt { zone_id, position, .. } => (0, *zone_id, *position),
         // T790: an any-of has no place of its own; a talk any-of pins its first
         // alternative, the same rule as the journal text. Collect and gather alternatives
         // pin nothing.
@@ -334,7 +346,8 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
     };
     position.iter().all(|v| v.is_finite()).then_some(Pin {
         quest_id,
-        objective_id: objective.id,
+        // Han and Hannah share the journal's first row even after Han dies.
+        objective_id: if quest_id == 3_010_028 && objective.id == 2 { 1 } else { objective.id },
         guid,
         zone_id,
         position,

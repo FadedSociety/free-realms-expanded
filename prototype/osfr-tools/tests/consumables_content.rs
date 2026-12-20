@@ -117,14 +117,16 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     assert_eq!(berries.cooldown_ms, 1_800_000);
 
     let cakes = osfr_tools::placed_cakes::Catalogue::load(&directory).unwrap();
-    let (mut heals, mut auras, mut transforms) = (0, 0, 0);
+    let (mut heals, mut auras) = (0, 0);
     let (mut strikes, mut scales, mut bursts, mut stats, mut restores) = (0, 0, 0, 0, 0);
     let mut restored_bursts = Vec::new();
     for row in rows {
         match row.effect {
             EffectKind::Heal { .. } => heals += 1,
             EffectKind::Aura { .. } => auras += 1,
-            EffectKind::Transform { .. } => transforms += 1,
+            EffectKind::Transform { .. } => {
+                assert!(osfr_tools::consumable_effects::admits(&row.spec().unwrap()).is_ok());
+            }
             EffectKind::Scale { .. } => scales += 1,
             EffectKind::PlacedCake { row: id } => {
                 let cake = cakes.get(id).expect("a matching placed prop");
@@ -161,10 +163,11 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     assert_eq!(heals, 4);
     assert_eq!(restores, 29);
     assert_eq!(auras, 63);
-    assert_eq!(
-        transforms, 121,
-        "L092: and the Scare Orb, Scare Sphere and Spook Sphere"
-    );
+    // Check the actual forms, not the total number of unrelated transformation items.
+    for (id, model) in [(306, 175), (308, 175), (896, 175), (38819, 1519), (38824, 3986)] {
+        assert!(matches!(effects.get(id).unwrap().effect,
+            EffectKind::Transform { model_id, .. } if model_id == model), "item {id}");
+    }
     assert_eq!((scales, bursts, stats), (6, 44, 61));
     assert_eq!(restored_bursts, [(55831, false), (76628, true), (76629, true)]);
     assert!(effects.get(2894).is_none(), "the recipe ingredient is not the drink");
@@ -179,6 +182,10 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
         assert!(!prop.single_use);
         assert_eq!(prop.effect, EffectKind::PlacedCake { row: id });
     }
+    let firework = effects.get(38825).expect("Cactus Firework");
+    assert!(firework.single_use);
+    assert_eq!(firework.effect, EffectKind::PlacedCake { row: 38825 });
+    assert_eq!(firework.cooldown_ms, 30_000);
     let scare = effects.get(306).expect("Scare Orb");
     assert_eq!(scare.scare.map(|s| s.flee_ms), Some(4_000));
     assert!(effects.get(896).expect("Spook Sphere").scare.is_none());

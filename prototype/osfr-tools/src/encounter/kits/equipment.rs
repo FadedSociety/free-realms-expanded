@@ -59,6 +59,7 @@ impl EncounterEngine {
         let old_energy = self.energy_max();
         let same_job = profile == self.player_profile && self.job_level == level;
         if profile != self.player_profile {
+            self.release_player_statuses(replies);
             self.skills.clear();
         }
         self.player_profile = profile;
@@ -163,7 +164,8 @@ impl EncounterEngine {
         let smite = gear.shard == 4516 && self.kit_roll() < odds;
         let bite = spider && self.kit_roll() < spider_odds;
         if smite || bite {
-            self.kit_hit(guid, extra * (u32::from(smite) + u32::from(bite)), 0, now_ms, out)?;
+            let damage = extra * (u32::from(smite) + u32::from(bite));
+            self.kit_hit(guid, (damage, 0), 0, now_ms, out)?;
         }
         Ok(())
     }

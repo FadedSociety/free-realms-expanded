@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 78143,
   "description_id": 90096,
-  "icon_id": 313,
+  "icon_id": 11413,
   "difficulty": 5,
   "entry": {
     "min_combat_level": 13,
@@ -364,6 +364,7 @@
     "wheel_coins": 26
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 78143 'Bergram Stumpfinger's Ghost' (title), 90096 (card), objective 90113; icon 313."

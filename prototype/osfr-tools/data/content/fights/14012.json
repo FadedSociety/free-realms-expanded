@@ -6,567 +6,194 @@
   "description_id": 77966,
   "icon_id": 887,
   "difficulty": 4,
-  "entry": {
-    "min_combat_level": 9
-  },
-  "place": {
-    "zone": 1237,
-    "arena": "bw_vale_of_thorns",
-    "arrive": [
-      194.57,
-      -16.99,
-      217.56
-    ],
-    "exit_door": [
-      29.62,
-      -0.72,
-      401.17
-    ]
-  },
-  "rules": {
-    "knockouts": 15,
-    "group_max": 4,
-    "time_limit_s": 0,
-    "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
-  },
+  "entry": {"min_combat_level": 9, "interact": {"npc_guid": 100003000010}},
+  "place": {"zone": 1237, "arena": "bw_vale_of_thorns", "arrive": [163, -8.244, 455], "exit_door": [204, -13.1, 244], "heading": [-0.67, 0, -0.742], "exit_requires_use": true},
+  "rules": {"knockouts": 15, "group_max": 4, "time_limit_s": 0, "retry": true},
   "kinds": {
-    "smuggler": {
-      "definition_id": 950023,
-      "name": "Smuggler",
-      "name_id": 91865,
-      "model_id": 669,
-      "rank": "normal"
-    },
-    "belching_toad": {
-      "definition_id": 1401202,
-      "name": "Belching Toad",
-      "name_id": 20002,
-      "model_id": 1648,
-      "rank": "normal"
-    },
-    "black_swamp_frog": {
-      "definition_id": 1401203,
-      "name": "Black Swamp Frog",
-      "name_id": 75936,
-      "model_id": 1648,
-      "rank": "normal"
-    },
-    "smuggler_hannah": {
-      "definition_id": 1551,
-      "name": "Smuggler Hannah",
-      "name_id": 77319,
-      "model_id": 685,
-      "rank": "dungeon_boss",
-      "boss": true
-    },
-    "smuggler_han": {
-      "definition_id": 2834,
-      "name": "Smuggler Han",
-      "name_id": 77317,
-      "model_id": 669,
-      "rank": "normal"
-    }
+    "smuggler_han": {"definition_id": 2834, "name": "Smuggler Han", "name_id": 77317, "model_id": 669, "rank": "dungeon_boss", "nameplate": "normal", "boss": true, "overhead_effect_id": 5486, "behaviour": {"notice": 16}, "boss_bar_hit_to_results": true},
+    "smuggler_hannah": {"definition_id": 1551, "name": "Smuggler Hannah", "name_id": 77319, "model_id": 685, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "overhead_effect_id": 5486, "behaviour": {"notice": 16}, "boss_bar_hit_to_results": true},
+    "trapper": {"name": "Trapper", "name_id": 77226, "model_id": 669, "definition_id": 1401201, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 14, "rules": [
+      {"id": "hop_attack", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_ids": [78148, 78149, 78150], "how": "bubble"}}]},
+      {"id": "sleep", "when": {"every": {"ms": 1000, "first_ms": 2000}}, "if": [{"target_within": 14}], "cooldown_ms": 11000, "do": [{"attack": {"id": "trapper_sleep"}}]}
+    ]}},
+    "young": {"name": "Young Squirm", "name_id": 77316, "model_id": 141, "texture_alias": "green", "definition_id": 1401202, "rank": "minion", "scale": 0.4, "nameplate": "hidden", "behaviour": {"notice": 14}},
+    "giant": {"name": "Giant Toad", "name_id": 433528, "model_id": 141, "texture_alias": "green", "definition_id": 930059, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "brown": {"name": "Giant Toad", "name_id": 433528, "model_id": 141, "texture_alias": "brown", "definition_id": 930059, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "spotted": {"name": "Giant Toad", "name_id": 433528, "model_id": 141, "texture_alias": "poisonous", "definition_id": 930059, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "squirm": {"name": "Black Squirm Toad", "name_id": 20009, "model_id": 1648, "definition_id": 1401203, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "frog_log": {"name": "Frog Log", "name_id": 422830, "model_id": 1916, "definition_id": 1401206, "rank": "object", "nameplate": "normal", "max_health": 11000, "death_effect_id": 16318, "behaviour": {
+      "notice": 12, "mode": "stationary", "stance": {"move": "hold"},
+      "summon_outlet": {"animation": 1404, "effect": 16331, "forward_m": 1.5},
+      "rules": [{"id": "emerge", "when": {"engaged": {}}, "once": true, "do": [{"summon": {"kind": "log_brood", "count": 1, "at": "self", "radius": 0.5}}]}]
+    }},
+    "trap": {"name": "Frog Trap", "name_id": 139371, "model_id": 367, "definition_id": 1401204, "rank": "object", "side": "ally", "interact": {"cursor": 17, "goal": "bonus"}},
+    "frog": {"name": "Captured Frog", "name_id": 139372, "model_id": 141, "texture_alias": "green", "definition_id": 1401205, "side": "ally", "rank": "minion", "nameplate": "normal"},
+    "toad_cage": {"name": "Toad Cage", "name_id": 77315, "model_id": 367, "definition_id": 1401207, "rank": "object", "side": "ally", "nameplate": "hidden"}
   },
   "actors": {
-    "g1": {
-      "definition": "smuggler",
-      "at": [
-        176.0,
-        -9.95,
-        243.01
-      ],
-      "heading": 2.847,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "belching_toad",
-      "at": [
-        175.26,
-        -9.6,
-        240.22
-      ],
-      "heading": 2.715,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "black_swamp_frog",
-      "at": [
-        172.4,
-        -9.35,
-        243.49
-      ],
-      "heading": 2.635,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "smuggler",
-      "at": [
-        176.96,
-        -10.48,
-        246.4
-      ],
-      "heading": 2.961,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "belching_toad",
-      "at": [
-        173.51,
-        -7.18,
-        281.49
-      ],
-      "heading": -3.113,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "black_swamp_frog",
-      "at": [
-        175.84,
-        -7.45,
-        280.29
-      ],
-      "heading": -2.948,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "smuggler",
-      "at": [
-        172.99,
-        -7.68,
-        277.88
-      ],
-      "heading": 3.134,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "belching_toad",
-      "at": [
-        175.38,
-        -7.96,
-        276.78
-      ],
-      "heading": -2.928,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "black_swamp_frog",
-      "at": [
-        168.28,
-        -5.93,
-        321.53
-      ],
-      "heading": 2.887,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "smuggler",
-      "at": [
-        170.03,
-        -5.96,
-        317.74
-      ],
-      "heading": 2.946,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "belching_toad",
-      "at": [
-        171.28,
-        -6.01,
-        320.94
-      ],
-      "heading": 3.064,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "black_swamp_frog",
-      "at": [
-        170.23,
-        -6.02,
-        323.45
-      ],
-      "heading": 3.018,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "smuggler",
-      "at": [
-        161.89,
-        -4.12,
-        357.17
-      ],
-      "heading": 2.902,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "belching_toad",
-      "at": [
-        162.64,
-        -4.36,
-        354.48
-      ],
-      "heading": 2.915,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "black_swamp_frog",
-      "at": [
-        163.31,
-        -4.86,
-        351.86
-      ],
-      "heading": 2.931,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "smuggler",
-      "at": [
-        165.03,
-        -4.35,
-        356.59
-      ],
-      "heading": -3.049,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "belching_toad",
-      "at": [
-        143.58,
-        -6.83,
-        387.11
-      ],
-      "heading": 1.344,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "black_swamp_frog",
-      "at": [
-        144.49,
-        -6.87,
-        389.66
-      ],
-      "heading": 2.034,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "smuggler",
-      "at": [
-        141.07,
-        -6.42,
-        389.26
-      ],
-      "heading": 1.75,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "belching_toad",
-      "at": [
-        141.12,
-        -7.54,
-        384.97
-      ],
-      "heading": 1.132,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "black_swamp_frog",
-      "at": [
-        97.76,
-        -2.23,
-        405.69
-      ],
-      "heading": 2.052,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "smuggler",
-      "at": [
-        101.43,
-        -2.67,
-        405.2
-      ],
-      "heading": 2.128,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g23": {
-      "definition": "belching_toad",
-      "at": [
-        100.27,
-        -2.74,
-        410.73
-      ],
-      "heading": 2.324,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g24": {
-      "definition": "black_swamp_frog",
-      "at": [
-        96.91,
-        -2.39,
-        409.14
-      ],
-      "heading": 2.17,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g25": {
-      "definition": "smuggler",
-      "at": [
-        62.68,
-        -0.26,
-        407.65
-      ],
-      "heading": 1.359,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g26": {
-      "definition": "belching_toad",
-      "at": [
-        65.15,
-        -0.49,
-        410.39
-      ],
-      "heading": 2.3,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g27": {
-      "definition": "black_swamp_frog",
-      "at": [
-        59.39,
-        -0.34,
-        406.66
-      ],
-      "heading": 1.326,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g28": {
-      "definition": "smuggler",
-      "at": [
-        67.15,
-        -0.94,
-        408.61
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "smuggler_hannah",
-      "at": [
-        34.9,
-        -1.81,
-        402.51
-      ],
-      "heading": 1.255,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.15
-    }
+    "boss": {"definition": "smuggler_hannah", "at": [185, -15.9, 218], "heading": 0.3, "tags": ["smugglers"], "boss": true},
+    "han": {"definition": "smuggler_han", "at": [194, -16.4, 219], "heading": 0.36, "tags": ["smugglers"], "boss": true},
+    "han_cage": {"definition": "toad_cage", "at": [201, -14.4, 220], "heading": -1.57},
+    "han_captive": {"definition": "squirm", "side": "ally", "at": [201, -14.4, 220], "heading": -1.57},
+    "han_toad": {"definition": "squirm", "at": [201, -14.4, 220], "heading": -1.57, "dormant": true},
+    "hannah_cage": {"definition": "toad_cage", "at": [169, -14.6, 216], "heading": 1.57},
+    "hannah_captive": {"definition": "squirm", "side": "ally", "at": [169, -14.6, 216], "heading": 1.57},
+    "hannah_toad": {"definition": "squirm", "at": [169, -14.6, 216], "heading": 1.57, "dormant": true},
+    "trap_1": {"definition": "trap", "at": [149, 8.4, 297], "tags": ["traps"], "pose": {"rise_animation": 1402}},
+    "frog_1": {"definition": "frog", "at": [149, 8.4, 297], "scale": 0.46},
+    "trap_2": {"definition": "trap", "at": [236, 10.908, 302], "tags": ["traps"], "pose": {"rise_animation": 1402}},
+    "frog_2": {"definition": "frog", "at": [236, 10.908, 302], "scale": 0.46},
+    "trap_3": {"definition": "trap", "at": [171, -7.914, 274], "tags": ["traps"], "pose": {"rise_animation": 1402}},
+    "frog_3": {"definition": "frog", "at": [171, -7.914, 274], "scale": 0.46},
+    "trap_4": {"definition": "trap", "at": [215, 5.1, 413], "tags": ["traps"], "pose": {"rise_animation": 1402}},
+    "frog_4": {"definition": "frog", "at": [215, 5.1, 413], "scale": 0.46},
+    "trap_5": {"definition": "trap", "at": [105, -6.1, 352], "tags": ["traps"], "pose": {"rise_animation": 1402}},
+    "frog_5": {"definition": "frog", "at": [105, -6.1, 352], "scale": 0.46},
+    "log_1": {"definition": "frog_log", "at": [109, -0.4, 414], "heading": 1.57},
+    "log_2": {"definition": "frog_log", "at": [31, 1.9, 380]},
+    "log_3": {"definition": "frog_log", "at": [218, 12.9, 328], "heading": -1.57},
+    "log_4": {"definition": "frog_log", "at": [283, -5.3, 299]},
+    "brood_1": {"definition": "giant", "at": [109, -0.4, 414], "tags": ["log_brood"], "dormant": true},
+    "brood_2": {"definition": "giant", "at": [31, 1.9, 380], "tags": ["log_brood"], "dormant": true},
+    "brood_3": {"definition": "giant", "at": [218, 12.9, 328], "tags": ["log_brood"], "dormant": true},
+    "brood_4": {"definition": "giant", "at": [283, -5.3, 299], "tags": ["log_brood"], "dormant": true},
+    "pack_1_1": {"definition": "giant", "at": [128.0, -4.402, 430.8], "heading": -3.142},
+    "pack_1_2": {"definition": "brown", "at": [128.0, -3.321, 423.2], "heading": 0.0},
+    "pack_2_1": {"definition": "spotted", "at": [121.0, -3.877, 444.0], "heading": -3.142},
+    "pack_3_1": {"definition": "giant", "at": [139.0, -5.826, 407.0], "heading": -3.142},
+    "pack_4_1": {"definition": "spotted", "at": [103.0, -1.66, 418.8], "heading": -3.142},
+    "pack_4_2": {"definition": "brown", "at": [106.6, 0.538, 416.2], "heading": -1.885},
+    "pack_4_3": {"definition": "giant", "at": [105.2, -1.269, 411.9], "heading": -0.628},
+    "pack_4_4": {"definition": "giant", "at": [100.8, -2.611, 411.9], "heading": 0.628},
+    "pack_4_5": {"definition": "spotted", "at": [99.4, -2.392, 416.2], "heading": 1.885},
+    "pack_5_1": {"definition": "giant", "at": [82.0, -4.104, 426.0], "heading": -3.142},
+    "pack_6_1": {"definition": "giant", "at": [45.0, 3.731, 376.8], "heading": -3.142},
+    "pack_6_2": {"definition": "giant", "at": [48.8, 4.472, 373.0], "heading": -1.571},
+    "pack_6_3": {"definition": "spotted", "at": [45.0, 4.397, 370.2], "heading": 0.0},
+    "pack_6_4": {"definition": "brown", "at": [33, 1.8, 379], "heading": 1.571},
+    "pack_7_1": {"definition": "spotted", "at": [33.0, -1.852, 404.8], "heading": -3.142},
+    "pack_7_2": {"definition": "brown", "at": [36.3, -1.471, 399.1], "heading": -1.047},
+    "pack_7_3": {"definition": "giant", "at": [29.7, -0.416, 399.1], "heading": 1.047},
+    "pack_8_1": {"definition": "spotted", "at": [93.0, 7.202, 338.8], "heading": -3.142},
+    "pack_8_2": {"definition": "giant", "at": [96.6, 6.216, 336.2], "heading": -1.885},
+    "pack_8_3": {"definition": "brown", "at": [95.2, 6.288, 331.9], "heading": -0.628},
+    "pack_8_4": {"definition": "spotted", "at": [90.8, 6.425, 331.9], "heading": 0.628},
+    "pack_8_5": {"definition": "giant", "at": [89.4, 7.131, 336.2], "heading": 1.885},
+    "pack_9_1": {"definition": "giant", "at": [100.0, -7.993, 363.8], "heading": -3.142},
+    "pack_9_2": {"definition": "giant", "at": [103.6, -7.999, 361.2], "heading": -1.885},
+    "pack_9_3": {"definition": "squirm", "at": [102.2, -6.608, 356.9], "heading": -0.628},
+    "pack_9_4": {"definition": "squirm", "at": [97.8, 1.974, 355.9], "heading": 0.628},
+    "pack_9_5": {"definition": "giant", "at": [96.4, -7.528, 361.2], "heading": 1.885},
+    "pack_10_1": {"definition": "squirm", "at": [143, 9.2, 305], "heading": -3.142},
+    "pack_10_2": {"definition": "squirm", "at": [140.6, 7.547, 287.2], "heading": -1.885},
+    "pack_10_3": {"definition": "trapper", "at": [145, 8.9, 303], "heading": -0.628},
+    "pack_10_4": {"definition": "trapper", "at": [134.8, 7.691, 282.9], "heading": 0.628},
+    "pack_10_5": {"definition": "trapper", "at": [133.4, 9.127, 287.2], "heading": 1.885},
+    "pack_11_1": {"definition": "giant", "at": [115.0, -7.913, 353.8], "heading": -3.142},
+    "pack_11_2": {"definition": "giant", "at": [118.3, -7.315, 348.1], "heading": -1.047},
+    "pack_11_3": {"definition": "squirm", "at": [111.7, -6.901, 348.1], "heading": 1.047},
+    "pack_12_1": {"definition": "trapper", "at": [160, -6, 342]},
+    "pack_12_2": {"definition": "young", "at": [157, -6, 342]},
+    "pack_12_3": {"definition": "young", "at": [163, -6, 342]},
+    "pack_12_4": {"definition": "trapper", "at": [172, -6, 342]},
+    "pack_12_5": {"definition": "young", "at": [169, -6, 342]},
+    "pack_12_6": {"definition": "young", "at": [174, -6, 342]},
+    "underpass_1": {"definition": "trapper", "at": [167, -5.2, 313]},
+    "underpass_2": {"definition": "trapper", "at": [173, -5.9, 313]},
+    "pack_13_1": {"definition": "spotted", "at": [225.0, 12.201, 323.8], "heading": -3.142},
+    "pack_13_2": {"definition": "giant", "at": [224.0, 13.424, 317.2], "heading": 0.0},
+    "pack_13_3": {"definition": "brown", "at": [219, 13.3, 330]},
+    "pack_13_4": {"definition": "spotted", "at": [213, 12.4, 326]},
+    "pack_14_1": {"definition": "trapper", "at": [244.0, 10.668, 302.0], "heading": -3.142},
+    "pack_15_1": {"definition": "trapper", "at": [207.0, 9.908, 288.0], "heading": -3.142},
+    "pack_16_1": {"definition": "giant", "at": [196.0, -6.221, 388.8], "heading": -3.142},
+    "pack_16_2": {"definition": "brown", "at": [196.0, -7.676, 381.2], "heading": 0.0},
+    "pack_17_1": {"definition": "giant", "at": [178.0, -8.275, 376.0], "heading": -3.142},
+    "pack_18_1": {"definition": "squirm", "at": [213, 4.6, 427], "heading": -3.142},
+    "pack_18_2": {"definition": "spotted", "at": [216, 5.7, 430], "heading": -2.094},
+    "pack_18_3": {"definition": "giant", "at": [210, 4.6, 425], "heading": -1.047},
+    "pack_18_4": {"definition": "spotted", "at": [195.0, 3.856, 420.2], "heading": 0.0},
+    "pack_18_5": {"definition": "giant", "at": [191.7, 3.752, 422.1], "heading": 1.047},
+    "pack_18_6": {"definition": "spotted", "at": [191.7, 3.92, 425.9], "heading": 2.094},
+    "pack_19_1": {"definition": "giant", "at": [239.0, -5.199, 431.8], "heading": -3.142},
+    "pack_19_2": {"definition": "squirm", "at": [239.0, -5.69, 424.2], "heading": 0.0},
+    "pack_20_1": {"definition": "squirm", "at": [215.0, -5.348, 459.0], "heading": -3.142},
+    "pack_21_1": {"definition": "squirm", "at": [260.0, -6.052, 380.8], "heading": -3.142},
+    "pack_21_2": {"definition": "giant", "at": [263.3, -6.055, 375.1], "heading": -1.047},
+    "pack_21_3": {"definition": "giant", "at": [256.7, -4.877, 375.1], "heading": 1.047},
+    "pack_22_1": {"definition": "squirm", "at": [287.0, -5.619, 347.8], "heading": -3.142},
+    "pack_22_2": {"definition": "spotted", "at": [287.0, -5.324, 340.2], "heading": 0.0},
+    "pack_22_3": {"definition": "giant", "at": [290, -5.1, 345]},
+    "pack_22_4": {"definition": "spotted", "at": [291, -4.9, 342]},
+    "pack_23_1": {"definition": "giant", "at": [271.0, -2.825, 312.0], "heading": -3.142},
+    "pack_23_2": {"definition": "brown", "at": [280, -5, 296]},
+    "pack_23_3": {"definition": "spotted", "at": [281, -4.4, 302]},
+    "pack_23_4": {"definition": "giant", "at": [287, -3.8, 300]},
+    "pack_24_1": {"definition": "trapper", "at": [259.0, -8.807, 282.8], "heading": -3.142},
+    "pack_24_2": {"definition": "trapper", "at": [262.3, -9.247, 280.9], "heading": -2.094},
+    "pack_24_3": {"definition": "giant", "at": [262.3, -9.45, 277.1], "heading": -1.047},
+    "pack_24_4": {"definition": "giant", "at": [259.0, -10.017, 275.2], "heading": 0.0},
+    "pack_24_5": {"definition": "squirm", "at": [255.7, -10.099, 277.1], "heading": 1.047},
+    "pack_24_6": {"definition": "squirm", "at": [255.7, -8.952, 280.9], "heading": 2.094},
+    "pack_25_1": {"definition": "trapper", "at": [130.0, 7.392, 271.8], "heading": -3.142},
+    "pack_25_2": {"definition": "trapper", "at": [130.0, 7.743, 264.2], "heading": 0.0},
+    "pack_26_1": {"definition": "trapper", "at": [169, -6.1, 292]},
+    "pack_26_2": {"definition": "young", "at": [166, -5.5, 292]},
+    "pack_26_3": {"definition": "young", "at": [172, -6.3, 292]},
+    "pack_26_4": {"definition": "trapper", "at": [179, -6.3, 292]},
+    "pack_26_5": {"definition": "young", "at": [176, -6.4, 292]},
+    "pack_26_6": {"definition": "young", "at": [182, -6.2, 292]},
+    "pack_26_7": {"definition": "trapper", "at": [178.0, -7.703, 279.2]},
+    "pack_26_8": {"definition": "young", "at": [175, -7.8, 278]},
+    "pack_26_9": {"definition": "young", "at": [181, -8.1, 278]},
+    "pack_27_1": {"definition": "trapper", "at": [189.7, -15.058, 236.1]},
+    "pack_27_2": {"definition": "young", "at": [187, -14.9, 236]},
+    "pack_27_3": {"definition": "young", "at": [192, -15.2, 236]},
+    "pack_27_4": {"definition": "trapper", "at": [196.3, -15.157, 236.1]},
+    "pack_27_5": {"definition": "young", "at": [193, -15.2, 236]},
+    "pack_27_6": {"definition": "young", "at": [199, -15, 236]}
   },
-  "points": {
-    "w1": [
-      [
-        36.91,
-        -2.3,
-        405.37
-      ],
-      [
-        38.8,
-        -1.84,
-        400.94
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "smuggler_han",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "belching_toad",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 20472,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 20472, "target": {"tag": "smugglers"}, "count": 2, "primary": true},
+    {"id": "bonus", "kind": "free", "text_id": 139378, "target": {"tag": "traps"}, "count": 5, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "hannah_hurt", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "if": [{"tag_alive": {"tag": "actor:han", "min": 1}}], "once": true, "do": [
+      {"on": "actor:han", "say": {"text_id": 77692, "how": "bubble"}},
+      {"on": "actor:han_cage", "animation": {"id": 1402}},
+      {"on": "actor:han_captive", "leave": {}},
+      {"wake": {"tag": "actor:han_toad"}},
+      {"on": "actor:han_cage", "leave": {}, "wait_ms": 3300}
+    ]},
+    {"id": "han_hurt", "when": {"health_below": {"tag": "actor:han", "pct": 50}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 77692, "how": "bubble"}},
+      {"on": "actor:hannah_cage", "animation": {"id": 1402}},
+      {"on": "actor:hannah_captive", "leave": {}},
+      {"wake": {"tag": "actor:hannah_toad"}},
+      {"on": "actor:hannah_cage", "leave": {}, "wait_ms": 3300}
+    ]},
+    {"id": "release_1", "when": {"talked": {"tag": "actor:trap_1"}}, "once": true, "do": [{"on": "actor:frog_1", "say": {"text_id": 139373, "how": "green"}}, {"on": "actor:frog_1", "leave": {}, "wait_ms": 1900}]},
+    {"id": "release_2", "when": {"talked": {"tag": "actor:trap_2"}}, "once": true, "do": [{"on": "actor:frog_2", "say": {"text_id": 139373, "how": "green"}}, {"on": "actor:frog_2", "leave": {}, "wait_ms": 1900}]},
+    {"id": "release_3", "when": {"talked": {"tag": "actor:trap_3"}}, "once": true, "do": [{"on": "actor:frog_3", "say": {"text_id": 139373, "how": "green"}}, {"on": "actor:frog_3", "leave": {}, "wait_ms": 1900}]},
+    {"id": "release_4", "when": {"talked": {"tag": "actor:trap_4"}}, "once": true, "do": [{"on": "actor:frog_4", "say": {"text_id": 139373, "how": "green"}}, {"on": "actor:frog_4", "leave": {}, "wait_ms": 1900}]},
+    {"id": "release_5", "when": {"talked": {"tag": "actor:trap_5"}}, "once": true, "do": [{"on": "actor:frog_5", "say": {"text_id": 139373, "how": "green"}}, {"on": "actor:frog_5", "leave": {}, "wait_ms": 1900}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
-    "wheel": [
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76243, "name_id": 133251, "icon_id": 2505, "job": 2},
-      {"item_id": 75102, "name_id": 131986, "icon_id": 3100, "job": 2},
-      {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2},
-      {"item_id": 75378, "name_id": 131122, "icon_id": 550, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 76113, "name_id": 133121, "icon_id": 2369, "job": 11},
-      {"item_id": 75072, "name_id": 131956, "icon_id": 3149, "job": 11},
-      {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11},
-      {"item_id": 75313, "name_id": 131057, "icon_id": 550, "job": 11},
-      {"item_id": 76433, "name_id": 133441, "icon_id": 5065, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12},
-      {"item_id": 75508, "name_id": 131252, "icon_id": 550, "job": 12},
-      {"item_id": 75162, "name_id": 132046, "icon_id": 3162, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 76353, "name_id": 133361, "icon_id": 2532, "job": 32},
-      {"item_id": 75132, "name_id": 132016, "icon_id": 3127, "job": 32},
-      {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32},
-      {"item_id": 75443, "name_id": 131187, "icon_id": 550, "job": 32},
-      {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35},
-      {"item_id": 75012, "name_id": 131896, "icon_id": 3105, "job": 35},
-      {"item_id": 75183, "name_id": 130927, "icon_id": 550, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75767, "name_id": 132775, "icon_id": 2409, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 75888, "name_id": 132896, "icon_id": 5661, "job": 43},
-      {"item_id": 75042, "name_id": 131926, "icon_id": 3128, "job": 43},
-      {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43},
-      {"item_id": 75248, "name_id": 130992, "icon_id": 550, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
-    ],
+    "coins": 308,
+    "job_xp": 304,
+    "wheel": [{"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2}, {"item_id": 76243, "name_id": 133251, "icon_id": 2505, "job": 2}, {"item_id": 75102, "name_id": 131986, "icon_id": 3100, "job": 2}, {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2}, {"item_id": 75378, "name_id": 131122, "icon_id": 550, "job": 2}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11}, {"item_id": 76113, "name_id": 133121, "icon_id": 2369, "job": 11}, {"item_id": 75072, "name_id": 131956, "icon_id": 3149, "job": 11}, {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11}, {"item_id": 75313, "name_id": 131057, "icon_id": 550, "job": 11}, {"item_id": 76433, "name_id": 133441, "icon_id": 5065, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12}, {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12}, {"item_id": 75508, "name_id": 131252, "icon_id": 550, "job": 12}, {"item_id": 75162, "name_id": 132046, "icon_id": 3162, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32}, {"item_id": 76353, "name_id": 133361, "icon_id": 2532, "job": 32}, {"item_id": 75132, "name_id": 132016, "icon_id": 3127, "job": 32}, {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32}, {"item_id": 75443, "name_id": 131187, "icon_id": 550, "job": 32}, {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35}, {"item_id": 75012, "name_id": 131896, "icon_id": 3105, "job": 35}, {"item_id": 75183, "name_id": 130927, "icon_id": 550, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35}, {"item_id": 75767, "name_id": 132775, "icon_id": 2409, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43}, {"item_id": 75888, "name_id": 132896, "icon_id": 5661, "job": 43}, {"item_id": 75042, "name_id": 131926, "icon_id": 3128, "job": 43}, {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43}, {"item_id": 75248, "name_id": 130992, "icon_id": 550, "job": 43}, {"item_id": 10482, "name_id": 6666, "icon_id": 973}],
     "wheel_coins": 202,
-    "drops": []
+    "drops": [],
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {"2": [76238, 76239, 76240, 76241, 76242, 76243], "11": [76108, 76109, 76110, 76111, 76112, 76113], "12": [76426, 76429, 76430, 76433], "32": [76348, 76349, 76350, 76351, 76352, 76353], "35": [75762, 75763, 75764, 75765, 75766, 75767], "43": [75883, 75884, 75885, 75886, 75887, 75888]}
   },
   "source": [
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Belching Toad: model 1648 (toad_black.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Black Swamp Frog: model 1648 (toad_black.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 38: scene bw_vale_of_thorns, 7 groups standing at the start, 1 coming later, the boss Smuggler Hannah last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 18219, 77966, icon 887 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_vale_of_thorns needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14012*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/croaking_vale.json, its notes page and the fork battle; under the id (14012) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_croaking_vale_52c033.html); the generator's default was 15"
-    },
+    {"kind": "video", "evidence": "ipMnRrc3xbI 0–96 s river fork, green/brown/spotted toads, four Frog Log sites at 24–30, 48–54, 138–152 and 266–276 (dust burst). Trapper sleep 110/344, Black Squirm Toad 188/244. Frog Traps 128–130, 164, 180–182 and 294–296; edited return to 3/5, not a continuous run. uCjaj_qIbWM 66–74: another Frog Trap prompt along the lower river."},
+    {"kind": "video", "evidence": "nQWw2WOAB04 18–34 and dOauCv91EFw 72–146: bridge Trappers with small toads, central group, pair before camp. H4v00arihLk 92/176 and ipMnRrc3xbI 358: hop barks. ipMnRrc3xbI 382–416: two light columns, Hannah bar on contact, dark toads, both release barks at 412. pfgmx-YRZD0 58–62: bubble near half health then a dark toad by the cage."},
+    {"kind": "video", "evidence": "pfgmx-YRZD0 0–16: level 9, four difficulty marks. Clear with bonus outstanding there at 74 and ipMnRrc3xbI 430 (3/5); nQWw2WOAB04 62–90 has only one goal and surviving Trappers. ipMnRrc3xbI 308/350/434: exit uphill, 34 m from the camp at 434. H4v00arihLk 256–288: Hannah then Han bar empty, use Exit. dOauCv91EFw 246: Barnburner shoulders."},
+    {"kind": "client", "evidence": "Global.Text 20472, 139371–3, 139378–9, 20009, 433528, 77226, 77315–17, 77319, 77692, 78148–50, 414492–5, 422830. Models 141 toad.adr green/brown/poisonous textures, 1648 toad_black, 1916 sg_spawner_toad_01, 367 sg_animated_cage01. Client open/spawn animations 1402/1404 and toad effects 16318/16331."},
+    {"kind": "reconstructed", "evidence": "(R) Radar registered to bw_vale_of_thorns and zone 1237 terrain; positions, counts where obscured, variant and Young Squirm assignments, one emergence per log, log health, sleep timing, medium beam 5486, one opposite-cage release per injured partner at half health, and frog departure timing are inferred. Guide supplies 304 Stars maximum and 202 on the wheel; level 12 clothing inferred."},
+    {"kind": "wiki", "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_croaking_vale_52c033.html); the generator's default was 15"},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/croaking_vale.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Croaking_Vale.html) lists only 1 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

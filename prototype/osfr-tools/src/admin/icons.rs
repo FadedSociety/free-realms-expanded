@@ -1,7 +1,7 @@
 //! Item icons for the GM panel (`GET /admin/icon/<item_id>`), read from the server operator's
 //! client install and never stored in the repository.
 //!
-//! An item definition's fourth field is its icon *image set* ([`ICON_FIELD`]). `Resources/Images/ImageSetMappings.txt` gives the set's image id per kind
+//! An item definition's fourth field is its icon *image set*. `Resources/Images/ImageSetMappings.txt` gives the set's image id per kind
 //! and `Images.txt` the image's file name, a `.dds` inside the `Assets_NNN.pack` files. The pack
 //! directory and DDS readers follow this project's Rust client (`client-rs` `fr-formats`
 //! `pack.rs` and `dds.rs`, AGPL-3.0), cut down to what an icon needs: the top mip, decoded to RGBA
@@ -12,9 +12,6 @@ use std::io::{self, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-/// Byte offset of the icon image set in a serialized item definition (id, name, description,
-/// icon: `gm_panel::item_rows`, the client reader `008e3760`).
-const ICON_FIELD: usize = 12;
 /// Image-set kinds tried in order: medium (the 64 px item icon), large, small (`ImageSetTypes.txt`).
 const KINDS: [u32; 3] = [6, 7, 5];
 /// (R) Bounds: an icon file, the PNGs kept in memory, a pack name.
@@ -175,12 +172,9 @@ impl Icons {
             .as_deref()
             .and_then(|dir| crate::inventory::Inventory::load(dir, None).ok())
         {
-            for id in inventory.definition_ids() {
-                if let Some(icon) = inventory
-                    .definition_record(id)
-                    .and_then(|record| crate::le::u32(record, ICON_FIELD))
-                {
-                    index.items.insert(id, icon);
+            for (id, _, icon) in inventory.definition_rows() {
+                if icon > 0 {
+                    index.items.insert(id, icon as u32);
                 }
             }
         }
@@ -221,11 +215,13 @@ impl Icons {
 impl Index {
     fn icon(&self, item_id: i32) -> Option<Vec<u8>> {
         let set = *self.items.get(&item_id)?;
-        let file = KINDS
-            .iter()
-            .find_map(|kind| self.files.get(self.sets.get(&(set, *kind))?))?;
-        let (width, height, rgba) = decode_dds(&self.read(file)?)?;
-        Some(encode_png(width, height, &rgba))
+        // A streamed install can name all three resolutions but only have the
+        // small one on disk. Try the next size of this same image set.
+        KINDS.iter().find_map(|kind| {
+            let file = self.files.get(self.sets.get(&(set, *kind))?)?;
+            let (width, height, rgba) = decode_dds(&self.read(file)?)?;
+            Some(encode_png(width, height, &rgba))
+        })
     }
 
     /// One file of the packs by name (any case), up to the size bound.
@@ -489,6 +485,12 @@ mod tests {
         let crc = crate::portrait_upload::crc32(&png[idat..idat + 4 + length]);
         assert_eq!(png[idat + 4 + length..idat + 8 + length], crc.to_be_bytes());
         assert!(index.icon(6).is_none(), "an item without an icon");
+        index.files.insert(71, "streamed.dds".into());
+        index.sets.insert((7, 6), 71);
+        index.sets.insert((7, 5), 70);
+        assert_eq!(index.icon(5).unwrap(), png, "only the small file is installed");
+        index.sets.remove(&(7, 5));
+        assert!(index.icon(5).is_none(), "never borrow a different image set");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

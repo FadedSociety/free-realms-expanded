@@ -129,6 +129,14 @@ fn definition_request_lists_only_attuned_warpstones() {
     assert_eq!(&message[..2], &57u16.to_le_bytes());
     let declared = i32::from_le_bytes(message[2..6].try_into().unwrap()) as usize;
     assert_eq!(declared, message.len() - 6);
+    let mut scene = ctx_at([0.0; 3]);
+    scene.zone_id = 411;
+    let away = registry.handle(&inner(56, &[]), &scene, 0, &world).unwrap();
+    assert!(
+        away.replies.is_empty(),
+        "the open-world Atlas stays out of instances"
+    );
+    assert!(registry.is_attuned(LAKESHORE));
     // Canary: a request with a body is not a 56.
     let forged = registry
         .handle(&inner(56, &[1]), &ctx_at([0.0; 3]), 0, &world)

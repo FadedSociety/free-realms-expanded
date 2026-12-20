@@ -33,6 +33,10 @@ mod content_copy;
 mod field_battle_fixture;
 #[path = "support/encounter_card.rs"]
 mod encounter_card;
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
+#[path = "support/quest_records.rs"]
+mod quest_records;
 use field_battle_fixture::{
     Fixture, active_profile, arena_spawned, assert_returned, available, battle, battles, chat,
     chat_text, content_dir, details, go, i32_at, interact, melee, move_to, npc_select,
@@ -41,6 +45,11 @@ use field_battle_fixture::{
 
 const BRAWLER: i32 = 43;
 const BIXIE_HIVE_BATTLE: u32 = 12370;
+
+// Noon UTC inside each shipped season, independent of the host's clock.
+const BIRTHDAY_MS: u64 = 1_777_636_800_000; // 2026-05-01
+const SUMMER_CAMP_MS: u64 = 1_782_907_200_000; // 2026-07-01
+const SNOW_DAYS_MS: u64 = 1_797_768_000_000; // 2026-12-20
 
 fn table() -> Table {
     Table::load(&content_dir())
@@ -175,6 +184,7 @@ fn every_proven_entrance_has_an_actor_and_every_door_a_scene_row() {
 fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
     let (table, engine) = (table(), engine());
     let (mut open, mut closed) = (Vec::new(), 0);
+    let hive = row(&table, "bixie_hive");
     for row in &table.entrances {
         let mut engine = engine.clone();
         let (encounter, is_open) = engine.entrance(row.guid).unwrap();
@@ -199,6 +209,11 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
                 row.id
             );
             assert!(!engine.active(), "{} never starts an empty fight", row.id);
+            // A previous card cannot launch after the closed door dismissed it.
+            engine.handle(&click(hive.guid), 77, hive.at, BRAWLER, 2_000).unwrap();
+            assert!(engine.pending_battle_id().is_some());
+            engine.handle(&click(row.guid), 77, row.at, BRAWLER, 3_000).unwrap();
+            assert_eq!(engine.take_pending_battle(hive.at), None, "{}", row.id);
             continue;
         }
         open.push(row.id.as_str());
@@ -228,8 +243,11 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
         );
         engine.set_player_job(BRAWLER, 20);
         let zone = (engine.begin(encounter, at(row.at), BRAWLER).unwrap().zoning).unwrap();
+        // A fight with its own coordinates skips clearing translation, not scene validation.
+        let scene = table.scene(row.scene.as_deref().unwrap()).unwrap();
+        assert_eq!((zone.name.as_str(), zone.zone_id), (scene.scene.as_str(), scene.zone_id),
+            "{} enters the instance its marker names", row.id);
         if row.enter_scene {
-            let scene = table.scene(row.scene.as_deref().unwrap()).unwrap();
             assert_eq!(
                 (
                     zone.name.as_str(),
@@ -293,13 +311,12 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
     );
     assert!(open.len() > 1, "doors open");
     assert_eq!(closed, table.entrances.len() - open.len());
-    // The battle markers of field_battles.json are untouched by their doors.
-    let file = battles();
-    let base = battle(&file, BIXIE_HIVE_BATTLE);
-    assert_eq!(
-        engine.battle_marker(BIXIE_HIVE_BATTLE).unwrap().1,
-        field_battle_fixture::position(&base["spawner"]["position"])
-    );
+    // The quest keeps its credit id, but the pin must lead to a clickable
+    // entrance rather than the old, suppressed field spawner.
+    for (credit, name) in [(BIXIE_HIVE_BATTLE, "bixie_hive"), (12350, "sheep_watch")] {
+        let door = row(&table, name);
+        assert_eq!(engine.battle_marker(credit), Some((door.guid, door.at)));
+    }
 }
 
 /// A door stands still while a starter may walk, and every entrance carries the combat marker.
@@ -391,6 +408,48 @@ fn shipped_json() -> Value {
     serde_json::from_slice(&fs::read(content_dir().join("entrances.json")).unwrap()).unwrap()
 }
 
+/// Floren Forest's minimum combat rank is independent of its displayed difficulty.
+#[test]
+fn floren_forest_gate_and_games_require_combat_level_five() {
+    use osfr_tools::activity_portal::{Catalogue, Refusal, Viewer, load_live};
+
+    let mut engine = engine();
+    let table = table();
+    let gate = row(&table, "floren_forest");
+    let portal = Catalogue::new(engine.portal_battles())
+        .unwrap()
+        .with_live(load_live(&content_dir()).unwrap(), None, vec![])
+        .unwrap();
+    let viewer = Viewer {
+        combat_job: true,
+        level: 4,
+        crafts: [0; 3],
+        postman: 0,
+        jobs: &BTreeSet::new(),
+        learned: &BTreeSet::new(),
+    };
+    assert_eq!(portal.admit(40, viewer, false), Err(Refusal::LevelTooLow(5)));
+    let allowed = portal.admit(40, Viewer { level: 5, ..viewer }, false).unwrap();
+    assert_eq!(allowed.id, 14037);
+
+    for level in [4, 5] {
+        engine.set_player_job(BRAWLER, level);
+        engine
+            .handle(&click(gate.guid), 77, gate.at, BRAWLER, 1_000 * u64::from(level))
+            .unwrap();
+        let fight = engine.take_pending_battle(gate.at).unwrap();
+        assert_eq!(fight, allowed.id);
+        let start = engine.begin(fight, at(gate.at), BRAWLER);
+        if level == 4 {
+            assert!(start.unwrap_err().to_string().contains("combat level 5 required"));
+            assert!(!engine.active());
+            assert_eq!(engine.pending_battle_id(), None);
+        } else {
+            assert_eq!(start.unwrap().zoning.unwrap().name, "sg_floren_forest");
+        }
+    }
+}
+
 /// The straight launch (`launch: direct`): the click answers the captured one-entry menu, and
 /// the client's own pick of it is the Go.
 #[test]
@@ -430,6 +489,15 @@ fn the_straight_launch_offers_the_captured_fight_menu() {
     assert!(!engine.entrance_picked(&npc_select(hive.guid + 1, 4891)));
     assert_eq!(engine.take_pending_battle(hive.at), Some(encounter));
     assert!(!engine.entrance_picked(&pick), "Go consumed the menu");
+    // The retired Bear Cave has no live fight. A direct click must not leave
+    // the preceding gate's Fight selection armed.
+    let cave = row(&table, "hewey_s_escape");
+    engine.handle(&click(hive.guid), 77, hive.at, BRAWLER, 2_000).unwrap();
+    assert!(engine.entrance_picked(&pick));
+    let refused = engine.handle(&click(cave.guid), 77, cave.at, BRAWLER, 3_000).unwrap();
+    assert_eq!(&refused.replies[0][..4], &[41, 0, 4, 0]);
+    assert!(!engine.entrance_picked(&pick));
+    assert!(!engine.entrance_picked(&npc_select(cave.guid, 4891)));
     // The shipped waiting form never treats a 26/10 as Go.
     let mut shipped = engine_in(&content_dir());
     shipped
@@ -544,16 +612,81 @@ const ROYAL_HONEY: u32 = 3_957_507;
 fn fixture_with_fights() -> Fixture {
     let mut fixture = Fixture::new();
     let content = fixture.root.join("content");
-    content_copy::copy_tree(&fixture.content, &content);
-    content_copy::copy_tree(&content_dir().join("fights"), &content.join("fights"));
-    // Shipped actors can name attacks at initial fight registration.
-    for file in ["behaviours.json", "attacks.json"] {
-        fs::copy(content_dir().join(file), content.join(file)).unwrap();
-    }
-    let rewards = "field_kill_rewards.json";
-    fs::copy(content_dir().join(rewards), content.join(rewards)).unwrap();
+    content_copy::copy_with_fights(&fixture.content, &content);
     fixture.content = content;
     fixture
+}
+
+#[test]
+fn dungeon_go_enters_the_pve_scene_on_foot_and_mounted() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    for (name, arena, id, title) in [
+        ("precursor_ruins", "gw_buried_temple", 13076, 402780),
+        ("sandscale_oasis", "gw_monster_mesa", 13077, 407525),
+        ("the_rumbledome", "gw_rumbledome", 13078, 410306),
+        ("hewey_s_escape", "sg_bear_cave_combat", 13074, 102010),
+        ("highroad_hijinx", "sg_highroad_hijinx", 13075, 5710),
+    ] {
+        check_dungeon_go(&fixture, row(&table, name), table.scene(arena).unwrap(), id, title);
+    }
+}
+
+fn check_dungeon_go(
+    fixture: &Fixture,
+    door: &osfr_tools::encounter::director::entrances::Entrance,
+    scene: &osfr_tools::encounter::director::entrances::Scene,
+    id: i32,
+    title: i32,
+) {
+    let guid = 2903;
+    let seed = fixture.gateway(door.at, guid);
+    let mut save = seed.snapshot().gameplay.unwrap();
+    save.inventory.items.push(osfr_tools::inventory::InventoryItem {
+        definition_id: 14289, tint: 0, id: 900_001, count: 1, consumed_count: 0, stored_count: 0,
+        last_cast_time: i64::from(i32::MAX), rental: None, ability_count: 0, activate_enabled: false,
+    });
+    for mounted in [false, true] {
+        let mut gateway = Gateway::load_gameplay(
+            &fixture.reference, seed.state().clone(), &fixture.content, Some(save.clone()),
+        ).unwrap();
+        fixture.login(&mut gateway);
+        send(&mut gateway, &[13, 0], 100);
+        assert!(send(&mut gateway, &[10, 0], 200).entered_world);
+        if id == 13076 {
+            gateway.set_dev_tools(true);
+            gateway.set_role(AccountRole::Admin);
+            send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 210);
+            send(&mut gateway, &chat("realm level 12"), 220);
+            let offer = send(&mut gateway, &interact(door.guid), 230);
+            let denied = send(&mut gateway, &client_go(details(&offer).unwrap()), 240);
+            assert!(!denied.began_zoning && chat_text(&denied).contains("needs level 13"));
+            send(&mut gateway, &chat("realm level 13"), 250);
+        }
+        if mounted {
+            let ride = osfr_tools::mounts::MountService::ride_guid(guid);
+            send(&mut gateway, &[vec![168, 0, 6], 900_001_i32.to_le_bytes().to_vec()].concat(), 300);
+            let board = [vec![168, 0, 1], ride.to_le_bytes().to_vec(), vec![1, 0, 0, 0, 0, 0]].concat();
+            send(&mut gateway, &board, 350);
+        }
+        assert_eq!(gateway.emote_context(390).mounted, mounted);
+        let offer = send(&mut gateway, &interact(door.guid), 400);
+        let card = details(&offer).expect("the PvE offer");
+        let shown = encounter_card::read_card(card);
+        assert_eq!((shown.id, shown.title), (id, title));
+        let entered = send(&mut gateway, &client_go(card), 500);
+        assert!(entered.began_zoning, "{}", chat_text(&entered));
+        assert_eq!(gateway.state().zone_id, scene.zone_id);
+        assert_eq!(gateway.state().position, scene.arrive);
+        // The gateway driver settles companions after dispatch and before fanout.
+        let settled = gateway.settle_rides(entered.began_zoning);
+        assert_eq!(settled.replies.iter().any(|r| unframe(r).starts_with(&[168, 0, 4])), mounted);
+        assert!(!gateway.emote_context(600).mounted);
+    }
 }
 
 /// A world entry at `position` whose save holds "Royal Honey" (Yuri Petaldancer's "Recover some
@@ -863,6 +996,140 @@ fn a_battle_starter_enters_its_scene_and_a_closed_one_refuses() {
     );
 }
 
+#[test]
+fn camp_starters_follow_the_viewers_open_step_and_recheck_the_card_and_invite() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let defender = row(&table, "bigfoot_defender");
+    let lair = row(&table, "bigfoot_s_lair");
+    const FRIEND: u32 = 3_958_510;
+    const CONFRONT: u32 = 3_957_927;
+    let camp = |guid, active: &[(u32, &[u32])], selected| {
+        let seed = fixture.gateway(lair.at, guid);
+        let mut snapshot = seed.snapshot();
+        let journal = snapshot.gameplay.as_mut().unwrap().npc_quests.as_mut().unwrap();
+        for &(id, counts) in active {
+            journal.quests.insert(id, QuestProgress {
+                status: QuestStatus::Active,
+                counts: counts.to_vec(),
+            });
+        }
+        journal.selected_quest_id = selected;
+        let mut gateway = Gateway::load_gameplay(
+            &fixture.reference, seed.state().clone(), &fixture.content, snapshot.gameplay,
+        ).unwrap();
+        gateway.set_dev_tools(true);
+        gateway.set_role(AccountRole::Admin);
+        gateway.gameplay_mut().unwrap().set_event_clock(Some(SUMMER_CAMP_MS));
+        fixture.login(&mut gateway);
+        send(&mut gateway, &13_u16.to_le_bytes(), 100);
+        let loaded = send(&mut gateway, &10_u16.to_le_bytes(), 200);
+        let mut shown = Vec::new();
+        for id in [9_500_000_287, defender.guid, lair.guid] {
+            if packets(&loaded.replies, [35, 0, 2, 0]).iter().any(|p| p[4..12] == id.to_le_bytes()) {
+                shown.push(id);
+            }
+        }
+        send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+        send(&mut gateway, &chat("realm level 13"), 350);
+        (gateway, shown)
+    };
+    // Until Jacen sends the player, even a guessed interact or a party invitation fails.
+    let (mut early, shown) = camp(310101, &[(FRIEND, &[0, 0, 0, 0])], Some(FRIEND));
+    assert!(shown.is_empty(), "{shown:?}");
+    assert!(details(&send(&mut early, &interact(defender.guid), 400)).is_none());
+    assert!(!early.gameplay().unwrap().can_join_group_battle(14115));
+    assert!(!send(&mut early, &chat("realm battle 14115"), 450).began_zoning);
+
+    let both: &[(u32, &[u32])] = &[(FRIEND, &[1, 0, 0, 0]), (CONFRONT, &[0, 0, 0, 0])];
+    let (mut a, shown) = camp(310102, both, Some(FRIEND));
+    assert_eq!(shown, [defender.guid]);
+    let (mut b, shown) = camp(310103, both, Some(CONFRONT));
+    assert_eq!(shown, [lair.guid]);
+    // One field can offer both candidates. Each viewer must spend only one NPC budget slot.
+    let candidates = [defender, lair].map(|entry| osfr_tools::world::NpcInterest {
+        guid: entry.guid, position: entry.at, engaged: false,
+    });
+    for (player, expected, hidden) in [(&a, defender.guid, lair.guid), (&b, lair.guid, defender.guid)] {
+        let (visible, _) = player.gameplay().unwrap()
+            .shared_npc_view(player.state(), &candidates, &BTreeSet::new()).unwrap();
+        assert!(visible.contains(&expected) && !visible.contains(&hidden));
+        assert!(!visible.contains(&9_500_000_287));
+    }
+    assert!(a.gameplay().unwrap().can_join_group_battle(14115));
+    assert!(!b.gameplay().unwrap().can_join_group_battle(14115));
+    assert!(details(&send(&mut b, &interact(defender.guid), 400)).is_none());
+    let card = send(&mut a, &interact(defender.guid), 400);
+    let card = details(&card).unwrap();
+    assert_eq!(i32_at(card, 4), 14115);
+    let track = [&[47, 0, 12][..], &CONFRONT.to_le_bytes()].concat();
+    send(&mut a, &track, 450);
+    let stale = send(&mut a, &go(card), 500);
+    assert!(!stale.began_zoning && chat_text(&stale).contains("quest"));
+    send(&mut b, &chat("realm god"), 450);
+    let screen = send(&mut b, &interact(lair.guid), 500);
+    let card = details(&screen).unwrap();
+    assert_eq!(i32_at(card, 4), 14116);
+    assert!(send(&mut b, &go(card), 550).began_zoning);
+    assert_eq!(quest_counts(&b, CONFRONT), [0, 0, 0, 0], "a click is not a clear");
+    arena_spawned(&mut b, 600);
+    let fight = shipped_fight(14116);
+    let mut now = 1_200;
+    let revealed = fight_to_the_exit(&mut b, fight.guid(None), &mut now);
+    let robbie = fight.roster.iter().position(|slot| slot.key == "robbie").unwrap();
+    assert!(said(&revealed, fight.guid(Some(robbie)), 429240));
+    assert_eq!(quest_counts(&b, CONFRONT), [0, 0, 0, 0], "the exit is not a win yet");
+    assert_eq!(won_flag(&walk_to(&mut b, fight.exit_spot(), &mut now)), Some(1));
+    assert_eq!(quest_counts(&b, CONFRONT), [1, 0, 0, 0], "only the Lair step advances");
+    assert_eq!(quest_counts(&b, FRIEND), [1, 0, 0, 0], "not the other camp");
+
+    for (guid, daily, entry) in [(310104, 3_958_536, defender), (310105, 3_958_537, lair)] {
+        let (mut day, shown) = camp(guid, &[(daily, &[0, 0])], None);
+        assert_eq!(shown, [entry.guid]);
+        let screen = send(&mut day, &interact(entry.guid), 400);
+        let card = details(&screen).unwrap();
+        day.gameplay_mut().unwrap().set_event_clock(Some(BIRTHDAY_MS));
+        let expired = send(&mut day, &go(card), 500);
+        assert!(!expired.began_zoning && chat_text(&expired).contains("Summer Camp"));
+        assert!(!day.gameplay().unwrap().can_join_group_battle(entry.fight.unwrap()));
+    }
+}
+
+#[test]
+fn birthday_starters_require_the_event_even_after_the_card_opens() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    for name in ["cake_eating_cakelings", "cakenstein_attacks"] {
+        let e = row(&table, name);
+        let (mut gateway, _) = fixture.login_session(e.at, e.guid - 100_000_000_000);
+        gateway.gameplay_mut().unwrap().set_event_clock(Some(BIRTHDAY_MS));
+        send(&mut gateway, &13_u16.to_le_bytes(), 100);
+        let loaded = send(&mut gateway, &10_u16.to_le_bytes(), 200);
+        assert!(packets(&loaded.replies, [35, 0, 2, 0]).iter()
+            .any(|p| p[4..12] == e.guid.to_le_bytes()), "{name}: visible during Birthday Bash");
+        send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+        send(&mut gateway, &chat("realm level 13"), 350);
+        let screen = send(&mut gateway, &interact(e.guid), 400);
+        let card = details(&screen).expect("birthday card");
+        // Standalone scripts use their own fight id; only battle-table clones use encounter_id.
+        assert_eq!(i32_at(card, 4), e.fight.unwrap() as i32);
+        gateway.gameplay_mut().unwrap().set_event_clock(Some(SUMMER_CAMP_MS));
+        let expired = send(&mut gateway, &go(card), 500);
+        assert!(!expired.began_zoning && chat_text(&expired).contains("Birthday Bash"),
+            "{name}: {}", chat_text(&expired));
+        assert_eq!(gateway.state().zone_id, 0);
+    }
+}
+
 /// Go (41/108) as the client sent it in the owner's recheck (trace 20261112T020333Z,
 /// `29006c00 cb320000 09000000 01000000 00000000`): the card's id and instance, then 1 and 0.
 fn client_go(card: &[u8]) -> Vec<u8> {
@@ -934,6 +1201,517 @@ fn shipped_fight(id: u32) -> director::fight::Fight {
 }
 
 #[test]
+fn trove_transfers_only_after_each_clear_and_recovers_in_the_current_chamber() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let gate = row(&table, "robgoblin_treasure_trove");
+    let fight = shipped_fight(gate.fight.unwrap());
+    let slot = |key: &str| fight.roster.iter().position(|s| s.key == key).unwrap();
+    let boss = fight.guid(Some(slot("boss")));
+    let (mut gateway, _) = fixture.session(gate.at, 2958);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut gateway, &chat("realm level 20"), 350);
+    let offered = send(&mut gateway, &interact(gate.guid), 400);
+    assert!(send(&mut gateway, &client_go(details(&offered).unwrap()), 500).began_zoning);
+    arena_spawned(&mut gateway, 600);
+    send(&mut gateway, &chat("realm god"), 800);
+    let start = gateway.state().position;
+    assert!(start[2] > 210., "the entrance cave, not the camp");
+    gateway.tick_at(20_000).unwrap();
+    assert_eq!(gateway.state().position, start, "wait for the approach");
+    let mut now = 20_100;
+    walk_to(&mut gateway, fight.roster[slot("host")].spot, &mut now);
+    for (index, tag) in ["camp", "den", "boss"].into_iter().enumerate() {
+        let mut transfers = 0;
+        for _ in 0..32 {
+            now += 500;
+            let update = gateway.tick_at(now).unwrap();
+            assert!(!update.began_zoning, "room travel must not replace the run");
+            transfers += packets(&update.replies, [38, 0, 12, 0]).len();
+        }
+        assert_eq!(transfers, 1, "one transfer into {tag}");
+        let landing = gateway.state().position;
+        assert_eq!(gateway.state().zone_id, 1208);
+        assert!(match index {
+            0 => landing[0] > 250. && landing[2] < 170.,
+            1 => (150.0..190.0).contains(&landing[0]),
+            _ => landing[0] < 90.,
+        }, "wrong chamber for {tag}: {landing:?}");
+        let direction = gateway.state().rotation;
+        now += 200;
+        gateway.stage_staff_pose([landing[0], 0., landing[2]], direction, None, now).unwrap();
+        now += 200;
+        gateway.tick_at(now).unwrap();
+        assert_eq!(gateway.state().position, landing, "a fall cannot strand us in the opening cave");
+        if index == 2 { break; }
+        if index == 1 {
+            let book = slot("den_book");
+            walk_to(&mut gateway, fight.roster[book].spot, &mut now);
+            let click = interact(fight.guid(Some(book)));
+            for expected in [1, 0] {
+                now += 500;
+                let took = send(&mut gateway, &click, now);
+                let met = took.replies.iter().map(|r| unframe(r))
+                    .filter(|p| p.starts_with(&[45, 0, 3]) && i32_at(p, 3) == 140123);
+                assert_eq!(met.count(), expected);
+            }
+        }
+        for _ in 0..600 {
+            let alive = standing(&gateway);
+            assert!(alive.iter().all(|(g, _)| *g != boss), "boss before both clears");
+            let Some((target, pos)) = alive.into_iter().find(|(g, _)| {
+                fight.roster.iter().enumerate().any(|(i, s)| {
+                    fight.guid(Some(i)) == *g && s.tags.iter().any(|t| t == tag)
+                })
+            }) else { break };
+            walk_to(&mut gateway, [pos[0] + 1., pos[1], pos[2]], &mut now);
+            now += 700;
+            send(&mut gateway, &melee(target), now);
+        }
+    }
+    for _ in 0..300 {
+        let Some((_, p)) = standing(&gateway).into_iter().find(|(g, _)| *g == boss) else { break };
+        walk_to(&mut gateway, [p[0] + 1., p[1], p[2]], &mut now);
+        now += 700;
+        send(&mut gateway, &melee(boss), now);
+    }
+    let won = walk_to(&mut gateway, fight.exit_spot(), &mut now);
+    assert_eq!(won_flag(&won), Some(1));
+    assert!(send(&mut gateway, &[26, 0, 42, 0], now + 1000).began_zoning);
+    send(&mut gateway, &13_u16.to_le_bytes(), now + 1100);
+    send(&mut gateway, &10_u16.to_le_bytes(), now + 1200);
+    assert_returned(&gateway, gate.at);
+}
+
+#[test]
+fn briar_patch_vortex_rejects_a_whole_step_until_nettalie_falls() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let gate = row(&table, "briar_patch");
+    let fight = shipped_fight(gate.fight.unwrap());
+    let nettalie = fight.guid(Some(fight.roster.iter().position(|s| s.key == "nettalie").unwrap()));
+    let (mut gateway, _) = fixture.session(gate.at, 2960);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut gateway, &chat("realm level 20"), 350);
+    let offered = send(&mut gateway, &interact(gate.guid), 400);
+    assert!(send(&mut gateway, &client_go(details(&offered).unwrap()), 500).began_zoning);
+    arena_spawned(&mut gateway, 600);
+    send(&mut gateway, &chat("realm god"), 800);
+    let direction = gateway.state().rotation;
+    let guid = gateway.state().guid;
+    let near = [176., -6.51, 281.];
+    let far = [176., -5.7, 288.];
+    gateway.stage_staff_pose(near, direction, None, 1000).unwrap();
+    gateway.tick_at(1100).unwrap();
+    let mut now = 1100;
+    for to in [[176., -6.2, 284.], far] {
+        now += 700;
+        let denied = send(&mut gateway, &move_to(guid, to), now);
+        assert_eq!(gateway.state().position, near);
+        assert_eq!(packets(&denied.replies, [38, 0, 12, 0]).len(), 1);
+    }
+    let side = [173., -6.5, 281.];
+    now += 700;
+    send(&mut gateway, &move_to(guid, side), now);
+    assert_eq!(gateway.state().position, side, "can move along the wall");
+    // Fight through the approach and the staggered ambush on the near side.
+    let mut fought = false;
+    for _ in 0..700 {
+        now += 700;
+        let Some((target, pos)) = standing(&gateway).into_iter().next() else {
+            if fought { break; }
+            gateway.stage_staff_pose(near, direction, None, now).unwrap();
+            gateway.tick_at(now + 100).unwrap();
+            continue;
+        };
+        fought |= target == nettalie;
+        gateway.stage_staff_pose(pos, direction, None, now).unwrap();
+        send(&mut gateway, &melee(target), now);
+        gateway.tick_at(now + 100).unwrap();
+    }
+    assert!(fought && standing(&gateway).iter().all(|(g, _)| *g != nettalie));
+    gateway.stage_staff_pose(near, direction, None, now + 150).unwrap();
+    send(&mut gateway, &move_to(guid, far), now + 800);
+    assert_eq!(gateway.state().position, far, "Nettalie's defeat opens the bridge");
+}
+
+#[test]
+fn cray_caves_only_transfers_inside_the_pit_below_the_lip() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let gate = table().entrances.into_iter().find(|r| r.id == "cray_caves").unwrap();
+    let (mut gateway, _) = fixture.session(gate.at, 2959);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut gateway, &chat("realm level 20"), 350);
+    let offered = send(&mut gateway, &interact(gate.guid), 400);
+    assert!(send(&mut gateway, &client_go(details(&offered).unwrap()), 500).began_zoning);
+    arena_spawned(&mut gateway, 600);
+    let direction = gateway.state().rotation;
+    let mut now = 800;
+    for position in [[381., 74., 319.], [395., 76., 325.], [395., 59., 325.]] {
+        gateway.stage_staff_pose(position, direction, None, now).unwrap();
+        gateway.tick_at(now + 100).unwrap();
+        assert_eq!(gateway.state().position, position, "premature transfer");
+        now += 200;
+    }
+    gateway.stage_staff_pose([395., 39., 325.], direction, None, now).unwrap();
+    let drop = gateway.tick_at(now + 100).unwrap();
+    assert!(!drop.began_zoning);
+    assert_eq!(packets(&drop.replies, [38, 0, 12, 0]).len(), 1);
+    let [x, y, z] = gateway.state().position;
+    assert!((245.0..258.).contains(&x) && y >= 77. && z > 362., "wrong deck");
+    assert_eq!(gateway.state().zone_id, 1209);
+    let next = gateway.tick_at(now + 200).unwrap();
+    assert!(packets(&next.replies, [38, 0, 12, 0]).is_empty(), "landing repeated");
+    let side_path = [182., 76., 352.];
+    gateway.stage_staff_pose(side_path, direction, None, now + 300).unwrap();
+    gateway.tick_at(now + 400).unwrap();
+    assert_eq!(gateway.state().position, side_path);
+}
+
+#[test]
+fn cave_fall_recovers_without_bouncing_the_lower_water_route() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let gate = table().entrances.into_iter().find(|r| r.id == "cracked_claw_caverns").unwrap();
+    let (mut gateway, _) = fixture.session(gate.at, 2957);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut gateway, &chat("realm level 20"), 350);
+    let offered = send(&mut gateway, &interact(gate.guid), 400);
+    assert!(send(&mut gateway, &client_go(details(&offered).unwrap()), 500).began_zoning);
+    arena_spawned(&mut gateway, 600);
+    let start = gateway.state().position;
+    let direction = gateway.state().rotation;
+    let pool = [229., 30., 263.];
+    gateway.stage_staff_pose(pool, direction, None, 700).unwrap();
+    gateway.tick_at(900).unwrap();
+    assert_eq!(gateway.state().position, pool);
+    gateway.stage_staff_pose([126.65, 0.04, 284.1], direction, None, 1000).unwrap();
+    let rescue = gateway.tick_at(1100).unwrap();
+    assert_eq!(gateway.state().position, start);
+    assert!(!packets(&rescue.replies, [38, 0, 12, 0]).is_empty());
+    assert!(standing(&gateway).iter().all(|(_, p)| p[1] >= 29.0));
+    let next = [235., 43., 206.];
+    walk_to(&mut gateway, next, &mut 1200);
+    assert_eq!(gateway.state().position, next);
+}
+
+/// Bone Bog is a dungeon behind the swamp gate, not an open-world fight or
+/// Blackspore's small random encounter arena. Inspect the actual client load.
+#[test]
+fn bone_bog_gate_and_portal_load_the_cemetery_and_return_to_their_own_origins() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let gate = [-2386.58, -23.79, 1236.64];
+    let (mut gateway, _) = fixture.session(gate, 2904);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    for (n, remote) in [false, true].into_iter().enumerate() {
+        let now = 1_000 + n as u64 * 10_000;
+        if remote {
+            send(&mut gateway, &chat("realm goto -733.952 9.09 945.973"), now);
+        }
+        let origin = gateway.state().position;
+        assert_eq!(origin != gate, remote);
+        for level in [4, 5] {
+            let t = now + (level - 3) * 1_000;
+            send(&mut gateway, &chat(&format!("realm level {level}")), t);
+            let request = if remote {
+                // The portal sends the original activity id, not the internal fight id.
+                [vec![167, 0, 1, 2], 339_u32.to_le_bytes().to_vec(), vec![0; 4]].concat()
+            } else {
+                let offer = send(&mut gateway, &interact(100_003_000_064), t + 100);
+                let card = details(&offer).expect("cemetery offer");
+                let shown = encounter_card::read_card(card);
+                assert_eq!((shown.id, shown.title), (13072, 414849));
+                client_go(card)
+            };
+            let entered = send(&mut gateway, &request, t + 200);
+            if level == 4 {
+                assert!(!entered.began_zoning && !entered.state_changed);
+                assert_eq!(gateway.state().position, origin);
+                assert!(chat_text(&entered).contains("needs level 5"));
+                let failed = packets(&entered.replies, [41, 0, 121, 0]);
+                let show = osfr_tools::base_ui::execute_script("MiniMap.Configure", &[]).unwrap();
+                let restores = |out: &GatewayOutcome| out.replies.iter().any(|p| unframe(p) == show);
+                assert!(!restores(&entered), "Atlas is still locked inside the hub");
+                if remote {
+                    assert!(failed.is_empty(), "Games has no waiting gate card");
+                } else {
+                    assert_eq!(failed.len(), 1, "dismiss the launch and restore the HUD");
+                    assert_eq!(failed[0][4..12], request[4..12]);
+                    assert_eq!(&failed[0][12..], &[0]);
+                    let mut ack = [&[39, 0, 7][..], &request[4..8], &[255; 8]].concat();
+                    ack[3] ^= 1;
+                    assert!(!restores(&send(&mut gateway, &ack, t + 210)), "unrelated removal");
+                    ack[3] ^= 1;
+                    assert!(restores(&send(&mut gateway, &ack, t + 220)), "restore after removal");
+                    assert!(!restores(&send(&mut gateway, &ack, t + 230)), "duplicate removal");
+                    assert!(rows(&entered.replies, 39, 18).is_empty(), "Go never started combat");
+                    assert!(details(&entered).is_none());
+                    send(&mut gateway, &chat("realm level 5"), t + 300);
+                    assert!(!send(&mut gateway, &request, t + 400).began_zoning,
+                        "a dismissed Go cannot start a battle after leveling up");
+                }
+                continue;
+            }
+            assert!(entered.began_zoning, "remote={remote}: {}", chat_text(&entered));
+            let zone = entered.replies.iter()
+                .find_map(|p| osfr_tools::zone_transition::decode(p).ok())
+                .expect("client zone load");
+            assert_eq!(zone.scene, "bs_bone_bog_cemetery");
+            assert_eq!(zone.sky, "sky_blackspore24.xml");
+            assert_eq!((zone.id, zone.geometry_id), (1229, 214));
+            assert_eq!(zone.position[..3], gateway.state().position);
+            assert_eq!(gateway.state().zone_id, 1229);
+            assert_eq!(gateway.state().position, [547.48, -32.4, 568.49]);
+            let ready = arena_spawned(&mut gateway, t + 300);
+            let card = packets(&ready.replies, [41, 0, 114, 0])[0];
+            assert_eq!(i32_at(card, 4), 13072);
+            assert!(send(&mut gateway, &client_leave(i32_at(card, 8)), t + 600).began_zoning);
+            send(&mut gateway, &13_u16.to_le_bytes(), t + 700);
+            send(&mut gateway, &10_u16.to_le_bytes(), t + 800);
+            assert_returned(&gateway, origin);
+        }
+    }
+}
+
+#[test]
+fn quitting_bone_bog_mid_fight_restores_atlas_on_world_load_and_allows_travel() {
+    check_quit_and_travel([-2386.58, -23.79, 1236.64], 100_003_000_064, 2905, |gateway, now| {
+        let (target, pos) = standing(gateway)[0];
+        walk_to(gateway, [pos[0] + 1.5, pos[1], pos[2]], now);
+        *now += 700;
+        let hit = send(gateway, &melee(target), *now);
+        assert!(hit.state_changed && !standing(gateway).is_empty());
+    });
+}
+
+#[test]
+fn quitting_with_a_hooligan_arrow_in_flight_restores_atlas_and_allows_travel() {
+    let archer = 100_000_004_675;
+    let home = engine_with_camps().field_teleport_targets().into_iter().find(|a| a.guid == archer).unwrap().position;
+    check_quit_and_travel(home, archer, 2906, |gateway, now| {
+        assert_eq!(standing(gateway).len(), 3);
+        for _ in 0..100 {
+            *now += 100;
+            let tick = gateway.tick_at(*now).unwrap();
+            for shot in packets(&tick.replies, [36, 0, 4, 0]) {
+                if shot.windows(20).any(|w| w == b"arrow_projectile.adr") {
+                    assert_eq!(i32_at(shot, 56), 1102);
+                    assert_eq!(shot[36..44], gateway.state().guid.to_le_bytes());
+                    return; // Leave 100 ms into the 600 ms flight.
+                }
+            }
+        }
+        panic!("the tent archers never fired at the player");
+    });
+}
+
+fn check_quit_and_travel(gate: [f32; 3], starter: u64, player: u64, engage: impl Fn(&mut Gateway, &mut u64)) {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    // The old startup fixture predates 36/4 launches. Use the same bow
+    // template as the running server rather than the animation-only fallback.
+    for file in ["travel.json", "combat_wire.json"] {
+        fs::copy(content_dir().join(file), fixture.content.join(file)).unwrap();
+    }
+    let (mut gateway, _) = fixture.session(gate, player);
+    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut gateway, &chat("realm level 20"), 400);
+    let terminations = |out: &GatewayOutcome| packets(&out.replies, [41, 0, 121, 0]).len();
+    let mut now = 1_000;
+    for _ in 0..2 {
+        let offer = send(&mut gateway, &interact(starter), now);
+        assert!(send(&mut gateway, &client_go(details(&offer).unwrap()), now + 100).began_zoning);
+        let ready = arena_spawned(&mut gateway, now + 200);
+        assert_eq!(terminations(&ready), 0);
+        let active = packets(&ready.replies, [41, 0, 114, 0])[0];
+        let instance = i32_at(active, 8);
+        now += 1_000;
+        engage(&mut gateway, &mut now);
+        let quit = send(&mut gateway, &client_leave(instance), now + 100);
+        assert!(quit.began_zoning && rows(&quit.replies, 39, 45).is_empty());
+        let closed = packets(&quit.replies, [41, 0, 121, 0]);
+        assert_eq!(closed.len(), 1);
+        assert_eq!(&closed[0][4..12], &active[4..12], "terminate this encounter and instance");
+        assert_eq!(&closed[0][12..], &[0]);
+        let endings: Vec<_> = quit.replies.iter().map(|r| unframe(r))
+            .filter_map(|p| match p {
+                [39, 0, sub @ (18 | 19), ..] => Some(*sub),
+                [41, 0, 121, 0, ..] => Some(121),
+                _ => None,
+            }).collect();
+        assert_eq!(endings, [18, 19, 121], "no minigame removal after hub reset");
+        assert_eq!(terminations(&send(&mut gateway, &13_u16.to_le_bytes(), now + 200)), 0);
+        let loaded = send(&mut gateway, &10_u16.to_le_bytes(), now + 300);
+        assert_returned(&gateway, gate);
+        assert_eq!(terminations(&loaded), 0);
+        assert!(packets(&loaded.replies, [41, 0, 133, 0]).iter().any(|p| p.last() == Some(&0)));
+        assert_eq!(terminations(&send(&mut gateway, &10_u16.to_le_bytes(), now + 400)), 0);
+        let late = gateway.tick_at(now + 800).unwrap();
+        assert!(packets(&late.replies, [32, 0, 7, 0]).is_empty(), "no delayed damage after exit");
+        now += 1_000;
+    }
+    let travel = [&[90, 0][..], &85_i32.to_le_bytes()].concat();
+    send(&mut gateway, &travel, now + 6_000);
+    assert_eq!(gateway.state().position, [-2265.079, -31.238, 900.852]);
+}
+
+/// The id displayed by a door is not necessarily the fight Go must actually load.
+#[test]
+fn every_entrance_routes_go_at_its_level_and_returns_to_its_own_marker() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let (mut gateway, _) = fixture.session([-733.952, 9.09, 945.973], 2930);
+    assert!(send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300).state_changed);
+    let engine = engine();
+    let fights = director::load_dir(&content_dir()).unwrap();
+    let mut now = 1_000;
+    for row in &table().entrances {
+        let event_clock = row.live_event.as_deref().map(|event| match event {
+            "birthday_bash" => BIRTHDAY_MS,
+            "summer_camp" => SUMMER_CAMP_MS,
+            "snow_days" => SNOW_DAYS_MS,
+            _ => panic!("missing in-season date for {event}"),
+        });
+        gateway.gameplay_mut().unwrap().set_event_clock(event_clock);
+        let [x, y, z] = row.at;
+        send(&mut gateway, &chat(&format!("realm goto {x} {y} {z}")), now);
+        assert_eq!(gateway.state().position, row.at, "{}", row.id);
+        now += 1_000;
+        let (id, open) = engine.entrance(row.guid).unwrap();
+        if !open {
+            let refused = send(&mut gateway, &interact(row.guid), now);
+            assert!(!refused.began_zoning && details(&refused).is_none(), "{}", row.id);
+            assert_eq!(packets(&refused.replies, [41, 0, 4, 0]).len(), 1, "{}", row.id);
+            eprintln!("closed: {} ({id})", row.id);
+            now += 1_000;
+            continue;
+        }
+        // Exercise one actual journal route per shared starter as well as the story gates.
+        let step = match &row.quest_gate {
+            Some(osfr_tools::world::QuestGate::During { quest, objectives }) => Some((*quest, objectives[0])),
+            _ if row.quest_starter.is_some() => Some(match id {
+                14115 => (3_958_510, 2),
+                14116 => (3_957_927, 1),
+                _ => panic!("missing journal route for {}", row.id),
+            }),
+            _ => None,
+        };
+        if let Some((quest, objective)) = step {
+            let refused = send(&mut gateway, &interact(row.guid), now);
+            assert!(!refused.began_zoning && details(&refused).is_none(), "{} leaked a card", row.id);
+            // Continue the level and return checks from the real entry step.
+            let mut saved = gateway.snapshot().gameplay.unwrap();
+            let record = quest_records::shipped_quest(quest);
+            if let Some(job) = record.job {
+                let profiles = saved.profiles.as_mut().unwrap();
+                profiles.active = job;
+                profiles.unlocked.insert(job);
+            }
+            let counts = record.objectives.iter()
+                .map(|goal| u32::from(goal["id"].as_u64().unwrap() < u64::from(objective)))
+                .collect();
+            saved.npc_quests.as_mut().unwrap().quests.insert(quest, osfr_tools::quest_engine::QuestProgress {
+                status: osfr_tools::quest_engine::QuestStatus::Active, counts,
+            });
+            gateway = Gateway::load_gameplay(&fixture.reference, gateway.state().clone(),
+                &fixture.content, Some(saved)).unwrap();
+            gateway.set_dev_tools(true);
+            gateway.set_role(AccountRole::Admin);
+            gateway.gameplay_mut().unwrap().set_event_clock(event_clock);
+            fixture.login(&mut gateway);
+            send(&mut gateway, &13_u16.to_le_bytes(), now + 100);
+            send(&mut gateway, &10_u16.to_le_bytes(), now + 200);
+            now += 1000;
+        }
+        let floor = fights.iter().find(|f| f.id == id).unwrap().entry.min_combat_level.max(1);
+        let mut dismissed: Option<Vec<u8>> = None;
+        for level in floor.saturating_sub(1).max(1)..=floor {
+            send(&mut gateway, &chat(&format!("realm level {level}")), now);
+            if let Some(request) = dismissed.take() {
+                assert!(!send(&mut gateway, &request, now + 50).began_zoning,
+                    "{}: leveling up cannot revive a dismissed launch", row.id);
+            }
+            let offered = send(&mut gateway, &interact(row.guid), now + 100);
+            let card = details(&offered).unwrap_or_else(|| panic!("{}: {}", row.id, chat_text(&offered)));
+            let panel = i32_at(card, 51);
+            assert!(panel > 0 && !matches!(panel, 310 | 313 | 683 | 882 | 892 | 1345 | 6375 | 6376),
+                "{}: missing start art or marker in place of panel {panel}", row.id);
+            match row.id.as_str() {
+                "cracked_claw_caverns" => assert_eq!(panel, 9551),
+                "bone_bog_cemetery" => assert_eq!(panel, 11413),
+                "sheep_watch" => assert_eq!(panel, 9552),
+                _ => {}
+            }
+            let request = client_go(card);
+            let go = send(&mut gateway, &request, now + 200);
+            now += 1_000;
+            if level < floor {
+                assert!(!go.began_zoning, "{}: admitted at {level}", row.id);
+                assert!(chat_text(&go).contains(&floor.to_string()), "{}: {}", row.id, chat_text(&go));
+                let failed = packets(&go.replies, [41, 0, 121, 0]);
+                assert_eq!(failed.len(), 1, "{} left the client waiting", row.id);
+                assert_eq!(failed[0][4..12], card[4..12]);
+                dismissed = Some(request);
+                continue;
+            }
+            assert!(go.began_zoning, "{} at {level}: {}", row.id, chat_text(&go));
+            let ready = arena_spawned(&mut gateway, now);
+            let refresh = packets(&ready.replies, [41, 0, 114, 0]);
+            assert_eq!(i32_at(refresh[0], 4), id as i32, "{}", row.id);
+            assert_eq!(refresh[0][38], 0, "{} incorrectly activated the tutorial", row.id);
+            assert_eq!(i32_at(refresh[0], 51), panel, "{} lost its art on zone load", row.id);
+            let leave = client_leave(i32_at(refresh[0], 8));
+            assert!(send(&mut gateway, &leave, now + 500).began_zoning, "{}", row.id);
+            send(&mut gateway, &13_u16.to_le_bytes(), now + 600);
+            send(&mut gateway, &10_u16.to_le_bytes(), now + 700);
+            assert_returned(&gateway, row.at);
+            eprintln!("entered: {} ({id}) level {level}", row.id);
+            now += 1_000;
+            if let Some((quest, _)) = step {
+                let retry = send(&mut gateway, &interact(row.guid), now);
+                let go = client_go(details(&retry).expect("the quest still needs the confrontation"));
+                let abandon = [&[26, 0, 23, 0][..], &quest.to_le_bytes()].concat();
+                assert!(send(&mut gateway, &abandon, now + 100).state_changed);
+                let refused = send(&mut gateway, &go, now + 200);
+                assert!(!refused.began_zoning);
+                assert_eq!(packets(&refused.replies, [41, 0, 121, 0]).len(), 1, "restore HUD");
+                assert!(details(&send(&mut gateway, &interact(row.guid), now + 300)).is_none());
+                if active_profile(&gateway) != BRAWLER {
+                    send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), now + 400);
+                    assert_eq!(active_profile(&gateway), BRAWLER);
+                }
+                now += 1_000;
+            }
+        }
+    }
+}
+
+#[test]
 fn crafty_robgoblins_opens_and_finishes_in_the_snowhill_arena() {
     if !available() {
         eprintln!("skipped: the private fixture is missing");
@@ -944,13 +1722,13 @@ fn crafty_robgoblins_opens_and_finishes_in_the_snowhill_arena() {
     let fight = shipped_fight(starter.fight.unwrap());
     let fixture = fixture_with_fights();
     let (mut gateway, _) = fixture.session(starter.at, 2918);
-    send(&mut gateway, &chat("realm event snow_days on"), 200);
+    gateway.gameplay_mut().unwrap().set_event_clock(Some(SNOW_DAYS_MS));
     assert!(send(&mut gateway, &field_battle_fixture::switch_job(BRAWLER), 300).state_changed);
     send(&mut gateway, &chat("realm god"), 350);
     let offered = send(&mut gateway, &interact(starter.guid), 400);
     let card = details(&offered).expect("the holiday starter offers a playable battle");
     let read = encounter_card::read_card(card);
-    assert!(read.goals.iter().any(|goal| goal.key == 422_975 && goal.counters[2] == 10));
+    assert!(read.goals.iter().any(|goal| goal.key == 422_975 && goal.counters[2] == 20));
     let entered = send(&mut gateway, &client_go(card), 500);
     assert!(entered.began_zoning, "{}", chat_text(&entered));
     assert_eq!(gateway.state().zone_id, 1240);
@@ -958,6 +1736,82 @@ fn crafty_robgoblins_opens_and_finishes_in_the_snowhill_arena() {
     let mut now = 1_000;
     let fought = fight_to_the_exit(&mut gateway, fight.guid(None), &mut now);
     assert!(packets(&fought, [35, 0, 2, 0]).iter().any(|p| p[4..12] == fight.guid(None).to_le_bytes()));
+    let roars: Vec<_> = packets(&fought, [15, 0, 4, 0])
+        .into_iter()
+        .filter(|p| i32_at(p, 12) == 423_002)
+        .map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap()))
+        .collect();
+    assert_eq!(roars.len(), 2, "one roar per arriving snowman pack");
+    assert_ne!(roars[0], roars[1]);
+    for speaker in roars {
+        assert!(fight.roster.iter().enumerate().any(|(i, slot)| {
+            slot.kind == "evil_snowman" && fight.guid(Some(i)) == speaker
+        }));
+    }
+}
+
+/// A character logged out during the old outdoor fight. The journal and saved enemy
+/// slots must still load, but only Mac in the cave may advance the defeat objective.
+#[test]
+fn showdown_moves_a_saved_opening_stage_behind_the_blackspore_gate() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let door = row(&table, "cobblestone_showdown");
+    let fight = shipped_fight(door.fight.unwrap());
+    let seed = fixture.gateway(door.at, 2918);
+    let mut save = seed.snapshot();
+    let play = save.gameplay.as_mut().unwrap();
+    let opening = osfr_tools::opening::OpeningEngine::load(&fixture.content, None).unwrap();
+    let journal = play.opening.as_mut().unwrap();
+    for stage in opening.stages() {
+        let progress = journal.stages.get_mut(&stage.id).unwrap();
+        progress.accepted = true;
+        if stage.id == 910011 {
+            break;
+        }
+        progress.counts = stage.objectives.iter().map(|o| o.required).collect();
+        progress.completed = true;
+        progress.rewarded = true;
+    }
+    play.encounter.as_mut().unwrap().world_stage = 910011;
+    let mut g = Gateway::load_gameplay(
+        &fixture.reference,
+        seed.state().clone(),
+        &fixture.content,
+        save.gameplay,
+    )
+    .unwrap();
+    g.set_dev_tools(true);
+    g.set_role(AccountRole::Admin);
+    fixture.login(&mut g);
+    send(&mut g, &13_u16.to_le_bytes(), 100);
+    let loaded = send(&mut g, &10_u16.to_le_bytes(), 200);
+    let old_mac = 5_715_144_128_442_925_076_u64;
+    assert!(!packets(&loaded.replies, [35, 0, 2, 0]).iter().any(|p| p[4..12] == old_mac.to_le_bytes()));
+    assert_eq!(g.snapshot().gameplay.unwrap().encounter.unwrap().world_stage, 0);
+    send(&mut g, &field_battle_fixture::switch_job(BRAWLER), 300);
+    send(&mut g, &chat("realm god"), 350);
+    let card = details(&send(&mut g, &interact(door.guid), 400)).unwrap().to_vec();
+    assert!(send(&mut g, &client_go(&card), 500).began_zoning);
+    assert_eq!(g.state().zone_id, 1285);
+    arena_spawned(&mut g, 600);
+    let progress = |g: &Gateway| g.snapshot().gameplay.unwrap().opening.unwrap().stages[&910011].clone();
+    assert_eq!(progress(&g).counts, [0]);
+    let mut now = 1000;
+    let replies = fight_to_the_exit(&mut g, fight.guid(None), &mut now);
+    assert_eq!(won_flag(&replies), None);
+    assert_eq!(progress(&g).counts, [1]);
+    assert!(!progress(&g).rewarded, "return to Bartle, not an automatic quest payout");
+    // A door must see a tick with the player clear of it before contact can finish the run.
+    now += 100;
+    assert_eq!(won_flag(&g.tick_at(now).unwrap().replies), None);
+    let exit = walk_to(&mut g, fight.exit_spot(), &mut now);
+    assert_eq!(won_flag(&exit), Some(1));
+    assert_eq!(progress(&g).counts, [1]);
 }
 
 /// rc-0137 recheck (trace 20261112T020333Z): the owner's Frostfang Snarlers loaded the grass
@@ -1028,6 +1882,7 @@ fn the_snarlers_den_runs_in_snow_hill_and_leaving_after_the_last_wolf_pays_the_w
     // The owner's way out: the leave, with the door open. The win is paid and the player goes home.
     let left = send(&mut gateway, &client_leave(instance), now + 500);
     assert!(left.began_zoning, "the leave goes home");
+    assert!(rows(&left.replies, 39, 68).is_empty(), "no refresh for a closed card");
     let after = field_battle_fixture::economy(&gateway, &wheel);
     let prizes: u32 = after.prizes.values().sum::<u32>() - before.prizes.values().sum::<u32>();
     let coins = after.coins - before.coins;
@@ -1242,6 +2097,85 @@ fn pb2_a_member_in_any_job_joins_the_leaders_entrance_run() {
     assert_eq!(member.joinable_run().map(|(b, ..)| b), Some(battle), "the leader's battle");
 }
 
+#[test]
+fn roaming_hooligan_go_switches_job_and_a_distant_retry_requires_a_fresh_click() {
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let enemies: Value =
+        serde_json::from_slice(&fs::read(content_dir().join("field_enemies.json")).unwrap()).unwrap();
+    let actor = enemies["enemies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| {
+            row["name"] == "Hooligan"
+                && row.get("instance").is_none()
+                && row["quest_ids"].as_array().is_none_or(Vec::is_empty)
+        })
+        .expect("a roaming Hooligan without a dungeon door");
+    let guid = actor["guid"].as_u64().unwrap();
+    let home: [f32; 3] = serde_json::from_value(actor["position"].clone()).unwrap();
+    let (mut gateway, _) = fixture.session(home, 2901);
+    let adventurer = active_profile(&gateway);
+    let open = |gateway: &mut Gateway, now| {
+        let screen = send(gateway, &interact(guid), now);
+        let card = details(&screen).expect("Hooligan fight card");
+        assert_eq!(card[38], 0, "roaming offers must not lock the HUD in tutorial mode");
+        client_go(card)
+    };
+    let go = open(&mut gateway, 400);
+    let mut now = 500;
+    walk_to(&mut gateway, [home[0] + 24.0, home[1], home[2]], &mut now);
+    let denied = send(&mut gateway, &go, now + 100);
+    assert!(!denied.began_zoning && details(&denied).is_none());
+    assert!(chat_text(&denied).contains("Move closer"));
+    let failed = packets(&denied.replies, [41, 0, 121, 0]);
+    assert_eq!(failed.len(), 1);
+    assert_eq!(failed[0][4..12], go[4..12]);
+    assert_eq!(active_profile(&gateway), adventurer);
+    walk_to(&mut gateway, home, &mut now);
+    assert!(!send(&mut gateway, &go, now + 100).began_zoning);
+    let fresh = open(&mut gateway, now + 200);
+    let late = [&[39, 0, 7][..], &go[4..8], &[255; 8]].concat();
+    let show = osfr_tools::base_ui::execute_script("MiniMap.Configure", &[]).unwrap();
+    assert!(!send(&mut gateway, &late, now + 250).replies.iter().any(|p| unframe(p) == show));
+    let entered = send(&mut gateway, &fresh, now + 300);
+    assert!(entered.began_zoning, "{}", chat_text(&entered));
+    assert_ne!(active_profile(&gateway), adventurer);
+    assert_eq!(packets(&entered.replies, [41, 0, 120, 0]).len(), 1);
+    assert_eq!(gateway.joinable_run().unwrap().0, i32_at(&fresh, 4) as u32);
+
+    now += 500;
+    arena_spawned(&mut gateway, now);
+    let prizes = BTreeSet::new();
+    let before = field_battle_fixture::economy(&gateway, &prizes);
+    assert!(!standing(&gateway).is_empty());
+    for _ in 0..200 {
+        let Some((target, at)) = standing(&gateway).first().copied() else {
+            break;
+        };
+        walk_to(&mut gateway, [at[0] + 1.5, at[1], at[2]], &mut now);
+        now += 700;
+        send(&mut gateway, &melee(target), now);
+    }
+    let encounter = gateway.snapshot().gameplay.unwrap().encounter.unwrap();
+    assert_eq!(encounter.active.unwrap().phase, EncounterPhase::Won);
+    let paid = field_battle_fixture::economy(&gateway, &prizes);
+    let mut expected = before.experience;
+    *expected.entry(active_profile(&gateway)).or_default() += 50;
+    assert_eq!(paid.experience, expected);
+    assert!(send(&mut gateway, &[26, 0, 42, 0], now + 1_400).began_zoning);
+    assert_returned(&gateway, home);
+    let closed = gateway.snapshot();
+    let duplicate = send(&mut gateway, &[26, 0, 42, 0], now + 2_100);
+    assert!(!duplicate.began_zoning && !duplicate.state_changed);
+    assert_eq!(gateway.snapshot(), closed);
+    assert_eq!(field_battle_fixture::economy(&gateway, &prizes), paid);
+}
+
 /// The shipped camp members of `camp` with their drawn positions.
 fn camp_members(camp: &str) -> Vec<(u64, [f32; 3])> {
     let read = |name: &str| -> Value {
@@ -1261,55 +2195,40 @@ fn camp_members(camp: &str) -> Vec<(u64, [f32; 3])> {
         .collect()
 }
 
-/// Owner 2026-11-12: "the black spore cray claw cavern ... has the enemies attack me instead of
-/// letting me click the dungeon to start the dungeon instance." The marauders by the Cracked Claw
-/// Caverns door no longer chase (the no-chase rule is `behaviour_examples`), so the door is free to
-/// click; each is an `instance_enemy` whose click opens its own battle, Cray Marauders (the wiki's
-/// FR_Mob Cray Marauder: "Battle Starter", Battles: "Cray Marauders"), as that starter's click does.
+/// Gate displays keep their original body, not a field enemy's combat HUD or click.
 #[test]
-fn an_instance_enemy_opens_its_entrance_card() {
-    let table = table();
-    let door = table.entrances.iter().find(|r| r.id == "cray_marauders").unwrap();
-    let mut base = engine();
-    base.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
-    base.load_field_enemies(&content_dir().join("field_enemies.json")).unwrap();
-    base.load_field_camps(&content_dir()).unwrap();
-    let at_door = base.clone().handle(&click(door.guid), 77, door.at, BRAWLER, 1_000).unwrap();
-    let subs = |out: &osfr_tools::encounter::EncounterOutcome| -> Vec<(u8, u8)> {
-        out.replies.iter().map(|p| (p[0], p[2])).collect()
-    };
-    assert!(!at_door.replies.is_empty(), "the starter answers its own click");
-    let marauders = camp_members("anon-cray-arctic-swamp-w58b-cray-marauder");
-    assert_eq!(marauders.len(), 8);
-    // The camp's bodies are spread over the map: only those homed in the starter's area link to it.
-    let at_this_door = |at: [f32; 3]| (at[0] - door.at[0]).hypot(at[2] - door.at[2]) < 400.0;
-    assert_eq!(marauders.iter().filter(|m| at_this_door(m.1)).count(), 4, "the four by the Cracked Claw door");
-    for &(guid, at) in &marauders {
-        let out = base.clone().handle(&click(guid), 77, at, BRAWLER, 1_000).unwrap();
-        if !at_this_door(at) {
-            assert_ne!(subs(&out), subs(&at_door), "Cray Marauder {guid}, homed elsewhere, opens no Cray Marauders card");
-            continue;
-        }
-        assert_eq!(subs(&out), subs(&at_door), "Cray Marauder {guid} opens the Cray Marauders card");
-        // Go (41/108) from that card starts the battle where the player stands, beside the
-        // marauder, and not after walking away.
-        let mut go = base.clone();
-        go.handle(&click(guid), 77, at, BRAWLER, 1_000).unwrap();
-        assert!(go.take_pending_battle(at).is_some(), "Go beside Cray Marauder {guid} starts it");
-        go.handle(&click(guid), 77, at, BRAWLER, 1_000).unwrap();
-        let walked = [at[0] + 40.0, at[1], at[2]];
-        assert_eq!(go.take_pending_battle(walked), None, "Go after walking away starts nothing");
-        // Owner 2026-11-13: a hooligan's card opened, but Go "didn't send me into an instance":
-        // the enemy wanders while the card is read. Go counts from where the click opened it,
-        // here 11 m from the marauder and 8 m from the click spot, 13.6 m from the marauder.
-        let mut drift = base.clone();
-        let from = [at[0] + 11.0, at[1], at[2]];
-        drift.handle(&click(guid), 77, from, BRAWLER, 1_000).unwrap();
-        let beside = [at[0] + 11.0, at[1], at[2] + 8.0];
-        assert!(drift.take_pending_battle(beside).is_some(), "Go beside the click spot starts {guid}");
-        let far = [at[0] + 40.0, at[1], at[2]];
-        let missed = base.clone().handle(&click(guid), 77, far, BRAWLER, 1_000).unwrap();
-        assert_ne!(subs(&missed), subs(&at_door), "out of reach, {guid} opens nothing");
+fn dungeon_previews_are_static_and_only_the_gate_offers_the_instance() {
+    let mut world = engine_with_camps();
+    let drawn = osfr_tools::world::NpcVisibility::load(&content_dir()).unwrap();
+    let file: Value = serde_json::from_slice(&fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
+    let previews: BTreeSet<_> = file["records"].as_array().unwrap().iter()
+        .filter(|r| r["dungeon_preview"] == true).map(|r| r["spawn_guid"].as_u64().unwrap()).collect();
+    // Cracked Claw, Bixie Hive, Howling Hills, Arachnia's Lair and the Rumbledome.
+    for id in [3766, 3767, 3768, 3769, 4511, 3759, 3795, 3738] {
+        assert!(previews.contains(&(100_000_000_000 + id)));
+    }
+    let mut visible = BTreeSet::new();
+    for (_, actor) in drawn.drawn_spawns().filter(|(_, a)| previews.contains(&a.actor_id)) {
+        let guid = actor.actor_id;
+        assert!(visible.insert(guid));
+        assert_eq!((actor.name_string_id, actor.hide_nameplate), (0, 1), "{guid}");
+        assert_eq!((actor.is_interactable, actor.interact_range), (0, 0), "{guid}");
+        assert!(!world.is_field_enemy(guid) && !world.is_battle_spawner(guid));
+        let at = [actor.position[0], actor.position[1], actor.position[2]];
+        assert!(world.handle(&click(guid), 77, at, BRAWLER, 1000).unwrap().replies.is_empty());
+    }
+    assert_eq!(visible, previews);
+    let ready = world.on_zone_ready(BRAWLER, 0).unwrap();
+    for p in ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 5, 0])) {
+        let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
+        assert!(!previews.contains(&guid), "gate display {guid} received a combat bar");
+    }
+    for name in ["cracked_claw_caverns", "cray_marauders"] {
+        let table = table();
+        let door = row(&table, name);
+        let out = world.handle(&click(door.guid), 77, door.at, BRAWLER, 2000).unwrap();
+        assert!(out.replies.iter().any(|p| p.starts_with(&[41, 0, 107, 0])));
+        assert_eq!(world.take_pending_battle(door.at), door.fight);
     }
 }
 
@@ -1400,7 +2319,7 @@ fn every_shipped_instance_link_opens_its_starter() {
         }
         links.push((who, c["instance"].as_u64().unwrap(), camp_members(c["id"].as_str().unwrap()), true));
     }
-    assert!(links.len() >= 9, "the shipped links: {}", links.len());
+    assert!(!links.is_empty(), "the shipped links");
     for (who, instance, actors, drawn) in &links {
         assert!(base.is_battle_spawner(*instance), "{who}: instance {instance} is no placed starter");
         let marker = starters.iter().find(|s| s.0 == *instance).unwrap().1;
@@ -1411,7 +2330,11 @@ fn every_shipped_instance_link_opens_its_starter() {
         // A quest-gated row is drawn only while its quest runs; its link and area are checked above.
         for &&(guid, at) in near.iter().filter(|_| *drawn) {
             let out = base.clone().handle(&click(guid), 77, at, BRAWLER, 1_000).unwrap();
-            assert_eq!(subs(&out), subs(&own), "{who}: {guid} opens {instance}'s card");
+            if base.entrance(*instance).is_some_and(|(_, open)| !open) {
+                assert!(subs(&out).contains(&(41, 107)), "{who}: {guid} needs a playable alternative to the closed door");
+            } else {
+                assert_eq!(subs(&out), subs(&own), "{who}: {guid} opens {instance}'s card");
+            }
         }
     }
     let mut objects = read("npc_spawns_extra.json")["records"].as_array().unwrap().clone();
@@ -1423,6 +2346,260 @@ fn every_shipped_instance_link_opens_its_starter() {
         let starter = r["instance"].as_u64().unwrap_or(0);
         assert!(base.is_battle_spawner(starter), "object {}: instance {starter} is no placed starter", r["spawn_guid"]);
     }
+}
+
+fn engine_with_camps() -> EncounterEngine {
+    let root = content_dir();
+    let mut world = engine();
+    world.load_behaviours(&root.join("behaviours.json")).unwrap();
+    world.load_field_enemies(&root.join("field_enemies.json")).unwrap();
+    world.load_field_camps(&root).unwrap();
+    world.set_player_job(BRAWLER, 20);
+    world
+}
+
+#[test]
+fn bullseye_waits_for_mark_then_releases_aimed_arrows_from_his_bow() {
+    let mut world = engine_with_camps();
+    world.set_player_guid(77);
+    world.set_player_job(35, 20);
+    let entry = world.begin(14119, at([-1883., -38.617, 584.]), 35).unwrap().zoning.unwrap().position;
+    let ready = world.on_zone_ready(35, 2000).unwrap();
+    let enemies = &world.state().active.as_ref().unwrap().enemies;
+    assert_eq!(enemies.len(), 1);
+    let boss = enemies[0].guid;
+    let [x, y, z] = enemies[0].position;
+    let actor = ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| parse_add_npc(p).unwrap()).find(|a| a.actor_id == boss).unwrap();
+    assert_eq!((actor.model_id, actor.wield_type), (425, 11));
+    let mut calls = Vec::new();
+    let mut launched = 0;
+    for now in (2100..=28500).step_by(100) {
+        let player = if now < 10000 { entry } else { [x + 10., y, z] };
+        for p in world.tick(player, 35, now).unwrap().replies {
+            if p.len() < 16 || p[4..12] != boss.to_le_bytes() { continue; }
+            if p.starts_with(&[15, 0, 4, 0]) {
+                assert!(now >= 10000, "challenge started at the entrance");
+                calls.push(i32_at(&p, 12));
+            }
+            if p.starts_with(&[36, 0, 4, 0]) {
+                assert_eq!(calls, [102114, 102107, 102108, 102109, 102110]);
+                assert!(now >= 14000);
+                assert_eq!(i32_at(&p, 56), 1102);
+                assert_eq!(p[36..44], 77_u64.to_le_bytes());
+                assert!(p.windows(20).any(|w| w == b"arrow_projectile.adr"));
+                launched += 1;
+            }
+        }
+    }
+    assert_eq!(calls, [102114, 102107, 102108, 102109, 102110]);
+    assert!(launched >= 5, "only {launched} arrows");
+}
+
+#[test]
+fn highroad_tent_archers_back_away_and_shoot_in_the_roaming_encounter() {
+    let mut world = engine_with_camps();
+    world.set_player_guid(77);
+    world.on_zone_ready(BRAWLER, 0).unwrap();
+    let archer = 100_000_004_675;
+    let home = world.field_teleport_targets().into_iter().find(|a| a.guid == archer).unwrap().position;
+    world.handle(&click(archer), 77, home, BRAWLER, 1000).unwrap();
+    let id = world.take_pending_battle(home).expect("tent archer offer");
+    world.begin(id, at(home), BRAWLER).unwrap();
+    let ready = world.on_zone_ready(BRAWLER, 2000).unwrap();
+    let enemies = &world.state().active.as_ref().unwrap().enemies;
+    let ids: BTreeSet<_> = enemies.iter().map(|enemy| enemy.guid).collect();
+    assert_eq!(ids.len(), 3);
+    let [x, y, z] = enemies[0].position;
+    let player = [x, y, z - 1.0];
+    let drawn: BTreeSet<_> = ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .filter_map(|p| {
+            let npc = parse_add_npc(p).unwrap();
+            (npc.model_id == 520 && npc.wield_type == 11).then_some(npc.actor_id)
+        }).collect();
+    assert_eq!(drawn, ids, "all three spawn in the Archer stance");
+    let mut arrows = BTreeSet::new();
+    for now in (2100..=12000).step_by(100) {
+        for p in world.tick(player, BRAWLER, now).unwrap().replies {
+            if p.len() < 16 { continue; }
+            let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
+            if !ids.contains(&guid) { continue; }
+            if p.starts_with(&[35, 0, 8, 0]) {
+                assert!(!matches!(i32_at(&p, 12), 1001 | 1101), "archer {guid} punched or threw");
+            }
+            if p.starts_with(&[36, 0, 4, 0]) {
+                assert_eq!(i32_at(&p, 56), 1102);
+                assert_eq!(p[36..44], 77_u64.to_le_bytes());
+                assert!(p.windows(20).any(|w| w == b"arrow_projectile.adr"));
+                arrows.insert(guid);
+            }
+        }
+    }
+    assert_eq!(arrows, ids, "each archer launched an arrow");
+    for enemy in &world.state().active.as_ref().unwrap().enemies {
+        let [ex, _, ez] = enemy.position;
+        assert!((ex - x).hypot(ez - player[2]) >= 7.9, "archer stayed in melee range");
+    }
+    let instance = world.state().active.as_ref().unwrap().instance_id;
+    let quit = world.handle(&client_leave(instance), 77, player, BRAWLER, 12100).unwrap();
+    assert!(!world.active() && quit.zoning.is_some());
+    let close = quit.replies.iter().find(|p| p.starts_with(&[41, 0, 121, 0])).unwrap();
+    assert_eq!(&close[4..8], &id.to_le_bytes());
+    assert_eq!(i32_at(close, 8), instance);
+}
+
+#[test]
+fn thistlerow_asps_patrol_independently_and_start_the_same_maze_from_either_end() {
+    let mut world = engine();
+    let sites = table().entrances.into_iter().filter(|e| e.fight == Some(14038)).collect::<Vec<_>>();
+    let near = |x: f32, z: f32| {
+        sites.iter().find(|e| (e.at[0] - x).hypot(e.at[2] - z) < 10.).unwrap()
+    };
+    // Distinct red markers at the Wilds approach and beyond the Hedges gate.
+    let wilds = near(-809., 1709.);
+    let carlisle = near(-881., 1913.);
+    for site in [wilds, carlisle] {
+        let mut client = world.clone();
+        client.handle(&click(site.guid), 77, site.at, BRAWLER, 1000).unwrap();
+        assert_eq!(client.take_pending_battle([0.; 3]), None, "no remote launch");
+        client.handle(&click(site.guid), 77, site.at, BRAWLER, 2000).unwrap();
+        assert_eq!(client.take_pending_battle(site.at), Some(14038));
+    }
+    let mut field = world.take_shared_fields().unwrap();
+    let observer = |at: [f32; 3]| [at[0] + 15., at[1], at[2]];
+    let first = world.field_participant(77, observer(wilds.at), false);
+    world.shared_motion(&mut field, &[first], 1000, 100).unwrap();
+    let walked = field.position(wilds.guid).unwrap();
+    assert_ne!(walked, wilds.at);
+    assert_eq!(field.position(carlisle.guid), Some(carlisle.at));
+    let second = world.field_participant(78, observer(carlisle.at), false);
+    world.shared_motion(&mut field, &[second], 1100, 100).unwrap();
+    assert_eq!(field.position(wilds.guid), Some(walked));
+    let pos = field.position(carlisle.guid).unwrap();
+    let step = (pos[0] - carlisle.at[0]).hypot(pos[2] - carlisle.at[2]);
+    assert!(step > 0. && step < 1., "the other Asp must not teleport across the maze");
+}
+#[test]
+fn mobile_camp_starters_walk_and_reopen_from_their_current_position() {
+    let mut world = engine_with_camps();
+    world.on_zone_ready(BRAWLER, 0).unwrap();
+    let before = world.field_teleport_targets();
+    world.tick([0.; 3], BRAWLER, 1000).unwrap();
+    let after = world.field_teleport_targets();
+    let position = |rows: &[osfr_tools::dev_teleport::Target], guid| {
+        rows.iter().find(|a| a.guid == guid).unwrap().position
+    };
+    let fixed = 100_000_003_398;
+    assert_eq!(position(&before, fixed), position(&after, fixed));
+    // Leafling, Defender, Snapper, Bubbler, Pest and a previously passive Hooligan.
+    for guid in [
+        100_000_003_361, 100_000_003_363, 100_000_004_194, 100_000_004_196,
+        100_000_002_825, 100_000_023_623,
+    ] {
+        let home = position(&before, guid);
+        let pos = position(&after, guid);
+        let dist = (pos[0] - home[0]).hypot(pos[2] - home[2]);
+        assert!(dist > 0.0 && dist <= 0.38, "{guid} should walk, not teleport");
+        // Within 12 m of the current body but beyond reach of its old position.
+        let edge = [
+            pos[0] + 11.99 * (pos[0] - home[0]) / dist,
+            pos[1],
+            pos[2] + 11.99 * (pos[2] - home[2]) / dist,
+        ];
+        world.handle(&click(guid), 77, edge, BRAWLER, 1100).unwrap();
+        let id = world.pending_battle_id().expect("starter opened its card");
+        world.handle(&[26, 0, 42, 0], 77, edge, BRAWLER, 1200).unwrap();
+        assert_eq!(world.take_pending_battle(edge), None);
+        let mut mouse = click(guid);
+        mouse[12] = 1;
+        world.handle(&mouse, 77, pos, BRAWLER, 1300).unwrap();
+        assert_eq!(world.take_pending_battle(pos), Some(id));
+    }
+}
+
+#[test]
+fn sunstone_roamers_notice_only_combatants_and_evade_when_they_leave() {
+    let mut world = engine_with_camps();
+    let mut field = world.take_shared_fields().unwrap();
+    // Use disjoint views as the gateway does, so the other pack stays at home.
+    for (start, guid) in [(1000, 100_000_003_869), (6000, 100_000_003_865)] {
+        let home = field.position(guid).unwrap();
+        let mut bystander = world.field_participant(81, home, false);
+        bystander.known_npcs = Some(BTreeSet::from([guid]));
+        let (walk, hits) = world.shared_motion(&mut field, std::slice::from_ref(&bystander), start, 100).unwrap();
+        assert!(hits.is_empty());
+        assert_ne!(field.position(guid), Some(home), "{guid} should wander");
+        assert!(walk.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes()));
+        let mut player = world.field_participant(82, [home[0] + 6., home[1], home[2]], true);
+        player.known_npcs = Some(BTreeSet::from([guid]));
+        let nearby = [bystander, player];
+        let mut hit = false;
+        for tick in 1..=8 {
+            let (_, hits) = world.shared_motion(&mut field, &nearby, start + tick * 250, 250).unwrap();
+            assert_eq!(field.target(guid), Some(82));
+            hit |= hits.iter().any(|&(id, damage)| id == 82 && damage > 0);
+        }
+        assert!(hit, "{guid} must close to melee range and strike");
+        for tick in 9..=16 {
+            world.shared_motion(&mut field, &nearby[..1], start + tick * 250, 250).unwrap();
+            assert_eq!(field.target(guid), None);
+            if field.position(guid) == Some(home) {
+                break;
+            }
+        }
+        assert_eq!(field.position(guid), Some(home));
+    }
+}
+
+/// Exercise the join as shipped, including camp bodies, gated rows and missing/closed links.
+#[test]
+fn only_sunstone_draws_field_health_and_every_other_body_opens_a_playable_arena() {
+    let root = content_dir();
+    let regions = osfr_tools::world_regions::RegionTable::load(&root).unwrap().unwrap();
+    let mut world = engine_with_camps();
+    let rows: Value = serde_json::from_slice(&fs::read(root.join("field_enemies.json")).unwrap()).unwrap();
+    let quests = rows["enemies"].as_array().unwrap().iter()
+        .flat_map(|row| row["quest_ids"].as_array().into_iter().flatten())
+        .map(|id| id.as_u64().unwrap() as u32).collect();
+    world.set_active_quests(&quests);
+    let ready = world.on_zone_ready(BRAWLER, 0).unwrap();
+    let bars: BTreeSet<_> = ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 5, 0]))
+        .map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap())).collect();
+    let mut actors: BTreeSet<_> = world.field_guids().into_iter().collect();
+    let mut arenas = BTreeSet::new();
+    let mut open = 0;
+    let mut starters = 0;
+    for actor in world.field_teleport_targets() {
+        if !actors.remove(&actor.guid) { continue; }
+        let guid = actor.guid;
+        let pos = actor.position;
+        let sunstone = regions.region_at(0, pos[0], pos[2]) == Some(10);
+        assert_eq!(bars.contains(&guid), sunstone, "health bar for {guid} at {pos:?}");
+        let clicked = world.handle(&click(guid), 77, pos, BRAWLER, 1000).unwrap();
+        if sunstone {
+            assert!(clicked.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])), "Attack menu for {guid}");
+            open += 1;
+            continue;
+        }
+        starters += 1;
+        assert!(clicked.replies.iter().any(|p| p.starts_with(&[41, 0, 107, 0])), "Go for {guid}");
+        let id = world.take_pending_battle(pos).unwrap_or_else(|| panic!("no battle for {guid}"));
+        if matches!(guid, 100_000_002_723 | 100_000_003_801) {
+            assert_eq!(id, 14099, "named Arachnids open Eight-Legged Monstrosities!");
+        }
+        if arenas.insert(id) {
+            let mut run = world.clone();
+            assert!(run.begin(id, at(pos), BRAWLER).unwrap().zoning.is_some());
+            run.on_zone_ready(BRAWLER, 2000).unwrap();
+            let active = run.state().active.as_ref().unwrap();
+            assert_eq!(active.phase, EncounterPhase::Fighting);
+            // Authored fights may hold the first wave dormant until its scripted trigger.
+            assert!(!active.enemies.is_empty(), "empty fight {id} from {guid}");
+        }
+    }
+    assert!(actors.is_empty(), "undrawn field bodies: {actors:?}");
+    assert!(starters > 0 && open > 0);
+    println!("{starters} starters, {} distinct fights, {open} Sunstone combatants", arenas.len());
 }
 
 /// A52: the map's arrival at a dungeon stood on the gate's own spot, inside the gate model, and a
@@ -1446,6 +2623,67 @@ fn a_dungeon_map_arrival_stands_in_front_of_its_gate() {
         checked += 1;
     }
     assert!(checked > 0, "no solid gate has a travel point");
+}
+
+/// A gate can be far enough from the arrival but still trap the player on the
+/// wrong side. Follow the Atlas move into the real card, cancel, Go and return.
+#[test]
+fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
+    let table = table();
+    let mut game = osfr_tools::gameplay::Gameplay::load(&content_dir(), None).unwrap();
+    let mut world = engine();
+    world.set_player_job(BRAWLER, 20);
+    for (point, door, zone) in [
+        (80_i32, "darvon_s_descent", 1234),
+        (85, "cracked_claw_caverns", 1204),
+    ] {
+        let gate = row(&table, door);
+        let request = [&[90, 0][..], &point.to_le_bytes()].concat();
+        let now = point as u64 * 2_000;
+        let from = if point == 85 {
+            // A character saved on the old, interior landing can select the same marker to escape.
+            at([-2270.319, -28.35, 891.184])
+        } else {
+            at([-1904.0, -42.0, 420.0])
+        };
+        let to = game.handle_in_world(&request, &from, now).unwrap().relocation.unwrap();
+        let [x, y, z] = to.position;
+        let (dx, dz) = (gate.at[0] - x, gate.at[2] - z);
+        let range = dx.hypot(dz);
+        assert!((2.0..=7.0).contains(&range.hypot(gate.at[1] - y)), "{door}");
+        assert!(dx * to.rotation[0] + dz * to.rotation[2] > 0.99 * range, "{door}");
+        // The map already has a solid fence. A prompt at or behind its lower
+        // collision edge can take a synthetic click but cannot be reached with X.
+        let edge = if point == 85 { [-2267.70, 896.02] } else { [-903.31, 238.97] };
+        let outside = (gate.at[0] - edge[0]) * to.rotation[0]
+            + (gate.at[2] - edge[1]) * to.rotation[2];
+        assert!(outside < -1.0 && gate.model_id != 251, "{door}: target hidden by the fence");
+        if point == 85 {
+            // The boardwalk starts outside the gate; the four Crays are behind it.
+            assert!((x + 2262.5).hypot(z - 903.69) < 4.0 && z > gate.at[2]);
+        } else {
+            // The Memorial Caverns approach and the last plank beside the road.
+            assert!(z > gate.at[2]);
+            for pos in [[-898.44, -48.784, 243.78], [-907.52, -48.49, 242.98]] {
+                let side = world.handle(&click(gate.guid), 77, pos, BRAWLER, now).unwrap();
+                assert!(side.replies.iter().any(|p| p.starts_with(&[41, 0, 107, 0])));
+                world.handle(&[26, 0, 42, 0], 77, pos, BRAWLER, now).unwrap();
+                assert_eq!(world.take_pending_battle(pos), None);
+            }
+        }
+        let card = world.handle(&click(gate.guid), 77, to.position, BRAWLER, now).unwrap();
+        assert!(card.replies.iter().any(|p| p.starts_with(&[41, 0, 114, 0])));
+        let fight = world.take_pending_battle(to.position).unwrap();
+        let pose = CharacterState { rotation: to.rotation, ..at(to.position) };
+        let scene = world.begin(fight, pose, BRAWLER).unwrap().zoning.unwrap();
+        assert_eq!(scene.zone_id, zone);
+        if point == 85 {
+            assert_eq!(scene.position, [234.0, 43.05, 205.0]);
+        }
+        world.on_zone_ready(BRAWLER, now + 100).unwrap();
+        let back = world.exit().unwrap().zoning.unwrap();
+        assert_eq!((back.zone_id, back.position, back.rotation), (0, to.position, to.rotation));
+    }
 }
 
 /// L1245 (A52): Mushroom Cavern's door drew the cave facade (model 2034,

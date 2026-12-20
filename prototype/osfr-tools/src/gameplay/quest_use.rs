@@ -37,7 +37,7 @@ impl Gameplay {
     /// encounter outcome) touches no engine.
     pub(super) fn emit_ability_uses(
         &mut self,
-        abilities_used: Vec<(i32, Option<u32>)>,
+        abilities_used: impl IntoIterator<Item = (i32, Option<u32>)>,
         out: &mut Outcome,
     ) -> io::Result<()> {
         for (ability_id, target_actor_kind_id) in abilities_used {

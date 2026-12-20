@@ -301,9 +301,9 @@ impl LoginService {
     /// L055: create and delete save the whole store, so they start from the file, never the copy
     /// cached at login: another session on the same file (every unauthenticated loopback peer
     /// shares one) may have saved since. Re-runs the account lookup here; the caller's
-    /// create/delete re-run slot, name and ownership checks on this copy. The caller holds the
-    /// store writer lock (L042) from before this load until after its save, so no other writer
-    /// (a staff command, osfr-account) saves in between.
+    /// create/delete re-run slot, name and ownership checks on this copy. Writers hold the store
+    /// lock (L042) from before this load until after their save. An advisory name check reads
+    /// the current snapshot without locking or reserving a name.
     fn reload_account_store(&mut self) -> io::Result<()> {
         let (_, account_id) = self.store_and_account()?;
         let store = AccountStore::load(&self.config.account_store_file)?;
@@ -511,8 +511,18 @@ impl LoginService {
                     inner.string(512)?;
                 }
                 inner.end()?;
-                let (store, _) = self.store_and_account()?;
-                let mut reply = account::check_name(store, server, &first, &last);
+                let mut reply = if matches!(server, 0 | 1) {
+                    self.reload_account_store()?;
+                    let (store, _) = self.store_and_account()?;
+                    account::check_name(store, server, &first, &last)
+                } else {
+                    account::name_check_reply(
+                        server,
+                        &first,
+                        &last,
+                        account::NameCheckStatus::ServerFailure,
+                    )
+                };
                 if reply.status == account::NameCheckStatus::Invalid {
                     // (R) Preserve the legacy login service's invalid-name code;
                     // the client handles 4 and -1 with the same error text.

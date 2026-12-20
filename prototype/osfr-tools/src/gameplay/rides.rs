@@ -56,8 +56,11 @@ impl Gameplay {
         out: &mut Outcome,
     ) {
         out.replies.push(self.pets.list_packet());
+        let profile = self.active_profile();
         if let Some(mounts) = &mut self.mounts {
             out.replies.push(mounts.list_packet(self.inventory.state()));
+            out.replies
+                .extend(mounts.sync_parachute(character.guid, &self.inventory, profile, true));
         }
         self.resummon_pet(character, now_ms, out);
         self.repair_first_cars(out);
@@ -87,7 +90,10 @@ impl Gameplay {
             return crate::movement::SpeedModifiers::riding(None);
         };
         let ride = gameplay.mounted_speed();
-        let base = crate::movement::SpeedModifiers::riding(ride);
+        // Opcode 125 has no verified gliding bit. Use the same upper bound on
+        // foot with a parachute, without making the player count as mounted.
+        let top = ride.or_else(|| gameplay.mounts.as_ref()?.parachute_speed());
+        let base = crate::movement::SpeedModifiers::riding(top);
         let run = if ride.is_none() { gameplay.run_factor() } else { 1.0 };
         let bonus = base.base_speed_per_second * (run - 1.0) + gameplay.happy_pet_speed_bonus();
         base.with_speed_bonus(bonus)
@@ -294,6 +300,7 @@ impl Gameplay {
         let restrictions = self.ride_restrictions();
         let run = self.run_factor();
         let bonus = self.happy_pet_speed_bonus();
+        let profile = self.active_profile();
         let Some(mounts) = self.mounts.as_mut() else {
             return Outcome::default();
         };
@@ -301,12 +308,18 @@ impl Gameplay {
             || restrictions.in_minigame
             || restrictions.knocked_out
             || !restrictions.zone_allows_riding;
+        let seated = mounts.is_mounted();
+        let glide = mounts.sync_parachute(character.guid, &self.inventory, profile, false);
         let ended = mounts.settle(character.guid, self.inventory.state(), end);
         let pose = crate::mounts::RidePose {
             position: character.position,
             heading: 0.0,
         };
         let mut out = Self::ride_outcome(mounts.wire(&ended, pose));
+        // A simultaneous dismount already restored the new on-foot glide and cleared jump.
+        if !seated || mounts.is_mounted() {
+            out.replies.extend(glide);
+        }
         out.replies.extend(mounts.sync_run_speed(character.guid, run, bonus, zoned));
         out
     }
@@ -344,6 +357,11 @@ impl Gameplay {
         out
     }
 
+    fn may_summon_member_pet(&self) -> bool {
+        use crate::game_rules::{GameAction, MemberFeature};
+        self.game_rules.may(GameAction::MemberOnly(MemberFeature::PetSummon), current_unix_seconds())
+    }
+
     /// W177: summon, dismiss and UI mode (family 53). Ownership comes only from the saved
     /// roster loaded by `adopt_pets`; the actor GUID is derived from the authenticated
     /// character, never from request bytes. T532: the happy-speed buff follows the pet.
@@ -357,6 +375,7 @@ impl Gameplay {
         let blocker = self.blocker(|gates| gates.pets);
         let busy = crate::pets::PetBusy {
             minigame_active: blocker.is_some(),
+            nonmember: !self.may_summon_member_pet(),
         };
         // T490: the 53/26 walk check samples the character's zone heightfield (none without a grid).
         // T534: and the zone's baked placed-object meshes, when the bake wrote them.
@@ -429,8 +448,10 @@ impl Gameplay {
     }
 
     /// L081: the item table for the GM panel's Items tab.
-    pub fn panel_item_rows(&self) -> impl Iterator<Item = (i32, &str)> + '_ {
+    pub fn panel_item_rows(&self, name: impl Fn(i32) -> Option<String>) -> Vec<Vec<String>> {
         self.inventory.definition_rows()
+            .map(|(id, name_id, icon)| crate::gm_panel::item_row(id, icon, name(name_id)))
+            .collect()
     }
 
     /// T772/F792: `realm give <item> [count]`. A pet adoption item beyond the roster's room is
@@ -485,6 +506,7 @@ impl Gameplay {
         };
         let busy = crate::pets::PetBusy {
             minigame_active: self.blocks(|gates| gates.pets),
+            nonmember: !self.may_summon_member_pet(),
         };
         let guid = character.guid;
         // T530: the pet comes back dressed, from the same live inventory the summon reads.
@@ -614,7 +636,11 @@ impl Gameplay {
                 return Ok(out);
             }
         }
-        if !zoned {
+        // Expiry ends use, not ownership. Do not queue an expired pet for zoning back in.
+        let expired = self.pets.active_pet_id().is_some_and(|id| {
+            !self.may_summon_member_pet() && self.pets.requires_membership(id)
+        });
+        if !zoned && !expired {
             return Ok(Outcome::default());
         }
         // T533: the chest does not zone either; the cooldown it started stays.
@@ -628,7 +654,11 @@ impl Gameplay {
         let mut pets = self.pets.clone();
         let care_end = pets.care_end_packets();
         pets.rebase_clock(now_ms / 1_000);
-        let transition = pets.zone_away(now_ms / 1_000)?;
+        let transition = if expired {
+            pets.dismiss(now_ms / 1_000)?
+        } else {
+            pets.zone_away(now_ms / 1_000)?
+        };
         self.pets = pets;
         let mut out = Self::pet_outcome(self.pets.wire(transition));
         out.replies.extend(care_end);

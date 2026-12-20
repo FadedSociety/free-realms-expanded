@@ -139,6 +139,25 @@ fn full_bag_returns_service_result_without_mutation() {
 }
 
 #[test]
+fn large_marketplace_potions_cannot_be_bought_for_coins_even_with_a_member_discount() {
+    // The captured inventory alone lacks these three; use the shipped item table.
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut shop = shop(&inventory_content(), inventory_with_coins(&release, 1_000), usize::MAX);
+    let before = shop.inventory().state().clone();
+    for member in [false, true] {
+        shop.set_member_status(osfr_tools::game_rules::MembershipState::new(member, None));
+        for id in [2591, 2592, 2593] {
+            assert!(shop.inventory().has_definition(id));
+            assert_eq!(shop.sell_unit_price(id), None);
+            let result = shop.buy(71004, id, 1).unwrap();
+            assert_eq!(result.result_code, coin_shop::RESULT_SERVICE_UNAVAILABLE);
+            assert!(!result.changed);
+            assert_eq!(shop.inventory().state(), &before);
+        }
+    }
+}
+
+#[test]
 fn unlisted_item_returns_invalid_item_without_mutation() {
     let directory = inventory_content();
     let mut shop = shop(

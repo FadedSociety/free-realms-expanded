@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     fs, io,
     path::Path,
 };
@@ -241,6 +241,23 @@ impl RecipeCatalog {
         Ok(Self {
             records: file.records,
         })
+    }
+
+    /// Earlier saves learned these by rank under synthetic IDs. Resolve the same
+    /// recipes by key without overriding an older or customized catalogue.
+    pub(crate) fn restore_pattern_ids(&self, learned: &mut BTreeSet<u32>) {
+        for (old, key) in [
+            (180, "blacksmith.frenzy_fighter_hammer"),
+            (202, "blacksmith.void_woven_wand"),
+        ] {
+            if learned.contains(&old)
+                && !self.records.iter().any(|r| r.recipe_id == Some(old))
+                && let Some(id) = self.by_key(key).and_then(|r| r.recipe_id)
+            {
+                learned.remove(&old);
+                learned.insert(id);
+            }
+        }
     }
 
     pub fn by_job(&self, job: CraftingJob) -> impl Iterator<Item = &Recipe> {

@@ -7,13 +7,14 @@
 //! | Event | Shared |
 //! |---|---|
 //! | `Kill` in a battle or dungeon run (`fight` set) | always: the shared arena credits only the killer. An open-world kill is not offered: the shared field already credits group members in reach (`FieldSim::party_near`), so it would count twice |
-//! | `CollectNode` | always: a quest-only node one member picked |
+//! | `CollectNode` | shared unless the member's own escort must do the collection |
 //! | `FightGoal`, `Freed` | always: a fight goal or a captive one member advanced |
 //! | `VisitPosition` | only when it moved this player's own step ("reaches an objective"); every move raises one |
 //!
 //! A new objective kind joins by adding its event to `shared`.
 use super::*;
 use crate::quest_engine::{QuestEngine, QuestOutcome};
+use crate::gameplay::quest_pickups::personal_node;
 
 /// (R) Most credits that wait for one host tick; the oldest are kept.
 const MAX_PENDING: usize = 32;
@@ -22,12 +23,15 @@ const MAX_PENDING: usize = 32;
 pub(in crate::gameplay) struct Ledger {
     pending: Vec<QuestEvent>,
     receiving: bool,
+    /// One private roll per dead actor in this run, even after collection.
+    bag_rolls: BTreeSet<u64>,
 }
 
 /// `Some(true)`: shared whenever earned; `Some(false)`: only when it moved this player's step.
 fn shared(event: &QuestEvent) -> Option<bool> {
     match event {
         QuestEvent::Kill { fact } => fact.fight.map(|_| true),
+        QuestEvent::CollectNode { node_type } if personal_node(node_type) => None,
         QuestEvent::CollectNode { .. }
         | QuestEvent::FightGoal { .. }
         | QuestEvent::Freed { .. } => Some(true),
@@ -42,6 +46,10 @@ pub(in crate::gameplay) fn credit(
     event: QuestEvent,
     ledger: &mut Option<Box<Ledger>>,
 ) -> io::Result<QuestOutcome> {
+    // Retry reuses the instance id and actor GUIDs but starts a fresh fight.
+    if matches!(event, QuestEvent::EnterFight { .. }) && let Some(ledger) = ledger {
+        ledger.bag_rolls.clear();
+    }
     let receiving = ledger.as_ref().is_some_and(|l| l.receiving);
     let copy = (!receiving)
         .then(|| shared(&event).map(|always| (always, event.clone())))
@@ -64,9 +72,17 @@ impl Gameplay {
 
     /// PB2: another member's credit, counted by this player's own quests as if earned here. A
     /// kill is this player's: their job, never solo, without the killer's ability or item, and
-    /// it rolls this player's own quest drops.
-    pub fn receive_group_credit(&mut self, event: QuestEvent) -> io::Result<Outcome> {
+    /// it rolls this player's own quest drops. For a shared kill the host lends
+    /// the current roster, not the member's last snapshot of the enemies.
+    pub fn receive_group_credit(
+        &mut self,
+        event: QuestEvent,
+        arena: Option<&SharedArena>,
+    ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
+        if matches!(&event, QuestEvent::CollectNode { node_type } if personal_node(node_type)) {
+            return Ok(out);
+        }
         self.group_credit.get_or_insert_with(Box::default).receiving = true;
         let result = match event {
             QuestEvent::Kill { mut fact } => {
@@ -75,9 +91,18 @@ impl Gameplay {
                     .and_then(|p| u32::try_from(p).ok())
                     .unwrap_or(0);
                 (fact.ability, fact.item) = (None, None);
+                if let (Some(arena), Some(engine), Some(ledger)) =
+                    (arena, &mut self.encounter, &mut self.group_credit)
+                    && !ledger.bag_rolls.contains(&fact.guid)
+                    && let Some(replies) = engine.shared_item_bag(&fact, arena)
+                {
+                    ledger.bag_rolls.insert(fact.guid);
+                    out.replies = replies;
+                    out.changed = true;
+                }
                 // The host discards an unchanged staged member before the next pet tick.
                 let before = self.pets.earn_count("kill");
-                let result = self.credit_kill(fact, &mut out);
+                let result = self.credit_kill(fact, arena, &mut out);
                 out.changed |= self.pets.earn_count("kill") != before;
                 result
             }
@@ -157,7 +182,7 @@ mod tests {
     #[test]
     fn a_received_credit_counts_for_the_member_and_is_never_offered_again() {
         let mut member = with_kill_step();
-        member.receive_group_credit(kill(Some(12_520))).unwrap();
+        member.receive_group_credit(kill(Some(12_520)), None).unwrap();
         assert_eq!(
             count(&member),
             1,
@@ -180,7 +205,7 @@ mod tests {
         let mut member = game();
         let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
         member.pets = member.pets.with_earn_rules_in(&directory);
-        let out = member.receive_group_credit(kill(Some(12_520))).unwrap();
+        let out = member.receive_group_credit(kill(Some(12_520)), None).unwrap();
         assert!(out.changed, "the host must keep the staged member");
         assert_eq!(member.pets.earn_count("kill"), 1);
         assert!(member.take_group_credits().is_empty());
@@ -212,9 +237,38 @@ mod tests {
             },
             3,
         );
-        let out = member.receive_group_credit(offered[0].clone()).unwrap();
+        let out = member.receive_group_credit(offered[0].clone(), None).unwrap();
         assert!(out.changed, "the member's progress is saved");
         assert_eq!(count(&member), 1);
+    }
+
+    #[test]
+    fn another_member_cannot_advance_a_personal_dungeon_interaction() {
+        let base = game();
+        for key in [
+            "quest-cray-eggs-q3090030",
+            "quest-animal-cage-q3010021",
+            "quest-ruthenium-q3010032",
+            "quest-injured-bixie-q3090002",
+            "quest-wounded-chugawug-q3090032",
+            "quest-weapon-crate-q3090032",
+            "quest-spider-cage-q3958550",
+            "quest-sleepy-spider-q3958551",
+            "quest-tanglewood-axes",
+            "quest-kluggenkrush-stash",
+            "quest-vale-strange-artifact",
+            "quest-temple-precursor-artifact",
+            "quest-temple-boril-greybeard",
+        ] {
+            let mut member = base.clone();
+            install(&mut member, ObjectiveKind::CollectNode { node_type: key.into() }, 2);
+            let event = QuestEvent::CollectNode { node_type: key.into() };
+            member.npc_quest_event(event.clone(), &mut Outcome::default()).unwrap();
+            assert_eq!(count(&member), 1, "{key}");
+            assert!(member.take_group_credits().is_empty(), "{key}");
+            assert!(!member.receive_group_credit(event, None).unwrap().changed, "{key}");
+            assert_eq!(count(&member), 1, "a party event cannot bypass {key}");
+        }
     }
 
     #[test]
@@ -227,7 +281,7 @@ mod tests {
             },
             5,
         );
-        member.receive_group_credit(kill(Some(12_520))).unwrap();
+        member.receive_group_credit(kill(Some(12_520)), None).unwrap();
         assert_eq!(count(&member), 0);
     }
 

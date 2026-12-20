@@ -151,7 +151,8 @@ fn give(server: &mut Server, key: SessionKey, credit: QuestEvent, now_ms: u64) {
     let Some(game) = staged.gameplay_mut() else {
         return;
     };
-    let out = match game.receive_group_credit(credit) {
+    let arena = server.membership.arena_of(session.character_guid).map(|(_, arena)| arena);
+    let out = match game.receive_group_credit(credit, arena) {
         Ok(out) => out,
         Err(error) => {
             event(

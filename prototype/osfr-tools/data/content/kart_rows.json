@@ -68,7 +68,7 @@
       "track": "sg_kt_track2",
       "name_id": 3606,
       "description_id": 3244,
-      "icon_id": 9870,
+      "icon_id": 20990,
       "difficulty": 1,
       "source": [
         {
@@ -602,7 +602,7 @@
       "track": "bw_kt_track",
       "name_id": 3343,
       "description_id": 3461,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 2,
       "source": [
         {
@@ -624,7 +624,7 @@
       "track": "bw_kt_track",
       "name_id": 3344,
       "description_id": 3462,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -646,7 +646,7 @@
       "track": "bw_kt_track",
       "name_id": 3356,
       "description_id": 3466,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -669,7 +669,7 @@
       "laps": 1,
       "name_id": 3422,
       "description_id": 403412,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -692,7 +692,7 @@
       "laps": 2,
       "name_id": 3423,
       "description_id": 403414,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -714,7 +714,7 @@
       "track": "bw_kt_track",
       "name_id": 3424,
       "description_id": 3438,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -736,7 +736,7 @@
       "track": "bw_kt_track",
       "name_id": 3432,
       "description_id": 3438,
-      "icon_id": 9870,
+      "icon_id": 9868,
       "difficulty": 3,
       "source": [
         {
@@ -794,7 +794,7 @@
       "track": "ss_kt_track",
       "name_id": 436388,
       "description_id": 436390,
-      "icon_id": 9870,
+      "icon_id": 20991,
       "difficulty": 1,
       "source": [
         {
@@ -812,7 +812,7 @@
       "track": "ss_kt_track",
       "name_id": 436389,
       "description_id": 436391,
-      "icon_id": 9870,
+      "icon_id": 20991,
       "difficulty": 1,
       "source": [
         {
@@ -956,7 +956,7 @@
       "track": "sg_kt_track",
       "name_id": 17958,
       "description_id": 37935,
-      "icon_id": 14,
+      "icon_id": 9870,
       "difficulty": 1,
       "source": [
         {
@@ -974,7 +974,7 @@
       "track": "sg_kt_track",
       "name_id": 17958,
       "description_id": 37935,
-      "icon_id": 14,
+      "icon_id": 9870,
       "difficulty": 1,
       "source": [
         {

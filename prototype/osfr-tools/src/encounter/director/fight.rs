@@ -9,7 +9,11 @@ use serde_json::Value;
 /// Load limits (design 8.3 and 10). A file past one of them is refused, never trimmed.
 pub const MAX_FILE_BYTES: u64 = 256 * 1024;
 pub const MAX_FIGHTS: usize = 512;
-pub const MAX_ACTORS: usize = 64;
+// Bone Bog includes every flock and dormant summon. Keep the roster within
+// the one-byte slot range shared with the exit door (slot zero).
+// The low GUID byte is a one-based slot; zero belongs to the exit.
+// Treeleaf's run exceeds 128 opponents (fU5DUPYeUGk 546 s: 198 defeats).
+pub const MAX_ACTORS: usize = u8::MAX as usize;
 pub const MAX_WAVES: usize = 32;
 pub const MAX_OBJECTIVES: usize = 16;
 pub const MAX_RULES: usize = 32;
@@ -86,11 +90,64 @@ pub struct Room {
     /// min x, y, z then max x, y, z.
     #[serde(rename = "box")]
     pub bounds: [f32; 6],
+    /// The named actor makes the box impassable only while it is present.
+    pub blocked_by: Option<String>,
+    /// A party destination for a phase, or a drop volume for individual players.
+    pub landing: Option<Landing>,
+}
+
+impl Room {
+    pub(crate) fn contains(&self, at: [f32; 3]) -> bool {
+        (0..3).all(|i| (self.bounds[i]..=self.bounds[i + 3]).contains(&at[i]))
+    }
+
+    /// Check the entire step: a thin wall can fit between two position packets.
+    pub(crate) fn crosses(&self, from: [f32; 3], to: [f32; 3]) -> bool {
+        let (mut enter, mut leave) = (0.0_f32, 1.0_f32);
+        for axis in 0..3 {
+            let (lo, hi) = (self.bounds[axis], self.bounds[axis + 3]);
+            let delta = to[axis] - from[axis];
+            if delta == 0.0 {
+                if !(lo..=hi).contains(&from[axis]) {
+                    return false;
+                }
+                continue;
+            }
+            let a = (lo - from[axis]) / delta;
+            let b = (hi - from[axis]) / delta;
+            enter = enter.max(a.min(b));
+            leave = leave.min(a.max(b));
+            if enter > leave {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Landing {
+    /// Without a phase, only the member entering the box moves, not the whole party.
+    pub phase: Option<u8>,
+    pub at: [f32; 3],
+    pub heading: [f32; 3],
+}
+
+/// Low rail crossed by chasing enemies. Endpoints are on the floor, not the top rail.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct JumpRail {
+    pub from: [f32; 3],
+    pub to: [f32; 3],
+    pub span: f32,
+    pub height: f32,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Place {
+    pub jump_rail: Option<JumpRail>,
     pub zone: u32,
     pub arena: String,
     pub sky: String,
@@ -99,6 +156,10 @@ pub struct Place {
     pub heading: [f32; 3],
     /// Where the exit door stands; absent, the door stands at `arrive`.
     pub exit_door: Option<[f32; 3]>,
+    /// Walking past the Exit prompt leaves the player free to finish bonus goals.
+    pub exit_requires_use: bool,
+    /// Below the lowest playable surface, not the elevation of the entrance or a bridge.
+    pub fall_below: Option<f32>,
     pub rooms: Vec<Room>,
     pub open_world: bool,
     pub centre: [f32; 3],
@@ -121,6 +182,8 @@ pub struct Score {
     pub objective_multiplier: f32,
     /// Points per finished goal (the 45/3 award the engine has always sent).
     pub per_objective: u32,
+    /// Some result cards value the optional objective separately.
+    pub per_bonus_objective: Option<u32>,
 }
 
 /// The score values a packet-62 record carries, in its order: quick-completion time, value and
@@ -142,6 +205,12 @@ impl From<&crate::encounter::wire::Settings> for Score {
     }
 }
 
+impl Score {
+    pub(super) fn award(&self, bonus: bool) -> u32 {
+        if bonus { self.per_bonus_objective.unwrap_or(self.per_objective) } else { self.per_objective }
+    }
+}
+
 impl Default for Score {
     fn default() -> Self {
         Self {
@@ -152,7 +221,8 @@ impl Default for Score {
             quick_loss_per_s: 0,
             quick_time_s: 0,
             objective_multiplier: 1.0,
-            per_objective: 5000,
+            per_objective: crate::encounter::OBJECTIVE_AWARD_SCORE,
+            per_bonus_objective: None,
         }
     }
 }
@@ -217,12 +287,48 @@ pub struct ActorInteract {
     pub cursor: u8,
     /// The objective (its `id`) this click serves; checked at load.
     pub goal: Option<String>,
+    /// One-shot scenery can summon a target without itself granting a rescue.
+    pub single_use: bool,
+    /// Open the localized close-up with an Exit row on the first accepted Talk.
+    pub dialogue_text_id: Option<u32>,
+    /// One-shot guarded chest. The open pose survives a scene reload, the payout does not repeat.
+    pub chest: Option<Chest>,
+    /// Tap to send an ally straight to safety, without escorting it or advancing a goal.
+    pub gather_at: Option<[f32; 3]>,
+    /// Reusable ally interaction: remove poison from the clicker, without healing.
+    pub cure_poison: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Chest {
+    #[serde(default)]
+    pub blocked_while_targeted: bool,
+    #[serde(default)]
+    pub announce_blocked: bool,
+    pub blocked_text_id: i32,
+    pub open_animation: i32,
+    pub opened_pose: i32,
+    pub effect: i32,
+    pub coins: u32,
 }
 
 impl Default for ActorInteract {
     fn default() -> Self {
-        Self { enabled: true, cursor: 5, goal: None }
+        Self {
+            enabled: true, cursor: 5, goal: None, single_use: false, dialogue_text_id: None,
+            chest: None, gather_at: None, cure_poison: false,
+        }
     }
+}
+
+/// Native AddNpc choices. Hiding a name does not disable targeting, health updates or map dots.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EnemyPlate {
+    Hidden,
+    Normal,
+    Prominent,
 }
 
 /// An enemy kind written in the fight file itself. A name not found here is looked up in
@@ -235,6 +341,8 @@ pub struct KindRow {
     pub name_id: i32,
     pub model_id: i32,
     pub texture_alias: String,
+    /// Absent uses the shared combat wire's forced bar and configured name scale.
+    pub nameplate: Option<EnemyPlate>,
     pub rank: Rank,
     /// 0 follows the fight's difficulty.
     pub level: u32,
@@ -246,14 +354,40 @@ pub struct KindRow {
     pub target_radius: f32,
     /// Client composite to play instead of the normal knockout effect on a lethal removal.
     pub death_effect_id: Option<i32>,
+    /// One-shot composite on emergence, not on a visibility refresh or reconnect.
+    pub wake_effect_id: Option<i32>,
     /// An actor-bound marker, e.g. a red combat arrow above a destructible target.
     pub overhead_effect_id: Option<i32>,
+    /// Show the bar from first damage until defeat, not while approaching the boss.
+    pub boss_bar_on_hit: bool,
+    /// Show the bar from first damage through the walk to the exit, including zero HP.
+    pub boss_bar_hit_to_results: bool,
     pub behaviour: Option<Value>,
     pub power_up_table: Option<String>,
     pub tags: Vec<String>,
     pub side: Side,
     pub boss: bool,
     pub interact: Option<ActorInteract>,
+}
+
+/// A repeating downhill hazard. Offset staggers several props on one course.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Rolling {
+    pub path: String,
+    pub speed: f32,
+    pub offset_ms: u64,
+    pub attack: String,
+}
+
+/// An ally runs through a point list in order, wrapping until a named signal.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Flee {
+    pub route: String,
+    pub speed: f32,
+    pub until: String,
+    pub animation: i32,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -268,25 +402,57 @@ pub struct ActorRow {
     pub tags: Vec<String>,
     pub behaviour: Option<Value>,
     pub scale: Option<f32>,
+    /// Named variant from the actor descriptor; leaves the enemy's definition unchanged.
+    pub tint_alias: String,
     pub max_health: Option<u32>,
-    /// A captive: it cannot be freed while an actor with this tag lives.
+    /// A captive cannot be freed, or an enemy join combat, until all tagged guards fall.
     pub guarded_by: Option<String>,
     pub side: Option<Side>,
     pub interact: Option<ActorInteract>,
     /// An ally's held pose until it goes free (the Bixie Hive's stunned workers).
     pub pose: Option<Pose>,
+    /// A destructible ally that benefits nearby enemies, not a goal or a loss condition.
+    pub consume: Option<Consume>,
+    pub assist: Option<Assist>,
+    pub flee: Option<Flee>,
+    pub rolling: Option<Rolling>,
+    pub protection: Option<Protection>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Protection {
+    pub tag: String,
+    /// A healing tether uses 100 (full damage); zero grants immunity.
+    pub damage_percent: u32,
+    pub effect: Option<i32>,
+    /// Some client emitters bind their target socket to the protected actor.
+    #[serde(default)]
+    pub effect_on_recipient: bool,
+}
+
+/// An ally attacks a named enemy (the liberated Floren) or a nearby enemy with a tag.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Assist {
+    pub target: String,
+    pub interval_ms: u64,
+    pub reach: f32,
+    pub animation: i32,
 }
 
 /// A looping base animation (35/8) and a composite effect tag (35/41) an ally holds from
 /// when it is drawn until it goes free; freeing it stands it up (base animation 1) and drops
 /// the effect (35/42). 0 leaves that half out.
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Pose {
     /// `Resources/AnimationTypes.xml` slot id (e.g. 1402 com_knock_down).
     pub animation: i32,
     /// `ActorCompositeEffectDefinitions.xml` id (e.g. 2, the stun stars).
     pub effect: i32,
+    /// Named source for a two-actor effect. It must be drawn before the posed ally.
+    pub effect_from: Option<String>,
     /// One-shot on rescue. Hold position for the farewell instead of fleeing immediately.
     pub rise_animation: i32,
 }
@@ -391,6 +557,8 @@ pub enum Cond {
     },
     Chance(f32),
     Phase(u8),
+    PlayerHealthBelow(u32),
+    FullEnergy(bool),
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
@@ -415,6 +583,12 @@ pub enum Action {
     Fail,
     Win,
     DropPowerUps { table: String, at: Option<String> },
+    /// Release a captive via a scripted interaction, without a dungeon HUD goal.
+    Rescue,
+    /// Leave the scene temporarily, keeping health and allowing a later wake.
+    Withdraw,
+    Animation(i32),
+    Effect { id: i32, attach: bool },
     Brain(Act),
 }
 
@@ -459,9 +633,13 @@ fn line(v: &Value) -> Result<Line, String> {
     }
     let how = match v.get("how").and_then(Value::as_str) {
         None | Some("bubble") => How::Bubble,
+        Some("white") => How::White,
         Some("green") => How::Green,
         Some("red") => How::Red,
         Some("system") => How::System,
+        Some("notice_red") => How::NoticeRed,
+        Some("notice_green") => How::NoticeGreen,
+        Some("notice_yellow") => How::NoticeYellow,
         Some(other) => return Err(format!("unknown say how '{other}'")),
     };
     let text_id = v
@@ -469,8 +647,11 @@ fn line(v: &Value) -> Result<Line, String> {
         .and_then(Value::as_i64)
         .and_then(|id| i32::try_from(id).ok())
         .filter(|id| *id > 0);
-    if how == How::Green && text_id.is_none() {
-        return Err("green say needs a positive text_id".into());
+    if matches!(how, How::NoticeRed | How::NoticeGreen | How::NoticeYellow) && text_id.is_none() {
+        return Err("notice needs a positive text_id".into());
+    }
+    if matches!(how, How::Green | How::White) && text_id.is_none() {
+        return Err("speaker announcement needs a positive text_id".into());
     }
     let text = v.get("text").and_then(Value::as_str).map(str::to_owned);
     if text_id.is_none() && text.is_none() {
@@ -506,7 +687,8 @@ fn place(v: Option<&Value>) -> ActPlace {
     }
 }
 
-fn movement(v: &Value) -> Result<Move, String> {
+fn movement(stance: &Value) -> Result<Move, String> {
+    let Some(v) = stance.get("move") else { return Ok(Move::Chase) };
     let f = |body: &Value, key: &str| body.get(key).and_then(Value::as_f64).unwrap_or(0.0) as f32;
     let text = |body: &Value, key: &str| {
         body.get(key)
@@ -519,6 +701,7 @@ fn movement(v: &Value) -> Result<Move, String> {
             "hold" => Ok(Move::Hold),
             "chase" => Ok(Move::Chase),
             "home" => Ok(Move::Home),
+            "route" => Ok(Move::Route(text(stance, "id")?)),
             other => Err(format!("unknown move '{other}'")),
         };
     }
@@ -556,9 +739,22 @@ fn action(name: &str, v: &Value) -> Result<Action, String> {
     let number = |key: &str, default: f64| v.get(key).and_then(Value::as_f64).unwrap_or(default);
     let flag = |key: &str| v.get(key).and_then(Value::as_bool);
     let int = |key: &str| v.get(key).and_then(Value::as_i64).map(|n| n as i32);
+    let positive_id = || v.get("id").and_then(Value::as_i64)
+        .and_then(|n| i32::try_from(n).ok()).filter(|&n| n > 0)
+        .ok_or_else(|| format!("{name} needs a positive id"));
     Ok(match name {
         "spawn_wave" => Action::SpawnWave(text("id")?),
         "open_exit" => Action::OpenExit,
+        "rescue" => Action::Rescue,
+        "withdraw" => Action::Withdraw,
+        "animation" => Action::Animation(positive_id()?),
+        "effect" => Action::Effect {
+            id: positive_id()?,
+            attach: match v.get("attach") {
+                None => false,
+                Some(value) => value.as_bool().ok_or("effect attach must be a boolean")?,
+            },
+        },
         "fail" => Action::Fail,
         "win" => Action::Win,
         "set_objective" => Action::SetObjective {
@@ -600,7 +796,7 @@ fn action(name: &str, v: &Value) -> Result<Action, String> {
         })),
         "drop" => Action::Brain(Act::Drop(text("table").or_else(|_| text("pickup"))?)),
         "stance" => Action::Brain(Act::Stance(Stance {
-            movement: movement(v.get("move").unwrap_or(&Value::String("chase".into())))?,
+            movement: movement(v)?,
             attack: v.get("attack").and_then(Value::as_str).map(str::to_owned),
             leash: flag("leash").unwrap_or(false),
         })),
@@ -660,6 +856,9 @@ pub struct Wave {
     pub or_after_ms: Option<u64>,
     #[serde(default)]
     pub repeat: Option<Repeat>,
+    /// Aim through this point until the wave crosses the rail, then pursue normally.
+    #[serde(default)]
+    pub rail_entry: Option<[f32; 3]>,
     pub spawn: Vec<SpawnRow>,
 }
 
@@ -734,6 +933,29 @@ pub struct Pressure {
     pub every_ms: u64,
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct EscortStop {
+    pub signal: String,
+    pub blocked_by: Option<String>,
+}
+
+impl Pressure {
+    fn valid(&self) -> bool {
+        self.every_ms >= MIN_TIMER_MS && self.within > 0.0 && self.damage > 0
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Consume {
+    pub pressure: Pressure,
+    /// Restrict both eating and the benefit to one named enemy, e.g. a boss, not its adds.
+    pub by: Option<String>,
+    pub status: String,
+    pub scale: Option<f32>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Objective {
@@ -745,16 +967,43 @@ pub struct Objective {
     pub target: Target,
     pub count: Option<u32>,
     pub primary: bool,
+    /// This required goal opens alongside the primary chain, not after it.
+    pub concurrent: bool,
     pub bonus: bool,
     pub ms: u64,
+    /// Allow the defeated actor's farewell sequence to finish before opening the exit.
+    pub delay_ms: u64,
     pub radius: f32,
     pub until: Option<Until>,
     pub pressure: Option<Pressure>,
     /// Escort: the point list walked, the metres per second, and how near a player must be.
     pub route: Option<String>,
+    /// One-based waypoints: wait for the guards, then for the scripted interaction.
+    pub stops: BTreeMap<usize, EscortStop>,
+    /// Friendly destination. Without a route, players talk to each target and lead it here.
+    /// With a route, the escort can cast at this actor on arrival.
     pub to: Option<String>,
+    pub follow_text_id: Option<i32>,
+    pub delivered_text_id: Option<i32>,
     pub speed: f32,
     pub follow_m: f32,
+    /// Restore this percentage of each surviving escort's maximum HP on group arrival.
+    pub heal_percent: u8,
+}
+
+impl Objective {
+    pub(super) fn escort_tag(&self) -> Option<&String> {
+        if self.kind == GoalKind::Escort && self.route.is_some() && self.target.actor.is_none() {
+            self.target.tag.as_ref()
+        } else {
+            None
+        }
+    }
+
+    pub(super) fn wards(&self, slot: &Slot) -> bool {
+        self.target.actor.as_ref() == Some(&slot.key)
+            || self.escort_tag().is_some_and(|tag| slot.tags.contains(tag))
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -776,6 +1025,10 @@ pub struct Rewards {
     pub drops: Vec<Value>,
     /// Paid on top when every bonus goal is done.
     pub bonus: Purse,
+    /// One additional item for the recipient's current combat profile on bonus completion.
+    pub bonus_by_job: BTreeMap<i32, Vec<i32>>,
+    /// Pay the job item as soon as the bonus completes, rather than at the exit.
+    pub bonus_item_on_completion: bool,
     /// Once per player for taking part in an open-world boss.
     pub participation_chest: Option<Purse>,
 }
@@ -800,6 +1053,8 @@ pub struct Slot {
     pub kind: String,
     pub definition_id: u32,
     pub spot: [f32; 3],
+    /// A guarded leader can enter at its wave's spawn and run to its own `at` before waiting.
+    pub enter_from: Option<[f32; 3]>,
     /// (wave index, firing) for an actor a wave brings.
     pub wave: Option<(usize, u32)>,
     /// Standing when the fight begins.
@@ -842,6 +1097,24 @@ pub struct Fight {
     /// Built by `check`: every actor a run can hold.
     #[serde(skip)]
     pub roster: Vec<Slot>,
+    /// (ally, named enemy); absent enemy means select a live member of the target tag.
+    #[serde(skip)]
+    pub(super) assists: Vec<(usize, Option<usize>)>,
+    /// Roster index and one-way course length, compiled once per fight.
+    #[serde(skip)]
+    pub(super) rollers: Vec<(usize, f32)>,
+    /// Fleeing ally slot and horizontal distance around its loop.
+    #[serde(skip)]
+    pub(super) flights: Vec<(usize, f32)>,
+    /// Only fights with player-dependent script conditions need a resource sample.
+    #[serde(skip)]
+    pub(super) checks_player: bool,
+    /// (effect owner, source, beam) slots to bind once both actors have appeared.
+    #[serde(skip)]
+    pub(super) links: Vec<(usize, usize, i32)>,
+    /// (Ally slot, optional exclusive consumer slot). Most fights have no consumables.
+    #[serde(skip)]
+    pub consumables: Vec<(usize, Option<usize>)>,
     /// Kinds the roster uses, local rows and catalogue rows alike.
     #[serde(skip)]
     pub resolved: BTreeMap<String, KindRow>,
@@ -1080,6 +1353,17 @@ impl Fight {
             .collect()
     }
 
+    /// A group shares a continuous road. Lagging members must still round the bends
+    /// before the last tower even when the lead has already secured it.
+    pub(super) fn escort_roads(&self, g: usize) -> impl Iterator<Item = &[[f32; 3]]> {
+        let goal = &self.objectives[g];
+        let tag = goal.escort_tag();
+        self.objectives[..g].iter()
+            .filter(move |prior| tag.is_some() && prior.escort_tag() == tag)
+            .chain(std::iter::once(goal))
+            .filter_map(|o| self.points.get(o.route.as_ref()?).map(Vec::as_slice))
+    }
+
     fn point(&self, list: &str, n: usize) -> Option<[f32; 3]> {
         let points = self.points.get(list)?;
         points.get(n % points.len().max(1)).copied()
@@ -1112,6 +1396,13 @@ impl Fight {
                 return Err("/place: needs a zone and a finite exit door".into());
             }
         }
+        if let Some(rail) = &self.place.jump_rail
+            && (self.place.open_world || !spot_ok(rail.from) || !spot_ok(rail.to)
+                || (rail.from[0] - rail.to[0]).hypot(rail.from[2] - rail.to[2]) < 1.0
+                || !(1.0..=10.0).contains(&rail.span) || !(0.1..=4.0).contains(&rail.height))
+        {
+            return Err("/place/jump_rail: expected a finite arena rail at least 1 m long, span 1–10 m and height 0.1–4 m".into());
+        }
         for (i, room) in self.place.rooms.iter().enumerate() {
             let b = room.bounds;
             if !name_ok(&room.id)
@@ -1119,6 +1410,31 @@ impl Fight {
                 || (0..3).any(|a| b[a] >= b[a + 3])
             {
                 return Err(format!("/place/rooms/{i}: bad room box"));
+            }
+            if let Some(key) = &room.blocked_by
+                && (self.place.open_world || !self.actors.contains_key(key)
+                    || room.landing.is_some() || room.contains(self.place.arrive))
+            {
+                return Err(format!("/place/rooms/{i}/blocked_by: expected an arena actor and a wall away from spawn and landings"));
+            }
+            if let Some(dst) = &room.landing {
+                let overlaps_drop = self.place.rooms.iter().any(|r| {
+                    r.landing.as_ref().is_some_and(|l| l.phase.is_none()) && r.contains(dst.at)
+                });
+                if self.place.open_world || overlaps_drop || !spot_ok(dst.at)
+                    || self.place.fall_below.is_some_and(|y| dst.at[1] <= y)
+                    || !spot_ok(dst.heading) || dst.heading[0].hypot(dst.heading[2]) == 0.0
+                {
+                    return Err(format!("/place/rooms/{i}/landing: expected safe arena point outside any drop and a facing"));
+                }
+                if let Some(phase) = dst.phase {
+                    let duplicate = self.place.rooms[..i].iter().any(|r| {
+                        r.landing.as_ref().is_some_and(|l| l.phase == Some(phase))
+                    });
+                    if phase == 0 || duplicate || !room.contains(dst.at) {
+                        return Err(format!("/place/rooms/{i}/landing: expected a unique nonzero phase and point inside the room"));
+                    }
+                }
             }
         }
         if self.rules.knockouts.is_some_and(|n| n > 99)
@@ -1158,14 +1474,33 @@ impl Fight {
             if kind.overhead_effect_id.is_some_and(|id| id <= 0) {
                 return Err(format!("/kinds/{key}/overhead_effect_id: expected a positive id"));
             }
+            if kind.wake_effect_id.is_some_and(|id| id <= 0) {
+                return Err(format!("/kinds/{key}/wake_effect_id: expected a positive id"));
+            }
             if kind.death_effect_id.is_some_and(|id| id <= 0) {
                 return Err(format!("/kinds/{key}/death_effect_id: expected a positive id"));
             }
         }
+        if self.rewards.bonus_item_on_completion
+            && (self.rewards.bonus_by_job.is_empty() || self.objectives.iter().filter(|o| o.bonus).count() != 1)
+        {
+            return Err("/rewards/bonus_item_on_completion: needs one bonus and job items".into());
+        }
+        if !self.rewards.bonus_by_job.is_empty()
+            && (!self.objectives.iter().any(|o| o.bonus)
+                || self.rewards.bonus_by_job.iter().any(|(&job, pool)| {
+                    job <= 0 || pool.is_empty() || pool.iter().any(|&id| id <= 0)
+                }))
+        {
+            return Err("/rewards/bonus_by_job: needs a bonus goal and nonempty item pools".into());
+        }
         self.build_roster(catalogue)?;
         self.check_waves()?;
         self.check_objectives()?;
-        self.check_script()
+        self.check_script()?;
+        self.checks_player = self.script.iter().flat_map(|rule| &rule.conditions)
+            .any(|c| matches!(c, Cond::PlayerHealthBelow(_) | Cond::FullEnergy(_)));
+        Ok(())
     }
 
     fn kind_row(&self, name: &str, catalogue: &Catalogue) -> Option<KindRow> {
@@ -1216,32 +1551,55 @@ impl Fight {
                 return Err(format!("{at}: names are a-z, 0-9 and _"));
             }
             let kind = resolve(&row.definition, &at)?;
+            if let Some(stance) = row.behaviour.as_ref().or(kind.behaviour.as_ref())
+                .and_then(|b| b.get("stance"))
+                && stance["move"] == "route"
+                && !stance["id"].as_str().and_then(|id| self.points.get(id)).is_some_and(|p| p.len() >= 2)
+            {
+                return Err(format!("{at}/behaviour/stance: patrol route needs at least two points"));
+            }
             let side = row.side.unwrap_or(kind.side);
             let wave = entering.get(key).copied();
-            let spot = match (&row.at, wave) {
-                (Some(Spot::At(p)), _) => *p,
-                (Some(Spot::Points(list)), _) => self
-                    .point(list, roster.len())
-                    .ok_or(format!("{at}/at: unknown points '{list}'"))?,
-                (None, Some((w, s))) => match &self.waves[w].spawn[s].at {
+            let spawn = if let Some((w, s)) = wave {
+                let p = match &self.waves[w].spawn[s].at {
                     Spot::At(p) => *p,
                     Spot::Points(list) => self
                         .point(list, w * 7 + s)
                         .ok_or(format!("/waves/{w}/spawn/{s}/at: unknown points '{list}'"))?,
-                },
-                (None, None) => return Err(format!("{at}: needs `at`, or a wave that brings it")),
+                };
+                if !spot_ok(p) {
+                    return Err(format!("/waves/{w}/spawn/{s}/at: not a finite position"));
+                }
+                Some(p)
+            } else {
+                None
+            };
+            let spot = match &row.at {
+                Some(Spot::At(p)) => *p,
+                Some(Spot::Points(list)) => self
+                    .point(list, roster.len())
+                    .ok_or(format!("{at}/at: unknown points '{list}'"))?,
+                None => spawn.ok_or_else(|| format!("{at}: needs `at`, or a wave that brings it"))?,
             };
             if !spot_ok(spot) {
                 return Err(format!("{at}/at: not a finite position"));
             }
+            let enter_from = spawn.filter(|p| {
+                side == Side::Enemy && row.guarded_by.is_some() && (p[0] != spot[0] || p[2] != spot[2])
+            });
             if let Some(room) = &row.room {
                 if !self.place.rooms.iter().any(|r| r.id == *room) {
                     return Err(format!("{at}/room: unknown room '{room}'"));
                 }
             }
-            if let Some(pose) = row.pose {
+            if let Some(pose) = &row.pose {
                 if side != Side::Ally || pose.animation < 0 || pose.effect < 0 || pose.rise_animation < 0 {
                     return Err(format!("{at}/pose: only an ally holds a pose; its ids are 0 or more"));
+                }
+                if let Some(source) = &pose.effect_from
+                    && (pose.effect == 0 || !named.contains_key(source))
+                {
+                    return Err(format!("{at}/pose/effect_from: needs an effect and an earlier named actor"));
                 }
             }
             let mut tags = vec![format!("actor:{key}"), format!("kind:{}", row.definition)];
@@ -1259,6 +1617,7 @@ impl Fight {
                 kind: row.definition.clone(),
                 definition_id: u32::try_from(kind.definition_id).unwrap_or(0),
                 spot,
+                enter_from,
                 wave: wave.map(|(w, _)| (w, 0)),
                 start: wave.is_none() && !row.dormant,
                 tags,
@@ -1275,6 +1634,9 @@ impl Fight {
             let at = format!("/waves/{w}");
             if !name_ok(&wave.id) || !ids.insert(wave.id.as_str()) {
                 return Err(format!("{at}/id: missing, malformed or used twice"));
+            }
+            if wave.rail_entry.is_some_and(|p| self.place.jump_rail.is_none() || !spot_ok(p)) {
+                return Err(format!("{at}/rail_entry: needs a jump rail and a finite position"));
             }
             let firings = match &wave.repeat {
                 None => 1,
@@ -1308,7 +1670,8 @@ impl Fight {
                                 let spot = match &row.at {
                                     Spot::At(p) => *p,
                                     Spot::Points(list) => self
-                                        .point(list, w * 7 + firing as usize * 3 + roster.len() + n)
+                                        // Each push already advances the cursor by one slot.
+                                        .point(list, w * 7 + firing as usize * 3 + roster.len())
                                         .ok_or(format!("{at}/at: unknown points '{list}'"))?,
                                 };
                                 if !spot_ok(spot) {
@@ -1325,6 +1688,7 @@ impl Fight {
                                     kind: definition.clone(),
                                     definition_id: u32::try_from(kind.definition_id).unwrap_or(0),
                                     spot,
+                                    enter_from: None,
                                     wave: Some((w, firing)),
                                     start: false,
                                     tags,
@@ -1345,6 +1709,15 @@ impl Fight {
         if roster.is_empty() || roster.len() > MAX_ACTORS {
             return Err(format!("/actors: a fight holds 1..{MAX_ACTORS} actors"));
         }
+        if let Some(y) = self.place.fall_below {
+            if self.place.open_world || !y.is_finite() || y >= self.place.arrive[1]
+                || y >= self.exit_spot()[1] || roster.iter().any(|slot| {
+                    y >= slot.spot[1] || slot.enter_from.is_some_and(|p| y >= p[1])
+                })
+            {
+                return Err("/place/fall_below: must lie below the arena, exit and roster".into());
+            }
+        }
         let known: BTreeSet<&str> = roster
             .iter()
             .flat_map(|slot| slot.tags.iter().map(String::as_str))
@@ -1358,6 +1731,112 @@ impl Fight {
                     ));
                 }
             }
+        }
+        let mut links = Vec::new();
+        let mut assists = Vec::new();
+        let mut flights = Vec::new();
+        self.consumables.clear();
+        for (key, row) in &self.actors {
+            if let Some(food) = &row.consume {
+                let at = format!("/actors/{key}/consume");
+                let slot = named[key];
+                if roster[slot].side != Side::Ally || !food.pressure.valid()
+                    || !name_ok(&food.status)
+                    || food.scale.is_some_and(|s| !(0.01..=20.0).contains(&s))
+                {
+                    return Err(format!("{at}: needs an ally, valid pressure, status and appearance"));
+                }
+                if self.objectives.iter().any(|o| o.wards(&roster[slot])) {
+                    return Err(format!("{at}: a consumable cannot also be a goal actor"));
+                }
+                let by = food.by.as_ref().map(|name| {
+                    named.get(name).copied().filter(|&i| roster[i].side == Side::Enemy)
+                        .ok_or_else(|| format!("{at}/by: expected an enemy actor"))
+                }).transpose()?;
+                self.consumables.push((slot, by));
+            }
+            if let Some(flee) = &row.flee {
+                let i = named[key];
+                let slot = &roster[i];
+                let at = format!("/actors/{key}/flee");
+                if slot.side != Side::Ally || row.pose.is_some() || row.rolling.is_some()
+                    || slot.interact.as_ref().is_some_and(|a| a.gather_at.is_some() || a.single_use)
+                    || self.objectives.iter().any(|o| o.kind == GoalKind::Escort
+                        && (o.wards(slot) || slot.interact.as_ref().and_then(|a| a.goal.as_ref()) == Some(&o.id)))
+                {
+                    return Err(format!("{at}: expected an ally without a conflicting pose, prop or escort"));
+                }
+                if !(flee.speed > 0.0 && flee.speed <= 20.0) || flee.animation <= 0 || !name_ok(&flee.until) {
+                    return Err(format!("{at}: expected speed up to 20 m/s, a positive animation and a signal name"));
+                }
+                let path = self.points.get(&flee.route)
+                    .ok_or_else(|| format!("{at}/route: unknown points '{}'", flee.route))?;
+                let length: f32 = path.iter().zip(path.iter().cycle().skip(1))
+                    .map(|(&a, &b)| horizontal_distance(a, b)).sum();
+                if length <= 0.0 {
+                    return Err(format!("{at}/route: needs two distinct horizontal positions"));
+                }
+                flights.push((i, length));
+            }
+            if let Some(link) = &row.protection {
+                let i = named[key];
+                // A scene prop may sustain a partial ward, never an unbreakable shield.
+                let supplies = |s: &Slot| s.tags.contains(&link.tag)
+                    && (s.side == Side::Enemy || (link.effect_on_recipient && link.damage_percent > 0));
+                if roster[i].side != Side::Enemy || link.damage_percent > 100
+                    || (link.effect_on_recipient || link.damage_percent == 100) && link.effect.is_none()
+                    || !roster.iter().any(supplies)
+                    || roster[i].tags.contains(&link.tag)
+                {
+                    return Err(format!("/actors/{key}/protection: expected a separate enemy tag and 0..99 percent damage, or 100 with a beam"));
+                }
+                if let Some(effect) = link.effect {
+                    if effect <= 0 {
+                        return Err(format!("/actors/{key}/protection/effect: expected a positive effect"));
+                    }
+                    for (j, slot) in roster.iter().enumerate() {
+                        if supplies(slot) {
+                            links.push(if link.effect_on_recipient { (i, j, effect) } else { (j, i, effect) });
+                        }
+                    }
+                }
+            }
+            let Some(hit) = &row.assist else { continue };
+            let i = named[key];
+            let j = named.get(&hit.target).copied();
+            if j.is_none() && !known.contains(hit.target.as_str()) {
+                return Err(format!("/actors/{key}/assist: unknown target '{}'", hit.target));
+            }
+            let enemy = j.map_or_else(
+                || !roster.iter().any(|s| s.side != Side::Enemy && s.tags.contains(&hit.target)),
+                |j| roster[j].side == Side::Enemy,
+            );
+            if roster[i].side != Side::Ally || !enemy
+                || !(250..=60000).contains(&hit.interval_ms) || hit.animation <= 0
+                || !(0.1..=10.0).contains(&hit.reach)
+            {
+                return Err(format!("/actors/{key}/assist: expected ally to enemy, 250..60000 ms, 0.1..10 m and an animation"));
+            }
+            assists.push((i, j));
+        }
+        self.links = links;
+        self.assists = assists;
+        self.flights = flights;
+        self.rollers.clear();
+        for (i, slot) in roster.iter().enumerate() {
+            let Some(roll) = self.actors.get(&slot.key).and_then(|row| row.rolling.as_ref()) else { continue };
+            let path = self.points.get(&roll.path).ok_or_else(|| format!("{}/rolling: missing path", slot.key))?;
+            let length: f32 = path.windows(2).map(|p| {
+                let [x, y, z] = std::array::from_fn(|j| p[1][j] - p[0][j]);
+                x.hypot(y).hypot(z)
+            }).sum();
+            if slot.side != Side::Ally || !(0.1..=50.).contains(&roll.speed)
+                || length < 1. || !length.is_finite() || !name_ok(&roll.attack)
+                || roll.offset_ms > 60_000 || path.first() != Some(&slot.spot)
+            {
+                return Err(format!("{}/rolling: expected ally at start of nonempty downhill path", slot.key));
+            }
+            self.rollers.push((i, length));
         }
         self.roster = roster;
         self.resolved = resolved;
@@ -1470,7 +1949,13 @@ impl Fight {
         slot.start
             || slot.wave.is_some()
             || self.script.iter().flat_map(|rule| &rule.steps).any(|step| {
-                matches!(&step.action, Action::Brain(Act::Wake(tag)) if slot.tags.contains(tag))
+                match &step.action {
+                    Action::Brain(Act::Wake(tag)) => slot.tags.contains(tag),
+                    Action::Brain(Act::Become { definition, .. }) => {
+                        slot.side == Side::Enemy && step.on.is_some() && slot.tags.contains(definition)
+                    }
+                    _ => false,
+                }
             })
     }
 
@@ -1488,8 +1973,31 @@ impl Fight {
             if !name_ok(&goal.id) || !ids.insert(goal.id.as_str()) {
                 return Err(format!("{at}/id: missing, malformed or used twice"));
             }
+            if goal.delay_ms > 60_000 || (goal.delay_ms > 0 && goal.kind != GoalKind::Defeat) {
+                return unreachable("only defeat goals can delay completion, up to a minute");
+            }
             if goal.primary && goal.bonus {
                 return Err(format!("{at}: primary or bonus, not both"));
+            }
+            if goal.heal_percent > 100 || goal.heal_percent > 0 && goal.escort_tag().is_none() {
+                return Err(format!("{at}/heal_percent: expected 0..100 on a grouped route"));
+            }
+            if !goal.stops.is_empty() {
+                let Some(route) = goal.route.as_ref().and_then(|id| self.points.get(id)) else {
+                    return unreachable("stops need an escort route");
+                };
+                for (&leg, stop) in &goal.stops {
+                    if goal.kind != GoalKind::Escort || leg == 0 || leg >= route.len()
+                        || stop.blocked_by.as_ref().is_some_and(|tag| !self.tag_known(tag))
+                        || !self.script.iter().any(|r| matches!(&r.when,
+                            Trigger::Signal { name } if name == &stop.signal))
+                    {
+                        return Err(format!("{at}/stops/{leg}: invalid waypoint, guard or signal"));
+                    }
+                }
+            }
+            if goal.pressure.as_ref().is_some_and(|p| !p.valid()) {
+                return Err(format!("{at}/pressure: bad values"));
             }
             if goal.text_id < 0 || goal.text.len() > 200 {
                 return Err(format!("{at}: bad text"));
@@ -1511,11 +2019,14 @@ impl Fight {
                     if set.is_empty() {
                         return unreachable("it names no actor");
                     }
-                    if set
-                        .iter()
-                        .any(|&s| (self.roster[s].side == Side::Ally) != want)
-                    {
-                        return unreachable("enemies are defeated, allies are freed");
+                    for &s in &set {
+                        let slot = &self.roster[s];
+                        let prop = goal.kind == GoalKind::Destroy && slot.side == Side::Ally
+                            && slot.interact.as_ref().is_some_and(|a| a.enabled && a.single_use
+                                && a.chest.is_none() && a.goal.as_ref() == Some(&goal.id));
+                        if !prop && (slot.side == Side::Ally) != want {
+                            return unreachable("enemies are defeated, allies are freed");
+                        }
                     }
                     if let Some(s) = set.iter().find(|&&s| !self.appears(s)) {
                         return unreachable(&format!(
@@ -1545,16 +2056,40 @@ impl Fight {
                         return unreachable("it has no time to survive");
                     }
                 }
+                GoalKind::Escort if goal.route.is_none() => {
+                    let home = self.roster.iter().position(|s| Some(&s.key) == goal.to.as_ref());
+                    if !home.is_some_and(|s| self.roster[s].side == Side::Ally && self.roster[s].start)
+                        || !(goal.speed > 0.0 && goal.speed <= 20.0 && goal.radius > 0.0)
+                    {
+                        return unreachable("a follower needs a friendly destination, radius and speed up to 20");
+                    }
+                    if set.is_empty() || goal.count.is_some_and(|n| n as usize != set.len())
+                        || set.iter().any(|&s| {
+                            Some(s) == home || self.roster[s].side != Side::Ally || !self.appears(s)
+                                || self.interact(s).and_then(|a| a.goal).as_ref() != Some(&goal.id)
+                        })
+                    {
+                        return unreachable("each follower needs an ally with this interaction goal");
+                    }
+                }
                 GoalKind::Defend | GoalKind::Escort => {
-                    let ward = set
-                        .iter()
-                        .copied()
-                        .find(|&s| goal.target.actor.as_ref() == Some(&self.roster[s].key));
-                    let Some(ward) = ward.filter(|&s| self.appears(s)) else {
-                        return unreachable("it names no actor that appears");
-                    };
-                    if self.roster[ward].side != Side::Ally {
-                        return unreachable("the actor to keep safe must be `side: ally`");
+                    if goal.escort_tag().is_some() {
+                        if goal.to.is_some() || !goal.stops.is_empty() || goal.count.is_some_and(|n| n != 1) {
+                            return unreachable("a group secures its route on the first arrival, without individual stops or casts");
+                        }
+                        if set.is_empty() || set.iter().any(|&s| {
+                            !goal.wards(&self.roster[s]) || self.roster[s].side != Side::Ally || !self.appears(s)
+                        }) {
+                            return unreachable("the escort tag must name allies that appear");
+                        }
+                    } else {
+                        let ward = set.iter().copied().find(|&s| goal.wards(&self.roster[s]));
+                        let Some(ward) = ward.filter(|&s| self.appears(s)) else {
+                            return unreachable("it names no actor that appears");
+                        };
+                        if self.roster[ward].side != Side::Ally {
+                            return unreachable("the actor to keep safe must be `side: ally`");
+                        }
                     }
                     if goal.kind == GoalKind::Defend {
                         let until = goal.until.as_ref().map(|u| &u.defeated);
@@ -1569,12 +2104,13 @@ impl Fight {
                         if (goal.ms == 0 && until.is_none()) || !enough {
                             return unreachable("it needs `ms`, or `until` with enough enemies");
                         }
-                        if goal.pressure.as_ref().is_some_and(|p| {
-                            p.every_ms < MIN_TIMER_MS || !(p.within > 0.0) || p.damage == 0
-                        }) {
-                            return Err(format!("{at}/pressure: bad values"));
-                        }
                     } else {
+                        if let Some(to) = &goal.to
+                            && !self.roster.iter().any(|s| s.key == *to && s.side == Side::Ally
+                                && s.start && Some(to) != goal.target.actor.as_ref())
+                        {
+                            return unreachable("a route destination must name another friendly actor");
+                        }
                         let route = goal.route.as_deref().unwrap_or_default();
                         if !self.points.contains_key(route)
                             || !(goal.speed > 0.0 && goal.speed <= 20.0)
@@ -1589,12 +2125,63 @@ impl Fight {
             let Some(interact) = &slot.interact else {
                 continue;
             };
+            if let Some(chest) = &interact.chest
+                && (slot.side != Side::Ally || !interact.single_use || interact.goal.is_some()
+                    || chest.blocked_text_id <= 0 || chest.open_animation <= 0 || chest.opened_pose <= 0
+                    || chest.effect <= 0 || !(1..=10_000).contains(&chest.coins))
+            {
+                return Err(format!("{}: chest needs a one-shot ally, positive ids and 1..10000 coins", slot.key));
+            }
+            if let Some(at) = interact.gather_at
+                && (slot.side != Side::Ally || !spot_ok(at) || interact.goal.is_some() || interact.single_use)
+            {
+                return Err(format!("{}: gather_at needs a friendly actor, a valid point and no other interaction", slot.key));
+            }
+            if interact.cure_poison
+                && (slot.side != Side::Ally || !interact.enabled || interact.single_use
+                    || interact.goal.is_some() || interact.chest.is_some() || interact.gather_at.is_some())
+            {
+                return Err(format!("{}: cure_poison needs an enabled, reusable ally with no other interaction", slot.key));
+            }
+            if let Some(text) = interact.dialogue_text_id
+                && (text == 0 || slot.side != Side::Ally || !interact.enabled || !interact.single_use
+                    || interact.cursor != 5 || interact.goal.is_none() || interact.chest.is_some())
+            {
+                return Err(format!("{}: dialogue needs a one-shot allied Talk, a goal and a positive text id", slot.key));
+            }
             if interact.cursor > 127 {
                 return Err(format!("{}: interact cursor above the client's 127", slot.key));
             }
             if let Some(goal) = interact.goal.as_ref().filter(|goal| !ids.contains(goal.as_str())) {
                 return Err(format!("{}: interact goal '{goal}' is no objective", slot.key));
             }
+        }
+        Ok(())
+    }
+
+    fn check_route(&self, movement: &Move, idle_patrol: bool) -> Result<(), String> {
+        let Move::Route(id) = movement else { return Ok(()) };
+        let path = self.points.get(id).ok_or_else(|| format!("unknown route '{id}'"))?;
+        // Idle patrols may repeat the first waypoint to close a circuit instead of retracing.
+        let path = if idle_patrol && path.len() > 2 && path.first() == path.last() {
+            &path[..path.len() - 1]
+        } else {
+            path.as_slice()
+        };
+        if (0..path.len()).any(|i| horizontal_distance(path[i], path[(i + 1) % path.len()]) < 0.1) {
+            return Err(format!("route '{id}' needs distinct successive X/Z points including the closing leg"));
+        }
+        Ok(())
+    }
+
+    pub(in crate::encounter) fn check_actor_routes(&self, actor: &Actor, b: &Behaviour) -> io::Result<()> {
+        let program = b.program();
+        let changes = program.rules.iter().flat_map(|r| &r.acts).filter_map(|(_, act)| {
+            if let Act::Stance(stance) = act { Some(stance) } else { None }
+        });
+        for (i, stance) in std::iter::once(&program.stance).chain(changes).enumerate() {
+            self.check_route(&stance.movement, i == 0 && self.kind == Kind::Dungeon)
+                .map_err(|e| invalid(&format!("fight {} {}: {e}", self.id, actor.name)))?;
         }
         Ok(())
     }
@@ -1624,6 +2211,9 @@ impl Fight {
                     }
                     Cond::Chance(p) if !(0.0..=1.0).contains(p) => {
                         return Err(format!("{at}/if: chance is 0..1"));
+                    }
+                    Cond::PlayerHealthBelow(pct) if !(1..=100).contains(pct) => {
+                        return Err(format!("{at}/if: player_health_below is 1..100 percent"));
                     }
                     _ => {}
                 }
@@ -1655,11 +2245,31 @@ impl Fight {
                     } if !self.points.contains_key(point) => {
                         return Err(format!("{at}: unknown point '{point}'"));
                     }
-                    Action::Brain(Act::Say(line) | Act::Telegraph { say: line, .. })
-                        if line.how == How::Green && step.on.is_none() =>
-                    {
-                        return Err(format!("{at}/on: green say needs a speaker tag"));
+                    Action::Rescue => {
+                        let tag = step.on.as_ref().ok_or_else(|| format!("{at}: rescue needs a captive"))?;
+                        if self.roster.iter().any(|s| s.tags.contains(tag) && s.side != Side::Ally) {
+                            return Err(format!("{at}: only allies can be rescued"));
+                        }
                     }
+                    Action::Withdraw => {
+                        let tag = step.on.as_ref().ok_or_else(|| format!("{at}: withdraw needs an enemy"))?;
+                        if self.roster.iter().any(|s| s.tags.contains(tag) && s.side != Side::Enemy) {
+                            return Err(format!("{at}: only enemies can withdraw"));
+                        }
+                    }
+                    Action::Animation(_) if step.on.is_none() => {
+                        return Err(format!("{at}/on: animation needs an actor tag"));
+                    }
+                    Action::Effect { .. } if step.on.is_none() => {
+                        return Err(format!("{at}/on: effect needs an actor tag"));
+                    }
+                    Action::Brain(Act::Say(line) | Act::Telegraph { say: line, .. })
+                        if matches!(line.how, How::Green | How::White) && step.on.is_none() =>
+                    {
+                        return Err(format!("{at}/on: speaker announcement needs a speaker tag"));
+                    }
+                    Action::Brain(Act::Stance(stance)) => self.check_route(&stance.movement, false)
+                        .map_err(|e| format!("{at}: {e}"))?,
                     Action::Brain(Act::Wake(tag)) if !self.tag_known(tag) => {
                         return Err(format!("{at}: unknown tag '{tag}'"));
                     }

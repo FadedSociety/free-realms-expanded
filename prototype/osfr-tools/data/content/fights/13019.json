@@ -4,352 +4,111 @@
   "kind": "dungeon",
   "title_id": 5703,
   "description_id": 16114,
-  "icon_id": 683,
+  "icon_id": 664,
   "difficulty": 3,
-  "entry": {
-    "min_combat_level": 5
-  },
-  "place": {
-    "zone": 1234,
-    "arena": "sg_changeling_caverns_return",
-    "arrive": [
-      357.11,
-      21.63,
-      261.57
-    ],
-    "exit_door": [
-      257.5,
-      19.78,
-      399.72
-    ]
-  },
-  "rules": {
-    "knockouts": 5,
-    "group_max": 4,
-    "time_limit_s": 0,
-    "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
-  },
+  "entry": {"min_combat_level": 5, "interact": {"npc_guid": 100003000019}},
+  "place": {"zone": 1213, "arena": "sg_changeling_caverns", "arrive": [444, 21.838, 436], "heading": [-0.54, 0, -0.842], "exit_door": [233.28, 20.559, 332.55], "exit_requires_use": true},
+  "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}},
   "kinds": {
-    "changeling_arcanus": {
-      "definition_id": 1301901,
-      "name": "Changeling Arcanus",
-      "name_id": 16181,
-      "model_id": 234,
-      "rank": "normal"
-    },
-    "changeling_kicker": {
-      "definition_id": 1301902,
-      "name": "Changeling Kicker",
-      "name_id": 16939,
-      "model_id": 238,
-      "rank": "normal"
-    },
-    "changeling_brawler": {
-      "definition_id": 1301903,
-      "name": "Changeling Brawler",
-      "name_id": 37255,
-      "model_id": 239,
-      "rank": "normal"
-    },
-    "amoranth": {
-      "definition_id": 1301913,
-      "name": "Amoranth",
-      "name_id": 40154,
-      "model_id": 254,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "changeling_berserker": {"definition_id": 950010, "name": "Changeling Berserker", "name_id": 15997, "model_id": 238, "rank": "tough", "nameplate": "normal", "behaviour": {"notice": 12, "rules": [{"id": "rock", "when": {"every": {"ms": 1000}}, "if": [{"target_within": 4}], "cooldown_ms": 9500, "do": [{"attack": {"id": "changeling_rock_strike"}}]}]}},
+    "changeling_marauder": {"definition_id": 950009, "name": "Changeling Marauder", "name_id": 15996, "model_id": 239, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "changeling_arcanus": {"definition_id": 1301901, "name": "Changeling Arcanus", "name_id": 16181, "model_id": 234, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 14, "stance": {"move": "hold", "attack": "adept_firebolt"}}},
+    "bat": {"definition_id": 930027, "name": "Bat", "name_id": 372, "model_id": 28, "rank": "minion", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "amoranth": {"definition_id": 1301913, "name": "Amoranth", "name_id": 40154, "model_id": 254, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {"notice": 13, "rules": [{"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 40181, "how": "red"}}]}, {"id": "swing", "when": {"every": {"ms": 9000, "first_ms": 4800}}, "if": [{"target_within": 5}], "do": [{"attack": {"id": "amoranth_swing"}}]}, {"id": "blast", "when": {"every": {"ms": 12000, "first_ms": 8000}}, "if": [{"target_within": 15}], "do": [{"attack": {"id": "amoranth_blast"}}]}, {"id": "sleep", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"say": {"text_id": 40182, "how": "red"}}, {"attack": {"id": "amoranth_sleep"}}]}]}},
+    "petulia": {"definition_id": 1301914, "name": "Archmage Petulia", "name_id": 16244, "model_id": 485, "rank": "normal", "side": "ally", "max_health": 5200, "nameplate": "normal"},
+    "brazier": {"definition_id": 1301915, "name": "Changeling Brazier", "name_id": 16106, "model_id": 258, "side": "ally", "rank": "object", "nameplate": "hidden"}
   },
   "actors": {
-    "g1": {
-      "definition": "changeling_arcanus",
-      "at": [
-        325.69,
-        19.39,
-        256.81
-      ],
-      "heading": 1.211,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "changeling_kicker",
-      "at": [
-        323.25,
-        19.39,
-        257.73
-      ],
-      "heading": 1.369,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "changeling_brawler",
-      "at": [
-        323.27,
-        19.39,
-        260.66
-      ],
-      "heading": 1.638,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "changeling_kicker",
-      "at": [
-        291.24,
-        21.81,
-        275.41
-      ],
-      "heading": -2.797,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "changeling_brawler",
-      "at": [
-        291.05,
-        22.77,
-        272.61
-      ],
-      "heading": -2.549,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "changeling_arcanus",
-      "at": [
-        288.81,
-        20.37,
-        278.2
-      ],
-      "heading": 3.082,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "changeling_brawler",
-      "at": [
-        287.64,
-        15.8,
-        320.74
-      ],
-      "heading": -3.056,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "changeling_arcanus",
-      "at": [
-        285.05,
-        16.08,
-        322.92
-      ],
-      "heading": 2.945,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "changeling_kicker",
-      "at": [
-        285.47,
-        15.13,
-        317.89
-      ],
-      "heading": 2.832,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "changeling_arcanus",
-      "at": [
-        294.67,
-        24.32,
-        365.25
-      ],
-      "heading": 2.918,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "changeling_kicker",
-      "at": [
-        292.9,
-        24.23,
-        361.88
-      ],
-      "heading": 2.268,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "changeling_brawler",
-      "at": [
-        297.99,
-        24.6,
-        368.01
-      ],
-      "heading": -2.922,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "amoranth",
-      "at": [
-        269.98,
-        21.91,
-        409.2
-      ],
-      "heading": 1.704,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.45
-    }
+    "petulia": {"definition": "petulia", "at": [424, 21.377, 402], "heading": 0.64},
+    "boss": {"definition": "amoranth", "at": [237, 20.543, 336], "heading": 1.06, "boss": true},
+    "pack_1_1": {"definition": "changeling_marauder", "at": [447.7, 20.0, 362.0], "heading": -1.571},
+    "pack_1_2": {"definition": "changeling_berserker", "at": [444.0, 20.007, 366.4], "heading": 3.142},
+    "pack_1_3": {"definition": "changeling_berserker", "at": [440.3, 19.961, 362.0], "heading": 1.571},
+    "pack_1_4": {"definition": "changeling_arcanus", "at": [444.0, 19.785, 357.6], "heading": 0.0},
+    "pack_2_1": {"definition": "changeling_berserker", "at": [494.7, 24.819, 383.0], "heading": -1.571},
+    "pack_2_2": {"definition": "changeling_marauder", "at": [489.1, 24.625, 386.8], "heading": 2.678},
+    "pack_2_3": {"definition": "changeling_arcanus", "at": [489.1, 24.317, 379.2], "heading": 0.464},
+    "pack_3_1": {"definition": "changeling_arcanus", "at": [483.7, 28.449, 345.0], "heading": -1.571},
+    "pack_3_2": {"definition": "changeling_arcanus", "at": [481.1, 27.268, 349.2], "heading": -2.885},
+    "pack_3_3": {"definition": "bat", "at": [477.0, 26.806, 347.6], "heading": 2.285},
+    "pack_3_4": {"definition": "bat", "at": [477.0, 27.949, 342.4], "heading": 0.857},
+    "pack_3_5": {"definition": "bat", "at": [481.1, 28.279, 340.8], "heading": -0.256},
+    "pack_4_1": {"definition": "changeling_berserker", "at": [473.7, 28.749, 331.0], "heading": -1.571},
+    "pack_4_2": {"definition": "bat", "at": [471.1, 28.265, 335.2], "heading": -2.885},
+    "pack_4_3": {"definition": "changeling_marauder", "at": [467.0, 27.541, 333.6], "heading": 2.285},
+    "pack_4_4": {"definition": "changeling_marauder", "at": [467.0, 28.049, 328.4], "heading": 0.857},
+    "pack_4_5": {"definition": "changeling_arcanus", "at": [471.1, 28.51, 326.8], "heading": -0.256},
+    "pack_5_1": {"definition": "changeling_arcanus", "at": [411.7, 21.117, 307.0], "heading": -1.571},
+    "pack_5_2": {"definition": "changeling_berserker", "at": [409.1, 20.575, 311.2], "heading": -2.885},
+    "pack_5_3": {"definition": "changeling_berserker", "at": [405.0, 20.443, 309.6], "heading": 2.285},
+    "pack_5_4": {"definition": "changeling_marauder", "at": [405.0, 21.605, 304.4], "heading": 0.857},
+    "pack_5_5": {"definition": "bat", "at": [409.1, 21.764, 302.8], "heading": -0.256},
+    "pack_6_1": {"definition": "changeling_marauder", "at": [372.7, 21.255, 320.0], "heading": -1.571},
+    "pack_6_2": {"definition": "changeling_berserker", "at": [370.1, 21.183, 324.2], "heading": -2.885},
+    "pack_6_3": {"definition": "changeling_berserker", "at": [366.0, 21.388, 322.6], "heading": 2.285},
+    "pack_6_4": {"definition": "changeling_arcanus", "at": [366.0, 21.724, 317.4], "heading": 0.857},
+    "pack_6_5": {"definition": "changeling_arcanus", "at": [370.1, 21.762, 315.8], "heading": -0.256},
+    "pack_7_1": {"definition": "changeling_marauder", "at": [340.7, 20.335, 344.0], "heading": -1.571},
+    "pack_7_2": {"definition": "changeling_berserker", "at": [335.1, 20.141, 347.8], "heading": 2.678},
+    "pack_7_3": {"definition": "bat", "at": [335.1, 20.029, 340.2], "heading": 0.464},
+    "pack_8_1": {"definition": "changeling_berserker", "at": [317.7, 20.226, 362.0], "heading": -1.571},
+    "pack_8_2": {"definition": "changeling_marauder", "at": [316.3, 20.684, 365.4], "heading": -2.547},
+    "pack_8_3": {"definition": "changeling_marauder", "at": [313.2, 20.178, 366.3], "heading": 2.958},
+    "pack_8_4": {"definition": "changeling_marauder", "at": [310.7, 20.051, 363.9], "heading": 2.093},
+    "pack_8_5": {"definition": "bat", "at": [310.7, 20.018, 360.1], "heading": 1.048},
+    "pack_8_6": {"definition": "changeling_arcanus", "at": [313.2, 20.0, 357.7], "heading": 0.184},
+    "pack_8_7": {"definition": "changeling_arcanus", "at": [316.3, 20.036, 358.6], "heading": -0.595},
+    "pack_9_1": {"definition": "changeling_arcanus", "at": [327.7, 19.73, 394.0], "heading": -1.571},
+    "pack_9_2": {"definition": "changeling_arcanus", "at": [325.1, 20.136, 398.2], "heading": -2.885},
+    "pack_9_3": {"definition": "bat", "at": [321.0, 19.824, 396.6], "heading": 2.285},
+    "pack_9_4": {"definition": "changeling_berserker", "at": [321.0, 19.579, 391.4], "heading": 0.857},
+    "pack_9_5": {"definition": "changeling_berserker", "at": [325.1, 19.506, 389.8], "heading": -0.256},
+    "pack_10_1": {"definition": "changeling_berserker", "at": [282.7, 19.551, 408.0], "heading": -1.571},
+    "pack_10_2": {"definition": "changeling_berserker", "at": [280.1, 19.787, 412.2], "heading": -2.885},
+    "pack_10_3": {"definition": "changeling_arcanus", "at": [276.0, 19.746, 410.6], "heading": 2.285},
+    "pack_10_4": {"definition": "changeling_arcanus", "at": [276.0, 19.918, 405.4], "heading": 0.857},
+    "pack_10_5": {"definition": "changeling_marauder", "at": [280.1, 20.058, 403.8], "heading": -0.256},
+    "pack_11_1": {"definition": "changeling_arcanus", "at": [259.7, 20.0, 371.0], "heading": -1.571},
+    "pack_11_2": {"definition": "changeling_arcanus", "at": [256.0, 20.021, 375.4], "heading": 3.142},
+    "pack_11_3": {"definition": "changeling_marauder", "at": [252.3, 20.044, 371.0], "heading": 1.571},
+    "pack_11_4": {"definition": "changeling_berserker", "at": [256.0, 20.199, 366.6], "heading": 0.0},
+    "brazier_1": {"definition": "brazier", "at": [487, 24.51, 381]},
+    "brazier_2": {"definition": "brazier", "at": [469, 28.556, 331]},
+    "brazier_3": {"definition": "brazier", "at": [364, 21.537, 321]},
+    "brazier_4": {"definition": "brazier", "at": [320, 19.632, 393]},
+    "brazier_5": {"definition": "brazier", "at": [282, 19.61, 409]},
+    "brazier_6": {"definition": "brazier", "at": [234, 20.597, 342]}
   },
   "points": {
-    "w1": [
-      [
-        274.05,
-        22.4,
-        408.23
-      ],
-      [
-        265.18,
-        20.88,
-        408.42
-      ]
-    ]
+    "samples": [[424, 21.377, 402], [417, 21.607, 384], [432, 20.023, 370], [446, 20.365, 369], [466, 22.797, 368], [485, 24.544, 380], [482, 25.617, 359], [476, 27.811, 342], [471, 28.589, 332], [462, 25.766, 325], [447, 21.917, 319], [426, 20.198, 317], [413, 20.137, 316], [385, 20.118, 316], [366, 21.361, 323], [355, 21.193, 331], [343, 20.635, 341], [329, 19.9, 349], [319, 20.103, 359], [308, 19.739, 370], [308, 18.9, 380], [318, 19.474, 391], [305, 19.498, 394], [298, 19.958, 398], [283, 19.625, 407], [261, 19.909, 399], [260, 19.954, 384], [256, 20.19, 367], [249, 20.355, 350], [239, 20.59, 341], [235, 20.589, 339]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "changeling_arcanus",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "changeling_brawler",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 416980,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 416980, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "escort", "bonus": true, "text_id": 16115, "target": {"actor": "petulia"}, "route": "samples", "speed": 5.5, "follow_m": 13, "pressure": {"within": 5, "damage": 145, "every_ms": 1000}, "stops": {"1": {"signal": "introduce"}, "6": {"signal": "sample"}, "9": {"signal": "sample"}, "15": {"signal": "sample"}, "22": {"signal": "sample"}, "25": {"signal": "sample"}, "30": {"signal": "last_sample", "blocked_by": "actor:boss"}}}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "introduce", "when": {"signal": {"name": "introduce"}}, "once": true, "do": [{"on": "actor:petulia", "say": {"text_id": 40296, "how": "green"}}, {"on": "actor:petulia", "say": {"text_id": 40300, "how": "green"}, "wait_ms": 9000}]},
+    {"id": "examine", "when": {"signal": {"name": "sample"}}, "once": false, "max": 5, "do": [{"on": "actor:petulia", "say": {"text_id": 17173, "how": "green"}}, {"on": "actor:petulia", "say": {"text_id": 40343, "how": "green"}, "wait_ms": 2500}]},
+    {"id": "last", "when": {"signal": {"name": "last_sample"}}, "once": true, "do": [{"on": "actor:petulia", "say": {"text_id": 17173, "how": "green"}}, {"on": "actor:petulia", "say": {"text_id": 384074, "how": "green"}, "wait_ms": 3000}]},
+    {"id": "safe", "when": {"objective_done": {"id": "bonus"}}, "once": true, "do": [{"on": "actor:petulia", "leave": {}, "wait_ms": 1700}]}
   ],
   "rewards": {
     "coins": 25,
-    "job_xp": 50,
-    "wheel": [
-      {"item_id": 75410, "name_id": 131154, "icon_id": 3717, "job": 2},
-      {"item_id": 75392, "name_id": 131136, "icon_id": 554, "job": 2},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
-      {"item_id": 75345, "name_id": 131089, "icon_id": 3717, "job": 11},
-      {"item_id": 75327, "name_id": 131071, "icon_id": 554, "job": 11},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
-      {"item_id": 75540, "name_id": 131284, "icon_id": 3717, "job": 12},
-      {"item_id": 75522, "name_id": 131266, "icon_id": 554, "job": 12},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
-      {"item_id": 75126, "name_id": 132010, "icon_id": 3129, "job": 32},
-      {"item_id": 75475, "name_id": 131219, "icon_id": 3717, "job": 32},
-      {"item_id": 75457, "name_id": 131201, "icon_id": 554, "job": 32},
-      {"item_id": 76342, "name_id": 133350, "icon_id": 5414, "job": 32},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
-      {"item_id": 75215, "name_id": 130959, "icon_id": 3717, "job": 35},
-      {"item_id": 75197, "name_id": 130941, "icon_id": 554, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
-      {"item_id": 75280, "name_id": 131024, "icon_id": 3717, "job": 43},
-      {"item_id": 75262, "name_id": 131006, "icon_id": 554, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}
-    ],
-    "wheel_coins": 1,
-    "drops": []
+    "job_xp": 210,
+    "wheel": [{"item_id": 75410, "name_id": 131154, "icon_id": 3717, "job": 2}, {"item_id": 75392, "name_id": 131136, "icon_id": 554, "job": 2}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2}, {"item_id": 75345, "name_id": 131089, "icon_id": 3717, "job": 11}, {"item_id": 75327, "name_id": 131071, "icon_id": 554, "job": 11}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11}, {"item_id": 75540, "name_id": 131284, "icon_id": 3717, "job": 12}, {"item_id": 75522, "name_id": 131266, "icon_id": 554, "job": 12}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12}, {"item_id": 75126, "name_id": 132010, "icon_id": 3129, "job": 32}, {"item_id": 75475, "name_id": 131219, "icon_id": 3717, "job": 32}, {"item_id": 75457, "name_id": 131201, "icon_id": 554, "job": 32}, {"item_id": 76342, "name_id": 133350, "icon_id": 5414, "job": 32}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32}, {"item_id": 75215, "name_id": 130959, "icon_id": 3717, "job": 35}, {"item_id": 75197, "name_id": 130941, "icon_id": 554, "job": 35}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35}, {"item_id": 75280, "name_id": 131024, "icon_id": 3717, "job": 43}, {"item_id": 75262, "name_id": 131006, "icon_id": 554, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}],
+    "wheel_coins": 80,
+    "drops": [],
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {"2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237], "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107], "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425], "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347], "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761], "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882]}
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 35: scene sg_changeling_caverns_return, 4 groups standing at the start, 1 coming later, the boss Amoranth last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5703, 16114, icon 683 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_changeling_caverns_return needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13019*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/forgotten_caves.json, its notes page and the fork battle; under the id (13019) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_forgotten_caves_e6e498.html); the generator's default was 15"
-    },
+    {"kind": "client", "evidence": "Start panel: Images.txt 664 (icon_ui_combatstart_panelgraphic_chcaverns.dds); CombatPanels activity 38, not the Games thumbnail or marker."},
+    {"kind": "client", "evidence": "Card: Global.Text 5703, 16114, icon 683 (the fork battle's own ids)."},
+    {"kind": "video", "evidence": "9PaDndxPGb0: radar matches sg_changeling_caverns from eastern spur through western loop to south chamber. Petulia greets at 6/16 s. Samples at 44/74/124/184/212/274 s. Amoranth falls at 272 s; Shinobi Ninja Tabi Boots at 278 s as she thanks the player."},
+    {"kind": "video", "evidence": "2elKljhtDSk 170–186 s: exit by the lit fire, 52 defeats, 5/5 knockouts remaining and 1/2 goals: the escort is optional."},
+    {"kind": "client", "evidence": "Global.Text 16115–16, 16244, 17173, 40181–92, 40296, 40300, 40343 and 384074. Models 485 fairy_petulia_f, 258 purple fire, 254 changeling elder. Guide ties Berserkers, Arcanus, bats and Marauders to the cave."},
+    {"kind": "reconstructed", "evidence": "(R) Positions from radar clusters projected onto the collision surface. Exact pack mix, path between frames, guard radii, escort health, movement, pauses, boss timings and class sets inferred. Shinobi 76232–37 mapped to matching class tiers in item-table; guide gives 210 Stars or less and 80 coins on wheel."},
+    {"kind": "wiki", "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_forgotten_caves_e6e498.html); the generator's default was 15"},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Forgotten Caves' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Forgotten_Caves.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
   ]
 }

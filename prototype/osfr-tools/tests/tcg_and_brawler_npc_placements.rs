@@ -266,27 +266,28 @@ fn eligibility() -> CharacterEligibility {
 const CARD_DUELIST_STILL_OFF: [u32; 2] = [3_040_039, 3_040_053];
 
 #[test]
-fn card_duelist_and_brawler_quests_stay_disabled() {
+fn held_quests_stay_disabled_and_heweys_escape_requires_brawler() {
     let quests = quest_records::read_quests(&content_dir());
     // The Card Duelist quests still waiting on a mechanic (the rest went live behind the job-120
     // gate, 2026-11-08; Poe's Planted Cards 3040010 followed in d7b0b831, 2026-11-09; Dark Deal
     // 3040044 and In Search of The Baron 3040045 went live behind Tracking down Tyrone 3040064
-    // in the round-4 batch) and the Brawler line's disabled records (3030014 is Tevin's).
-    let disabled: Vec<u32> = CARD_DUELIST_STILL_OFF
-        .into_iter()
-        .chain(3_030_010..=3_030_014)
-        .collect();
+    // in the round-4 batch).
+    let disabled = CARD_DUELIST_STILL_OFF;
     for id in &disabled {
         assert!(
             !quest_records::find_quest(&quests, *id).enabled,
             "{id} is enabled"
         );
     }
-    let engine = QuestEngine::from_split_content(&content_dir(), CHARACTER, eligibility(), None)
+    let mut engine = QuestEngine::from_split_content(&content_dir(), CHARACTER, eligibility(), None)
         .expect("the shipped quest content loads");
     for id in disabled {
         assert!(!engine.is_enabled(id), "{id} is offered");
     }
+    let refused = engine.offer(3_030_010, 9_000_000_402);
+    assert_eq!(refused.denial, Some(osfr_tools::quest_engine::QuestDenial::Job));
+    assert!(!refused.changed && refused.outbound.is_empty());
+    assert_eq!(engine.state().pending_offer, None);
 
     // Sam Potts is the Card Duelist trainer; his quests are gated on job 120, so Talk offers
     // this non-duelist none.

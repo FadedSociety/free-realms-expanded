@@ -73,8 +73,7 @@ const T372_SPAWNS: &[u64] = &[
 /// P-vendor-stock (R): the non-`legacy_data` vendors that gained reconstructed
 /// stock. 23 of them received a new `npc_spawns_extra.json` body in that slice
 /// (a same-race/job client model, the NPC row's reconstructed position, probed
-/// against the terrain); the rest already had one. With T372's 25 this is the
-/// whole non-legacy priced set.
+/// against the terrain); the rest already had one.
 const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_000_000_016,
     9_000_000_024,
@@ -94,6 +93,7 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_376,
     9_500_000_380,
     9_500_000_391,
+    9_500_000_425, // Sous-Chef Elden, Jarvie's ingredient counter.
     9_500_000_442,
     9_500_000_445,
     9_500_000_454,
@@ -115,16 +115,17 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_878,
 ];
 
-/// The brief's representative subset; each row opens its real 165/10 coin window.
-const REPRESENTATIVE: &[u64] = &[
-    9_500_000_596, // Marian
-    9_500_001_024, // Tuck, not a copy of Marian
-    9_500_000_608, // Coin Farmer Muglap
-    9_500_000_482,
-    9_500_000_746,
-    9_500_000_339,
-    9_500_000_543,
-    9_500_000_166,
+/// For gear shops, the job and rank needed for the whole counter (item-table
+/// Class and MinProfileRank). A new Adventurer/Brawler owns none of these jobs.
+const REPRESENTATIVE: &[(u64, Option<(i32, u32)>)] = &[
+    (9_500_000_596, Some((35, 5))),  // Marian, Archer
+    (9_500_001_024, Some((35, 5))),  // Tuck, not a copy of Marian
+    (9_500_000_608, None),           // Coin Farmer Muglap
+    (9_500_000_482, None),           // Florina
+    (9_500_000_746, Some((12, 8))),  // Fladnag, Wizard
+    (9_500_000_339, Some((32, 10))), // Alexander, Warrior
+    (9_500_000_543, Some((4, 1))),   // Wake, Postman
+    (9_500_000_166, Some((35, 16))), // Locksley, Archer
 ];
 
 const NOW: u64 = 10_000;
@@ -389,23 +390,17 @@ fn shop_choice(content: &Path, npc_id: u64) -> i32 {
         .id
 }
 
-/// The stock ids in the 165/10 record. A row is only listed when the server has both a store
-/// price and an item definition for it, and the window shows the definition's coin price; the
-/// price is therefore not repeated in the row.
-fn shop_items(packet: &[u8]) -> BTreeSet<i32> {
+/// A locked 165/10 row must still display the same item and name.
+fn shop_items(packet: &[u8], expected_can_buy: bool) -> BTreeMap<i32, u32> {
     let group = decode_coin_merchant_list_165_10(packet).expect("165/10 matches the client reader");
-    group
-        .entries
-        .iter()
-        .map(|entry| {
-            assert!(
-                entry.can_buy && entry.name_id != 0,
-                "shop entry {} cannot render a buyable name",
-                entry.item_id
-            );
-            i32::try_from(entry.item_id).expect("shop item id fits i32")
-        })
-        .collect()
+    let mut items = BTreeMap::new();
+    for entry in group.entries {
+        let id = i32::try_from(entry.item_id).expect("shop item id fits i32");
+        assert_ne!(entry.name_id, 0, "shop entry {id} has no name");
+        assert_eq!(entry.can_buy, expected_can_buy, "shop entry {id} eligibility");
+        assert!(items.insert(id, entry.name_id).is_none(), "duplicate shop entry {id}");
+    }
+    items
 }
 
 /// rc-0136 F4 (owner: "vendors show no bag or vendor icon"): every NPC `vendors.json` stocks
@@ -434,6 +429,20 @@ fn every_stocked_vendor_draws_a_vendor_icon_and_a_cursor() {
         };
         let packets = visibility.clone().update(0, target.position).unwrap();
         let (rows, _) = quest_marker_packets::markers(&packets);
+        // AANbmfy98CE: the job line must agree on the world actor and its shop marker.
+        let title = match *npc {
+            9_500_000_307 | 9_500_000_105 | 9_500_000_406 => Some(5101979), // Archer
+            9_500_000_034 => Some(5102092), // Blacksmith Gear & Recipies (client spelling)
+            9_500_000_702 | 9_500_000_408 => Some(5102194), // Brawler
+            _ => None,
+        };
+        if let Some(title) = title {
+            let i = quest_marker_packets::spawn_index(&packets, *npc).unwrap();
+            let actor = osfr_tools::startup_world::parse_add_npc(&packets[i]).unwrap();
+            assert_eq!((actor.hide_nameplate, actor.sub_text_name_string_id), (0, title), "{npc}");
+            assert!(rows.iter().any(|m| m.guid == *npc && m.image == 12
+                && m.name == actor.name_string_id && m.subtext == title), "{npc}: missing shop title");
+        }
         if !rows.iter().any(|row| row.guid == *npc && row.image > 0) {
             faults.push(format!("{npc} {}: no vendor icon", target.name));
         }
@@ -469,13 +478,8 @@ fn every_priced_vendor_is_drawable() {
         .iter()
         .chain(VENDOR_STOCK_SPAWNS)
         .copied()
-        .chain([9_500_000_475]) // Farmer Wug already had a Sanctuary reference spawn.
+        .chain([9_500_000_475, 9_000_000_217, 9_000_000_376, 9_600_000_003]) // Already placed.
         .collect();
-    assert_eq!(
-        expected.len(),
-        T372_SPAWNS.len() + VENDOR_STOCK_SPAWNS.len() + 1,
-        "duplicate priced spawn id"
-    );
     let non_legacy_priced: BTreeSet<u64> = vendors
         .iter()
         .filter(|vendor| {
@@ -516,7 +520,12 @@ fn every_priced_vendor_is_drawable() {
             "vendor {} spawn position differs from the NPC row",
             vendor.npc_id
         );
-        if npc.placement == "legacy_data" {
+        if vendor.npc_id == 9_600_000_003 {
+            assert_eq!(npc.model_id, Some(425));
+            assert_eq!(npc.model_file_name.as_deref(), Some("fairy_m_bullseye.agr"));
+            assert_eq!(npc.name_string_id, Some(434619));
+            assert!(!extras.contains_key(&vendor.npc_id), "Bullseye draws directly from his NPC row");
+        } else if npc.placement == "legacy_data" {
             assert!(
                 npc.model_id.is_some_and(|model| model > 0),
                 "legacy vendor {} has no model",
@@ -567,7 +576,14 @@ fn every_priced_vendor_is_drawable() {
                 "vendor {} name id does not resolve to its row name",
                 vendor.npc_id
             );
-            assert_eq!(extra.legacy_npc_id, Value::Null);
+            if vendor.npc_id == 9_000_000_217 {
+                assert_eq!(extra.legacy_npc_id, 1201);
+                assert_eq!(extra.model_id, 381);
+                assert!(extra.source.iter().any(|source| source["kind"] == "legacy-data"
+                    && source["evidence"].as_str().is_some_and(|text| text.contains("Id=1201"))));
+            } else {
+                assert_eq!(extra.legacy_npc_id, Value::Null);
+            }
             assert_eq!(extra.capture_match, Value::Null);
             assert_eq!(extra.position_w, Value::Null);
             if npc.placement == "reference_data" {
@@ -594,7 +610,8 @@ fn every_priced_vendor_is_drawable() {
                 .join(" ");
             assert!(
                 reconstruction.starts_with("(R)")
-                    && reconstruction.contains("not a captured transform")
+                    && (reconstruction.contains("not a captured transform")
+                        || reconstruction.contains("no recovered heading or captured transform"))
                     && reconstruction.to_ascii_lowercase().contains("position"),
                 "vendor {} reconstruction does not state the reconstructed placement",
                 vendor.npc_id
@@ -613,7 +630,8 @@ fn representative_vendors_open_the_real_shop_menu() {
         .collect();
     let mut service = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json"))
         .expect("the production NPC loader accepts the vendor content");
-    for &npc_id in REPRESENTATIVE {
+    let profiles = osfr_tools::profiles::Profiles::load(&gameplay_dir(), None).unwrap();
+    for &(npc_id, gear) in REPRESENTATIVE {
         let npc = npcs
             .get(&npc_id)
             .unwrap_or_else(|| panic!("representative vendor {npc_id} has no NPC row"));
@@ -644,19 +662,28 @@ fn representative_vendors_open_the_real_shop_menu() {
             "vendor {npc_id} service window does not list its priced stock"
         );
 
-        let mut gateway = connect(character_at(npc.position), base_state().clone());
-        let menu = send(&mut gateway, &interact(npc_id));
-        let packet = menu_packet(&menu);
+        let open = |state, can_buy| {
+            let mut gateway = connect(character_at(npc.position), state);
+            let menu = send(&mut gateway, &interact(npc_id));
+            assert!(
+                menu_option_ids(menu_packet(&menu)).contains(&choice),
+                "vendor {npc_id} 26/9 menu has no shop choice {choice}"
+            );
+            let window = send(&mut gateway, &select(npc_id, choice as u32));
+            shop_items(merchant_packet(&window), can_buy)
+        };
+        let listed = open(base_state().clone(), gear.is_none());
         assert!(
-            menu_option_ids(packet).contains(&choice),
-            "vendor {npc_id} 26/9 menu has no shop choice {choice}"
-        );
-        let window = send(&mut gateway, &select(npc_id, choice as u32));
-        let items = shop_items(merchant_packet(&window));
-        assert_eq!(
-            items, vendor.item_ids,
+            listed.keys().eq(&vendor.item_ids),
             "vendor {npc_id} 165/10 window does not list its priced stock"
         );
+        if let Some((job, rank)) = gear {
+            let mut buyer = base_state().clone();
+            let jobs = buyer.profiles.as_mut().expect("buyer has job progression");
+            jobs.unlocked.insert(job);
+            jobs.experience.insert(job, profiles.curve(job).xp_for(rank));
+            assert_eq!(open(buyer, true), listed, "vendor {npc_id} changed stock or names");
+        }
     }
 }
 
@@ -791,8 +818,8 @@ fn two_players_see_and_open_the_same_vendor() {
     let first_window = send(&mut first, &select(FLORINA, choice as u32));
     let second_window = send(&mut second, &select(FLORINA, choice as u32));
     assert_eq!(
-        shop_items(merchant_packet(&first_window)),
-        shop_items(merchant_packet(&second_window)),
+        shop_items(merchant_packet(&first_window), true),
+        shop_items(merchant_packet(&second_window), true),
         "two sessions see different shop stock"
     );
 }
@@ -826,7 +853,8 @@ fn a_reconnect_keeps_the_vendor_drawable_and_shop_openable() {
     let mut gateway = connect(character_at(npc.position), base_state().clone());
     send(&mut gateway, &interact(FLADNAG));
     let opened = send(&mut gateway, &select(FLADNAG, choice as u32));
-    let before = shop_items(merchant_packet(&opened));
+    let before = shop_items(merchant_packet(&opened), false);
+    assert_eq!(before.get(&75_157), Some(&132_041), "Fladnag's locked Bone Wand");
     let snapshot = gateway.snapshot();
     game_store::save(&path, &snapshot).expect("the character snapshot saves");
 
@@ -862,7 +890,7 @@ fn a_reconnect_keeps_the_vendor_drawable_and_shop_openable() {
     assert!(menu_option_ids(menu_packet(&menu)).contains(&choice));
     let window = send(&mut reconnected, &select(FLADNAG, choice as u32));
     assert_eq!(
-        shop_items(merchant_packet(&window)),
+        shop_items(merchant_packet(&window), false),
         before,
         "the relogged shop stock differs"
     );

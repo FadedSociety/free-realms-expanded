@@ -50,6 +50,7 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_file(self.directory.join("forging.json"));
         let _ = fs::remove_file(self.directory.join("recipes.json"));
+        let _ = fs::remove_file(self.directory.join("minigame_rewards.json"));
         let _ = fs::remove_dir(&self.directory);
     }
 }
@@ -425,6 +426,77 @@ fn chain_gravity_matches_right_to_left_bottom_to_top_queue_order() {
     send(&mut g, "OnChainMsg\t3,6,3,7,3,8,");
     // Repeated chain colors do not change the fixed recipe or trust any score.
     assert_eq!(g.state().active.as_ref().unwrap().chains, 2);
+}
+
+#[test]
+fn bow_goals_use_validated_moves_and_pay_once_across_reload() {
+    let f = Fixture::new();
+    let mut table: Value = serde_json::from_str(include_str!("../data/content/minigame_rewards.json")).unwrap();
+    let bow = table["recipes"].as_array_mut().unwrap().iter_mut()
+        .find(|r| r["recipe"] == "blacksmith.quick_shot_bow").unwrap();
+    // Isolate the earned coins from the wheel's independent random slot.
+    bow.as_object_mut().unwrap().remove("wheel");
+    fs::write(f.directory.join("minigame_rewards.json"), serde_json::to_vec(&table).unwrap()).unwrap();
+    let native = |g: &mut Forging, text: &str| {
+        let mut p = payload_packet(id(g), text).unwrap();
+        p[11..15].copy_from_slice(&(-1_i32).to_le_bytes());
+        g.handle(&p).unwrap()
+    };
+    // The last drop adds 500 after the chain's 2,600 (14 tiles) or 2,800 (15).
+    for (length, prior, final_score, expected) in [
+        (14, 0, 3_100, 6),
+        (15, 56_600, 59_900, 55),
+        (14, 57_000, 60_100, 85),
+        (15, 56_800, 60_100, 134),
+    ] {
+        let mut s = known_board(&f).state().clone();
+        s.active_recipe_key = Some("blacksmith.quick_shot_bow".into());
+        let a = s.active.as_mut().unwrap();
+        a.board[10 * 14 + 10] = 606;
+        a.score = prior;
+        a.chains = prior / 400;
+        let mut g = f.load(Some(s));
+        assert!(native(&mut g, "FRServer_ScoreSet\t999999").payout.is_none());
+        let mut msg = String::from("OnChainMsg\t");
+        for (i, x) in (3..=10).chain((3..=10).rev()).take(length).enumerate() {
+            msg.push_str(&format!("{x},{},", 3 + i / 8));
+        }
+        assert!(native(&mut g, &msg).payout.is_none());
+        assert!(native(&mut g, "OnLevelEventMsg\t50\t10\t10").payout.is_none());
+        assert_eq!(g.state().active.as_ref().unwrap().score, final_score);
+        let saved = serde_json::to_value(g.state()).unwrap();
+        let mut g = f.load(Some(serde_json::from_value(saved.clone()).unwrap()));
+        let win = native(&mut g, "OnNextLevelMsg");
+        assert_eq!(win.payout.unwrap().coins, expected);
+        assert_eq!(win.transaction.unwrap().experience_points, 230);
+        let mut g = f.load(Some(g.state().clone()));
+        assert!(native(&mut g, "OnNextLevelMsg").payout.is_none());
+        assert!(native(&mut g, "FRServer_GameOver").payout.is_none());
+        if final_score == 59_900 {
+            let mut old = saved;
+            old["active"].as_object_mut().unwrap().remove("longest_chain");
+            let mut g = f.load(Some(serde_json::from_value(old).unwrap()));
+            assert_eq!(native(&mut g, "OnNextLevelMsg").payout.unwrap().coins, 6);
+        }
+    }
+}
+
+#[test]
+fn forging_goals_reject_duplicate_untrusted_and_over_budget_awards() {
+    use osfr_tools::minigame::MinigameRewards;
+    let parse = |recipe: &str, goals: Value| MinigameRewards::parse(&serde_json::to_vec(&json!({
+        "schema_version": 1, "recipes": [{"recipe":recipe, "coins":6, "forging_goals": goals}]
+    })).unwrap());
+    let goal = json!({"metric":"score", "minimum":60000, "coins":79});
+    assert!(parse("chef.stew", json!([goal])).is_err());
+    assert!(parse("blacksmith.bow", json!([goal,goal])).is_err());
+    for bad in [
+        json!({"metric":"longest_chain", "minimum":2, "coins":49}),
+        json!({"metric":"score", "minimum":1, "coins":1000000}),
+        json!({"metric":"movie_time", "minimum":1, "coins":79}),
+    ] {
+        assert!(parse("blacksmith.bow", json!([bad])).is_err());
+    }
 }
 
 #[test]

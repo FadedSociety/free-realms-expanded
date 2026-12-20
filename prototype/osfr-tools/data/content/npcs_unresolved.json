@@ -331,39 +331,7 @@
         }
       ]
     },
-    {
-      "ref_id": 9000000029,
-      "name": "Bowman Bilter",
-      "name_reason": null,
-      "candidate_names": [],
-      "kind": "npc",
-      "resolution": {
-        "npc_id": null,
-        "basis": "no NPC row can be pointed at: the name matches spawn def def:575:77805 (client name id 77805), which has no row in npcs/*.json"
-      },
-      "zone": "Sanctuary",
-      "zone_reason": null,
-      "place": "Client: \"just outside of Passwind Pass, north of Blackspore\" (304043196), \"atop Lookout Pointe\" (43856241), \"east of Sanctuary to Lookout Pointe\" (4168605489). Wiki: northern entrance to Blackspore.",
-      "name_string_id": null,
-      "name_string_id_reason": "(R) no actor-to-locale name mapping is present in this content batch",
-      "contexts": [
-        "archer:trainer:Bowman Bilter:Client: \"just outside of Passwind Pass, north of Blackspore\" (304043196), \"atop Lookout Pointe\" (43856241), \"east of Sanctuary to Lookout Pointe\" (4168605489). Wiki: northern entrance to Blackspore."
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Trainers table, archer:trainer:Bowman Bilter:Client: \"just outside of Passwind Pass, north of Blackspore\" (304043196), \"atop Lookout Pointe\" (43856241), \"east of Sanctuary to Lookout Pointe\" (4168605489). Wiki: northern entrance to Blackspore.; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Trainers table, archer:trainer:Bowman Bilter:Client: \"just outside of Passwind Pass, north of Blackspore\" (304043196), \"atop Lookout Pointe\" (43856241), \"east of Sanctuary to Lookout Pointe\" (4168605489). Wiki: northern entrance to Blackspore.; source tags [client][wiki]"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ref_id is a deterministic batch content key; no matching keyed NPC spawn record exists in this first batch"
-        }
-      ]
-    },
+
     {
       "ref_id": 9000000037,
       "name": "Bullseye",
@@ -371,14 +339,14 @@
       "candidate_names": [],
       "kind": "npc",
       "resolution": {
-        "npc_id": null,
-        "basis": "no npcs/*.json row, npc_spawns_extra entry or census row carries this name (searched by name and quest-lines name id 18152)"
+        "npc_id": 9600000003,
+        "basis": "Bullseye at the western Blackspore cave, Global.Text 434619, model 425. Global.Text 77673 names him as the recipient of Vicki’s bow."
       },
       "zone": "Blackspore Swamp",
       "zone_reason": null,
       "place": "Just outside the western cave entrance to Blackspore Swamp (3549572924).",
-      "name_string_id": null,
-      "name_string_id_reason": "(R) no actor-to-locale name mapping is present in this content batch",
+      "name_string_id": 434619,
+      "name_string_id_reason": null,
       "contexts": [
         "archer:trainer:Bullseye:Just outside the western cave entrance to Blackspore Swamp (3549572924)."
       ],
@@ -392,8 +360,8 @@
           "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Trainers table, archer:trainer:Bullseye:Just outside the western cave entrance to Blackspore Swamp (3549572924).; source tags [client][wiki]"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ref_id is a deterministic batch content key; no matching keyed NPC spawn record exists in this first batch"
+          "kind": "client",
+          "evidence": "Global.Text 434619 Bullseye; 77669 and 77673 identify the hand-in."
         }
       ]
     },
@@ -1817,72 +1785,7 @@
         }
       ]
     },
-    {
-      "ref_id": 9000000255,
-      "name": "Bowman Bilter",
-      "name_reason": null,
-      "candidate_names": [],
-      "kind": "npc",
-      "zone": null,
-      "zone_reason": "The guide names a place but does not resolve it to one of the canonical zones.",
-      "place": null,
-      "name_string_id": null,
-      "name_string_id_reason": "(R) no actor-to-locale name mapping is present in this content batch",
-      "contexts": [
-        "archer:Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles):19:Archer: Suspicious Smugglers (wiki: \"Suspicious Smuggler\")",
-        "archer:Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles):20:Archer: Animal Investigation",
-        "archer:Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles):22:Archer: Achieve Level 15",
-        "archer:Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson):24:Archer: Cutting Out the Buyers",
-        "archer:Band 5: level 20 (the Bullseye finale):32:Archer: Attack From Above (wiki: \"Attack from Above\")"
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 19; title 'Archer: Suspicious Smugglers (wiki: \"Suspicious Smuggler\")'; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 19; title 'Archer: Suspicious Smugglers (wiki: \"Suspicious Smuggler\")'; source tags [client][wiki]"
-        },
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 20; title 'Archer: Animal Investigation'; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 20; title 'Archer: Animal Investigation'; source tags [client][wiki]"
-        },
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 22; title 'Archer: Achieve Level 15'; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 22; title 'Archer: Achieve Level 15'; source tags [client][wiki]"
-        },
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 24; title 'Archer: Cutting Out the Buyers'; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 4: level 15 to 20 (Eddie, Bowman Bilter, Orson), row 24; title 'Archer: Cutting Out the Buyers'; source tags [client][wiki]"
-        },
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 32; title 'Archer: Attack From Above (wiki: \"Attack from Above\")'; source tags [client][wiki]"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 5: level 20 (the Bullseye finale), row 32; title 'Archer: Attack From Above (wiki: \"Attack from Above\")'; source tags [client][wiki]"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ref_id is a deterministic batch content key; no matching keyed NPC spawn record exists in this first batch"
-        }
-      ],
-      "place_reason": "The guide provides no usable place text for this reference."
-    },
+
     {
       "ref_id": 9000000260,
       "name": "Bullseye",

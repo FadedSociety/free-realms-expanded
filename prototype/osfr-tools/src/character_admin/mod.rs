@@ -520,6 +520,148 @@ pub struct Receipt {
     pub backup: Option<std::path::PathBuf>,
 }
 
+/// Only character-local virtual balances, never a real-money or account-wide wallet.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Currency {
+    Coins,
+    StationCash,
+}
+
+#[derive(Serialize)]
+pub struct ItemDetails {
+    pub item_type: i32,
+    pub category: i32,
+    pub rarity: i32,
+    pub ability: i32,
+    pub recipe: Option<u32>,
+    pub class: i32,
+    pub slot: i32,
+    pub level: i32,
+    pub gender: i32,
+    pub members: bool,
+    pub tint: i32,
+    pub icon: i32,
+    pub icon_tint: i32,
+    pub max_stack: i32,
+}
+
+/// Only links the realm's own content supplies, not guesses from item names. These
+/// labels are for browsing, never for deciding whether the character can use an item.
+#[derive(Default)]
+pub struct ItemLinks(std::collections::HashMap<i32, Vec<String>>);
+
+impl ItemLinks {
+    pub fn load(dir: &Path) -> Self {
+        use crate::item_bar::EffectKind;
+        let mut links = Self::default();
+        let mut add = |id, label| links.0.entry(id).or_default().push(label);
+        let npc = crate::content::npc_content(dir);
+        if let Ok(recipes) = crate::recipes::RecipeCatalog::load_runtime(dir) {
+            for recipe in recipes.records {
+                for ingredient in recipe.ingredients {
+                    add(ingredient.definition_id, format!("Ingredient: {}", recipe.name));
+                }
+            }
+        }
+        if let Ok(Some(catalogue)) = crate::collection_catalogue::CollectionCatalogueContent::load(&npc) {
+            for collection in catalogue.collections() {
+                for entry in &collection.entries {
+                    if let Some(id) = entry.item_definition_id
+                        && catalogue.entry_for_item(id) == Some(entry.id)
+                    {
+                        let name = crate::world_text::locale_text(collection.name_id).unwrap_or_default();
+                        add(id, format!("Collection #{} {name}", collection.id));
+                    }
+                }
+            }
+        }
+        if let Ok(effects) = crate::item_bar::Effects::load(&npc) {
+            for row in effects.rows() {
+                let effect = match row.effect {
+                    EffectKind::Heal { .. } => "Heal",
+                    EffectKind::Restore { .. } => "Restore",
+                    EffectKind::Stat { .. } => "Stat",
+                    EffectKind::Boost { .. } => "Boost",
+                    EffectKind::Aura { .. } => "Aura",
+                    EffectKind::Transform { .. } => "Transform",
+                    EffectKind::Scale { .. } => "Scale",
+                    EffectKind::Strike { .. } => "Strike",
+                    EffectKind::PlacedCake { .. } => "Placed cake",
+                    EffectKind::Burst { .. } => "Burst",
+                };
+                add(row.definition, format!("Consumable: {effect}"));
+            }
+        }
+        let fixtures = dir.join("housing_fixtures.json");
+        if fixtures.is_file()
+            && let Ok(config) = crate::housing_service::FixtureConfig::load(&fixtures)
+        {
+            for row in config.rows {
+                add(row.item_definition_id, format!("Housing fixture #{}", row.fixture_definition_id));
+            }
+        }
+        // Project just the display tags; price, stock and event availability belong to the shop.
+        #[derive(Deserialize)]
+        struct Tags {
+            item_id: i32,
+            live_event: Option<String>,
+            variant: Option<String>,
+        }
+        #[derive(Deserialize)]
+        struct Store {
+            items: Vec<Tags>,
+        }
+        if let Ok(bytes) = std::fs::read(npc.join("stores.json"))
+            && let Ok(store) = serde_json::from_slice::<Store>(&bytes)
+        {
+            for row in store.items {
+                if let Some(event) = row.live_event {
+                    add(row.item_id, format!("Event: {event}"));
+                }
+                if let Some(label) = row.variant {
+                    add(row.item_id, format!("Variant: {label}"));
+                }
+            }
+        }
+        links
+    }
+
+    pub fn for_item(&self, id: i32) -> &[String] {
+        self.0.get(&id).map_or(&[], Vec::as_slice)
+    }
+}
+
+#[derive(Default, PartialEq)]
+pub struct ItemFilter {
+    pub item_type: Option<i32>,
+    pub category: Option<i32>,
+    pub icon: Option<i32>,
+    pub class: Option<i32>,
+    pub slot: Option<i32>,
+    pub level: Option<i32>,
+    pub rarity: Option<i32>,
+    pub job: Option<i32>,
+    pub ability: Option<i32>,
+    pub recipe: Option<u32>,
+}
+
+impl ItemFilter {
+    pub fn details(&self, inventory: &Inventory, id: i32) -> Option<ItemDetails> {
+        let d = inventory.admin_item_details(id, self.job)?;
+        (self.item_type.is_none_or(|v| v == d.item_type)
+            && self.category.is_none_or(|v| v == d.category)
+            && self.icon.is_none_or(|v| v == d.icon)
+            && self.class.is_none_or(|v| v == d.class)
+            && self.slot.is_none_or(|v| v == d.slot)
+            && self.level.is_none_or(|v| v == d.level)
+            && self.rarity.is_none_or(|v| v == d.rarity)
+            && self.ability.is_none_or(|v| v == d.ability)
+            && self.recipe.is_none_or(|v| Some(v) == d.recipe))
+            .then_some(d)
+    }
+}
+
 /// An item's name (the client locale's text, `#id` without one) and icon id.
 pub fn item_label(inventory: &Inventory, item_id: i32) -> (String, i32) {
     match inventory.presentation(item_id) {
@@ -542,6 +684,16 @@ pub fn search_items(content: &Path, query: &str, page: usize) -> io::Result<Item
 
 /// [`search_items`] over item tables already loaded (the panel keeps one copy).
 pub fn search_in(inventory: &Inventory, query: &str, page: usize) -> io::Result<ItemPage> {
+    search_filtered(inventory, query, page, |_| true)
+}
+
+/// Apply all filters before pagination; only materialize the requested page.
+pub fn search_filtered(
+    inventory: &Inventory,
+    query: &str,
+    page: usize,
+    mut include: impl FnMut(i32) -> bool,
+) -> io::Result<ItemPage> {
     let query = query.trim();
     if query.len() > MAX_QUERY {
         return Err(io::Error::new(
@@ -551,29 +703,26 @@ pub fn search_in(inventory: &Inventory, query: &str, page: usize) -> io::Result<
     }
     let needle = query.to_lowercase();
     let id = query.parse::<i32>().ok();
-    let hits: Vec<ItemHit> = inventory
-        .definition_ids()
-        .filter_map(|item_id| {
+    let start = page.saturating_mul(SEARCH_PAGE);
+    let mut rows = Vec::new();
+    let mut total = 0;
+    for item_id in inventory.definition_ids() {
+        if id.is_some_and(|v| v != item_id) || !include(item_id) {
+            continue;
+        }
+        let visible = total >= start && rows.len() < SEARCH_PAGE;
+        if visible || (id.is_none() && !needle.is_empty()) {
             let (name, icon) = item_label(inventory, item_id);
-            let hit = needle.is_empty()
-                || id == Some(item_id)
-                || (id.is_none() && name.to_lowercase().contains(&needle));
-            hit.then_some(ItemHit {
-                item_id,
-                name,
-                icon,
-            })
-        })
-        .collect();
-    Ok(ItemPage {
-        total: hits.len(),
-        page,
-        rows: hits
-            .into_iter()
-            .skip(page.saturating_mul(SEARCH_PAGE))
-            .take(SEARCH_PAGE)
-            .collect(),
-    })
+            if id.is_none() && !needle.is_empty() && !name.to_lowercase().contains(&needle) {
+                continue;
+            }
+            if visible {
+                rows.push(ItemHit { item_id, name, icon });
+            }
+        }
+        total += 1;
+    }
+    Ok(ItemPage { total, page, rows })
 }
 
 /// A staff chat word for another character (`realm give|take|coins <First Last> ...`).

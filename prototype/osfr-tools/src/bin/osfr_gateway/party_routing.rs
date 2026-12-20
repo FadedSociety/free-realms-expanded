@@ -1,6 +1,7 @@
 //! PB3: the gateway side of `osfr_tools::party_planner`. Before gameplay sees a message, `route`
 //! answers the planner click (26/8) with the booking dialog and its rows (26/6), an invite's
-//! accept (127/19) and decline (127/16) that name a party, and the `realm party` words. A booking
+//! accept (127/19) and decline (127/16) that name a party, and the `realm party` words. A
+//! member's direct trip stays in the public world; only a booking
 //! makes the venue's own `InstanceKind::Party` child of the open world, sends the host there
 //! (opcode-31 begin zoning, `Gateway::stage_instance_transfer`, committed through the host's own
 //! session as a GM move is) and furnishes it: the decorations, the venue's cakes in the shared
@@ -17,14 +18,15 @@ use osfr_tools::chat;
 use osfr_tools::gameplay::Presence;
 use osfr_tools::npc_interaction;
 use osfr_tools::party_planner::{
-    Back, Party, Privacy, Refusal, Venue, Venues,
+    Back, Party, PendingReturn, Privacy, Refusal, Venue, Venues,
     wire::{self, Choice, Word},
 };
 use osfr_tools::world::{InstanceId, InstanceKind};
 
 const OPEN_WORLD_ZONE: u32 = 0;
 /// Only a message holding one of these is decoded; movement skips the route.
-const HEADS: [[u8; 4]; 5] = [
+const HEADS: [[u8; 4]; 6] = [
+    [26, 0, 4, 0],
     [26, 0, 8, 0],
     [26, 0, 6, 0],
     [127, 0, 19, 0],
@@ -54,6 +56,10 @@ pub(super) fn route(
     let [inner] = requests.as_slice() else {
         return false;
     };
+    if inner.starts_with(&[26, 0, 4, 0]) {
+        membership.parties_mut().close_prompt(me.id, now_ms);
+        return false; // Gameplay also owns the ordinary NPC dialog close.
+    }
     let Some(venues) = venues(me, membership) else {
         return false;
     };
@@ -237,51 +243,66 @@ fn transfer(
     )
 }
 
+/// Use the live actor and server pose on both the click and the confirmation.
+fn near_planner(session: &Session, world: &SharedWorld, venue: &Venue, reach: f32) -> bool {
+    let Some(player) = world.players.get(session.id) else {
+        return false;
+    };
+    if player.zone.zone_id != OPEN_WORLD_ZONE
+        || world.active_sessions.get(&session.character_guid) != Some(&session.id)
+    {
+        return false;
+    }
+    let Some([x, y, z]) = session
+        .gateway
+        .gameplay()
+        .and_then(|game| game.npc_table())
+        .and_then(|table| table.actor_position(venue.planner))
+    else {
+        return false;
+    };
+    let [px, py, pz] = player.position;
+    (px - x).hypot(py - y).hypot(pz - z) <= reach
+}
+
 /// A planner click: the booking dialog, within reach of the planner. Any other actor's click
 /// closes an open booking prompt and goes on to gameplay.
 fn click(me: &mut Option<&mut Session>, at: Here, venues: &Venues, inner: &[u8]) -> bool {
     let Some(session) = me.as_deref_mut() else {
         return false;
     };
-    let guid = session.character_guid;
-    let target = npc_interaction::decode_npc_interact_26_8(inner).map(|r| r.target);
-    let Some(venue) = target.ok().and_then(|target| venues.by_planner(target)) else {
-        at.membership.parties_mut().close_prompt(guid);
+    at.membership.parties_mut().close_prompt(session.id, at.now_ms);
+    let Ok(request) = npc_interaction::decode_npc_interact_26_8(inner) else {
         return false;
     };
-    let pose = at
-        .world
-        .players
-        .get(session.id)
-        .map(|p| (p.zone, p.position));
-    let near = pose.is_some_and(|(zone, position)| {
-        let (dx, dz) = (
-            position[0] - venue.planner_at[0],
-            position[2] - venue.planner_at[2],
-        );
-        zone.zone_id == OPEN_WORLD_ZONE && dx.hypot(dz) <= venues.reach_m
-    });
-    if !near {
+    let Some(venue) = venues.by_planner(request.target) else {
+        return false;
+    };
+    if !near_planner(session, at.world, venue, venues.reach_m) {
         return true; // A far click on the planner is silent, as a far NPC click is (R).
     }
-    let choices = choices(at.world, at.membership, venue, guid);
-    at.membership.parties_mut().open_prompt(guid, venue.planner);
+    let choices = choices(at.world, at.membership, venue, session);
+    at.membership.parties_mut().open_prompt(session.id, venue.planner, at.now_ms);
     for packet in wire::dialog(venue, &choices) {
         tell(session, &packet);
     }
     true
 }
 
-/// The rows a planner offers `who`.
-fn choices(world: &SharedWorld, membership: &World, venue: &Venue, who: u64) -> Vec<Choice> {
+/// The rows a planner offers this session (at most five, including Goodbye).
+fn choices(world: &SharedWorld, membership: &World, venue: &Venue, session: &Session) -> Vec<Choice> {
+    let who = session.character_guid;
     let parties = membership.parties();
-    let joinable = parties.joinable(&venue.key, who, |host| related(world, host, who));
-    let mut rows = Vec::new();
+    let mut rows = Vec::with_capacity(5);
     if parties.hosted_by(who).is_some() {
         rows.extend([Choice::Invite, Choice::End]);
     } else if parties.containing(who).is_none() {
         rows.extend([Choice::Private, Choice::FriendsAndGroup]);
+        let joinable = parties.joinable(&venue.key, who, |host| related(world, host, who));
         rows.extend(joinable.map(|_| Choice::Join));
+        if session.is_member && may_travel(session, membership).is_ok() {
+            rows.push(Choice::Visit);
+        }
     }
     rows.push(Choice::Goodbye);
     rows
@@ -290,25 +311,29 @@ fn choices(world: &SharedWorld, membership: &World, venue: &Venue, who: u64) -> 
 /// A row of the open booking dialog. A 26/6 with no party prompt open, or a row the party dialog
 /// never sends, goes on to gameplay.
 fn answer(me: &mut Option<&mut Session>, mut at: Here, inner: &[u8]) -> bool {
-    let Some(guid) = me.as_deref().map(|me| me.character_guid) else {
+    let Some(session) = me.as_deref_mut() else {
         return false;
     };
-    let Some(planner) = at.membership.parties().prompt(guid) else {
+    let guid = session.character_guid;
+    let Some(planner) = at.membership.parties_mut().close_prompt(session.id, at.now_ms) else {
         return false;
     };
     let response = npc_interaction::decode_dialogue_response_26_6(inner);
     let Some(choice) = response.ok().and_then(Choice::from_response) else {
         return false;
     };
-    at.membership.parties_mut().close_prompt(guid);
-    if let Some(me) = me.as_deref_mut() {
-        tell(me, &wire::close());
-    }
-    let venues = at.membership.parties().venues().cloned();
-    let Some(venue) = venues.as_ref().and_then(|v| v.by_planner(planner)).cloned() else {
+    tell(session, &wire::close());
+    let Some(venues) = at.membership.parties().venues() else {
         return true;
     };
+    let Some(venue) = venues.by_planner(planner).cloned() else {
+        return true;
+    };
+    if !near_planner(session, at.world, &venue, venues.reach_m) {
+        return true;
+    }
     let reply = match choice {
+        Choice::Visit => visit(session, at.reborrow(), &venue),
         Choice::Private => book(me, at.reborrow(), venue, Privacy::Private),
         Choice::FriendsAndGroup => book(me, at.reborrow(), venue, Privacy::FriendsAndGroup),
         Choice::Join => {
@@ -326,6 +351,22 @@ fn answer(me: &mut Option<&mut Session>, mut at: Here, inner: &[u8]) -> bool {
     };
     say(me, &reply.unwrap_or_else(|refusal| refusal));
     true
+}
+
+/// A member visits the same public hangout as other members. Use the venue's surveyed
+/// arrival spot, never the instance, invites or props of a private booking at that site.
+fn visit(session: &mut Session, at: Here, venue: &Venue) -> Result<String, String> {
+    if !session.is_member {
+        return Err("Only Members can teleport directly to the party.".into());
+    }
+    let back = may_travel(session, at.membership)?;
+    if at.membership.parties().containing(session.character_guid).is_some() {
+        return Err(refusal_text(Refusal::InParty));
+    }
+    let [x, y, z, heading] = venue.spots[0]; // Venues::load requires an arrival spot.
+    let rotation = osfr_tools::party_planner::facing(heading);
+    transfer(session, at, back.instance, [x, y, z], rotation)?;
+    Ok(format!("Welcome to {}!", venue.name))
 }
 
 /// Book `venue` for the dispatching player and send them there.
@@ -433,6 +474,11 @@ fn enter(me: &mut Option<&mut Session>, mut at: Here, party: u64) -> Result<Stri
     let who = session.character_guid;
     let host = (at.membership.parties().get(party)).map(|p| p.host);
     let host = host.ok_or_else(|| refusal_text(Refusal::Unknown))?;
+    // An explicit invitation otherwise bypasses the friend/group relationship check.
+    if at.world.social.ignores_either(host, who) {
+        at.membership.parties_mut().decline(party, who);
+        return Err(refusal_text(Refusal::Unknown));
+    }
     let back = may_travel(session, at.membership)?;
     let related = related(at.world, host, who);
     (at.membership.parties().may_enter(party, who, related)).map_err(refusal_text)?;
@@ -461,6 +507,9 @@ fn decline(me: &mut Option<&mut Session>, at: Here, party: u64) {
     let Some(host) = at.membership.parties_mut().decline(party, guest) else {
         return;
     };
+    if at.world.social.ignores_either(host, guest) {
+        return;
+    }
     let line = format!(
         "{} declined your party invitation.",
         display(&name_of(at.world, guest))
@@ -569,7 +618,7 @@ fn end_hosted(me: &mut Option<&mut Session>, at: Here) -> Result<String, String>
 
 /// End `party`: its cakes and boombox go, and every guest still inside goes back where they
 /// came from (the zone's public instance if theirs has closed), told `why`.
-fn end_party(me: &mut Option<&mut Session>, mut at: Here, party: u64, why: &str) {
+fn end_party(me: &mut Option<&mut Session>, mut at: Here, party: u64, why: &'static str) {
     let Some(party) = at.membership.parties_mut().end(party) else {
         return;
     };
@@ -588,20 +637,20 @@ fn end_party(me: &mut Option<&mut Session>, mut at: Here, party: u64, why: &str)
         }
     }
     for (who, back) in party.guests() {
-        send_back(me, &mut at, &party, who, *back, why);
+        send_back(me, &mut at, party.instance, who, *back, why);
     }
 }
 
-/// Send guest `who` of `party` back to `back` if they are still inside it.
+/// Send guest `who` back only if they are still in the party instance.
 fn send_back(
     me: &mut Option<&mut Session>,
     at: &mut Here,
-    party: &Party,
+    from: InstanceId,
     who: u64,
     back: Back,
-    why: &str,
+    why: &'static str,
 ) {
-    let inside = at.membership.player_location(who).map(|l| l.instance_id) == Some(party.instance);
+    let inside = at.membership.player_location(who).map(|l| l.instance_id) == Some(from);
     if !inside {
         return;
     }
@@ -618,6 +667,18 @@ fn send_back(
         return;
     };
     with_session(who, me, at, |session, at| {
+        // stage_instance_transfer requires Loaded. Do not lose this guest's origin when
+        // the host leaves between the guest's begin-zoning and Loaded packets.
+        if !session.gateway.is_world_loaded() {
+            at.membership.parties_mut().defer_return(PendingReturn {
+                session: session.id,
+                who,
+                from,
+                back,
+                why,
+            });
+            return;
+        }
         tell(session, &chat::system(why));
         if let Err(error) = transfer(session, at, instance, back.position, back.rotation) {
             event(json!({"event": "party_return_failed", "guest": who, "reason": error}));
@@ -650,7 +711,7 @@ fn leave(me: &mut Option<&mut Session>, mut at: Here) -> String {
     let Some(who) = me.as_deref().map(|me| me.character_guid) else {
         return String::new();
     };
-    let Some(party) = at.membership.parties().containing(who).cloned() else {
+    let Some(party) = at.membership.parties().containing(who) else {
         return "You are not at a party.".into();
     };
     if party.host == who {
@@ -663,15 +724,20 @@ fn leave(me: &mut Option<&mut Session>, mut at: Here) -> String {
     else {
         return "You are not at a party.".into();
     };
-    send_back(me, &mut at, &party, who, back, LEFT);
-    at.membership.parties_mut().leave(party.guid, who);
+    let (guid, instance) = (party.guid, party.instance);
+    send_back(me, &mut at, instance, who, back, LEFT);
+    at.membership.parties_mut().leave(guid, who);
     String::new()
 }
 
 /// Once per world tick: end what is over, let go of guests who left, and show each arriving guest
 /// the venue's props. With no party this returns at once.
 pub(super) fn tick(server: &mut Server, now_ms: u64) {
-    if server.membership.parties().iter().next().is_none() {
+    let world = &server.world;
+    let returns = server.membership.parties_mut().tick(now_ms, &world.joined, |id| {
+        world.session_keys.contains_key(&id)
+    });
+    if returns.is_empty() && server.membership.parties().iter().next().is_none() {
         return;
     }
     let mut at = Here {
@@ -680,6 +746,13 @@ pub(super) fn tick(server: &mut Server, now_ms: u64) {
         membership: &mut server.membership,
         sessions: &mut server.sessions,
     };
+    for pending in returns {
+        if at.world.active_sessions.get(&pending.who) == Some(&pending.session) {
+            send_back(
+                &mut None, &mut at, pending.from, pending.who, pending.back, pending.why,
+            );
+        }
+    }
     let radius = (at.membership.parties().venues()).map_or(f32::INFINITY, |v| v.leave_radius_m);
     for party in at.membership.parties().due(now_ms) {
         end_party(&mut None, at.reborrow(), party, OVER);

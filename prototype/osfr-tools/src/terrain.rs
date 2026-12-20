@@ -274,12 +274,13 @@ impl Terrain {
     /// at most `FLOOR_CAST_LIFT_M` above the feet, and the highest baked collision top (a deck,
     /// a floor, a ledge) at most `FLOOR_STEP_UP_M` above them (a body never climbs onto a top),
     /// never the water surface (a body that does not swim stands on the bed, not the river).
-    /// Ground further up is a roof (a
-    /// cave under the hills). `None` when nothing lies below: off the grid, or a cave with no
-    /// baked floor.
+    /// Higher ground is a roof. Without a grid, use only nearby room-model support.
+    /// `None` means there is no floor at that level.
     pub fn floor_at(&self, zone: u32, p: [f32; 3]) -> Option<f32> {
-        let ground = self.height_at(zone, p[0], p[2]);
-        let ground = ground.filter(|h| *h <= p[1] + FLOOR_CAST_LIFT_M);
+        let Some(grid) = self.grid(zone) else {
+            return self.obstacles.room_floor(zone, p, FLOOR_CAST_LIFT_M);
+        };
+        let ground = grid.height_at(p[0], p[2]).filter(|h| *h <= p[1] + FLOOR_CAST_LIFT_M);
         let from = p[1] + FLOOR_STEP_UP_M;
         let top = self
             .obstacles
@@ -500,13 +501,18 @@ mod tests {
             std::env::temp_dir().join(format!("osfr-terrain-obs-only-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let deck = crate::obstacles::ZoneObstacles::from_world_triangles(
-            vec![[[0.0, 5.0, 0.0], [4.0, 5.0, 0.0], [0.0, 5.0, 4.0]]],
+            [5., 6.5].map(|y| [[0., y, 0.], [4., y, 0.], [0., y, 4.]]).to_vec(),
             8.0,
         )
         .unwrap();
         fs::write(dir.join("zone_7.obs"), deck.to_bytes()).unwrap();
         let terrain = Terrain::load(&dir).unwrap();
         assert!(terrain.grid(7).is_none(), "there is no height grid");
+        assert_eq!(terrain.snapped(7, [0.5, 4.6, 0.5]), [0.5, 5., 0.5]);
+        assert_eq!(terrain.floor_at(7, [0.5, 5.2, 0.5]), Some(5.));
+        assert_eq!(terrain.floor_at(7, [0.5, 6.4, 0.5]), Some(6.5));
+        assert_eq!(terrain.floor_at(7, [0.5, 10., 0.5]), None);
+        assert_eq!(terrain.floor_at(7, [3., 5., 3.]), None);
         assert!(terrain.obstacles().has(7), "the obstacle file loaded");
         assert_eq!(terrain.height_at(7, 0.5, 0.5), None);
         assert_eq!(

@@ -36,9 +36,8 @@
 //! writers (`mining::game_over`, `mining::payload_packet_for`): a client cannot reach
 //! `npc_minigame_win`, which only inspects server-generated replies after a paid catch.
 //!
-//! The catch event is the server's own `QuestEvent::FinishMinigame { minigame_id }`
-//! from `fishing_service::settle_catch`, where `minigame_id` is the spot's
-//! `game_id` (599 for Reed's Sacred Grove Shallows), never the framework type 21.
+//! Only a paid Flutterfish advances the chapter, not the generic minigame win
+//! emitted alongside every catch. Reed starts the quest; Jonah finishes it.
 
 #[path = "support/fishing_packets.rs"]
 mod fishing_packets;
@@ -68,6 +67,7 @@ use std::{
 // the stock turn-in line 416261 (R).
 const LEARN_TO_FISH_END: u32 = 416_261;
 const REED: u64 = 9_000_000_181;
+const JONAH: u64 = 9_000_000_117;
 /// An ordinary spawned Stillwater Crossing vendor near Reed: a real in-range
 /// NPC that must not advance Reed's quest.
 const NEWMAN: u64 = 9_500_000_793;
@@ -415,8 +415,8 @@ impl Rig {
         accept(&mut self.game, &self.character, quest_id, now)
     }
 
-    fn take_end(&mut self, quest_id: u32, end_text: u32) -> Vec<u8> {
-        let _ = self.talk_at(REED);
+    fn take_end(&mut self, actor: u64, quest_id: u32, end_text: u32) -> Vec<u8> {
+        let _ = self.talk_at(actor);
         assert_eq!(
             pending_turnin(&self.game),
             Some(quest_id),
@@ -427,7 +427,7 @@ impl Rig {
             &mut self.game,
             &self.character,
             quest_id,
-            REED,
+            actor,
             end_text,
             now,
         )
@@ -521,7 +521,7 @@ fn finish_learn_to_fish(rig: &mut Rig) {
         LEARN_TO_FISH
     );
     rig.accept_offer(LEARN_TO_FISH);
-    rig.take_end(LEARN_TO_FISH, LEARN_TO_FISH_END);
+    rig.take_end(REED, LEARN_TO_FISH, LEARN_TO_FISH_END);
     rig.turn_in(LEARN_TO_FISH, 10, 25);
     assert_eq!(rig.status(LEARN_TO_FISH), QuestStatus::Completed);
 }
@@ -573,11 +573,26 @@ fn start_round(rig: &mut Rig) -> i32 {
 }
 
 fn cast_and_hook(rig: &mut Rig) {
-    let now = FISH_T0 + 10;
+    cast_and_hook_at(rig, FISH_T0 + 10);
+}
+
+fn cast_and_hook_at(rig: &mut Rig, now: u64) {
     rig.send_at(&cast_at(ACTOR, reed_position(), 10.0), now)
         .expect("cast accepted");
-    rig.tick(FISH_T0 + 10 + bite_ms());
-    rig.tick(FISH_T0 + 10 + hook_ms());
+    rig.tick(now + bite_ms());
+    rig.tick(now + hook_ms());
+}
+
+fn check_catch(rig: &Rig) -> bool {
+    let flutterfish = rig.game.inventory_state().items.iter().any(|item| {
+        (68_041..=68_044).contains(&item.definition_id) && item.count > 0
+    });
+    assert_eq!(
+        counts(&rig.game, TESTING_THE_WATERS),
+        [u32::from(flutterfish), 0],
+        "a different fish in the same hole must not count"
+    );
+    flutterfish
 }
 
 fn leave_round(rig: &mut Rig, instance: i32) -> Outcome {
@@ -643,6 +658,30 @@ fn the_trip_hands_a_fisherman_without_a_rod_the_starter_rod() {
         .filter(|item| item.definition_id == 68_185)
         .count();
     assert_eq!(rods, 1, "one rod, not one per trip");
+}
+
+#[test]
+fn a_cast_uses_the_live_rod_not_the_gear_at_entry() {
+    let mut rig = Rig::release_kit();
+    let instance = start_round(&mut rig);
+    let rod = rig.game.inventory_state().equipped_weapon_item(FISHERMAN_PROFILE);
+    assert_ne!(rod, 0);
+    let mut unequip = vec![42, 0, 2, 0];
+    unequip.extend(7i32.to_le_bytes());
+    unequip.extend(FISHERMAN_PROFILE.to_le_bytes());
+    assert!(rig.send(&unequip).changed);
+    let cast = cast_at(ACTOR, reed_position(), 10.0);
+    let refused = rig.send(&cast);
+    assert!(find(&refused.replies, &[138, 0, 8, 0]).is_none());
+    assert!(find(&refused.replies, &[138, 0, 18, 0]).is_none());
+    let mut equip = vec![42, 0, 3, 0];
+    equip.extend(rod.to_le_bytes());
+    equip.extend(FISHERMAN_PROFILE.to_le_bytes());
+    equip.extend(7i32.to_le_bytes());
+    assert!(rig.send(&equip).changed);
+    let accepted = rig.send(&cast);
+    assert!(find(&accepted.replies, &[138, 0, 8, 0]).is_some());
+    leave_round(&mut rig, instance);
 }
 
 /// L933: a first trip without the trainer unlocks the job (existing policy) and dresses and arms
@@ -797,7 +836,7 @@ fn a_normal_character_learns_fisherman_and_reaches_the_chapter() {
     );
     rig.accept_offer(LEARN_TO_FISH);
     assert_eq!(rig.status(LEARN_TO_FISH), QuestStatus::Active);
-    rig.take_end(LEARN_TO_FISH, LEARN_TO_FISH_END);
+    rig.take_end(REED, LEARN_TO_FISH, LEARN_TO_FISH_END);
     rig.turn_in(LEARN_TO_FISH, 10, 25);
     assert_eq!(rig.coins(), coins + 10);
     assert_eq!(rig.fisherman_xp(), xp + 25);
@@ -829,7 +868,7 @@ fn the_chapter_is_gated_on_the_active_fisherman() {
 
     // Back on Brawler, the reward pays the explicit 137 profile, never the active Brawler.
     rig.switch_to_brawler();
-    rig.take_end(LEARN_TO_FISH, LEARN_TO_FISH_END);
+    rig.take_end(REED, LEARN_TO_FISH, LEARN_TO_FISH_END);
     rig.turn_in(LEARN_TO_FISH, 10, 25);
     assert_eq!(rig.fisherman_xp(), xp + 25);
     assert_eq!(
@@ -875,7 +914,7 @@ fn reed_offers_the_two_fisherman_quests_in_order() {
     );
 
     // 3070003 has no end-text id, so its 49/13 end text is 0.
-    rig.take_end(LEARN_TO_FISH, LEARN_TO_FISH_END);
+    rig.take_end(REED, LEARN_TO_FISH, LEARN_TO_FISH_END);
     rig.turn_in(LEARN_TO_FISH, 10, 25);
     assert_eq!(rig.status(LEARN_TO_FISH), QuestStatus::Completed);
 
@@ -903,18 +942,23 @@ fn learning_then_catching_and_turning_in_pays_once() {
     accept_testing_the_waters(&mut rig);
 
     let instance = start_round(&mut rig);
-    cast_and_hook(&mut rig);
-    let caught = rig.reel_landed(FISH_T0 + 20 + hook_ms());
-    assert!(
-        find(&caught.replies, &[138, 0, 14, 0]).is_some(),
-        "the paid catch sends the 138/14 result"
-    );
-    assert_eq!(rig.fishing_items(), 1, "exactly one fish is paid");
-    assert_eq!(
-        rig.fisherman_xp(),
-        xp + 25 + 10,
-        "the catch pays its own 10 Fisherman XP"
-    );
+    rig.now = FISH_T0;
+    let mut catches = 0;
+    loop {
+        let cast = rig.stamp();
+        cast_and_hook_at(&mut rig, cast);
+        let reel = cast + hook_ms() + 10;
+        let caught = rig.reel_landed(reel);
+        rig.now = reel + landed_ms();
+        assert!(find(&caught.replies, &[138, 0, 14, 0]).is_some());
+        catches += 1;
+        assert_eq!(rig.fishing_items(), catches);
+        if check_catch(&rig) {
+            break;
+        }
+        assert!(catches < 100, "no Flutterfish from the starter hole");
+    }
+    assert_eq!(rig.fisherman_xp(), xp + 25 + 10 * catches);
     assert_eq!(rig.coins(), coins + 10, "the catch pays no coins");
     let progress = rig.progress(TESTING_THE_WATERS).unwrap();
     assert_eq!(progress.counts, [1, 0], "catch step complete, return open");
@@ -924,14 +968,18 @@ fn learning_then_catching_and_turning_in_pays_once() {
     // Disconnect after the paid catch but before the turn-in: the counter is saved.
     let mut rig = rig.reconnect();
     assert_eq!(rig.progress(TESTING_THE_WATERS).unwrap().counts, [1, 0]);
-    assert_eq!(rig.fishing_items(), 1);
+    assert_eq!(rig.fishing_items(), catches);
     assert_eq!(rig.coins(), coins + 10);
 
-    rig.take_end(TESTING_THE_WATERS, 408_261);
+    rig.talk_at(REED);
+    assert_eq!(pending_turnin(&rig.game), None);
+    assert_eq!(counts(&rig.game, TESTING_THE_WATERS), [1, 0]);
+    rig.character.position = content_position("stillwater_crossing.json", JONAH);
+    rig.take_end(JONAH, TESTING_THE_WATERS, 408_261);
     // Wiki reward: 3070004 pays 3 coins and 10 stars (3070003 still 10 coins, 25 stars).
     rig.turn_in(TESTING_THE_WATERS, 3, 10);
     assert_eq!(rig.coins(), coins + 13);
-    assert_eq!(rig.fisherman_xp(), xp + 45); // L926: wiki stars (25 + 10 catch + 10)
+    assert_eq!(rig.fisherman_xp(), xp + 35 + 10 * catches);
     assert_eq!(rig.status(TESTING_THE_WATERS), QuestStatus::Completed);
     assert_eq!(rig.game.state().npc_quests.unwrap().pending_turnin, None);
 
@@ -940,14 +988,15 @@ fn learning_then_catching_and_turning_in_pays_once() {
     let replayed = rig.send(&quest_end_reply(TESTING_THE_WATERS));
     assert!(find(&replayed.replies, &[49, 0, 4, 0]).is_none());
     assert_eq!(rig.save(), before);
+    rig.character.position = reed_position();
     let rows = rig.talk_at(REED);
     assert!(
         rows.iter().all(|row| row[0] != QUEST_CHOICE as u32),
         "a completed chapter is not re-offered: {rows:?}"
     );
     assert_eq!(rig.coins(), coins + 13);
-    assert_eq!(rig.fisherman_xp(), xp + 45); // L926: wiki stars (25 + 10 catch + 10)
-    assert_eq!(rig.fishing_items(), 1);
+    assert_eq!(rig.fisherman_xp(), xp + 35 + 10 * catches);
+    assert_eq!(rig.fishing_items(), catches);
 }
 
 #[test]
@@ -968,11 +1017,11 @@ fn a_quit_escape_or_disconnect_does_not_count_the_catch() {
         "quit changes no saved subject state"
     );
 
-    // Expiry: the hooked fish waits past the 7 s reel window. The round stays open
+    // Expiry: the hooked fish waits past the reel window. The round stays open
     // until the client leaves, so prove the leave path too.
     let instance = start_round(&mut rig);
     cast_and_hook(&mut rig);
-    rig.tick(FISH_T0 + 10_000);
+    rig.tick(FISH_T0 + 10 + hook_ms() + fishing_packets::window_ms());
     assert_eq!(
         rig.subject_state(),
         before,
@@ -1013,7 +1062,8 @@ fn a_quit_escape_or_disconnect_does_not_count_the_catch() {
     cast_and_hook(&mut rig);
     let caught = rig.reel_landed(FISH_T0 + 20 + hook_ms());
     assert!(find(&caught.replies, &[138, 0, 14, 0]).is_some());
-    assert_eq!(rig.progress(TESTING_THE_WATERS).unwrap().counts, [1, 0]);
+    assert_eq!(rig.fishing_items(), 1);
+    check_catch(&rig);
     leave_round(&mut rig, instance);
 }
 
@@ -1026,7 +1076,7 @@ fn a_forged_or_missing_completion_changes_nothing() {
     let coins = rig.coins();
     let xp = rig.fisherman_xp();
 
-    // A real, in-range NPC that is not Reed cannot advance the return step: the refusal
+    // A real, in-range NPC that is not Jonah cannot advance the return step: the refusal
     // keeps the menu usable and the save bytes equal.
     rig.character.position = newman_position();
     let mut now = rig.stamp();
@@ -1114,10 +1164,10 @@ fn a_forged_or_missing_completion_changes_nothing() {
     );
     assert_eq!(rig.progress(TESTING_THE_WATERS).unwrap().counts, [0, 0]);
 
-    // The forged frames did not damage the live round: the real catch still counts.
+    // The real catch still pays, but only a Flutterfish advances the quest.
     let caught = rig.reel_landed(FISH_T0 + 40 + hook_ms());
     assert!(find(&caught.replies, &[138, 0, 14, 0]).is_some());
-    assert_eq!(rig.progress(TESTING_THE_WATERS).unwrap().counts, [1, 0]);
+    check_catch(&rig);
     assert_eq!(rig.coins(), coins, "the catch pays no coins");
     assert_eq!(rig.fisherman_xp(), xp + 10);
     leave_round(&mut rig, instance);
@@ -1162,13 +1212,14 @@ fn the_two_records_load_with_the_real_game_id_and_giver() {
     assert_eq!(testing["prerequisite_quest_ids"], json!([LEARN_TO_FISH]));
     let objectives = testing["objectives"].as_array().unwrap();
     assert_eq!(objectives.len(), 2);
-    assert_eq!(objectives[0]["kind"], json!("finish_minigame"));
+    assert_eq!(objectives[0]["text_string_id"], 408_266);
     assert_eq!(objectives[0]["id"], json!(1));
     assert_eq!(objectives[0]["count"], json!(1));
     assert_objective_sources(objectives);
     assert_eq!(objectives[1]["kind"], json!("talk_to_npc"));
     assert_eq!(objectives[1]["id"], json!(2));
-    assert_eq!(objectives[1]["npc_id"], json!(REED));
+    assert_eq!(objectives[1]["npc_id"], json!(JONAH));
+    assert_eq!(objectives[1]["text_string_id"], 408_269);
     assert_reward_shape(testing, 3, 10); // wiki coins; L926: wiki stars
 
     // T542 enables the Jobs-window record 3070001 (Reed, one Talk, five coins); the
@@ -1187,7 +1238,9 @@ fn the_two_records_load_with_the_real_game_id_and_giver() {
     assert_eq!(reed_spot["area"], json!("sacred_grove_shallows"));
     assert_eq!(reed_spot["game_id"], json!(SACRED_GROVE_GAME_ID));
     assert_ne!(reed_spot["game_id"], json!(21));
-    assert_eq!(objectives[0]["minigame_id"], reed_spot["game_id"]);
+    let grades: Vec<_> = objectives[0]["alternatives"].as_array().unwrap().iter()
+        .map(|target| &target["item_id"]).collect();
+    assert_eq!(json!(grades), spots["items"]["flutterfish"]);
 
     // The same NPC is the Fisherman trainer and gives both records.
     let trainers = read_json(&content_dir().join("job_trainers.json"));
@@ -1288,7 +1341,7 @@ fn two_independent_sessions_fish_the_same_spot() {
     assert_eq!(second.fishing_items(), 1);
     leave_round(&mut second, second_instance);
     assert_eq!(first.progress(TESTING_THE_WATERS).unwrap().counts, [0, 0]);
-    assert_eq!(second.progress(TESTING_THE_WATERS).unwrap().counts, [1, 0]);
+    check_catch(&second);
     assert_eq!(first.coins(), first_coins + 10);
     assert_eq!(second.coins(), second_coins + 10);
     assert_eq!(first.fisherman_xp(), first_xp + 25);

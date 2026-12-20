@@ -111,8 +111,9 @@ fn every_offered_game_has_a_games_window_row_and_ore_rows_carry_their_rank_sets(
     ];
     for engine in &engines {
         for (game, _) in engine.games() {
-            // The rich ore rows start only from their veins (P-quest-games), never from Play.
-            if game == mining::MINING_GAME_ID || [92, 94, 96, 98, 100].contains(&game) {
+            // Rich and Valley ore rows start only from their veins, never from Play.
+            if game == mining::MINING_GAME_ID || [92, 94, 96, 98, 100, 335, 336].contains(&game) {
+                assert!(!rows.iter().any(|row| row.entry_type == 2 && row.content_id == game as u32));
                 continue;
             }
             assert!(

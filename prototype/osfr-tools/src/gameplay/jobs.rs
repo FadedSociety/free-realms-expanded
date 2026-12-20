@@ -45,6 +45,10 @@ impl Gameplay {
         // L953: a job unlocked bare (before every job had a kit) is dressed too, from what the
         // player owns first; nothing is granted twice.
         let first = profiles.unlock(job)?;
+        if first {
+            self.refresh_npc_quest_eligibility(current_unix_seconds());
+            self.teach_job_recipes(job, out)?;
+        }
         if first || !self.inventory.has_required_profile_slots(job) {
             self.give_starter_outfit(job, !first, out)?;
         }
@@ -107,7 +111,7 @@ impl Gameplay {
         self.give_starter_outfit(job, false, out)?;
         out.replies
             .push(self.profiles()?.add_packet(job, &self.inventory)?);
-        Ok(())
+        self.teach_job_recipes(job, out)
     }
 
     /// The starter grant without inventory quest events. The caller emits them
@@ -417,6 +421,10 @@ impl Gameplay {
             return Ok(out);
         }
         let selectable = self.teach_job(trainer.profile, &mut out)?;
+        if let Some(engine) = &mut self.npc_quests {
+            let contact = engine.trainer_lesson(trainer.profile, trainer.npc)?;
+            self.append_npc_quest_outcome(contact, &mut out)?;
+        }
         let message = if selectable {
             format!(
                 "You learned the {} job. Pick it in your job list to switch.",
@@ -444,6 +452,7 @@ impl Gameplay {
         // rc-0136: Caitlyn and Petal kept their job quests from a player who had just learned
         // the job, because nothing refreshed the gate after a trainer's unlock.
         self.refresh_npc_quest_eligibility(current_unix_seconds());
+        self.teach_job_recipes(job, out)?;
         Ok(self.inventory.has_required_profile_slots(job))
     }
 

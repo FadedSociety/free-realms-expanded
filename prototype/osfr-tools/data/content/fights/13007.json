@@ -4,464 +4,229 @@
   "kind": "dungeon",
   "title_id": 5701,
   "description_id": 72164,
-  "icon_id": 311,
+  "icon_id": 681,
   "difficulty": 3,
   "entry": {
-    "min_combat_level": 5
+    "min_combat_level": 5,
+    "interact": {"npc_guid": 100003000007}
   },
   "place": {
     "zone": 1221,
     "arena": "bw_bristlewood_glade",
-    "arrive": [
-      188.37,
-      -13.53,
-      193.21
-    ],
-    "exit_door": [
-      89.15,
-      -33.0,
-      434.98
-    ]
+    "arrive": [190.16, -14.91, 162.6],
+    "exit_door": [83.06, -33.14, 445.82]
   },
   "rules": {
     "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500},
+    "wire": {"lives": true}
   },
   "kinds": {
-    "floren_leafling": {
-      "definition_id": 1300701,
-      "name": "Floren Leafling",
-      "name_id": 442606,
-      "model_id": 134,
-      "rank": "normal"
-    },
-    "floren_defender": {
-      "definition_id": 1300702,
-      "name": "Floren Defender",
-      "name_id": 442607,
-      "model_id": 134,
-      "rank": "normal"
-    },
-    "vile_floren": {
-      "definition_id": 1300703,
-      "name": "Vile Floren",
-      "name_id": 15801,
-      "model_id": 134,
-      "rank": "normal"
-    },
-    "grumpy_amaranthus": {
-      "definition_id": 1300722,
-      "name": "Grumpy Amaranthus",
-      "name_id": 72007,
-      "model_id": 134,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "plant": {"definition_id": 1300701, "name": "Man-Eating Plant", "name_id": 4424, "model_id": 88, "rank": "minion", "texture_alias": "brownpink", "nameplate": "hidden", "max_health": 1350, "behaviour": {"notice": 12}},
+    "vine_wolf": {"definition_id": 1300702, "name": "Vine Golem Wolf", "name_id": 5539, "model_id": 142, "rank": "minion", "nameplate": "hidden", "max_health": 1350, "behaviour": {"notice": 13, "stance": {"move": "chase", "attack": "bite"}}},
+    "vine_bear": {"definition_id": 1300703, "name": "Vine Golem Bear", "name_id": 4192, "model_id": 62, "rank": "normal", "nameplate": "hidden", "max_health": 2600, "behaviour": {"notice": 13, "stance": {"move": "chase", "attack": "bite"}}},
+    "arboreant": {"definition_id": 1300704, "name": "Arboreant", "name_id": 72158, "model_id": 74, "rank": "tough", "nameplate": "prominent", "max_health": 9800, "behaviour": {"notice": 14, "reach": 3.5}},
+    "vilebloom": {"definition_id": 1300705, "name": "Vilebloom", "name_id": 72551, "model_id": 160, "rank": "tough", "nameplate": "prominent", "max_health": 16000, "scale": 1.5, "power_up_table": "vilebloom", "behaviour": {"mode": "stationary", "notice": 14, "stance": {"move": "hold", "attack": "plant_spike"}}},
+    "plant_spawner": {"definition_id": 1300706, "name": "Flower Spawner", "name_id": 39636, "model_id": 1922, "rank": "object", "nameplate": "normal", "max_health": 6600, "target_radius": 2, "death_effect_id": 16323},
+    "grumpy_amaranthus": {"definition_id": 1300722, "name": "Grumpy Amaranthus", "name_id": 72007, "model_id": 134, "rank": "dungeon_boss", "boss": true, "boss_bar_on_hit": true, "nameplate": "normal", "scale": 1.8, "behaviour": {"notice": 18, "rules": [{"id": "animate_mulch", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "animate_mulch"}}]}]}}
   },
   "actors": {
-    "g1": {
-      "definition": "floren_leafling",
-      "at": [
-        175.85,
-        -15.96,
-        225.97
-      ],
-      "heading": 2.426,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "floren_defender",
-      "at": [
-        173.75,
-        -15.39,
-        227.62
-      ],
-      "heading": 2.398,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "vile_floren",
-      "at": [
-        176.27,
-        -16.16,
-        221.64
-      ],
-      "heading": 2.214,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "floren_defender",
-      "at": [
-        143.81,
-        -6.86,
-        287.1
-      ],
-      "heading": 3.043,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "vile_floren",
-      "at": [
-        141.86,
-        -6.81,
-        289.07
-      ],
-      "heading": 2.431,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "floren_leafling",
-      "at": [
-        143.1,
-        -6.75,
-        283.96
-      ],
-      "heading": 0.26,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "vile_floren",
-      "at": [
-        222.4,
-        -9.99,
-        285.22
-      ],
-      "heading": -1.789,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "floren_leafling",
-      "at": [
-        223.29,
-        -10.0,
-        282.6
-      ],
-      "heading": -1.588,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "floren_defender",
-      "at": [
-        221.8,
-        -9.99,
-        288.14
-      ],
-      "heading": -2.011,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "floren_leafling",
-      "at": [
-        274.62,
-        -14.15,
-        330.5
-      ],
-      "heading": 2.437,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "floren_defender",
-      "at": [
-        274.73,
-        -14.42,
-        333.38
-      ],
-      "heading": 2.667,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "vile_floren",
-      "at": [
-        278.28,
-        -14.62,
-        331.13
-      ],
-      "heading": 3.073,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "floren_defender",
-      "at": [
-        235.65,
-        -22.03,
-        380.16
-      ],
-      "heading": 1.525,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "vile_floren",
-      "at": [
-        232.61,
-        -23.83,
-        382.57
-      ],
-      "heading": 1.858,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "floren_leafling",
-      "at": [
-        230.08,
-        -24.84,
-        384.47
-      ],
-      "heading": 1.962,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "vile_floren",
-      "at": [
-        168.62,
-        -33.77,
-        399.79
-      ],
-      "heading": -2.843,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "floren_leafling",
-      "at": [
-        169.4,
-        -34.26,
-        403.08
-      ],
-      "heading": -2.892,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "floren_defender",
-      "at": [
-        164.8,
-        -33.16,
-        394.33
-      ],
-      "heading": 0.683,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "floren_leafling",
-      "at": [
-        111.25,
-        -33.0,
-        412.97
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "floren_defender",
-      "at": [
-        114.54,
-        -33.0,
-        413.26
-      ],
-      "heading": -1.659,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "vile_floren",
-      "at": [
-        107.87,
-        -33.0,
-        411.76
-      ],
-      "heading": 1.227,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "grumpy_amaranthus",
-      "at": [
-        90.25,
-        -32.5,
-        424.97
-      ],
-      "heading": 1.504,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.8
-    }
+    "entry_plant_1": {"definition": "plant", "at": [185.66, -16.4, 217.86], "heading": 3.06},
+    "entry_plant_2": {"definition": "plant", "at": [182.36, -16.37, 219.16], "heading": 3.005},
+    "entry_plant_3": {"definition": "plant", "at": [169.65, -16.31, 213.99], "heading": 2.762},
+    "entry_plant_4": {"definition": "plant", "at": [166.35, -16.23, 215.19], "heading": 2.716},
+    "entry_vine_wolf_1": {"definition": "vine_wolf", "at": [190.85, -15.94, 235.76], "heading": -3.132},
+    "entry_vine_wolf_2": {"definition": "vine_wolf", "at": [164.16, -9.13, 248.43], "heading": 2.984},
+    "entry_vine_wolf_3": {"definition": "vine_wolf", "at": [160.16, -8.99, 246.93], "heading": 2.861},
+    "entry_vine_wolf_4": {"definition": "vine_wolf", "at": [165.96, -10.18, 245.23], "heading": 3.024},
+    "entry_vine_wolf_5": {"definition": "vine_wolf", "at": [168.86, -10.12, 247.63], "heading": 3.118},
+    "entry_arboreant_1": {"definition": "arboreant", "at": [159.03, -5.55, 259.27], "heading": 2.911},
+    "entry_plant_5": {"definition": "plant", "at": [155.83, -5.53, 257.07], "heading": 2.831},
+    "entry_plant_6": {"definition": "plant", "at": [159.03, -6.43, 255.27], "heading": 2.89},
+    "entry_plant_7": {"definition": "plant", "at": [162.63, -6.29, 257.37], "heading": 2.981},
+    "west_vilebloom": {"definition": "vilebloom", "at": [82.07, -4.96, 230.81], "heading": 1.071},
+    "west_plant_1": {"definition": "plant", "at": [89.33, -4.96, 234.01], "heading": 1.058},
+    "west_plant_2": {"definition": "plant", "at": [88.73, -4.96, 231.11], "heading": 1.014},
+    "west_plant_3": {"definition": "plant", "at": [87.53, -4.96, 236.81], "heading": 1.124},
+    "west_vine_bear_1": {"definition": "vine_bear", "at": [84.56, -4.96, 245.57], "heading": 1.311},
+    "west_vine_bear_2": {"definition": "vine_bear", "at": [76.41, -4.93, 246.24], "heading": 1.359},
+    "west_plant_4": {"definition": "plant", "at": [79.61, -4.96, 246.84], "heading": 1.357},
+    "west_vine_bear_3": {"definition": "vine_bear", "at": [73.73, -4.77, 237.5], "heading": 1.23},
+    "west_vine_bear_4": {"definition": "vine_bear", "at": [71.29, -4.95, 225.32], "heading": 1.076},
+    "west_plant_5": {"definition": "plant", "at": [86.05, -4.96, 223.84], "heading": 0.932},
+    "west_plant_6": {"definition": "plant", "at": [83.05, -4.96, 223.04], "heading": 0.951},
+    "west_vine_wolf_1": {"definition": "vine_wolf", "at": [89.35, -4.96, 225.34], "heading": 0.918},
+    "ridge_vine_wolf_1": {"definition": "vine_wolf", "at": [139.99, -6.73, 286.8], "heading": -2.882},
+    "ridge_vine_wolf_2": {"definition": "vine_wolf", "at": [143.89, -6.86, 288.0], "heading": -2.773},
+    "ridge_vine_wolf_3": {"definition": "vine_wolf", "at": [151.85, -5.77, 303.39], "heading": -2.735},
+    "ridge_vine_wolf_4": {"definition": "vine_wolf", "at": [150.45, -5.97, 299.49], "heading": -2.729},
+    "ridge_vine_wolf_5": {"definition": "vine_wolf", "at": [163.14, -5.38, 306.03], "heading": -1.801},
+    "ridge_vine_wolf_6": {"definition": "vine_wolf", "at": [158.14, -5.56, 304.03], "heading": -1.672},
+    "ridge_vine_wolf_7": {"definition": "vine_wolf", "at": [161.14, -5.54, 303.03], "heading": -1.532},
+    "ridge_vine_wolf_8": {"definition": "vine_wolf", "at": [165.04, -5.53, 302.23], "heading": -1.483},
+    "ridge_vine_wolf_9": {"definition": "vine_wolf", "at": [168.04, -5.36, 304.83], "heading": -1.66},
+    "ridge_plant_1": {"definition": "plant", "at": [164.94, -5.15, 309.03], "heading": -1.978},
+    "ridge_arboreant_1": {"definition": "arboreant", "at": [176.59, -6.05, 307.81], "heading": -1.748},
+    "ridge_plant_2": {"definition": "plant", "at": [173.09, -5.57, 306.61], "heading": -1.721},
+    "ridge_plant_3": {"definition": "plant", "at": [178.69, -6.24, 304.61], "heading": -1.616},
+    "bend_vilebloom": {"definition": "vilebloom", "at": [196.8, -7.45, 297.19], "heading": -1.087},
+    "bend_plant_1": {"definition": "plant", "at": [191.8, -7.24, 298.59], "heading": -1.026},
+    "bend_plant_2": {"definition": "plant", "at": [192.8, -7.7, 295.59], "heading": -0.925},
+    "bend_plant_3": {"definition": "plant", "at": [194.1, -6.66, 301.29], "heading": -1.214},
+    "bend_vine_wolf_1": {"definition": "vine_wolf", "at": [199.3, -8.1, 293.49], "heading": -1.008},
+    "fork_vine_wolf_1": {"definition": "vine_wolf", "at": [132.42, -4.87, 258.29], "heading": 1.534},
+    "fork_vine_wolf_2": {"definition": "vine_wolf", "at": [129.22, -4.96, 255.89], "heading": 1.458},
+    "fork_vine_wolf_3": {"definition": "vine_wolf", "at": [128.42, -4.96, 259.59], "heading": 1.581},
+    "fork_vine_wolf_4": {"definition": "vine_wolf", "at": [132.92, -4.96, 254.59], "heading": 1.393},
+    "fork_plant_1": {"definition": "plant", "at": [131.22, -5.0, 262.59], "heading": 1.69},
+    "fork_plant_2": {"definition": "plant", "at": [136.32, -4.8, 259.89], "heading": 1.598},
+    "river_vine_bear_1": {"definition": "vine_bear", "at": [219.01, -9.96, 283.25], "heading": -1.01},
+    "river_plant_1": {"definition": "plant", "at": [212.31, -9.96, 282.15], "heading": -0.801},
+    "river_plant_2": {"definition": "plant", "at": [212.81, -9.95, 285.75], "heading": -0.95},
+    "river_plant_3": {"definition": "plant", "at": [214.61, -9.88, 288.75], "heading": -1.128},
+    "river_vine_bear_2": {"definition": "vine_bear", "at": [217.31, -9.96, 280.05], "heading": -0.875},
+    "river_vine_bear_3": {"definition": "vine_bear", "at": [220.41, -9.96, 287.25], "heading": -1.172},
+    "river_vine_wolf_1": {"definition": "vine_wolf", "at": [222.41, -9.96, 281.55], "heading": -1.023},
+    "river_vine_wolf_2": {"definition": "vine_wolf", "at": [225.61, -9.96, 285.15], "heading": -1.175},
+    "river_vine_wolf_3": {"definition": "vine_wolf", "at": [220.91, -9.96, 290.45], "heading": -1.298},
+    "river_vine_wolf_4": {"definition": "vine_wolf", "at": [242.51, -10.04, 291.96], "heading": -1.457},
+    "river_vine_wolf_5": {"definition": "vine_wolf", "at": [238.91, -9.86, 290.96], "heading": -1.424},
+    "river_vine_wolf_6": {"definition": "vine_wolf", "at": [263.44, -14.15, 280.14], "heading": -1.057},
+    "river_vine_wolf_7": {"definition": "vine_wolf", "at": [259.14, -14.46, 278.84], "heading": -0.903},
+    "river_vine_wolf_8": {"definition": "vine_wolf", "at": [260.54, -13.85, 283.14], "heading": -1.116},
+    "river_plant_4": {"definition": "plant", "at": [266.94, -13.96, 282.34], "heading": -1.196},
+    "river_arboreant_1": {"definition": "arboreant", "at": [261.77, -13.65, 287.7], "heading": -1.353},
+    "crossing_plant_1": {"definition": "plant", "at": [283.84, -14.38, 313.54], "heading": -2.435},
+    "crossing_vine_wolf_1": {"definition": "vine_wolf", "at": [280.3, -14.81, 331.51], "heading": -2.741},
+    "crossing_vine_bear_1": {"definition": "vine_bear", "at": [277.3, -14.82, 334.31], "heading": -2.82},
+    "crossing_arboreant_1": {"definition": "arboreant", "at": [293.8, -14.07, 342.8], "heading": -2.615},
+    "crossing_vine_wolf_2": {"definition": "vine_wolf", "at": [303.79, -14.14, 329.98], "heading": -0.662},
+    "crossing_vine_wolf_3": {"definition": "vine_wolf", "at": [299.89, -14.06, 333.08], "heading": -0.56},
+    "crossing_vine_wolf_4": {"definition": "vine_wolf", "at": [306.79, -14.08, 334.18], "heading": -0.985},
+    "crossing_vine_wolf_5": {"definition": "vine_wolf", "at": [306.79, -13.96, 327.18], "heading": -0.694},
+    "crossing_vine_bear_2": {"definition": "vine_bear", "at": [302.19, -14.1, 325.48], "heading": -0.451},
+    "crossing_vine_wolf_6": {"definition": "vine_wolf", "at": [288.36, -14.55, 341.6], "heading": 1.354},
+    "crossing_vine_bear_3": {"definition": "vine_bear", "at": [285.26, -14.62, 335.92], "heading": 0.893},
+    "crossing_plant_2": {"definition": "plant", "at": [275.92, -15.31, 348.2], "heading": 1.864},
+    "crossing_vine_bear_4": {"definition": "vine_bear", "at": [271.71, -15.31, 349.3], "heading": 1.857},
+    "east_vilebloom": {"definition": "vilebloom", "at": [347.35, -13.96, 331.15], "heading": -1.598},
+    "east_plant_1": {"definition": "plant", "at": [338.53, -13.96, 332.99], "heading": -1.657},
+    "east_plant_2": {"definition": "plant", "at": [337.33, -13.96, 328.79], "heading": -1.535},
+    "east_plant_3": {"definition": "plant", "at": [339.33, -13.96, 336.19], "heading": -1.744},
+    "east_vine_wolf_1": {"definition": "vine_wolf", "at": [342.53, -13.96, 330.59], "heading": -1.587},
+    "east_plant_4": {"definition": "plant", "at": [341.51, -13.96, 318.86], "heading": -1.284},
+    "east_vine_wolf_2": {"definition": "vine_wolf", "at": [356.58, -13.96, 327.5], "heading": -1.524},
+    "east_vine_wolf_3": {"definition": "vine_wolf", "at": [352.3, -13.96, 325.52], "heading": -1.479},
+    "east_plant_5": {"definition": "plant", "at": [350.4, -13.96, 322.42], "heading": -1.41},
+    "east_plant_6": {"definition": "plant", "at": [365.84, -13.95, 332.7], "heading": -1.615},
+    "east_plant_7": {"definition": "plant", "at": [358.39, -13.96, 330.93], "heading": -1.588},
+    "descent_vine_wolf_1": {"definition": "vine_wolf", "at": [249.97, -18.06, 377.99], "heading": 2.493},
+    "descent_vine_wolf_2": {"definition": "vine_wolf", "at": [246.27, -19.22, 380.09], "heading": 2.451},
+    "descent_vine_wolf_3": {"definition": "vine_wolf", "at": [248.17, -18.3, 375.39], "heading": 2.408},
+    "descent_plant_1": {"definition": "plant", "at": [252.97, -17.62, 381.49], "heading": 2.614},
+    "descent_vine_wolf_4": {"definition": "vine_wolf", "at": [235.62, -21.53, 378.25], "heading": 1.589},
+    "descent_vine_wolf_5": {"definition": "vine_wolf", "at": [237.12, -21.65, 382.05], "heading": 1.877},
+    "descent_plant_2": {"definition": "plant", "at": [235.3, -22.76, 389.19], "heading": 2.223},
+    "descent_vine_wolf_6": {"definition": "vine_wolf", "at": [212.05, -30.0, 390.99], "heading": 1.648},
+    "descent_plant_3": {"definition": "plant", "at": [210.05, -30.79, 394.69], "heading": 1.785},
+    "descent_plant_4": {"definition": "plant", "at": [215.65, -29.2, 389.79], "heading": 1.601},
+    "descent_vine_wolf_7": {"definition": "vine_wolf", "at": [198.01, -34.15, 404.26], "heading": 2.328},
+    "hollow_arboreant_1": {"definition": "arboreant", "at": [197.04, -33.61, 441.35], "heading": 3.115},
+    "hollow_vine_wolf_1": {"definition": "vine_wolf", "at": [197.91, -33.87, 439.37], "heading": 3.139},
+    "hollow_plant_1": {"definition": "plant", "at": [193.01, -33.3, 436.37], "heading": 2.987},
+    "hollow_plant_2": {"definition": "plant", "at": [201.61, -33.68, 438.77], "heading": -3.038},
+    "hollow_plant_3": {"definition": "plant", "at": [199.41, -33.88, 435.17], "heading": -3.096},
+    "hollow_vine_wolf_2": {"definition": "vine_wolf", "at": [196.01, -33.73, 433.67], "heading": 3.074},
+    "hollow_vilebloom": {"definition": "vilebloom", "at": [198, -32.26, 447.5], "heading": 3.141},
+    "approach_vine_wolf_1": {"definition": "vine_wolf", "at": [162.65, -34.31, 405.46], "heading": 1.605},
+    "approach_arboreant_1": {"definition": "arboreant", "at": [178.15, -32.46, 385.59], "heading": 1.413},
+    "approach_plant_1": {"definition": "plant", "at": [181.95, -32.77, 387.09], "heading": 1.442},
+    "approach_plant_2": {"definition": "plant", "at": [174.15, -32.38, 386.19], "heading": 1.445},
+    "approach_vine_wolf_2": {"definition": "vine_wolf", "at": [154.34, -29.55, 380.28], "heading": 0.319},
+    "approach_plant_3": {"definition": "plant", "at": [154.51, -31.26, 387.58], "heading": 0.427},
+    "approach_vine_bear_1": {"definition": "vine_bear", "at": [152.32, -33.06, 397.27], "heading": 0.9},
+    "approach_vine_bear_2": {"definition": "vine_bear", "at": [135.2, -32.96, 386.82], "heading": 0.974},
+    "boss": {"definition": "grumpy_amaranthus", "at": [78.79, -33.14, 445.88], "heading": 2.379, "boss": true},
+    "garden_plant_1": {"definition": "plant", "at": [97.11, -32.95, 416.88], "heading": 2.239, "dormant": true, "tags": ["mulch"], "behaviour": {"notice": 70, "chase_limit": 70}},
+    "spawner_1": {"definition": "plant_spawner", "at": [111.47, -32.59, 436.53], "heading": -2.511, "dormant": true, "tags": ["mulch", "spawners"], "behaviour": {"mode": "stationary", "notice": 70, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16333, "forward_m": 2}, "rules": [{"id": "sprout", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}, {"tag_alive": {"tag": "outlet_1", "max": 0}}], "do": [{"summon": {"kind": "outlet_1", "count": 1, "at": "self", "radius": 0.05}}]}], "chase_limit": 70}},
+    "spawner_2": {"definition": "plant_spawner", "at": [80.8, -32.96, 412.06], "heading": 1.283, "dormant": true, "tags": ["mulch", "spawners"], "behaviour": {"mode": "stationary", "notice": 70, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16333, "forward_m": 2}, "rules": [{"id": "sprout", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}, {"tag_alive": {"tag": "outlet_2", "max": 0}}], "do": [{"summon": {"kind": "outlet_2", "count": 1, "at": "self", "radius": 0.05}}]}], "chase_limit": 70}},
+    "spawner_3": {"definition": "plant_spawner", "at": [85.01, -32.96, 400.01], "heading": 0.622, "dormant": true, "tags": ["mulch", "spawners"], "behaviour": {"mode": "stationary", "notice": 70, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16333, "forward_m": 2}, "rules": [{"id": "sprout", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}, {"tag_alive": {"tag": "outlet_3", "max": 0}}], "do": [{"summon": {"kind": "outlet_3", "count": 1, "at": "self", "radius": 0.05}}]}], "chase_limit": 70}},
+    "spawner_4": {"definition": "plant_spawner", "at": [94.84, -32.95, 396.89], "heading": 0.113, "dormant": true, "tags": ["mulch", "spawners"], "behaviour": {"mode": "stationary", "notice": 70, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16333, "forward_m": 2}, "rules": [{"id": "sprout", "when": {"every": {"ms": 5000, "first_ms": 400}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}, {"tag_alive": {"tag": "outlet_4", "max": 0}}], "do": [{"summon": {"kind": "outlet_4", "count": 1, "at": "self", "radius": 0.05}}]}], "chase_limit": 70}},
+    "sprout_1": {"definition": "plant", "at": [110.29, -32.96, 434.91], "heading": -2.511, "dormant": true, "tags": ["brood", "replenishing", "outlet_1"], "behaviour": {"notice": 70, "chase_limit": 70}},
+    "sprout_2": {"definition": "plant", "at": [82.72, -32.96, 412.63], "heading": 1.283, "dormant": true, "tags": ["brood", "replenishing", "outlet_2"], "behaviour": {"notice": 70, "chase_limit": 70}},
+    "sprout_3": {"definition": "plant", "at": [86.18, -32.96, 401.64], "heading": 0.622, "dormant": true, "tags": ["brood", "replenishing", "outlet_3"], "behaviour": {"notice": 70, "chase_limit": 70}},
+    "sprout_4": {"definition": "plant", "at": [95.07, -32.96, 398.88], "heading": 0.113, "dormant": true, "tags": ["brood", "replenishing", "outlet_4"], "behaviour": {"notice": 70, "chase_limit": 70}}
   },
-  "points": {
-    "w1": [
-      [
-        86.79,
-        -32.9,
-        424.57
-      ],
-      [
-        86.77,
-        -32.97,
-        420.51
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "floren_defender",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "vile_floren",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "points": {"west_heart": [[81, -4.96, 235]]},
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 7371,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 7371, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 139488, "target": {"definition": "vilebloom"}, "count": 4, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "west_heart", "when": {"player_within": {"point": "west_heart", "m": 30}}, "once": true, "do": [{"drop_power_ups": {"table": "healing", "at": "west_heart"}}]},
+    {"id": "animate_mulch", "when": {"signal": {"name": "animate_mulch"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 72222, "how": "bubble"}}, {"on": "actor:boss", "animation": {"id": 1111}}, {"wake": {"tag": "mulch"}}]},
+    {"id": "wither", "when": {"died": {"tag": "actor:boss"}}, "once": true, "do": [{"on": "spawners", "effect": {"id": 16323}}, {"on": "spawners", "leave": {}}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "job_xp": 282,
     "wheel": [
       {"item_id": 75099, "name_id": 131983, "icon_id": 3217, "job": 2},
       {"item_id": 75421, "name_id": 131165, "icon_id": 3721, "job": 2},
       {"item_id": 75387, "name_id": 131131, "icon_id": 1200, "job": 2},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 2},
+      {"item_id": 76231, "name_id": 133239, "icon_id": 5409, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75069, "name_id": 131953, "icon_id": 3145, "job": 11},
       {"item_id": 75356, "name_id": 131100, "icon_id": 3721, "job": 11},
       {"item_id": 75322, "name_id": 131066, "icon_id": 1200, "job": 11},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 11},
+      {"item_id": 76101, "name_id": 133109, "icon_id": 5355, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 75159, "name_id": 132043, "icon_id": 3253, "job": 12},
       {"item_id": 75551, "name_id": 131295, "icon_id": 3721, "job": 12},
       {"item_id": 75517, "name_id": 131261, "icon_id": 1200, "job": 12},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 12},
+      {"item_id": 76417, "name_id": 133425, "icon_id": 5066, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
       {"item_id": 75129, "name_id": 132013, "icon_id": 3129, "job": 32},
       {"item_id": 75486, "name_id": 131230, "icon_id": 3721, "job": 32},
       {"item_id": 75452, "name_id": 131196, "icon_id": 1200, "job": 32},
       {"item_id": 76341, "name_id": 133349, "icon_id": 2531, "job": 32},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
       {"item_id": 75009, "name_id": 131893, "icon_id": 3111, "job": 35},
       {"item_id": 75226, "name_id": 130970, "icon_id": 3721, "job": 35},
       {"item_id": 75192, "name_id": 130936, "icon_id": 1200, "job": 35},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 35},
+      {"item_id": 75755, "name_id": 132763, "icon_id": 2408, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
       {"item_id": 75039, "name_id": 131923, "icon_id": 3123, "job": 43},
       {"item_id": 75291, "name_id": 131035, "icon_id": 3721, "job": 43},
       {"item_id": 75257, "name_id": 131001, "icon_id": 1200, "job": 43},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3}
+      {"item_id": 75876, "name_id": 132884, "icon_id": 5658, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43}
     ],
-    "wheel_coins": 1,
+    "wheel_coins": 162,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882]
+    },
     "drops": []
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 22: scene bw_bristlewood_glade, 7 groups standing at the start, 1 coming later, the boss Grumpy Amaranthus last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5701, 72164, icon 311 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_bristlewood_glade needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13007*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/bristlewood_glade.json, its notes page and the fork battle; under the id (13007) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_bristlewood_glade_c85355.html); the generator's default was 15"
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Bristlewood Glade' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Bristlewood_Glade.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "client", "evidence": "Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds); CombatPanels activity 36, not the Games thumbnail or marker."},
+    {"kind": "video", "evidence": "TrPEXI-fkiU 0–20 s: five lives, Amaranthus above the 0/4 bonus, red mushroom-headed Vilebloom, unlabelled pink plants and vine beasts, heart beside the grove, 1/4 by 18 s and Coin Drop at 20 s. Hcgd19OT6Pk 44–66 s: the same approach, 1/4 before the last bears fall, coin prompt at 58 s."},
+    {"kind": "video", "evidence": "TrPEXI-fkiU 42–66 s: packs ahead of the player, named tree with raised weapon and dust. 68–82 s: second Vilebloom, 2/4 by 78 s, more beasts beyond. 86–116 s: two more Arboreants and scattered packs. 128–138 s: third Vilebloom with pink plants and wolves, 3/4 and Coin Drop. 154–168 s: wolves on the descent; recording stops before the last grove and boss."},
+    {"kind": "client", "evidence": "Global.Text 5701/72164 card, 7371/139488 goals, 72222 confrontation, 72252/72253 Animate Mulch. Models.txt and Global.Text model/name pairs: 88/4424 Man-Eating Plant (brownpink), 142/5539 Vine Golem Wolf, 62/4192 Vine Golem Bear, 74/72158 Arboreant, 160/72551 Vilebloom (maneatingfungus_red), 134/72007 Grumpy Amaranthus."},
+    {"kind": "client", "evidence": "Models 1922 sg_spawner_plantoid_01: amb_oneshot_01 maps to loc_spawn, AnimationTypes 2001; plantoid spawn/despawn composites 16333/16323. Floren com_cast_01 is 1111. Assets_manifest.txt: bw_bristlewood_glade.gzne and four gcnk tiles."},
+    {"kind": "wiki", "evidence": "FR_Place_Bristlewood_Glade: entrance, difficulty 3, five knockouts, four optional Vileblooms worth 26 coins each, and a separate chest. FR_Mob:Amaranthus names a Floren boss."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp. 15–18: arrival, pack counts and anchors, boss, one plant and four spawners on confrontation, spawners vanish on boss defeat, door. The 132.42-4.87 pair is X and negative Y. Spread grouped positions on zone 1221 terrain and face the approach. The PDF locates only three blooms: infer the fourth behind the lower side-pocket plant/wolf pack near (198,439), like the two filmed side groves; not filmed or confirmed."},
+    {"kind": "reconstructed", "evidence": "(R) Use the red fungus for Vilebloom and treesoldier for Arboreant from the silhouettes. Approximate scale, aggro, melee, stationary spike shot and heart position. 1350/2600 small enemy HP from 1357 hits and bears surviving the opening burst; about 9800 tree and 16000 bloom from the 54–64 and 128–132 s bars. Boss rank and scale retained, bar on hit."},
+    {"kind": "reconstructed", "evidence": "(R) Engagement triggers the line and cast once. No boss footage: Flower Spawner name 39636, plantoid model/effects, 6600 HP and 5 s outlet cadence inferred from the client and Bat Cave spawners. 70 m covers the furthest outlet from anywhere within the boss’s 18 m initial notice. One replenishing plant per outlet; remove the outlets, not living plants, on Amaranthus defeat. No pack or bonus gate on the exit."},
+    {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc pp. 15–18 and Bristlewood Glade guide: level 5, use the listed 282-star maximum, six class wheels with 162 coins and Battle Item Mystery Pack, bonus clothing on completion. Gear IDs from item-table and pack 10482 from inventory, only body-neutral variants. No filmed payout, chest location or XP scaling; no flat coin award in addition to Vilebloom pickups."}
   ]
 }

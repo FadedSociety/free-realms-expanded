@@ -43,7 +43,8 @@ const ADVENTURER: i32 = 1;
 const BRAWLER: i32 = 43;
 const QUEST: u32 = 3_130_032;
 const GIVER: u64 = 9_000_000_173;
-const TARGET: u64 = 9_000_000_172;
+const POSTCHUG: u64 = 9_000_000_172;
+const TARGET: u64 = 9_000_000_317;
 const END_TEXT: u32 = 141_831;
 /// The play package's Postman Chest and Legs starter pieces.
 const CHEST_AND_LEGS: [i32; 2] = [12_827, 13_197];
@@ -137,17 +138,13 @@ fn a_new_player_learns_postman_at_flitter_and_is_paid_for_trail_of_mail() {
     assert_eq!(active_job(&game), BRAWLER);
 
     let giver = at(GIVER, "shrouded_glade.json");
-    let target = at(TARGET, "wugachug.json");
+    let postchug = at(POSTCHUG, "wugachug.json");
+    let target = at(TARGET, "wilds.json");
     now += 10;
     offer(&mut game, &giver, GIVER, QUEST, now);
     accept(&mut game, &giver, QUEST, now + 10);
-    talk_step(
-        &mut game,
-        &target,
-        TARGET,
-        now + 20,
-        "Postman: Trail of Mail",
-    );
+    talk_step(&mut game, &postchug, POSTCHUG, now + 20, "Trail of Mail: Postchug");
+    talk_step(&mut game, &target, TARGET, now + 25, "Trail of Mail: Emahl");
     let end = release_end_screen(&mut game, &target, QUEST, TARGET, END_TEXT, now + 30);
     assert_eq!(end_screen_reward(&end), (5, 5));
     let items = game.state().inventory.items;
@@ -167,10 +164,77 @@ fn a_new_player_learns_postman_at_flitter_and_is_paid_for_trail_of_mail() {
     let mut game = fixture.reload_serialized(&game);
     assert_eq!(saved(&game), paid, "relog changed the save");
     let menu = interact(&mut game, &trainer, TRAINER, now + 60);
-    let choice = menu_option(&menu, BECOME_A_POSTMAN);
-    let again = send(&mut game, &trainer, &npc_select(TRAINER, choice), now + 61);
-    assert!(!again.changed && said(&again, "already know"));
+    assert!(npc_quest_chain::find_menu_option(&menu, BECOME_A_POSTMAN).is_none());
+    assert_refused(&mut game, &trainer, &npc_select(TRAINER, choice), now + 61, "retired lesson");
     assert_eq!(saved(&game), paid, "a second lesson changed the save");
+}
+
+#[test]
+fn blacksmith_rank_recipes_arrive_with_the_lesson_not_the_postman_quest() {
+    use npc_quest_chain::{breadcrumb_start, find_menu_option, pending_turnin};
+
+    const FELIPE: u64 = 9_000_000_086;
+    const SMITTY: u64 = 9_000_000_206;
+    const REFERRAL: u32 = 3_130_001;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("recipes.json");
+    job_playtest::install_starter_outfits(fixture.path());
+    let felipe = at(FELIPE, "sanctuary.json");
+    let smitty = at(SMITTY, "snowhill.json");
+    let updates = |out: &Outcome, op| out.replies.iter().filter(|p| p.starts_with(&[63, 0, op])).count();
+
+    for order in [[SMITTY, FELIPE], [FELIPE, SMITTY]] {
+        let mut game = fixture.game(None);
+        let initial = game.state().learned_recipes;
+        let mut now = 1_000;
+        for trainer in order {
+            let before = game.state().learned_recipes;
+            if trainer == SMITTY {
+                let menu = interact(&mut game, &smitty, SMITTY, now);
+                let smith = menu_option(&menu, 412_314);
+                let miner = menu_option(&menu, 139_748);
+                let lesson = send(&mut game, &smitty, &npc_select(SMITTY, smith), now + 1);
+                assert!(lesson.changed && unlocked(&game).contains(&16));
+                assert_eq!(updates(&lesson, 5), 1, "one complete recipe book");
+                assert_eq!(updates(&lesson, 1), 0, "no individual recipe popups");
+                let learned = game.state().learned_recipes;
+                for recipe in [194, 195, 197, 199, 203] {
+                    assert!(!before.contains(&recipe) && learned.contains(&recipe));
+                }
+                assert!(!learned.contains(&187), "Motorsmith Gloves require their quest");
+                let menu = interact(&mut game, &smitty, SMITTY, now + 2);
+                assert_eq!(find_menu_option(&menu, 412_314), None);
+                assert_eq!(menu_option(&menu, 139_748), miner, "Miner keeps its own option");
+                assert_refused(&mut game, &smitty, &npc_select(SMITTY, smith), now + 3, "old lesson");
+                assert!(!unlocked(&game).contains(&14));
+            } else {
+                send(&mut game, &felipe, &breadcrumb_start(1964), now);
+                let accepted = accept(&mut game, &felipe, REFERRAL, now + 1);
+                let menu = interact(&mut game, &felipe, FELIPE, now + 2);
+                let choice = menu_option(&menu, BECOME_A_POSTMAN);
+                let lesson = send(&mut game, &felipe, &npc_select(FELIPE, choice), now + 3);
+                assert!(lesson.changed && unlocked(&game).contains(&POSTMAN));
+                assert_eq!(pending_turnin(&game), Some(REFERRAL));
+                let paid = finish_quest(&mut game, &felipe, REFERRAL, ADVENTURER, 5, 0, now + 4);
+                let switched = send(&mut game, &felipe, &select_job(POSTMAN), now + 5);
+                assert_eq!(active_job(&game), POSTMAN);
+                for out in [&accepted, &lesson, &paid, &switched] {
+                    assert_eq!(updates(out, 1) + updates(out, 5), 0, "not a recipe source");
+                }
+                assert_eq!(game.state().learned_recipes, before);
+            }
+            now += 100;
+        }
+        let saved_book = game.state().learned_recipes;
+        assert!(initial.is_subset(&saved_book));
+        let mut back = fixture.reload_serialized(&game);
+        assert_eq!(back.state().learned_recipes, saved_book);
+        let menu = interact(&mut back, &felipe, FELIPE, now);
+        assert_eq!(find_menu_option(&menu, BECOME_A_POSTMAN), None);
+        for piece in CHEST_AND_LEGS {
+            assert_eq!(owned(&back, piece), 1);
+        }
+    }
 }
 
 /// A quest that pays (`rewards[].job_xp`) or gates (`job`) a profile no player can

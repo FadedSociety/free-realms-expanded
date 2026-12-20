@@ -511,7 +511,9 @@ fn interacting_with_a_landed_coin_drop_updates_the_wallet_once() {
         .find(|&guid| osfr_tools::encounter::is_pickup_guid(guid))
         .expect("a coin pile offers interaction after landing");
     let request = interact(pile);
-    game.handle_in_world(&request, &far, now + 1).unwrap();
+    let is_toast = |p: &Vec<u8>| p.starts_with(&[50, 0, 1]);
+    let missed = game.handle_in_world(&request, &far, now + 1).unwrap();
+    assert!(!missed.replies.iter().any(is_toast));
     assert_eq!(game.state().inventory.coins, before);
     let take = game.handle_in_world(&request, &location, now + 2).unwrap();
     assert!(take.changed);
@@ -523,8 +525,16 @@ fn interacting_with_a_landed_coin_drop_updates_the_wallet_once() {
         .collect();
     assert_eq!(balances, [before + amount]);
     assert_eq!(game.state().inventory.coins, before + amount);
-    game.handle_in_world(&request, &location, now + 3).unwrap();
-    game.tick(&location, now + 200).unwrap();
+    let mut notices = take.replies.iter().filter(|p| is_toast(p));
+    let notice = notices.next().expect("the collector sees the amount earned");
+    assert_eq!(&notice[4..8], &amount.to_le_bytes());
+    assert_eq!(&notice[8..12], &[0; 4], "a pile does not award stars");
+    assert_eq!(&notice[40..48], &pile.to_le_bytes());
+    assert_eq!(&notice[48..56], &location.guid.to_le_bytes());
+    assert!(notices.next().is_none());
+    let repeated = game.handle_in_world(&request, &location, now + 3).unwrap();
+    let walked = game.tick(&location, now + 200).unwrap();
+    assert!(!repeated.replies.iter().chain(&walked.replies).any(is_toast));
     assert_eq!(game.state().inventory.coins, before + amount);
     assert_eq!(game.pile_coins(), amount);
 }

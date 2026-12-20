@@ -8735,10 +8735,23 @@
               "evidence": "Better Late Than Never (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_better_late_than_never_5e51b1)."
             }
           ]
+        },
+        {
+          "quest_id": 3958539,
+          "title": "Stolen Turnips",
+          "title_string_id": 4563,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Stolen_Turnips_106d6b71.html"
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3950045
+        3950045,
+        3958539
       ],
       "quests_given_text": [
         "The turnip retrieval quest in Snowy Canyon (client 636790647); \"Cinn's Request\" (title 647807268, NOT LIVE in one variant 320834269)."
@@ -8978,12 +8991,8 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Mayor's helpers, residents and the Crystal Barrier, row 90; source cell: [client][video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Mayor's helpers, residents and the Crystal Barrier, row 90; source cell: [client][video]"
+            "kind": "wiki",
+            "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Stolen_Turnips_106d6b71.html"
           }
         ],
         "quest_ids_given": [
@@ -12923,17 +12932,55 @@
               "evidence": "title_string_id corrected from raw locale hash 1601137499 to Global.Text id 22526 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3150002,
+          "title": "Warrior: Warrior Warm-up",
+          "title_string_id": 77223,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Dewey offer 77222 and title 77223."
+            }
+          ]
+        },
+        {
+          "quest_id": 3150003,
+          "title": "Warrior: Warrior's Rites",
+          "title_string_id": 70893,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Dewey offer 91716 and title 70893."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3150001,
+        3150002,
+        3150003,
         3150025
       ],
       "quests_given_text": [
         "Becoming a Warrior, Warrior: Warrior Warm-up, Warrior: Warrior's Rites (wiki). Unlocks the Warrior job."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3150002,
+          "title": "Warrior: Warrior Warm-up",
+          "title_string_id": 77223,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "91276: return to Dewey after defeating the Frostfang Snarlers."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "91276: return to Dewey after defeating the Frostfang Snarlers.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -14552,8 +14599,20 @@
       "quests_given_text": [
         "Warrior: Achieve Level 20, Warrior: Hero in the Making, Warrior: A Magical Boost (wiki)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3150020,
+          "title": "Warrior: Steele is Useful",
+          "title_string_id": 71498,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 4: level 15 to 20 (Sir Whittington, Snowhill, Fastvi), row W20; name 'Warrior: Steele is Useful'; title id cell ucdt 2853049443 / ugdt 2341920470"
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -14937,8 +14996,8 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 4: level 15 to 20 (Sir Whittington, Snowhill, Fastvi), row W20; name 'Warrior: Steele is Useful'; title id cell ucdt 2853049443 / ugdt 2341920470"
           }
         ],
         "quests_accepted_reason": [
@@ -15056,10 +15115,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AFastvi_Frostflutter"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate greeting identified for Fastvi Frostflutter; keep the quest dialogue rather than borrowing another speaker’s greeting."
+          }
         ]
       },
       "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_file_name": "fairy_druid_m.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
       "npc_id": 9500000746,
@@ -17464,40 +17530,12 @@
           "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3110012 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row B4; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+              "evidence": "fr_mob_Frostpetal_1847bc24.html and fr_quest_Ninja_Return_to_the_Mentor_8555b1db.html: Frostpetal starts Return to the Mentor."
             },
             {
               "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 769699029 to Global.Text id 78873 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "Global.Text 78872–73: return to Ty and explain the situation."
             }
           ]
         },
@@ -17525,8 +17563,24 @@
       "quests_given_text": [
         "Meet the Mayor! and Ninja: Return to the Mentor (wiki). Appears in Ninja: Troubled Waters and Snowhill Secret Society (wiki). Sends new arrivals to the town's helpers: \"Did Frostpetal send you? I could indeed use your help\" (client 2115880896, 2441022007); the Ninja kidnapping lead \"Speak to Frostpetal for more information on the kidnappings in Snowhill\" (1145256149)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3110011,
+          "title": "Ninja: Troubled Waters",
+          "title_string_id": 78869,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Ninja_Troubled_Waters_86134683.html: Return to Frostpetal after the Bat Cave rescues."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90510–11 name Frostpetal; 78871 thanks the player for rescuing the captives."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -17842,70 +17896,14 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 27; source cell: [client][video][wiki]"
           },
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3110012 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row B4; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "fr_mob_Frostpetal_1847bc24.html: Starts Ninja: Return to the Mentor."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 2: level 5 to 10 (Chloe, then Snowhill), row B5; name 'Ninja: Return to the Mentor'; title id cell ucdt 769699029 / ugdt 2876463241"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) quest id 3110012 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row B4; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "(R) 3110012 is the local key for Ninja: Return to the Mentor, listed under Starts on fr_mob_Frostpetal_1847bc24.html."
           }
         ],
         "quests_given_text": [
@@ -17924,14 +17922,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 90510–11: return to Frostpetal with the findings."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Ninja_Troubled_Waters_86134683.html names the final hand-in to Frostpetal."
           }
         ],
         "vendor_stock": [
@@ -19431,11 +19429,18 @@
             "kind": "client",
             "evidence": "../lab/working/OSFR.Client/OSFR Client/Resources/Models.txt row 966 = human_m_gerold.agr (line 967); the client's model table maps this id to this body."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Gerold’s 104148, 104149, 104152 and 104153 are quest-specific replies and offers, not an established standalone greeting."
+          }
         ]
       },
       "heading": -1.39930999,
       "model_id": 966,
-      "model_file_name": "human_m_gerold.agr"
+      "model_file_name": "human_m_gerold.agr",
+      "greeting_reason": "Gerold’s 104148, 104149, 104152 and 104153 are quest-specific replies and offers, not an established standalone greeting."
     },
     {
       "npc_id": 9500000750,
@@ -28524,12 +28529,375 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103865 places Morgulg near the Snowhill warpstone. Lines 103851 and 103861 cover the missing wand and its return."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Morgulg_bf6e79b8.html: location varies with the Wizard line. fr_quest_Wizard_Lost_Student_c3a9a187.html: meet him at the warpstone, return the wand in Snowhill."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+          }
         ]
       },
       "heading": -2.052103,
       "model_id": 221,
       "model_file_name": "chugawug_m_02.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_gate": {
+        "unless_quest": 3160015,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "npc_id": 9600000315,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Morgulg",
+      "name_reason": null,
+      "name_string_id": 37306,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 37306
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Yaren’s student lost on his way to Merry Vale"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "fr_mob_Morgulg_bf6e79b8.html: location varies with the Wizard line. fr_quest_Wizard_Lost_Student_c3a9a187.html: meet him at the warpstone, return the wand in Snowhill."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [
+        "None as giver. Target of Wizard: Student Profits and Wizard: Lost Student."
+      ],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Return his wand here; Yaren receives the final report.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "services": [],
+      "services_reason": "The regional row lists no distinct service.",
+      "position": [
+        46.75,
+        31.6094,
+        370.0
+      ],
+      "position_w": null,
+      "rotation": [
+        0,
+        0.955943,
+        0,
+        0.293554
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 103865 places Morgulg near the Snowhill warpstone. Lines 103851 and 103861 cover the missing wand and its return."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Morgulg_bf6e79b8.html: location varies with the Wizard line. fr_quest_Wizard_Lost_Student_c3a9a187.html: meet him at the warpstone, return the wand in Snowhill."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same model, name and region as Morgulg 9000000154."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 103865 places Morgulg near the Snowhill warpstone. Lines 103851 and 103861 cover the missing wand and its return."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Morgulg_bf6e79b8.html: location varies with the Wizard line. fr_quest_Wizard_Lost_Student_c3a9a187.html: meet him at the warpstone, return the wand in Snowhill."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep one visible Morgulg until the wand changes hands. Warpstone shoulder facing POI 3, FabledRealms_4_0.gcnk next to dais 1254790028. Position and facing not recorded."
+          }
+        ]
+      },
+      "heading": 2.545708,
+      "model_id": 221,
+      "model_file_name": "chugawug_m_02.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_gate": {
+        "quest": 3160015,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      }
     },
     {
       "npc_id": 9000000155,
@@ -28621,8 +28989,20 @@
       "quests_given_text": [
         "Warrior: Warrior's Rites (hosts), Warrior: One With Your Weapon (wiki). Also an older errand sending the player to Gorg, Bertie and Brody Sparfist (client 241976108)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3150003,
+          "title": "Warrior: Warrior's Rites",
+          "title_string_id": 70893,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "91714: return to Morninglory after the Yeti Bouncers, not Dewey."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "91714: return to Morninglory after the Yeti Bouncers, not Dewey.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -32900,6 +33280,38 @@
           ]
         },
         {
+          "quest_id": 3110014,
+          "title": "Contract: Sharp Claws and Sharper Swords",
+          "title_string_id": 388404,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 3: level 10 to 15 (Ty, then Sakka), row D1; name 'Contract: Sharp Claws and Sharper Swords'; title id cell ucdt 1061584715 / ugdt 1720151834"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Contract: Sharp Claws and Sharper Swords: 30 175 As a ninja, defeat Cray Marauders and Fleetfoot Ninjas. Defeat Cray Marauders - 0/24 Defeat Fleetfoot Ninjas - 0/6 Return to Ree Peatpants."
+            }
+          ]
+        },
+        {
+          "quest_id": 3110019,
+          "title": "Contract: Fending off the Floren",
+          "title_string_id": 388408,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Band 4: level 15 to 20 (Sakka, then Michi), row F1; name 'Contract: Fending off the Floren'; title id cell ucdt 3152737592 / ugdt 119447850"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Contract: Fending off the Floren: 30 250 Defeat the following creatures in Floren Forest Defeat 20 Feisty Floren Defeat 20 Floren Defeat the Great White Snake Defeat 30 Snakes."
+            }
+          ]
+        },
+        {
           "quest_id": 3110025,
           "title": "Contract: Spirits and Spider Trainers",
           "title_string_id": 388412,
@@ -32950,6 +33362,8 @@
       ],
       "quest_ids_given": [
         3110008,
+        3110014,
+        3110019,
         3110025
       ],
       "quests_given_text": [
@@ -34886,6 +35300,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "vokALCeGZqY 0–10s: Snowhill Sampson hovers beside the picnic tables, with dark hair, violet eyes and veined wings, matching his card. Not the wingless human model 836."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt line 399: fairy_sanctuary_m_01.adr resolves sanctuary-m-02 to fairy_sanctuary_m_02.dds. Images.txt 11414: icon_ui_combatstart_panelgraphic_sampsonidlefist.dds."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
         }
       ],
       "field_sources": {
@@ -35285,14 +35711,30 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "vokALCeGZqY 0–10s: Snowhill Sampson hovers beside the picnic tables, with dark hair, violet eyes and veined wings, matching his card. Not the wingless human model 836."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt line 399: fairy_sanctuary_m_01.adr resolves sanctuary-m-02 to fairy_sanctuary_m_02.dds. Images.txt 11414: icon_ui_combatstart_panelgraphic_sampsonidlefist.dds."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46075 (same name)"
+            "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "vokALCeGZqY 0–10s: Snowhill Sampson hovers beside the picnic tables, with dark hair, violet eyes and veined wings, matching his card. Not the wingless human model 836."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt line 399: fairy_sanctuary_m_01.adr resolves sanctuary-m-02 to fairy_sanctuary_m_02.dds. Images.txt 11414: icon_ui_combatstart_panelgraphic_sampsonidlefist.dds."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46075 (same name)"
+            "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
           }
         ],
         "greeting_reason": [
@@ -35300,11 +35742,26 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "video",
+            "evidence": "vokALCeGZqY 0–10s: Snowhill Sampson hovers beside the picnic tables, with dark hair, violet eyes and veined wings, matching his card. Not the wingless human model 836."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt line 399: fairy_sanctuary_m_01.adr resolves sanctuary-m-02 to fairy_sanctuary_m_02.dds. Images.txt 11414: icon_ui_combatstart_panelgraphic_sampsonidlefist.dds."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
+          }
         ]
       },
-      "model_id": 836,
-      "model_file_name": "human_m_sampson_idlefist.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 398,
+      "model_file_name": "fairy_sanctuary_m_01.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "sanctuary-m-02"
     },
     {
       "npc_id": 9000000195,
@@ -37405,7 +37862,8 @@
       ],
       "roles": [
         "quest_giver",
-        "trainer"
+        "trainer",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -37604,8 +38062,8 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Polished Handle (12000 coins) for Brawler: Paying your Dues.",
+      "vendor_stock_reason": null,
       "services": [
         "Receives copper bars and ore from Miners (Miner: Rush Order). Wiki Snowhill shop list also shows \"Blacksmith Clothing & Tools\"."
       ],
@@ -38101,8 +38559,12 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "client",
+            "evidence": "Global.Text 130865 and 130867: Smitty sells the handle. Global.Text 2958 requires Brawler: Paying your Dues."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR Quest: Brawler: Paying Your Dues (2c61fcb2): 12000 coins for one Polished Handle."
           }
         ],
         "vendor_stock_reason": [
@@ -42957,7 +43419,8 @@
       ],
       "roles": [
         "quest_giver",
-        "trainer"
+        "trainer",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -43062,8 +43525,8 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Blue Singing Crystal and Red Singing Crystal for Warrior: Hero in the Making.",
+      "vendor_stock_reason": null,
       "services": [
         "Sells Singing Crystals to other jobs and smelted copper bars to Blacksmiths (client 1282761605, 3300604268). Holds the crystals for Fastvi's axe (Warrior: A Magical Boost, client 245522932)."
       ],
@@ -43510,8 +43973,8 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "wiki",
+            "evidence": "fr_quest_Warrior_Hero_in_the_Making_4b1541b3: buy both Singing Crystals from Therin in Snowhill for 6000 coins each."
           }
         ],
         "vendor_stock_reason": [
@@ -45570,14 +46033,14 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob:Trina_Turtledove"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 4108 human_f_winterwonderland.agr: '12Days2012 - Quest Giver'. Trina Turtledove (Global.Text 441046) gives all twelve daily quests, 441078-441125."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob:Trina_Turtledove"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 4108 human_f_winterwonderland.agr: '12Days2012 - Quest Giver'. Trina Turtledove (Global.Text 441046) gives all twelve daily quests, 441078-441125."
           }
         ],
         "greeting_reason": [
@@ -45593,8 +46056,8 @@
           }
         ]
       },
-      "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "model_id": 4108,
+      "model_file_name": "human_f_winterwonderland.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -50222,9 +50685,9 @@
       "position_w": 1.0,
       "rotation": [
         0.0,
+        0.06009876100911965,
         0.0,
-        0.0,
-        1.0
+        0.9981924358184492
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -50238,9 +50701,9 @@
       ],
       "capture_match": null,
       "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [304.323, 27.237, 411.556]: it stood 1.5 m from Tevin; the new spot is on walkable ground clear of props and other bodies. (R) PL-A npc-placement-a, 2026-11-12: moved from [306.406975, 26.7849, 409.397981]: it stood 12 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at a Sanctuary-main Lua spawn: ../lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3967 spawnNpcWithGuid(33772, 100000033772); Sanctuary-main-20261019 src/Resources/Npcs.json Id=33772; the new spot is on walkable ground clear of props and other bodies.",
-      "heading": 0.0,
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "heading": 0.120269996,
+      "model_id": 41,
+      "model_file_name": "fairy_f_01.adr",
       "source": [
         {
           "kind": "wiki",
@@ -50431,7 +50894,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
           }
         ],
         "placement": [
@@ -50473,19 +50936,19 @@
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
           }
         ],
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie female NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
           }
         ],
         "greeting_reason": [
@@ -50493,9 +50956,23 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33772 (Scarlet Shadeveil, NameId=36923); src/Scripts/Zone/FabledRealms.lua:3967. Same name and horizontal position; ground height retained."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "01",
+      "tint_alias": "mahogany"
     },
     {
       "npc_id": 9600000007,
@@ -50560,9 +51037,9 @@
       "position_w": 1.0,
       "rotation": [
         0.0,
+        0.5305976342375295,
         0.0,
-        0.0,
-        1.0
+        0.8476238260817925
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -50576,9 +51053,9 @@
       ],
       "capture_match": null,
       "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [259.155, 23.6739, 355.478]: it stood 91 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at a Sanctuary-main Lua spawn: ../lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3882 spawnNpcWithGuid(33664, 100000033664); Sanctuary-main-20261019 src/Resources/Npcs.json Id=33664; the new spot is on walkable ground clear of props and other bodies.",
-      "heading": 0.0,
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "heading": 1.11861096,
+      "model_id": 490,
+      "model_file_name": "fairy_m_old_02.adr",
       "source": [
         {
           "kind": "wiki",
@@ -50769,7 +51246,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33664 (Milus Featherfeet, NameId=72171); src/Scripts/Zone/FabledRealms.lua:3882. Same name and horizontal position; ground height retained."
           }
         ],
         "placement": [
@@ -50811,25 +51288,357 @@
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33664 (Milus Featherfeet, NameId=72171); src/Scripts/Zone/FabledRealms.lua:3882. Same name and horizontal position; ground height retained."
           }
         ],
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie male NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33664 (Milus Featherfeet, NameId=72171); src/Scripts/Zone/FabledRealms.lua:3882. Same name and horizontal position; ground height retained."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie male NPCs"
+            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33664 (Milus Featherfeet, NameId=72171); src/Scripts/Zone/FabledRealms.lua:3882. Same name and horizontal position; ground height retained."
           }
         ],
         "greeting_reason": [
           {
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
+          }
+        ]
+      },
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9600000013,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Jimmy Squarefeet",
+      "name_reason": null,
+      "name_string_id": 390831,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 390831
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Show magician"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2327; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3584 (ModelId=659, ModelFileName=fairy_m_freestyle_10.agr, NameId=390831)."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958540,
+          "title": "Chilly the Angry Snowman",
+          "title_string_id": 390745,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Chilly_the_Angry_Snowman_88f8681d.html"
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958540
+      ],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": null,
+      "vendor_stock": null,
+      "vendor_stock_reason": null,
+      "services": [],
+      "services_reason": null,
+      "position": [
+        393.2258,
+        43.83432,
+        501.6259
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Bind Jimmy to existing Snowhill spawn 100000003584; matching Sanctuary placement and client name.",
+      "heading": -2.623735,
+      "model_id": null,
+      "model_file_name": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2327; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3584 (ModelId=659, ModelFileName=fairy_m_freestyle_10.agr, NameId=390831)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: Jimmy Squarefeet, Snowhill."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "name": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: Jimmy Squarefeet, Snowhill."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2327; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3584 (ModelId=659, ModelFileName=fairy_m_freestyle_10.agr, NameId=390831)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: Jimmy Squarefeet, Snowhill."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: Jimmy Squarefeet, Snowhill."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fanbyte-fr-full-20261112/pages/fr/fr_quest_Chilly_the_Angry_Snowman_88f8681d.html"
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: Jimmy Squarefeet, Snowhill."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2193, src/Resources/Npcs.json:13546; Jimmy Squarefeet 3584, model 659, name 390831. Position and heading agree with the existing actor 100000003584."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key linked to the existing legacy actor by client name 390831 and position; do not spawn a second Jimmy."
           }
         ]
       },
@@ -51666,6 +52475,527 @@
         ]
       },
       "heading": 0.0
+    },
+    {
+      "npc_id": 9500005645,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Ernest McScuttle",
+      "name_reason": null,
+      "name_string_id": 409211,
+      "name_string_ids": [
+        {
+          "table": "ucdt",
+          "id": 2555994620
+        },
+        {
+          "table": "ugdt",
+          "id": 2273948887
+        }
+      ],
+      "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Wintery Basin fishing crew"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3070039,
+          "title": "Fisherman: Partner Up",
+          "title_string_id": 412144,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 35; name 'Fisherman: Partner Up'; title id cell 672407544 / 2964345589"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) quest id 3070039 is a stable batch key; the guide does not provide a numeric server quest id"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) source explicitly says after row 34; mapped that page label to the preceding batch content key"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            },
+            {
+              "kind": "client",
+              "evidence": "title_string_id corrected from raw locale hash 672407544 to Global.Text id 412144 (content_check text_raw_hash, 2026-10-15)"
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070039
+      ],
+      "quests_given_text": [
+        "Fisherman: Partner Up"
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3070038,
+          "title": "Fisherman: Joining Big J's Crew",
+          "title_string_id": 410500,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "410520: Let Ernest know you are done blasting the ice patches.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "services": [],
+      "services_reason": "The regional row lists no distinct service.",
+      "position": [
+        384.5,
+        98.1,
+        125.9
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.7071068,
+        0.0,
+        0.7071068
+      ],
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "low",
+      "placement_candidates": [
+        {
+          "poi_id": 130,
+          "poi_name": "Wintery Basin",
+          "match_score": 14
+        }
+      ],
+      "capture_match": null,
+      "position_reason": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "services": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "410516/410520/412148: Ernest in Wintery Basin. POI 130, fishing node at (384.02,98.14,128.22), Models.txt 1586, name 409211."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate camp contact for the Basin quests, near Hilbert. Offset from the fishing node and heading are inferred."
+          }
+        ]
+      },
+      "model_id": 1586,
+      "model_file_name": "fairy_m_ernest_mcscuttle.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     }
   ]
 }

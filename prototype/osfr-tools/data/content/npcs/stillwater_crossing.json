@@ -506,6 +506,529 @@
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
+      "npc_id": 9000000029,
+      "id_kind": "reconstructed_from_job_reference",
+      "reference_ids": [
+        9000000029,
+        9000000255
+      ],
+      "name": "Bowman Bilter",
+      "name_reason": null,
+      "name_string_id": 77805,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 77805
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Stillwater Crossing",
+      "zone_id": 14,
+      "zone_reason": null,
+      "region_pages": [
+        "Stillwater Crossing"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Archer trainer"
+      ],
+      "roles": [
+        "quest_giver",
+        "trainer"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Southeast of Stillwater Crossing, along the eastern shore of the lake above Blackspore Swamp.",
+        "Just outside Passwind Pass at the northern entrance to Blackspore."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3010021,
+          "title": "Archer: Suspicious Smugglers",
+          "title_string_id": 77822,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77821 offer, 77822 plural title, 77823 synopsis, 115635 active instruction and 77824 close."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:11-19 follows A Stunning Effect (client 77807 A Piercing Attack), then Animal Investigation."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010022,
+          "title": "Archer: Animal Investigation",
+          "title_string_id": 77827,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77826 Bilter, 77827 title, 77828 tracker, 77829 Miles closing; 77857/77859 are reminders, not additional steps."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:11-19: Bilter to Miles, after Suspicious Smugglers and before Prevention First."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010024,
+          "title": "Archer: Achieve Level 15",
+          "title_string_id": 387333,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387332 offer, 387333 title, 387334 synopsis, 387337 active instruction, 387335 close and 387342 wait text."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:11-21: follows Prevention First. Cutting Out the Buyers and No Boundaries on Bounties are separate, not steps."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010026,
+          "title": "Archer: Cutting Out the Buyers",
+          "title_string_id": 78436,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78435-78437: Bowman Bilter sends the Archer to Grexan's Camp and then to Orson."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:11-20: Bilter starts the quest after Achieve Level 15."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010034,
+          "title": "Archer: Attack From Above",
+          "title_string_id": 78494,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+            }
+          ],
+          "relation": "gives"
+        }
+      ],
+      "quest_ids_given": [
+        3010021,
+        3010022,
+        3010024,
+        3010026,
+        3010034
+      ],
+      "quests_given_text": [
+        "Archer: Suspicious Smugglers follows Archer: A Piercing Attack.",
+        "Archer: Animal Investigation sends the player to Mr. Miles.",
+        "Archer: Achieve Level 15 follows Archer: Prevention First.",
+        "Archer: Cutting Out the Buyers sends the player to Orson.",
+        "Archer: Attack From Above"
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3010020,
+          "title": "Archer: A Piercing Attack",
+          "title_string_id": 77807,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77815 Speak with Bowman Bilter; 77809 welcomes the new archer recruit."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:11-19: speak to Bowman Bilter after five Cray Marauders."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010021,
+          "title": "Archer: Suspicious Smugglers",
+          "title_string_id": 77822,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 77837 near Passwind Pass."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:15-16: return to Bilter at the northern entrance to Blackspore."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010023,
+          "title": "Archer: Prevention First",
+          "title_string_id": 78404,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 78428 gives his location, 78406 thanks the player for the zoo work."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:16: return to Bowman Bilter."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010024,
+          "title": "Archer: Achieve Level 15",
+          "title_string_id": 387333,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77836 Return to Bowman Bilter; 387337 explicitly sends the rank-15 Archer back to Bilter."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Achieve_Level_15_61c069a6.html:16: return after the rank gate."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010034,
+          "title": "Archer: Attack From Above",
+          "title_string_id": 78494,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "vendor_stock": null,
+      "vendor_stock_reason": "The Archer trainer page lists no stock.",
+      "services": [],
+      "services_reason": "No distinct service documented.",
+      "position": [
+        -1518.924,
+        -48.63142,
+        1086.806
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.15058648902024,
+        0.0,
+        0.9885968386175211
+      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726 places 2983 outside Passwind Pass. This is a Legacy transform, not a retail capture.",
+      "heading": -0.302323,
+      "model_id": 575,
+      "model_file_name": "fairy_m_freestyle_04.agr",
+      "greeting_reason": "(R) Global.Text 77809 closes A Piercing Attack; 77821 opens Suspicious Smugglers. No independent ambient greeting established.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json:10450-10454: 2983 Bowman Bilter, NameId 77805, ModelId 575. src/Scripts/Zone/FabledRealms.lua:1726: spawn 100000002983."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 77805, 77806, 77815 and 77837; Resources/Models.txt:576."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:20-27: Pixie, Stillwater Crossing, eastern shore above Blackspore. freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:63: northern entrance to Blackspore."
+        },
+        {
+          "kind": "video",
+          "evidence": "MUEEW7qECRI 126s shows Bowman Bilter's active quest marker, kf6MdJ9dguw 68s a return to Bilter at rank 15. Neither establishes the exact transform or model."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Archer.md trainer Bowman Bilter (9000000029) and quest giver Bowman Bilter (9000000255, rows 19, 20, 22, 24, 32) match the same unique Legacy name and the same five quests already keyed to 9000000029 in archer.json. Preserve one regional body in place of extra 100000002983."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) jobs.json Archer trainer 9000000029, also the giver of 3010021. Not a retail actor ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Existing Archer trainer reference, not the Legacy spawn GUID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Archer.md trainer reference 9000000029 and quest reference 9000000255: Suspicious Smugglers, Animal Investigation, Achieve Level 15, Cutting Out the Buyers and Attack From Above are 3010021, 3010022, 3010024, 3010026 and 3010034, all with giver 9000000029."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77805 Bowman Bilter."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:10450-10454 identifies him by name."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:10451 NameId 77805."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77805 Bowman Bilter."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77805 agrees with Legacy 2983."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:24: Stillwater Crossing, southeast of town."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) zones.json regional key 14 for Stillwater Crossing, not an instance."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:24 names Stillwater Crossing."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:24-27: Stillwater Crossing Mobs."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:63: Bowman Bilter's Archer chapter."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:2,27: Archer Job Quest Series; notes/Build Guides/Content/Jobs/Archer.md Trainers table."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77806 and 77815 direct a friendly conversation."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77806 and 77837 specify Passwind Pass, north of Blackspore, unlike the Lookout Pointe news at 77810."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:24 places him on the eastern shore; fr_quest_Archer_A_Stunning_Effect_7f17a9f3.html:16 specifies the northern entrance."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Suspicious_Smugglers_3b14dd0b.html:11, fr_quest_Archer_Animal_Investigation_9807b52f.html:11, fr_quest_Archer_Achieve_Level_15_61c069a6.html:11 and fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:11 quote Bilter."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Archer keys 3010021, 3010022, 3010024 and 3010026 for titles 77822, 77827, 387333 and 78436. Miles gives Prevention First."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 3010034 for Attack From Above 78494."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "freerealms-wiki/wikitext/16430-46065-fb3ad83055a6.wiki:61-80: A Stunning Effect through Cutting Out the Buyers; fr_quest_Archer_Cutting_Out_the_Buyers_29bad521.html:11 names Orson."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77815, 77836, 90294 and 387337 direct the player to Bilter after the Marauders, the cage, the feed delivery and the level-15 training respectively."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78493–96, 116762, 95025 and 77836: master Archer, defeat Seesharps in Forest Troll Fort and return to Bowman Bilter. 78496 invites a repeat."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Archer_Attack_from_Above_428214cf.html:11–18 and fr_quest_archer_attack_from_above_dd6170.html:197–214: members, repeatable, 12 Troll Seesharps then Bilter, 98 coins. Follows Can You Hit a Bullseye?"
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte Archer: A Stunning Effect, Suspicious Smugglers, Prevention First and Achieve Level 15 name Bowman Bilter as the last contact."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:2,20-27 lists quests, not stock."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:2,20-27 lists quests, not stock."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:2,20-27 lists Archer quests only."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Bowman_Bilter_5b7c4ecb.html:2,20-27 lists Archer quests only."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726, 100000002983."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726 supplies XYZ only."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis quaternion from the heading in FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Unique named Legacy spawn beside Passwind, matching Global.Text 77837; not a recorded retail transform."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726 gives a single transform."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No retail capture match established for Legacy spawn 100000002983."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726 places 2983 outside Passwind Pass."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1726 gives -0.302323 radians."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:10453: ModelId 575."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt:576: 575 fairy_m_freestyle_04.agr."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Neither the closing 77809 nor the offer 77821 establishes a separate ambient greeting."
+          }
+        ]
+      }
+    },
+    {
       "npc_id": 9000000038,
       "id_kind": "reconstructed_from_job_reference",
       "reference_ids": [
@@ -2358,6 +2881,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3030022,
+          "title": "Contract: Hello Fernando",
+          "title_string_id": 388503,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388502 names Fernando Flexsteel in his offer, 388503 is the contract title."
+            }
+          ]
+        },
+        {
           "quest_id": 3030031,
           "title": "Contract: Colder Weather",
           "title_string_id": 388507,
@@ -2400,16 +2935,63 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3030036,
+          "title": "Contract: Local Bounty",
+          "title_string_id": 388511,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html: Fernando Flexsteel, 12 PCA Operatives, 10 Bruisers in the Treasure Trove, 30 coins and 375 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "388510/511/504/513 and 388547-551. 2011 locale hash 24632303 matches Vg1ixZ21KyI; 2014 shortened. 387374 sends player for work while leveling."
+            }
+          ]
+        },
+        {
+          "quest_id": 3030042,
+          "title": "Contract: Troll Brawling",
+          "title_string_id": 388515,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Troll_Brawling_ea9088f7.html explicitly 20/10/2 and Brugo's Fishing Spot once, return to Fernando. Brawler rev 48172 marks members; individual contract page lacks this line."
+            },
+            {
+              "kind": "client",
+              "evidence": "388514/515/504/517, 388557 hash 2369808622 in 2011 and 2014. 2011 names all three Fort roles plus Brugo. Thugawug Sneaks in 388262 are Archer, 388587-599 Caleb/Warrior; neither is a Brawler goal."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3030031
+        3030022,
+        3030031,
+        3030036,
+        3030042
       ],
       "quests_given_text": [
         "Contract: Hello Fernando, Contract: Colder Weather, Contract: Local Bounty, Contract: Troll Brawling (wiki: members only). Level gates elsewhere send the player to him (1845519041, 2232233194, 3769051197, 2731763316). Receives a flier (3482278812)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3030022,
+          "title": "Contract: Hello Fernando",
+          "title_string_id": 388503,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388526 Return to Fernando; 388505 pays off the contract."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "388526 sends the player back to Fernando after Hello Fernando.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -2715,12 +3297,44 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part B. Job trainers and job NPCs, row 49; source cell: [client] [video] [wiki Brawler]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html: Fernando Flexsteel, 12 PCA Operatives, 10 Bruisers in the Treasure Trove, 30 coins and 375 stars."
+          },
+          {
+            "kind": "client",
+            "evidence": "388510/511/504/513 and 388547-551. 2011 locale hash 24632303 matches Vg1ixZ21KyI; 2014 shortened. 387374 sends player for work while leveling."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Contract_Troll_Brawling_ea9088f7.html explicitly 20/10/2 and Brugo's Fishing Spot once, return to Fernando. Brawler rev 48172 marks members; individual contract page lacks this line."
+          },
+          {
+            "kind": "client",
+            "evidence": "388514/515/504/517, 388557 hash 2369808622 in 2011 and 2014. 2011 names all three Fort roles plus Brugo. Thugawug Sneaks in 388262 are Archer, 388587-599 Caleb/Warrior; neither is a Brawler goal."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
             "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html: Fernando Flexsteel, 12 PCA Operatives, 10 Bruisers in the Treasure Trove, 30 coins and 375 stars."
+          },
+          {
+            "kind": "client",
+            "evidence": "388510/511/504/513 and 388547-551. 2011 locale hash 24632303 matches Vg1ixZ21KyI; 2014 shortened. 387374 sends player for work while leveling."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Contract_Troll_Brawling_ea9088f7.html explicitly 20/10/2 and Brugo's Fishing Spot once, return to Fernando. Brawler rev 48172 marks members; individual contract page lacks this line."
+          },
+          {
+            "kind": "client",
+            "evidence": "388514/515/504/517, 388557 hash 2369808622 in 2011 and 2014. 2011 names all three Fort roles plus Brugo. Thugawug Sneaks in 388262 are Archer, 388587-599 Caleb/Warrior; neither is a Brawler goal."
           }
         ],
         "quests_given_text": [

@@ -21,6 +21,27 @@
                   {
                     "kind": "reconstructed",
                     "evidence": "(R) fights/14043.json goal 'main' (scripts/dungeon_fights.py)"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "unHVOx7FzH0 130–146s: Cal defeated, bonus still 0/4."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14043,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) The fight counts the four pages. Credit the optional goal once, not once per page."
                   }
                 ]
               }
@@ -29,7 +50,11 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14043.json (scripts/dungeon_fights.py); not mapped: bonus 'Find and destroy all the brawl club rules!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Main and optional goals map to fights/14043.json. Only Cal gates the exit."
+              },
+              {
+                "kind": "video",
+                "evidence": "(R) Goals map onto fights/14043.json. ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
               }
             ]
           }
@@ -294,6 +319,10 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Goals > Bonus; cited [client] [video fktAs_GRrjM/00632, 00756, okySuCYFTXw/00054] [wiki]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
                 }
               ]
             },
@@ -318,12 +347,112 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Cart and rail",
+              "value": "Follow the passage from the barricade past the cart. Drop from the rail into the lower room. Destroy the Wolf House to stop its reinforcements; look for a glowing rule at the corkboard.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "okySuCYFTXw 0–16s: stationary at the blocked end, initial group ahead. 20–48s: cart, ledge, first lower room, fenced ascent, guard wolf and passage. 52–64s: archery range and last ramp. unHVOx7FzH0 8–104s follows this route past the side rooms without clearing all red dots."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
+                }
+              ]
+            },
+            {
+              "label": "Fenced ramp and fire",
+              "value": "Climb around the fence and follow the bend to the first Hooligan Guard Wolf. Check the fire for a rule before going through the low passage.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
+                }
+              ]
+            },
+            {
+              "label": "Brawl and archery range",
+              "value": "The next room has a mock fight, a Wolf House and a rule by the crates. Pass the second Guard Wolf at the archery targets. Another Wolf House guards the uphill approach; check the cart above the slope for a rule.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Positions fit the minimaps to sg_tavern_cellar tiles (+X north, +Z east) and zone_1202.obs floor triangles, using the gcnk cart, board, fires, corral and target props. Contact dots overlap; exact pack counts, actor variants, rule offsets, yaw and ranges are estimates. Fork g1–g12 retained; its arrival is halfway through the filmed route. Cal is approached, not released by a guard wipe."
+                }
+              ]
+            },
+            {
+              "label": "Wand practice",
+              "value": "Approach Cal to start the lesson. Both pupils turn into ducks before he notices you. You can skip stray enemies and still fight him. Watch for his duck spell, the wand backfiring on him and his zap.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "vYfSo8hBDy0 138–162s: spiral, Sergeant Quackers taunt at 142s, stars at 144s, player restored and wand backfire at 146s, Zap at 150s, red hit -15 and disabled skills at 156s, another spiral at 160–162s."
+                }
+              ]
+            },
+            {
+              "label": "Optional rules and exit",
+              "value": "Use all four Brawl Club Rules to earn a piece of clothing for your combat job. Defeating Cal opens the Exit even with no pages collected. Use the door to finish.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "1glY4phUS-w 130–142s: Cal bar, 88 coins, open door, bar stays at zero. ADuqe93Ric8 130–136s: Sci-Fi Mystery Chest, Exit by X, then results; 152s: score 1,580,000, 36 coins, 108 stars, Hen Feather Archer Quiver and member 88. unHVOx7FzH0 154s and IJyr4jGZ834 164s: class wheel, potions and coins."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "FR Place:Tavern Cellar: two Hooligan Guard Wolves at 35 coins each, member bonus 88; rule gear is Hen Feather, Saved by the Bell, Stable Condition, Kusa, Standard Action or Novice Wizard by job. Return to Sender: stolen mail only during the quest; Medic Supply Recovery: recover the supply and return to Terrence as a Medic."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
+              "kind": "video",
+              "evidence": "okySuCYFTXw 0–16s: stationary at the blocked end, initial group ahead. 20–48s: cart, ledge, first lower room, fenced ascent, guard wolf and passage. 52–64s: archery range and last ramp. unHVOx7FzH0 8–104s follows this route past the side rooms without clearing all red dots."
+            },
+            {
+              "kind": "video",
+              "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
+            },
+            {
+              "kind": "video",
+              "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Tavern Cellar.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) Positions fit the minimaps to sg_tavern_cellar tiles (+X north, +Z east) and zone_1202.obs floor triangles, using the gcnk cart, board, fires, corral and target props. Contact dots overlap; exact pack counts, actor variants, rule offsets, yaw and ranges are estimates. Fork g1–g12 retained; its arrival is halfway through the filmed route. Cal is approached, not released by a guard wipe."
             }
           ]
         },
@@ -335,22 +464,34 @@
                 "Cal"
               ],
               "description": {
-                "value": "Cal, leader of the hooligans | Uses a wand. Client ability and effect names: \"Cal's Wand\", \"Cal's Wand Chain Effect\", \"Cal's Wand Duck Attack\", \"Cal's Wand Backfired\" (the wand backfires on him), \"Tavern Cellar - Cal wand blast\", \"Tavern Cellar - Cal wand practice\", \"tavern cellar - boss wand backfire\", \"Tavern Cellar - Cal Group heal\", \"Tavern Cellar - Molotov throw\", \"Tavern Cellar - mock fight ability A to D\", \"tavern cellar - boss flavor ability\", \"tavern cellar - boss event ability\". | [client loc 1360555798, 988363789, 1437399701, 1835477181, 976593727, 1765153415, 1361890498, 2077025220, 2729755328, 1688595716, 3194315331, 3726626150, 2217972799, 100468382, 3423736233, 471077993, 3515863337, 3227606554]",
+                "value": "Cal, leader of the hooligans | Uses a wand. Client ability and effect names: \"Cal's Wand\", \"Cal's Wand Chain Effect\", \"Cal's Wand Duck Attack\", \"Cal's Wand Backfired\" (the wand backfires on him), \"Tavern Cellar - Cal wand blast\", \"Tavern Cellar - Cal wand practice\", \"tavern cellar - boss wand backfire\", \"Tavern Cellar - Cal Group heal\", \"Tavern Cellar - Molotov throw\", \"Tavern Cellar - mock fight ability A to D\", \"tavern cellar - boss flavor ability\", \"tavern cellar - boss event ability\". | [client loc 1360555798, 988363789, 1437399701, 1835477181, 976593727, 1765153415, 1361890498, 2077025220, 2729755328, 1688595716, 3194315331, 3726626150, 2217972799, 100468382, 3423736233, 471077993, 3515863337, 3227606554] Footage confirms wand practice, transformation, backfire and zap. The other client names do not establish additional casts.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Boss; cited [client `loc 1360555798`, `988363789`, `1437399701`, `1835477181`, `976593727`, `1765153415`, `1361890498`, `2077025220`, `2729755328`, `1688595716`, `3194315331`, `3726626150`, `2217972799`, `100468382`, `3423736233`, `471077993`, `3515863337`, `3227606554`]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "vYfSo8hBDy0 138–162s: spiral, Sergeant Quackers taunt at 142s, stars at 144s, player restored and wand backfire at 146s, Zap at 150s, red hit -15 and disabled skills at 156s, another spiral at 160–162s."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 460,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "460 human_hooligan_boss.adr includes the wrist wand, wand inspection and speech slots; 417 duck_f_01.adr. Global.Text 37485, 37494, 421235, 37492, 37495, 37493, 430227, 421211, 37578, 37571, 37579. Composites 5486 white god beam and 5332 purple transfiguration landing."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tavern Cellar.md does not map Boss to a model ID."
+                    "evidence": "(R) The lit, wand-bearing Cal matches the boss descriptor rather than an unarmed Hooligan."
                   }
                 ]
               },
@@ -368,6 +509,10 @@
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Boss; cited [client `loc 1360555798`, `988363789`, `1437399701`, `1835477181`, `976593727`, `1765153415`, `1361890498`, `2077025220`, `2729755328`, `1688595716`, `3194315331`, `3726626150`, `2217972799`, `100468382`, `3423736233`, `471077993`, `3515863337`, `3227606554`]"
+                },
+                {
+                  "kind": "client",
+                  "evidence": "460 human_hooligan_boss.adr includes the wrist wand, wand inspection and speech slots; 417 duck_f_01.adr. Global.Text 37485, 37494, 421235, 37492, 37495, 37493, 430227, 421211, 37578, 37571, 37579. Composites 5486 white god beam and 5332 purple transfiguration landing."
                 }
               ]
             },
@@ -379,7 +524,7 @@
                 "Hooligan Guard Wolves"
               ],
               "description": {
-                "value": "Hooligans, Wolves, Hooligan Guard Wolves | Video shows \"Hooligan Guard\" and \"Hooligan Guard Wolf\" nameplates. Client names: \"Hooligan Guard\" (loc 2734741738, 3694236271), \"Hooligan Guard Wolf\" (loc 2806269795), \"Hooligan Initiate\" (loc 2682021743). | [wiki] [video fktAs_GRrjM/00686, okySuCYFTXw/00054] [client]",
+                "value": "Hooligans, Wolves, Hooligan Guard Wolves | Video shows \"Hooligan Guard\" and \"Hooligan Guard Wolf\" nameplates. Client names: \"Hooligan Guard\" (loc 2734741738, 3694236271), \"Hooligan Guard Wolf\" (loc 2806269795), \"Hooligan Initiate\" (loc 2682021743). | [wiki] [video fktAs_GRrjM/00686, okySuCYFTXw/00054] [client] Initiates brawl while archers shoot from range. Destroy the Wolf Houses to stop the wolves. Two larger Hooligan Guard Wolves occupy the bend and the archery range.",
                 "reason": null,
                 "source": [
                   {
@@ -393,16 +538,28 @@
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Enemies; cited [wiki] [video fktAs_GRrjM/00686, okySuCYFTXw/00054] [client]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
+                  },
+                  {
+                    "kind": "client",
+                    "evidence": "Models.txt: 203/489 unarmed Hooligans, 517–519 armed variants, 520 human_m_hooligan_archer_02.agr; Global.Text 20016 Sniper Shot. The hooligan_archer preset uses sniper_shot (1102 bow, 600 ms release, 5060 arrow_projectile.adr at 30 m/s, 15501 trail and 15384 impact). 3284 wolf_generic.adr, 1938 sg_spawner_wolf_01.adr, 2001 amb_oneshot_01; composites 16363 orange wolf spawn, 16364 wood/dust despawn and 16391 combat arrow."
                   }
                 ]
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "Multiple models: Hooligans 203/489/517–519, archer 520, wolf 3284, Wolf House 1938.",
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt: 203/489 unarmed Hooligans, 517–519 armed variants, 520 human_m_hooligan_archer_02.agr; Global.Text 20016 Sniper Shot. The hooligan_archer preset uses sniper_shot (1102 bow, 600 ms release, 5060 arrow_projectile.adr at 30 m/s, 15501 trail and 15384 impact). 3284 wolf_generic.adr, 1938 sg_spawner_wolf_01.adr, 2001 amb_oneshot_01; composites 16363 orange wolf spawn, 16364 wood/dust despawn and 16391 combat arrow."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tavern Cellar.md does not map Enemies to a model ID."
+                    "evidence": "(R) Two guard wolves use the same brown wolf body at larger scale. Health and pacing approximate different jobs and builds: 279 and 776 hits in fktAs_GRrjM and unHVOx7FzH0, much larger hits in ADuqe93Ric8. Each active house feeds its own brood every 5 s. Six reserve slots each, no wave gate. Mock punches and barks use the brawl locale; role assignment and exact cadence are inferred."
                   }
                 ]
               },
@@ -428,6 +585,10 @@
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Enemies; cited [wiki] [video fktAs_GRrjM/00686, okySuCYFTXw/00054] [client]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."
                 }
               ]
             }
@@ -448,22 +609,34 @@
                 "Cal"
               ],
               "description": {
-                "value": "Cal, leader of the hooligans | Uses a wand. Client ability and effect names: \"Cal's Wand\", \"Cal's Wand Chain Effect\", \"Cal's Wand Duck Attack\", \"Cal's Wand Backfired\" (the wand backfires on him), \"Tavern Cellar - Cal wand blast\", \"Tavern Cellar - Cal wand practice\", \"tavern cellar - boss wand backfire\", \"Tavern Cellar - Cal Group heal\", \"Tavern Cellar - Molotov throw\", \"Tavern Cellar - mock fight ability A to D\", \"tavern cellar - boss flavor ability\", \"tavern cellar - boss event ability\". | [client loc 1360555798, 988363789, 1437399701, 1835477181, 976593727, 1765153415, 1361890498, 2077025220, 2729755328, 1688595716, 3194315331, 3726626150, 2217972799, 100468382, 3423736233, 471077993, 3515863337, 3227606554]",
+                "value": "Cal, leader of the hooligans | Uses a wand. Client ability and effect names: \"Cal's Wand\", \"Cal's Wand Chain Effect\", \"Cal's Wand Duck Attack\", \"Cal's Wand Backfired\" (the wand backfires on him), \"Tavern Cellar - Cal wand blast\", \"Tavern Cellar - Cal wand practice\", \"tavern cellar - boss wand backfire\", \"Tavern Cellar - Cal Group heal\", \"Tavern Cellar - Molotov throw\", \"Tavern Cellar - mock fight ability A to D\", \"tavern cellar - boss flavor ability\", \"tavern cellar - boss event ability\". | [client loc 1360555798, 988363789, 1437399701, 1835477181, 976593727, 1765153415, 1361890498, 2077025220, 2729755328, 1688595716, 3194315331, 3726626150, 2217972799, 100468382, 3423736233, 471077993, 3515863337, 3227606554] Footage confirms wand practice, transformation, backfire and zap. The other client names do not establish additional casts.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Boss; cited [client `loc 1360555798`, `988363789`, `1437399701`, `1835477181`, `976593727`, `1765153415`, `1361890498`, `2077025220`, `2729755328`, `1688595716`, `3194315331`, `3726626150`, `2217972799`, `100468382`, `3423736233`, `471077993`, `3515863337`, `3227606554`]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "vYfSo8hBDy0 138–162s: spiral, Sergeant Quackers taunt at 142s, stars at 144s, player restored and wand backfire at 146s, Zap at 150s, red hit -15 and disabled skills at 156s, another spiral at 160–162s."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 460,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "460 human_hooligan_boss.adr includes the wrist wand, wand inspection and speech slots; 417 duck_f_01.adr. Global.Text 37485, 37494, 421235, 37492, 37495, 37493, 430227, 421211, 37578, 37571, 37579. Composites 5486 white god beam and 5332 purple transfiguration landing."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tavern Cellar.md does not map Boss to a model ID."
+                    "evidence": "(R) The lit, wand-bearing Cal matches the boss descriptor rather than an unarmed Hooligan."
                   }
                 ]
               },
@@ -481,6 +654,10 @@
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Enemies and boss > Boss; cited [client `loc 1360555798`, `988363789`, `1437399701`, `1835477181`, `976593727`, `1765153415`, `1361890498`, `2077025220`, `2729755328`, `1688595716`, `3194315331`, `3726626150`, `2217972799`, `100468382`, `3423736233`, `471077993`, `3515863337`, `3227606554`]"
+                },
+                {
+                  "kind": "client",
+                  "evidence": "460 human_hooligan_boss.adr includes the wrist wand, wand inspection and speech slots; 417 duck_f_01.adr. Global.Text 37485, 37494, 421235, 37492, 37495, 37493, 430227, 421211, 37578, 37571, 37579. Composites 5486 white god beam and 5332 purple transfiguration landing."
                 }
               ]
             }
@@ -556,6 +733,32 @@
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Tavern Cellar.md > Rewards > Achievements; cited [client] [wiki: Achievements]"
+                  }
+                ]
+              },
+              {
+                "label": "Recorded clear",
+                "value": "1,580,000 points, 36 coins, 108 stars, Hen Feather Archer Quiver, Sci-Fi Mystery Chest and an 88-coin members offer. The chest is not established as a permanent prize.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "1glY4phUS-w 130–142s: Cal bar, 88 coins, open door, bar stays at zero. ADuqe93Ric8 130–136s: Sci-Fi Mystery Chest, Exit by X, then results; 152s: score 1,580,000, 36 coins, 108 stars, Hen Feather Archer Quiver and member 88. unHVOx7FzH0 154s and IJyr4jGZ834 164s: class wheel, potions and coins."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Use the ADuqe93Ric8 clear for fixed coins and stars; a single score does not prove the scoring formula. Five knockouts in unHVOx7FzH0 and ADuqe93Ric8, versus 15 in 1glY4phUS-w. Dungeons_Battles Doc pp. 80–81 lists 49 wheel coins, up to 216 stars and a Battle Item Mystery Pack. Use 49 for the unlabeled Coins slot; keep the filmed potions and original job-specific prizes."
+                  }
+                ]
+              },
+              {
+                "label": "Guard wolf coins",
+                "value": "Two Hooligan Guard Wolves, 35 coins each.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "wiki",
+                    "evidence": "FR Place:Tavern Cellar: two Hooligan Guard Wolves at 35 coins each, member bonus 88; rule gear is Hen Feather, Saved by the Bell, Stable Condition, Kusa, Standard Action or Novice Wizard by job. Return to Sender: stolen mail only during the quest; Medic Supply Recovery: recover the supply and return to Terrence as a Medic."
                   }
                 ]
               }
@@ -1974,14 +2177,30 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) Reward claims do not establish historical server payout policy."
+            },
+            {
+              "kind": "video",
+              "evidence": "1glY4phUS-w 130–142s: Cal bar, 88 coins, open door, bar stays at zero. ADuqe93Ric8 130–136s: Sci-Fi Mystery Chest, Exit by X, then results; 152s: score 1,580,000, 36 coins, 108 stars, Hen Feather Archer Quiver and member 88. unHVOx7FzH0 154s and IJyr4jGZ834 164s: class wheel, potions and coins."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR Place:Tavern Cellar: two Hooligan Guard Wolves at 35 coins each, member bonus 88; rule gear is Hen Feather, Saved by the Bell, Stable Condition, Kusa, Standard Action or Novice Wizard by job. Return to Sender: stolen mail only during the quest; Medic Supply Recovery: recover the supply and return to Terrence as a Medic."
             }
           ]
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Defeat Cal to reveal the door. Approach it and press X or click Exit to finish, even with the rules incomplete.",
             "reason": null,
             "source": [
+              {
+                "kind": "video",
+                "evidence": "1glY4phUS-w 130–142s: Cal bar, 88 coins, open door, bar stays at zero. ADuqe93Ric8 130–136s: Sci-Fi Mystery Chest, Exit by X, then results; 152s: score 1,580,000, 36 coins, 108 stars, Hen Feather Archer Quiver and member 88. unHVOx7FzH0 154s and IJyr4jGZ834 164s: class wheel, potions and coins."
+              },
+              {
+                "kind": "video",
+                "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."
+              },
               {
                 "kind": "video",
                 "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
@@ -2463,6 +2682,18 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Dungeons (Atlas entries, category Dungeon) > Tavern Cellar; cited guide source index"
+          },
+          {
+            "kind": "video",
+            "evidence": "okySuCYFTXw 0–16s: stationary at the blocked end, initial group ahead. 20–48s: cart, ledge, first lower room, fenced ascent, guard wolf and passage. 52–64s: archery range and last ramp. unHVOx7FzH0 8–104s follows this route past the side rooms without clearing all red dots."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Positions fit the minimaps to sg_tavern_cellar tiles (+X north, +Z east) and zone_1202.obs floor triangles, using the gcnk cart, board, fires, corral and target props. Contact dots overlap; exact pack counts, actor variants, rule offsets, yaw and ranges are estimates. Fork g1–g12 retained; its arrival is halfway through the filmed route. Cal is approached, not released by a guard wipe."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 22241 Hooligan Initiate, 37156 initiation bark, 388459 contract, 46768 Stolen Pile of Mail, 384286 Pick up Letters, 384287/384291 Return to Sender drop on death. Keep definition 1404301 and archer 930012 for 3957502 and 1404301/Cal 1404313 for 3090009. Mail and supplies are not the public Brawl Club rules."
           }
         ],
         "enemy_refs": [

@@ -31,9 +31,12 @@
 //! pace, the rival rows, and the order of the guessed coverage-track gates. The Wildwood loop length
 //! (1805 m) matches the capture's lap (the leader's 5388 m to run over three laps).
 //!
-//! ponytail: one pure function of the race clock per racer; the only state is what was already sent.
+//! Traffic is reconstructed. The surveyed route still controls height and the configured pace
+//! is the free-running schedule. Following loses ground; a clear straight lets a driver recover
+//! that loss, never get ahead of schedule. Actual crossings, not the schedule, close AI laps.
 use crate::{
     content::{SourceTag, check_sources},
+    derby::DrivingBank,
     kart_entry::{self, ProxiedVehicle},
     kart_progress_native::{self, ProgressPayload},
     kart_service::{GateRule, KartServiceContent, ScheduledFrame},
@@ -59,6 +62,17 @@ const FLT_MAX_BITS: u32 = 0x7f7f_ffff;
 /// (R) Base of the AI pose clock tail; the capture's is a client clock in the 2.88e9 range.
 const CLOCK_BASE: u32 = 2_881_000_000;
 const BIG: f64 = 1.0e9;
+
+// (R) A one-second look ahead and lane change. The speedster/zipster collision body is
+// 2.10 x 3.68 m; the moving Wildwood 33/5s show aligned passes ~3 m apart (slots 2/3).
+const PREVIEW_S: f64 = 1.0;
+const LANE_M: f64 = 3.0;
+const GAP_M: f64 = 4.0;
+// Retail racing 33/5, frames 38225..38633: slot 2 switches from 0x40 to 0x44
+// (apart from slot bits) for 2.49 s, 35 -> 37.5 m/s. Slot 6 also has 2.44 s runs.
+const BOOST_MS: u64 = 2_500;
+const BOOST_MPS: f64 = 2.5;
+const BOOST_BIT: u8 = 4;
 
 fn d_pose() -> u64 {
     50
@@ -131,6 +145,19 @@ pub struct AiVehicleSpec {
     pub block_hex: String,
 }
 
+/// Grid poses are spawn poses, not the moving vehicle's road clearance. The approach
+/// starts at the grid and runs once; lap heights are keyed by horizontal arc metres.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Road {
+    grid_y: Option<[f64; MAX_AI]>,
+    approach: Vec<[f64; 3]>,
+    heights: Vec<[f64; 2]>,
+    // Optional bounded world-space surveys, not a property of the lap profile.
+    #[serde(skip)]
+    banks: Arc<[DrivingBank]>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct AiFile {
@@ -149,6 +176,8 @@ struct AiFile {
     driver_npc_hex: String,
     racers: Vec<AiRacerSpec>,
     tracks: BTreeMap<String, TrackPace>,
+    #[serde(default)]
+    roads: BTreeMap<String, Road>,
     rows: Vec<AiRow>,
     vehicles: Vec<AiVehicleSpec>,
     source: Vec<SourceTag>,
@@ -218,33 +247,53 @@ impl KartAi {
                 return Err(bad());
             }
         }
-        let [x, _, z] = race.gates[order[0] as usize - 1].position;
-        let [gx, _, gz] = race.start_position;
+        // The first lap gate may be around a bend or above the entrance tunnel.
+        let [x, _, z] = self.file.roads.get(scene).map_or_else(
+            || race.gates[order[0] as usize - 1].position.map(f64::from),
+            |road| road.approach[1],
+        );
+        let [gx, _, gz] = race.start_position.map(f64::from);
         if (x - gx).hypot(z - gz) < 1.0 {
             return Err(bad());
         }
-        track.heading_deg = (x - gx).atan2(z - gz).to_degrees();
+        track.heading_deg = (x - gx).atan2(z - gz).to_degrees() as f32;
         Ok(())
     }
 
-    pub fn load(directory: &Path) -> io::Result<Option<Self>> {
-        let path = directory.join(FILE);
+    fn read_table(directory: &Path, name: &str) -> io::Result<Option<Vec<u8>>> {
+        let path = directory.join(name);
         let metadata = match std::fs::symlink_metadata(&path) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
             Err(e) => return Err(e),
             Ok(m) => m,
         };
         if !metadata.is_file() {
-            return Err(invalid("kart ai must be a regular file"));
+            return Err(invalid(format!("{name} must be a regular file")));
         }
         let mut bytes = Vec::new();
         std::fs::File::open(path)?
             .take((MAX_FILE + 1) as u64)
             .read_to_end(&mut bytes)?;
         if bytes.len() > MAX_FILE {
-            return Err(invalid("kart ai exceeds 256 KiB"));
+            return Err(invalid(format!("{name} exceeds 256 KiB")));
         }
-        let file: AiFile = serde_json::from_slice(&bytes).map_err(invalid)?;
+        Ok(Some(bytes))
+    }
+
+    pub fn load(directory: &Path) -> io::Result<Option<Self>> {
+        let Some(bytes) = Self::read_table(directory, FILE)? else { return Ok(None) };
+        let mut file: AiFile = serde_json::from_slice(&bytes).map_err(invalid)?;
+        if let Some(bytes) = Self::read_table(directory, "kart_banks.json")? {
+            let banks: BTreeMap<String, Vec<DrivingBank>> = serde_json::from_slice(&bytes).map_err(invalid)?;
+            for (scene, strips) in banks {
+                let bad = || invalid(format!("invalid kart AI bank for {scene}"));
+                let road = file.roads.get_mut(&scene).ok_or_else(bad)?;
+                if strips.len() > 16 || strips.iter().any(|b| b.max_grip.is_some() || !b.valid()) {
+                    return Err(bad());
+                }
+                road.banks = strips.into();
+            }
+        }
         let finite = |v: f32| v.is_finite();
         let mut slots = BTreeSet::new();
         if file.schema_version != 1
@@ -282,6 +331,20 @@ impl KartAi {
             }
             if !(5.0..=600.0).contains(&pace.lap_seconds) {
                 return Err(invalid("invalid kart ai lap seconds"));
+            }
+        }
+        for (scene, road) in &file.roads {
+            let h = &road.heights;
+            if !file.tracks.contains_key(scene)
+                || road.approach.len() < 2
+                || road.approach.iter().flatten().chain(road.grid_y.iter().flatten())
+                    .chain(h.iter().flatten()).any(|v| !v.is_finite() || v.abs() > 20_000.0)
+                || h.len() < 2
+                || h[0][0] != 0.0
+                || h.windows(2).any(|w| w[0][0] >= w[1][0])
+                || h[0][1] != h[h.len() - 1][1]
+            {
+                return Err(invalid(format!("invalid kart AI road for {scene}")));
             }
         }
         let mut rows = BTreeSet::new();
@@ -344,7 +407,7 @@ impl KartAi {
             Some(GateRule::Coverage { finish_gate, .. }) => finish_gate,
             None => race.gates.len() as u32,
         };
-        let (path, finish_index, s_grid) = if let Some(order) = &pace.drive_gates {
+        let (mut path, finish_index) = if let Some(order) = &pace.drive_gates {
             let finish_index = order.iter().position(|&id| id == finish)?;
             let points = order
                 .iter()
@@ -353,18 +416,29 @@ impl KartAi {
                     Some(gate.position.map(f64::from))
                 })
                 .collect::<Option<Vec<_>>>()?;
-            let path = Path3::new(points)?;
-            // Negative arc is a one-time approach, not part of each lap. Projecting the grid
-            // onto the loop instead displaced Thunder Falls by 231 m during the join fade.
-            let s_grid = -dist2(start, path.pts[0]);
-            (path, finish_index, s_grid)
+            (Path3::new(points)?, finish_index)
         } else {
             let path = Path3::new(race.gates.iter().map(|g| g.position.map(f64::from)).collect())?;
-            let s_grid = path.project([start[0], start[2]]);
-            (path, finish.checked_sub(1)? as usize, s_grid)
+            (path, finish.checked_sub(1)? as usize)
         };
         let len = path.len;
         let s_finish = *path.cum.get(finish_index)?;
+        let road = self.file.roads.get(scene);
+        let approach = if let Some(road) = road {
+            path.heights.clone_from(&road.heights);
+            let mut points = Vec::with_capacity(road.approach.len() + 1);
+            points.extend_from_slice(&road.approach);
+            points.push(path.at(0.0));
+            Some(Arc::new(Path3::open(points)?))
+        } else if pace.drive_gates.is_some() {
+            Some(Arc::new(Path3::open(vec![start, path.pts[0]])?))
+        } else {
+            None
+        };
+        let s_grid = approach.as_ref().map_or_else(
+            || path.project([start[0], start[2]]),
+            |line| -line.len,
+        );
         // A finish at the end of the approach still needs a full circuit.
         let mut d0 = (s_finish - s_grid.max(0.0)).rem_euclid(len);
         if d0 < 0.5 * len {
@@ -388,7 +462,7 @@ impl KartAi {
             let (r_m, a_m) = (f64::from(spec.right_m), f64::from(spec.ahead_m));
             let grid = [
                 start[0] + right[0] * r_m + fwd[0] * a_m,
-                start[1],
+                road.and_then(|r| r.grid_y.as_ref()).map_or(start[1], |ys| ys[spec.slot as usize - 1]),
                 start[2] + right[1] * r_m + fwd[1] * a_m,
             ];
             racers.push(Racer {
@@ -397,7 +471,9 @@ impl KartAi {
                 name_string_id,
                 model_id,
                 speed: top_speed * spec_pace,
+                drive: Drive::default(),
                 ahead: a_m,
+                grid_lane: r_m,
                 grid,
                 look: spec.look,
                 rival: rival.is_some(),
@@ -408,8 +484,9 @@ impl KartAi {
             shared: Arc::clone(&self.shared),
             driver_npcs: self.file.driver_npcs,
             racers,
-            path,
-            start,
+            path: Arc::new(path),
+            approach,
+            banks: road.map(|r| Arc::clone(&r.banks)),
             s_grid,
             d0,
             total,
@@ -419,6 +496,10 @@ impl KartAi {
             pose_interval_ms: self.file.pose_interval_ms,
             board_interval_ms: self.file.board_interval_ms,
             started_ms: None,
+            simulated_ms: 0,
+            max_race_ms: race.bounds.max_race_ms,
+            max_speed: f64::from(race.bounds.max_speed_mps),
+            local_traffic: None,
             registered_ms: 0,
             next_pose_ms: 0,
             next_board_ms: 0,
@@ -433,52 +514,52 @@ impl KartAi {
 #[derive(Clone, Debug)]
 struct Path3 {
     pts: Vec<[f64; 3]>,
-    /// Arc length at each point.
+    /// Arc length at each point, including the final endpoint.
     cum: Vec<f64>,
     len: f64,
+    heights: Vec<[f64; 2]>,
 }
 
 impl Path3 {
-    fn new(pts: Vec<[f64; 3]>) -> Option<Self> {
+    fn new(mut pts: Vec<[f64; 3]>) -> Option<Self> {
         if pts.len() < 3 || pts.iter().flatten().any(|v| !v.is_finite()) {
             return None;
         }
-        let mut cum = vec![0.0];
-        for i in 1..pts.len() {
-            let last = *cum.last()?;
-            cum.push(last + dist2(pts[i - 1], pts[i]));
+        pts.push(pts[0]);
+        Self::open(pts).filter(|path| path.len > 10.0)
+    }
+
+    fn open(pts: Vec<[f64; 3]>) -> Option<Self> {
+        let mut cum = Vec::with_capacity(pts.len());
+        let mut len = 0.0;
+        cum.push(len);
+        for pair in pts.windows(2) {
+            len += dist2(pair[0], pair[1]);
+            cum.push(len);
         }
-        let len = cum.last()? + dist2(*pts.last()?, pts[0]);
-        (len > 10.0).then_some(Self { pts, cum, len })
+        (len > 0.0 && len.is_finite()).then_some(Self { pts, cum, len, heights: Vec::new() })
     }
 
-    fn seg_end(&self, i: usize) -> [f64; 3] {
-        self.pts[(i + 1) % self.pts.len()]
-    }
-
-    /// The point `arc` metres along the loop.
     fn at(&self, arc: f64) -> [f64; 3] {
-        let arc = arc.rem_euclid(self.len);
-        let i = match self.cum.binary_search_by(|c| c.partial_cmp(&arc).unwrap_or(std::cmp::Ordering::Less)) {
-            Ok(i) => i,
-            Err(i) => i.saturating_sub(1),
-        };
-        let a = self.pts[i];
-        let b = self.seg_end(i);
-        let seg = dist2(a, b).max(1e-6);
-        let t = ((arc - self.cum[i]) / seg).clamp(0.0, 1.0);
-        [
-            a[0] + (b[0] - a[0]) * t,
-            a[1] + (b[1] - a[1]) * t,
-            a[2] + (b[2] - a[2]) * t,
-        ]
+        let i = self.cum.partition_point(|&s| s <= arc).clamp(1, self.cum.len() - 1);
+        let t = ((arc - self.cum[i - 1]) / (self.cum[i] - self.cum[i - 1]).max(1e-6)).clamp(0.0, 1.0);
+        let (a, b) = (self.pts[i - 1], self.pts[i]);
+        let mut p = std::array::from_fn(|axis| a[axis] + (b[axis] - a[axis]) * t);
+        if let Some(last) = self.heights.last() {
+            // Compensate for rounding the surveyed lap length to centimetres.
+            let s = arc * last[0] / self.len;
+            let j = self.heights.partition_point(|v| v[0] < s).clamp(1, self.heights.len() - 1);
+            let ([lo, y], [hi, top]) = (self.heights[j - 1], self.heights[j]);
+            p[1] = y + (top - y) * (s - lo) / (hi - lo);
+        }
+        p
     }
 
     /// The arc coordinate of the loop point nearest to the ground position `xz`.
     fn project(&self, xz: [f64; 2]) -> f64 {
         let mut best = (f64::MAX, 0.0);
-        for i in 0..self.pts.len() {
-            let (a, b) = (self.pts[i], self.seg_end(i));
+        for (i, pair) in self.pts.windows(2).enumerate() {
+            let (a, b) = (pair[0], pair[1]);
             let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
             let l2 = (dx * dx + dz * dz).max(1e-9);
             let t = (((xz[0] - a[0]) * dx + (xz[1] - a[2]) * dz) / l2).clamp(0.0, 1.0);
@@ -504,11 +585,39 @@ struct Racer {
     model_id: i32,
     /// Metres per second along the loop.
     speed: f64,
+    drive: Drive,
     /// Metres ahead of the local grid slot at the start.
     ahead: f64,
+    grid_lane: f64,
     grid: [f64; 3],
     look: usize,
     rival: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct Drive {
+    lost_m: f64,
+    speed: f64,
+    lane: f64,
+    lateral_speed: f64,
+    reserve_ms: u64,
+    lap_start: f64,
+    last_lap: f64,
+    best: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Traffic {
+    arc: f64,
+    lane: f64,
+    speed: f64,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct LocalTraffic {
+    at_ms: u64,
+    position: [f64; 3],
+    kart: Traffic,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -535,14 +644,15 @@ pub struct LocalBoard {
     pub leaders: [u64; 4],
 }
 
-/// One race's AI racers. Session-local: every pose is a pure function of the race clock.
+/// One race's AI racers. Traffic and crossing times belong to this heat only.
 #[derive(Clone, Debug)]
 pub struct AiField {
     shared: Arc<Shared>,
     driver_npcs: bool,
     racers: Vec<Racer>,
-    path: Path3,
-    start: [f64; 3],
+    path: Arc<Path3>,
+    approach: Option<Arc<Path3>>,
+    banks: Option<Arc<[DrivingBank]>>,
     /// Projected grid arc, or minus the length of a separate starting straight.
     s_grid: f64,
     /// Metres of the first lap.
@@ -555,6 +665,10 @@ pub struct AiField {
     pose_interval_ms: u64,
     board_interval_ms: u64,
     started_ms: Option<u64>,
+    simulated_ms: u64,
+    max_race_ms: u64,
+    max_speed: f64,
+    local_traffic: Option<LocalTraffic>,
     registered_ms: u64,
     next_pose_ms: u64,
     next_board_ms: u64,
@@ -583,17 +697,17 @@ impl AiField {
         self.racers.iter().find(|r| r.rival).map(|r| r.slot)
     }
 
-    fn ai_total(&self, r: &Racer) -> f64 {
-        (self.total - r.ahead).max(1.0)
-    }
-
-    /// Race seconds at which AI `r` crosses the line for the last time.
+    /// An unfinished driver's projection includes all delays and recovery to date.
     fn finish_s(&self, r: &Racer) -> f64 {
-        self.ai_total(r) / r.speed
+        ((self.total - r.ahead).max(1.0) + r.drive.lost_m) / r.speed
     }
 
     fn progress(&self, r: &Racer, t_s: f64) -> f64 {
-        r.ahead + r.speed * t_s.max(0.0)
+        if t_s >= self.finish_s(r) {
+            self.total
+        } else {
+            r.ahead + r.speed * t_s.max(0.0) - r.drive.lost_m
+        }
     }
 
     /// Laps an AI has closed by progress `p`.
@@ -605,39 +719,23 @@ impl AiField {
         }
     }
 
-    /// (best lap seconds, total seconds) of an AI at race second `t_s`.
-    fn times(&self, r: &Racer, t_s: f64) -> (f64, f64) {
-        let t_s = t_s.min(self.finish_s(r));
-        let p = self.progress(r, t_s);
-        let done = self.laps_of(p);
-        if done == 0 {
-            return (0.0, 0.0);
-        }
-        let crossing = |k: u32| (self.d0 + f64::from(k - 1) * self.path.len - r.ahead) / r.speed;
-        let mut best = crossing(1).max(0.0);
-        for k in 2..=done {
-            best = best.min(crossing(k) - crossing(k - 1));
-        }
-        (best, crossing(done).max(0.0))
-    }
-
-    /// Seconds into the racer's current lap at race second `t_s` (all of it on lap 1); a finished
-    /// racer shows its last lap.
-    fn lap_clock(&self, r: &Racer, t_s: f64) -> f64 {
-        let t_s = t_s.min(self.finish_s(r));
+    /// Best, cumulative and current lap clocks. Only a results board projects unrun laps.
+    fn times(&self, r: &Racer, t_s: f64, project: bool) -> (f64, f64, f64) {
+        let d = r.drive;
         let done = self.laps_of(self.progress(r, t_s));
-        let crossing = |k: u32| (self.d0 + f64::from(k - 1) * self.path.len - r.ahead) / r.speed;
-        if done == 0 {
-            t_s
-        } else if done >= self.laps {
-            if done >= 2 {
-                crossing(done) - crossing(done - 1)
-            } else {
-                crossing(1)
-            }
-        } else {
-            (t_s - crossing(done)).max(0.0)
+        if done == self.laps {
+            return (d.best, d.lap_start, d.last_lap);
         }
+        if !project {
+            return (d.best, d.lap_start, (t_s - d.lap_start).max(0.0));
+        }
+        let finish = self.finish_s(r);
+        let lap = self.path.len / r.speed;
+        let full_laps = self.laps - done - 1;
+        let next = finish - f64::from(full_laps) * lap - d.lap_start;
+        let last = if full_laps == 0 { next } else { lap };
+        let best = if done == 0 { next } else { d.best.min(next) };
+        (best.min(last), finish, last)
     }
 
     /// (key, progress, finished) of each racer at race second `t_s`: the sort key puts a finished
@@ -711,7 +809,7 @@ impl AiField {
             ));
             out.push(kart_entry::encode_inner(
                 kart_entry::CLIENT_DATA_SUBTYPE,
-                &self.pose_body(r.grid, basis, [0.0; 3], r.slot, 0, false),
+                &self.pose_body(r.grid, basis, [0.0; 3], r.slot, 0, 0),
             ));
             out.push(kart_entry::encode_inner(
                 kart_progress_native::PROGRESS_SUBTYPE,
@@ -757,14 +855,14 @@ impl AiField {
         velocity: [f32; 3],
         slot: u8,
         clock_ms: u64,
-        moving: bool,
+        controls: u8,
     ) -> Vec<u8> {
         let mut body = Vec::with_capacity(85);
         f32le(&mut body, &basis);
         f32le(&mut body, &[pos[0] as f32, pos[1] as f32, pos[2] as f32]);
         f32le(&mut body, &velocity);
         f32le(&mut body, &[0.0, 0.0, 0.0, 0.0]);
-        body.push(slot << 3 | if moving { 0x40 } else { 0 });
+        body.push(slot << 3 | controls);
         body.extend(CLOCK_BASE.wrapping_add(clock_ms as u32).to_le_bytes());
         body.extend(1u32.to_le_bytes());
         body
@@ -784,7 +882,7 @@ impl AiField {
         self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
         let clock = now_ms.saturating_sub(self.registered_ms);
         for r in &self.racers {
-            let body = self.pose_body(r.grid, self.basis, [0.0; 3], r.slot, clock, false);
+            let body = self.pose_body(r.grid, self.basis, [0.0; 3], r.slot, clock, 0);
             replies.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
         }
     }
@@ -792,6 +890,11 @@ impl AiField {
     /// Go: the clock starts and the first poses and board go out on the next tick.
     pub fn start(&mut self, now_ms: u64) {
         self.started_ms = Some(now_ms);
+        self.simulated_ms = 0;
+        self.local_traffic = None;
+        for r in &mut self.racers {
+            r.drive = Drive { speed: r.speed, ..Drive::default() };
+        }
         self.next_pose_ms = now_ms;
         self.next_board_ms = now_ms;
         self.p_local = 0.0;
@@ -801,40 +904,341 @@ impl AiField {
     }
 
     fn position_at(&self, arc: f64) -> [f64; 3] {
-        if self.s_grid < 0.0 && arc < 0.0 {
-            let t = arc / self.s_grid;
-            let first = self.path.pts[0];
-            return std::array::from_fn(|i| first[i] + (self.start[i] - first[i]) * t);
+        if arc < 0.0 && let Some(line) = &self.approach {
+            return line.at(arc + line.len);
         }
-        self.path.at(arc)
+        self.path.at(arc.rem_euclid(self.path.len))
+    }
+
+    // Only wrap distances between karts on the circuit. A driver in the entrance chute
+    // isn't on the overpass or on the last leg of the previous lap.
+    fn separation(&self, from: f64, to: f64) -> f64 {
+        let delta = to - from;
+        if from < 0.0 || to < 0.0 {
+            delta
+        } else {
+            delta - (delta / self.path.len).round() * self.path.len
+        }
+    }
+
+    // Passing and recovery still require a straight, shallow run of the racing
+    // line. Check the intervening chords too, not just the exit heading.
+    fn clear_straight(&self, arc: f64, speed: f64) -> bool {
+        if arc < 0.0 || speed > self.max_speed {
+            return false;
+        }
+        let mut a = self.position_at(arc - 3.0);
+        let mut heading = None;
+        let mut ahead = 3.0;
+        loop {
+            let b = self.position_at(arc + ahead);
+            let (x, z) = (b[0] - a[0], b[2] - a[2]);
+            let length = x.hypot(z);
+            if length < 1e-6 || (b[1] - a[1]).abs() > 0.10 * length {
+                return false;
+            }
+            let [hx, hz] = *heading.get_or_insert_with(|| [x / length, z / length]);
+            if x * hx + z * hz < 0.96 * length {
+                return false;
+            }
+            if ahead >= speed * PREVIEW_S {
+                return true;
+            }
+            a = b;
+            ahead += 6.0;
+        }
+    }
+
+    fn grid_fade(&self, t: f64) -> f64 {
+        if t >= self.join_s {
+            return 0.0;
+        }
+        let x = t / self.join_s;
+        1.0 - x * x * (3.0 - 2.0 * x)
+    }
+
+    fn plan(&self, r: &Racer, arc: f64, t: f64, step_ms: u64) -> Drive {
+        let mut d = r.drive;
+        let dt = step_ms as f64 / 1000.0;
+        let mut limit = r.speed + BOOST_MPS;
+        let mut free = [true; 3]; // left, centre, right
+        let mut catching = false;
+        // Anticipate converging grid lanes, but don't steer away from the surveyed
+        // approach or spend a boost while the starting offsets are still fading.
+        let grid = self.grid_fade(t + PREVIEW_S);
+        let our_lane = d.lane + grid * r.grid_lane;
+        let mut merge_limit = r.speed;
+        let mut alongside = false;
+        let mut inspect = |other: Traffic, slot: u8| {
+            let gap = self.separation(arc, other.arc);
+            // A tie must not make both drivers yield forever. The player is slot zero.
+            if gap == 0.0 && slot > r.slot {
+                return;
+            }
+            let future = gap + (other.speed - r.speed) * PREVIEW_S;
+            if gap.min(future) > GAP_M + BOOST_MPS * PREVIEW_S || gap.max(future) < -GAP_M {
+                return;
+            }
+            if gap.min(future) <= GAP_M {
+                for (open, lane) in free.iter_mut().zip([-LANE_M, 0.0, LANE_M]) {
+                    if (lane - other.lane).abs() < LANE_M {
+                        *open = false;
+                    }
+                }
+            }
+            if other.lane.abs() < LANE_M {
+                alongside |= gap < GAP_M;
+                if gap >= 0.0 {
+                    let follow = other.speed + (gap - GAP_M).max(0.0) / PREVIEW_S;
+                    merge_limit = merge_limit.min(if gap < GAP_M {
+                        (other.speed - GAP_M / PREVIEW_S).max(0.0)
+                    } else {
+                        follow
+                    });
+                }
+            }
+            if gap >= 0.0 && (other.lane - our_lane).abs() < LANE_M {
+                limit = limit.min(other.speed + (gap - GAP_M).max(0.0) / PREVIEW_S);
+                catching |= future < GAP_M;
+            }
+        };
+        for other in &self.racers {
+            if other.slot == r.slot || t >= self.finish_s(other) {
+                continue;
+            }
+            inspect(
+                Traffic {
+                    arc: self.s_grid + self.progress(other, t),
+                    lane: other.drive.lane + grid * other.grid_lane,
+                    speed: other.drive.speed,
+                },
+                other.slot,
+            );
+        }
+        if let Some(local) = self.local_traffic {
+            let age = (self.simulated_ms - local.at_ms) as f64 / 1000.0;
+            if age < PREVIEW_S {
+                let mut kart = local.kart;
+                kart.arc += age * kart.speed;
+                inspect(kart, 0);
+            }
+        }
+
+        let need_room = catching || d.lane != 0.0 || d.reserve_ms > 0;
+        let straight = need_room && t >= self.join_s && self.clear_straight(arc, r.speed + BOOST_MPS);
+        let target = if d.lane != 0.0 {
+            // Hold the pass until the whole kart can merge, not just its nose.
+            if free[1] {
+                0.0
+            } else if !straight && merge_limit < r.speed {
+                // Follow at the slower driver's pace before merging back into a bend.
+                limit = limit.min(merge_limit);
+                if alongside { d.lane } else { 0.0 }
+            } else {
+                d.lane.signum() * LANE_M
+            }
+        } else if straight && catching {
+            if free[0] && (!free[2] || r.slot % 2 == 0) {
+                -LANE_M
+            } else if free[2] {
+                LANE_M
+            } else {
+                0.0
+            }
+        } else {
+            0.0
+        };
+        let step = LANE_M * dt / PREVIEW_S;
+        let before = d.lane;
+        d.lane += (target - d.lane).clamp(-step, step);
+        d.lateral_speed = (d.lane - before) / dt;
+
+        d.speed = r.speed.min(limit);
+        if d.speed < r.speed {
+            // (R) A bounded recovery burst after yielding, not a free speed multiplier
+            // or a claim on any of the local racer's item boxes.
+            d.reserve_ms = BOOST_MS;
+        } else if straight && before == 0.0 && target == 0.0 && limit >= r.speed + BOOST_MPS {
+            let burst = d.reserve_ms.min(step_ms);
+            let gain = BOOST_MPS * burst as f64 / 1000.0;
+            d.speed += gain.min(d.lost_m) / dt;
+            d.reserve_ms = if gain >= d.lost_m { 0 } else { d.reserve_ms - burst };
+        }
+        d
+    }
+
+    fn advance(&mut self, now_ms: u64) {
+        let Some(start) = self.started_ms else { return };
+        if self.finished.is_some() {
+            return;
+        }
+        let end = now_ms.saturating_sub(start).min(self.max_race_ms);
+        while self.simulated_ms < end {
+            let step = (end - self.simulated_ms).min(d_pose());
+            let dt = step as f64 / 1000.0;
+            let t = self.simulated_ms as f64 / 1000.0;
+            // Everyone makes their decision from the same snapshot, even on catch-up ticks.
+            let mut next = [Drive::default(); MAX_AI];
+            let mut running = false;
+            for (r, d) in self.racers.iter().zip(&mut next) {
+                let p = self.progress(r, t);
+                if p >= self.total {
+                    *d = r.drive;
+                    continue;
+                }
+                running = true;
+                *d = if !self.path.heights.is_empty() {
+                    self.plan(r, self.s_grid + p, t, step)
+                } else {
+                    r.drive
+                };
+                if d.speed == 0.0 {
+                    d.lost_m += r.speed * dt;
+                    continue;
+                }
+                let to_finish = (self.total - p) / d.speed;
+                d.lost_m = (d.lost_m + (r.speed - d.speed) * dt.min(to_finish)).max(0.0);
+                let done = self.laps_of(p);
+                let until = if to_finish <= dt { self.laps } else { self.laps_of(p + dt * d.speed) };
+                for k in done..until {
+                    let line = self.d0 + f64::from(k) * self.path.len;
+                    let at = t + (line - p) / d.speed;
+                    d.last_lap = at - d.lap_start;
+                    d.best = if k == 0 { d.last_lap } else { d.best.min(d.last_lap) };
+                    d.lap_start = at;
+                }
+            }
+            if !running {
+                self.simulated_ms = end;
+                break;
+            }
+            for (r, drive) in self.racers.iter_mut().zip(next) {
+                r.drive = drive;
+            }
+            self.simulated_ms += step;
+        }
+    }
+
+    // Fit the same six-metre chord on the actual driving line. A single face
+    // normal can flip the kart in one tick at a seam. Outside a surveyed strip
+    // keep the lap profile, including jumps and the lower deck of the tunnel.
+    fn road_plane(
+        &self,
+        pos: [f64; 3],
+        [a, center, b]: [[f64; 3]; 3],
+        [gx, gz]: [f64; 2],
+    ) -> (f64, f64, f64) {
+        let Some(strips) = self.banks.as_deref().filter(|s| !s.is_empty()) else {
+            return (pos[1], gx, gz);
+        };
+        let (mut lift, mut dx, mut dz) = (0.0, 0.0, 0.0);
+        // Follow the two halves of the bend rather than extrapolating a
+        // straight tangent through its outside wall. Average world grades,
+        // not roll angles in five different headings.
+        for (end, t) in [(a, 1.0), (a, 0.5), (center, 0.0), (b, 0.5), (b, 1.0)] {
+            let at = |i: usize| pos[i] + (end[i] - center[i]) * t;
+            let (x, z) = (at(0) as f32, at(2) as f32);
+            if let Some((height, [sx, sz])) = strips.iter().find_map(|bank| bank.sample(x, z)) {
+                lift += f64::from(height) - at(1);
+                dx += f64::from(sx) - gx;
+                dz += f64::from(sz) - gz;
+            }
+        }
+        (pos[1] + lift / 5.0, gx + dx / 5.0, gz + dz / 5.0)
     }
 
     /// The racer's pose at race second `t_s`: on the loop, plus the grid offset that fades over
     /// `join_s`, heading along the loop.
     fn pose_at(&self, r: &Racer, t_s: f64) -> ([f64; 3], [f32; 9], [f32; 3]) {
         let arc = self.s_grid + self.progress(r, t_s);
-        let on_loop = self.position_at(arc);
-        let on_grid = self.position_at(self.s_grid + r.ahead);
-        let fade = if self.join_s <= 0.0 {
-            0.0
-        } else {
-            let x = (t_s / self.join_s).clamp(0.0, 1.0);
-            1.0 - x * x * (3.0 - 2.0 * x)
-        };
-        let pos = [
-            on_loop[0] + (r.grid[0] - on_grid[0]) * fade,
-            on_loop[1] + (r.grid[1] - on_grid[1]) * fade,
-            on_loop[2] + (r.grid[2] - on_grid[2]) * fade,
-        ];
-        let (a, b) = (self.position_at(arc - 6.0), self.position_at(arc + 6.0));
-        let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
+        let center = self.position_at(arc);
+        let mut pos = center;
+        let (a, b) = (self.position_at(arc - 3.0), self.position_at(arc + 3.0));
+        let (dx, dy, dz) = (b[0] - a[0], b[1] - a[1], b[2] - a[2]);
         let n = dx.hypot(dz).max(1e-9);
         let (sin, cos) = (dx / n, dz / n);
+        let (mut merge_x, mut merge_z) = (0.0, 0.0);
+        let mut spawn = None;
+        if t_s < self.join_s {
+            let grid = self.position_at(self.s_grid + r.ahead);
+            let (x, z) = (r.grid[0] - grid[0], r.grid[2] - grid[2]);
+            let fade = self.grid_fade(t_s);
+            let u = t_s / self.join_s;
+            let rate = -6.0 * u * (1.0 - u) / self.join_s;
+            (merge_x, merge_z) = (x * rate, z * rate);
+            let settle = self.join_s.min(0.35);
+            if t_s < settle {
+                spawn = Some((pos[1] + r.grid[1] - grid[1], 1.0 - t_s / settle));
+            }
+            pos[0] += x * fade;
+            pos[2] += z * fade;
+            // The world-space grid offset is no longer perpendicular after a bend.
+            pos[1] += (sin * x + cos * z) * fade * dy / n;
+        }
+        pos[0] += cos * r.drive.lane;
+        pos[2] -= sin * r.drive.lane;
+        let (height, gx, gz) = self.road_plane(pos, [a, center, b], [sin * dy / n, cos * dy / n]);
+        pos[1] = spawn.map_or(height, |(y, t)| height + t * (y - height));
+        let (speed, across) = if t_s >= self.finish_s(r) {
+            (merge_x, merge_z) = (0.0, 0.0);
+            (0.0, 0.0)
+        } else if self.finished.is_some() {
+            (r.speed, 0.0)
+        } else {
+            (r.drive.speed, r.drive.lateral_speed)
+        };
+        let vx = sin * speed + cos * across + merge_x;
+        let vz = cos * speed - sin * across + merge_z;
+        // Velocity and forward lie in the same tangent plane, even during a pass.
+        let vy = gx * vx + gz * vz;
+        let horizontal = vx.hypot(vz);
+        let (sin, cos) = if horizontal > 0.0 {
+            (vx / horizontal, vz / horizontal)
+        } else {
+            (sin, cos)
+        };
+        let slope = gx * sin + gz * cos;
+        let flat = 1.0 / slope.hypot(1.0);
+        let (fx, fy, fz) = (sin * flat, slope * flat, cos * flat);
+        let uy = 1.0 / (1.0 + gx * gx + gz * gz).sqrt();
+        let (ux, uz) = (-gx * uy, -gz * uy);
         let basis = [
-            cos as f32, 0.0, -sin as f32, 0.0, 1.0, 0.0, sin as f32, 0.0, cos as f32,
-        ];
-        let v = r.speed as f32;
-        (pos, basis, [sin as f32 * v, 0.0, cos as f32 * v])
+            uy * fz - uz * fy, uz * fx - ux * fz, ux * fy - uy * fx,
+            ux, uy, uz,
+            fx, fy, fz,
+        ].map(|v| v as f32);
+        // Progress and standings use horizontal distance, even on a grade.
+        (pos, basis, [vx, vy, vz].map(|v| v as f32))
+    }
+
+    fn note_traffic(&mut self, position: [f64; 3], arc: f64) {
+        // The service can repeat its cached observation between packets. A stale gate
+        // must not park a phantom blocker on the road indefinitely.
+        if self.local_traffic.is_some_and(|old| old.position == position) {
+            return;
+        }
+        let centre = self.position_at(arc);
+        if dist2(position, centre) > 2.0 * LANE_M || (position[1] - centre[1]).abs() > LANE_M {
+            self.local_traffic = None;
+            return;
+        }
+        let a = self.position_at(arc - 3.0);
+        let b = self.position_at(arc + 3.0);
+        let lane = ((position[0] - centre[0]) * (b[2] - a[2])
+            - (position[2] - centre[2]) * (b[0] - a[0])) / dist2(a, b).max(1e-9);
+        let speed = self.local_traffic.map_or(0.0, |old| {
+            let dt = (self.simulated_ms - old.at_ms) as f64 / 1000.0;
+            if dt > 0.0 && dt <= PREVIEW_S {
+                (self.separation(old.kart.arc, arc) / dt).clamp(0.0, self.max_speed)
+            } else {
+                0.0
+            }
+        });
+        self.local_traffic = Some(LocalTraffic {
+            at_ms: self.simulated_ms,
+            position,
+            kart: Traffic { arc, lane, speed },
+        });
     }
 
     /// Feeds the local racer's latest position and closed laps. Progress is the loop distance since
@@ -843,6 +1247,7 @@ impl AiField {
         if self.finished.is_some() {
             return;
         }
+        self.advance(now_ms);
         if laps_done.min(self.laps) > self.laps_done {
             self.local_lap_start_s = self.race_s(now_ms);
         }
@@ -850,17 +1255,16 @@ impl AiField {
         let s = self.path.project([f64::from(position[0]), f64::from(position[2])]);
         // A driver still on the starting straight has not yet earned the distance to
         // the first gate, even if a later part of the circuit passes near the grid.
-        if self.s_grid < 0.0 && laps_done == 0 && self.p_local < -self.s_grid {
-            let [x, _, z] = position.map(f64::from);
-            let first = self.path.pts[0];
-            let forward = ((x - self.start[0]) * (first[0] - self.start[0])
-                + (z - self.start[2]) * (first[2] - self.start[2])) / -self.s_grid;
-            let straight = forward.clamp(0.0, -self.s_grid);
-            if dist2([x, 0.0, z], self.position_at(self.s_grid + straight)) <= dist2([x, 0.0, z], self.path.at(s)) {
+        if let Some(line) = &self.approach && laps_done == 0 && self.p_local < line.len {
+            let p = position.map(f64::from);
+            let straight = line.project([p[0], p[2]]);
+            if dist2(p, line.at(straight)) <= dist2(p, self.path.at(s)) {
                 self.p_local = straight;
+                self.note_traffic(p, straight - line.len);
                 return;
             }
         }
+        self.note_traffic(position.map(f64::from), s);
         // Progress candidates differ by whole loops; take the one nearest the last.
         let base = (s - self.s_grid).rem_euclid(len);
         let m = ((self.p_local - base) / len).round();
@@ -906,13 +1310,13 @@ impl AiField {
         for (place, (who, _, p)) in rows.iter().enumerate() {
             let Who::Ai(i) = *who else { continue };
             let r = &self.racers[i];
-            let (best, total) = self.times(r, t);
+            let (best, total, clock) = self.times(r, t, false);
             out.push(self.ai_progress(
                 r,
                 place as i32,
                 (leader_p - p).max(0.0),
                 (self.total - p).max(0.0),
-                self.lap_clock(r, t),
+                clock,
                 best,
                 total,
                 self.laps_of(self.progress(r, t)),
@@ -963,6 +1367,7 @@ impl AiField {
         let Some(started) = self.started_ms else {
             return (out, false);
         };
+        self.advance(now_ms);
         let mut board_due = false;
         if now_ms >= self.next_pose_ms {
             self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
@@ -970,7 +1375,14 @@ impl AiField {
             let clock = now_ms.saturating_sub(self.registered_ms);
             for r in &self.racers {
                 let (pos, basis, vel) = self.pose_at(r, t);
-                let body = self.pose_body(pos, basis, vel, r.slot, clock, true);
+                let controls = if t >= self.finish_s(r) {
+                    0
+                } else if self.finished.is_none() && r.drive.speed > r.speed {
+                    0x40 | BOOST_BIT
+                } else {
+                    0x40
+                };
+                let body = self.pose_body(pos, basis, vel, r.slot, clock, controls);
                 out.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
             }
         }
@@ -983,9 +1395,10 @@ impl AiField {
     }
 
     /// The local racer closed its last lap at `now_ms`: every AI's final `33/14` (an AI still
-    /// driving shows its projected total, which its deterministic line fixes), and the local place
+    /// driving shows its projected total at free pace from here), and the local place
     /// (1-based) with whether it beat the row's rival.
     pub fn finish(&mut self, now_ms: u64, local_guid: u64) -> (Vec<Vec<u8>>, u8, Option<bool>) {
+        self.advance(now_ms);
         let elapsed_ms = self.started_ms.map_or(0, |s| now_ms.saturating_sub(s));
         self.finished = Some(LocalFinish {
             at_ms: elapsed_ms,
@@ -1013,16 +1426,16 @@ impl AiField {
         let leaders: [u64; 4] =
             std::array::from_fn(|i| order.get(i).map_or(0, |r| self.guid_of(r.0, local_guid)));
         let mut out = Vec::new();
-        for (place, (who, finish)) in order.iter().enumerate() {
+        for (place, (who, _)) in order.iter().enumerate() {
             let Who::Ai(i) = *who else { continue };
             let r = &self.racers[i];
-            let (best, total) = self.times(r, *finish + 1.0e-6);
+            let (best, total, clock) = self.times(r, local_s, true);
             out.push(self.ai_progress(
                 r,
                 place as i32,
                 0.0,
                 0.0,
-                self.lap_clock(r, *finish),
+                clock,
                 best,
                 total,
                 self.laps,

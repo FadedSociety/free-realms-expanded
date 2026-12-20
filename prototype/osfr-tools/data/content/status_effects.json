@@ -24,6 +24,8 @@
   "first_tag": 9000
  },
  "statuses": {
+  "bleed": {"default_ms": 4000, "source": [{"kind": "client", "evidence": "Global.Text 91514–5 Training Soldier Bleed."}, {"kind": "reconstructed", "evidence": "(R) Marker only; the attack supplies the damage ticks."}]},
+  "quackers": {"player_model": 417, "native_player": {"state_ms": 150, "effect_ms": 450}, "bit": 6, "effect_id": 2, "blocks": ["move", "act", "cast"], "default_ms": 3000, "source": [{"kind": "video", "evidence": "vYfSo8hBDy0 142–146: Sergeant Quackers, stun stars, then the player returns. Global.Text 37578."}, {"kind": "reconstructed", "evidence": "(R) duck_f_01.adr and stun stars 2. State and star delays estimated from the wand flash."}]},
   "stun": {
    "bit": 6,
    "effect_id": 2,
@@ -102,6 +104,19 @@
      "kind": "reconstructed",
      "evidence": "(R) 2 s; no status bit is known"
     }
+   ]
+  },
+  "bone_root": {
+   "native_player": {"state_ms": 500, "effect_ms": 1100},
+   "bit": 5,
+   "effect_id": 15926,
+   "blocks": ["move"],
+   "default_ms": 4000,
+   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261219T122445Z: 35/20 0x21 stops movement, not attacks; one 15926 loop until 35/42. Equal forward inputs moved 0 then 4.42 m."},
+    {"kind": "client", "evidence": "Global.Text 414869–70 Paralysis, bone bog cemetery 339 - wraith root. PFX_root_bones_loop uses bones_blue_up_circ_med_loop_l_root."},
+    {"kind": "capture", "evidence": "124327Z: 32/7 knee flash trails instant tags by 0.3–0.6 s. (R) Align Rooted with that impact, then bring up the bones 0.6 s later, not during the flash."},
+    {"kind": "video", "evidence": "TjpDl22Lwpk 320.9–325.6 s: Rooted on Archer, then bone ring at feet while firing. (R) Four seconds plus particle tail."}
    ]
   },
   "root": {
@@ -341,6 +356,37 @@
      "kind": "reconstructed",
      "evidence": "(R) +10 crit chance against it"
     }
+   ]
+  },
+  "damage_sword": {
+   "icon_id": 17342,
+   "name_id": 103699,
+   "dealt_add_power5": 1186,
+   "default_ms": 15000,
+   "helpful": true,
+   "source": [
+    {"kind": "video", "evidence": "TjpDl22Lwpk 278.27–292.87 s: sword icon under portrait. 3676 basic and 3626 Firebomb hits versus 2490 and 2440 without it."},
+    {"kind": "client", "evidence": "Images.txt 17342 icon_damage_32.dds, locale 103699 Damage Buff Power Up."},
+    {"kind": "reconstructed", "evidence": "(R) 15 s including icon transitions. Scale the observed Power 5 bonus by the plain weapon ladder at lower tiers."}
+   ]
+  },
+  "super_size": {
+   "dealt": 1.2,
+   "taken": 0.8,
+   "default_ms": 600000,
+   "helpful": true,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 427864 and 427866: when a cake is destroyed, nearby opponents gain power, defense and a scale override. 427872 Super Size."},
+    {"kind": "reconstructed", "evidence": "(R) The factors follow damage_up and damage_reduction. Ten minutes covers a normal battle; the actor appearance lasts for that life."}
+   ]
+  },
+  "cake_power": {
+   "dealt": 1.1,
+   "default_ms": 600000,
+   "helpful": true,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 428194: 10% damage multiplier when Cakenstein eats the last cake in the tier 5 birthday combat event."},
+    {"kind": "reconstructed", "evidence": "(R) Ten minutes covers a normal battle. No other stat change inferred."}
    ]
   },
   "damage_up": {

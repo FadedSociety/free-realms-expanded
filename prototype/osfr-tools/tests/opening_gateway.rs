@@ -1,5 +1,6 @@
 //! Private packet-driven integration; this is not an actual-client playthrough.
 use osfr_tools::{
+    encounter::director::{self, entrances::Table},
     gameplay::Gameplay,
     gateway::Gateway,
     opening::{OpeningEngine, OpeningTrigger},
@@ -9,8 +10,14 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+#[path = "common/adventurer.rs"]
+mod adventurer;
+#[path = "common/content_copy.rs"]
+mod content_copy;
 #[path = "common/cooking_movie.rs"]
 mod cooking_movie;
+#[path = "common/field_battle_fixture.rs"]
+mod battle;
 #[path = "common/forging_movie.rs"]
 mod forging_movie;
 #[path = "common/smelting_movie.rs"]
@@ -46,20 +53,14 @@ fn ready(gateway: &mut Gateway, now: &mut u64) {
         .unwrap();
 }
 fn move_to(g: &mut Gateway, p: [f32; 3], now: &mut u64) {
-    let mut b = 125u16.to_le_bytes().to_vec();
-    b.extend(1u64.to_le_bytes());
-    for v in p.into_iter().chain([0.0, 0.0, 1.0]) {
-        b.extend(v.to_le_bytes());
-    }
-    b.extend([0, 0]);
-    *now += 800;
-    g.handle_at(&wrap(&b), *now).unwrap();
+    battle::walk(g, 1, p, now);
 }
 fn select(g: &mut Gateway, id: i32, now: &mut u64) {
     let mut p = vec![26, 0, 13, 0];
     p.extend(id.to_le_bytes());
     *now += 800;
-    g.handle_at(&wrap(&p), *now).unwrap();
+    let selected = g.handle_at(&wrap(&p), *now).unwrap();
+    assert_eq!(g.gameplay().unwrap().active_profile(), Some(id), "{}", battle::chat_text(&selected));
 }
 fn interact(g: &mut Gateway, guid: u64, choice: i32, now: &mut u64) {
     let mut p = vec![26, 0, 10, 0];
@@ -69,7 +70,13 @@ fn interact(g: &mut Gateway, guid: u64, choice: i32, now: &mut u64) {
     g.handle_at(&wrap(&p), *now).unwrap();
 }
 fn engine(g: &Gateway, content: &Path) -> OpeningEngine {
-    OpeningEngine::load(content, g.snapshot().gameplay.unwrap().opening).unwrap()
+    let game = g.gameplay().unwrap();
+    let mut engine = OpeningEngine::load(content, game.state().opening).unwrap();
+    // Saved progress has no GUIDs. Target the same bodies the gateway spawned.
+    if let Some(world) = game.npc_table() {
+        osfr_tools::opening_world::share_world_npcs(&mut engine, world);
+    }
+    engine
 }
 fn restart(g: Gateway, reference: &Path, content: &Path, now: &mut u64) -> Gateway {
     let snapshot = g.snapshot();
@@ -77,19 +84,17 @@ fn restart(g: Gateway, reference: &Path, content: &Path, now: &mut u64) -> Gatew
     let snapshot: osfr_tools::game_store::Snapshot = serde_json::from_slice(&saved).unwrap();
     let mut fresh =
         Gateway::load_gameplay(reference, snapshot.character, content, snapshot.gameplay).unwrap();
+    assert!(!fresh.set_identity(adventurer::identity(content)).unwrap());
     login(&mut fresh, now);
     fresh
 }
 fn kill(g: &mut Gateway, guid: u64, pos: [f32; 3], now: &mut u64) {
     move_to(g, pos, now);
+    battle::send(g, &battle::interact(guid), *now);
     for _ in 0..100 {
         let state = g.snapshot().gameplay.unwrap().encounter.unwrap();
-        let enemies = state
-            .active
-            .as_ref()
-            .map(|a| &a.enemies)
-            .unwrap_or(&state.world_enemies);
-        if enemies.iter().find(|e| e.guid == guid).unwrap().health == 0 {
+        let active = state.active.expect("opening combat takes place in an instance");
+        if active.enemies.iter().find(|e| e.guid == guid).unwrap().health == 0 {
             return;
         }
         // Actual native key1 request: bar category1, slot0, entity target self.
@@ -111,13 +116,24 @@ fn kill(g: &mut Gateway, guid: u64, pos: [f32; 3], now: &mut u64) {
 #[ignore = "requires private opening/reference content; packet simulation is not native playthrough proof"]
 fn private_all_opening_actions_dungeon_return_and_restarts() {
     let reference = PathBuf::from(std::env::var_os("OSFR_GATEWAY_REFERENCE").unwrap());
-    let content = PathBuf::from(std::env::var_os("OSFR_OPENING_REFERENCE").unwrap());
+    let original = PathBuf::from(std::env::var_os("OSFR_OPENING_REFERENCE").unwrap());
+    let scratch = battle::Fixture::new();
+    let content = scratch.root.join("story");
+    content_copy::copy_with_fights(&original, &content);
+    content_copy::hard_link_or_copy(
+        &battle::content_dir().with_file_name("release").join("item-table.json"),
+        &content.join("item-table.json"),
+    );
     let encounters: Value =
         serde_json::from_slice(&fs::read(content.join("encounters.json")).unwrap()).unwrap();
+    let doors = Table::load(&battle::content_dir()).unwrap().unwrap();
     let initial =
         Gameplay::initial_character(&content, Gateway::reference_state(&reference).unwrap())
             .unwrap();
     let mut g = Gateway::load_gameplay(&reference, initial, &content, None).unwrap();
+    // The private kit is Brawler-only. Creation equips Adventurer before login.
+    assert_eq!(g.snapshot().gameplay.unwrap().inventory.items.len(), 7);
+    assert!(g.set_identity(adventurer::identity(&content)).unwrap());
     let mut now = 0;
     login(&mut g, &mut now);
     assert_eq!(
@@ -128,11 +144,13 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
             .inventory
             .items
             .len(),
-        7
+        10
     );
     // A valid-looking remote entrance cannot accept a quest or zone the player.
     let guide = engine(&g, &content).actors()[0].clone();
-    move_to(&mut g, [0.0, 0.0, 0.0], &mut now);
+    let mut remote = guide.position;
+    remote[0] += 40.0;
+    move_to(&mut g, remote, &mut now);
     let before = g.snapshot();
     interact(&mut g, guide.guid, 1, &mut now);
     assert_eq!(g.snapshot(), before);
@@ -261,6 +279,14 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                         select(&mut g, id, &mut now);
                     }
                     move_to(&mut g, actor.position, &mut now);
+                    // The second stew uses the same plants. Their cooldown survives a restart.
+                    if let Some((_, _, _, until)) = g.gameplay().unwrap().npc_table()
+                        .and_then(|world| world.dressing(actor.guid))
+                        && until != 0
+                    {
+                        now = now.max(until);
+                        g.tick_at(now).unwrap();
+                    }
                     interact(&mut g, actor.guid, 1, &mut now);
                     if matches!(goal.trigger, OpeningTrigger::Craft { recipe_id: 2001 })
                         && g.snapshot()
@@ -337,12 +363,48 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                                     .any(|s| s.guid == a["guid"].as_u64().unwrap() && s.health > 0)
                         })
                         .expect("uncredited quest enemy exhausted");
-                    kill(
-                        &mut g,
-                        target["guid"].as_u64().unwrap(),
-                        serde_json::from_value(target["position"].clone()).unwrap(),
-                        &mut now,
+                    // Authored doors replace legacy outdoor targets for saved story stages.
+                    let door = doors.entrances.iter().find(|row| row.replaces_stage == Some(stage.id));
+                    let (guid, position) = if let Some(row) = door {
+                        assert_eq!(state.world_stage, 0, "no duplicate outdoor enemy");
+                        (row.guid, row.at)
+                    } else {
+                        (target["guid"].as_u64().unwrap(), serde_json::from_value(target["position"].clone()).unwrap())
+                    };
+                    move_to(&mut g, position, &mut now);
+                    let card = battle::send(&mut g, &battle::interact(guid), now);
+                    let details = battle::details(&card).expect("the opening actor offers a battle");
+                    assert_eq!(
+                        engine(&g, &content).state().stages[&stage.id].counts,
+                        progress.counts
                     );
+                    now += 100;
+                    assert!(battle::send(&mut g, &battle::go(details), now).began_zoning);
+                    ready(&mut g, &mut now);
+                    if let Some(door) = door {
+                        let fight = director::load_dir(&battle::content_dir()).unwrap().into_iter()
+                            .find(|f| Some(f.id) == door.fight).unwrap();
+                        let boss = fight.roster.iter().position(|slot| slot.boss).unwrap();
+                        kill(&mut g, fight.guid(Some(boss)), fight.roster[boss].spot, &mut now);
+                        let after = engine(&g, &content);
+                        let saved = &after.state().stages[&stage.id];
+                        assert_eq!(saved.counts, [1]);
+                        assert!(!saved.rewarded, "only the turn-in pays");
+                        // The exit arms after a tick away from the door.
+                        now += 100;
+                        g.tick_at(now).unwrap();
+                        move_to(&mut g, fight.exit_spot(), &mut now);
+                        now += 100;
+                        g.tick_at(now).unwrap();
+                    } else {
+                        while let Some((enemy, at, _)) = battle::active_enemy(&g) {
+                            kill(&mut g, enemy, at, &mut now);
+                        }
+                    }
+                    now += 100;
+                    assert!(battle::send(&mut g, &[26, 0, 42, 0], now).began_zoning);
+                    ready(&mut g, &mut now);
+                    assert_eq!(g.state().zone_id, 0);
                 }
                 OpeningTrigger::DungeonCompleted { .. } => {
                     move_to(&mut g, giver.position, &mut now);
@@ -360,13 +422,17 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
         );
         g = restart(g, &reference, &content, &mut now);
     }
-    for d in engine(&g, &content).discoveries().to_vec() {
-        move_to(&mut g, d.position, &mut now);
-    }
+    // Close the loop before comparing saves. The last-to-first leg also crosses
+    // a warpstone and collection pickup that the walk from Sunspark misses.
+    let discoveries = engine(&g, &content).discoveries().to_vec();
+    let circuit = |g: &mut Gateway, now: &mut u64| {
+        for d in discoveries.iter().chain(discoveries.first()) {
+            move_to(g, d.position, now);
+        }
+    };
+    circuit(&mut g, &mut now);
     assert!(engine(&g, &content).complete());
     let before = g.snapshot();
-    for d in engine(&g, &content).discoveries().to_vec() {
-        move_to(&mut g, d.position, &mut now);
-    }
+    circuit(&mut g, &mut now);
     assert_eq!(before.gameplay, g.snapshot().gameplay);
 }

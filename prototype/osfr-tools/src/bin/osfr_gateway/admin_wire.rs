@@ -23,6 +23,9 @@ use osfr_tools::character_admin::{
 use osfr_tools::gm_powers::{self, Power, WaypointOp, Who};
 use osfr_tools::mail::{self, admin::OnlineCharacter, admin::To};
 
+#[path = "admin_grants.rs"]
+pub(super) mod grants;
+
 /// (R) The panel's whole-zone map picture, pixels on its longer side.
 const MAP_SIDE: u32 = 2048;
 /// (R) With no map art, the box around a zone's players reaches this far past them.
@@ -415,6 +418,47 @@ pub(super) fn items(shared: &Shared, caller: &Caller, request: &Request) -> Answ
     let tables = catalogue(shared).ok_or_else(|| error(503, "this server has no item tables"))?;
     let page = page_param(request)?;
     let query = request.param("q").unwrap_or_default();
+    if request.param("browse").as_deref() == Some("1") {
+        let number = |key: &str| {
+            request.param(key).map(|s| s.parse::<i32>()
+                .map_err(|_| error(400, &format!("{key} needs a number")))).transpose()
+        };
+        let filters = admin_edits::ItemFilter {
+            item_type: number("type")?, category: number("category")?, icon: number("icon")?,
+            slot: number("slot")?, level: number("level")?, job: number("job")?,
+            rarity: number("rarity")?, class: number("class")?, ability: number("ability")?,
+            recipe: request.param("recipe").map(|s| s.parse::<u32>()
+                .map_err(|_| error(400, "recipe needs an id"))).transpose()?,
+        };
+        let unfiltered = filters == admin_edits::ItemFilter::default();
+        let content = shared.content.as_deref().ok_or_else(|| error(503, "no content folder"))?;
+        let links = shared.item_links.get_or_init(|| admin_edits::ItemLinks::load(content));
+        let related = request.param("related").unwrap_or_default().to_lowercase();
+        if related.len() > 128 { return Err(error(400, "related text is too long")); }
+        let found = admin_edits::search_filtered(tables, &query, page - 1, |id| {
+            (related.is_empty() || links.for_item(id).iter().any(|label| label.to_lowercase().contains(&related)))
+                && (unfiltered || filters.details(tables, id).is_some())
+        }).map_err(|failure| error(400, &failure.to_string()))?;
+        // A bounded batch from the same local install/cache as /admin/icon/<id>.
+        // Even 50 different PNGs must leave room for labels under the panel's 8 MiB cap.
+        let rows: Vec<_> = found.rows.into_iter().map(|item| {
+            let mut row = json!(item);
+            row["details"] = json!(filters.details(tables, item.item_id));
+            let mut matching = links.for_item(item.item_id).iter()
+                .filter(|label| related.is_empty() || label.to_lowercase().contains(&related));
+            row["related"] = json!(matching.by_ref().take(4).collect::<Vec<_>>());
+            row["more"] = json!(matching.next().is_some());
+            if let Some(png) = shared.icons.as_ref().and_then(|icons| icons.png(item.item_id))
+                && png.len() <= 64 * 1024
+            {
+                row["png"] = Value::String(hex(&png));
+            }
+            row
+        }).collect();
+        return Ok(json_reply(200, json!({
+            "rows": rows, "total": found.total, "page_size": admin_edits::SEARCH_PAGE,
+        })));
+    }
     let found = admin_edits::search_in(tables, &query, page - 1)
         .map_err(|failure| error(400, &failure.to_string()))?;
     Ok(json_reply(200, json!(found.rows)))
@@ -457,9 +501,18 @@ pub(super) fn mailbox(shared: &Shared, caller: &Caller, id: &str) -> Answer {
     Ok(json_reply(200, json!(rows)))
 }
 
-pub(super) fn mail_jobs(caller: &Caller) -> Answer {
+pub(super) fn mail_limits(caller: &Caller) -> Answer {
     caller.need("mail")?;
-    Ok(json_reply(200, json!(mail::admin::jobs())))
+    let limits = &*mail::LIMITS;
+    Ok(json_reply(200, json!({
+        "subject": limits.max_subject_chars, "body": limits.max_body_chars,
+        "items": limits.max_attachment_items, "coins": limits.max_attachment_coins,
+    })))
+}
+
+pub(super) fn mail_jobs(shared: &Shared, caller: &Caller) -> Answer {
+    caller.need("mail")?;
+    Ok(json_reply(200, json!(mail::admin::jobs(&shared.store))))
 }
 
 #[derive(Deserialize)]
@@ -562,7 +615,7 @@ pub(super) fn send_mail(shared: &Shared, caller: &Caller, request: &Request) -> 
             .collect::<Vec<_>>()
     })?;
     let item_ok = |item: i32, count: u32| {
-        count > 0 && tables.is_some_and(|tables| tables.has_definition(item))
+        tables.is_some_and(|tables| tables.accepts_reward(item, count))
     };
     let receipt = mail::admin::send(
         &shared.store,
@@ -659,6 +712,7 @@ fn panel_actor(caller: &Caller) -> Actor {
         character: 0,
         staff: caller.staff(),
         via: "panel",
+        reason: None,
     }
 }
 
@@ -820,6 +874,8 @@ pub(super) fn move_player(shared: &Shared, caller: &Caller, request: &Request, i
 struct PowerBody {
     op: String,
     #[serde(default)]
+    reason: Option<String>,
+    #[serde(default)]
     target: Option<u64>,
     #[serde(default)]
     metres: Option<f32>,
@@ -887,7 +943,12 @@ pub(super) fn power(shared: &Shared, caller: &Caller, request: &Request) -> Answ
     caller.need("powers")?;
     let body: PowerBody = parse(request)?;
     let power = power_for(caller.role, &body)?;
-    let (role, actor, account) = (caller.role, panel_actor(caller), caller.account);
+    let (role, mut actor, account) = (caller.role, panel_actor(caller), caller.account);
+    if let Power::Freeze(Who::Guid(guid), _) = &power {
+        admin::moderation::may_act(&load_store(shared)?, account, *guid, "powers")
+            .map_err(refusal)?;
+    }
+    actor.reason = admin::clean_text(body.reason.as_deref()).map_err(|text| error(400, text))?;
     let (done, state) = world_within(shared, EDIT_WAIT, move |server| {
         let (done, _) = run_power(server, actor, role, power);
         (done, power_state(server, account))

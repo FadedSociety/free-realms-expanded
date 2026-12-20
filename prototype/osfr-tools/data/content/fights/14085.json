@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 141039,
   "description_id": 382801,
-  "icon_id": 310,
+  "icon_id": 9554,
   "difficulty": 2,
   "entry": {
     "min_combat_level": 3,
@@ -903,6 +903,7 @@
     "wheel_coins": 8
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 9554 (icon_ui_minigamestart_panelgraphic_denofsecrets.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 141039 'Pixie Hunters!' (title), 382801 (card), objective 76355; icon 310."

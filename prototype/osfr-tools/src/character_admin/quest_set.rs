@@ -110,22 +110,6 @@ impl QuestEngine {
                 QuestMessage::QuestAbandoned { quest_id }
             });
         }
-        if active(&now) && !active(&was) {
-            // As `accept` opens a quest: 49/3, then the open steps (only the first when ordered).
-            outbound.push(QuestMessage::QuestAdd { quest_id });
-            outbound.extend(
-                definition
-                    .objectives
-                    .iter()
-                    .enumerate()
-                    .filter(|(index, _)| !definition.ordered || *index == 0)
-                    .map(|(_, objective)| QuestMessage::ObjectiveActivated {
-                        quest_id,
-                        objective_id: objective.id,
-                        required: objective.required,
-                    }),
-            );
-        }
         match to {
             Some(progress) => next.quests.insert(quest_id, progress),
             None => next.quests.remove(&quest_id),
@@ -143,6 +127,11 @@ impl QuestEngine {
         }
         validate_state(&next, self.character_id, &self.definitions, &self.disabled)
             .map_err(|error| format!("quest {quest_id} would not load: {error}"))?;
+        if active(&now) && !active(&was) {
+            // A staff grant or undo must show the same open stage as a login.
+            outbound.push(QuestMessage::QuestAdd { quest_id });
+            outbound.extend(definition.activations(&next.quests[&quest_id].counts, 0));
+        }
         if done(&was) != done(&now) {
             let count = next
                 .quests

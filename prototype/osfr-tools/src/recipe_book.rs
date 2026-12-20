@@ -313,15 +313,29 @@ pub fn open_window(
     packet
 }
 
-fn has_ingredients(required: &[(i32, u32)], available: &[(i32, u32)]) -> bool {
-    required.iter().all(|(definition, needed)| {
-        available
-            .iter()
-            .filter(|(id, _)| id == definition)
-            .map(|(_, count)| u64::from(*count))
-            .sum::<u64>()
-            >= u64::from(*needed)
+/// The catalog guarantees distinct ingredients; a player's stock can span stacks.
+pub(crate) fn has_ingredients(
+    mut required: impl Iterator<Item = (i32, u32)>,
+    available: &[(i32, u32)],
+) -> bool {
+    required.all(|(definition, needed)| {
+        let mut remaining = needed;
+        available.iter().any(|&(id, count)| {
+            if id == definition {
+                remaining = remaining.saturating_sub(count);
+            }
+            remaining == 0
+        })
     })
+}
+
+/// A repeated movie report may confirm a statistic, never revise it.
+pub(crate) fn assign_stat(slot: &mut Option<f64>, value: f64) -> io::Result<()> {
+    if slot.is_some_and(|old| old != value) {
+        return Err(invalid("craft statistic replay changed value"));
+    }
+    *slot = Some(value);
+    Ok(())
 }
 
 /// The job a recipe belongs to, when the catalogue has it.
@@ -384,12 +398,8 @@ pub fn start(
     {
         return Err(Refusal::RankTooLow);
     }
-    let required: Vec<(i32, u32)> = recipe
-        .ingredients
-        .iter()
-        .map(|item| (item.definition_id, item.count))
-        .collect();
-    if !has_ingredients(&required, player.available) {
+    let required = recipe.ingredients.iter().map(|item| (item.definition_id, item.count));
+    if !has_ingredients(required, player.available) {
         return Err(Refusal::MissingIngredients);
     }
     let profile = recipe.job.profile_id();

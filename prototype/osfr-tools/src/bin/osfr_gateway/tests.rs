@@ -9,6 +9,22 @@ fn wrap(inner: &[u8]) -> Vec<u8> {
 }
 
 #[test]
+fn studio_rejects_stale_misnamed_and_broken_fights_before_overwriting() {
+    use sha2::{Digest, Sha256};
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let name = "fights/14007.json";
+    let bytes = fs::read(dir.join(name)).unwrap();
+    let base = format!("{:x}", Sha256::digest(&bytes));
+    studio_check_fight(&dir, name, &bytes, &base).unwrap();
+    assert!(studio_check_fight(&dir, name, &bytes, "stale").unwrap_err().contains("changed"));
+    assert!(studio_check_fight(&dir, "fights/13003.json", &bytes, "").unwrap_err().contains("ID"));
+    let mut draft: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    draft["actors"]["entry_1"]["definition"] = json!("missing_kind");
+    let error = studio_check_fight(&dir, name, &serde_json::to_vec(&draft).unwrap(), &base).unwrap_err();
+    assert!(error.contains("missing_kind") || error.contains("entry_1"), "{error}");
+}
+
+#[test]
 fn w120_player_denial_is_logged_and_studio_requires_admin() {
     if !test_support::bin_test_target("gateway") {
         return;
@@ -614,11 +630,19 @@ fn live_outfit_fanout_respects_directed_visibility_cap() {
     let mut slot = vec![35, 0, 6, 0];
     slot.extend(101u64.to_le_bytes());
     slot.extend(0i32.to_le_bytes());
+    let mut title = vec![35, 0, 40, 0];
+    title.extend([0; 16]); // clear
+    title.extend(101u64.to_le_bytes());
     let nearby = pet_removal_packet(900);
     let deliveries = world.ride_fanout(
         SessionId(1),
-        &[outfit.clone(), slot.clone(), nearby.clone()],
+        &[outfit.clone(), slot.clone(), title.clone(), nearby.clone()],
     );
+    let recipients: Vec<_> = deliveries.iter()
+        .filter(|delivery| delivery.bytes.ends_with(&title))
+        .map(|delivery| delivery.recipient)
+        .collect();
+    assert_eq!(recipients, [SessionId(2)]);
     assert!(deliveries.iter().any(|delivery| {
         delivery.recipient == SessionId(2) && delivery.bytes.ends_with(&outfit)
     }));
@@ -1849,6 +1873,10 @@ pub(super) mod l039_login_pose;
 #[cfg(test)]
 #[path = "b1_event_effects.rs"]
 mod b1_event_effects;
+
+#[cfg(test)]
+#[path = "quest_emotes.rs"]
+mod quest_emotes;
 
 /// L043 (lead): admin `realm move` of an online, loading or offline character, through a real
 /// `Server` in account-store mode.

@@ -6,6 +6,9 @@
 
 use super::*;
 
+#[cfg(test)]
+mod rehearsal_tests;
+
 /// (R) Local copy: no recovered client locale row exists for this refusal.
 pub(super) const UNAVAILABLE_BATTLE_PRIZE: &str =
     "This battle is unavailable because one of its rewards cannot be granted.";
@@ -34,6 +37,90 @@ impl BattleStart {
 }
 
 impl Gameplay {
+    /// Studio checks this session-local counter after dispatch, including repeat starts
+    /// of the same fight at the same position. Chat refusals never advance it.
+    pub fn rehearsal_generation(&self) -> u64 {
+        self.encounter.as_ref().map_or(0, EncounterEngine::rehearsal_generation)
+    }
+
+    pub fn in_rehearsal(&self) -> bool {
+        self.encounter.as_ref().is_some_and(EncounterEngine::in_rehearsal)
+    }
+
+    pub(super) fn developer_rehearsal(
+        &mut self,
+        args: &[&str],
+        character: &CharacterState,
+        out: &mut Outcome,
+    ) {
+        let usage = "Usage: realm rehearsal <fight_id> <x> <y> <z> or realm rehearsal refresh <fight_id>";
+        if let ["refresh", id] = args {
+            let (Ok(id), Some(engine)) = (id.parse::<u32>(), self.encounter.as_mut()) else {
+                out.replies.push(chat::system(usage));
+                return;
+            };
+            match engine.refresh_rehearsal(&self.content_dir, id) {
+                Ok(result) => {
+                    out.replies.extend(result.replies);
+                    if let Some(line) = result.feedback {
+                        out.replies.push(chat::system(&line));
+                    }
+                }
+                Err(error) => out.replies.push(chat::system(&format!("Cannot refresh: {error}"))),
+            }
+            return;
+        }
+        let parse = || {
+            let [id, x, y, z] = args else { return None };
+            let id = id.parse::<u32>().ok().filter(|id| (1..1 << 24).contains(id))?;
+            let at = [x.parse::<f32>().ok()?, y.parse().ok()?, z.parse().ok()?];
+            at.iter().all(|v| v.is_finite() && v.abs() <= 100_000.0).then_some((id, at))
+        };
+        let Some((id, at)) = parse() else {
+            out.replies.push(chat::system(usage));
+            return;
+        };
+        if occupation::Occupation::ALL.iter().any(|&o| {
+            o != occupation::Occupation::Encounter && self.is_occupied(o)
+        }) {
+            out.replies.push(chat::system("Finish the current activity before rehearsing."));
+            return;
+        }
+        if let Some(line) = self.battle_closed(id) {
+            out.replies.push(chat::system(&line));
+            return;
+        }
+        // Job selection, the old run's exit and the new run's launch must commit together.
+        let mut staged = self.clone();
+        match staged.start_rehearsal(id, at, character) {
+            Ok(start) => {
+                *self = staged;
+                out.absorb(start);
+            }
+            Err(error) => out.replies.push(chat::system(&format!("Cannot rehearse {id}: {error}"))),
+        }
+    }
+
+    fn start_rehearsal(
+        &mut self,
+        id: u32,
+        at: [f32; 3],
+        character: &CharacterState,
+    ) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        let mut profile = self.profiles()?.active();
+        if !self.abilities()?.supports_basic(profile) {
+            profile = self.entry_combat_job().ok_or_else(|| invalid("no combat job available"))?;
+            if !self.switch_job_for_entry(profile, character, &mut out)? {
+                return Err(invalid("switch to a combat job first"));
+            }
+        }
+        let engine = self.encounter.as_mut().ok_or_else(|| unloaded("encounter"))?;
+        let result = engine.rehearse(&self.content_dir, id, at, character, profile)?;
+        self.apply_encounter(result, &mut out)?;
+        Ok(out)
+    }
+
     /// A field battle is playable only when every previewed prize can be
     /// granted by the loaded item catalogue and the whole previewed bundle fits
     /// this bag: individual stacks must resolve, and together the rows must not
@@ -52,13 +139,39 @@ impl Gameplay {
         rows_available && self.inventory.accepts_reward_bundle(&bundle.into_inner())
     }
 
+    pub(super) fn quest_battle_locked(&self, battle: u32) -> bool {
+        if (battle == crate::encounter::kits::PADDLES_LESSON && self.active_profile() != Some(11))
+            || (battle == 14112 && self.active_profile() != Some(43))
+            || (battle == 14118 && self.active_profile() != Some(12))
+            || (battle == 14119 && self.active_profile() != Some(35))
+        {
+            return true;
+        }
+        let Some(engine) = self.encounter.as_ref() else { return false };
+        engine.entrances().is_some_and(|table| table.entrances.iter().any(|row| {
+            row.quest_gate.as_ref().is_some_and(|gate| {
+                engine.entrance(row.guid).is_some_and(|(id, _)| id == battle)
+                    && !gate.open(self.npc_quests.as_ref())
+            })
+        }))
+    }
+
     /// FRX-7: `Some(line)` when `battle` stands only during an event that is not running now:
     /// the first `live_event` among its starter and enemies, asked through the one event gate
     /// (`event_running`). Every start route asks it: Go, the portal, `realm battle`, a group join.
-    fn battle_closed(&self, battle: u32) -> Option<String> {
-        let (title, key) = self.encounter.as_ref()?.battle_event(battle)?;
-        (!self.event_running(key))
-            .then(|| format!("{title} only stands during {}.", self.event_name(key)))
+    pub(super) fn battle_closed(&self, battle: u32) -> Option<String> {
+        let engine = self.encounter.as_ref()?;
+        if let Some((title, key)) = engine.battle_event(battle)
+            && !self.event_running(key)
+        {
+            return Some(format!("{title} only stands during {}.", self.event_name(key)));
+        }
+        if self.quest_battle_locked(battle) {
+            return Some("This battle is not available at your current quest step.".into());
+        }
+        let &(npc, _, _) = engine.quest_starters().iter().find(|row| row.2 == battle)?;
+        let route = self.npc_quests.as_ref().and_then(|quests| engine.quest_route(npc, quests));
+        (route != Some(battle)).then(|| "Track the quest that sends you to this battle.".into())
     }
 
     /// Start a battle from a production path other than the open start screen.
@@ -94,8 +207,10 @@ impl Gameplay {
     /// Go: 41/108 from the start card, or the client's own pick of an entrance's one-entry
     /// "Fight" menu (the straight launch of `entrances.json`).
     pub(super) fn is_battle_go(&self, inner: &[u8]) -> bool {
-        inner.starts_with(&[41, 0, 108, 0])
-            || (self.encounter.as_ref()).is_some_and(|encounter| encounter.entrance_picked(inner))
+        self.encounter.as_ref().is_some_and(|encounter| {
+            (inner.starts_with(&[41, 0, 108, 0]) && encounter.pending_battle_matches(inner))
+                || encounter.entrance_picked(inner)
+        })
     }
 
     /// (R) The job an entrance switches a player into: their highest combat job (the lowest
@@ -122,12 +237,19 @@ impl Gameplay {
     /// Go (41/108) on the open battle start screen; client constructor
     /// 0x008b6e70 and sender 0x00938f00. Returns false when no battle is
     /// pending so the caller can use the ordinary encounter handler.
-    /// A refusal reopens the same screen instead of consuming it.
+    /// Refused skirmishes dismiss the card; fixed markers can offer the same screen again.
     pub(super) fn handle_battle_go(
         &mut self,
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<bool> {
+        // Another activity owns the UI. Retire only the preview; neither 41/121 nor
+        // a reopened card is safe here, even when the two instance numbers match.
+        if self.activity_busy() {
+            self.encounter_mut()?.cancel_battle_card();
+            out.replies.push(chat::system(&crate::activity_portal::Refusal::Busy.message()));
+            return Ok(true);
+        }
         // The opening route that calls this always has class content loaded.
         let Some(mut profile) = self.profiles.as_ref().map(Profiles::active) else {
             return Ok(false);
@@ -135,34 +257,35 @@ impl Gameplay {
         let combat_job = |game: &Self, job: i32| {
             (game.abilities.as_ref()).is_some_and(|abilities| abilities.supports_basic(job))
         };
-        // An entrance's card (only it has a notice; read before Go consumes the card) enters
-        // in the player's best combat job, so the level gate reads that job.
-        let notice = (self.encounter.as_ref())
-            .and_then(|encounter| encounter.entrance_job_notice(character.guid));
-        let switch = (notice.zip(self.entry_combat_job())).filter(|_| !combat_job(self, profile));
+        // Read the notice before Go consumes the card. Check the level of the job we'll enter in.
+        let switch = if combat_job(self, profile) {
+            None
+        } else {
+            self.encounter.as_ref()
+                .and_then(|encounter| encounter.entrance_job_notice(character.guid))
+                .and_then(|notice| Some((notice, self.entry_combat_job()?)))
+        };
         let entry_job = switch.as_ref().map_or(profile, |(_, job)| *job);
-        if let Some(required) = (self.encounter.as_ref())
-            .and_then(|encounter| encounter.pending_battle_level_refusal(self.job_level(entry_job)))
-        {
-            out.replies.push(chat::system(
-                &crate::activity_portal::Refusal::LevelTooLow(required).message(),
-            ));
-            return Ok(true);
-        }
         let pending = (self.encounter.as_ref()).and_then(|encounter| encounter.pending_battle_id());
         let Some(battle) = self
             .encounter
             .as_mut()
             .and_then(|encounter| encounter.take_pending_battle(character.position))
         else {
-            // A refused Go is said aloud with the card back; dropped to the next handler it left
-            // the client waiting with its HUD hidden (owner 2026-11-13).
+            // A refused Go needs a client response or the HUD stays hidden.
             if let Some(battle) = pending {
                 self.refuse_battle(battle, profile, "Move closer to the battle to start it.", out);
                 return Ok(true);
             }
             return Ok(false);
         };
+        if let Some(required) = self.encounter.as_ref()
+            .and_then(|encounter| encounter.battle_level_refusal(battle, self.job_level(entry_job)))
+        {
+            let line = crate::activity_portal::Refusal::LevelTooLow(required).message();
+            self.refuse_battle(battle, profile, &line, out);
+            return Ok(true);
+        }
         if let Some(line) = self.battle_closed(battle) {
             self.refuse_battle(battle, profile, &line, out);
             return Ok(true);
@@ -178,8 +301,6 @@ impl Gameplay {
             profile = job;
         }
         if !combat_job(self, profile) {
-            // The start screen hides the HUD; keep it up so Switch Jobs is
-            // reachable, then Go again or close.
             self.refuse_battle(
                 battle,
                 profile,
@@ -216,6 +337,7 @@ impl Gameplay {
     fn group_battle_open(&self, battle: u32) -> bool {
         let profile = self.group_entry_job(battle);
         !self.activity_busy()
+            && self.battle_closed(battle).is_none()
             && self
                 .abilities
                 .as_ref()
@@ -272,8 +394,11 @@ impl Gameplay {
     fn refuse_battle(&mut self, battle: u32, profile: i32, message: &str, out: &mut Outcome) {
         out.replies.push(chat::system(message));
         if let Some(encounter) = self.encounter.as_mut() {
-            out.replies
-                .extend(encounter.reopen_battle_screen(battle, profile));
+            if let Some(terminate) = encounter.dismiss_entrance(battle) {
+                out.replies.push(terminate);
+            } else {
+                out.replies.extend(encounter.reopen_battle_screen(battle, profile));
+            }
         }
     }
 }

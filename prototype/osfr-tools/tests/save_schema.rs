@@ -287,8 +287,9 @@ fn schema_five_migrates_pet_roster_and_preserves_housing_and_counters() {
 #[test]
 fn a_pre_s17_pet_save_loads_the_same_roster_and_resaves_identically() {
     let file = SaveFile::new();
-    let fixture = include_bytes!("fixtures/save_schema/pets-save-with-pets.json");
-    fs::write(&file.path, fixture).unwrap();
+    // Git can check out JSON as CRLF. The historical writer emits LF on both platforms.
+    let fixture = include_str!("fixtures/save_schema/pets-save-with-pets.json").replace("\r\n", "\n");
+    fs::write(&file.path, &fixture).unwrap();
     let loaded = game_store::load_or_create(&file.path, character()).unwrap();
     let pets =
         PetService::from_document(PetService::bundled_content().unwrap(), loaded.pets.clone())
@@ -299,5 +300,5 @@ fn a_pre_s17_pet_save_loads_the_same_roster_and_resaves_identically() {
     assert_eq!(pet.favorite_tricks[0], Some(1));
     assert_eq!(pets.document_value(), loaded.pets);
     game_store::save(&file.path, &loaded).unwrap();
-    assert_eq!(fs::read(&file.path).unwrap(), fixture);
+    assert_eq!(fs::read(&file.path).unwrap(), fixture.as_bytes());
 }

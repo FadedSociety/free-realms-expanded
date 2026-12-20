@@ -311,7 +311,7 @@ fn terminal_payload(fixture: &StationFixture, case: Station) -> Vec<u8> {
     let mut packet = match case.profile {
         16 => osfr_tools::forging::payload_packet(instance, "OnNextLevelMsg"),
         45 => osfr_tools::cooking::payload_packet(instance, "FRServer_GameWon\t900\t0"),
-        14 => osfr_tools::smelting::payload_packet(instance, "FRServer_GameWon\t900\t1"),
+        14 => osfr_tools::smelting::payload_packet(instance, "FRServer_GameWon\t3400\t10"),
         _ => unreachable!(),
     }
     .unwrap();

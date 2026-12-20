@@ -10,13 +10,9 @@
 //!   asset by name.
 //! * Every cave room/door ships a `*.cdt` asset whose bytes begin `CDTA`.
 //! * The parsed container prefix is `CDTA | u32 version=1 | u32 a | u32 b |
-//!   u32 c | u32 vertex_count | f32[vertex_count*3] | u32 index_count |
-//!   u16[index_count]`, where `a = 1, b = 1, c = 0` for the room/door assets
-//!   (the water asset differs: `a = 8`), every index is `< vertex_count`, and
-//!   the remaining tail bytes are not decoded by this piece.
-//! * `check` on `pack_01/001632.cdt` (room_01): 2280 vertices, 3048 indices,
-//!   1007 unique triangles of which 994 are byte-equal render triangles of the
-//!   community reader's `sg_npx_cavern_01_room_01_lod0.dme` export.
+//!   u32 c | u32 vertex_count | f32[vertex_count*3] | u32 triangle_count |
+//!   u16[triangle_count*3]`. The room has 2,280 vertices and 3,048 triangles;
+//!   the door has 404 vertices and 464 triangles, not 464 individual indices.
 //!
 //! RECONSTRUCTED (labelled, not historical): the slope threshold used to
 //! classify a triangle as walkable surface, and the "highest surface below the
@@ -51,7 +47,8 @@ fn synthetic(header: [u32; 3], vertices: &[[f32; 3]], indices: &[u16], tail: &[u
             bytes.extend_from_slice(&component.to_le_bytes());
         }
     }
-    bytes.extend_from_slice(&(indices.len() as u32).to_le_bytes());
+    assert_eq!(indices.len() % 3, 0);
+    bytes.extend_from_slice(&((indices.len() / 3) as u32).to_le_bytes());
     for index in indices {
         bytes.extend_from_slice(&index.to_le_bytes());
     }
@@ -103,7 +100,7 @@ fn rejects_a_bad_magic_truncation_and_out_of_range_index() {
     );
 
     let mut bad = indices.clone();
-    bad[3] = 9;
+    *bad.last_mut().unwrap() = 9;
     let bytes = synthetic([1, 1, 0], &vertices, &bad, &[]);
     assert_eq!(
         CdtaMesh::parse(&bytes).unwrap_err(),
@@ -112,6 +109,14 @@ fn rejects_a_bad_magic_truncation_and_out_of_range_index() {
             vertices: 7
         }
     );
+}
+
+#[test]
+fn the_last_face_still_supports_the_bridge_deck() {
+    let vertices = [[0., 2., 0.], [4., 2., 0.], [4., 2., 4.], [0., 2., 4.]];
+    let bytes = synthetic([1, 1, 0], &vertices, &[0, 1, 2, 0, 2, 3], &[0xff; 16]);
+    let deck = CdtaMesh::parse(&bytes).unwrap();
+    assert_eq!(horizontal_floor(&deck, 1., 3., 3., MAX_SLOPE_DEGREES), Some(2.));
 }
 
 #[test]

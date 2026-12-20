@@ -519,6 +519,34 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
 }
 
 #[test]
+fn resetting_at_the_wreck_site_rearms_a_new_approach_without_a_departure_packet() {
+    let mut derby = service_with_rules(&[OWNER], vec![], DerbyRules { max_drivers: 2, ..rules() });
+    let grid = pose(OTHER, [0.0; 3]);
+    let DerbyMessage::VehiclePose(start) = decode_inner(&grid).unwrap() else { unreachable!() };
+    let mut car = template();
+    car.start_transform_bits = start.transform_bits;
+    derby.add_human(OTHER, car).unwrap();
+    run_to_live(&mut derby, &[OWNER, OTHER]);
+    let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+        reporter: OWNER, other: OTHER, impact_bits: 25.0_f32.to_bits(),
+    })).unwrap();
+    for now in [6_000, 12_102] {
+        derby.handle_client(OTHER, &grid, now - 100).unwrap();
+        approach(&mut derby, OWNER, [-1.0, 0.0, 0.0], [3.0, 0.0, 0.0], now);
+        derby.handle_client(OWNER, &hit, now).unwrap();
+        assert_eq!(derby.driver(OTHER).unwrap().health, 0);
+        if now == 6_000 {
+            // The last sample ages out inside the bumper, so the reset is allowed
+            // but there has been no observed separation to release the old hit.
+            assert!(messages(&derby.tick(11_001).unwrap()).contains(&DerbyMessage::ResetVehicle(OTHER)));
+            derby.tick(12_001).unwrap();
+            assert_eq!(derby.driver(OTHER).unwrap().health, rules().start_health);
+        }
+    }
+    assert_eq!(derby.driver(OWNER).unwrap().knockouts_made, 2);
+}
+
+#[test]
 fn each_participant_gets_their_own_placement() {
     let mut derby = service(&[OWNER, OTHER], Vec::new());
     run_to_live(&mut derby, &[OWNER, OTHER]);
@@ -591,6 +619,29 @@ fn each_participant_gets_their_own_placement() {
     tied.finish_match(7_000).unwrap();
     assert_eq!(tied.participant_result(OWNER).unwrap().placement, 1);
     assert_eq!(tied.participant_result(OTHER).unwrap().placement, 1);
+}
+
+#[test]
+fn a_room_pickup_claim_cannot_extend_reach_or_steal_the_other_drivers_pad() {
+    let mut derby = service(&[OWNER, OTHER], vec![
+        pickup(1, PickupKind::Shield, 5.0),
+        pickup(2, PickupKind::Boost, -2.5),
+    ]);
+    run_to_live(&mut derby, &[OWNER, OTHER]);
+    let claim = |key, x: f32| encode_inner(&DerbyMessage::PickupHitRequest {
+        key, position_bits: [x.to_bits(), 0, 0, 0],
+    }).unwrap();
+    derby.handle_client(OWNER, &pose(OWNER, [0.0; 3]), 6_000).unwrap();
+    derby.handle_client(OTHER, &pose(OTHER, [5.0, 0.0, 0.0]), 6_000).unwrap();
+    // The report is within 3 m of both the sender and the shield. The car isn't.
+    let request = claim(OWNER, 2.5);
+    let taken = derby.handle_client(OWNER, &request, 6_010).unwrap();
+    assert!(messages(&taken).contains(&DerbyMessage::DestroyPickup(2)));
+    assert!(derby.driver(OWNER).unwrap().shield_until_ms.is_none());
+    assert!(derby.handle_client(OWNER, &request, 6_020).unwrap().is_empty());
+    let shield = derby.handle_client(OTHER, &claim(OTHER, 5.0), 6_030).unwrap();
+    assert!(messages(&shield).contains(&DerbyMessage::DestroyPickup(1)));
+    assert_eq!(derby.driver(OTHER).unwrap().pickups_taken.get(&PickupKind::Shield), Some(&1));
 }
 
 /// Nothing lies out at the start. Spots fill on the schedule, and a taken spot returns as its

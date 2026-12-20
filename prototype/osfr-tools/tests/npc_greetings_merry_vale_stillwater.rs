@@ -412,7 +412,7 @@ const QUEST_BINDING_FIELDS: [&str; 7] = [
     "quests_accepted_reason",
     "quests_given",
     "roles",
-    "roles",
+    "quests_given_text",
     "greeting_reason",
 ];
 
@@ -573,12 +573,99 @@ fn is_greeting_only_change_between(old: &Value, new: &Value) -> bool {
     })
 }
 
-/// L1237: a dungeon insider (`poi_anchor` -> `instance`) keeps its row and stops being drawn; only
-/// its placement fields and their note change. `content_npc_placement` pins the class, source and
-/// evidence of every `instance` row.
-fn is_instance_placement_change_between(old: &Value, new: &Value) -> bool {
+/// FRX-91: a quest key can follow its one visible dig tripod. The spawn, not
+/// the key's own note, must substantiate the entire pose and its provenance.
+fn is_bound_dig_move(old: &Value, new: &Value) -> bool {
+    if old["model_id"] != 310 || old["placement"] != "unanchored" || old["position"] == new["position"] {
+        return false;
+    }
+    static SPAWNS: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
+        npc_greetings::read_json(&content_dir().join("npc_spawns_extra.json"))
+    });
+    let mut bound = SPAWNS["records"]
+        .as_array()
+        .expect("spawn records")
+        .iter()
+        .filter(|spawn| spawn["content_key"] == old["npc_id"]);
+    let (Some(spawn), None) = (bound.next(), bound.next()) else {
+        return false;
+    };
+    let (Some(heading), Some(rotation), Some(sources), Some(before), Some(after)) = (
+        spawn["heading"].as_f64(),
+        new["rotation"].as_array(),
+        spawn["source"].as_array(),
+        old["source"].as_array(),
+        new["source"].as_array(),
+    ) else {
+        return false;
+    };
+    let (sin, cos) = (heading / 2.0).sin_cos();
+    let tags = &new["field_sources"];
+    let note = &tags["position_reason"][0];
+    let citation = format!("(R) Quest anchor follows the single bound Legacy tripod {}.", spawn["spawn_guid"]);
+    let fields = ["position", "rotation", "heading", "position_reason", "source",
+                  "placement_source", "placement_confidence"];
+    spawn["model_id"] == 310
+        && spawn["name"] == old["name"]
+        && spawn["position"] == new["position"]
+        && spawn["heading"] == new["heading"]
+        && rotation.len() == 4
+        && rotation.iter().zip([0.0, sin, 0.0, cos]).all(|(part, expected)| {
+            part.as_f64().is_some_and(|n| (n - expected).abs() < 1e-12)
+        })
+        && spawn["source"][0]["kind"] == "legacy-data"
+        && after.strip_prefix(before.as_slice()) == Some(sources.as_slice())
+        && tags["position"] == spawn["source"]
+        && tags["heading"].as_array().map(Vec::as_slice) == Some(&sources[..1])
+        && tags["rotation"] == tags["heading"]
+        && tags["position_reason"].as_array().is_some_and(|notes| notes.len() == 1)
+        && note["kind"] == "reconstructed"
+        && note["evidence"].as_str().is_some_and(|evidence| {
+            evidence.starts_with(&citation)
+                && new["position_reason"].as_str().is_some_and(|reason| reason.starts_with(evidence))
+        })
+        && tags["placement_source"] == tags["position_reason"]
+        && tags["placement_confidence"] == tags["position_reason"]
+        && tags.get("source") == old["field_sources"].get("source")
+        && old["placement_source"] == new["placement_source"]
+        && old["placement_confidence"] == new["placement_confidence"]
+        && without_fields(old, &fields) == without_fields(new, &fields)
+}
+
+/// A placement review can resolve a zone-centre guess to a documented POI or a POI
+/// to a dungeon interior. Neither change may edit identity, bindings or greetings.
+fn is_placement_change_between(old: &Value, new: &Value) -> bool {
     changed_rows_are(old, new, false, |old, new| {
         let fields = ["placement", "placement_source", "placement_confidence", "position_reason"];
+        // A region can also have documented approach/facing corrections in the same pass.
+        if old["placement"] == new["placement"] {
+            if old["model_id"] == 310 && old["placement"] == "unanchored" {
+                return is_bound_dig_move(old, new);
+            }
+            let pose = ["position", "rotation", "heading", "position_reason", "source"];
+            let cited = if old["source"] == new["source"] {
+                old["position_reason"] != new["position_reason"]
+                    && new["position_reason"].as_str().is_some_and(|s| !s.trim().is_empty())
+            } else {
+                match (old["source"].as_array(), new["source"].as_array()) {
+                    (Some(before), Some(after)) => after.starts_with(before) && after.len() > before.len()
+                        && after[before.len()..].iter().all(|s| s["kind"] == "reconstructed"
+                            && s["evidence"].as_str().is_some_and(|e| !e.trim().is_empty())),
+                    _ => false,
+                }
+            };
+            return cited && without_fields(old, &pose) == without_fields(new, &pose);
+        }
+        if old["placement"] == "unanchored" && new["placement"] == "poi_anchor" {
+            let moved = ["position", "position_reason", "placement", "placement_source", "placement_candidates"];
+            return new["position_reason"].is_string()
+                && old["position_reason"] != new["position_reason"]
+                && new["field_sources"]["position"].as_array().is_some_and(|sources| {
+                    sources.iter().any(|s| s["evidence"].as_str().is_some_and(|e| !e.is_empty()))
+                })
+                && old["field_sources"]["position"] != new["field_sources"]["position"]
+                && without_fields(old, &moved) == without_fields(new, &moved);
+        }
         old["placement"].as_str() == Some("poi_anchor")
             && new["placement"].as_str() == Some("instance")
             && without_fields(old, &fields) == without_fields(new, &fields)
@@ -604,7 +691,7 @@ fn is_npc_body_change_between(old: &Value, new: &Value) -> bool {
 fn is_quest_binding_and_greeting_change_between(old: &Value, new: &Value) -> bool {
     // Appended rows are new props (the dig sites); the existing rows are what this guards.
     changed_rows_are(old, new, true, |old, new| {
-        let fields: Vec<&str> = QUEST_BINDING_FIELDS
+        let mut fields: Vec<&str> = QUEST_BINDING_FIELDS
             .iter()
             .copied()
             // Lead 2026-11-10: `position_reason` is the position's own note (P-quest-npcs set Miss
@@ -616,6 +703,32 @@ fn is_quest_binding_and_greeting_change_between(old: &Value, new: &Value) -> boo
         let same_spot = old["position"][0] == new["position"][0] && old["position"][2] == new["position"][2];
         let newly_cited = new["field_sources"]["position"].is_array()
             && old["field_sources"]["position"] != new["field_sources"]["position"];
+        // The Gateway interviews anchor previously unplaced speakers at a cited Sunstone POI.
+        if newly_cited && old["placement"] == "unanchored" && new["placement"] == "poi_anchor"
+            && new["placement_source"] == "reconstructed_poi_name_match"
+            && new["zone"] == "Sunstone Valley" && new["zone_id"] == 15
+        {
+            fields.extend(["placement", "placement_source", "placement_candidates", "rotation"]);
+            if old["zone_id"].is_null() {
+                fields.extend(["zone", "zone_id", "zone_reason"]);
+            }
+        }
+        // Finding Vicki replaces two POI spirals with cited, terrain-fitted sites.
+        // Only Vicki gains the two-step gate; no greeting binding moves with her.
+        if newly_cited && old["placement"] == "poi_anchor" && new["placement"] == "unanchored"
+            && new["placement_source"] == "reconstructed_unanchored_default"
+            && new["placement_confidence"] == "low" && new["zone"] == "Briarwood"
+            && matches!(new["npc_id"].as_u64(), Some(9_000_000_163 | 9_500_000_229))
+        {
+            if new["greeting_string_id"] != old["greeting_string_id"] { return false; }
+            fields.extend(["heading", "rotation", "source", "location_evidence", "placement",
+                "placement_candidates", "placement_confidence", "placement_source"]);
+            if new["npc_id"] == 9_500_000_229_u64 && new["quest_gate"] == serde_json::json!({
+                "quest": 3010027, "objectives": [1, 2]
+            }) {
+                fields.push("quest_gate");
+            }
+        }
         (same_spot || newly_cited) && without_fields(old, &fields) == without_fields(new, &fields)
     })
 }
@@ -668,6 +781,9 @@ fn is_quest_binding_change_between(path: &str, old: &Value, new: &Value) -> bool
         let quest_old = without_fields(old, &QUEST_BINDING_FIELDS);
         let quest_new = without_fields(new, &QUEST_BINDING_FIELDS);
         if quest_old == quest_new
+            // Greenwood has independent quest bindings and a dig move on different rows.
+            // Compare the whole dig row, not the quest-stripped copies.
+            || is_bound_dig_move(old, new)
             || is_reference_spawn_row(old, new)
             || is_video_index_move(old, new)
             || is_video_index_remeasure(old, new)
@@ -1081,7 +1197,7 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
                 // L1047: a quest giver drawn, bound and noted in one wiring pass, committed
                 // or not (Vittorio: body and greeting note together).
                 || is_quest_binding_and_greeting_change_between(&old, &new)
-                || is_instance_placement_change_between(&old, &new),
+                || is_placement_change_between(&old, &new),
             "{path} changed: this slice owns only merry_vale.json and stillwater_crossing.json"
         );
     }
@@ -1240,6 +1356,49 @@ fn the_change_guard_allows_quest_bindings_and_rejects_a_foreign_greeting() {
     let mut moved = old.clone();
     moved["records"][0]["position"] = serde_json::json!([1.0, 2.0, 3.0]);
     assert!(!is_quest_binding_change_between(briarwood, &old, &moved));
+
+    let guesses = serde_json::json!({"records": [
+        {"npc_id": 1, "placement": "poi_anchor", "position": [0, 1, 2]},
+        {"npc_id": 2, "placement": "unanchored", "position": [5, 1, 2],
+         "field_sources": {"position": [{"kind": "reconstructed", "evidence": "zone centre"}]}}
+    ]});
+    let mut resolved = guesses.clone();
+    resolved["records"][0]["position"] = serde_json::json!([3, 1, 2]);
+    resolved["records"][0]["position_reason"] = Value::from("clear the cart");
+    resolved["records"][1]["placement"] = Value::from("poi_anchor");
+    resolved["records"][1]["position"] = serde_json::json!([8, 1, 2]);
+    resolved["records"][1]["position_reason"] = Value::from("beside the speedway");
+    assert!(!is_placement_change_between(&guesses, &resolved));
+    resolved["records"][1]["field_sources"] = serde_json::json!({
+        "position": [{"kind": "client", "evidence": "speedway POI"}]
+    });
+    assert!(is_placement_change_between(&guesses, &resolved));
+    resolved["records"][1]["greeting_string_id"] = Value::from(42);
+    assert!(!is_placement_change_between(&guesses, &resolved));
+
+    // A cited approach change and a bound dig move can share a region, as can
+    // quest additions and a dig move. Neither grants permission on the other row.
+    let dig = npc_record("blackspore_swamp.json", 9_500_002_002);
+    let mut prior = dig.clone();
+    prior["position"] = serde_json::json!([-2281.716, -33.08498, 1119.706]);
+    prior["position_reason"] = Value::from("beside the quest giver");
+    prior["source"].as_array_mut().unwrap().truncate(1);
+    let original = serde_json::json!({"records": [guesses["records"][0], prior]});
+    let mut mixed = serde_json::json!({"records": [resolved["records"][0], dig]});
+    assert!(is_placement_change_between(&original, &mixed));
+    mixed["records"][0]["name"] = Value::from("foreign rename");
+    assert!(!is_placement_change_between(&original, &mixed));
+    mixed["records"][0] = original["records"][0].clone();
+    mixed["records"][0]["quest_ids_given"] = serde_json::json!([3000392]);
+    let swamp = "prototype/osfr-tools/data/content/npcs/blackspore_swamp.json";
+    assert!(is_quest_binding_change_between(swamp, &original, &mixed));
+    mixed["records"][1]["greeting_string_id"] = Value::from(42);
+    assert!(!is_quest_binding_change_between(swamp, &original, &mixed));
+    mixed["records"][1] = dig;
+    mixed["records"][1]["position"][0] = Value::from(0);
+    assert!(!is_quest_binding_change_between(swamp, &original, &mixed));
+    mixed["records"][0] = resolved["records"][0].clone();
+    assert!(!is_placement_change_between(&original, &mixed));
 
     let mut appended = quest.clone();
     appended["records"]

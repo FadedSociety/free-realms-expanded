@@ -9,7 +9,7 @@
 //!   calls Lua `OnMarketplaceAd(7, the i32)` on the start handler; `MinigameStartScreen` then
 //!   shows the bundles in its flyout, and BUY! opens the Marketplace on them
 //!   (`MarketplaceHandler:ShowCustomView`). An encounter's own start packet does the same with
-//!   referrer 8 (`00aa36c0`); that packet is not written here.
+//!   referrer 8 (`00aa36c0`): the context and counted ids are inside 41/114 instead.
 //! * The rows come from the client's store, so the bundles must be Marketplace listings the client
 //!   already holds (66/5).
 //!
@@ -141,13 +141,47 @@ fn word(bytes: &[u8], at: usize) -> Option<i32> {
     Some(i32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?))
 }
 
+/// 41/114 ends with IsUpdate, MarketplaceId and a counted array of i32 bundle ids
+/// (00aa32d0; Sanctuary EncounterDetailsResponsePacket). Only the two layouts we send
+/// have known offsets. Never search arbitrary payloads for a candidate count.
+fn encounter_panel(inner: &[u8]) -> Option<(i32, i32, usize)> {
+    let (kind, count) = if word(inner, 28) == Some(8) && word(inner, 67) == Some(4) {
+        // encounter::card::details_packet: no teams or nodes; empty ad list.
+        (4, 0)
+    } else if word(inner, 16) == Some(2) && matches!(word(inner, 99), Some(2 | 12)) {
+        // Race and garage share kart_entry's loading template, including five old listings.
+        (word(inner, 138)?, 5)
+    } else {
+        return None;
+    };
+    let tail = inner.len().checked_sub(9 + 4 * count)?;
+    if inner[tail] != 0 || word(inner, tail + 5)? != count as i32 {
+        return None;
+    }
+    Some((word(inner, 4)?, kind, tail))
+}
+
+#[derive(Clone, Copy, Debug)]
+enum OfferSource {
+    Battle(u32),
+    Vehicle,
+    Minigame,
+}
+
+#[derive(Clone, Debug)]
+struct Pending {
+    instance: i32,
+    source: OfferSource,
+    ads: Vec<u32>,
+}
+
 /// One session's panel state. Not saved: a new session starts with no offer and no rows sent.
 #[derive(Clone, Debug, Default)]
 pub struct Watch {
     table: Option<std::sync::Arc<Table>>,
     events: Vec<String>,
     /// The open offer's instance and what it advertises.
-    pending: Option<(i32, Vec<u32>)>,
+    pending: Option<Pending>,
     store_sent: bool,
 }
 
@@ -175,15 +209,32 @@ impl Watch {
 
     /// The open offer's instance.
     pub fn pending_instance(&self) -> Option<i32> {
-        self.pending.as_ref().map(|pending| pending.0)
+        self.pending.as_ref().map(|p| p.instance)
     }
 
-    /// One packet from the client: its Go or leave for any run closes the offer at once, so a
-    /// game that answers with none of the closing packets cannot leave a stale one behind.
+    pub(crate) fn pending_battle(&self) -> Option<u32> {
+        match self.pending.as_ref()?.source {
+            OfferSource::Battle(id) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// Close the offer on its own Go or leave, even if the game sends no reply.
     pub fn inbound(&mut self, inner: &[u8]) {
-        if inner.get(..2) == Some(&MINIGAME[..])
-            && inner.get(2).is_some_and(|sub| CLIENT_CLOSES_OFFER.contains(sub))
-        {
+        let Some(pending) = &self.pending else { return };
+        let closes = match pending.source {
+            OfferSource::Battle(battle) => {
+                crate::encounter::matches_battle_request(inner, battle, pending.instance)
+            }
+            // A delayed encounter Go or leave cannot close a 39/16 offer, even
+            // if the two services allocated the same instance number.
+            OfferSource::Vehicle if matches!(inner, [41, 0, 108 | 109, 0, ..]) => {
+                word(inner, 8) == Some(pending.instance)
+            }
+            _ => inner.get(..2) == Some(&MINIGAME[..])
+                && inner.get(2).is_some_and(|sub| CLIENT_CLOSES_OFFER.contains(sub)),
+        };
+        if closes || inner == [26, 0, 42, 0] {
             self.pending = None;
         }
     }
@@ -192,7 +243,7 @@ impl Watch {
     pub fn advertises(&self, mut bundles: impl Iterator<Item = u32>) -> bool {
         self.pending
             .as_ref()
-            .is_some_and(|(_, ads)| !ads.is_empty() && bundles.all(|id| ads.contains(&id)))
+            .is_some_and(|p| !p.ads.is_empty() && bundles.all(|id| p.ads.contains(&id)))
     }
 
     pub fn use_when_bought(&self) -> bool {
@@ -219,36 +270,65 @@ impl Watch {
         while at < replies.len() {
             let inner = replies[at].get(head..).unwrap_or_default();
             at += 1;
-            if inner.get(..2) != Some(&MINIGAME[..]) {
-                continue;
-            }
-            let (Some(&sub), Some(instance)) = (inner.get(2), word(inner, 3)) else {
-                continue;
-            };
-            if sub != OFFER {
-                if CLOSES_OFFER.contains(&sub) && self.pending.as_ref().is_some_and(|p| p.0 == instance) {
-                    self.pending = None;
+            let (instance, game, kind, trailer) = if inner.starts_with(&[41, 0, 114, 0]) {
+                let Some((game, kind, tail)) = encounter_panel(inner) else { continue };
+                let Some(instance) = word(inner, 8) else { continue };
+                (instance, game, kind, Some(tail))
+            } else {
+                if inner.get(..2) != Some(&MINIGAME[..]) {
+                    continue;
                 }
-                continue;
-            }
-            // The header's game id, and the body's sixth dword (`minigame::info_body`).
-            let (Some(game), Some(kind)) = (word(inner, 11), word(inner, 35)) else {
-                continue;
+                let (Some(&sub), Some(instance)) = (inner.get(2), word(inner, 3)) else {
+                    continue;
+                };
+                if sub != OFFER {
+                    if CLOSES_OFFER.contains(&sub) && self.pending_instance() == Some(instance) {
+                        self.pending = None;
+                    }
+                    continue;
+                }
+                let (Some(game), Some(kind)) = (word(inner, 11), word(inner, 35)) else {
+                    continue;
+                };
+                (instance, game, kind, None)
             };
             let mut ads = table.ads(game, kind, &self.events);
             ads.retain(|id| listed(*id));
             ads.truncate(table.max_ads);
-            if !ads.is_empty() {
-                if !self.store_sent && table.store_push != StorePush::Never {
-                    self.store_sent = true;
-                    let rows: Vec<_> = store().iter().map(|p| wrap(p)).collect();
-                    at += rows.len();
-                    replies.splice(at - rows.len() - 1..at - rows.len() - 1, rows);
+            if let Some(tail) = trailer {
+                // The ad context is the low word of the encounter id (captured race: 62).
+                // Rewrap after resizing: the gateway's length includes the inline list.
+                let card = &mut replies[at - 1];
+                card.truncate(head + tail + 1);
+                card.extend((game & 0xffff).to_le_bytes());
+                card.extend((ads.len() as i32).to_le_bytes());
+                for id in &ads {
+                    card.extend(id.to_le_bytes());
                 }
+                if head != 0 {
+                    *card = wrap(&card[head..]);
+                }
+            }
+            if !ads.is_empty() && !self.store_sent && table.store_push != StorePush::Never {
+                self.store_sent = true;
+                let rows = store();
+                let before = at - 1;
+                at += rows.len();
+                replies.splice(before..before, rows.iter().map(|p| wrap(p)));
+            }
+            if !ads.is_empty() && trailer.is_none() {
                 replies.insert(at, wrap(&ad_packet(instance, game, game, &ads)));
                 at += 1;
             }
-            self.pending = Some((instance, ads));
+            self.pending = Some(Pending {
+                instance,
+                source: match trailer {
+                    Some(_) if kind == 4 => OfferSource::Battle(game as u32),
+                    Some(_) => OfferSource::Vehicle,
+                    None => OfferSource::Minigame,
+                },
+                ads,
+            });
         }
         if entered_world && !self.store_sent && table.store_push == StorePush::WorldReady {
             self.store_sent = true;

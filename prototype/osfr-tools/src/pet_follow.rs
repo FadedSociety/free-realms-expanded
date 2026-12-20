@@ -333,7 +333,8 @@ pub struct PetPose {
     pub position: [f32; 3],
     /// Unit (x, z) facing.
     pub heading: [f32; 2],
-    last_owner: Option<OwnerPose>,
+    last_owner: [f32; 3],
+    last_update_ms: Option<u64>,
     owner_facing: [f32; 2],
     /// The base animation the actor is playing; a `Move` carries a new one only on a change.
     gait: Gait,
@@ -363,11 +364,9 @@ impl PetPose {
         self.moving
     }
 
-    /// The owner's last accepted position, which bounds a follow click; before the first owner
-    /// update it is the pet's spawn, already beside the owner.
+    /// The owner's last accepted position, initially the one used to place the pet.
     pub fn owner_position(&self) -> [f32; 3] {
         self.last_owner
-            .map_or(self.position, |owner| owner.position)
     }
 
     /// T490: the spot a 53/26 click sent the pet to, while it walks there or waits; `None` once
@@ -397,7 +396,8 @@ fn spawn_inner(owner: [f32; 3]) -> PetPose {
     PetPose {
         position: owner,
         heading: [-1.0, 0.0],
-        last_owner: None,
+        last_owner: owner,
+        last_update_ms: None,
         owner_facing: [0.0, 1.0],
         gait: Gait::Stand,
         still_since_ms: None,
@@ -452,25 +452,24 @@ pub fn step(
     }
     let mut p = pet;
     let now = owner.at_ms;
+    // An owner can teleport between summon and the first movement tick. The spawn
+    // supplies a position for the leash, but no elapsed time to spend walking.
     let dt = p
-        .last_owner
-        .map_or(0.0, |last| now.saturating_sub(last.at_ms) as f32 / 1000.0);
-    if let Some(last) = p.last_owner {
-        let moved = dist(last.position, owner.position);
-        if moved > config.warp_owner_jump_m {
-            p.last_owner = Some(owner);
-            return warp(config, p, owner, &ground, obstacles);
-        }
-        if moved > STILL_EPS_M {
-            p.owner_facing = unit(sub(owner.position, last.position)).unwrap_or(p.owner_facing);
-            p.still_since_ms = None;
-        } else if p.still_since_ms.is_none() {
-            p.still_since_ms = Some(now);
-        }
-    } else {
+        .last_update_ms
+        .replace(now)
+        .map_or(0.0, |last| now.saturating_sub(last) as f32 / 1000.0);
+    let last = std::mem::replace(&mut p.last_owner, owner.position);
+    let moved = dist(last, owner.position);
+    if moved > config.warp_owner_jump_m {
+        p.still_since_ms = Some(now);
+        return warp(config, p, owner, &ground, obstacles);
+    }
+    if moved > STILL_EPS_M {
+        p.owner_facing = unit(sub(owner.position, last)).unwrap_or(p.owner_facing);
+        p.still_since_ms = None;
+    } else if p.still_since_ms.is_none() {
         p.still_since_ms = Some(now);
     }
-    p.last_owner = Some(owner);
 
     let gap = dist(p.position, owner.position);
     if gap > config.warp_far_m {

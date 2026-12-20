@@ -15,12 +15,103 @@
                 "kind": "fight_goal",
                 "id": 1,
                 "fight_id": 13050,
+                "goal": "sentry",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13050,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 3,
+                "fight_id": 13050,
+                "goal": "tower_1",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 4,
+                "fight_id": 13050,
+                "goal": "tower_2",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 5,
+                "fight_id": 13050,
+                "goal": "tower_3",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 6,
+                "fight_id": 13050,
+                "goal": "tower_4",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 7,
+                "fight_id": 13050,
+                "goal": "betrayal",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 8,
+                "fight_id": 13050,
                 "goal": "main",
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/13050.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 0–14 s sentry; 190/340/476/624 s four towers; 642–700 s Brutus; 718 s optional orders."
                   }
                 ]
               }
@@ -28,8 +119,12 @@
             "rewards": [],
             "source": [
               {
-                "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13050.json (scripts/dungeon_fights.py)."
+                "kind": "client",
+                "evidence": "Global.Text 15520, 91017–91020, 91027 and 91025: sentry, four towers, talk, defeat."
+              },
+              {
+                "kind": "video",
+                "evidence": "(R) Goals map onto fights/13050.json. IbSE0-r_SC8 0–14s, 624–648s and 700–738s: two starting rows, eight total, orders optional."
               }
             ]
           }
@@ -334,6 +429,10 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Goals > 2; cited [client] [video IbSE0-r_SC8/00012, 00624] [wiki]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "IbSE0-r_SC8 490–494s: use the paper by the third tower, counter advances to 1/4."
                 }
               ]
             },
@@ -434,16 +533,16 @@
             },
             {
               "label": "8",
-              "value": "Main | \"Defeat Brutus, the betrayer!\" (loc 4055902817). Not seen in video. | [client] [wiki]",
+              "value": "Main | \"Defeat Brutus, the betrayer!\" (loc 4055902817). The exit opens even with orders outstanding. | [client] [video IbSE0-r_SC8/00700, 00718]",
               "reason": null,
               "source": [
                 {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Goals > 8; cited [client] [wiki]"
+                  "evidence": "Global.Text 91025."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Goals > 8; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "IbSE0-r_SC8 700–718s: green check, orders at 1/4, Exit prompt."
                 }
               ]
             },
@@ -468,12 +567,96 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "At the roadblock",
+              "value": "Speak to the Chugawug Sergeant on the left. Four Tower Captains fall in and help in combat. Stay close enough for them to keep up.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "r6Or58Gq3co 8–12s; IbSE0-r_SC8 0–14s and 40–56s."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 15520, 15637, 15709, 78535, 78661, 90001."
+                }
+              ]
+            },
+            {
+              "label": "Retake the four towers",
+              "value": "Lead the captains along the winding road. At least one must reach each tower. Survivors recover 25% at each capture. Losing every captain before the last capture fails the mission. Reinforcements arrive and trolls can counterattack. You need not clear every enemy.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 91017–91024, 91028, 91030 and 426425."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "IbSE0-r_SC8 190, 340, 476 and 624s; dRti6qqY4G0 92–96s still fighting at capture."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_place_Trail_of_Betrayal_eb356bd6: tower reinforcements and small counterattacks. The client specifies loss of all captains, not one."
+                }
+              ]
+            },
+            {
+              "label": "Orders and treasure",
+              "value": "Use four sets of Troll Marching Orders for the clothing bonus. Look behind the third tower for one set. Treasure chests are separate: break pursuit before trying to open them.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "IbSE0-r_SC8 490–494s: orders prompt and 1/4. 3aNVByt_RuQ 102–126s and Z4I-azmLhZs 114–118s: treasure chest refused during combat, then 24 coins."
+                }
+              ]
+            },
+            {
+              "label": "The betrayal",
+              "value": "At the final tower, speak to Sergeant Brutus after he calls to the trolls. He confesses, turns hostile and fights with a blue shield as trolls come to his aid. Defeat Brutus himself to open the exit.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "IbSE0-r_SC8 624–630s, 642–648s and 700–718s; dRti6qqY4G0 100–114s."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 90009–90015, 91025–91027."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_place_Trail_of_Betrayal_eb356bd6: three trolls come to his aid."
+                }
+              ]
+            },
+            {
+              "label": "Medic: Just What the Doctor Ordered",
+              "value": "For this separate Medic quest, speak to Private Gailug, use First Aid on four wounded Chugawugs and retrieve four weapon crates. Check the last stretch for crates. Report to Private Gailug, then return to Doctor Callahan. These tasks do not replace the tower escort or count as marching orders.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 76176, 76179, 76181, 76193, 46807 and 74788."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Medic_Just_What_the_Doctor_Ordered_efe3bc04: four of each, most crates near the end."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
+              "kind": "video",
+              "evidence": "IbSE0-r_SC8 0–738s, r6Or58Gq3co 0–148s, dRti6qqY4G0 74–114s."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) Road bends, enemy groups, chest spacing and three unseen order locations are reconstructed; no Medic view established exact node positions."
             }
           ]
         },
@@ -485,30 +668,26 @@
                 "Sergeant Brutus"
               ],
               "description": {
-                "value": "Sergeant Brutus (loc 475133449, game data 2223715669) | Wiki name. Quest text calls him \"Sergeant Brutus\" and the goal line \"Brutus, the betrayer\". In video he speaks \"Trolls! Get ready!\" and \"We take towers again!\" at the final tower. Dev notes: \"trail of betrayal - brutus shield1\" (loc 3594544171), \"Trail of Betrayal - Brutus Spear Barrage\" (loc 4132568964). Shield and spear barrage are abilities by name only. | [client] [video IbSE0-r_SC8/00624, 00630] [wiki]",
+                "value": "Sergeant Brutus calls to the trolls at the last tower. Speak to him to expose the traitor. His boss bar and blue shield appear as he turns on the group; trolls join the fight. The client names a shield and Spear Barrage, but the exact damage and shield mechanics are unknown.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
+                    "evidence": "Global.Text 78737, 90009–90013, 90460–90461 and 91025–91027; shield loc 3594544171."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
-                  },
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
+                    "evidence": "IbSE0-r_SC8 624–648s and 700s; dRti6qqY4G0 100–114s."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 338,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not map Boss to a model ID."
+                    "evidence": "(R) Blue armour and orange beard match chugawug_m_sergeantcargug.adr; both appearances use the same model."
                   }
                 ]
               },
@@ -543,26 +722,26 @@
                 "Tower Captain"
               ],
               "description": {
-                "value": "Tower Captain (video \"Tower Captain\"; client \"Chugawug Tower Captain\" loc 198915666, \"Tower Captain\" 834157006, 3732086412) | Escorted to each tower. Says \"Fall in! Single File! We have towers to take back!\" and \"Securing the final tower!\" (loc 390767698). | [client] [video IbSE0-r_SC8/00012, 00624]",
+                "value": "The four Tower Captains fight beside the party. They call out when the escort starts and when towers are secured. Chugawug Tower Sentries reinforce the captured positions.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Allies; cited [client] [video IbSE0-r_SC8/00012, 00624]"
+                    "kind": "video",
+                    "evidence": "IbSE0-r_SC8 12–14s, 190s, 340s, 476s, 624s and 660s."
                   },
                   {
-                    "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Allies; cited [client] [video IbSE0-r_SC8/00012, 00624]"
+                    "kind": "client",
+                    "evidence": "Global.Text 15524, 78661, 78690, 79008, 79010 and 91782."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 65,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not map Allies to a model ID."
+                    "evidence": "(R) Brown leather soldier matches chugawug_m_greenwood_soldier.adr."
                   }
                 ]
               },
@@ -636,20 +815,16 @@
               "role": "Enemies (client / video)",
               "names": [],
               "description": {
-                "value": "\"Troll Sergeant\" (loc 1084959294, video nameplate), \"Troll Summoner\" (loc 984541795), \"Troll Shaman\" (loc 1883355535), \"Troll Guardian\" (loc 4092437602), \"Troll Seesharp\" (loc 689315297) | Quest texts list shamans, summoners, guardians and seesharps as in this dungeon. The client has no \"Wolves\" enemy string tied here. Dev note: \"trail_of_betrayal 41: Troll Shaman Heal\" (loc 1308515551). | [client] [video IbSE0-r_SC8/00080] [wiki]",
+                "value": "Troll Sergeants wear spiked armour. White-haired Troll Summoners stand among smaller trolls and wolves. The sergeants and summoners have visible names. Client objectives also mention Shamans, Guardians and Seesharps; their individual positions are reconstructed.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Enemies (client / video); cited [client] [video IbSE0-r_SC8/00080] [wiki]"
-                  },
-                  {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Enemies (client / video); cited [client] [video IbSE0-r_SC8/00080] [wiki]"
+                    "evidence": "IbSE0-r_SC8 40s, 172–176s, 318–326s and 586–618s; r6Or58Gq3co 80–122s; dRti6qqY4G0 60–86s."
                   },
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Enemies (client / video); cited [client] [video IbSE0-r_SC8/00080] [wiki]"
+                    "kind": "client",
+                    "evidence": "Global.Text 15940, 15623, 78529 and 141026–141030."
                   }
                 ]
               },
@@ -687,48 +862,6 @@
                   "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Enemies (client / video); cited [client] [video IbSE0-r_SC8/00080] [wiki]"
                 }
               ]
-            },
-            {
-              "role": "Not the boss",
-              "names": [
-                "Brutus the Brute"
-              ],
-              "description": {
-                "value": "Brutus the Brute (loc 482904947) | A different enemy: a wandering combat encounter (\"Win Wandering Combat Encounter Brutus the Brute!\", loc 3338547513) with \"money tornado\", \"coin toss\" abilities. Do not merge with Sergeant Brutus. | [client]",
-                "reason": null,
-                "source": [
-                  {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-                  }
-                ]
-              },
-              "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not map Not the boss to a model ID."
-                  }
-                ]
-              },
-              "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not source stats for Not the boss."
-                  }
-                ]
-              },
-              "source": [
-                {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-                }
-              ]
             }
           ],
           "reason": null,
@@ -747,30 +880,26 @@
                 "Sergeant Brutus"
               ],
               "description": {
-                "value": "Sergeant Brutus (loc 475133449, game data 2223715669) | Wiki name. Quest text calls him \"Sergeant Brutus\" and the goal line \"Brutus, the betrayer\". In video he speaks \"Trolls! Get ready!\" and \"We take towers again!\" at the final tower. Dev notes: \"trail of betrayal - brutus shield1\" (loc 3594544171), \"Trail of Betrayal - Brutus Spear Barrage\" (loc 4132568964). Shield and spear barrage are abilities by name only. | [client] [video IbSE0-r_SC8/00624, 00630] [wiki]",
+                "value": "Sergeant Brutus calls to the trolls at the last tower. Speak to him to expose the traitor. His boss bar and blue shield appear as he turns on the group; trolls join the fight. The client names a shield and Spear Barrage, but the exact damage and shield mechanics are unknown.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
+                    "evidence": "Global.Text 78737, 90009–90013, 90460–90461 and 91025–91027; shield loc 3594544171."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
-                  },
-                  {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
+                    "evidence": "IbSE0-r_SC8 624–648s and 700s; dRti6qqY4G0 100–114s."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 338,
+                "reason": null,
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not map Boss to a model ID."
+                    "evidence": "(R) Blue armour and orange beard match chugawug_m_sergeantcargug.adr; both appearances use the same model."
                   }
                 ]
               },
@@ -798,48 +927,6 @@
                   "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
                 }
               ]
-            },
-            {
-              "role": "Not the boss",
-              "names": [
-                "Brutus the Brute"
-              ],
-              "description": {
-                "value": "Brutus the Brute (loc 482904947) | A different enemy: a wandering combat encounter (\"Win Wandering Combat Encounter Brutus the Brute!\", loc 3338547513) with \"money tornado\", \"coin toss\" abilities. Do not merge with Sergeant Brutus. | [client]",
-                "reason": null,
-                "source": [
-                  {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-                  }
-                ]
-              },
-              "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not map Not the boss to a model ID."
-                  }
-                ]
-              },
-              "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Trail of Betrayal.md does not source stats for Not the boss."
-                  }
-                ]
-              },
-              "source": [
-                {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-                }
-              ]
             }
           ],
           "reason": null,
@@ -854,13 +941,17 @@
           "reported_facts": {
             "value": [
               {
-                "label": "Stars",
-                "value": "\"336 Stars or less\" (wiki wording). No video. | [wiki]",
+                "label": "Stars and coins",
+                "value": "One solo result shows 338 stars and 210 coins. The wiki reports “336 Stars or less”; party totals also differ. These are observations, not a universal rate.",
                 "reason": null,
                 "source": [
                   {
+                    "kind": "video",
+                    "evidence": "dRti6qqY4G0 154s: 338 stars and 210 coins. Z4I-azmLhZs 230s: separate members-only 551 coins."
+                  },
+                  {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Rewards > Stars; cited [wiki]"
+                    "evidence": "Trail of Betrayal rewards: 336 Stars or less."
                   }
                 ]
               },
@@ -1009,8 +1100,12 @@
             "reason": null,
             "source": [
               {
-                "kind": "reconstructed",
-                "evidence": "(R) No numeric coin RewardGrant could be created."
+                "kind": "wiki",
+                "evidence": "Trail of Betrayal prize wheel: 307 coins. Member bonus: 551 coins."
+              },
+              {
+                "kind": "video",
+                "evidence": "Z4I-azmLhZs 230s: member bonus listed separately."
               }
             ]
           },
@@ -2532,12 +2627,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Use the door in the final clearing after Brutus falls. Surviving trolls can still attack. You can finish looking for orders before using the door to reach the prize wheel.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "IbSE0-r_SC8 700–738s: door and Exit prompt with 1/4 orders. Z4I-azmLhZs 204–222s: approach, use and results."
               }
             ]
           },
@@ -2688,19 +2783,6 @@
               {
                 "kind": "wiki",
                 "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Enemies (wiki); cited [wiki]"
-              }
-            ]
-          },
-          {
-            "owner": "trail_of_betrayal",
-            "kind": "npc",
-            "target_name": "Brutus the Brute",
-            "target_id": null,
-            "reason": "Guide names an enemy/NPC but does not map it to NpcSpawn.actor_id.",
-            "source": [
-              {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
               }
             ]
           },
@@ -3302,76 +3384,6 @@
             ]
           },
           {
-            "source_field": "enemies",
-            "row_index": 4,
-            "name": "Brutus the Brute",
-            "definition_id": 930001,
-            "status": "resolved",
-            "reason": null,
-            "source": [
-              {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-              },
-              {
-                "kind": "client",
-                "evidence": "Locale id 116426 resolves 'Brutus the Brute'."
-              },
-              {
-                "kind": "reconstructed",
-                "evidence": "(R) definition_id 930001 is a W58 local projection."
-              }
-            ],
-            "behaviour": {
-              "rules": [
-                {
-                  "id": "l1189_bark",
-                  "when": {
-                    "engaged": {}
-                  },
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          130822,
-                          130840
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "once": true
-                },
-                {
-                  "id": "l1189_taunt",
-                  "when": {
-                    "every": {
-                      "ms": 9000,
-                      "first_ms": 7000
-                    }
-                  },
-                  "if": [
-                    {
-                      "chance": 0.35
-                    }
-                  ],
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          130822,
-                          130840
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "cooldown_ms": 15000
-                }
-              ]
-            }
-          },
-          {
             "source_field": "bosses",
             "row_index": 0,
             "name": "Sergeant Brutus",
@@ -3392,76 +3404,6 @@
                 "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Boss; cited [client] [video IbSE0-r_SC8/00624, 00630] [wiki]"
               }
             ]
-          },
-          {
-            "source_field": "bosses",
-            "row_index": 1,
-            "name": "Brutus the Brute",
-            "definition_id": 930001,
-            "status": "resolved",
-            "reason": null,
-            "source": [
-              {
-                "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Trail of Betrayal.md > Enemies and boss > Not the boss; cited [client]"
-              },
-              {
-                "kind": "client",
-                "evidence": "Locale id 116426 resolves 'Brutus the Brute'."
-              },
-              {
-                "kind": "reconstructed",
-                "evidence": "(R) definition_id 930001 is a W58 local projection."
-              }
-            ],
-            "behaviour": {
-              "rules": [
-                {
-                  "id": "l1189_bark",
-                  "when": {
-                    "engaged": {}
-                  },
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          130822,
-                          130840
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "once": true
-                },
-                {
-                  "id": "l1189_taunt",
-                  "when": {
-                    "every": {
-                      "ms": 9000,
-                      "first_ms": 7000
-                    }
-                  },
-                  "if": [
-                    {
-                      "chance": 0.35
-                    }
-                  ],
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          130822,
-                          130840
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "cooldown_ms": 15000
-                }
-              ]
-            }
           }
         ]
       }

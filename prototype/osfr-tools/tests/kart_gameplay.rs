@@ -896,16 +896,7 @@ fn private_timed_out_race_returns_to_world_without_rewards() {
             .experience
     );
     assert!(game.kart_entry.as_ref().unwrap().active.is_none());
-    assert_eq!(
-        game.kart_entry
-            .as_ref()
-            .unwrap()
-            .race
-            .as_ref()
-            .unwrap()
-            .phase,
-        osfr_tools::kart_service::RacePhase::Aborted
-    );
+    assert!(game.kart_entry.as_ref().unwrap().race.is_none());
     assert!(gateway.tick_at(700_100).unwrap().replies.is_empty());
 }
 
@@ -1263,5 +1254,10 @@ fn complete_private_race(different_lane: bool) {
     let restored = reconnect.snapshot().gameplay.unwrap();
     assert_eq!(restored.inventory, after_game.inventory);
     assert_eq!(restored.profiles, after_game.profiles);
-    assert!(restored.kart_entry.unwrap().race.unwrap().reward_taken);
+    let entry = restored.kart_entry.unwrap();
+    assert!(entry.race.is_none());
+    assert_eq!(
+        entry.last_paid_unix,
+        after_game.kart_entry.as_ref().unwrap().last_paid_unix
+    );
 }

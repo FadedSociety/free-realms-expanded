@@ -888,49 +888,6 @@
       }
     },
     {
-      "key": "blacksmith.metal_cactoid_illusion",
-      "job": "blacksmith",
-      "name": "Metal Cactoid Illusion",
-      "candidate_recipe_id": null,
-      "candidate_recipe_item_definition_id": null,
-      "candidate_output_definition_id": null,
-      "candidate_required_job_rank": null,
-      "minigame_type_id": 8,
-      "minigame_id": null,
-      "missing_fields": [
-        "native recipe row payload/components unavailable",
-        "ingredient definitions and counts",
-        "recipe-to-minigame binding",
-        "required job rank",
-        "recipe item definition link",
-        "output item definition selection"
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Blacksmith.md: catalogue row or client-only recipe note (blacksmith_forging_list); MiniGameData TYPE 8"
-        }
-      ],
-      "field_sources": {
-        "key": {
-          "kind": "reconstructed",
-          "evidence": "(R) Stable local candidate slug; original server recipe keys were not captured."
-        },
-        "name": {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/{Chef,Blacksmith,Miner}.md and client locale inventory: candidate title."
-        },
-        "job": {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/{Chef,Blacksmith,Miner}.md and client locale inventory: candidate job."
-        },
-        "minigame_type_id": {
-          "kind": "client",
-          "evidence": "MiniGameData/job guide: crafting type 8."
-        }
-      }
-    },
-    {
       "key": "blacksmith.metal_drakeling_illusion",
       "job": "blacksmith",
       "name": "Metal Drakeling Illusion",

@@ -4,22 +4,22 @@
     {
       "id": 3130001,
       "title_string_id": 412445,
-      "giver_npc_id": 9000000091,
+      "giver_npc_id": 9000000086,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "npc_id": 9000000091,
-          "text_string_id": 412446,
+          "npc_id": 9000000086,
+          "text_string_id": 412451,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 412446 'Learn how to be a postman by finding Felipe in Sanctuary.' (lab/reports/locale-id-to-text.json) sends the player to the trainer; the target is that job_trainers.json row, npc 9000000091."
+              "evidence": "Global.Text 412446 'Learn how to be a postman by finding Felipe in Sanctuary.' and 412451 'Speak to Felipe' (lab/reports/locale-id-to-text.json)."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T542: one talk_to_npc step (id 1) at the trainer; its goal line is the Jobs-window description 412446 (an enabled step needs a resolving text id, T403), and no dialogue line is bound because the original step dialogue is not recovered."
+              "evidence": "(R) The single Talk step uses Felipe's drawn Sanctuary trainer row (9000000086, npc_spawns_extra.json). No original step dialogue is recovered."
             }
           ]
         }
@@ -72,15 +72,11 @@
         },
         {
           "kind": "client",
-          "evidence": "Global.Text 412445 'Become a Postman' and 412446 'Learn how to be a postman by finding Felipe in Sanctuary.' (lab/reports/locale-id-to-text.json); Flitter is the job_trainers.json trainer for profile 4 (npc 9000000091)."
+          "evidence": "Global.Text 46247 names Flitter as another trainer; the instruction for this referral names Felipe."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T542: the original was started from the Jobs window (147/1 row, then 49/15 with original quest id 1964); the giver is the trainer Flitter (9000000091), the single talk target is the same trainer, and the turn-in is the giver, so one Talk to the trainer completes the step and opens the end screen there. Reward: 5 coins (the W110 fallback for an unknown payout) and no job XP, so a locked profile can never block the turn-in. No intro, prerequisite or job gate is bound; because the giver is the trainer, the trainer's own menu also offers it."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T542: the client description 412446 names Felipe (9000000086), a poi_anchor row the 35/2 draw set omits; the job_trainers.json profile 4 trainer is Flitter (9000000091), T407's reachable Sanctuary postmaster, so giver, target and turn-in are Flitter."
+          "evidence": "(R) Jobs window original 1964 maps to this referral. Felipe is its giver, talk target and turn-in (notes/Build Guides/Content/Jobs/Postman.md:24,262; Sanctuary video placement T883). Learning the job is a separate trainer choice."
         },
         {
           "kind": "reconstructed",
@@ -3361,15 +3357,24 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000172,
-          "text_string_id": 141830,
+          "text_string_id": 141837,
+          "dialogue_string_id": 141845,
           "source": [
             {
               "kind": "client",
-              "evidence": "description 141830 'Speak to Postchug Runalug about the recent attack on Wugachug.'; target resolved by scripts/quest_talk_objectives.py"
-            },
+              "evidence": "Global.Text 141837 and 141845: Postchug Runalug describes the attack and the dropped mail."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000317,
+          "text_string_id": 141841,
+          "source": [
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 141830 'Speak to Postchug Runalug about the recent attack on Wugachug.': the id this objective's evidence cites as its step text."
+              "evidence": "Global.Text 141841, 141831: Emahl at the PCA Camp gives the final debrief."
             }
           ]
         }
@@ -3383,8 +3388,8 @@
           },
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T314: 5 coins use the W110/T202 small-referral fallback and 5 Postman (profile 4) job XP follows the T202 one-Talk referral rate. The guide row 29 reward cell is unknown; no item is granted, so this quest creates no free, sellable or re-grantable gear."
+              "kind": "wiki",
+              "evidence": "Fanbyte FR_Quest:Postman:_Trail_of_Mail lists 5 coins. The existing 5 Postman XP remains an estimate."
             }
           ]
         }
@@ -3407,8 +3412,8 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; the talk_to_npc target 9000000172 was resolved by scripts/quest_talk_objectives.py from the client description, so objectives is no longer empty"
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Quest:Postman:_Trail_of_Mail: Postchug, 20 sparkling mail pieces on the road, then Emahl. The intermediate pickup sites (Global.Text 141839) are not located or served."
         },
         {
           "kind": "reconstructed",
@@ -3417,10 +3422,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T314: guide row 29 records no reward value; the reward row carries the reconstructed 5 coins + 5 Postman (profile 4) XP placeholder"
         },
         {
           "kind": "reconstructed",

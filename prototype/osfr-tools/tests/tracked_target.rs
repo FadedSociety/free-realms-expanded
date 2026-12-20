@@ -31,7 +31,7 @@ fn objective(id: u32, kind: ObjectiveKind) -> QuestObjective {
 /// one other kind fights only in battle 96.
 fn with_places<R>(f: impl FnOnce(&Places) -> R) -> R {
     let npc = |id: u64| (id == NPC).then_some([-1909.5, -44.4, 462.8]);
-    let enemy = |kind: u32| (kind == ENEMY_KIND).then_some((ENEMY_GUID, [-1971.4, -34.5, 539.8]));
+    let enemy = |kind: u32, starter: Option<u64>| (kind == ENEMY_KIND && starter.is_none()).then_some((ENEMY_GUID, [-1971.4, -34.5, 539.8]));
     let poi = |id: u32| (id == POI).then_some((5, [10.0, 2.0, -30.0]));
     let battle = |id: u32| (id == BATTLE).then_some((MARKER_GUID, MARKER));
     let battle_enemy = |kind: u32| match kind {
@@ -93,6 +93,15 @@ fn active_pin_has_the_recovered_47_14_layout() {
 #[test]
 fn no_pin_is_the_four_byte_clear() {
     assert_eq!(Pin::encode(None), vec![47, 0, 14, 0]);
+}
+
+#[test]
+fn finding_vicki_does_not_reveal_her_position_but_pins_the_return() {
+    with_places(|places| {
+        let speak = |id| objective(id, ObjectiveKind::TalkToNpc { npc_id: NPC });
+        assert_eq!(locate(3010027, &speak(1), places), None);
+        assert_eq!(locate(3010027, &speak(4), places).unwrap().guid, NPC);
+    });
 }
 
 #[test]
@@ -169,6 +178,13 @@ fn reach_poi_and_visit_position_use_their_own_geometry() {
         }),
         Some(pin(4, 0, 6, [1.0, 2.0, 3.0]))
     );
+}
+
+#[test]
+fn hannah_stays_on_the_same_tracker_row_after_han_is_defeated() {
+    let remaining = objective(2, ObjectiveKind::KillActorKind { actor_kind_id: BATTLE_KIND });
+    let pin = with_places(|places| locate(3010028, &remaining, places)).unwrap();
+    assert_eq!((pin.objective_id, pin.guid), (1, BATTLE_96_GUID));
 }
 
 #[test]

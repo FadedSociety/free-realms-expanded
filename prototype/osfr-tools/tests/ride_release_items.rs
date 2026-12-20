@@ -65,10 +65,11 @@ fn a_supplement_ride_row_carries_its_mount_id_like_the_original_table() {
     let mut rides = 0;
     for row in supplement["rows"].as_array().unwrap() {
         let item = row[0].as_i64().unwrap() as i32;
-        let Some(mount) = catalog.mount_for_item(item) else {
+        let mount = catalog.mount_for_item(item);
+        assert_eq!(row[1][kind] == 19, mount.is_some(), "{item} ride type and roster binding");
+        let Some(mount) = mount else {
             continue;
         };
-        assert_eq!(row[1][kind], 19, "{item} is a ride item (Type 19)");
         assert_eq!(row[1][param], mount.id, "{item} names its mount");
         rides += 1;
     }

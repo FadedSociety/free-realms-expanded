@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "locks": [
+    {
+      "item_id": 10516,
+      "reason": "Fanbyte Free Items (FR), September 2010. NoTrade in captured inventory (+44)."
+    },
+    {
+      "item_id": 10517,
+      "reason": "Fanbyte Free Items (FR), September 2010. NoTrade in captured inventory (+44)."
+    },
+    {
+      "item_id": 10518,
+      "reason": "Fanbyte Free Items (FR), September 2010. NoTrade in captured inventory (+44)."
+    },
+    {
+      "item_id": 10519,
+      "reason": "Fanbyte Free Items (FR), September 2010. (R) gift variant like captured 10516-10518; same five-sphere set, not the shop variant."
+    },
+    {
+      "item_id": 10520,
+      "reason": "Fanbyte Free Items (FR), September 2010. (R) gift variant like captured 10516-10518; same five-sphere set, not the shop variant."
+    },
+    {
+      "item_id": 911294,
+      "reason": "Fanbyte fr_item:Hoodwinked_Too_Poster: Cannot Trade."
+    },
+    {
+      "item_id": 911295,
+      "reason": "Fanbyte fr_item:Hoodwinked_Too_Ogre_Poster: Cannot Trade."
+    },
+    {
+      "item_id": 911296,
+      "reason": "Fanbyte fr_item:Hoodwinked_Too_Red_Poster: Cannot Trade."
+    },
+    {
+      "item_id": 911298,
+      "reason": "Fanbyte fr_item:ThunderCats_Poster: Cannot Trade."
+    }
+  ]
+}

@@ -7,7 +7,7 @@ use super::*;
 const STAND: u64 = 100_000_001_667;
 const STAND_KEY: u64 = 9_500_003_432;
 const STAND_AT: [f32; 3] = [75.55552, 24.75366, -404.7428];
-/// The Snowhill stand has no quest row: it answers under its own guid.
+/// Snowhill's visible actor; Super Star! tracks its content key, not this guid.
 const SNOWHILL_STAND: u64 = 100_000_003_570;
 const SNOWHILL_AT: [f32; 3] = [332.6411, 27.24397, 483.7185];
 const WOOTMOOT: u64 = 9_500_001_005;
@@ -144,7 +144,7 @@ fn coins(game: &Gameplay) -> u32 {
     game.state().inventory.coins
 }
 
-/// The stand with no quest row offers every song, Very Hard (205) among them, and a won Very
+/// The Snowhill stand offers every song, Very Hard (205) among them, and a won Very
 /// Hard song pays its five coins once.
 #[test]
 fn a_music_stand_offers_every_song() {

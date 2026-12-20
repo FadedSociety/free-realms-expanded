@@ -41,7 +41,7 @@ impl Gameplay {
         Ok(match (family, opcode) {
             (26, 8) => self.bank_click(&bank, inner, character)?,
             (26, 44) => Some(reply(bank.usage_packet(self.inventory.state()))),
-            (42, 17) => Some(self.bank_move(&bank, inner)),
+            (42, 17) => Some(self.bank_move(&bank, inner, character)),
             (0xa5, 4) => self.bank_upgrade_buy(&bank, inner),
             _ => Some(match &self.npc_coin_shop {
                 Some(shop) => Outcome {
@@ -64,6 +64,20 @@ impl Gameplay {
         }
     }
 
+    /// A retiring vendor must withdraw its Buy rows without hiding bank upgrades.
+    pub(in crate::gameplay) fn expire_visiting_stock(&mut self, out: Option<&mut Outcome>) {
+        if self.npc_coin_shop.as_mut().is_some_and(|shop| shop.expire_visit())
+            && let Some(out) = out
+            && let Some(shop) = &self.npc_coin_shop
+        {
+            let packet = match self.bank_rules() {
+                Some(bank) => self.coin_store_list(&bank),
+                None => shop.dynamic_list_update(&[]),
+            };
+            out.replies.push(packet);
+        }
+    }
+
     fn bank_rules(&self) -> Option<Bank> {
         Bank::load(&self.content_dir).unwrap_or_else(|error| {
             npc_event(
@@ -71,6 +85,22 @@ impl Gameplay {
             );
             None
         })
+    }
+
+    fn banker_in_reach(&self, key: u64, character: &CharacterState) -> bool {
+        self.npc_interaction
+            .as_ref()
+            .is_some_and(|npcs| npcs.in_reach(key, character.zone_id, character.position))
+    }
+
+    /// Walking back into reach must not reopen an old window. A vault serves its entire lot.
+    pub(in crate::gameplay) fn check_bank_reach(&mut self, character: &CharacterState) {
+        if let Some(target) = self.bank_target
+            && self.visiting_house().is_none()
+            && !self.banker_in_reach(target, character)
+        {
+            self.bank_target = None;
+        }
     }
 
     /// A banker in reach, or a Storage Vault standing in the lot the player is in, opens storage.
@@ -90,6 +120,7 @@ impl Gameplay {
         if banker.is_none() && self.lot_fixture_item(target) != Some(bank.vault()) {
             return Ok(None);
         }
+        self.bank_target = None;
         let event = |outcome: &str| {
             npc_event(serde_json::json!({
                 "event": "bank_open", "guid": target, "content_key": banker, "outcome": outcome
@@ -100,16 +131,13 @@ impl Gameplay {
             return Ok(Some(refusal));
         }
         // (R) A vault opens from anywhere in the lot; a banker needs the ordinary NPC reach.
-        let reach = |key: u64| {
-            (self.npc_interaction.as_ref())
-                .is_some_and(|npcs| npcs.in_reach(key, character.zone_id, character.position))
-        };
-        if banker.is_some_and(|key| !reach(key)) {
+        if banker.is_some_and(|key| !self.banker_in_reach(key, character)) {
             event("out_of_range");
             return Ok(Some(Outcome::default()));
         }
         // T543: another actor's window ends the open conversation.
         self.quest_conversation = None;
+        self.bank_target = Some(banker.unwrap_or(target));
         let mut out = Outcome::default();
         self.give_vault_once(bank, &mut out);
         out.replies.push(bank.usage_packet(self.inventory.state()));
@@ -141,12 +169,47 @@ impl Gameplay {
 
     /// 42/17: the units move between the bag and the bank inside their record, or nothing moves
     /// and the player is told why. A malformed body is ignored.
-    fn bank_move(&mut self, bank: &Bank, inner: &[u8]) -> Outcome {
+    fn bank_move(&mut self, bank: &Bank, inner: &[u8], character: &CharacterState) -> Outcome {
         let mut out = Outcome::default();
-        let Some((item, quantity)) = bank::decode_move(inner) else {
+        let Some((item, quantity)) = bank::decode_move(inner, character.guid) else {
             return out;
         };
-        let moved = (bank.moved(self.inventory.state(), item, quantity)).and_then(|next| {
+        let Some(target) = self.bank_target else {
+            return out;
+        };
+        let accessible = if self.visiting_house().is_some() {
+            self.lot_fixture_item(target) == Some(bank.vault())
+        } else {
+            bank.is_banker(target) && self.banker_in_reach(target, character)
+        };
+        if !accessible {
+            self.bank_target = None;
+            return out;
+        }
+        if let Some(refusal) = self.busy_interaction_refusal() {
+            self.bank_target = None;
+            return refusal;
+        }
+        let state = self.inventory.state();
+        if quantity > 0
+            && let Some(record) = state.items.iter().find(|record| record.id == item)
+        {
+            // Pet gear is fitted by instance, even when the owner has dismissed the pet.
+            // Never strand a legacy banked item: these checks apply only to deposits.
+            if self.pets.equipped_instances(state).contains(&item) {
+                out.replies.push(chat::system("Unequip this item from your pet first."));
+                return out;
+            }
+            let definition = record.definition_id;
+            if self.pets.is_adoption_item(definition)
+                || matches!(self.inventory.item_facts(definition), Some((30, _, _)))
+                || !self.inventory.accepts_reward(definition, record.count)
+            {
+                out.replies.push(chat::system("That item cannot go in the bank."));
+                return out;
+            }
+        }
+        let moved = (bank.moved(state, item, quantity)).and_then(|next| {
             self.inventory
                 .adopt_state(next)
                 .map_err(|_| bank::NOT_OWNED)
@@ -180,11 +243,11 @@ impl Gameplay {
         let read = |at| crate::le::u32(inner, at).unwrap_or(0);
         let (transaction, quantity) = (read(12), read(24));
         let merchant = crate::le::u64(inner, 4).unwrap_or(0);
-        let complete = |result, price| {
-            transaction_complete(1, result, transaction, item, 0, quantity, price, merchant)
+        let complete = |result, price, instance| {
+            transaction_complete(1, result, transaction, item, instance, 0, quantity, price, merchant)
         };
         let refuse = |result, price, line: &str| Outcome {
-            replies: vec![complete(result, price), chat::system(line)],
+            replies: vec![complete(result, price, None), chat::system(line)],
             ..Outcome::default()
         };
         if let Some(reason) = bank.purchase_refusal(self.inventory.state(), item) {
@@ -197,7 +260,8 @@ impl Gameplay {
                 "Bank upgrades are bought one at a time.",
             ));
         }
-        let Some(price) = self.inventory.definition_coin_price(item) else {
+        let member = self.game_rules.membership.is_active_at(current_unix_seconds());
+        let Some(price) = self.inventory.definition_purchase_price(item, member) else {
             return Some(refuse(
                 RESULT_SERVICE_UNAVAILABLE,
                 0,
@@ -240,7 +304,7 @@ impl Gameplay {
         }
         self.inventory = staged;
         let state = self.inventory.state();
-        replies.push(complete(RESULT_SUCCESS, price));
+        replies.push(complete(RESULT_SUCCESS, price, Some(granted.granted[0].0)));
         replies.push(bank.usage_packet(state));
         replies.push(self.coin_store_list(bank));
         let line = format!("Your bank now holds {} slots.", bank.capacity(state));

@@ -278,7 +278,7 @@ fn the_results_card_is_the_runs_own() {
     assert_eq!(row("scoreEnemiesDefeated"), [-1, 0, kills, -1, kills * 300]);
     assert_eq!(row("scoreTimeBonus"), [-1, 2, seconds, -1, bonus]);
     assert_eq!(row("scorePlayerKnockouts"), [-1, 1, 1, 1, 25_000]);
-    assert_eq!(row("scoreObjectives"), [-1, 3, 1, 1, 5_000]);
+    assert!(rows.iter().all(|(name, _)| name != "scoreObjectives"), "client adds the goal row");
     let total = kills * 300 + bonus + 25_000 + 5_000;
     assert_eq!(row("scoreTotalScore"), [-1, 4, -1, -1, total]);
     assert_ne!(total, 5_000, "no longer the fixed award");
@@ -402,8 +402,7 @@ fn no_creature_is_drawn_as_a_prop_or_spawner_model() {
             );
         }
     }
-    // A quest-gated field row is drawn while one of its quests is live; one whose quests are all
-    // off (the Snarler den row of 3150002) waits for its quest's own wiring.
+    // Check quest-gated field bodies whenever at least one of their quests is enabled.
     let mut live = BTreeSet::new();
     for f in fs::read_dir(content().join("quests")).unwrap().flatten() {
         let file: Value = serde_json::from_slice(&fs::read(f.path()).unwrap()).unwrap();

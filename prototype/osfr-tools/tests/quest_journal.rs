@@ -366,10 +366,9 @@ fn breadcrumb_makes_the_normal_offer_and_never_completes_anything() {
     assert_eq!(e.state().pending_offer, Some(10));
     assert_eq!(e.progress(10).unwrap().status, QuestStatus::Offered);
     assert_no_award(&e, &outcome);
-    // Pressing it again while the offer is open re-shows the same offer.
+    // A double click must not print the pending offer again.
     let again = run(&mut e, &crumb(10));
-    assert!(!again.changed);
-    assert_eq!(info_ids(&again), vec![10]);
+    assert!(!again.changed && again.denial.is_none() && again.outbound.is_empty());
     // The player still has to accept; then it is active with zero progress.
     assert!(e.accept(10).changed);
     assert_eq!(e.progress(10).unwrap().status, QuestStatus::Active);
@@ -473,7 +472,7 @@ fn a_replayed_breadcrumb_burst_makes_one_offer_and_one_quest() {
     for _ in 0..50 {
         shown += info_ids(&run(&mut e, &crumb(10))).len();
     }
-    assert_eq!(shown, 50); // the offer window is re-shown, nothing else happens
+    assert_eq!(shown, 1);
     assert_eq!(e.state().quests.len(), 1);
     assert_eq!(e.progress(10).unwrap().status, QuestStatus::Offered);
     assert!(e.accept(10).changed);

@@ -3,13 +3,13 @@
 //!
 //! Pappy Farnum (9000000165) offers One More Gloam to a player who finished Fighting the
 //! Pack; the quest spawns one Gloam Creature (definition 920001, a quest-gated row in
-//! `field_enemies.json`) that dies to the ordinary field attack, and Pappy pays the coins
+//! `field_enemies.json`) that opens a battle, and Pappy pays the quest coins
 //! on the turn-in. Pappy then offers Where's the Help?, which completes on a Talk to Bartle
 //! (9000000021, Cobblestone Village), whose own greeting is the end text.
 //!
 //! Every test drives the shared `ZoneQuests` walkers in `tests/support/npc_quest_chain.rs`:
 //! 26/8 -> 26/10 -> 26/6 offers (49/1 card ids pinned), 49/2 accepts, the Talk that holds the
-//! 49/13 and the 49/14 turn-in; only the field Attack menu loop is local. The payouts come
+//! 49/13 and the 49/14 turn-in; `quest_battle` drives the creature's instance. Payouts come
 //! from the shipped records (`tests/support/quest_records.rs`), never pinned here. Client readers (IDA, 2014 client; no new wire):
 //! 49/1 `0x00c7b7a0`, 49/13 `QuestEndPacket::ReadFields` `0x00c7b990`, 49/14 `0x00a864c0`,
 //! 26/8 `0x008b6bc0`, 26/10 `0x00a36f80`, 35/3 removal `0x008d69f0`.
@@ -20,13 +20,15 @@
 mod field_enemy_fixture;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 #[path = "support/quest_records.rs"]
 mod quest_records;
 
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer,
     assert_packet_changes_nothing, character_at_for, coins, counts, has_family, npc_interact,
-    npc_select, objective_complete, pending_turnin, quest_end_reply, quest_reply, quest_status,
+    objective_complete, pending_turnin, quest_end_reply, quest_reply, quest_status,
     saved, send, zone_player_with_quests,
 };
 use osfr_tools::{
@@ -39,14 +41,13 @@ use serde_json::Value;
 
 const PAPPY: u64 = 9_000_000_165;
 const BARTLE: u64 = 9_000_000_021;
-/// The combat job Fighting the Pack asks for; the field Attack menu refuses a non-combat job.
+/// The combat job Fighting the Pack asks for.
 const BRAWLER: i32 = 43;
 const FIGHTING_THE_PACK: u32 = 3_000_009;
 const ONE_MORE_GLOAM: u32 = 3_000_010;
 const WHERES_THE_HELP: u32 = 3_000_011;
 /// The Gloam Creature's quest-gated row in `field_enemies.json` (definition 920001).
 const GLOAM_ROW: u64 = 0x4649_454c_0000_0012;
-const ATTACK_CHOICE: i32 = 103;
 /// Title, intro and description ids the 49/1 card carries (client locale).
 const GLOAM_CARD: [u32; 3] = [4_420_082, 4_420_081, 4_420_083];
 const HELP_CARD: [u32; 3] = [4_420_090, 4_420_089, 4_420_091];
@@ -93,10 +94,6 @@ fn creature() -> (u64, CharacterState) {
     (GLOAM_ROW, character_at_for(CHARACTER, 0, position))
 }
 
-/// The field holds only the shipped Gloam Creature row.
-fn fixture() -> Fixture {
-    Fixture::new().with_field_enemies(&[creature_row()])
-}
 
 /// A Brawler who already finished `done` (the authored prerequisites, each with its
 /// objectives' full counts); Fighting the Pack has its own suite (`farnum_starting_quests`).
@@ -107,11 +104,8 @@ fn player(fixture: &Fixture, done: &[(u32, &[u32])]) -> Gameplay {
 const PACK_DONE: (u32, &[u32]) = (FIGHTING_THE_PACK, &[5, 1]);
 const GLOAM_DONE: (u32, &[u32]) = (ONE_MORE_GLOAM, &[1]);
 
-fn has_menu(outcome: &Outcome) -> bool {
-    outcome
-        .replies
-        .iter()
-        .any(|packet| has_family(packet, 26, 9, None))
+fn has_battle(outcome: &Outcome) -> bool {
+    outcome.replies.iter().any(|packet| has_family(packet, 41, 114, None))
 }
 
 /// One world tick at the creature's spawn point: the quest-gated field follows the active
@@ -120,32 +114,19 @@ fn tick_at_creature(game: &mut Gameplay, now: u64) {
     game.tick(&creature().1, now).expect("the world ticks");
 }
 
-/// One field attack loop through the real 26/8 -> Attack menu -> 26/10 path. Returns the
-/// outcome that carries the creature's removal (35/3, actor at `6..14`).
 fn kill_creature(game: &mut Gameplay, now: &mut u64) -> Outcome {
     let (guid, at) = creature();
     *now += 100;
     tick_at_creature(game, *now);
-    assert!(
-        has_menu(&send(game, &at, &npc_interact(guid), *now)),
-        "the Gloam Creature exposes the field interaction menu"
-    );
-    for _ in 0..16 {
-        *now += 700;
-        let attack = send(game, &at, &npc_select(guid, ATTACK_CHOICE), *now);
-        if attack.replies.iter().any(|packet| {
-            has_family(packet, 35, 3, None)
-                && packet.get(6..14) == Some(guid.to_le_bytes().as_slice())
-        }) {
-            return attack;
-        }
-    }
-    panic!("the Gloam Creature did not die");
+    let mut arena = quest_battle::enter(game, &at, guid, ONE_MORE_GLOAM, now);
+    let killed = quest_battle::kill(game, &mut arena, now);
+    quest_battle::leave(game, &arena, now);
+    killed
 }
 
 #[test]
 fn pappy_offers_one_more_gloam_and_the_kill_is_paid_once() {
-    let fixture = fixture();
+    let fixture = Fixture::new();
     let mut game = player(&fixture, &[PACK_DONE]);
     let (gloam, help) = (one_more_gloam(), wheres_the_help());
     let (guid, at) = creature();
@@ -155,7 +136,7 @@ fn pappy_offers_one_more_gloam_and_the_kill_is_paid_once() {
     // The Gloam Creature is a quest actor: absent until the quest is active.
     tick_at_creature(&mut game, now);
     assert!(
-        !has_menu(&send(&mut game, &at, &npc_interact(guid), now)),
+        !has_battle(&send(&mut game, &at, &npc_interact(guid), now)),
         "no Gloam Creature is in the field before the quest"
     );
 
@@ -188,14 +169,14 @@ fn pappy_offers_one_more_gloam_and_the_kill_is_paid_once() {
     MAP.accept(&mut game, CHARACTER, &help, &mut now);
     tick_at_creature(&mut game, now + 60_000);
     assert!(
-        !has_menu(&send(&mut game, &at, &npc_interact(guid), now + 60_000)),
+        !has_battle(&send(&mut game, &at, &npc_interact(guid), now + 60_000)),
         "the creature is gone after the quest"
     );
 }
 
 #[test]
 fn wheres_the_help_completes_on_the_talk_to_bartle_and_pays_once() {
-    let fixture = fixture();
+    let fixture = Fixture::new();
     let mut game = player(&fixture, &[PACK_DONE, GLOAM_DONE]);
     let help = wheres_the_help();
     let (pappy, bartle) = (MAP.at(CHARACTER, PAPPY), MAP.at(CHARACTER, BARTLE));
@@ -232,7 +213,7 @@ fn wheres_the_help_completes_on_the_talk_to_bartle_and_pays_once() {
 
 #[test]
 fn refusals_change_nothing() {
-    let fixture = fixture();
+    let fixture = Fixture::new();
     let pappy = MAP.at(CHARACTER, PAPPY);
     let bartle = MAP.at(CHARACTER, BARTLE);
     let mut now = 1_000;
@@ -286,7 +267,7 @@ fn refusals_change_nothing() {
 
 #[test]
 fn a_mid_quest_reconnect_keeps_the_kill() {
-    let fixture = fixture();
+    let fixture = Fixture::new();
     let mut game = player(&fixture, &[PACK_DONE]);
     let gloam = one_more_gloam();
     let mut now = 1_000;

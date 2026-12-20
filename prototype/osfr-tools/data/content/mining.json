@@ -1887,6 +1887,231 @@
           "value": 708
         }
       ]
+    },
+    {
+      "description_id": 7911,
+      "game_id": 335,
+      "goals": [
+        {
+          "icon_id": 909,
+          "index": 0,
+          "per_reward": 1,
+          "quota": 12,
+          "value": 613
+        },
+        {
+          "icon_id": 909,
+          "index": 1,
+          "per_reward": 1,
+          "quota": 0,
+          "value": 704
+        }
+      ],
+      "icon_id": 909,
+      "name_id": 7218,
+      "outputs": [
+        {
+          "cluster_quantity": 1,
+          "definition_id": 2739,
+          "value": 613
+        },
+        {
+          "cluster_quantity": 1,
+          "definition_id": 2752,
+          "value": 704
+        },
+        {
+          "cluster_quantity": 1,
+          "definition_id": 910227,
+          "value": 704
+        }
+      ],
+      "selectable": [
+        404,
+        402,
+        405
+      ],
+      "tiles": [
+        {
+          "value": 404,
+          "category": 400,
+          "icon_id": 4
+        },
+        {
+          "value": 402,
+          "category": 400,
+          "icon_id": 2
+        },
+        {
+          "value": 405,
+          "category": 400,
+          "icon_id": 5
+        },
+        {
+          "value": 613,
+          "category": 600,
+          "icon_id": 909
+        },
+        {
+          "value": 704,
+          "category": 700,
+          "icon_id": 909
+        }
+      ],
+      "objectives": [
+        {
+          "name_id": 102511,
+          "category": 1,
+          "counts": {
+            "bin": 0
+          },
+          "target": 12
+        },
+        {
+          "name_id": 92848,
+          "category": 2,
+          "counts": "score",
+          "target": 78000
+        },
+        {
+          "name_id": 92845,
+          "category": 4,
+          "counts": "chain",
+          "target": 18
+        },
+        {
+          "name_id": 92847,
+          "category": 4,
+          "counts": {
+            "bin": 1
+          },
+          "target": 8
+        },
+        {
+          "name_id": 92846,
+          "category": 5,
+          "counts": "score",
+          "target": 96000
+        }
+      ],
+      "collectable": [
+        613,
+        704
+      ],
+      "source": "MiniGameData.txt 335: PC 7218, Type 8, icon 909. Fanbyte fr_item:Sunstone: Valley mines also drop Sunstone. (R) Use the corresponding copper board 91 with its original gem, plus one Sunstone per bonus gem; retail drop rate not recovered."
+    },
+    {
+      "collectable": [
+        613,
+        709
+      ],
+      "description_id": 7911,
+      "difficulty": 1,
+      "game_id": 336,
+      "goals": [
+        {
+          "icon_id": 909,
+          "index": 0,
+          "per_reward": 1,
+          "quota": 16,
+          "value": 613
+        },
+        {
+          "icon_id": 909,
+          "index": 1,
+          "per_reward": 1,
+          "quota": 0,
+          "value": 709
+        }
+      ],
+      "icon_id": 909,
+      "name_id": 7219,
+      "objectives": [
+        {
+          "category": 1,
+          "counts": {
+            "bin": 0
+          },
+          "name_id": 92849,
+          "target": 16
+        },
+        {
+          "category": 2,
+          "counts": "score",
+          "name_id": 37827,
+          "target": 30000
+        },
+        {
+          "category": 4,
+          "counts": "chain",
+          "name_id": 92850,
+          "target": 14
+        },
+        {
+          "category": 4,
+          "counts": {
+            "bin": 1
+          },
+          "name_id": 92857,
+          "target": 7
+        },
+        {
+          "category": 5,
+          "counts": "score",
+          "name_id": 92858,
+          "target": 48000
+        }
+      ],
+      "outputs": [
+        {
+          "cluster_quantity": 1,
+          "definition_id": 2739,
+          "value": 613
+        },
+        {
+          "cluster_quantity": 1,
+          "definition_id": 2746,
+          "value": 709
+        },
+        {
+          "cluster_quantity": 1,
+          "definition_id": 910227,
+          "value": 709
+        }
+      ],
+      "selectable": [
+        404,
+        402,
+        405
+      ],
+      "source": "MiniGameData.txt 336: PC 7219, Type 8, icon 909. Fanbyte fr_item:Sunstone: Valley mines also drop Sunstone. (R) Use the corresponding copper board 92 with its original gem, plus one Sunstone per bonus gem; retail drop rate not recovered.",
+      "tiles": [
+        {
+          "category": 400,
+          "icon_id": 4,
+          "value": 404
+        },
+        {
+          "category": 400,
+          "icon_id": 2,
+          "value": 402
+        },
+        {
+          "category": 400,
+          "icon_id": 5,
+          "value": 405
+        },
+        {
+          "category": 600,
+          "icon_id": 909,
+          "value": 613
+        },
+        {
+          "category": 700,
+          "icon_id": 909,
+          "value": 709
+        }
+      ]
     }
   ],
   "icon_id": 909,

@@ -1440,7 +1440,7 @@
         3030006
       ],
       "quests_given_text": [
-        "Brawler: Bringing Back Brazenfist (unlocks the job; fight Mongo), Brawler: Honor Lost, Brawler: Building your Rep (sends the player to Jones). Possibly Brawler: Prized Brawlers (defeat \"one of Kibler's unstoppable recruits\", 1714012446; ends \"Report to Petra in Blackspore\", 3556251182; unproven). Hooligan text: \"Carlos needs you help with some Hooligans.\" (1429650934), \"Carlos Brazenfist, the retired Brawler, is looking for some brave souls to help out with the Hooligan issue here in Cobblestone Village.\" (3636618686) (title not found). Sends brawlers to Chaz Strongarm in Lakeshore for an arm-wrestling referral (3599197409, see NPCs - Lakeshore). Target of \"Carlos' Conundrum\" (ugdt 3938227018, ucdt 4282759441; both \"NOT LIVE\", no text found)."
+        "Brawler: Bringing Back Brazenfist (Samantha's referral ends here), Brawler: Honor Lost (enter the Brawling Ring, defeat Mongo and return to Carlos), Brawler: Building your Rep (sends the player to Jones). Possibly Brawler: Prized Brawlers (defeat \"one of Kibler's unstoppable recruits\", 1714012446; ends \"Report to Petra in Blackspore\", 3556251182; unproven). Hooligan text: \"Carlos needs you help with some Hooligans.\" (1429650934), \"Carlos Brazenfist, the retired Brawler, is looking for some brave souls to help out with the Hooligan issue here in Cobblestone Village.\" (3636618686) (title not found). Sends brawlers to Chaz Strongarm in Lakeshore for an arm-wrestling referral (3599197409, see NPCs - Lakeshore). Target of \"Carlos' Conundrum\" (ugdt 3938227018, ucdt 4282759441; both \"NOT LIVE\", no text found)."
       ],
       "quests_accepted": [
         {
@@ -1706,38 +1706,6 @@
           },
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C1; name 'Brawler: Bringing Back Brazenfist'; title id cell ucdt 4039116213 / ugdt 3597755459"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C1; name 'Brawler: Bringing Back Brazenfist'; title id cell ucdt 4039116213 / ugdt 3597755459"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3030004 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
-          {
-            "kind": "client",
             "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C2; name 'Brawler: Honor Lost'; title id cell ucdt 833784102 / ugdt 249251189"
           },
           {
@@ -1770,38 +1738,6 @@
           }
         ],
         "quest_ids_given": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C1; name 'Brawler: Bringing Back Brazenfist'; title id cell ucdt 4039116213 / ugdt 3597755459"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C1; name 'Brawler: Bringing Back Brazenfist'; title id cell ucdt 4039116213 / ugdt 3597755459"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3030004 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C2; name 'Brawler: Honor Lost'; title id cell ucdt 833784102 / ugdt 249251189"
@@ -2005,13 +1941,64 @@
       "location_evidence": [
         "Wiki Archer page: \"just south of Cobblestone Village\". The client gives no place. Not seen in video. One weak source."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3010010,
+          "title": "Contract: All Around Win",
+          "title_string_id": 388246,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 424–484s: contract available during Achieve Level 5. Four separate quotas at 494s; 996–998s return prompt. Hand-in at 1244s."
+            }
+          ],
+          "relation": "gives"
+        },
+        {
+          "quest_id": 3010031,
+          "title": "Contract: That'll Teach 'Em",
+          "title_string_id": 388483,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Contract_That_ll_Teach_Em_63472d91.html:11-17: Eddie Eagle Eyes offers this repeatable bounty to help Archers reach level 20."
+            }
+          ],
+          "relation": "gives"
+        }
+      ],
+      "quest_ids_given": [
+        3010010,
+        3010031
+      ],
       "quests_given_text": [
         "Contract: All Around Win and the other three Archer contracts (wiki); sent by Hilforn at Archer level 5."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3010010,
+          "title": "Contract: All Around Win",
+          "title_string_id": 388246,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NxCRMj7CYrM 424–484s: contract available during Achieve Level 5. Four separate quotas at 494s; 996–998s return prompt. Hand-in at 1244s."
+            }
+          ]
+        },
+        {
+          "quest_id": 3010031,
+          "title": "Contract: That'll Teach 'Em",
+          "title_string_id": 388483,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Return to Eddie for his 388485 closing after both hunts, using Global.Text 388253 as in All Around Win."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -6048,7 +6035,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Brawler: Bringing Back Brazenfist, Brawler: Honor Lost; the Chatty \"Battles\" station quest for new characters (Adventurer, see Conflicts 8)."
+        "Brawler: Honor Lost (Mongo is the opponent, not the giver); the Chatty \"Battles\" station quest for new characters (Adventurer, see Conflicts 8)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",

@@ -188,6 +188,54 @@ fn finishes_require_the_owner_in_edit_mode_a_real_item_and_a_compatible_house() 
     );
 }
 
+#[test]
+fn floor_edits_require_a_bag_unit_and_unregister_the_original_group_after_clear() {
+    let content = Content::new(vec![item(INSTANCE as i32, 76780, 2)], &[76780]);
+    let mut bag = content.inventory();
+    let mut state = bag.state().clone();
+    state.items[0].stored_count = 1;
+    bag.adopt_state(state).unwrap();
+    let mut service = HousingService::with_content(
+        FixtureConfig::capture_defaults(),
+        HousingContent::bundled().unwrap(),
+    )
+    .unwrap();
+    let house = service.grant_starter_lot(OWNER).unwrap();
+    service.handle(OWNER, &enter_frame(house), &mut bag).unwrap();
+    let on = service.handle(OWNER, &edit_frame(true), &mut bag).unwrap();
+    let HousingReply::FixtureUpdate(group) = &on.replies[1] else {
+        panic!("one available floor unit registers its group")
+    };
+    let floor = finish_frame(Some(INSTANCE), "Exterior", "Floor");
+    assert!(service.handle(OWNER, &floor, &mut bag).unwrap().changed);
+
+    let mut hidden = bag.state().clone();
+    hidden.items[0].consumed_count = 1;
+    bag.adopt_state(hidden.clone()).unwrap();
+    let saved = service.state();
+    assert_eq!(
+        service.handle(OWNER, &floor, &mut bag).unwrap_err(),
+        ServiceError::UnknownInstance { instance_id: INSTANCE }
+    );
+    assert_eq!(service.state(), saved);
+    let clear = finish_frame(None, "Exterior", "Floor");
+    assert!(service.handle(OWNER, &clear, &mut bag).unwrap().changed);
+    let off = service.handle(OWNER, &edit_frame(false), &mut bag).unwrap();
+    assert!(matches!(
+        &off.replies[1],
+        HousingReply::FixtureRemove(removed) if removed.fixture_guid == group.instance.guid
+    ));
+    let again = service.handle(OWNER, &edit_frame(true), &mut bag).unwrap();
+    assert_eq!(opcodes(&again), [REPLY_HOUSE_INFO]);
+    let reentered = service.handle(OWNER, &enter_frame(house), &mut bag).unwrap();
+    assert!(!decode_house_info(&reentered.replies[2]).in_edit_mode);
+    assert_eq!(
+        service.handle(OWNER, &clear, &mut bag).unwrap_err(),
+        ServiceError::EditModeRequired
+    );
+    assert_eq!(bag.state(), &hidden);
+}
+
 fn pickup_frame(fixture_guid: u64) -> Vec<u8> {
     let mut bytes = BASE_OPCODE.to_le_bytes().to_vec();
     bytes.extend_from_slice(&3u16.to_le_bytes());
@@ -2458,6 +2506,46 @@ fn leaving_removes_every_fixture_actor_the_visit_spawned() {
 }
 
 #[test]
+fn pickup_all_at_the_bag_limit_preserves_the_lot_until_every_tint_fits() {
+    let mut dyed = item((INSTANCE + 1) as i32, BLOCK_ITEM, 1);
+    dyed.tint = 17;
+    let mut items = vec![item(INSTANCE as i32, BLOCK_ITEM, 1), dyed];
+    items.extend((0..inventory::BAG_STACKS as i32).map(|i| item(100 + i, BLOCK_ITEM, 1)));
+    let content = Content::new(items, &[BLOCK_ITEM]);
+    let mut bag = content.inventory();
+    let mut service = service_with_lot();
+    enter(&mut service, &mut bag);
+    place(&mut service, &mut bag);
+    let plain = placed_guid(&service);
+    service.offer(OWNER, SELECTION, INSTANCE + 1, &bag).unwrap();
+    let frame = place_frame(SELECTION, &block_transform(at(12.0), ZERO_ROTATION, 1.0));
+    service.handle(OWNER, &frame, &mut bag).unwrap();
+    let lot = service.state();
+    let full = bag.state().clone();
+    assert_eq!(full.bag_stacks(), inventory::BAG_STACKS);
+    assert!(matches!(
+        service.handle(OWNER, &pickup_all_frame(), &mut bag),
+        Err(ServiceError::StockRejected { operation: StockOperation::Return, .. })
+    ));
+    assert_eq!(service.state(), lot);
+    assert_eq!(bag.state(), &full);
+
+    // A merge is still legal; a new tint needs one slot, even for a single pickup.
+    service.handle(OWNER, &pickup_frame(plain), &mut bag).unwrap();
+    let tinted = placed_guid(&service);
+    let merged = bag.state().clone();
+    assert_eq!(merged.bag_stacks(), inventory::BAG_STACKS);
+    assert!(service.handle(OWNER, &pickup_frame(tinted), &mut bag).is_err());
+    assert_eq!(bag.state(), &merged);
+    assert_eq!(placed_guid(&service), tinted);
+    bag.consume(101, 1).unwrap();
+    service.handle(OWNER, &pickup_all_frame(), &mut bag).unwrap();
+    assert!(service.lot(HOUSE).unwrap().fixtures.is_empty());
+    assert!(bag.state().items.iter().any(|i| i.tint == 17 && i.count == 1));
+    assert_eq!(bag.state().bag_stacks(), inventory::BAG_STACKS);
+}
+
+#[test]
 fn pickup_all_returns_every_owned_item_or_keeps_both_sides_unchanged() {
     let mut service = service_with_lot();
     let mut stock = TestStock::new(vec![
@@ -2925,6 +3013,13 @@ fn pickup_all_returns_only_the_owned_pieces() {
     assert_eq!(service.lot(HOUSE).unwrap().count, 0);
     assert_eq!(stock.instances.len(), 1, "one unit, the owned block");
     assert_eq!(stock.instances[0].definition_id, BLOCK_ITEM);
+    let selector = housing_service::creative::selector(14_300).unwrap();
+    let stale = place_frame(selector, &block_transform(at(14.0), ZERO_ROTATION, 1.0));
+    assert_eq!(
+        service.handle(OWNER, &stale, &mut stock).unwrap_err(),
+        ServiceError::UnresolvedSelection { selection_id: selector }
+    );
+    assert_eq!(service.lot(HOUSE).unwrap().count, 0);
 }
 
 #[test]

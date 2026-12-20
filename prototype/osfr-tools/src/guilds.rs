@@ -13,6 +13,9 @@ use std::{
 
 use crate::social_chat::{NameData, put_name_data};
 
+mod rename;
+pub use rename::is_guild_name_request;
+
 pub const GUILD_FAMILY: u16 = 129;
 pub const MAX_GUILD_MEMBERS: usize = 100; // (R) Wiki-era cap; no cap is encoded by the client.
 const SCHEMA_VERSION: u32 = 1; // (R) Local server-wide JSON format.
@@ -266,6 +269,34 @@ impl GuildStore {
         self.pending_invites.contains_key(&character_guid)
     }
 
+    /// The inviter comes from the pending row, never an answer's client-supplied GUID.
+    pub fn pending_inviter(&self, target: u64, guild: u64) -> Option<u64> {
+        self.pending_invites
+            .get(&target)
+            .filter(|invite| invite.guild_guid == guild)
+            .map(|invite| invite.inviter_guid)
+    }
+
+    fn revoke_invites_from(&mut self, inviter: u64) {
+        self.pending_invites
+            .retain(|_, invite| invite.inviter_guid != inviter);
+    }
+
+    fn available_name<'a>(&self, name: &'a str, except: Option<u64>) -> Result<&'a str, GuildError> {
+        let name =
+            normalize_guild_name(name).ok_or(GuildError::Client(GuildResultCode::NameNotValid))?;
+        // (R) Creation, rename checks and commits use the persisted Unicode lowercase key.
+        let key = name.to_lowercase();
+        if self
+            .guilds
+            .values()
+            .any(|guild| Some(guild.guid) != except && guild.name.to_lowercase() == key)
+        {
+            return Err(GuildError::Client(GuildResultCode::NameAlreadyExists));
+        }
+        Ok(name)
+    }
+
     /// (R) Enforce locale-described eligibility and one-guild membership through caller state.
     pub fn create_guild(
         &mut self,
@@ -285,16 +316,7 @@ impl GuildStore {
                 GuildResultCode::CreateRequirementsNotMet,
             ));
         }
-        let name =
-            normalize_guild_name(name).ok_or(GuildError::Client(GuildResultCode::NameNotValid))?;
-        // (R) Guild-name uniqueness uses Unicode lowercase comparison after local normalization.
-        if self
-            .guilds
-            .values()
-            .any(|guild| guild.name.to_lowercase() == name.to_lowercase())
-        {
-            return Err(GuildError::Client(GuildResultCode::NameAlreadyExists));
-        }
+        let name = self.available_name(name, None)?;
         let guild_guid = self.next_guild_guid;
         self.next_guild_guid = guild_guid
             .checked_add(1)
@@ -313,7 +335,7 @@ impl GuildStore {
             guild_guid,
             Guild {
                 guid: guild_guid,
-                name,
+                name: name.to_owned(),
                 motd: String::new(),
                 members,
             },
@@ -366,13 +388,13 @@ impl GuildStore {
         if !matches!(actor_rank, GuildRank::Leader | GuildRank::Officer) {
             return Err(GuildError::Client(GuildResultCode::NotHighRankToInvite));
         }
+        if target_ignores_actor {
+            // (R) Do not disclose membership or an ignore relationship through an invitation.
+            return Err(GuildError::Client(GuildResultCode::InvitePlayerNotFound));
+        }
         // (R) Enforce the client's one-guild-per-character rule on the server.
         if self.character_refs.contains_key(&target_guid) {
             return Err(GuildError::Client(GuildResultCode::InviteeInMaxGuilds));
-        }
-        if target_ignores_actor {
-            // (R) Conceal an ignore relationship with the client's generic invite lookup error.
-            return Err(GuildError::Client(GuildResultCode::InvitePlayerNotFound));
         }
         if guild.members.len() >= MAX_GUILD_MEMBERS {
             return Err(GuildError::Client(GuildResultCode::MemberCountExceeded));
@@ -427,6 +449,11 @@ impl GuildStore {
         if pending.guild_guid != guild_guid {
             return Err(GuildError::InviteNotPending);
         }
+        // (R) An ignore added after the pop-up also suppresses replies to the inviter.
+        if target_ignores_inviter {
+            self.pending_invites.remove(&target_guid);
+            return Ok(Vec::new());
+        }
         // (R) Expire using the caller's monotonic clock and supplied invite window.
         if now_ms >= pending.expires_at_ms {
             self.pending_invites.remove(&target_guid);
@@ -434,15 +461,6 @@ impl GuildStore {
                 pending.inviter_guid,
                 guild_guid,
                 GuildNoticeKind::InviteTimedOut { target_guid },
-            )]);
-        }
-        if target_ignores_inviter {
-            // (R) Re-check at acceptance in case the ignore list changed after the invitation.
-            self.pending_invites.remove(&target_guid);
-            return Ok(vec![self.notice(
-                pending.inviter_guid,
-                guild_guid,
-                GuildNoticeKind::InviteDeclined { target_guid },
             )]);
         }
         // (R) Membership and capacity are rechecked at acceptance to avoid stale invites.
@@ -583,13 +601,7 @@ impl GuildStore {
         };
 
         // (R) On leader departure, promote the highest existing rank; GUID breaks rank ties.
-        self.guilds
-            .get_mut(&guild_guid)
-            .unwrap()
-            .members
-            .get_mut(&successor_guid)
-            .unwrap()
-            .rank = GuildRank::Leader;
+        self.member_mut(guild_guid, successor_guid)?.rank = GuildRank::Leader;
         let was_online = self.online.remove(&character_guid);
         self.remove_member(guild_guid, character_guid);
         // The successor's client record is promoted (status 4, rank Leader); the departing
@@ -681,13 +693,7 @@ impl GuildStore {
         let new_rank = target_rank
             .promote()
             .ok_or(GuildError::Client(GuildResultCode::PromoteAtMaxRank))?;
-        self.guilds
-            .get_mut(&guild_guid)
-            .unwrap()
-            .members
-            .get_mut(&target_guid)
-            .unwrap()
-            .rank = new_rank;
+        self.member_mut(guild_guid, target_guid)?.rank = new_rank;
         Ok(self.broadcast(
             guild_guid,
             GuildNoticeKind::RankChanged {
@@ -717,13 +723,10 @@ impl GuildStore {
         let new_rank = target_rank
             .demote()
             .ok_or(GuildError::Client(GuildResultCode::PromoteAtMinRank))?;
-        self.guilds
-            .get_mut(&guild_guid)
-            .unwrap()
-            .members
-            .get_mut(&target_guid)
-            .unwrap()
-            .rank = new_rank;
+        if target_rank == GuildRank::Officer {
+            self.revoke_invites_from(target_guid);
+        }
+        self.member_mut(guild_guid, target_guid)?.rank = new_rank;
         Ok(self.broadcast(
             guild_guid,
             GuildNoticeKind::RankChanged {
@@ -747,9 +750,9 @@ impl GuildStore {
         if actor_rank != GuildRank::Leader {
             return Err(GuildError::NotGuildLeader);
         }
-        let members = &mut self.guilds.get_mut(&guild_guid).unwrap().members;
-        members.get_mut(&actor_guid).unwrap().rank = GuildRank::Officer;
-        members.get_mut(&target_guid).unwrap().rank = GuildRank::Leader;
+        // same_guild_ranks checked both entries before either rank is changed.
+        self.member_mut(guild_guid, actor_guid)?.rank = GuildRank::Officer;
+        self.member_mut(guild_guid, target_guid)?.rank = GuildRank::Leader;
         Ok(self.broadcast(
             guild_guid,
             GuildNoticeKind::LeadershipTransferred {
@@ -789,7 +792,7 @@ impl GuildStore {
         if motd.len() > MAX_MOTD_BYTES || motd.chars().any(char::is_control) {
             return Err(GuildError::Client(GuildResultCode::MotdTooLong));
         }
-        self.guilds.get_mut(&guild_guid).unwrap().motd = motd.to_owned();
+        self.guilds.get_mut(&guild_guid).ok_or(GuildError::GuildNotFound)?.motd = motd.to_owned();
         Ok(self.broadcast(
             guild_guid,
             GuildNoticeKind::MotdChanged { actor_guid },
@@ -816,9 +819,11 @@ impl GuildStore {
     }
 
     pub fn logout(&mut self, character_guid: u64) -> Result<Vec<GuildNotice>, GuildError> {
-        let guild_guid = self
-            .guild_guid_for(character_guid)
-            .ok_or(GuildError::CharacterNotMember)?;
+        let pending = self.pending_invites.remove(&character_guid);
+        let Some(guild_guid) = self.guild_guid_for(character_guid) else {
+            return pending.map(|_| Vec::new()).ok_or(GuildError::CharacterNotMember);
+        };
+        self.revoke_invites_from(character_guid);
         // (R) Logout notices fan out to members still online afterward.
         if !self.online.remove(&character_guid) {
             return Ok(Vec::new());
@@ -913,6 +918,15 @@ impl GuildStore {
         Ok(store)
     }
 
+    fn member_mut(&mut self, guild: u64, member: u64) -> Result<&mut GuildMember, GuildError> {
+        self.guilds
+            .get_mut(&guild)
+            .ok_or(GuildError::GuildNotFound)?
+            .members
+            .get_mut(&member)
+            .ok_or(GuildError::CharacterNotMember)
+    }
+
     fn same_guild_ranks(
         &self,
         actor_guid: u64,
@@ -967,6 +981,7 @@ impl GuildStore {
         }
         self.character_refs.remove(&character_guid);
         self.pending_invites.remove(&character_guid);
+        self.revoke_invites_from(character_guid);
     }
 
     fn disband_guild(&mut self, guild_guid: u64) -> Vec<GuildNotice> {
@@ -1025,7 +1040,7 @@ impl GuildStore {
         for (guild_guid, guild) in &self.guilds {
             if *guild_guid == 0
                 || guild.guid != *guild_guid
-                || normalize_guild_name(&guild.name).as_deref() != Some(guild.name.as_str())
+                || normalize_guild_name(&guild.name) != Some(guild.name.as_str())
                 || guild.motd.len() > MAX_MOTD_BYTES
                 || guild.motd.chars().any(char::is_control)
                 || guild.members.is_empty()
@@ -1297,7 +1312,7 @@ pub struct GuildCaller<'a> {
     pub name: &'a NameData,
     /// Any job at level 15 satisfies the client locale; the host supplies the result (R).
     pub eligible: bool,
-    /// Invite: the target ignores the caller. Accept/decline: the caller ignores the inviter.
+    /// Either side of a server-resolved invitation or response ignores the other.
     pub ignored_pair: bool,
 }
 
@@ -1305,6 +1320,8 @@ pub struct GuildCaller<'a> {
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct GuildOutcome {
     pub messages: Vec<GuildMessage>,
+    /// The host also refreshes public name caches for viewers outside the roster.
+    pub renamed_guild: Option<u64>,
 }
 
 #[derive(Clone, Copy)]
@@ -1387,20 +1404,25 @@ impl GuildService {
     /// two decisions change together.
     pub fn responds_to(&self, actor: u64, request: &GuildRequest) -> bool {
         match request {
-            // Create answers a refusal and may add a guild; the rename requests always
-            // answer with a client result key.
             GuildRequest::Create { .. }
-            | GuildRequest::Rename { .. }
-            | GuildRequest::PaidRenameCheck { .. } => true,
+            | GuildRequest::PaidRenameCheck { .. }
+            | GuildRequest::NameCheck { .. }
+            | GuildRequest::NameChange { .. }
+            | GuildRequest::NameStatus { .. } => true,
+            GuildRequest::Rename { guild_guid, .. } => {
+                self.store.guild_guid_for(actor) == Some(*guild_guid)
+            }
             // Positions are not bound to the guild service (see `handle_decoded`).
             GuildRequest::MemberLocationRequest { .. } => false,
             // A name tag lookup is answered for any guild that exists.
             GuildRequest::NameRequest { guild_guid } => self.store.guild(*guild_guid).is_some(),
             // A target answer needs a live invitation, whether it accepts, declines or
             // times out.
-            GuildRequest::InviteAccept { .. }
-            | GuildRequest::InviteDecline { .. }
-            | GuildRequest::InviteTimeout { .. } => self.store.has_pending_invite(actor),
+            GuildRequest::InviteAccept { guild_guid }
+            | GuildRequest::InviteDecline { guild_guid }
+            | GuildRequest::InviteTimeout { guild_guid } => {
+                self.store.pending_inviter(actor, *guild_guid).is_some()
+            }
             // Every remaining arm first requires the actor's guild reference.
             _ => self.store.guild_guid_for(actor).is_some(),
         }
@@ -1588,6 +1610,14 @@ impl GuildService {
                     Err(error) => push_error(&mut out.messages, actor, error),
                 }
             }
+            GuildRequest::InviteDecline { guild_guid }
+            | GuildRequest::InviteTimeout { guild_guid }
+                if caller.ignored_pair =>
+            {
+                if self.store.pending_inviter(actor, guild_guid).is_some() {
+                    self.store.pending_invites.remove(&actor);
+                }
+            }
             GuildRequest::InviteDecline { guild_guid } => {
                 match self.store.decline_invite(actor, guild_guid) {
                     Ok(notices) => {
@@ -1637,14 +1667,22 @@ impl GuildService {
                     Err(error) => push_error(&mut out.messages, actor, error),
                 }
             }
-            GuildRequest::Rename { .. } | GuildRequest::PaidRenameCheck { .. } => {
-                // (R) Custom names and paid renames are refused: the client's rename dialog
-                // expects an approval state the original service never exposed here.
-                push_error(
-                    &mut out.messages,
-                    actor,
-                    GuildError::Client(GuildResultCode::CantRenameAtThisTime),
-                );
+            GuildRequest::Rename { guild_guid, name, .. } => {
+                if let Err(error) = self.rename_guild(actor, guild_guid, &name, &mut out) {
+                    push_error(&mut out.messages, actor, error);
+                }
+            }
+            GuildRequest::PaidRenameCheck { guild_guid, name } => {
+                out.messages.push(self.store.rename_check(actor, guild_guid, &name));
+            }
+            GuildRequest::NameCheck { guild_guid, name, token } => {
+                out.messages.push(self.store.check_name(actor, guild_guid, name, token));
+            }
+            GuildRequest::NameChange { guild_guid, name } => {
+                self.change_name(actor, guild_guid, name, &mut out);
+            }
+            GuildRequest::NameStatus { guild_guid } => {
+                out.messages.push(self.store.name_status(actor, guild_guid));
             }
             GuildRequest::NameRequest { guild_guid } => {
                 // Any existing guild answers: the client asks for the name of a guild it saw
@@ -1652,9 +1690,8 @@ impl GuildService {
                 // that player's head needs it. Guild names are public. An unknown guid stays
                 // silent, as the reference server does (Sanctuary `GuildNameRequestPacketHandler`).
                 if let Some(guild) = self.store.guild(guild_guid) {
-                    let name = guild.name.clone();
                     out.messages
-                        .push(name_update_message(actor, guild_guid, &name));
+                        .push(name_update_message(actor, guild_guid, &guild.name));
                 }
             }
             GuildRequest::MemberLocationRequest { .. } => {
@@ -1714,10 +1751,10 @@ impl GuildService {
     /// Online-off presence notices for the members still connected.
     pub fn logout(&mut self, character_guid: u64) -> GuildOutcome {
         let mut out = GuildOutcome::default();
-        let Some(guild_guid) = self.store.guild_guid_for(character_guid) else {
+        let Ok(notices) = self.store.logout(character_guid) else {
             return out;
         };
-        let Ok(notices) = self.store.logout(character_guid) else {
+        let Some(guild_guid) = self.store.guild_guid_for(character_guid) else {
             return out;
         };
         let snapshot = self.snapshot(guild_guid);
@@ -1964,10 +2001,13 @@ fn push_error(messages: &mut Vec<GuildMessage>, recipient_guid: u64, error: Guil
     }
 }
 
-/// Decode client-to-server family-129 bodies; strings use signed 32-bit byte lengths.
+/// Decode family 129 and the guild-only kind of family 192.
 pub fn decode_request(bytes: &[u8]) -> Result<GuildRequest, GuildProtocolError> {
     if bytes.len() > MAX_PACKET_BYTES {
         return Err(GuildProtocolError::InvalidLength);
+    }
+    if is_guild_name_request(bytes) {
+        return rename::decode(bytes);
     }
     let mut reader = Reader { bytes, at: 0 };
     if reader.u16()? != GUILD_FAMILY {
@@ -2028,7 +2068,7 @@ pub fn decode_request(bytes: &[u8]) -> Result<GuildRequest, GuildProtocolError> 
             guild_guid: reader.u64()?,
             name: reader.string()?,
             locale: reader.string()?,
-            non_china: reader.u8()?,
+            non_china: reader.flag()?,
         },
         // Client reader/writer path `00b1e960` constructs the request from one GUID pair.
         14 => GuildRequest::NameRequest {
@@ -2121,6 +2161,18 @@ pub enum GuildRequest {
         guild_guid: u64,
         name: String,
     },
+    NameCheck {
+        guild_guid: u64,
+        name: NameData,
+        token: bool,
+    },
+    NameChange {
+        guild_guid: u64,
+        name: NameData,
+    },
+    NameStatus {
+        guild_guid: u64,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -2150,7 +2202,7 @@ pub struct GuildMessage {
     pub bytes: Vec<u8>,
 }
 
-fn normalize_guild_name(name: &str) -> Option<String> {
+fn normalize_guild_name(name: &str) -> Option<&str> {
     // (R) Local rule: 3-32 letters/digits/spaces/hyphens/apostrophes, trimmed, no repeated spaces.
     let name = name.trim();
     let count = name.chars().count();
@@ -2168,7 +2220,7 @@ fn normalize_guild_name(name: &str) -> Option<String> {
     if previous_space {
         return None;
     }
-    Some(name.to_owned())
+    Some(name)
 }
 
 fn invalid_data(error: impl std::fmt::Display) -> io::Error {
@@ -2247,20 +2299,27 @@ impl Reader<'_> {
         Ok(self.take(1)?[0])
     }
 
+    fn flag(&mut self) -> Result<u8, GuildProtocolError> {
+        match self.u8()? {
+            value @ 0..=1 => Ok(value),
+            _ => Err(GuildProtocolError::InvalidHeader),
+        }
+    }
+
     fn u16(&mut self) -> Result<u16, GuildProtocolError> {
-        Ok(u16::from_le_bytes(self.take(2)?.try_into().unwrap()))
+        crate::le::u16(self.take(2)?, 0).ok_or(GuildProtocolError::Truncated)
     }
 
     fn u32(&mut self) -> Result<u32, GuildProtocolError> {
-        Ok(u32::from_le_bytes(self.take(4)?.try_into().unwrap()))
+        crate::le::u32(self.take(4)?, 0).ok_or(GuildProtocolError::Truncated)
     }
 
     fn u64(&mut self) -> Result<u64, GuildProtocolError> {
-        Ok(u64::from_le_bytes(self.take(8)?.try_into().unwrap()))
+        crate::le::u64(self.take(8)?, 0).ok_or(GuildProtocolError::Truncated)
     }
 
     fn string(&mut self) -> Result<String, GuildProtocolError> {
-        let len = i32::from_le_bytes(self.take(4)?.try_into().unwrap());
+        let len = crate::le::i32(self.take(4)?, 0).ok_or(GuildProtocolError::Truncated)?;
         if !(0..=MAX_WIRE_STRING_BYTES as i32).contains(&len) {
             return Err(GuildProtocolError::InvalidLength);
         }

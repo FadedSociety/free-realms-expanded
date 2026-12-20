@@ -7,11 +7,86 @@
 //! keeps the job-ability fall-through when nothing is held.
 
 use super::*;
+use crate::opening_abilities::{JobAbility, TRAINING_SLOT};
+use crate::quest_engine::{ObjectiveKind, QuestMessage};
 
 impl Gameplay {
     /// The held combat power-up (session state: never saved, never traded).
     pub fn held_power_up(&self) -> Option<&str> {
         self.encounter.as_ref()?.held_power_up()
+    }
+
+    pub(super) fn training_quest(&self, fight: u32) -> Option<u32> {
+        match (self.profiles.as_ref()?.active(), fight) {
+            (11, 13003) => Some(3_090_002),
+            (12, 14013) => Some(3_160_012),
+            (32, 14027) => Some(3_150_020),
+            (11, crate::encounter::kits::PADDLES_LESSON) => Some(3_090_023),
+            _ => None,
+        }
+    }
+
+    pub(super) fn active_lesson(&self) -> Option<u32> {
+        use crate::encounter::EncounterPhase::{Fighting, Loading};
+        let run = self.encounter.as_ref()?.state().active.as_ref()?;
+        if !matches!(run.phase, Loading | Fighting) || self.in_rehearsal() {
+            return None;
+        }
+        self.training_quest(run.encounter_id)
+    }
+
+    // (R) A weapon pair can omit a named move and row upgrades can hide one.
+    // Offer just the current learned move, from the same goal for display and dispatch.
+    fn training_skill(&self, profile: i32) -> Option<(&JobAbility, Option<u32>)> {
+        let quest = self.active_lesson()?;
+        let quests = self.npc_quests.as_ref()?;
+        if self.profiles.as_ref()?.active() != profile || !quests.is_enabled(quest) {
+            return None;
+        }
+        let goals = quests.current_objectives(quest);
+        let (ability_id, kind) = match &goals.first()?.kind {
+            ObjectiveKind::UseAbility { ability_id, target_actor_kind_id: Some(kind) } => (*ability_id, Some(*kind)),
+            ObjectiveKind::CollectNode { node_type, .. } if node_type == quest_pickups::INJURED_BIXIE =>
+                (quest_pickups::FIRST_AID, None),
+            ObjectiveKind::CollectNode { node_type, .. } if node_type == quest_pickups::YAREN_ICE =>
+                (quest_pickups::FIREBALL, None),
+            _ => return None,
+        };
+        let skill = self.abilities.as_ref()?.learned_skill(profile, self.job_level(profile), ability_id)?;
+        Some((skill, kind))
+    }
+
+    pub(super) fn job_cast_slot(&self, profile: i32, slot: i32) -> Option<(&JobAbility, Option<u32>)> {
+        if slot == TRAINING_SLOT && let Some(lesson) = self.training_skill(profile) {
+            return Some(lesson);
+        }
+        let skill = self.abilities.as_ref()?.job_slot(profile, slot, self.job_level(profile))?;
+        Some((skill, None))
+    }
+
+    pub(super) fn refresh_training_goal(&self, message: &QuestMessage, out: &mut Outcome) -> io::Result<()> {
+        if let QuestMessage::ObjectiveActivated { quest_id, .. } | QuestMessage::QuestAbandoned { quest_id } = message
+            // The last cast can put the run on its results screen before the
+            // quest event arrives. Resend the regular bar in that phase too.
+            && let Some(run) = self.encounter.as_ref().and_then(|e| e.state().active.as_ref())
+            && self.training_quest(run.encounter_id) == Some(*quest_id)
+            && !self.in_rehearsal()
+        {
+            out.replies.extend(self.ability_activation_for(self.profiles()?.active())?);
+        }
+        Ok(())
+    }
+
+    // An early exit or failed run can leave the journal on the very same step.
+    pub(super) fn clear_training_bar(&self, quest: u32, out: &mut Outcome) -> io::Result<()> {
+        if self.npc_quests.as_ref().is_some_and(|q| q.current_objectives(quest)
+            .iter().any(|g| matches!(g.kind, ObjectiveKind::UseAbility { .. })
+                || matches!(&g.kind, ObjectiveKind::CollectNode { node_type, .. }
+                    if matches!(node_type.as_str(), quest_pickups::YAREN_ICE | quest_pickups::INJURED_BIXIE))))
+        {
+            out.replies.extend(self.ability_activation_for(self.profiles()?.active())?);
+        }
+        Ok(())
     }
 
     /// The toolbar (36/13 definitions, then 36/5) with the held power-up on its
@@ -32,6 +107,7 @@ impl Gameplay {
             power_up.as_ref(),
             weapon,
             facts.as_ref(),
+            self.training_skill(profile).map(|(skill, _)| skill),
         )?;
         // L1249 (A61): the equipped weapon's own ability ids (its row's list) as the slots they
         // stand for, after the bar: the weapon tab draws at once from the client's cache and
@@ -60,6 +136,7 @@ impl Gameplay {
             None,
             crate::opening_abilities::WeaponLabel::Starter,
             Some(&facts),
+            None,
         )?;
         Ok(crate::abilities::slot_definition_as(&bar, slot, id))
     }

@@ -7,7 +7,10 @@ mod pet_inventory;
 #[path = "support/pet_wire.rs"]
 mod pet_wire;
 
-use osfr_tools::pets::{PetBusy, PetContent, PetService};
+use osfr_tools::{
+    inventory::Inventory,
+    pets::{PetBusy, PetContent, PetService},
+};
 use pet_inventory::InventoryFixture;
 use serde_json::Value;
 use std::{collections::BTreeSet, path::Path};
@@ -254,6 +257,72 @@ fn a_dog_lists_tricks_11_to_17_with_names_and_its_item_classes() {
         record.classes_e4.len(),
         model["item_classes"].as_array().unwrap().len()
     );
+}
+
+#[test]
+fn october_pack_lists_pinkeyes_three_tricks_but_no_tricks_for_toeny() {
+    // NDiMxzJ3n2A 0:46, 0:54, 2:10 and 3:00. The two gifts have different care screens.
+    let (_, pinkeye) = adopt(911019, 0);
+    assert_eq!((pinkeye.name_text_1c, pinkeye.image_set_fc), (5102474, 8567));
+    assert!(pinkeye.sex_04 && !pinkeye.vanity_104);
+    let bar: Vec<_> = pinkeye.tricks_34.iter().map(|t| (t[3], t[8], t[9])).collect();
+    assert_eq!(bar, [(7639, 1, 1), (7640, 2, 1), (7641, 3, 1)]);
+    let (_, toeny) = adopt(911020, 0);
+    assert_eq!((toeny.name_text_1c, toeny.image_set_fc), (5102475, 8568));
+    assert!(toeny.vanity_104 && toeny.tricks_34.is_empty());
+}
+
+#[test]
+fn seasonal_pet_pal_portraits_survive_adoption() {
+    for (item, name, image) in [
+        (17514, 118942, 6924), (17515, 118943, 6923), (17520, 18245, 6925),
+        (17521, 3956, 6984), (17522, 118950, 6927), (17556, 118984, 6926),
+        (17557, 118985, 6983), (30589, 9913, 8042),
+    ] {
+        let (_, record) = adopt(item, 0);
+        assert_eq!((record.name_text_1c, record.image_set_fc), (name, image), "{item}");
+        assert!(record.members_30, "{item}");
+    }
+    assert_ne!(adopt(17516, 0).1.image_set_fc, 6923, "not the ghost");
+    assert!(adopt(10469, 0).1.members_30, "Jack-O-Lantern");
+    let mut fixture = InventoryFixture::with_items(&[(10, 30589, 1)]);
+    let mut service = PetService::new(PetContent::bundled().unwrap()).unwrap();
+    let before = fixture.inventory.state().clone();
+    let denied = service.handle_at_seconds(
+        &pet_wire::summon_by_item(30589, 0), 33, [0.0; 3], &mut fixture.inventory,
+        PetBusy { nonmember: true, ..PetBusy::default() }, 0,
+    ).unwrap().unwrap();
+    assert!(!denied.changed && denied.shared.is_empty());
+    assert_eq!(fixture.inventory.state(), &before);
+    assert_eq!(service.pet_count(), 0);
+}
+
+#[test]
+fn rescue_reward_adopts_the_cactoid_pet_pal_and_leaves_the_housing_toy() {
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    let mut service = PetService::new(PetContent::bundled().unwrap()).unwrap();
+
+    // Quest rewards put items in the bag; the next pet tick redeems adoption items.
+    inventory.grant(0, 911_218, 1).unwrap();
+    inventory.grant(0, 910_228, 1).unwrap();
+    let replies = service.adopt_bag_items(&mut inventory, 20);
+    let records = list(replies.last().expect("updated pet roster"));
+    assert_eq!(records.len(), 1);
+    let pet = &records[0];
+    assert_eq!((pet.name_text_1c, pet.image_set_fc), (33880, 7951));
+    assert!(pet.vanity_104 && !pet.members_30 && pet.tricks_34.is_empty());
+    assert_eq!(inventory.state().items.len(), 1);
+    assert_eq!(inventory.state().items[0].definition_id, 911_218);
+
+    service
+        .handle(&pet_wire::summon(pet.id), 33, [0.0; 3], PetBusy::default(), 21)
+        .unwrap()
+        .unwrap();
+    let actor = service.view(33).expect("summoned Cactoid");
+    assert_eq!(actor.name, "Cactoid");
+    assert_eq!(actor.model_id, 1515);
+    assert_eq!(actor.model, "cactaur_m_basic.adr");
 }
 
 #[test]

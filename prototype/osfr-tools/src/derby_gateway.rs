@@ -200,6 +200,12 @@ impl DerbyRow {
 
     fn apply_arena(&self, service: &mut DerbyService, mut grid_rng: crate::power_ups::Rng,
         previous: impl Fn(ParticipantKey) -> Option<[u32; 2]>) -> io::Result<()> {
+        // Quest and lobby variants share their arena's demolition art, not kart race art.
+        match self.package.scene.as_ref().map(|s| s.scene.as_str()) {
+            Some("sh_dm_arena") => service.panel_image_id = 9871,
+            Some("bw_dm_arena") => service.panel_image_id = 9867,
+            _ => {} // The base package is Wildwood.
+        }
         service.aggression_pct = self.aggression_pct;
         service.climb_boost_grade_pct = self.climb_boost_grade_pct;
         service.climb_max_grade_pct = self.climb_max_grade_pct;

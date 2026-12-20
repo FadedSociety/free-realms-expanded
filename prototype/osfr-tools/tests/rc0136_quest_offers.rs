@@ -296,7 +296,10 @@ fn smoggo_offers_fighting_is_for_the_birds_after_the_panel_completes_slash_and_s
 #[test]
 fn rizzle_offers_with_his_own_line() {
     let fixture = Fixture::for_character(GUID).with_bulk_quests();
-    let mut gateway = beside(&fixture, RIZZLE, None);
+    let mut save = state(&beside(&fixture, RIZZLE, None));
+    seed_active_profile(&mut save, BRAWLER, &[]);
+    save.profiles.as_mut().unwrap().experience.insert(BRAWLER, 700);
+    let mut gateway = beside(&fixture, RIZZLE, Some(save));
     let opened = gateway_send(&mut gateway, &npc_interact(RIZZLE), 1_000);
     let talk = menu_option_bytes(menu(&opened), TALK_LABEL);
     let mut replies = gateway_send(&mut gateway, &npc_select(RIZZLE, talk), 1_001);

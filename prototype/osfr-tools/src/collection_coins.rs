@@ -58,8 +58,17 @@ pub struct Coin {
     /// Always the catalogue owner of `entry_id`.
     pub collection_id: i32,
     pub entry_id: i32,
+    /// The former placement of this entry, for worlds with pre-correction edits.
+    pub previous_binding: Option<PreviousBinding>,
     pub pairing: Pairing,
     pub source: Vec<Source>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum PreviousBinding {
+    Spawn(u64),
+    Unplaced,
 }
 
 /// The live-world overlay (`collection_coin_edits.json`): one actor and its binding.
@@ -147,6 +156,8 @@ pub enum Pairing {
     /// A community playtester checked it against the basis the row's `playtest` source names
     /// (wiki, videos or guides; not 2014 evidence).
     Playtest,
+    /// (R) Matched by named landmarks, guides or footage, not a live playtest.
+    Landmark,
     /// (R) Paired by id order, never checked.
     IdOrder,
     /// (R) Authored in game by `realm coin`; the binding is our chosen correction.
@@ -157,6 +168,7 @@ impl Pairing {
     pub fn name(self) -> &'static str {
         match self {
             Self::Playtest => "playtest",
+            Self::Landmark => "landmark",
             Self::IdOrder => "id-order",
             Self::Live => "live",
         }
@@ -235,6 +247,9 @@ impl CollectionCoins {
         for coin in file.records {
             let (guid, entry_id) = (coin.spawn_guid, coin.entry_id);
             let refuse = |reason: String| invalid(format!("coin {guid}: {reason}"));
+            if guid == 0 || (EDIT_GUID_BASE..EDIT_GUID_END).contains(&guid) {
+                return Err(refuse("invalid or reserved content spawn_guid".into()));
+            }
             let Some((_, owner)) = catalogue.entry(entry_id) else {
                 return Err(refuse(format!("entry {entry_id} is not in the catalogue")));
             };
@@ -265,13 +280,13 @@ impl CollectionCoins {
         }))
     }
 
-    /// Merges validated overlay rows over the shipped bindings: a row with `replaces`
-    /// repoints its entry and hides the named content coin; every other row needs an
-    /// entry no content coin binds.
+    /// Authored positions follow the album entry, even when a content correction
+    /// moves it to another actor. Accept only the current or documented former
+    /// binding, and normalize the view without rewriting a world's overlay on load.
     pub fn merge(
         base: Self,
         catalogue: &CollectionCatalogueContent,
-        edits: Vec<CoinEdit>,
+        mut edits: Vec<CoinEdit>,
     ) -> io::Result<Self> {
         if edits.len() > MAX_EDITS {
             return Err(invalid(format!(
@@ -281,7 +296,7 @@ impl CollectionCoins {
         let mut live_guids = BTreeSet::new();
         let mut live_entries = BTreeSet::new();
         let mut replaced = BTreeSet::new();
-        for edit in &edits {
+        for edit in &mut edits {
             let guid = edit.spawn_guid;
             let refuse = |reason: String| invalid(format!("coin edit {guid}: {reason}"));
             if !(EDIT_GUID_BASE..EDIT_GUID_END).contains(&guid) {
@@ -335,34 +350,18 @@ impl CollectionCoins {
                     edit.tier
                 )));
             }
-            match edit.replaces {
-                Some(old) => {
-                    let Some(bound) = base.coins.get(&old) else {
-                        return Err(refuse(format!("replaces {old} is not a content coin")));
-                    };
-                    if bound.entry_id != edit.entry_id || bound.collection_id != edit.collection_id
-                    {
-                        return Err(refuse(format!(
-                            "replaces {old} is bound to entry {}",
-                            bound.entry_id
-                        )));
-                    }
-                    if !replaced.insert(old) {
-                        return Err(refuse(format!("replaces {old} twice")));
-                    }
+            if let Some((current, coin)) = base.coin_for_entry(edit.entry_id) {
+                let prior = edit.replaces.map_or(PreviousBinding::Unplaced, PreviousBinding::Spawn);
+                if edit.replaces != Some(current) && coin.previous_binding != Some(prior) {
+                    return Err(refuse(format!(
+                        "entry {} is bound to {current}; name it in replaces",
+                        edit.entry_id
+                    )));
                 }
-                None => {
-                    if let Some((other, _)) = base
-                        .coins
-                        .iter()
-                        .find(|(_, coin)| coin.entry_id == edit.entry_id)
-                    {
-                        return Err(refuse(format!(
-                            "entry {} is bound to {other}; name it in replaces",
-                            edit.entry_id
-                        )));
-                    }
-                }
+                edit.replaces = Some(current);
+                replaced.insert(current);
+            } else if let Some(old) = edit.replaces {
+                return Err(refuse(format!("replaces {old} is not a coin for this entry")));
             }
         }
         let mut coins = base.coins;
@@ -378,6 +377,7 @@ impl CollectionCoins {
                     tier: edit.tier,
                     collection_id: edit.collection_id,
                     entry_id: edit.entry_id,
+                    previous_binding: None,
                     pairing: edit.pairing,
                     source: vec![Source {
                         kind: LIVE_SOURCE.into(),

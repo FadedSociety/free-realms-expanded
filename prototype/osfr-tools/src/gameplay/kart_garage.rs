@@ -4,12 +4,12 @@
 //! offer has to be gone by then. That asks for the vehicle (139/1), and the answer builds the kart
 //! on the spot. A car on show, in a race or in a derby looks like the captured car
 //! `vehicle_looks.json` names for it, or the race's one kart and the derby's one car without a
-//! row. Parts are bookkeeping: live's formula for turning them into a car never reached the client.
+//! row. Parts require live bag ownership; no retail tier-to-propulsion formula is known.
 //! The mechanics' menus open the same offer (`kart_garage.json` gates), the mechanics sell karts
 //! and parts (vendors.json), and a kart in the bag becomes a loadout with its kit (`adopt_vehicles`).
 use super::*;
 use crate::inventory::Inventory;
-use crate::kart_gateway::GarageParts;
+use crate::kart_gateway::{GarageParts, available_cars, in_bag, usable_car};
 use crate::startup_selfdata::SelfData;
 use crate::vehicle_parts::{self, DECAL, LOGIN_TAIL, Request, SLOTS, Vehicle};
 use std::sync::atomic::{AtomicI32, Ordering};
@@ -60,6 +60,14 @@ fn garage_frame(captured: &[u8], instance: i32, guid: u64) -> io::Result<Vec<u8>
         frame[at..at + 4].copy_from_slice(&value.to_le_bytes());
     }
     Ok(frame)
+}
+
+// Each kit part occupies its own stack. Banked records still count toward the save limit.
+fn room_for_kit(inventory: &Inventory, vehicle: &Vehicle, held: bool) -> bool {
+    let state = inventory.state();
+    let needed = vehicle.kit.len() + usize::from(!held);
+    state.bag_stacks() + needed <= crate::inventory::BAG_STACKS
+        && state.items.len() + needed <= crate::inventory::MAX_ITEMS
 }
 
 /// Grants a vehicle's kit, and the vehicle itself unless the bag already holds it; returns the
@@ -117,12 +125,19 @@ impl Gameplay {
         if list.cars.iter().any(owned) {
             return;
         }
-        let held = self
+        let mut copies = self
             .inventory
             .state()
             .items
             .iter()
-            .any(|i| i.definition_id == item);
+            .filter(|i| i.definition_id == item);
+        let held = copies.clone().any(in_bag);
+        if !held && copies.next().is_some() {
+            return; // A stored vehicle is not a reason to grant another one.
+        }
+        if !room_for_kit(&self.inventory, vehicle, held) {
+            return;
+        }
         let mut staged = self.inventory.clone();
         let (replies, slots) = match grant_kit(&mut staged, vehicle, held) {
             Ok(granted) => granted,
@@ -134,8 +149,8 @@ impl Gameplay {
         self.inventory = staged;
         list.add(vehicle, slots);
         out.replies.extend(replies);
-        out.replies
-            .push(vehicle_parts::refresh(&list.encode(&table)));
+        let visible = available_cars(&self.inventory, &table, list);
+        out.replies.push(vehicle_parts::refresh(&visible.encode(&table)));
         out.changed = true;
     }
 
@@ -143,20 +158,26 @@ impl Gameplay {
     /// becomes one, with its kit granted: one loadout per vehicle, however many copies the bag
     /// holds. Each car is staged on its own, so a kit that fails half-way grants nothing, and a
     /// full bag leaves that car for the next try.
-    pub(super) fn adopt_vehicles(&mut self, out: &mut Outcome) {
+    pub(super) fn adopt_vehicles(&mut self, out: &mut Outcome, purchased: Option<i32>) {
         let Some((table, list)) = self.kart_entry.as_mut().and_then(|kart| kart.garage()) else {
             return;
         };
-        let held: std::collections::BTreeSet<i32> = (self.inventory.state().items.iter())
+        let mut held: std::collections::BTreeSet<i32> = (self.inventory.state().items.iter())
+            .filter(|item| in_bag(item))
             .map(|item| item.definition_id)
             .filter(|item| table.by_item(*item).is_some())
             .filter(|item| !list.cars.iter().any(|car| car.item == *item))
             .collect();
+        // An older pending reward must not consume the space reserved at checkout.
+        let first = purchased.filter(|item| held.remove(item));
         let mut adopted = false;
-        for item in held {
+        for item in first.into_iter().chain(held) {
             let Some(vehicle) = table.by_item(item) else {
                 continue;
             };
+            if !room_for_kit(&self.inventory, vehicle, true) {
+                continue;
+            }
             let mut staged = self.inventory.clone();
             match grant_kit(&mut staged, vehicle, true) {
                 Ok((replies, slots)) => {
@@ -170,33 +191,25 @@ impl Gameplay {
         }
         if adopted {
             out.changed = true;
-            out.replies
-                .push(vehicle_parts::refresh(&list.encode(&table)));
+            let visible = available_cars(&self.inventory, &table, list);
+            out.replies.push(vehicle_parts::refresh(&visible.encode(&table)));
         }
     }
 
-    /// Whether the player already has this vehicle (in the bag or as a loadout): a mechanic
-    /// refuses to sell a second copy, which could never be a second loadout.
-    pub(super) fn owns_vehicle(&self, item: i32) -> bool {
-        let Some(kart) = self.kart_entry.as_ref() else {
-            return false;
-        };
-        let is_vehicle = kart
-            .vehicles()
-            .is_some_and(|table| table.by_item(item).is_some());
-        is_vehicle
-            && (kart
-                .state()
-                .loadouts
-                .cars
-                .iter()
-                .any(|car| car.item == item)
-                || self
-                    .inventory
-                    .state()
-                    .items
-                    .iter()
-                    .any(|held| held.definition_id == item))
+    /// Both merchant protocols must reserve the car and its whole kit before charging.
+    pub(super) fn vehicle_buy_refusal(&self, item: i32, quantity: u32) -> Option<u32> {
+        let kart = self.kart_entry.as_ref()?;
+        let vehicle = kart.vehicles()?.by_item(item)?;
+        if quantity != 1 {
+            return Some(crate::coin_shop::RESULT_INVALID_QUANTITY);
+        }
+        if kart.state().loadouts.cars.iter().any(|car| car.item == item)
+            || self.inventory.state().items.iter().any(|held| held.definition_id == item)
+        {
+            return Some(crate::coin_shop::RESULT_FAILURE);
+        }
+        (!room_for_kit(&self.inventory, vehicle, false))
+            .then_some(crate::coin_shop::RESULT_SERVICE_UNAVAILABLE)
     }
 
     /// On entering the world, for a driver from before cars or with a bag that was full.
@@ -210,7 +223,7 @@ impl Gameplay {
                 self.grant_first_car(job, out);
             }
         }
-        self.adopt_vehicles(out);
+        self.adopt_vehicles(out, None);
     }
 
     /// The character's vehicles in the self packet, in place of the capture's. Without a vehicle
@@ -219,7 +232,7 @@ impl Gameplay {
         let vehicles = self
             .kart_entry
             .as_ref()
-            .and_then(|kart| kart.login_vehicles());
+            .and_then(|kart| kart.login_vehicles(&self.inventory));
         if let Some((list, active)) =
             vehicles.filter(|_| vehicle_parts::tail_holds_list(&data.post_effect_tail))
         {
@@ -234,9 +247,9 @@ impl Gameplay {
             return Vec::new();
         };
         let kart = self.kart_entry.as_ref();
-        let chosen = kart.and_then(|kart| kart.state().loadouts.chosen(garage.showing));
+        let chosen = kart.and_then(|kart| kart.owned_choice(&self.inventory, garage.showing));
         // The chosen car's own look, or the race's kart and the derby's car.
-        let look = kart.and_then(|kart| kart.chosen_look(garage.showing));
+        let look = chosen.and_then(|_| kart?.chosen_look(garage.showing));
         let definition = look.as_deref().unwrap_or(match garage.showing {
             2 => &garage.derby,
             _ => &garage.parts.vehicle,
@@ -265,7 +278,10 @@ impl Gameplay {
         let Some((table, list)) = self.kart_entry.as_mut().and_then(|kart| kart.garage()) else {
             return out;
         };
-        if shown && list.select(&table, id, kind) {
+        if shown
+            && list.cars.iter().any(|car| car.id == id && usable_car(&self.inventory, &table, car))
+            && list.select(&table, id, kind)
+        {
             out.changed = true;
             if let Some(garage) = self.garage.as_mut() {
                 garage.showing = kind;
@@ -297,10 +313,18 @@ impl Gameplay {
     /// Writes one slot of the chosen car: 137/2, then the rebuilt car (R: that order).
     fn set_slot(&mut self, slot: u32, item: u32) -> Option<Outcome> {
         let kind = self.garage.as_ref()?.showing;
-        let (_, list) = self.kart_entry.as_mut()?.garage()?;
+        let (table, list) = self.kart_entry.as_mut()?.garage()?;
         let id = list.chosen(kind)?.id;
         let car = list.cars.iter_mut().find(|car| car.id == id)?;
-        *car.slots.get_mut(slot as usize)? = item;
+        if table.by_item(car.item)?.filter != kind + 8 {
+            return None;
+        }
+        let mut proposed = car.clone();
+        *proposed.slots.get_mut(slot as usize)? = item;
+        if !usable_car(&self.inventory, &table, &proposed) {
+            return None;
+        }
+        *car = proposed;
         let mut out = Outcome {
             changed: true,
             ..Outcome::default()
@@ -312,17 +336,9 @@ impl Gameplay {
 
     /// 139/3: a held part, in the slot its definition names, on a vehicle whose classes take it.
     fn fit_part(&mut self, guid: u32) -> Option<Outcome> {
-        let items = &self.inventory.state().items;
-        let definition = items
-            .iter()
-            .find(|item| item.id as u32 == guid)?
-            .definition_id;
-        let slot = u32::try_from(self.inventory.definition_slot(definition)?).ok()?;
-        let class = self.inventory.definition_class(definition)?;
-        let kind = self.garage.as_ref()?.showing;
-        let (table, list) = self.kart_entry.as_mut()?.garage()?;
-        let vehicle = table.by_item(list.chosen(kind)?.item)?;
-        vehicle_parts::fits(vehicle, slot, class).then(|| self.set_slot(slot, guid))?
+        let item = self.inventory.state().items.iter().find(|item| item.id as u32 == guid)?;
+        let slot = u32::try_from(self.inventory.definition_slot(item.definition_id)?).ok()?;
+        (slot != 0).then(|| self.set_slot(slot, guid))?
     }
 
     /// A 139 request from inside the garage; a refused one is answered with nothing.
@@ -355,17 +371,20 @@ impl Gameplay {
             .map(|garage| garage.spawn)
             .ok_or_else(|| invalid("the garage needs kart_garage.json"))?;
         // A kart bought since the last login is a loadout before the browser lists them.
-        self.adopt_vehicles(out);
-        let list = self.kart_entry.as_mut().and_then(|kart| kart.garage());
-        if list.as_ref().is_some_and(|(_, list)| list.is_empty()) {
-            out.replies.push(chat::system(NO_CAR));
-            return Ok(());
+        self.adopt_vehicles(out, None);
+        let mut showing = 1;
+        if let Some(kart) = self.kart_entry.as_ref()
+            && let Some(table) = kart.vehicles()
+        {
+            let list = available_cars(&self.inventory, table, &kart.state().loadouts);
+            if list.is_empty() {
+                out.replies.push(chat::system(NO_CAR));
+                return Ok(());
+            }
+            if !list.cars.iter().any(|car| table.by_item(car.item).is_some_and(|v| v.filter == 9)) {
+                showing = 2;
+            }
         }
-        let showing = if list.is_some_and(|(_, list)| list.chosen(1).is_none()) {
-            2
-        } else {
-            1
-        };
         let instance = NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed);
         let mut scene = parts.scene.clone();
         scene.scene = "sg_racing_garage".to_owned();
@@ -668,6 +687,7 @@ mod tests {
         assert!(out.changed);
         assert_eq!(out.replies[0], vehicle_parts::slot_update(id, 8, decal));
         assert_eq!(out.replies[1][..4], [139, 0, 2, 0]);
+        assert_eq!(out.replies[1], config[0], "a decal does not change the vehicle definition");
         assert_eq!(out.replies[2], vehicle_parts::decal("catfood"));
         assert_eq!(list(&game).cars[0].slots[DECAL], decal);
 
@@ -684,6 +704,111 @@ mod tests {
         assert_eq!(out.replies[0], vehicle_parts::slot_update(id, 8, 0));
         assert_eq!(out.replies.len(), 2, "no decal left");
         assert_eq!(list(&game).cars[0].slots[DECAL], 0);
+    }
+
+    #[test]
+    fn only_bagged_parts_can_replace_the_stock_kit_and_ride_after_login() {
+        let fixture = Fixture::new("kart-upgrade-bag");
+        // A damaged catalogue row: a racing engine with a tier above the shipped maximum.
+        let path = fixture.0.join("item-table-supplement.json");
+        let mut table: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let mut row = table["rows"][0].clone();
+        row[0] = serde_json::json!(990_001);
+        for (column, value) in [("Class", 75), ("Slot", 1), ("Type", 9), ("Unknown36", 6)] {
+            let index = table["columns"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .position(|c| c == column)
+                .unwrap();
+            row[1][index] = serde_json::json!(value);
+        }
+        table["rows"].as_array_mut().unwrap().push(row);
+        std::fs::write(&path, serde_json::to_vec(&table).unwrap()).unwrap();
+        let mut game = fixture.game(&[48]);
+        let stock = list(&game).cars[0].slots;
+        let engine = game.inventory.grant(0, 59_611, 1).unwrap().granted[0].0;
+        let turbo = game.inventory.grant(0, 59_622, 1).unwrap().granted[0].0;
+        let mut saved = game.state();
+        let banked = saved.inventory.items.iter_mut().find(|i| i.id == engine).unwrap();
+        banked.stored_count = 1;
+        let mut stored = Gameplay::load(&fixture.0, Some(saved)).unwrap();
+        enter(&mut stored);
+        let refused = stored.handle_garage(&equip(engine as u32)).unwrap().unwrap();
+        assert!(!refused.changed && refused.replies.is_empty());
+        assert_eq!(list(&stored).cars[0].slots, stock);
+
+        enter(&mut game);
+        let invalid = game.inventory.grant(0, 990_001, 1).unwrap().granted[0].0;
+        let refused = game.handle_garage(&equip(invalid as u32)).unwrap().unwrap();
+        assert!(!refused.changed && refused.replies.is_empty());
+        assert_eq!(list(&game).cars[0].slots, stock);
+        for (slot, id) in [(1, engine), (2, turbo)] {
+            let out = game.handle_garage(&equip(id as u32)).unwrap().unwrap();
+            assert_eq!(
+                out.replies[0],
+                vehicle_parts::slot_update(list(&game).active[0], slot, id as u32)
+            );
+        }
+        let mut restored = Gameplay::load(&fixture.0, Some(game.state())).unwrap();
+        assert!(restored.select_vehicle(list(&game).active[0], 1).changed);
+        enter(&mut restored);
+        assert_eq!(&list(&restored).cars[0].slots[1..3], &[engine as u32, turbo as u32]);
+        for &id in &stock[1..3] {
+            assert!(restored.handle_garage(&equip(id)).unwrap().unwrap().changed);
+        }
+        assert_eq!(list(&restored).cars[0].slots, stock);
+    }
+
+    #[test]
+    fn stale_or_mis_slotted_loadouts_never_reach_the_picker_or_race() {
+        let fixture = Fixture::new("kart-stale-loadout");
+        let game = fixture.game(&[48, 49]);
+        let car = &list(&game).cars[0];
+        let derby_engine = list(&game).cars[1].slots[1];
+        for bad in [0, car.slots[2], derby_engine, u32::MAX] {
+            let mut saved = game.state();
+            saved.kart_entry.as_mut().unwrap().loadouts.cars[0].slots[1] = bad;
+            let mut restored = Gameplay::load(&fixture.0, Some(saved)).unwrap();
+            let kart = restored.kart_entry.as_ref().unwrap();
+            let (wire, active) = kart.login_vehicles(&restored.inventory).unwrap();
+            assert_eq!(active, [0, list(&game).active[1]]);
+            assert_eq!(&wire[4..8], &1_u32.to_le_bytes(), "only the derby car is listed");
+            assert!(!restored.select_vehicle(car.id, 1).changed);
+            let refused = restored.begin_kart_race(&who()).unwrap();
+            assert!(!refused.changed && refused.scene_zoning.is_none());
+            assert_eq!(list(&restored).cars[0].slots[1], bad, "the save is not rewritten");
+        }
+        let mut saved = game.state();
+        saved.kart_entry.as_mut().unwrap().loadouts.cars[1].id = car.id;
+        assert!(Gameplay::load(&fixture.0, Some(saved)).is_err(), "ambiguous picker ids");
+    }
+
+    #[test]
+    fn a_derby_seat_rechecks_the_vehicle_and_equipped_instances() {
+        let fixture = Fixture::new("derby-owned-car");
+        let mut game = fixture.game(&[49]);
+        let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        game.derby = crate::derby_gateway::DerbyGateway::load(&content, None).unwrap();
+        let car = list(&game).chosen(2).unwrap().clone();
+        let seat = |game: &Gameplay| game.derby_seat(9, "Driver".into()).unwrap().look;
+        let look = game.kart_entry.as_ref().unwrap().chosen_look(2).unwrap();
+        assert_eq!(seat(&game).as_deref(), Some(look.as_slice()));
+        let token = game
+            .inventory
+            .state()
+            .items
+            .iter()
+            .find(|i| i.definition_id == car.item)
+            .unwrap()
+            .id;
+        for id in [token, car.slots[0] as i32, car.slots[2] as i32] {
+            let mut stale = game.clone();
+            stale.inventory.consume(id, 1).unwrap();
+            assert!(!stale.select_vehicle(car.id, 2).changed);
+            assert!(seat(&stale).is_none(), "no unowned look for the other drivers");
+        }
     }
 
     /// A race's picker chooses a car outside the garage; only a car of that type counts.
@@ -719,6 +844,29 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_pending_car_waits_for_room_without_displacing_the_paid_kit() {
+        let fixture = Fixture::new("pending-kit");
+        let mut game = fixture.game(&[]);
+        game.inventory.grant(0, 56_983, 1).unwrap();
+        for _ in game.inventory.state().bag_stacks()..crate::inventory::BAG_STACKS - 7 {
+            game.inventory.grant(0, 60_920, 1).unwrap();
+        }
+        game.inventory.grant(0, 56_984, 1).unwrap();
+        let mut out = Outcome::default();
+        game.adopt_vehicles(&mut out, Some(56_984));
+        assert_eq!(game.inventory.state().bag_stacks(), crate::inventory::BAG_STACKS);
+        assert_eq!(list(&game).cars.len(), 1);
+        assert_eq!(list(&game).cars[0].item, 56_984);
+
+        let mut retry = Outcome::default();
+        game.grant_first_car(49, &mut retry);
+        game.adopt_vehicles(&mut retry, None);
+        assert!(!retry.changed && retry.replies.is_empty());
+        assert_eq!(game.inventory.state().bag_stacks(), crate::inventory::BAG_STACKS);
+        assert_eq!(list(&game).cars.len(), 1);
+    }
+
     /// A kart that reaches the bag by any road (a mechanic's sale, a quest) is a loadout with its
     /// kit the next time the garage looks, once; the garage then shows it with its own look.
     #[test]
@@ -728,7 +876,7 @@ mod tests {
         let items = game.inventory.state().items.len();
         game.inventory.grant(0, 56_984, 1).unwrap();
         let mut out = Outcome::default();
-        game.adopt_vehicles(&mut out);
+        game.adopt_vehicles(&mut out, None);
         assert!(out.changed);
         assert_eq!(
             out.replies.last().unwrap()[..3],
@@ -746,7 +894,7 @@ mod tests {
         // The bag gained the kart and its six parts, no duplicate kart.
         assert_eq!(game.inventory.state().items.len(), items + 7);
         let mut again = Outcome::default();
-        game.adopt_vehicles(&mut again);
+        game.adopt_vehicles(&mut again, None);
         assert!(!again.changed && list(&game).cars.len() == 2);
 
         // Chosen, it rides into the garage's 139/2 with the captured speedster definition.
@@ -788,7 +936,7 @@ mod tests {
         let mut game = fixture.game(&[48, 49]);
         game.inventory.grant(0, 56_984, 1).unwrap();
         game.inventory.grant(0, 56_998, 1).unwrap();
-        game.adopt_vehicles(&mut Outcome::default());
+        game.adopt_vehicles(&mut Outcome::default(), None);
         let kart = game.kart_entry.as_mut().unwrap();
         let (table, loadouts) = kart.garage().unwrap();
         let blast = loadouts
@@ -846,7 +994,7 @@ mod tests {
         let fixture = Fixture::new("pick");
         let mut game = fixture.game(&[48, 49]);
         game.inventory.grant(0, 56_984, 1).unwrap();
-        game.adopt_vehicles(&mut Outcome::default());
+        game.adopt_vehicles(&mut Outcome::default(), None);
         let blast = list(&game)
             .cars
             .iter()
@@ -942,13 +1090,13 @@ mod tests {
     fn copies_of_a_kart_adopt_once_and_a_mechanic_sells_no_second() {
         let fixture = Fixture::new("copies");
         let mut game = fixture.game(&[48]);
-        assert!(!game.owns_vehicle(56_984));
+        assert_eq!(game.vehicle_buy_refusal(56_984, 1), None);
         // A kart stacks to one: two copies are two grants (a quest and a sale, say).
         game.inventory.grant(0, 56_984, 1).unwrap();
         game.inventory.grant(0, 56_984, 1).unwrap();
         let items = game.inventory.state().items.len();
         let mut out = Outcome::default();
-        game.adopt_vehicles(&mut out);
+        game.adopt_vehicles(&mut out, None);
         assert!(out.changed);
         let blasts = list(&game)
             .cars
@@ -957,8 +1105,10 @@ mod tests {
             .count();
         assert_eq!(blasts, 1, "one loadout for two copies");
         assert_eq!(game.inventory.state().items.len(), items + 6, "one kit");
-        assert!(game.owns_vehicle(56_984) && game.owns_vehicle(48_316));
-        assert!(!game.owns_vehicle(59_654), "a part is not a vehicle");
+        for item in [56_984, 48_316] {
+            assert_eq!(game.vehicle_buy_refusal(item, 1), Some(crate::coin_shop::RESULT_FAILURE));
+        }
+        assert_eq!(game.vehicle_buy_refusal(59_654, 1), None, "a part is not a vehicle");
     }
 
     /// The login list has the character's car, in the place the template's six were.
@@ -974,7 +1124,7 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let template = data.post_effect_tail.clone();
         game.write_self_vehicles(&mut data);
-        let (list, active) = game.kart_entry.as_ref().unwrap().login_vehicles().unwrap();
+        let (list, active) = game.kart_entry.as_ref().unwrap().login_vehicles(&game.inventory).unwrap();
         assert_eq!(data.account.active_vehicle_loadouts, active);
         let tail = &data.post_effect_tail;
         let end = LOGIN_TAIL.start + list.len();

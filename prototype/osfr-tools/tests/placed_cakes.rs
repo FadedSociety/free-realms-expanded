@@ -171,6 +171,26 @@ fn a_bad_row_is_refused_at_load() {
 }
 
 #[test]
+fn sandscale_firework_plays_one_stand_cycle_without_a_cursor_or_click_reward() {
+    let mut props = registry();
+    let firework = row(38825);
+    let display = props.prepare(&firework, PLACER, HERE, [0.0; 3], 0.0, FIRST).unwrap();
+    assert!(props.is_empty(), "no actor until the spend commits");
+    let placed = props.commit_place(display);
+    assert_eq!(placed.spawn.len(), 1, "the actor carries its own particles and sound");
+    let npc = parse_add_npc(&placed.spawn[0]).unwrap();
+    assert_eq!((npc.model_id, npc.animation_id, npc.is_interactable), (1526, 1, 0));
+    assert_eq!(
+        props.click(placed.guid, CLICKER, HERE, [0.0, 0.0, 1.5], FIRST + 1),
+        Err(Refusal::NoOutcome)
+    );
+    assert!(props.tick(FIRST + 29_999).is_empty());
+    let ended = props.tick(FIRST + 30_000);
+    assert_eq!(packets::count(&ended[0].2, 35, 3), 1);
+    assert!(props.is_empty());
+}
+
+#[test]
 fn placing_sends_add_npc_cursor_and_spawn_effects_in_order() {
     let mut cakes = registry();
     let placed = cakes

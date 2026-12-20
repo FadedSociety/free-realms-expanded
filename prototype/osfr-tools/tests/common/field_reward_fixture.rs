@@ -56,6 +56,11 @@ impl RewardFixture {
         // The opening inventory does not carry every optional farming reward;
         // these suites exercise field combat only.
         let _ = fs::remove_file(dir.join("harvesting.json"));
+        // This fixture is an open-combat map, not a copy of the world's entry policy.
+        let path = dir.join("field_battles.json");
+        let mut battles: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        battles.as_object_mut().unwrap().remove("skirmishes");
+        fs::write(path, serde_json::to_vec(&battles).unwrap()).unwrap();
         let fixture = Self { dir };
         fixture.write_field(&json!({"schema_version": 1, "enemies": actors}));
         fixture

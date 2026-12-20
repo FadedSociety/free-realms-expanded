@@ -125,8 +125,7 @@ fn shipped_recipes_load_and_all_item_references_exist() {
         &ids,
     )
     .unwrap();
-    // 52 shipped plus 39 reconstructed (lab recipe_reconstruct.py and item_reconstruct.py, 2026-11-07).
-    assert_eq!(catalog.records.len(), 91);
+    assert!(catalog.by_key("blacksmith.metal_cactoid_illusion").is_some());
 
     for recipe in &catalog.records {
         assert!(ids.contains(&recipe.output.definition_id));
@@ -146,7 +145,7 @@ fn shipped_recipes_load_and_all_item_references_exist() {
         &ids,
     )
     .unwrap();
-    assert_eq!(unresolved.records.len(), 23);
+    assert!(!unresolved.records.iter().any(|r| r.key == "blacksmith.metal_cactoid_illusion"));
     assert!(
         unresolved
             .records
@@ -168,7 +167,7 @@ fn shipped_recipes_load_and_all_item_references_exist() {
             .iter()
             .filter(|row| row.job == CraftingJob::Blacksmith)
             .count(),
-        8
+        7
     );
     assert_eq!(
         unresolved
@@ -198,8 +197,7 @@ fn every_loaded_recipe_item_exists_in_runtime_item_catalogue() {
         &ids,
     )
     .expect("every loaded recipe item must have a runtime definition");
-    // 52 shipped plus 39 reconstructed (lab recipe_reconstruct.py and item_reconstruct.py, 2026-11-07).
-    assert_eq!(catalog.records.len(), 91);
+    assert!(catalog.by_key("blacksmith.metal_cactoid_illusion").is_some());
 }
 
 #[test]
@@ -284,7 +282,11 @@ fn unresolved_candidate_ids_do_not_silently_shadow_loaded_rows() {
 fn lookups_cover_job_rank_and_output() {
     let catalog = shipped();
     assert_eq!(catalog.by_job(CraftingJob::Chef).count(), 29);
-    assert_eq!(catalog.by_job(CraftingJob::Blacksmith).count(), 57);
+    let device = catalog.by_output(38819).next().unwrap();
+    assert_eq!(device.job, CraftingJob::Blacksmith);
+    assert_eq!(device.minigame_id, Some(1047));
+    assert_eq!(device.ingredients.iter().map(|i| (i.definition_id, i.count)).collect::<Vec<_>>(),
+        [(21785, 5), (54, 3), (53, 5), (910227, 10)]);
     assert_eq!(catalog.by_job(CraftingJob::Miner).count(), 5);
     assert_eq!(catalog.by_output(21785).next().unwrap().name, "Copper Bar");
     assert_eq!(

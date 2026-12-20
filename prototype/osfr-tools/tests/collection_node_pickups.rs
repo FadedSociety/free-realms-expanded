@@ -14,6 +14,12 @@
 //! opening package plus a definition for every water-pool drop; node, catalogue and coin
 //! content are the repository's `data/content` unless a test builds a minimal NPC package.
 
+#[path = "common/field_battle_fixture.rs"]
+mod field_battle_fixture;
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
+#[path = "support/quest_loadout.rs"]
+mod quest_loadout;
 #[path = "common/gateway_vendor.rs"]
 mod gateway_vendor;
 #[path = "common/item_catalogue.rs"]
@@ -238,6 +244,166 @@ fn fill_inventory(state: &mut osfr_tools::gameplay::GameplayState) {
         next += 1;
     }
     state.inventory.next_instance_id = Some(i64::from(next));
+}
+
+fn enter_material_room(
+    game: &mut Gameplay,
+    door: &osfr_tools::encounter::director::entrances::Entrance,
+    node: &NodeActor,
+    now: u64,
+) -> CharacterState {
+    use npc_quest_chain::{CHARACTER, character_at_for, send};
+    let at = character_at_for(CHARACTER, 0, door.at);
+    game.initialize_world(&at, now).unwrap();
+    view(game, &at);
+    let card = raw_click(game, door.guid, &at, now + 100);
+    let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+    let go = send(game, &at, &field_battle_fixture::go(details), now + 200);
+    let zone = go.zoning.expect("the dungeon door's Go starts the fight");
+    assert_eq!(zone.zone_id, node.zone_id);
+    let mut inside = character_at_for(CHARACTER, zone.zone_id, node.position);
+    assert!(!raw_click(game, node.guid, &inside, now + 250).changed, "still loading");
+    inside.position = zone.position;
+    game.initialize_world(&inside, now + 300).unwrap();
+    inside
+}
+
+#[test]
+fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
+    use npc_quest_chain::{Fixture, copy_tree, seed_active_profile};
+    use osfr_tools::encounter::director::entrances::Table;
+
+    let fixture = Fixture::new().with_bulk_quests();
+    copy_tree(&bundled().join("fights"), &fixture.path().join("fights"));
+    for file in [
+        osfr_tools::mining::CONTENT_FILE, osfr_tools::harvesting::CONTENT_FILE, "activity_catalogue.json",
+        "opening-abilities.json", "job_abilities.json", "enemies.json", "instance_pacing.json",
+        "behaviours.json", "attacks.json", "entrances.json", "power_ups.json",
+    ] {
+        fixture.copy_content(file);
+    }
+    for file in ["item-table.json", "job_xp_curve.json"] {
+        fs::copy(bundled().with_file_name("release").join(file), fixture.path().join(file)).unwrap();
+    }
+    let doors = Table::load(&bundled()).unwrap().unwrap();
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    let base = Gameplay::load(fixture.path(), None).unwrap().state();
+    let nodes = shipped_nodes();
+    // SplitMix64 seed 1 selects the third direct essence. Retail: Sword Essence of Earth
+    // at gRREic6P_0k 192 and Axe Essence of Earth at xvWj10Yav6o 224.
+    // Floren Forest: seed 0 gives Warrior Story pg. 2 (VbNvSzewTdI 238).
+    // Seed 5 rolls the unlinked Archer bow strings: entry only, no invented item.
+    for (fight, site, job, model, name, item, entry, seed) in [
+        (14012, 1401201, 2, 710, 76703, 23574, 1449, 3), // ipMnRrc3xbI 396
+        (14012, 1401202, 35, 696, 76715, 23736, 1611, 1),
+        (14016, 1401601, 2, 710, 76703, 23574, 1449, 3), // l9KGu6gpmC4 50s; roll not shown
+        (14037, 1403701, 32, 716, 76711, 23708, 1583, 0),
+        (14037, 1403701, 35, 696, 76715, 0, 1615, 5),
+        (14039, 1403901, 35, 696, 76715, 23745, 1620, 4), // kzQwygvZGos 152–156
+        (14034, 1403401, 2, 711, 76703, 23590, 1465, 1),
+        (14034, 1403402, 11, 707, 76705, 23614, 1489, 1),
+        (14034, 1403403, 35, 697, 76715, 23749, 1624, 1),
+        (14057, 1405701, 32, 717, 76711, 23726, 1601, 1),
+        (14057, 1405701, 12, 719, 76725, 23870, 1745, 1),
+        (14057, 1405701, 43, 705, 76721, 23822, 1697, 1),
+    ] {
+        let node = nodes.actors().find(|n| n.guid == collection_node_guid(site)).unwrap();
+        let door = doors.entrances.iter().find(|d| d.fight == Some(fight)).unwrap();
+        let mut state = base.clone();
+        seed_active_profile(&mut state, job, &[]);
+        quest_loadout::equip_weapon(&mut state, job);
+        state.profiles.as_mut().unwrap().experience.insert(job, curves[&job].xp_for(20));
+        if site == 1403401 {
+            let mut extras = state.progression_extras.take().unwrap_or_default();
+            extras.collections = serde_json::from_value(json!({
+                "collected": [1462, 1463, 1464], "completed": []
+            })).unwrap();
+            state.progression_extras = Some(extras);
+        }
+        let mut game = Gameplay::load(fixture.path(), Some(state)).unwrap();
+        let fake = npc_quest_chain::character_at_for(npc_quest_chain::CHARACTER, node.zone_id, node.position);
+        assert!(game.npc_model(node.guid).is_none());
+        assert!(!raw_click(&mut game, node.guid, &fake, 10).changed, "no live fight");
+        let mut who = enter_material_room(&mut game, door, node, 100);
+        assert_eq!(game.active_profile(), Some(job));
+        assert!(!raw_click(&mut game, node.guid, &who, 500).changed, "too far at entry");
+        who.position = node.position;
+        let packets = game.update_npc_visibility(&who).unwrap();
+        let spawn = parsed(&packets, node.guid);
+        assert_eq!((spawn.model_id, spawn.name_string_id), (model, name));
+        let (subtitle, sparkle) = if matches!(fight, 14012 | 14016 | 14037 | 14039) { (-1, 5742) } else { (RARE_SUBTITLE, 5740) };
+        assert_eq!((spawn.hide_nameplate, spawn.sub_text_name_string_id), (0, subtitle));
+        assert!(spawn.is_interactable != 0);
+        assert_eq!(spawn.composite_effect_id, sparkle);
+        assert_eq!(packets.iter().filter_map(|p| parse_add_npc(p).ok())
+            .filter(|s| s.position == spawn.position && s.sub_text_name_string_id == subtitle)
+            .count(), 1, "stacked job variants");
+        let wrong = collection_node_guid(if fight == 14034 { 1405701 } else { 1403401 });
+        assert!(game.npc_model(wrong).is_none());
+        assert!(!raw_click(&mut game, wrong, &who, 550).changed);
+
+        game.seed_collection_rolls(seed);
+        if entry == 1615 {
+            use osfr_tools::{game_rules::{GameRuleSet, MembershipState, RulePolicy}, quest_engine::QuestStatus};
+            let mut active = fixture.game(Some(base.clone())).state();
+            npc_quest_chain::seed_quest(&mut active, 3010032, QuestStatus::Active, &[6, 0, 0]);
+            seed_active_profile(&mut active, job, &[]);
+            quest_loadout::equip_weapon(&mut active, job);
+            active.profiles.as_mut().unwrap().experience.insert(job, curves[&job].xp_for(20));
+            let mut hunter = fixture.game(Some(active));
+            hunter.set_game_rules(GameRuleSet::new(MembershipState::new(true, None), RulePolicy::default()));
+            enter_material_room(&mut hunter, door, node, 100);
+            view(&mut hunter, &who);
+            hunter.seed_collection_rolls(seed);
+            let before = hunter.state();
+            let reply = raw_click(&mut hunter, node.guid, &who, 600);
+            assert_eq!(entry_packet(&reply), Some(&add_entry(1615)));
+            assert_eq!(state_delta(&before, &hunter.state()), [(45094, 1)]);
+            assert_eq!(hunter.inventory_state().coins, before.inventory.coins);
+            assert_eq!(npc_quest_chain::counts(&hunter, 3010032), [6, 1, 0]);
+        }
+        let before = game.state();
+        let reply = raw_click(&mut game, node.guid, &who, 600);
+        assert!(reply.changed && removed(&reply.replies, node.guid));
+        assert_eq!(entry_packet(&reply), Some(&add_entry(entry)));
+        assert!(collected(&game, entry));
+        let mut expected = if item == 0 { Vec::new() } else { vec![(item, 1)] };
+        if site == 1403401 {
+            expected.push((55815, 1)); // completing Ninja Magical Sword Essences
+        }
+        let paid = game.state();
+        assert_eq!(state_delta(&before, &paid), expected);
+        assert_eq!(paid.inventory.coins, before.inventory.coins, "not a treasure chest");
+        assert!(!raw_click(&mut game, node.guid, &who, 610).changed);
+        assert_eq!(game.state().inventory, paid.inventory);
+
+        if site == 1403401 {
+            // A zone reload keeps the run. A full reconnect abandons it at the door.
+            game.initialize_world(&who, 700).unwrap();
+            view(&mut game, &who);
+            assert!(game.npc_model(node.guid).is_none());
+            assert!(game.npc_model(collection_node_guid(1403402)).is_some());
+            assert!(!raw_click(&mut game, node.guid, &who, 800).changed);
+            let saved = serde_json::to_vec(&paid).unwrap();
+            let mut reopened = Gameplay::load(fixture.path(), Some(serde_json::from_slice(&saved).unwrap())).unwrap();
+            assert_eq!(reopened.abandon_battle_for_reconnect().unwrap().position, door.at);
+            assert!(collected(&reopened, entry));
+            assert!(!raw_click(&mut reopened, node.guid, &who, 850).changed);
+
+            let instance = paid.encounter.unwrap().active.unwrap().instance_id;
+            let mut leave = vec![41, 0, 109, 0, 0, 0, 0, 0];
+            leave.extend(instance.to_le_bytes());
+            assert!(game.handle_in_world(&leave, &who, 900).unwrap().zoning.is_some());
+            assert!(game.npc_model(collection_node_guid(1403402)).is_none());
+            enter_material_room(&mut game, door, node, 1_000);
+            assert_eq!(game.npc_model(node.guid), Some(model as u32));
+            view(&mut game, &who);
+            game.seed_collection_rolls(1);
+            let repeat = raw_click(&mut game, node.guid, &who, 1_400);
+            assert!(repeat.changed && entry_packet(&repeat).is_none());
+            assert_eq!(state_delta(&before, &game.state()), [(item, 2), (55815, 1)]);
+        }
+    }
 }
 
 #[test]
@@ -472,6 +638,40 @@ fn node_file(
 }
 
 #[test]
+fn closing_and_reopening_an_event_cannot_refresh_a_spent_node() {
+    let scratch = Scratch::new("collect-calendar");
+    let mut file = node_file("water", "Water", 271, 15381, &[5742], &[(11, 1)], 900);
+    file["spawns"][0]["live_event"] = json!("summer");
+    scratch.write("collection_nodes.json", file);
+    let mut nodes = GatheringNodes::load(scratch.path()).unwrap().unwrap();
+    let guid = collection_node_guid(900);
+    let summer = BTreeSet::from(["summer".to_owned()]);
+    nodes.set_running_events(&summer);
+    assert!(matches!(nodes.sync(0, false).as_slice(), [NodeChange::Show(_)]));
+
+    nodes.set_running_events(&BTreeSet::new());
+    // Even before the visibility diff, the old actor cannot be claimed.
+    assert_eq!(
+        nodes.admit_collect(guid, 0, [0.0; 3], false),
+        Err(osfr_tools::harvest_nodes::Denied::Gone)
+    );
+    assert!(nodes.consume(guid, 500).is_none());
+    assert!(matches!(nodes.sync(500, false).as_slice(), [NodeChange::Hide { .. }]));
+
+    nodes.set_running_events(&summer);
+    nodes.sync(1_000, false);
+    assert!(nodes.consume(guid, 1_000).is_some());
+    nodes.set_running_events(&BTreeSet::new());
+    assert!(nodes.sync(2_000, false).is_empty());
+    nodes.set_running_events(&summer);
+    assert!(nodes.sync(60_999, false).is_empty());
+    assert!(matches!(
+        nodes.sync(61_000, false).as_slice(),
+        [NodeChange::Show(actor)] if actor.guid == guid && actor.companion_guid().is_some()
+    ));
+}
+
+#[test]
 fn the_collection_roll_follows_the_pools_weights() {
     let scratch = Scratch::new("collect-weights");
     scratch.write(
@@ -627,6 +827,42 @@ fn npc_package_with_node_file(prefix: &str, catalogue: bool) -> PickupFixture {
 }
 
 #[test]
+fn a_full_bag_refusal_preserves_the_roll_for_a_stack_that_fits() {
+    let fixture = npc_package_with_node_file("collect-refused-roll", true);
+    define_water_drops(&fixture);
+    // The first pool needs a new slot. The normal water table's first draw
+    // fits the one partial stack; do not reseed between the two requests.
+    let path = fixture.dir().join("collection_nodes.json");
+    let mut content = json::read(&path);
+    let blocked = node(SAME_ITEM_B);
+    let spawn = content["spawns"].as_array().unwrap().iter()
+        .find(|spawn| spawn["id"] == SAME_ITEM_B).unwrap();
+    let key = spawn["pool_key"].clone();
+    let pool = content["pools"].as_array_mut().unwrap().iter_mut()
+        .find(|pool| pool["key"] == key).unwrap();
+    pool["drop_table"] = json!([{"item_definition_id": 3943, "weight": 1}]);
+    fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
+
+    let mut state = fixture.jobless();
+    fill_inventory(&mut state);
+    state.inventory.items.last_mut().unwrap().definition_id = WATER_ITEM;
+    let mut game = fixture.load(Some(state));
+    game.seed_collection_rolls(ROLL_SEED);
+    let who = at(blocked.position);
+    view(&mut game, &who);
+    let before = snapshot(&game);
+    let refused = raw_click(&mut game, blocked.guid, &who, 1_000);
+    assert!(said(&refused.replies, "Your bag is full"));
+    assert_eq!(snapshot(&game), before);
+    let water = node(WATER_NODE);
+    let accepted = click(&mut game, water.guid, &at(water.position), 1_001);
+    assert!(removed(&accepted.replies, water.guid));
+    assert_eq!(state_delta(&before.0, &game.state()), vec![(WATER_ITEM, 1)]);
+    let retry = click(&mut game, blocked.guid, &who, 1_002);
+    assert!(said(&retry.replies, "Your bag is full"), "the refusal spent the site");
+}
+
+#[test]
 fn a_missing_collection_catalogue_refuses_before_any_grant() {
     let fixture = npc_package_with_node_file("collect-no-catalogue", false);
     let mut game = fixture.load(Some(fixture.jobless()));
@@ -642,12 +878,14 @@ fn a_missing_collection_catalogue_refuses_before_any_grant() {
     assert!(state_delta(&before.0, &game.state()).is_empty());
 }
 
-/// Rewrite every pool's drop table to the one item, so the click's roll is fixed.
+/// Fix the open-world roll without adding a second payout to dungeon crates.
 fn retune_drops(fixture: &PickupFixture, item: u32) {
     let path = fixture.dir().join("collection_nodes.json");
     let mut content = json::read(&path);
     for pool in content["pools"].as_array_mut().unwrap() {
-        pool["drop_table"] = json!([{"item_definition_id": item, "weight": 1}]);
+        if pool["zone_definition_id"] == 1 {
+            pool["drop_table"] = json!([{"item_definition_id": item, "weight": 1}]);
+        }
     }
     fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
 }
@@ -676,6 +914,30 @@ fn a_drop_without_a_catalogue_entry_refuses_before_any_grant() {
 }
 
 #[test]
+fn an_explicit_drop_cannot_redirect_a_valid_item_to_a_different_entry() {
+    let fixture = npc_package_with_node_file("collect-wrong-entry", true);
+    define_water_drops(&fixture);
+    let path = fixture.dir().join("collection_nodes.json");
+    let mut content = json::read(&path);
+    let other = catalogue().entry_for_item(23_427).unwrap();
+    for pool in content["pools"].as_array_mut().unwrap() {
+        pool["drop_table"] = json!([{
+            "item_definition_id": WATER_ITEM, "collection_entry_id": other, "weight": 1
+        }]);
+    }
+    fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
+    let mut game = fixture.load(Some(fixture.jobless()));
+    let node = node(WATER_NODE);
+    let who = at(node.position);
+    view(&mut game, &who);
+    let before = snapshot(&game);
+    let out = raw_click(&mut game, node.guid, &who, 1_000);
+    assert!(said(&out.replies, "You cannot gather that right now."));
+    assert!(!out.changed && !removed(&out.replies, node.guid));
+    assert_eq!(snapshot(&game), before);
+}
+
+#[test]
 fn an_undefined_drop_refuses_before_any_grant() {
     let fixture = npc_package_with_node_file("collect-undefined", true);
     retune_drops(&fixture, 9_999_998);
@@ -690,6 +952,59 @@ fn an_undefined_drop_refuses_before_any_grant() {
     assert_eq!(snapshot(&game), before);
     assert!(!removed(&out.replies, node.guid), "the node was hidden");
     assert!(state_delta(&before.0, &game.state()).is_empty());
+}
+
+#[test]
+fn jobless_ring_and_blackspore_fossil_clicks_are_personal_and_not_harvest_games() {
+    let fixture = PickupFixture::new("rings-fossils");
+    let nodes = shipped_nodes();
+    let content = json::read(&bundled().join("collection_nodes.json"));
+    let pools = content["pools"].as_array().unwrap();
+    let family = |key: &str| key.starts_with("briarwood-mushrooms") || key.starts_with("blackspore-fossils");
+    let mut drops = BTreeSet::new();
+    let mut respawn = BTreeMap::new();
+    for pool in pools.iter().filter(|pool| family(pool["key"].as_str().unwrap())) {
+        for row in pool["drop_table"].as_array().unwrap() {
+            drops.insert(row["item_definition_id"].as_u64().unwrap() as u32);
+        }
+        for site in content["spawns"].as_array().unwrap().iter()
+            .filter(|site| site["pool_key"] == pool["key"])
+        {
+            let guid = collection_node_guid(site["id"].as_u64().unwrap() as u32);
+            respawn.insert(guid, pool["respawn_seconds"].as_u64().unwrap() * 1_000);
+        }
+    }
+    let rows: Vec<_> = drops.into_iter().map(|item| item_catalogue::sized_row(item, 64)).collect();
+    item_catalogue::write(fixture.dir(), &rows);
+    let mut fresh = fixture.load(Some(fixture.jobless()));
+    let mut seen = BTreeSet::new();
+    for node in nodes.actors().filter(|node| respawn.contains_key(&node.guid)) {
+        let mut game = fresh.clone();
+        let who = at(node.position);
+        let visible = game.update_npc_visibility(&who).unwrap();
+        let spawn = parsed(&visible, node.guid);
+        assert!(spawn.composite_effect_id > 0);
+        assert!(node.presentation.notifications.is_empty(), "not a Chef activity");
+        let clicked = raw_click(&mut game, node.guid, &who, 1_000);
+        assert!(removed(&clicked.replies, node.guid), "{}", node.name);
+        assert!(entry_packet(&clicked).is_some(), "{}", node.name);
+        assert!(fresh.npc_model(node.guid).is_some(), "independent viewer");
+        assert!(!raw_click(&mut game, node.guid, &who, 1_001).changed);
+        let due = 1_000 + respawn[&node.guid];
+        assert!(!added(&game.tick(&who, due - 1).unwrap().replies, node.guid));
+        assert!(added(&game.tick(&who, due).unwrap().replies, node.guid));
+        seen.insert(node.name.as_str());
+    }
+    for name in ["Mushroom Ring", "Rare Mushroom Ring", "Pile of Fossils", "Rare Pile of Fossils"] {
+        assert!(seen.contains(name), "no live {name}");
+    }
+    for chef in nodes.actors().filter(|node| matches!(node.name.as_str(), "Mushrooms" | "Rare Mushrooms")) {
+        assert!(chef.presentation.notifications.iter().any(|marker| marker.image_id == 160));
+        assert!(!nodes.actors().any(|node| nodes.is_collect(node.guid) && node.position == chef.position));
+        let refused = click(&mut fresh, chef.guid, &at(chef.position), 1_000);
+        assert!(said(&refused.replies, "Chef"));
+        assert!(!removed(&refused.replies, chef.guid));
+    }
 }
 
 #[test]
@@ -740,8 +1055,8 @@ fn the_actor_packets_carry_the_types_sparkle_and_the_water_companion() {
         [water.position[0], water.position[1], water.position[2], 1.0]
     );
 
-    // T524 review: the Chef mushrooms only gain their sparkle; their AddNpc range and
-    // subtitle stay the captured template's. Mining actors keep the whole template.
+    // Chef mushrooms now show Harvesting, not the job-free Mushroom Ring label.
+    // The captured integer field and the subtitle do not determine prompt range.
     let mushroom = nodes
         .actors()
         .find(|actor| actor.name == "Mushrooms")
@@ -750,6 +1065,7 @@ fn the_actor_packets_carry_the_types_sparkle_and_the_water_companion() {
     let packets = game.update_npc_visibility(&at(mushroom.position)).unwrap();
     let spawn = parsed(&packets, mushroom.guid);
     assert_eq!(spawn.composite_effect_id, 5742);
+    assert_eq!(spawn.name_string_id, 31_023);
     assert_eq!(spawn.interact_range, 100);
     assert_eq!(spawn.sub_text_name_string_id, -1);
     let ore = nodes
@@ -817,6 +1133,7 @@ fn hiding_a_non_collect_node_keeps_the_water_companion_visible() {
     let companion = water.companion_guid().expect("the water companion");
 
     let mut visibility = NpcVisibility::default();
+    nodes.set_pickup_objectives(BTreeSet::from(["tin-ore".to_owned()]));
     apply_node_changes(&mut visibility, nodes.sync(0, false));
     let packets = visibility.update(0, [0.0, 0.0, 0.0]).unwrap();
     assert!(added(&packets, companion), "the companion was not drawn");

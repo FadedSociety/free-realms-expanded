@@ -151,8 +151,9 @@ fn drive(row: u32, speed: f32) -> Race {
         assert!(u32_at(sent.iter().find(pose).unwrap(), 81) > clock);
     }
     preparing.extend(countdown_poses);
-    let mut now = 6_000 + race.schedule.last().unwrap().at_ms;
-    sent.extend(kart.tick(now).unwrap());
+    // Go rebases the remaining schedule. Jumping to the original state-9 time
+    // skipped the entire entrance chute before the first driving tick.
+    let mut now = start;
     let phase = |kart: &KartGateway| kart.state().race.as_ref().unwrap().phase;
     assert_eq!(phase(&kart), RacePhase::Racing, "{row}: green");
     let dist = |a: [f32; 3], b: [f32; 3]| {
@@ -233,6 +234,93 @@ fn rivals_leave_the_grid_forward_without_teleporting() {
             for axis in [40, 44, 48] {
                 assert!((f32_at(grid, axis) - f32_at(go, axis)).abs() < 0.01, "row {row} slot {slot} jumped");
             }
+        }
+    }
+}
+
+#[test]
+fn merging_rivals_follow_their_own_side_of_the_bank() {
+    // Use the gateway: it orients the grid along the approach, not the raw track heading.
+    for (row, cuts) in [
+        (38, [
+            (6, 896.01, 700.88, 23.55, -0.195, -0.014),
+            (7, 904.18, 712.89, 20.63, -0.221, 0.134),
+        ]),
+        (37, [
+            (1, 550.11, 620.96, 8.01, 0.0, 0.0),
+            (2, 544.75, 602.08, 10.15, 0.0, 0.0),
+        ]),
+    ] {
+        let race = drive(row, 40.0);
+        for (slot, x, z, y, dx, dz) in cuts {
+            let mut poses = race.after_green.iter().filter(|p| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot);
+            let p = poses.find(|p| (f32_at(p, 40) - x).hypot(f32_at(p, 48) - z) < 1.0)
+                .unwrap_or_else(|| panic!("row {row} slot {slot} missed the grid cut"));
+            let expected = y + dx * (f32_at(p, 40) - x) + dz * (f32_at(p, 48) - z);
+            assert!((f32_at(p, 44) - expected).abs() < 0.35, "row {row} slot {slot}");
+            let up = [f32_at(p, 16), f32_at(p, 20), f32_at(p, 24)];
+            assert!(up[1] > 0.9 && (up[0] + up[1] * dx).hypot(up[2] + up[1] * dz) < 0.12);
+            let dot = up[0] * f32_at(p, 52) + up[1] * f32_at(p, 56) + up[2] * f32_at(p, 60);
+            assert!(dot.abs() < 0.01, "row {row} slot {slot} vertical drift: {dot}");
+            let next = poses.next().unwrap();
+            let dt = (u32_at(next, 81) - u32_at(p, 81)) as f32 / 1000.0;
+            for axis in [40, 48] {
+                let speed = (f32_at(next, axis) - f32_at(p, axis)) / dt;
+                assert!((f32_at(p, axis + 12) - speed).abs() < 0.15, "row {row} slot {slot} merge drift");
+            }
+        }
+    }
+}
+
+/// Independent XZ cuts through the placed road collision. The center of a checkpoint
+/// curtain is not a road height: at the second Thunder Falls chute it is on the roof.
+#[test]
+fn rivals_follow_the_road_through_crests_and_under_the_tunnel() {
+    for (row, x, z, floor, dx, dz) in [
+        (28, 588.37, 366.14, 70.55, 0.01, -0.01),
+        (37, 521.73, 315.85, 42.08, 0.15, -0.31),
+        (38, 172.11, 518.96, 105.52, 0.0, 0.16),
+        (567, 310.72, 365.96, 38.42, 0.0, -0.35),
+        (578, 799.01, 554.32, 32.15, 0.17, 0.06),
+        // Flat before the drop, not a long diagonal through the platform.
+        (578, 214.44, 483.02, 37.65, 0.0, 0.0),
+        (28, 662.21, 786.30, 46.27, 0.011, -0.054),
+        (38, 279.19, 906.29, 43.77, 0.223, 0.003),
+    ] {
+        let race = drive(row, 40.0);
+        let mut crossed = [false; 7];
+        let mut launches = 0;
+        let mut in_chute = false;
+        for p in race.after_green.iter().filter(|p| sub(p) == Some(5)) {
+            let slot = ((p[80] >> 3) & 7) as usize;
+            let (px, py, pz) = (f32_at(p, 40), f32_at(p, 44), f32_at(p, 48));
+            if row == 567 && slot == 6 {
+                // One start down the entrance road, never back up it between laps.
+                let inside = (540.0..560.0).contains(&px) && (pz - 499.45).abs() < 12.0;
+                if inside {
+                    launches += usize::from(!in_chute);
+                    let expected = 53.5 + (px - 550.0) * 0.97;
+                    assert!((py - expected).abs() < 0.6, "chute at {px}: {py}");
+                    assert!(f32_at(p, 32) < -0.6 && f32_at(p, 56) < -10.0);
+                }
+                in_chute = inside;
+            }
+            if (px - x).hypot(pz - z) > 2.0 {
+                continue;
+            }
+            let clearance = py - (floor + dx * (px - x) + dz * (pz - z));
+            assert!((clearance - 0.11).abs() < 0.4, "row {row} slot {slot}: {clearance}");
+            let forward_y = f32_at(p, 32);
+            let speed = f32_at(p, 52).hypot(f32_at(p, 56)).hypot(f32_at(p, 60));
+            assert!((forward_y * speed - f32_at(p, 56)).abs() < 0.01);
+            if row == 567 {
+                assert!(forward_y < -0.25, "the second chute goes downhill");
+            }
+            crossed[slot - 1] = true;
+        }
+        assert!(crossed.iter().all(|&v| v), "row {row}: {crossed:?}");
+        if row == 567 {
+            assert_eq!(launches, 1);
         }
     }
 }
@@ -549,6 +637,155 @@ fn every_track_with_a_pace_builds_a_field_and_the_rows_agree_with_the_rival_tabl
         ai.field(None, "no_such_track", &race_of("sg_kt_track"), [1.0; 9]).is_none(),
         "a track the file does not name races solo"
     );
+}
+
+#[test]
+fn closed_tutorials_and_solo_time_trials_do_not_get_a_wildwood_field() {
+    let kart = shipped();
+    for row in 277..=282 {
+        assert!(!kart.minigame_ids().contains(&row));
+        assert!(!kart.reports_placement(row));
+    }
+    for row in [631, 632, 638, 639, 645, 646, 652, 653] {
+        assert!(!kart.reports_placement(row));
+    }
+}
+
+fn leader_pose(frames: &[Vec<u8>]) -> &[u8] {
+    frames.iter().find(|p| sub(p) == Some(5) && (p[80] >> 3) & 7 == 6).unwrap()
+}
+
+fn leader_board(frames: &[Vec<u8>]) -> &[u8] {
+    frames.iter().find(|p| sub(p) == Some(14) && u64_at(p, 4) == kart_ai::racer_guid(6)).unwrap()
+}
+
+#[test]
+fn a_blocked_line_costs_time_then_a_clear_pass_allows_bounded_recovery_on_each_track() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    // Slot 6 on a surveyed straight after the grid merge, including after the
+    // Thunder Falls entrance chute. Place the player half a second up the road.
+    for (scene, start) in [
+        ("sg_kt_track", 10_400),
+        ("sh_kt_track", 26_500),
+        ("sg_kt_track2", 10_000),
+        ("bw_kt_track", 42_800),
+        ("ss_kt_track", 23_400),
+    ] {
+        let race = race_of(scene);
+        let basis = tracks.get(scene).map_or(
+            [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            |track| track.start_basis(),
+        );
+        let mut field = ai.field(None, scene, &race, basis).unwrap();
+        field.start(0);
+        let (initial, _) = field.tick(start, PLAYER, true);
+        let mut clear = field.clone();
+        let (ahead, _) = field.clone().tick(start + 500, PLAYER, false);
+        let road = leader_pose(&ahead);
+        let speed = |p: &[u8]| f32_at(p, 52).hypot(f32_at(p, 60));
+        let cruise = speed(leader_pose(&initial));
+        let mut obstacle = [
+            f32_at(road, 40) + 0.5 * f32_at(road, 4),
+            f32_at(road, 44),
+            f32_at(road, 48) + 0.5 * f32_at(road, 12),
+        ];
+        let laps = progress(leader_board(&initial)).laps as u32;
+        field.observe_local(obstacle, laps, start);
+        // The same XZ on a different level must not cause a traffic reaction.
+        clear.observe_local([obstacle[0], obstacle[1] + 20.0, obstacle[2]], laps, start);
+        let (open, _) = clear.tick(start + 50, PLAYER, true);
+        assert!((speed(leader_pose(&open)) - cruise).abs() < 0.01, "{scene}");
+        let mut passed = false;
+        let mut boosted = false;
+        let mut boosted_ms = 0;
+        let mut previous = progress(leader_board(&initial));
+        for i in 1..=1_600 {
+            let now = start + i * 50;
+            let (frames, _) = field.tick(now, PLAYER, true);
+            let pose = leader_pose(&frames);
+            let row = progress(leader_board(&frames));
+            assert!(row.remaining <= previous.remaining && row.laps >= previous.laps, "{scene}");
+            if i == 1 {
+                assert!(speed(pose) < cruise, "{scene} did not anticipate the blocker");
+                assert!(row.remaining > progress(leader_board(&open)).remaining);
+            }
+            previous = row;
+            if !passed {
+                let dx = f32_at(pose, 40) - obstacle[0];
+                let dz = f32_at(pose, 48) - obstacle[2];
+                let along = dx * f32_at(road, 28) + dz * f32_at(road, 36);
+                assert_eq!(pose[80] & 4, 0, "{scene} boosted into traffic");
+                if along >= 0.0 {
+                    let across = dx * f32_at(road, 4) + dz * f32_at(road, 12);
+                    assert!(across < -2.1, "{scene} cut through the occupied side: {across}");
+                    assert!((f32_at(pose, 44) - obstacle[1]).abs() < 0.4, "{scene} left the road");
+                    passed = true;
+                } else {
+                    assert!(i < 60, "{scene} failed to get around slow traffic");
+                    obstacle[0] += f32_at(road, 28) * 0.01;
+                    obstacle[2] += f32_at(road, 36) * 0.01;
+                    field.observe_local(obstacle, laps, now);
+                }
+            }
+            if pose[80] & 4 != 0 {
+                assert!(passed && speed(pose) > cruise, "{scene} boost without acceleration");
+                assert!(speed(pose) <= cruise + 2.51);
+                if !boosted {
+                    // A new obstruction during the burst must interrupt it immediately.
+                    let mut interrupted = field.clone();
+                    let (ahead, _) = field.clone().tick(now + 100, PLAYER, false);
+                    let p = leader_pose(&ahead);
+                    interrupted.observe_local(
+                        [f32_at(p, 40), f32_at(p, 44), f32_at(p, 48)],
+                        previous.laps as u32,
+                        now,
+                    );
+                    let (braking, _) = interrupted.tick(now + 50, PLAYER, false);
+                    assert_eq!(leader_pose(&braking)[80] & 4, 0, "{scene}");
+                    assert!(speed(leader_pose(&braking)) < cruise, "{scene}");
+                    boosted = true;
+                }
+                boosted_ms += 50;
+            } else if boosted {
+                assert!(boosted_ms <= 2_500 && speed(pose) <= cruise + 0.01, "{scene}");
+                break;
+            }
+        }
+        assert!(passed && boosted, "{scene}: pass={passed}, boost={boosted}");
+    }
+}
+
+#[test]
+fn a_delayed_lap_crossing_survives_the_results_hold_and_a_new_heat_resets_it() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let mut race = race_of("sg_kt_track");
+    race.laps = 1;
+    let mut field = ai.field(None, "sg_kt_track", &race, [1., 0., 0., 0., 1., 0., 0., 0., 1.]).unwrap();
+    field.start(0);
+    let (ahead, _) = field.clone().tick(10_900, PLAYER, false);
+    let pose = leader_pose(&ahead);
+    let obstacle = [f32_at(pose, 40), f32_at(pose, 44), f32_at(pose, 48)];
+    field.observe_local(obstacle, 0, 10_400);
+    // No further motion packets. Repeated cached positions cannot hold up a race indefinitely.
+    for now in (10_450..=14_000).step_by(50) {
+        field.observe_local(obstacle, 0, now);
+    }
+    let (arrived, _) = field.tick(100_000, PLAYER, true);
+    let row = leader_board(&arrived);
+    let elapsed = f32_at(row, 4 + 37);
+    assert_eq!(progress(row).laps, 1);
+    assert_eq!(progress(row).remaining, 0.0);
+    assert_eq!(progress(row).clock, elapsed);
+    assert_eq!(f32_at(row, 4 + 33), elapsed);
+    let (later, _) = field.tick(101_000, PLAYER, true);
+    assert_eq!(&leader_pose(&arrived)[40..64], &leader_pose(&later)[40..64]);
+    assert_eq!(&leader_pose(&later)[52..64], &[0; 12]);
+    assert_eq!(f32_at(leader_board(&field.finish(101_000, PLAYER).0), 4 + 37), elapsed);
+    field.start(102_000);
+    let (clean, _) = field.tick(202_000, PLAYER, true);
+    let free = f32_at(leader_board(&clean), 4 + 37);
+    assert!(elapsed > free && free > 0.0, "blocked {elapsed}, free {free}");
 }
 
 fn banks() -> (Inventory, Profiles) {

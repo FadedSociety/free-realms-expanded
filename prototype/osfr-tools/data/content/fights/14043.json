@@ -13,18 +13,24 @@
     "zone": 1202,
     "arena": "sg_tavern_cellar",
     "arrive": [
-      111.35,
-      18.77,
-      108.64
+      56,
+      15.93,
+      104
+    ],
+    "heading": [
+      1,
+      0,
+      0
     ],
     "exit_door": [
-      176.75,
-      7.44,
-      -28.26
-    ]
+      175.5,
+      7.35,
+      5.5
+    ],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -37,365 +43,189 @@
     }
   },
   "kinds": {
-    "hooligan_brawler": {
-      "definition_id": 1404301,
-      "name": "Hooligan Brawler",
-      "name_id": 6686,
-      "model_id": 203,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "w58_hooligan_archer_l3_enemy": {
-      "definition_id": 930012,
-      "name": "Hooligan Archer",
-      "name_id": 5100400,
-      "model_id": 520,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37167,
-                    37168,
-                    37169,
-                    37170
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37167,
-                    37168,
-                    37169,
-                    37170
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "cal": {
-      "definition_id": 1404313,
-      "name": "Cal",
-      "name_id": 7273,
-      "model_id": 202,
-      "rank": "dungeon_boss",
-      "boss": true
-    }
+    "initiate": {"definition_id": 1404301, "name": "Hooligan Initiate", "name_id": 22241, "model_id": 203, "rank": "minion", "nameplate": "hidden", "behaviour": {"rules": [{"id": "l1189_bark", "when": {"engaged": {}}, "do": [{"say": {"text_ids": [37156, 37157, 37158, 37159, 37160, 37164], "how": "bubble"}}], "once": true}, {"id": "l1189_taunt", "when": {"every": {"ms": 9000, "first_ms": 7000}}, "if": [{"chance": 0.35}], "do": [{"say": {"text_ids": [37156, 37157, 37158, 37159, 37160, 37164], "how": "bubble"}}], "cooldown_ms": 15000}], "notice": 11, "move_speed": 4.6}},
+    "archer": {"definition_id": 930012, "name": "Hooligan Archer", "name_id": 5100400, "model_id": 520, "rank": "minion", "nameplate": "hidden", "behaviour": {"preset": "hooligan_archer", "notice": 13, "rules": [{"id": "l1189_bark", "when": {"engaged": {}}, "do": [{"say": {"text_ids": [37167, 37168, 37169, 37170], "how": "bubble"}}], "once": true}, {"id": "l1189_taunt", "when": {"every": {"ms": 9000, "first_ms": 7000}}, "if": [{"chance": 0.35}], "do": [{"say": {"text_ids": [37167, 37168, 37169, 37170], "how": "bubble"}}], "cooldown_ms": 15000}]}},
+    "brawler": {"definition_id": 1404302, "name": "Hooligan Brawler", "name_id": 6686, "model_id": 203, "rank": "normal", "nameplate": "hidden", "behaviour": {"notice": 11, "rules": [{"id": "brawl", "when": {"engaged": {}}, "once": true, "if": [{"chance": 0.4}], "do": [{"say": {"text_ids": [37162, 37163, 37165, 37166], "how": "bubble"}}]}]}},
+    "scrapper": {"definition_id": 1404303, "name": "Hooligan", "name_id": 20483, "model_id": 489, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 11}},
+    "guard": {"definition_id": 1404304, "name": "Hooligan Guard", "name_id": 5100544, "model_id": 519, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
+    "hammer": {"definition_id": 1404305, "name": "Hooligan", "name_id": 20483, "model_id": 518, "rank": "normal", "nameplate": "hidden", "behaviour": {"notice": 12}},
+    "pixie": {"definition_id": 1404306, "name": "Hooligan", "name_id": 20483, "model_id": 517, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 11}},
+    "wolf": {"definition_id": 1404307, "name": "Wolf", "name_id": 374, "model_id": 3284, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 12, "move_speed": 7}},
+    "guard_wolf": {"definition_id": 1404308, "name": "Hooligan Guard Wolf", "name_id": 37695, "model_id": 3284, "rank": "elite", "nameplate": "prominent", "scale": 1.45, "max_health": 4100, "target_radius": 1.2, "power_up_table": "cellar_guard_wolf", "behaviour": {"notice": 15, "move_speed": 6.5}},
+    "house": {"definition_id": 1404309, "name": "Wolf House", "name_id": 21386, "model_id": 1938, "rank": "object", "nameplate": "normal", "max_health": 3250, "target_radius": 2, "death_effect_id": 16364, "overhead_effect_id": 16391},
+    "rule": {"definition_id": 1404310, "name": "Brawl Club Rule", "name_id": 130416, "model_id": 585, "rank": "object", "nameplate": "normal", "side": "ally", "interact": {"cursor": 17, "single_use": true, "goal": "bonus"}},
+    "practice_cal": {"definition_id": 1404311, "name": "Cal", "name_id": 7273, "model_id": 460, "rank": "normal", "nameplate": "hidden", "side": "ally"},
+    "apprentice": {"definition_id": 1404312, "name": "Hooligan", "name_id": 20483, "model_id": 203, "rank": "minion", "nameplate": "hidden", "side": "ally"},
+    "spectator": {"definition_id": 1404314, "name": "Hooligan", "name_id": 20483, "model_id": 489, "rank": "minion", "nameplate": "hidden", "side": "ally"},
+    "duck": {"definition_id": 1404315, "name": "Duck", "name_id": 2056, "model_id": 417, "rank": "minion", "nameplate": "hidden", "side": "ally"},
+    "cal": {"definition_id": 1404313, "name": "Cal", "name_id": 7273, "model_id": 460, "rank": "dungeon_boss", "nameplate": "normal", "boss": true, "boss_bar_hit_to_results": true, "power_up_table": "cellar_cal", "behaviour": {"notice": 18, "move_speed": 4.5, "reach": 3, "stance": {"move": "chase", "attack": "melee"}, "rules": [{"id": "fists", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 421211, "how": "red"}}]}, {"id": "quackers", "when": {"every": {"ms": 18000, "first_ms": 3800}}, "if": [{"target_within": 19}], "do": [{"attack": {"id": "cal_duck"}}, {"say": {"text_id": 37578, "how": "red"}}]}, {"id": "backfire", "when": {"every": {"ms": 18000, "first_ms": 8300}}, "if": [{"target_within": 19}], "do": [{"signal": {"name": "wand_backfire"}}]}, {"id": "blast", "when": {"every": {"ms": 18000, "first_ms": 12100}}, "if": [{"target_within": 19}], "do": [{"attack": {"id": "cal_zap"}}, {"say": {"text_id": 37579, "how": "red"}}]}, {"id": "second_blast", "when": {"every": {"ms": 18000, "first_ms": 15800}}, "if": [{"target_within": 19}], "do": [{"attack": {"id": "cal_zap"}}]}]}}
   },
   "actors": {
-    "g1": {
-      "definition": "hooligan_brawler",
-      "at": [
-        125.75,
-        19.4,
-        79.74
-      ],
-      "heading": 0.205,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        127.63,
-        19.66,
-        82.49
-      ],
-      "heading": 0.046,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "hooligan_brawler",
-      "at": [
-        122.41,
-        19.4,
-        79.83
-      ],
-      "heading": 0.481,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        130.15,
-        20.23,
-        45.3
-      ],
-      "heading": 0.326,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "hooligan_brawler",
-      "at": [
-        133.33,
-        20.15,
-        46.26
-      ],
-      "heading": -0.326,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        130.93,
-        19.72,
-        48.24
-      ],
-      "heading": 0.406,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "hooligan_brawler",
-      "at": [
-        139.55,
-        17.41,
-        19.84
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        142.42,
-        18.1,
-        20.93
-      ],
-      "heading": -1.934,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "hooligan_brawler",
-      "at": [
-        136.02,
-        16.44,
-        21.44
-      ],
-      "heading": 1.995,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        156.65,
-        15.67,
-        0.99
-      ],
-      "heading": 0.236,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "hooligan_brawler",
-      "at": [
-        154.89,
-        16.87,
-        4.28
-      ],
-      "heading": 0.511,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "w58_hooligan_archer_l3_enemy",
-      "at": [
-        156.57,
-        14.33,
-        -3.26
-      ],
-      "heading": 0.177,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "cal",
-      "at": [
-        161.98,
-        8.73,
-        -26.75
-      ],
-      "heading": -0.333,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.15
-    }
+    "threshold_1": {"definition": "initiate", "at": [87, 14.85, 100.5], "heading": -1.297},
+    "threshold_2": {"definition": "initiate", "at": [89, 14.81, 102], "heading": -1.406},
+    "threshold_3": {"definition": "initiate", "at": [91, 14.74, 105.5], "heading": -1.596},
+    "threshold_4": {"definition": "initiate", "at": [91, 14.73, 108.5], "heading": -1.744},
+    "threshold_5": {"definition": "initiate", "at": [90, 14.91, 111.5], "heading": -1.9},
+    "rail_1": {"definition": "initiate", "at": [87, 24.09, 163], "heading": 2.761},
+    "rail_2": {"definition": "initiate", "at": [85, 24.37, 169], "heading": 2.729},
+    "rail_3": {"definition": "initiate", "at": [85, 24.55, 173], "heading": 2.85},
+    "rail_4": {"definition": "archer", "at": [88, 24.71, 177], "heading": 3.017},
+    "rail_5": {"definition": "initiate", "at": [90, 24.47, 169], "heading": 3.079},
+    "rail_6": {"definition": "initiate", "at": [91, 24.55, 173], "heading": 3.142},
+    "rail_7": {"definition": "scrapper", "at": [94, 24.55, 177], "heading": -3.017},
+    "rail_8": {"definition": "initiate", "at": [95, 24.32, 165], "heading": -2.82},
+    "rail_9": {"definition": "archer", "at": [97, 24.55, 174], "heading": -2.863},
+    "board_1": {"definition": "initiate", "at": [66, 17.32, 178], "heading": 1.623},
+    "board_2": {"definition": "initiate", "at": [67, 17.16, 182], "heading": 1.842},
+    "board_3": {"definition": "initiate", "at": [72, 17.27, 182], "heading": 1.938},
+    "board_4": {"definition": "initiate", "at": [76, 17.36, 185], "heading": 2.297},
+    "board_5": {"definition": "initiate", "at": [70, 17.36, 193], "heading": 2.388},
+    "board_6": {"definition": "wolf", "at": [69, 17.31, 187], "heading": 2.129},
+    "board_7": {"definition": "wolf", "at": [57, 18.06, 193], "heading": 2.106},
+    "board_8": {"definition": "wolf", "at": [58, 19.78, 200], "heading": 2.276},
+    "board_9": {"definition": "scrapper", "at": [61, 20.01, 204], "heading": 2.415},
+    "board_10": {"definition": "archer", "at": [67, 21.35, 210], "heading": 2.642},
+    "slope_1": {"definition": "scrapper", "at": [78, 22.6, 207], "heading": -1.67},
+    "slope_2": {"definition": "brawler", "at": [84, 22.77, 206], "heading": -1.508},
+    "slope_3": {"definition": "scrapper", "at": [89, 23.69, 201], "heading": -1.337},
+    "slope_4": {"definition": "brawler", "at": [92, 24.91, 197], "heading": -1.212},
+    "bend_1": {"definition": "scrapper", "at": [122, 22.26, 167], "heading": -1.071},
+    "bend_2": {"definition": "brawler", "at": [124, 22.36, 174], "heading": -1.648},
+    "bend_3": {"definition": "hammer", "at": [128, 21.18, 175], "heading": -1.688},
+    "bend_4": {"definition": "scrapper", "at": [129, 19.45, 165], "heading": -1.153},
+    "bend_5": {"definition": "guard", "at": [131, 19.74, 171], "heading": -1.471},
+    "bend_6": {"definition": "archer", "at": [134, 17.56, 159], "heading": -1.024},
+    "bend_7": {"definition": "brawler", "at": [134, 18.98, 166], "heading": -1.275},
+    "bend_8": {"definition": "archer", "at": [138, 17.93, 162], "heading": -1.184},
+    "bend_9": {"definition": "guard_wolf", "at": [134, 13.49, 146], "heading": -0.706},
+    "low_1": {"definition": "scrapper", "at": [127, 13.31, 131], "heading": 0.427},
+    "low_2": {"definition": "brawler", "at": [129, 13.35, 126], "heading": 0.185},
+    "low_3": {"definition": "scrapper", "at": [120, 13.44, 132], "heading": 0.876},
+    "low_4": {"definition": "brawler", "at": [114, 13.47, 132], "heading": 1.064},
+    "low_5": {"definition": "archer", "at": [112, 14.1, 128], "heading": 0.96},
+    "low_6": {"definition": "scrapper", "at": [113, 14.68, 123], "heading": 0.785},
+    "low_7": {"definition": "brawler", "at": [116, 16.89, 118], "heading": 0.588},
+    "brawl_1": {"definition": "scrapper", "at": [116, 20.0, 94], "heading": 1.19},
+    "brawl_2": {"definition": "hammer", "at": [116, 20.0, 99], "heading": 2.111},
+    "brawl_3": {"definition": "brawler", "at": [120, 20.0, 102], "heading": 2.976},
+    "brawl_4": {"definition": "pixie", "at": [121, 20.0, 90], "heading": 0.0},
+    "brawl_5": {"definition": "brawler", "at": [121, 20.0, 94], "heading": 0.0},
+    "brawl_6": {"definition": "scrapper", "at": [121, 20.0, 98], "heading": 3.142},
+    "brawl_7": {"definition": "guard", "at": [124, 20.0, 85], "heading": -0.266},
+    "brawl_8": {"definition": "brawler", "at": [126, 20.0, 94], "heading": -1.19},
+    "brawl_9": {"definition": "wolf", "at": [128, 20.0, 87], "heading": -0.661},
+    "brawl_10": {"definition": "archer", "at": [126, 19.93, 106], "heading": -2.678},
+    "brawl_11": {"definition": "scrapper", "at": [130, 20.0, 100], "heading": -1.989},
+    "brawl_12": {"definition": "archer", "at": [133, 20.0, 101], "heading": -1.966},
+    "g1": {"definition": "brawler", "at": [125.75, 19.4, 79.74], "heading": 0.205},
+    "g2": {"definition": "archer", "at": [127.63, 19.66, 82.49], "heading": 0.046},
+    "g3": {"definition": "brawler", "at": [122.41, 19.4, 79.83], "heading": 0.481},
+    "g4": {"definition": "archer", "at": [130.15, 20.23, 45.3], "heading": 0.326},
+    "g5": {"definition": "brawler", "at": [133.33, 20.15, 46.26], "heading": -0.326},
+    "g6": {"definition": "archer", "at": [130.93, 19.72, 48.24], "heading": 0.406},
+    "g7": {"definition": "brawler", "at": [139.55, 17.41, 19.84], "heading": 0.0},
+    "g8": {"definition": "archer", "at": [142.42, 18.1, 20.93], "heading": -1.934},
+    "g9": {"definition": "brawler", "at": [136.02, 16.44, 21.44], "heading": 1.995},
+    "g10": {"definition": "archer", "at": [156.65, 15.67, 0.99], "heading": 0.236},
+    "g11": {"definition": "brawler", "at": [154.89, 16.87, 4.28], "heading": 0.511},
+    "g12": {"definition": "archer", "at": [156.57, 14.33, -3.26], "heading": 0.177},
+    "range_1": {"definition": "guard_wolf", "at": [130, 19.4, 63], "heading": -0.245},
+    "range_2": {"definition": "brawler", "at": [127, 19.4, 58], "heading": 0.0},
+    "range_3": {"definition": "scrapper", "at": [129, 19.4, 53], "heading": -0.091},
+    "range_4": {"definition": "brawler", "at": [131, 19.4, 58], "heading": -0.231},
+    "range_5": {"definition": "archer", "at": [137, 19.62, 53], "heading": -0.427},
+    "range_6": {"definition": "scrapper", "at": [137, 19.4, 58], "heading": -0.532},
+    "range_7": {"definition": "archer", "at": [137, 19.4, 62], "heading": -0.656},
+    "hollow_1": {"definition": "scrapper", "at": [120, 15.72, 18], "heading": 0.322},
+    "hollow_2": {"definition": "brawler", "at": [120, 16.14, 27], "heading": 0.588},
+    "hollow_3": {"definition": "hammer", "at": [125, 15.37, 13], "heading": 0.043},
+    "hollow_4": {"definition": "scrapper", "at": [125, 16.2, 28], "heading": 0.124},
+    "hollow_5": {"definition": "brawler", "at": [126, 15.87, 22], "heading": 0.0},
+    "hollow_6": {"definition": "guard", "at": [129, 15.58, 18], "heading": -0.165},
+    "hollow_7": {"definition": "brawler", "at": [131, 15.54, 14], "heading": -0.223},
+    "hollow_8": {"definition": "wolf", "at": [134, 16.1, 15], "heading": -0.364},
+    "hollow_9": {"definition": "archer", "at": [134, 16.28, 26], "heading": -0.675},
+    "hollow_10": {"definition": "wolf", "at": [134, 16.27, 19], "heading": -0.512},
+    "landing_1": {"definition": "archer", "at": [155, 18.88, 15], "heading": -1.19},
+    "landing_2": {"definition": "guard", "at": [155, 18.56, 23], "heading": -1.951},
+    "landing_3": {"definition": "hammer", "at": [158, 19.16, 13], "heading": -1.138},
+    "landing_4": {"definition": "scrapper", "at": [158, 19.22, 29], "heading": -2.226},
+    "landing_5": {"definition": "pixie", "at": [160, 18.79, 17], "heading": -1.438},
+    "landing_6": {"definition": "brawler", "at": [161, 18.84, 22], "heading": -1.756},
+    "landing_7": {"definition": "archer", "at": [162, 18.72, 12], "heading": -1.18},
+    "landing_8": {"definition": "scrapper", "at": [163, 19.16, 28], "heading": -2.034},
+    "landing_9": {"definition": "archer", "at": [168, 18.52, 16], "heading": -1.441},
+    "landing_10": {"definition": "brawler", "at": [168, 18.7, 21], "heading": -1.658},
+    "house_1": {"definition": "house", "at": [62, 17.1, 185], "heading": 1.661, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.1}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "house_1_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "house_2": {"definition": "house", "at": [131, 20.0, 84], "heading": -0.32, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.1}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "house_2_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "house_3": {"definition": "house", "at": [145, 18.78, 13], "heading": -0.245, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16363, "forward_m": 2.1}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "house_3_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
+    "rule_1": {"definition": "rule", "at": [80, 17.51, 184], "heading": -1.571, "tags": ["rules"], "pose": {"effect": 5192}},
+    "rule_2": {"definition": "rule", "at": [134, 12.95, 132], "heading": -1.571, "tags": ["rules"], "pose": {"effect": 5192}},
+    "rule_3": {"definition": "rule", "at": [169, 18.84, 24], "heading": -1.571, "tags": ["rules"], "pose": {"effect": 5192}},
+    "rule_4": {"definition": "rule", "at": [137, 20.27, 100], "heading": -1.571, "tags": ["rules"], "pose": {"effect": 5192}},
+    "teacher": {"definition": "practice_cal", "at": [176, 7.33, -10], "heading": 3.142, "pose": {"effect": 5486}, "scale": 1.15},
+    "left": {"definition": "apprentice", "at": [173, 7.41, -15], "heading": 0.54},
+    "right": {"definition": "spectator", "at": [179, 7.32, -15], "heading": -0.54},
+    "left_duck": {"definition": "duck", "at": [173, 7.41, -15], "heading": 0.54, "dormant": true, "tags": ["ducks"]},
+    "right_duck": {"definition": "duck", "at": [179, 7.32, -15], "heading": -0.54, "dormant": true, "tags": ["ducks"]},
+    "boss": {"definition": "cal", "at": [176, 7.33, -10], "heading": 0.0, "boss": true, "dormant": true, "scale": 1.15},
+    "house_1_wolf_1": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_1_wolf_2": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_1_wolf_3": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_1_wolf_4": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_1_wolf_5": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_1_wolf_6": {"definition": "wolf", "at": [62, 17.1, 185], "heading": 1.661, "dormant": true, "tags": ["house_1_brood", "replenishing"]},
+    "house_2_wolf_1": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_2_wolf_2": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_2_wolf_3": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_2_wolf_4": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_2_wolf_5": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_2_wolf_6": {"definition": "wolf", "at": [131, 20.0, 84], "heading": -0.32, "dormant": true, "tags": ["house_2_brood", "replenishing"]},
+    "house_3_wolf_1": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]},
+    "house_3_wolf_2": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]},
+    "house_3_wolf_3": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]},
+    "house_3_wolf_4": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]},
+    "house_3_wolf_5": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]},
+    "house_3_wolf_6": {"definition": "wolf", "at": [145, 18.78, 13], "heading": -0.245, "dormant": true, "tags": ["house_3_brood", "replenishing"]}
   },
   "points": {
-    "w1": [
-      [
-        163.05,
-        8.73,
-        -30.69
-      ],
-      [
-        166.45,
-        8.67,
-        -26.79
-      ]
-    ]
+    "practice": [[176, 7.33, -7]],
+    "house_1": [[62, 17.1, 185]],
+    "house_2": [[131, 20.0, 84]],
+    "house_3": [[145, 18.78, 13]],
+    "ring": [[121, 20, 96]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hooligan_brawler",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "w58_hooligan_archer_l3_enemy",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 5495,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 5495, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 130424, "target": {"tag": "rules"}, "count": 4, "bonus": true}
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "warn_1", "when": {"player_within": {"point": "house_1", "m": 22}}, "once": true, "if": [{"tag_alive": {"tag": "actor:house_1", "min": 1}}], "do": [{"say": {"text_id": 421194, "how": "notice_green"}}]},
+    {"id": "warn_2", "when": {"player_within": {"point": "house_2", "m": 18}}, "once": true, "if": [{"tag_alive": {"tag": "actor:house_2", "min": 1}}], "do": [{"say": {"text_id": 421194, "how": "notice_green"}}]},
+    {"id": "warn_3", "when": {"player_within": {"point": "house_3", "m": 18}}, "once": true, "if": [{"tag_alive": {"tag": "actor:house_3", "min": 1}}], "do": [{"say": {"text_id": 421194, "how": "notice_green"}}]},
+    {"id": "read_1", "when": {"talked": {"tag": "actor:rule_1"}}, "once": true, "do": [{"say": {"text_id": 130434, "how": "notice_green"}}]},
+    {"id": "read_2", "when": {"talked": {"tag": "actor:rule_2"}}, "once": true, "do": [{"say": {"text_id": 130437, "how": "notice_green"}}]},
+    {"id": "read_3", "when": {"talked": {"tag": "actor:rule_3"}}, "once": true, "do": [{"say": {"text_id": 130438, "how": "notice_green"}}]},
+    {"id": "read_4", "when": {"talked": {"tag": "actor:rule_4"}}, "once": true, "do": [{"say": {"text_id": 130439, "how": "notice_green"}}]},
+    {"id": "sparring", "when": {"player_within": {"point": "ring", "m": 19}}, "once": true, "do": [{"on": "actor:brawl_5", "animation": {"id": 1001}}, {"on": "actor:brawl_4", "say": {"text_id": 40101, "how": "bubble"}, "wait_ms": 250}, {"on": "actor:brawl_6", "animation": {"id": 1001}, "wait_ms": 700}, {"on": "actor:brawl_1", "say": {"text_id": 40102, "how": "bubble"}, "wait_ms": 320}]},
+    {"id": "wand_practice", "when": {"player_within": {"point": "practice", "m": 12}}, "once": true, "do": [{"on": "actor:teacher", "animation": {"id": 3109}}, {"on": "actor:teacher", "say": {"text_id": 37485, "how": "red"}}, {"on": "actor:left", "animation": {"id": 3109}, "wait_ms": 3800}, {"on": "actor:left", "say": {"text_id": 37494, "how": "red"}}, {"on": "actor:teacher", "animation": {"id": 201}, "wait_ms": 2600}]},
+    {"id": "first_duck", "when": {"player_within": {"point": "practice", "m": 12}}, "once": true, "do": [{"on": "actor:left", "effect": {"id": 5332}, "wait_ms": 7400}, {"on": "actor:left", "leave": {}, "wait_ms": 450}, {"wake": {"tag": "actor:left_duck"}}, {"on": "actor:left_duck", "say": {"text_id": 73459, "how": "bubble"}, "wait_ms": 250}, {"on": "actor:right", "say": {"text_id": 421235, "how": "white"}, "wait_ms": 350}, {"on": "actor:teacher", "say": {"text_id": 37492, "how": "red"}, "wait_ms": 1450}]},
+    {"id": "second_duck", "when": {"player_within": {"point": "practice", "m": 12}}, "once": true, "do": [{"on": "actor:right", "say": {"text_id": 37495, "how": "white"}, "wait_ms": 11400}, {"on": "actor:teacher", "animation": {"id": 201}, "wait_ms": 150}, {"on": "actor:right", "effect": {"id": 5332}, "wait_ms": 1200}, {"on": "actor:right", "leave": {}, "wait_ms": 450}, {"wake": {"tag": "actor:right_duck"}}, {"on": "actor:right_duck", "say": {"text_id": 73459, "how": "bubble"}, "wait_ms": 350}]},
+    {"id": "challenge", "when": {"player_within": {"point": "practice", "m": 12}}, "once": true, "do": [{"on": "actor:teacher", "animation": {"id": 3112}, "wait_ms": 15100}, {"on": "actor:teacher", "say": {"text_id": 37493, "how": "red"}}, {"on": "actor:teacher", "say": {"text_id": 430227, "how": "red"}, "wait_ms": 2650}, {"on": "actor:teacher", "effect": {"id": 5332}, "wait_ms": 400}, {"on": "ducks", "leave": {}, "wait_ms": 600}, {"on": "actor:teacher", "leave": {}, "wait_ms": 250}, {"wake": {"tag": "actor:boss"}}]},
+    {"id": "backfire", "when": {"signal": {"name": "wand_backfire"}}, "do": [{"on": "actor:boss", "effect": {"id": 5332}}, {"on": "actor:boss", "status": {"id": "stun", "to": "self", "ms": 2000}}, {"on": "actor:boss", "say": {"text_id": 37571, "how": "red"}}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 36,
+    "job_xp": 108,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76208, 76209, 76210, 76211, 76212, 76213],
+      "11": [76078, 76079, 76080, 76081, 76082, 76083],
+      "12": [76386, 76389, 76390, 76393],
+      "32": [76318, 76319, 76320, 76321, 76322, 76323],
+      "35": [75732, 75733, 75734, 75735, 75736, 75737],
+      "43": [75853, 75854, 75855, 75856, 75857, 75858]
+    },
     "wheel": [
       {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
       {"item_id": 76212, "name_id": 133220, "icon_id": 2501, "job": 2},
@@ -430,33 +260,26 @@
       {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}
     ],
     "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 49
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 3: scene sg_tavern_cellar, 4 groups standing at the start, 1 coming later, the boss Cal last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5493, 7066, icon 679 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_tavern_cellar needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14043*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/tavern_cellar.json, its notes page and the fork battle; under the id (14043) quests name."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Tavern Cellar' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Tavern_Cellar.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "reference", "evidence": "BJX fork Resources/Battles.json Id 3: sg_tavern_cellar, four groups and a later pair before Cal. The filmed route and practice scene supersede its progression."},
+    {"kind": "client", "evidence": "Card: Global.Text 5493, 7066, icon 679 (the fork battle's own ids)."},
+    {"kind": "video", "evidence": "okySuCYFTXw 0–16s: stationary at the blocked end, initial group ahead. 20–48s: cart, ledge, first lower room, fenced ascent, guard wolf and passage. 52–64s: archery range and last ramp. unHVOx7FzH0 8–104s follows this route past the side rooms without clearing all red dots."},
+    {"kind": "video", "evidence": "ADuqe93Ric8 22–32s: green-shirt group and second pack by the drop. 34–50s: corkboard, gold page and outer fence. 52–66s: mob at the bend, large wolf, coin prompt, fire and another cluster. 68–72s: named Wolf House, wood/dust burst and heart pickups. 84s: another large red Hooligan Guard Wolf plate, -2739. 88–108s: last house, uphill mob and cart."},
+    {"kind": "video", "evidence": "fktAs_GRrjM 632–656s: green wolf-house warning, -279 hits and Brawl Club Rule X prompt by the board. 686–718s: guard wolf and glittering yellow page by the fire. 730–790s: brawl, another Wolf House and rule. 824–854s: third rule read last; Novice Wizard reward. ADuqe93Ric8 40/64/80/108s: bonus 1/4 through completion; 108s Hen Feather Archer award."},
+    {"kind": "video", "evidence": "ADuqe93Ric8 110–128s and unHVOx7FzH0 104–126s: Cal in a beam addresses two Hooligans, one quacks, the other laughs then protests. Cal notices the player, brandishes the wand in a pink/blue spiral and fights. unHVOx7FzH0 130–146s: fists line, defeat, 0/4 bonus and time to walk out."},
+    {"kind": "video", "evidence": "vYfSo8hBDy0 138–162s: spiral, Sergeant Quackers taunt at 142s, stars at 144s, player restored and wand backfire at 146s, Zap at 150s, red hit -15 and disabled skills at 156s, another spiral at 160–162s."},
+    {"kind": "video", "evidence": "1glY4phUS-w 130–142s: Cal bar, 88 coins, open door, bar stays at zero. ADuqe93Ric8 130–136s: Sci-Fi Mystery Chest, Exit by X, then results; 152s: score 1,580,000, 36 coins, 108 stars, Hen Feather Archer Quiver and member 88. unHVOx7FzH0 154s and IJyr4jGZ834 164s: class wheel, potions and coins."},
+    {"kind": "client", "evidence": "Models.txt: 203/489 unarmed Hooligans, 517–519 armed variants, 520 human_m_hooligan_archer_02.agr; Global.Text 20016 Sniper Shot. The hooligan_archer preset uses sniper_shot (1102 bow, 600 ms release, 5060 arrow_projectile.adr at 30 m/s, 15501 trail and 15384 impact). 3284 wolf_generic.adr, 1938 sg_spawner_wolf_01.adr, 2001 amb_oneshot_01; composites 16363 orange wolf spawn, 16364 wood/dust despawn and 16391 combat arrow."},
+    {"kind": "client", "evidence": "460 human_hooligan_boss.adr includes the wrist wand, wand inspection and speech slots; 417 duck_f_01.adr. Global.Text 37485, 37494, 421235, 37492, 37495, 37493, 430227, 421211, 37578, 37571, 37579. Composites 5486 white god beam and 5332 purple transfiguration landing."},
+    {"kind": "client", "evidence": "Global.Text 22241 Hooligan Initiate, 37156 initiation bark, 388459 contract, 46768 Stolen Pile of Mail, 384286 Pick up Letters, 384287/384291 Return to Sender drop on death. Keep definition 1404301 and archer 930012 for 3957502 and 1404301/Cal 1404313 for 3090009. Mail and supplies are not the public Brawl Club rules."},
+    {"kind": "wiki", "evidence": "FR Place:Tavern Cellar: two Hooligan Guard Wolves at 35 coins each, member bonus 88; rule gear is Hen Feather, Saved by the Bell, Stable Condition, Kusa, Standard Action or Novice Wizard by job. Return to Sender: stolen mail only during the quest; Medic Supply Recovery: recover the supply and return to Terrence as a Medic."},
+    {"kind": "reconstructed", "evidence": "(R) Positions fit the minimaps to sg_tavern_cellar tiles (+X north, +Z east) and zone_1202.obs floor triangles, using the gcnk cart, board, fires, corral and target props. Contact dots overlap; exact pack counts, actor variants, rule offsets, yaw and ranges are estimates. Fork g1–g12 retained; its arrival is halfway through the filmed route. Cal is approached, not released by a guard wipe."},
+    {"kind": "reconstructed", "evidence": "(R) Two guard wolves use the same brown wolf body at larger scale. Health and pacing approximate different jobs and builds: 279 and 776 hits in fktAs_GRrjM and unHVOx7FzH0, much larger hits in ADuqe93Ric8. Each active house feeds its own brood every 5 s. Six reserve slots each, no wave gate. Mock punches and barks use the brawl locale; role assignment and exact cadence are inferred."},
+    {"kind": "reconstructed", "evidence": "(R) Practice starts within 12 m, swaps the two pupils to ducks in place and hands the same position to combat Cal at +19 s. Backfire stuns Cal himself for 2 s, separate from the targeted duck and zap. Intervals, exact lightning and sparkle matches, duck departure and spotlight persistence are not retail timings. No independent group-heal or Molotov cast established."},
+    {"kind": "reconstructed", "evidence": "(R) Global.Text 130416/130424 and 130434/130437/130438/130439: four independent interactions. Flat paper 585 sg_papers_02.adr with 5192 sparkles; use notices for the page text. The numbered page at the last cart is third; other page numbers and placement within each room are approximate. Gender-neutral job slots use the existing level-one pools. No unconditional seasonal chest or forced event wheel."},
+    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Tavern Cellar' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Tavern_Cellar.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "reconstructed", "evidence": "(R) Use the ADuqe93Ric8 clear for fixed coins and stars; a single score does not prove the scoring formula. Five knockouts in unHVOx7FzH0 and ADuqe93Ric8, versus 15 in 1glY4phUS-w. Dungeons_Battles Doc pp. 80–81 lists 49 wheel coins, up to 216 stars and a Battle Item Mystery Pack. Use 49 for the unlabeled Coins slot; keep the filmed potions and original job-specific prizes."}
   ]
 }

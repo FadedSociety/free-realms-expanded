@@ -9017,7 +9017,8 @@
     {
       "id": 13570,
       "item_definition_id_candidates": [
-        79441
+        79441,
+        911284
       ],
       "name": "Giant Jack-O-Lantern",
       "name_string_id": 9917,
@@ -9064,6 +9065,10 @@
           {
             "kind": "legacy",
             "evidence": "FreeRealms-Legacy commit 9e082025391177d5a33ee18c714ddd06b457a695 src/Resources/ClientItemDefinitions.json SHA256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025 row 79441 (via item-catalogue.json row 79441 (source legacy+client-if-present, SHA256 76394d874a5b1a89f8ff8778ca89675324eedfddeab8b23496e3d71dc35577e5); not in the client overlay Resources/CharacterCreate/ItemDefinitions.txt): NameId 9917, Icon 6939, Type 19, Param1 13570, ModelName ball_m_jackolantern.adr, NoTrade true, NoSale true"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 911284: same ball_m_jackolantern.adr, beach_jackolantern and icon 6939. Wiki Jack-O-Lantern Ride rev 50306 already sold as 79441; alias only."
           }
         ],
         "name": [
@@ -12134,6 +12139,266 @@
           {
             "kind": "reconstructed",
             "evidence": "Not specified by client mount tables; default used for this service slice (R)"
+          }
+        ]
+      }
+    },
+    {
+      "id": 14003,
+      "item_definition_id_candidates": [
+        78581
+      ],
+      "name": "Undead Nightmare",
+      "name_string_id": 5102548,
+      "image_set_id": 8575,
+      "model_id": 4593,
+      "mount_type_id": 2,
+      "max_movement_speed": 12.5,
+      "members_only": false,
+      "is_upgradable": true,
+      "is_upgraded": false,
+      "tint_id": 0,
+      "tint_alias": "",
+      "seat_count": 1,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 4593 horse_m_skeletal.adr; locale 5102548 Undead Nightmare."
+        }
+      ],
+      "field_sources": {
+        "id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "item_definition_id_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "image_set_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "mount_type_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "max_movement_speed": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ],
+        "seat_count": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 78581; type 2 from riding family. Undead Nightmare rev 49983: winged, Halloween 499 SC (449 member before server scaling); Sanctuary-main 10f129e Mounts.json 14003."
+          }
+        ]
+      }
+    },
+    {
+      "id": 14005,
+      "item_definition_id_candidates": [
+        911166
+      ],
+      "name": "Arctic Cat",
+      "name_string_id": 5102967,
+      "image_set_id": 8740,
+      "model_id": 4742,
+      "mount_type_id": 6,
+      "max_movement_speed": 12.5,
+      "members_only": false,
+      "is_upgradable": false,
+      "is_upgraded": false,
+      "tint_id": 0,
+      "tint_alias": "",
+      "seat_count": 1,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 4742 tiger_m_snowcat.adr; locale 5102967 Arctic Cat."
+        }
+      ],
+      "field_sources": {
+        "id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "item_definition_id_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "image_set_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "mount_type_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "max_movement_speed": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ],
+        "seat_count": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911166; type 6 from riding family. Arctic Cat rev 50255, 12 Days of Presents rev 45575: Big Present 2013; Sanctuary-main 10f129e Mounts.json 14005. Earn only; refund basis (R) Tiger 76863."
+          }
+        ]
+      }
+    },
+    {
+      "id": 14000,
+      "item_definition_id_candidates": [
+        911308
+      ],
+      "name": "Spring Chicken",
+      "name_string_id": 435323,
+      "image_set_id": 5722,
+      "model_id": 938,
+      "mount_type_id": 16,
+      "max_movement_speed": 12.5,
+      "members_only": false,
+      "is_upgradable": false,
+      "is_upgraded": false,
+      "tint_id": 0,
+      "tint_alias": "",
+      "seat_count": 1,
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 938 chicken_m_default.adr; locale 435323 Spring Chicken."
+        }
+      ],
+      "field_sources": {
+        "id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "item_definition_id_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "image_set_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          },
+          {
+            "kind": "client",
+            "evidence": "ImageSets.txt 7810 white_tips matches the installed DDS and Sanctuary-main Chicken 14000; 7800 white-tips drew an empty tile in native run 164409Z."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Roster only: ImageSets.txt 5722 item_hsg_chicken has a full white chicken at 64 and 128. Original mount set 7810 has base 32 only and a mask at 64; it drew a blank Rides tile. Keep the mount item icon unchanged."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "mount_type_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "max_movement_speed": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
+          }
+        ],
+        "seat_count": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) B3 item-table-supplement.json 911308; type 16 from riding family. (R) B3 Spring Chicken Type 19, not the pack or pet; Sanctuary-main 10f129e Chicken 14000 matches ADR and texture. Client 435358 describes pets, not a ride. Existing grants only; refund basis (R) chicken 79459."
           }
         ]
       }

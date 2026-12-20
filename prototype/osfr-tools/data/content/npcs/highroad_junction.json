@@ -380,7 +380,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Brawler: Hewey's Escape! (\"As a brawler, help Archy save Harold from Hewey the escaped bear in Highroad Junction.\" 1605633744; objectives \"Talk to Archy\" 300747673, then \"Save Harold from Hewey the Bear\" 1107073768)."
+        "Brawler: Hewey's Escape!: first talk target, not the original offer (436509, 436533). Merigold sends the player here (104125)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -4915,64 +4915,16 @@
         "Brawler trainer. \"An animal control agent\" sent by the Durango Zoo to bring back an escaped bear (2362498448, 3137596165, 4119274924). Wiki job list: \"Harold in Highroad Junction (starts questline)\"."
       ],
       "roles": [
-        "quest_giver",
         "trainer"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "\"Harold can be found in Highroad Junction.\" (2842182503); \"he's to the east\" (3137596165); at \"his wagon\" (3410136663); the Bear Cave is \"behind me\" (1378400831) and its gate \"east of Harold\" (3403732640). [video: nameplate, green marker 17 m, fktAs_GRrjM/00028, /00318; chat speaker in the cave]"
       ],
-      "quests_given": [
-        {
-          "quest_id": 3030011,
-          "title": "Brawler: Restless Rumors",
-          "title_string_id": 104146,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3030011 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row H1; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 730283070 to Global.Text id 104146 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        }
-      ],
-      "quest_ids_given": [
-        3030011
-      ],
+      "quests_given": [],
+      "quest_ids_given": [],
       "quests_given_text": [
-        "Brawler: Hewey's Escape! (wiki gives Harold as giver; client and video give Assistant Archy), Hewey's Escape (client text 3137596165: \"Harold from the Durango Zoo is looking for some help! He needs to knock out an escaped bear!\"), Brawler: Restless Rumors (wiki: Harold; client 379975581: \"Harold's twin brother Gerold is having some trouble with wolves south of Snowhill\"). Hand-in for Hewey's Escape is at his wagon (3410136663)."
+        "Hewey’s Escape: speak to Harold at his wagon, then return to Merigold. In the later client Merigold offers Restless Rumors."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -5226,19 +5178,11 @@
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
+            "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "client",
+            "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
           }
         ],
         "enemy_kind": [
@@ -5268,77 +5212,21 @@
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
+            "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
           },
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3030011 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row H1; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
           }
         ],
         "quest_ids_given": [
           {
+            "kind": "video",
+            "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3030011 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row H1; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
           }
         ],
         "quests_given_text": [
@@ -5348,11 +5236,11 @@
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
+            "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [video] [wiki Brawler, Hewey's Escape]"
+            "kind": "client",
+            "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
           }
         ],
         "quests_accepted": [
@@ -6566,6 +6454,26 @@
           ]
         },
         {
+          "quest_id": 3030010,
+          "title": "Brawler: Hewey's Escape!",
+          "title_string_id": 104126,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:197-212; Merigold is the giver."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 104125 (giver dialogue)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Batch key 3030010; data/content/npcs/highroad_junction.json:6515 Merigold 9000000402."
+            }
+          ]
+        },
+        {
           "quest_id": 3958500,
           "title": "Brawler: Bear Safety",
           "title_string_id": 140501,
@@ -6596,19 +6504,71 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3030011,
+          "title": "Brawler: Restless Rumors",
+          "title_string_id": 104146,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 104145 offer, 104146 title, 104147 description, 104148 hand-in."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Restless_Rumors_6202966a.html: Merigold → Gerold. 6 coins, 50 stars, Brawler’s Power Shard of Vitality I. Previous links: Hewey’s Escape and Chef: Auguste’s Rush Orders."
+            },
+            {
+              "kind": "video",
+              "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
+            },
+            {
+              "kind": "client",
+              "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Retain represented Brawler predecessor 3030010. Chef title 104118 has no quest row; neither another Chef quest nor a requirement to finish both is established. 2014 offer switch not a prerequisite to turn in while wearing Brawler: XUtpO71gkQU 44s shows Adventurer."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3050011,
         3000020,
+        3030010,
+        3030011,
+        3050011,
         3958500,
         3958501
       ],
       "quests_given_text": [
-        "Visit Merigold and Meet Merigold [inferred from title pairs 1553143299/1333151367 and 510375985/139862142; text \"Visit Merigold to get started in Free Realms!\" 3345147503, \"Welcome to Free Realms, visit Merigold to get started!\" 3866999428]. She points the player at Harold (\"Merigold has pointed you towards Harold, an animal control agent who's looking for some help with a recently escaped bear!\" 2362498448). Return objectives: \"Return to Merigold\" (2057457121, 3927401947); thank-you pointers from Harold's bear problem (3404995492, 23059866) and Auguste's party problem (3562100712, 2551974680); \"Hey, Merigold was looking for you. I think she has a few more quests!\" (1623587804); \"Merigold was looking for you while you were learning about racing. Raina thinks she has more quests for you\" (2622336658)."
+        "Visit Merigold and Meet Merigold [inferred from title pairs 1553143299/1333151367 and 510375985/139862142; text \"Visit Merigold to get started in Free Realms!\" 3345147503, \"Welcome to Free Realms, visit Merigold to get started!\" 3866999428]. She points the player at Harold (\"Merigold has pointed you towards Harold, an animal control agent who's looking for some help with a recently escaped bear!\" 2362498448). Return objectives: \"Return to Merigold\" (2057457121, 3927401947); thank-you pointers from Harold's bear problem (3404995492, 23059866) and Auguste's party problem (3562100712, 2551974680); \"Hey, Merigold was looking for you. I think she has a few more quests!\" (1623587804); \"Merigold was looking for you while you were learning about racing. Raina thinks she has more quests for you\" (2622336658).",
+        "Brawler: Hewey's Escape! starts and ends here (104125, 104128); the first objective sends the player to Assistant Archy (436509).",
+        "Brawler: Restless Rumors"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3030010,
+          "title": "Brawler: Hewey's Escape!",
+          "title_string_id": 104126,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:197-212; Merigold is the turn-in."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 104128 (turn-in dialogue)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Batch key 3030010; data/content/npcs/highroad_junction.json:6515 Merigold 9000000402."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "Brawler: Hewey's Escape!: final talk 436515 and closing reply 104128 belong to Merigold.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -6852,6 +6812,10 @@
           {
             "kind": "client",
             "evidence": "the offer 104133 speaks of Auguste in the third person and sends the player to Ranger Ricardo; the closing 104136 is Ricardo's, so he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 104145 offer, 104146 title, 104147 description, 104148 hand-in."
           }
         ],
         "quest_ids_given": [
@@ -6862,6 +6826,10 @@
           {
             "kind": "client",
             "evidence": "the offer 104133 speaks of Auguste in the third person and sends the player to Ranger Ricardo; the closing 104136 is Ricardo's, so he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 104145 offer, 104146 title, 104147 description, 104148 hand-in."
           }
         ],
         "quests_given_text": [
@@ -6872,6 +6840,10 @@
           {
             "kind": "video",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part A. Greeters and the new-player flow, row 37; source cell: [client] [video]"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 104145 offer, 104146 title, 104147 description, 104148 hand-in."
           }
         ],
         "quests_accepted": [

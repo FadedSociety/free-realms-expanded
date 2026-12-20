@@ -288,13 +288,9 @@ fn level_eight_is_refused_and_keeps_the_pending_screen() {
             .active
             .is_none()
     );
-    // The 41/108 level branch answers in chat and leaves the pending screen in
-    // place; it does not re-send 41/114. The identical Go starts once the job
-    // reaches the floor, which proves the screen was not consumed.
-    assert!(
-        details(&refused).is_none(),
-        "the level branch answers in chat without a second 41/114"
-    );
+    // The client hides its HUD on Go. A fixed marker must visibly reopen the same
+    // card, not just keep the pending offer on the server.
+    assert_eq!(details(&refused).expect("retry card"), screen.as_slice());
     send(&mut gateway, &chat::local_request("realm level 9"), 700);
     assert_eq!(level(&gateway, BRAWLER), REQUIRED_LEVEL);
     let started = send(&mut gateway, &go(&screen), 800);

@@ -6,57 +6,102 @@
   "description_id": 103198,
   "icon_id": 676,
   "difficulty": 3,
-  "entry": {
-    "min_combat_level": 5
-  },
+  "entry": {"min_combat_level": 5, "interact": {"npc_guid": 100003000032}},
   "place": {
     "zone": 1210,
     "arena": "bw_mushroom_cave",
-    "arrive": [
-      63.34,
-      30.56,
-      142.93
-    ],
-    "exit_door": [
-      345.15,
-      39.2,
-      152.59
-    ]
+    "arrive": [158.425, 19.482, 150.956],
+    "exit_door": [251.5, 30.654, 181.5],
+    "heading": [0.447, 0, 0.894]
   },
   "rules": {
     "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500},
+    "wire": {"lives": true}
   },
   "kinds": {
-    "mushroom_shambler": {
+    "bat": {
       "definition_id": 1303201,
-      "name": "Mushroom Shambler",
-      "name_id": 4081,
-      "model_id": 478,
-      "rank": "normal"
+      "name": "Bat",
+      "name_id": 2241,
+      "model_id": 28,
+      "rank": "minion",
+      "texture_alias": "bat3",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 13, "move_speed": 7.5}
     },
-    "fungal_soldier": {
+    "bat_hole": {
       "definition_id": 1303202,
-      "name": "Fungal Soldier",
-      "name_id": 4581,
-      "model_id": 71,
-      "rank": "normal"
+      "name": "Bat Hole",
+      "name_id": 5507,
+      "model_id": 1915,
+      "rank": "object",
+      "nameplate": "normal",
+      "max_health": 6600,
+      "target_radius": 2,
+      "death_effect_id": 15984
     },
-    "screecher_bat": {
+    "vine_wolf": {
       "definition_id": 1303203,
-      "name": "Screecher Bat",
-      "name_id": 6498,
-      "model_id": 29,
-      "rank": "normal"
+      "name": "Vine Golem Wolf",
+      "name_id": 5539,
+      "model_id": 142,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 13, "move_speed": 6, "chase_limit": 65}
+    },
+    "fungus_golem": {
+      "definition_id": 1303204,
+      "name": "Fungus Golem",
+      "name_id": 4477,
+      "model_id": 186,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 13, "move_speed": 6, "chase_limit": 65}
+    },
+    "giant_man_eating_fungus": {
+      "definition_id": 1303205,
+      "name": "Giant Man Eating Fungus",
+      "name_id": 419790,
+      "model_id": 160,
+      "rank": "tough",
+      "nameplate": "normal",
+      "max_health": 4400,
+      "power_up_table": "mushroom_fungus",
+      "behaviour": {"notice": 13, "move_speed": 4}
+    },
+    "budling": {
+      "definition_id": 1303206,
+      "name": "Sprouting Budling",
+      "name_id": 139299,
+      "model_id": 93,
+      "rank": "object",
+      "side": "ally",
+      "interact": {"goal": "bonus", "cursor": 17, "single_use": true}
+    },
+    "chest": {
+      "definition_id": 1303207,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424598,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 47,
+          "announce_blocked": true,
+          "blocked_while_targeted": true
+        }
+      }
     },
     "marasmius": {
       "definition_id": 1303222,
@@ -64,408 +109,268 @@
       "name_id": 5506,
       "model_id": 121,
       "rank": "dungeon_boss",
-      "boss": true
+      "boss": true,
+      "nameplate": "normal",
+      "boss_bar_hit_to_results": true,
+      "max_health": 10800,
+      "behaviour": {"notice": 18, "move_speed": 4, "reach": 3.5}
     }
   },
   "actors": {
-    "g1": {
-      "definition": "mushroom_shambler",
-      "at": [
-        90.74,
-        30.08,
-        163.18
-      ],
-      "heading": -2.321,
-      "tags": [
-        "guards"
-      ]
+    "approach_bat_1": {"definition": "bat", "at": [169, 20.072, 180], "heading": -2.787, "tint_alias": "bat3_green"},
+    "approach_bat_2": {"definition": "bat", "at": [170, 19.965, 182], "heading": -2.779, "tint_alias": "bat3_green"},
+    "approach_bat_3": {"definition": "bat", "at": [172, 19.965, 184], "heading": -2.745, "tint_alias": "bat3_green"},
+    "approach_bat_4": {"definition": "bat", "at": [172, 19.976, 186], "heading": -2.766, "tint_alias": "bat3_green"},
+    "approach_bat_5": {"definition": "bat", "at": [149, 19.906, 190], "heading": 1.745, "tint_alias": "bat3_green"},
+    "approach_bat_6": {"definition": "bat", "at": [146, 20.027, 188], "heading": 1.621, "tint_alias": "bat3_green"},
+    "bat_1": {"definition": "bat", "at": [141.477, 19.997, 192.419], "heading": 1.797, "tint_alias": "bat3_green"},
+    "bat_2": {"definition": "bat", "at": [192.978, 30.485, 176.212], "heading": -0.796, "tint_alias": "bat3_green"},
+    "bat_3": {"definition": "bat", "at": [194.422, 30.242, 179.462], "heading": -1.082, "tint_alias": "bat3_green"},
+    "bat_4": {"definition": "bat", "at": [192.363, 30.116, 183.961], "heading": -1.447, "tint_alias": "bat3_green"},
+    "bat_5": {"definition": "bat", "at": [192.127, 30.343, 188.665], "heading": -1.994, "tint_alias": "bat3_green"},
+    "bat_6": {"definition": "bat", "at": [196.346, 30.651, 194.979], "heading": -2.251, "tint_alias": "bat3_green"},
+    "bat_7": {"definition": "bat", "at": [198.868, 31.034, 199.56], "heading": -2.346, "tint_alias": "bat3_green"},
+    "bat_8": {"definition": "bat", "at": [203.09, 31.091, 196.125], "heading": -2.098, "tint_alias": "bat3_green"},
+    "bat_9": {"definition": "bat", "at": [203.213, 31.029, 193.528], "heading": -1.989, "tint_alias": "bat3_green"},
+    "bat_10": {"definition": "bat", "at": [205.085, 31.3, 189.481], "heading": -1.78, "tint_alias": "bat3_green"},
+    "bat_11": {"definition": "bat", "at": [206.18, 31.552, 185.122], "heading": -1.576, "tint_alias": "bat3_green"},
+    "bat_12": {"definition": "bat", "at": [206.878, 31.497, 180.797], "heading": -1.389, "tint_alias": "bat3_green"},
+    "bat_13": {"definition": "bat", "at": [212.354, 32.439, 185.243], "heading": -1.579, "tint_alias": "bat3_green"},
+    "bat_14": {"definition": "bat", "at": [213.297, 32.542, 189.616], "heading": -1.727, "tint_alias": "bat3_green"},
+    "bat_15": {"definition": "bat", "at": [216.329, 33.025, 189.109], "heading": -1.697, "tint_alias": "bat3_green"},
+    "bat_16": {"definition": "bat", "at": [251.735, 31.331, 215.029], "heading": -2.662, "tint_alias": "bat3_green"},
+    "bat_17": {"definition": "bat", "at": [258.051, 31.283, 211.627], "heading": -2.135, "tint_alias": "bat3_green"},
+    "bat_18": {"definition": "bat", "at": [265.844, 31.393, 212.571], "heading": -1.978, "tint_alias": "bat3_green"},
+    "bat_19": {"definition": "bat", "at": [270.372, 31.321, 215.73], "heading": -2.019, "tint_alias": "bat3_green"},
+    "bat_20": {"definition": "bat", "at": [276.727, 31.463, 219.597], "heading": -2.041, "tint_alias": "bat3_green"},
+    "bat_21": {"definition": "bat", "at": [273.18, 31.282, 226.456], "heading": -2.261, "tint_alias": "bat3_green"},
+    "bat_22": {"definition": "bat", "at": [265.081, 31.574, 229.286], "heading": -2.495, "tint_alias": "bat3_green"},
+    "bat_23": {"definition": "bat", "at": [298.932, 17.172, 152.664], "heading": -1.33, "tint_alias": "bat3_green"},
+    "bat_24": {"definition": "bat", "at": [289.483, 17.052, 159.851], "heading": -1.564, "tint_alias": "bat3_green"},
+    "bat_25": {"definition": "bat", "at": [288.454, 17.225, 151.428], "heading": -1.156, "tint_alias": "bat3_green"},
+    "bat_26": {"definition": "bat", "at": [284.639, 17.403, 135.927], "heading": -0.576, "tint_alias": "bat3_green"},
+    "bat_27": {"definition": "bat", "at": [275.54, 17.868, 139.738], "heading": -0.312, "tint_alias": "bat3_green"},
+    "bat_28": {"definition": "bat", "at": [279.036, 18.823, 147.84], "heading": -0.69, "tint_alias": "bat3_green"},
+    "bat_29": {"definition": "bat", "at": [269.652, 20.658, 147.606], "heading": -0.053, "tint_alias": "bat3_green"},
+    "bat_30": {"definition": "bat", "at": [273.259, 22.129, 153.672], "heading": -0.592, "tint_alias": "bat3_green"},
+    "bat_31": {"definition": "bat", "at": [269.218, 23.763, 154.739], "heading": -0.041, "tint_alias": "bat3_green"},
+    "hole_1": {
+      "definition": "bat_hole",
+      "at": [112.239, 20.434, 202.006],
+      "heading": 1.854,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 15984, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 1000, "first_ms": 1000}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "hole_1_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "g2": {
-      "definition": "fungal_soldier",
-      "at": [
-        92.26,
-        30.0,
-        165.32
-      ],
-      "heading": -2.349,
-      "tags": [
-        "guards"
-      ]
+    "hole_1_brood_1": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_2": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_3": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_4": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_5": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_6": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_7": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_1_brood_8": {"definition": "bat", "at": [112.239, 20.434, 202.006], "heading": 1.854, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_1_brood", "replenishing"]},
+    "hole_2": {
+      "definition": "bat_hole",
+      "at": [229.097, 35.06, 196.054],
+      "heading": -1.952,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 15984, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 1000, "first_ms": 1000}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "hole_2_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "g3": {
-      "definition": "screecher_bat",
-      "at": [
-        88.61,
-        30.07,
-        165.11
-      ],
-      "heading": -2.499,
-      "tags": [
-        "guards"
-      ]
+    "hole_2_brood_1": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_2": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_3": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_4": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_5": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_6": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_7": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_2_brood_8": {"definition": "bat", "at": [229.097, 35.06, 196.054], "heading": -1.952, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_2_brood", "replenishing"]},
+    "hole_3": {
+      "definition": "bat_hole",
+      "at": [273.303, 31.874, 244.728],
+      "heading": -2.89,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 15984, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 1000, "first_ms": 1000}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "hole_3_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "g4": {
-      "definition": "fungal_soldier",
-      "at": [
-        124.15,
-        29.98,
-        184.0
-      ],
-      "heading": -2.68,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "screecher_bat",
-      "at": [
-        121.85,
-        29.93,
-        185.24
-      ],
-      "heading": -2.847,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "mushroom_shambler",
-      "at": [
-        118.91,
-        29.94,
-        184.73
-      ],
-      "heading": -3.032,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "screecher_bat",
-      "at": [
-        155.77,
-        30.0,
-        189.33
-      ],
-      "heading": 3.06,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "mushroom_shambler",
-      "at": [
-        161.36,
-        30.07,
-        193.69
-      ],
-      "heading": -2.614,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "fungal_soldier",
-      "at": [
-        155.2,
-        29.85,
-        193.33
-      ],
-      "heading": 3.032,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "mushroom_shambler",
-      "at": [
-        211.89,
-        32.17,
-        188.24
-      ],
-      "heading": -1.26,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "fungal_soldier",
-      "at": [
-        210.08,
-        32.27,
-        185.76
-      ],
-      "heading": -0.707,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "screecher_bat",
-      "at": [
-        207.19,
-        31.55,
-        187.81
-      ],
-      "heading": -0.314,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "fungal_soldier",
-      "at": [
-        266.62,
-        30.0,
-        181.51
-      ],
-      "heading": -0.904,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "screecher_bat",
-      "at": [
-        264.63,
-        29.96,
-        178.59
-      ],
-      "heading": -0.68,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "mushroom_shambler",
-      "at": [
-        268.94,
-        30.0,
-        178.24
-      ],
-      "heading": -0.844,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "screecher_bat",
-      "at": [
-        294.84,
-        33.72,
-        183.13
-      ],
-      "heading": -2.38,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "mushroom_shambler",
-      "at": [
-        298.33,
-        34.11,
-        183.4
-      ],
-      "heading": -2.22,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "fungal_soldier",
-      "at": [
-        295.03,
-        33.12,
-        179.9
-      ],
-      "heading": -2.14,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "mushroom_shambler",
-      "at": [
-        326.34,
-        34.73,
-        178.23
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "fungal_soldier",
-      "at": [
-        323.38,
-        34.69,
-        178.16
-      ],
-      "heading": 1.547,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "screecher_bat",
-      "at": [
-        326.69,
-        35.39,
-        174.79
-      ],
-      "heading": -0.1,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "marasmius",
-      "at": [
-        339.04,
-        38.46,
-        156.73
-      ],
-      "heading": -0.216,
-      "boss": true,
-      "dormant": true
-    }
+    "hole_3_brood_1": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_2": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_3": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_4": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_5": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_6": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_7": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "hole_3_brood_8": {"definition": "bat", "at": [273.303, 31.874, 244.728], "heading": -2.89, "tint_alias": "bat3_green", "dormant": true, "tags": ["hole_3_brood", "replenishing"]},
+    "fungus_1": {"definition": "giant_man_eating_fungus", "at": [142.875, 19.893, 194.853], "heading": 1.943},
+    "fungus_2": {"definition": "giant_man_eating_fungus", "at": [59.67, 30.613, 141.047], "heading": 0.881},
+    "fungus_3": {"definition": "giant_man_eating_fungus", "at": [165.347, 30.921, 192.602], "heading": -1.928},
+    "fungus_4": {"definition": "giant_man_eating_fungus", "at": [299.078, 16.975, 161.393], "heading": -2.092},
+    "wolf_1": {"definition": "vine_wolf", "at": [93.942, 30.04, 173.032], "heading": 0.575},
+    "wolf_2": {"definition": "vine_wolf", "at": [115.824, 29.777, 189.199], "heading": -1.741},
+    "wolf_3": {"definition": "fungus_golem", "at": [131.977, 30.336, 170.379], "heading": -1.05},
+    "wolf_4": {"definition": "vine_wolf", "at": [97.115, 30.04, 177.769], "heading": 0.568},
+    "wolf_5": {"definition": "vine_wolf", "at": [100.33, 30.04, 183.779], "heading": 0.692},
+    "wolf_6": {"definition": "vine_wolf", "at": [105.768, 30.04, 178.826], "heading": -0.326},
+    "wolf_7": {"definition": "fungus_golem", "at": [102.608, 30.04, 174.19], "heading": 0.031},
+    "wolf_8": {"definition": "vine_wolf", "at": [115.158, 30.215, 168.83], "heading": -0.59},
+    "wolf_9": {"definition": "vine_wolf", "at": [118.38, 30.215, 173.217], "heading": -0.84},
+    "wolf_10": {"definition": "fungus_golem", "at": [93.033, 30.178, 161.497], "heading": 0.561},
+    "wolf_11": {"definition": "vine_wolf", "at": [82.458, 30.337, 162.994], "heading": 1.12},
+    "wolf_12": {"definition": "fungus_golem", "at": [83.982, 30.04, 159.423], "heading": 0.914},
+    "wolf_13": {"definition": "fungus_golem", "at": [78.906, 30.272, 159.257], "heading": 1.042},
+    "wolf_14": {"definition": "fungus_golem", "at": [64.661, 30.57, 139.949], "heading": 0.836},
+    "wolf_15": {"definition": "vine_wolf", "at": [68.89, 30.667, 143.841], "heading": 0.837},
+    "wolf_16": {"definition": "fungus_golem", "at": [68.163, 30.629, 149.809], "heading": 0.969},
+    "wolf_17": {"definition": "fungus_golem", "at": [73.82, 30.638, 152.458], "heading": 0.936},
+    "wolf_18": {"definition": "fungus_golem", "at": [80.543, 30.338, 154.115], "heading": 0.83},
+    "wolf_19": {"definition": "vine_wolf", "at": [142.292, 29.102, 186.017], "heading": -2.001},
+    "wolf_20": {"definition": "fungus_golem", "at": [143.874, 30.119, 181.316], "heading": -1.707},
+    "wolf_21": {"definition": "vine_wolf", "at": [149.555, 30.04, 185.466], "heading": -1.85},
+    "wolf_22": {"definition": "vine_wolf", "at": [147.095, 29.525, 204.238], "heading": -2.469},
+    "wolf_23": {"definition": "fungus_golem", "at": [156.867, 30.192, 182.355], "heading": -1.683},
+    "wolf_24": {"definition": "vine_wolf", "at": [156.697, 30.04, 185.154], "heading": -1.775},
+    "wolf_25": {"definition": "fungus_golem", "at": [313.57, 34.522, 184.223], "heading": -1.754},
+    "wolf_26": {"definition": "vine_wolf", "at": [306.249, 34.503, 181.709], "heading": -1.711},
+    "wolf_27": {"definition": "fungus_golem", "at": [302.957, 33.999, 176.67], "heading": -1.513},
+    "wolf_28": {"definition": "fungus_golem", "at": [296.937, 35.068, 188.835], "heading": -2.14},
+    "wolf_29": {"definition": "vine_wolf", "at": [298.605, 35.107, 196.275], "heading": -2.347},
+    "wolf_30": {"definition": "fungus_golem", "at": [311.3, 35.372, 204.938], "heading": -2.281},
+    "wolf_31": {"definition": "vine_wolf", "at": [319.649, 38.354, 162.825], "heading": 0.043},
+    "wolf_32": {"definition": "fungus_golem", "at": [326.859, 38.275, 160.236], "heading": -0.567},
+    "wolf_33": {"definition": "vine_wolf", "at": [335.479, 38.197, 161.464], "heading": -1.019},
+    "wolf_34": {"definition": "fungus_golem", "at": [344.878, 38.812, 158.591], "heading": -1.108},
+    "wolf_35": {"definition": "vine_wolf", "at": [345.536, 39.343, 151.551], "heading": -0.92},
+    "wolf_36": {"definition": "fungus_golem", "at": [339.017, 39.584, 142.069], "heading": -0.582},
+    "wolf_37": {"definition": "vine_wolf", "at": [326.84, 38.913, 142.52], "heading": -0.236},
+    "wolf_38": {"definition": "fungus_golem", "at": [320.518, 38.32, 151.524], "heading": -0.027},
+    "wolf_39": {"definition": "vine_wolf", "at": [289.46, 34.492, 122.406], "heading": 0.808},
+    "wolf_40": {"definition": "fungus_golem", "at": [285.426, 34.522, 116.984], "heading": 0.777},
+    "wolf_41": {"definition": "vine_wolf", "at": [287.062, 34.976, 111.108], "heading": 0.644},
+    "wolf_42": {"definition": "fungus_golem", "at": [297.019, 35.273, 98.323], "heading": 0.303},
+    "wolf_43": {"definition": "vine_wolf", "at": [302.053, 35.297, 105.872], "heading": 0.236},
+    "wolf_44": {"definition": "fungus_golem", "at": [302.253, 35.832, 114.592], "heading": 0.299},
+    "wolf_45": {"definition": "vine_wolf", "at": [296.817, 35.41, 115.369], "heading": 0.474},
+    "fork_wolf_1": {"definition": "vine_wolf", "at": [243, 32.836, 193], "heading": -1.504},
+    "fork_wolf_2": {"definition": "fungus_golem", "at": [246, 32.476, 197], "heading": -1.736},
+    "fork_wolf_3": {"definition": "fungus_golem", "at": [248, 31.842, 196], "heading": -1.67},
+    "fork_wolf_4": {"definition": "vine_wolf", "at": [251, 31.956, 200], "heading": -1.826},
+    "boss": {"definition": "marasmius", "at": [315.551, 34.581, 189.615], "heading": -2.043},
+    "chest": {"definition": "chest", "at": [272, 32.139, 249], "heading": 2.944},
+    "budling_1": {"definition": "budling", "at": [81, 30.361, 203], "tags": ["budlings"]},
+    "budling_2": {"definition": "budling", "at": [54, 30.704, 148], "tags": ["budlings"]},
+    "budling_3": {"definition": "budling", "at": [193, 32.423, 121], "tags": ["budlings"]},
+    "budling_4": {"definition": "budling", "at": [237, 33.524, 97], "tags": ["budlings"]},
+    "budling_5": {"definition": "budling", "at": [251, 31.412, 222], "tags": ["budlings"]},
+    "budling_6": {"definition": "budling", "at": [305, 17.26, 156], "tags": ["budlings"]}
   },
-  "points": {
-    "w1": [
-      [
-        338.91,
-        38.7,
-        153.07
-      ],
-      [
-        341.22,
-        38.45,
-        160.59
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "mushroom_shambler",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "screecher_bat",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "points": {},
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 5095,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 5095, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 139306, "target": {"tag": "budlings"}, "count": 6, "bonus": true}
   ],
   "script": [
     {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "warning",
+      "when": {"died": {"tag": "actor:hole_1"}},
       "once": true,
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
+        {"on": "actor:boss", "say": {"text_id": 100786, "how": "red"}},
+        {"on": "actor:boss", "say": {"text_id": 100787, "how": "red"}, "wait_ms": 4000}
       ]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 339,
     "wheel": [
       {"item_id": 75096, "name_id": 131980, "icon_id": 3217, "job": 2},
-      {"item_id": 75421, "name_id": 131165, "icon_id": 3721, "job": 2},
+      {"item_id": 76229, "name_id": 133237, "icon_id": 2496, "job": 2},
       {"item_id": 75392, "name_id": 131136, "icon_id": 554, "job": 2},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
-      {"item_id": 76099, "name_id": 133107, "icon_id": 2359, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 75421, "name_id": 131165, "icon_id": 3721, "job": 2},
       {"item_id": 75066, "name_id": 131950, "icon_id": 3145, "job": 11},
-      {"item_id": 75356, "name_id": 131100, "icon_id": 3721, "job": 11},
+      {"item_id": 76099, "name_id": 133107, "icon_id": 2359, "job": 11},
       {"item_id": 75327, "name_id": 131071, "icon_id": 554, "job": 11},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
-      {"item_id": 75551, "name_id": 131295, "icon_id": 3721, "job": 12},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 75356, "name_id": 131100, "icon_id": 3721, "job": 11},
+      {"item_id": 75156, "name_id": 132040, "icon_id": 3253, "job": 12},
+      {"item_id": 76414, "name_id": 133422, "icon_id": 2437, "job": 12},
       {"item_id": 75522, "name_id": 131266, "icon_id": 554, "job": 12},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
-      {"item_id": 76339, "name_id": 133347, "icon_id": 2523, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
+      {"item_id": 75551, "name_id": 131295, "icon_id": 3721, "job": 12},
       {"item_id": 75126, "name_id": 132010, "icon_id": 3129, "job": 32},
-      {"item_id": 75486, "name_id": 131230, "icon_id": 3721, "job": 32},
+      {"item_id": 76339, "name_id": 133347, "icon_id": 2523, "job": 32},
       {"item_id": 75457, "name_id": 131201, "icon_id": 554, "job": 32},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 75486, "name_id": 131230, "icon_id": 3721, "job": 32},
       {"item_id": 75006, "name_id": 131890, "icon_id": 3111, "job": 35},
-      {"item_id": 75226, "name_id": 130970, "icon_id": 3721, "job": 35},
+      {"item_id": 75753, "name_id": 132761, "icon_id": 2393, "job": 35},
       {"item_id": 75197, "name_id": 130941, "icon_id": 554, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75226, "name_id": 130970, "icon_id": 3721, "job": 35},
       {"item_id": 75036, "name_id": 131920, "icon_id": 3123, "job": 43},
-      {"item_id": 75291, "name_id": 131035, "icon_id": 3721, "job": 43},
+      {"item_id": 75874, "name_id": 132882, "icon_id": 4997, "job": 43},
       {"item_id": 75262, "name_id": 131006, "icon_id": 554, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75291, "name_id": 131035, "icon_id": 3721, "job": 43}
     ],
     "wheel_coins": 80,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425]
+    },
     "drops": []
   },
   "source": [
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Mushroom Shambler: model 478 (treesoldier_mushroom.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 11: scene bw_mushroom_cave, 7 groups standing at the start, 1 coming later, the boss Marasmius last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 4187, 103198, icon 676 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_mushroom_cave needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13032*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/mushroom_cavern.json, its notes page and the fork battle; under the id (13032) quests name."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_mushroom_cavern_342977.html); the generator's default was 15"
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Mushroom Cavern' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Mushroom_Cavern.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf pp. 19–21: start, 31 distinct bat and 45 distinct wolf positions, three Bat Holes, four Giant Man Eating Fungi and Marasmius. Repeated coordinates counted once. Positions rounded to millimetres."},
+    {"kind": "video", "evidence": "Uf9-gNfwEI4 0–32: five lives; Defeat Marasmius! above the 0/6 Sprouting Budlings bonus. Red-winged bats in the tunnel, then the first Bat Hole; red Marasmius lines at 28 and 32. 38–96: green and yellow-purple wolves, southern and bridge fungi, 47-coin drops."},
+    {"kind": "video", "evidence": "Uf9-gNfwEI4 100–146: bridge bats and second hole; wolves at fork, east bats, third hole, chest blocked while attacked at 134 and 142, +47 at 146. 154–172: green clouds round mushrooms, Marasmius walking by pit, arm strikes and dust; boss bar after hit and main goal completes at zero with 0/6 and enemies left."},
+    {"kind": "video", "evidence": "Uf9-gNfwEI4 174–230: exit marker, live rim wolves and pit bats, fourth fungus and coin drop, empty boss bar through exit prompt at 228, win at 230. Medic wheel at 234, ring at 242. 2cKVOrWqWQU 60: battle card shows 188 coins, 339 stars."},
+    {"kind": "video", "evidence": "tMgLd0Dxb5w 34–74: bats and lower Giant Man Eating Fungus with moving attacks, 71 coins at 66 on this HUD. 78–108: bats emerge from ground hole. Use the five-life run for payouts and goals."},
+    {"kind": "client", "evidence": "Models.txt and packed actors: 28 bat_01 (bat3, bat3_green), 142 wolf_vinegolum, 186 wolf_vinegolum_fungus, 160 maneatingfungus, 121 shroomgiant, 1915 ground spawner, 151 treasure chest, 93 bw_collectible_mushrooms_01. Locale 5095, 139306, 139299, 100786–100787, 424598. Npcs.json 46027 also names Marasmius on 121."},
+    {"kind": "wiki", "evidence": "Cached FR_Place_Mushroom_Cavern.html: six Budling search areas (old layout), coin drops and class prize lists. Mushroom Cavern build guide: class armor sets and wheels. Five knockouts also in fr_place_mushroom_cavern_342977.html."},
+    {"kind": "reconstructed", "evidence": "(R) Manual scripts/dungeon_fights.py mapping. Registered minimap and checked bw_mushroom_cave collision: estimate six approach bats, four fork pursuers, headings, chest and exit. Other enemies use the document positions; mixed wolf variants and bat tint inferred from film. Chest checks attackers rather than a fixed region clear. No clear-all gate for the exit."},
+    {"kind": "reconstructed", "evidence": "(R) First hole death cues the warning; 1 s emergence, eight replenishing slots per hole, spawner animation 2001 and dirt 15984 approximate the footage. Estimated health from 444/1304/1956 hits, aggro ranges and movement. No verified patrol path or spore hazard timing. Check these and the stacked cave levels in a native run."},
+    {"kind": "reconstructed", "evidence": "(R) Budlings remain 0/6 on film: single-use model 93 props, individual spots and tier III bonus grants inferred, not filmed. No extra flat exit coins. 339 XP uses card value; 80-coin wheel slot across jobs, no member payout inferred. Item table and inventory 10482 for Battle Item Mystery Pack; omit body-specific bonus variants."}
   ]
 }

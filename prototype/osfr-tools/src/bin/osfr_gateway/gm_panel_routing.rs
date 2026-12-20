@@ -76,13 +76,13 @@ fn items(session: &Session) -> std::borrow::Cow<'static, [Vec<String>]> {
         return Cow::Borrowed(rows);
     }
     if let Some(game) = session.gateway.gameplay() {
-        let rows = gm_panel::item_rows(game.panel_item_rows(), names);
+        let rows = game.panel_item_rows(names);
         if !rows.is_empty() {
             return Cow::Borrowed(ROWS.get_or_init(|| rows));
         }
     }
     let startup = session.gateway.item_catalogue();
-    Cow::Owned(gm_panel::item_rows(
+    Cow::Owned(gm_panel::startup_item_rows(
         startup.iter().map(|i| (i.id, i.serialized_hex.as_str())),
         names,
     ))

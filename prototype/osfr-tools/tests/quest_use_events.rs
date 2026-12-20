@@ -15,12 +15,17 @@
 //! use-goal catalogue and the ability/item request helpers.
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
+#[path = "support/quest_loadout.rs"]
+mod quest_loadout;
+use quest_loadout::{equip_weapon, give_item};
 #[path = "support/quest_records.rs"]
 mod quest_records;
 
 use npc_quest_chain::{
     Fixture, accept, assert_packet_changes_nothing, character_at_for, content_dir,
-    content_position, counts, finish_quest, has_family, npc_interact, npc_select,
+    content_position, counts, finish_quest, has_family,
     objective_complete, objective_update, offer, pending_turnin, quest_reply, quest_status,
     read_json, release_end_screen, saved, seed_quest, send, talk,
 };
@@ -28,7 +33,6 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::{ActiveEncounter, EncounterPhase, EnemyState, SharedFieldAction},
     gameplay::{Gameplay, GameplayState, Outcome},
-    inventory::InventoryItem,
     item_bar::use_wire::{
         ImmediateActivation, Target, encode_client_request_start_ability,
         encode_immediate_activation, encode_item_action_bar_assign,
@@ -174,44 +178,6 @@ fn use_fixture(goal: Value, enemies: &[Value]) -> Fixture {
     fixture
 }
 
-fn give_item(state: &mut GameplayState, definition_id: i32, count: u32) -> i32 {
-    let id = state
-        .inventory
-        .items
-        .iter()
-        .map(|item| item.id)
-        .max()
-        .unwrap_or(0)
-        + 1;
-    state.inventory.items.push(InventoryItem {
-        definition_id,
-        tint: 0,
-        id,
-        count,
-        consumed_count: 0,
-        stored_count: 0,
-        last_cast_time: 0,
-        rental: None,
-        ability_count: 0,
-        activate_enabled: false,
-    });
-    id
-}
-
-/// The fresh opening save has no outfit. Give the Archer the shipped class-18 bow
-/// (`inventory.json` definition 4287) in native weapon slot 7, so the cast gate admits the job
-/// ability exactly as it does for a played character's gear.
-fn equip_archer_bow(state: &mut GameplayState) {
-    let instance = give_item(state, 4_287, 1);
-    let row = state
-        .inventory
-        .equipment
-        .iter_mut()
-        .find(|entry| entry.profile_id == ARCHER && entry.slot == 7)
-        .expect("the opening fixture has the Archer weapon slot");
-    row.item_id = instance;
-}
-
 /// An Archer at rank 5 (400 XP on the local 100-XP curve) with an active scratch quest, before
 /// the world is initialized.
 fn archer_state(fixture: &Fixture, guid: u64) -> GameplayState {
@@ -223,7 +189,7 @@ fn archer_state(fixture: &Fixture, guid: u64) -> GameplayState {
         profiles.unlocked.insert(ARCHER);
         profiles.experience.insert(ARCHER, 400);
     }
-    equip_archer_bow(&mut state);
+    equip_weapon(&mut state, ARCHER);
     state
 }
 
@@ -280,6 +246,7 @@ fn enter_dungeon(
         phase,
         return_location: character_at_for(guid, 0, [0.0, 0.0, 0.0]),
         enemies,
+        material_nodes: Default::default(),
         run_save: None,
     });
 }
@@ -1024,7 +991,6 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
     const GIVER_NPC: u64 = 9_000_000_106;
     /// The record's end text (locale 383172).
     const END_TEXT: u32 = 383_172;
-    const ATTACK_CHOICE: i32 = 103;
 
     let document = read_json(&content_dir().join("field_enemies.json"));
     let field_row = document["enemies"]
@@ -1032,17 +998,10 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
         .expect("shipped field enemies")
         .iter()
         .find(|row| row["definition_id"].as_u64() == Some(u64::from(POND_BLASTER)))
-        .expect("the shipped field content carries the Pondblaster")
-        .clone();
-    // Half its authored health keeps the one-arrow kill this route walks: since the owner's x2
-    // enemy health (rc-0137) the shipped Pondblaster survives the Explosive Arrow, and this
-    // ordered quest credits the arrow only once a Pondblaster is down.
-    let mut field_row = field_row;
-    field_row["max_health"] = serde_json::json!(field_row["max_health"].as_u64().unwrap() / 2);
+        .expect("the shipped field content carries the Pondblaster");
     let enemy_guid = field_row["guid"].as_u64().unwrap();
     let enemy_at: [f32; 3] = serde_json::from_value(field_row["position"].clone()).unwrap();
-    let fixture = Fixture::for_character(A).with_field_enemies(&[field_row]);
-    fixture.copy_content("job_abilities.json");
+    let fixture = Fixture::for_character(A);
     // T895: the shipped record is enabled behind Archer 5 (3010009), so this walks the shipped
     // data unchanged: the prerequisite is done, nothing is patched.
     let record = shipped_quest(SHIPPED_QUEST);
@@ -1052,14 +1011,14 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
     assert!(coins > 0 && profile_xp > 0, "the reward is authored");
 
     let mut state = fixture.game_as(A, None).state();
-    seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1, 1]);
+    seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
     {
         let profiles = state.profiles.as_mut().expect("the fixture has profiles");
         profiles.active = ARCHER;
         profiles.unlocked.insert(ARCHER);
         profiles.experience.insert(ARCHER, 400);
     }
-    equip_archer_bow(&mut state);
+    equip_weapon(&mut state, ARCHER);
     let mut game = fixture.game_as(A, Some(state));
     let at_giver = character_at_for(A, 0, content_position("greenwood_forest.json", GIVER_NPC));
     game.initialize_world(&at_giver, 0).unwrap();
@@ -1069,37 +1028,22 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
     accept(&mut game, &at_giver, SHIPPED_QUEST, now + 2);
     now += 20;
     // The quest-gated field actor spawns on the session tick once the quest is active.
-    let at_enemy = character_at_for(A, 0, [enemy_at[0], enemy_at[1], enemy_at[2] + 5.0]);
+    let at_enemy = character_at_for(A, 0, enemy_at);
     game.tick(&at_enemy, now).unwrap();
-    now += 10;
+    let mut arena = quest_battle::enter(&mut game, &at_enemy, enemy_guid, SHIPPED_QUEST, &mut now);
 
-    // Explosive Arrow on the Pondblaster credits the use_ability step; the same cast usually
-    // kills it, which credits the defeat step. Finish the kill with basic attacks if not.
-    let out = cast(&mut game, &at_enemy, 2, enemy_guid, now);
-    assert!(
-        objective_update(&out, SHIPPED_QUEST, 2, 1),
-        "the authored use_ability step reports 1/1"
-    );
-    assert_eq!(counts(&game, SHIPPED_QUEST)[1], 1);
-    now += 700;
-    for _ in 0..8 {
-        if counts(&game, SHIPPED_QUEST)[0] > 0 {
-            break;
-        }
-        send(&mut game, &at_enemy, &npc_interact(enemy_guid), now);
-        send(
-            &mut game,
-            &at_enemy,
-            &npc_select(enemy_guid, ATTACK_CHOICE),
-            now + 1,
-        );
-        now += 700;
-    }
-    assert_eq!(
-        counts(&game, SHIPPED_QUEST),
-        [1, 1],
-        "both authored steps complete"
-    );
+    // The defeat opens the ordered ability step. Use a second, living
+    // Pondblaster so the cast need not kill its target in one hit.
+    quest_battle::kill(&mut game, &mut arena, &mut now);
+    assert_eq!(counts(&game, SHIPPED_QUEST), [1, 0]);
+    let next = quest_battle::target(&game);
+    arena.position = next.position;
+    arena.position[2] += 5.0;
+    now += 1_000;
+    let out = cast(&mut game, &arena, 2, next.guid, now);
+    assert!(objective_update(&out, SHIPPED_QUEST, 2, 1));
+    assert_eq!(counts(&game, SHIPPED_QUEST), [1, 1]);
+    quest_battle::leave(&mut game, &arena, &mut now);
 
     // The real giver opens the end screen; 49/14 completes the record and pays its reward once.
     let talked = talk(&mut game, &at_giver, GIVER_NPC, now);
@@ -1150,7 +1094,8 @@ fn archer_departure_waits_for_pondblaster_payback() {
             profiles.unlocked.insert(ARCHER);
             profiles.experience.insert(ARCHER, 400);
         }
-        for quest in std::iter::once(&ARCHER_5).chain(done) {
+        seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
+        for quest in done {
             seed_quest(&mut state, *quest, QuestStatus::Completed, &[1, 1]);
         }
         let mut game = fixture.game_as(A, Some(state));

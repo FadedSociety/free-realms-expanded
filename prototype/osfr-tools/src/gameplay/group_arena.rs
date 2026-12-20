@@ -22,7 +22,39 @@ impl Gameplay {
         }
     }
 
+    pub(crate) fn arena_blocks_step(&self, character: &CharacterState, to: [f32; 3]) -> bool {
+        let Some(run) = self.encounter.as_ref().and_then(|e| e.fight_run()) else {
+            return false;
+        };
+        let fight = run.definition();
+        character.zone_id == fight.place.zone && fight.place.rooms.iter().any(|room| {
+            let Some(key) = &room.blocked_by else { return false };
+            room.crosses(character.position, to) && !room.contains(character.position)
+                && fight.roster.iter().enumerate().any(|(i, slot)| {
+                    slot.key == *key && run.life(fight.guid(Some(i))) == Some(crate::encounter::director::Life::Alive)
+                })
+        })
+    }
+
+    pub(crate) fn arena_relocation(&self, character: &CharacterState) -> Option<dev_teleport::Relocation> {
+        let run = self.encounter.as_ref()?.fight_run()?;
+        let place = &run.definition().place;
+        if character.zone_id != place.zone {
+            return None;
+        }
+        if let Some(dst) = run.room_landing(character.position) {
+            return Some(dev_teleport::Relocation { position: dst.at, rotation: dst.heading });
+        }
+        (character.position[1] < place.fall_below?).then_some(dev_teleport::Relocation {
+            position: place.arrive,
+            rotation: character.rotation,
+        })
+    }
+
     pub fn arena_participant(&self, character: &CharacterState) -> Option<FieldParticipant> {
+        if self.arena_relocation(character).is_some() {
+            return None;
+        }
         self.encounter
             .as_ref()?
             .arena_participant(character.guid, character.position)

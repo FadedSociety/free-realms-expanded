@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14034.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14034.json main: defeat Unga Frostclaw (Global.Text 4443)."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14034,
+                "goal": "bonus",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/14034.json bonus: reach the Sasquatch’s home after following him (Global.Text 130580–130581)."
                   }
                 ]
               }
@@ -29,7 +42,11 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14034.json (scripts/dungeon_fights.py); not mapped: bonus 'Find the Elusive Tranquil Sasquatch!': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) One mandatory leader and one optional chase, visible from the start. Treasure and quest pickups do not add HUD goals."
+              },
+              {
+                "kind": "video",
+                "evidence": "(R) Goals map onto fights/14034.json. gRREic6P_0k 0s: both goals visible; 304s: leader checked, bonus still open."
               }
             ]
           }
@@ -137,6 +154,10 @@
               {
                 "kind": "client",
                 "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Requirements > Combat job level; cited [wiki: Dungeons, Snowy Canyon] [client, generic]"
+              },
+              {
+                "kind": "wiki",
+                "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."
               }
             ]
           },
@@ -330,12 +351,12 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "sh_canyon_combat",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "Global.Text 4229, 77961, 4443 and 130580–130581. sh_canyon_combat.gzne, its GCNK tiles and minimap; entrances.json snowy_canyon: actor 100003000043, encounter 13043, fight 14034, instance 1231."
             }
           ]
         },
@@ -358,16 +379,20 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Find the Elusive Tranquil Sasquatch!\" (loc 1067763583). The wiki gives it as \"Bonus: Find the Elusive Tranquil Sasquatch!\". The \"Bonus: \" prefix was not found in the client text. | [client] [wiki]",
+              "value": "Find the Elusive Tranquil Sasquatch! The HUD puts this in the Bonus category; finding him at his home completes it once for the group.",
               "reason": null,
               "source": [
                 {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Goals > Bonus; cited [client] [wiki]"
+                  "evidence": "Global.Text 130580 and 130581."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Goals > Bonus; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 0s: leader and bonus visible."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "gdqH5fByUWY 138–162s: summit reveal, dialogue and completed bonus."
                 }
               ]
             },
@@ -419,18 +444,166 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Goal wording is preserved without inventing model or objective IDs."
+              "kind": "video",
+              "evidence": "gRREic6P_0k 0s: both goals displayed."
+            },
+            {
+              "kind": "video",
+              "evidence": "fMSzCfrLzc8 62s: Goals 1/1, Bonus Goals 1/1."
             }
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Lower canyon",
+              "value": "Start on snow facing up the ravine. Pass the crawlers and ice trolls, the Spider Nest at the bend, then another at the bridge. A fenced camp to one side has an Icetroll Champion.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 0–18s: level-20 Ninja, five knockouts, leader and Sasquatch objectives; open snow with pale trolls and purple-legged crawlers. 18–32s and 38–54s: two labelled Spider Nests with their own bars, webbing and adds. 56–82s: fenced camp, fire, barrels and named Icetroll Champion."
+                }
+              ]
+            },
+            {
+              "label": "Tranquil Sasquatch",
+              "value": "Follow him from the low boulder to the pine by the fenced camp and into the first ice cave. Come back out, turn left and climb the narrow path over that cave. Approach him on top; he stays to talk. No combat or use prompt on him.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 130569, 130573–130574 and 130581."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Represent flight by consecutive sightings, not a continuous moving NPC. Three approaches send him on; only the fourth, on the roof, finishes the bonus. Estimated delays: 0.95 s to leave, 1.2 s then 2.2 s between the summit cues. No click or kill. The 74-coin banner is attributed to the chest rather than the adjacent rare materials."
+                }
+              ]
+            },
+            {
+              "label": "Bridge and first cave",
+              "value": "Cross the rope bridge into the shouting Ice Troll group. The incline beyond has a Yeti Pounder, blue Yetis and a Spider Nest. The first ice cave is a side trip, not the final room.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
+                }
+              ]
+            },
+            {
+              "label": "Quest detours",
+              "value": "The first cave holds the stolen turnips and water bucket. A Medic can gather seven Ice Lotus samples along the canyon, including one on top of that cave. Warrior contract targets here are the Ice Trolls and Yeti Pounders; its Toppled Snowmen are in Ambushed!",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "FR_Place_Snowy_Canyon_42bc63e7; fr_quest_Stolen_Turnips_106d6b71 and fr_quest_Medic_A_Frosty_Remedy_51ef7604."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: first-cave water bucket, Pounder and two Yetis, then defeat the fighting Yeti and Ice Troll on the upper east branch and douse the bonfire. fr_quest_Contract_Defending_Snowhill_efb2fc9c: 30 Icy Trolls, 15 Yeti Pounders, then Toppled Snowmen in Ambushed!"
+                }
+              ]
+            },
+            {
+              "label": "Save Chilly",
+              "value": "Take the water bucket past the Pounder and two Yetis. Follow the east branch, defeat the Ice Troll and Yeti, then use the bonfire. Any party member may have taken the bucket. Dousing the fire frees Chilly; the rescue is not required for either encounter goal.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: first-cave water bucket, Pounder and two Yetis, then defeat the fighting Yeti and Ice Troll on the upper east branch and douse the bonfire. fr_quest_Contract_Defending_Snowhill_efb2fc9c: 30 Icy Trolls, 15 Yeti Pounders, then Toppled Snowmen in Ambushed!"
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 390055, 6570, 3004, 390713–390714, 390722 and 390756 (someone else in the canyon can get the bucket). Models 521 sh_bucket_01, 206/205 bw_bonfireON/OFF_01 and 140 snowman. The lit ADR carries fire particles and looping audio."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) No rescue-on recording: bucket location, Chilly near the treasure branch, two staged combat swings without NPC damage, proximity calls and splash/steam timing are inferred. The bucket and both combatants unlock the fire in either order. Only dousing frees Chilly, independently of the two HUD goals or the chest."
+                }
+              ]
+            },
+            {
+              "label": "Treasure",
+              "value": "The spur has a Yeti Pounder, a Treasure Chest and two job-material crates. A 74-coin message follows the interactions. The materials prompt is also visible at the fenced camp on an Archer.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 164–188s: side route, “Ouch!” at 168s and again by the Yeti Pounder. 190–196s: two Ninja Materials prompts flanking a Treasure Chest, a Sword Essence message, then “You receive 74 coins”. Bonus still unchecked."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "gdqH5fByUWY 88s: Archer Materials prompt next to the fence."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Assign the 74 coins to the chest. The four enemies at the end of the spur guard it."
+                }
+              ]
+            },
+            {
+              "label": "Upper path",
+              "value": "Backtrack to the turn toward the high cave. Pass further Yetis, Ice Trolls, a Pounder and the fourth outdoor Spider Nest.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
+                }
+              ]
+            },
+            {
+              "label": "Unga’s chamber",
+              "value": "Unga waits alone. His two challenges precede a close-range fight with three Spider Nests. Knock him out to open the exit. You can fight the remaining spiders and nests, or use the door immediately.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Use the later full run’s spider version, not an extra wave of the 2009 mini-Yetis. Trigger at engagement, second line +0.4 s, nests +1.4 s. First hatch +0.6 s then every 5 s while in range, four recyclable slots each. Chosen variants, hit values before defense, sizes, 12k nest and 82k boss health, shatter cadence, impact and removal effects approximate the footage. Shared rank scaling otherwise."
+                }
+              ]
+            },
+            {
+              "label": "Earlier encounter",
+              "value": "In the older fight, Unga calls out again after a delay, with small purple Yetis instead of the later Spider Nests. Do not combine both sets of adds.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "fMSzCfrLzc8 6s and 20–34s: two challenges separated by a delay and small violet reinforcements. 46–58s: walk to and use Exit, then win. 62s: 47 × 3,000; 18:13 → 181,000; 5 × 50,000; 1/1 → 120,000; bonus 1/1 → 75,000; total 767,000. 64s shows a reward grid, not a spin. 63OMAY4hi-M 10–38s: stun, white radial ice, small Yetis, ten-second recovery."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Prefer the later complete lower-canyon-to-exit run."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
+              "kind": "video",
+              "evidence": "gRREic6P_0k 0–354s: full route and boss. gdqH5fByUWY 26–162s: optional chase."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) Registered the filmed minimap to the client tiles; use GCNK terrain, the bridge deck and the lower, walkable faces of L1612/combined/zone_1231.obs inside both caves. Arrival, exit, facing, pack counts, radii and exact positions are estimates. The fork’s old exit was in the first cave, not Unga’s room."
             }
           ]
         },
@@ -442,47 +615,55 @@
                 "Unga Frostclaw"
               ],
               "description": {
-                "value": "Unga Frostclaw (game data loc 1755324008, UI loc 1289647903) | Yeti war leader. He also appears as the last fight in [[Hot Springs Haven]]: \"He must have been visiting the haven from his home in Snowy Canyon\" (loc 3292573459). Dev lines \"snowy canyon - elite ability\" (loc 3877761380) and \"snowy canyon - yeti basepop extra attack\" (loc 2570447616) exist. The first may be the boss or elites. Effects unknown. | [client] [wiki]",
+                "value": "Unga Frostclaw, the Yeti war leader. Blue fur, pink crest and heavy gold bracers. The red calls are “You dare enter my chamber?” and “You WILL fall to my power!” His bar appears in combat, not on the approach.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
                   },
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                    "kind": "client",
+                    "evidence": "Global.Text 4218, 77782 and 35762."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 146,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not map Boss to a model ID."
+                    "evidence": "(R) Match the silhouette and bracers in the chamber to sasquatch_boss.adr."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": "The Ninja takes repeated −966 hits alongside −207 from the crawlers. These are displayed hits, not a recovered raw attack or HP table.",
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not source stats for Boss."
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 256–262s, 270–278s and 294s: red damage on the player."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
                 }
               ]
             },
@@ -496,47 +677,63 @@
                 "Yeti Pounders"
               ],
               "description": {
-                "value": "Ice Crawlers, Ice Trolls, Icetroll Champion, Yetis, Yeti Pounders | Client names: \"Icy Crawler\" (game data loc 924164145), \"Ice Troll\" (game data loc 1440855783), \"Icetroll Champion\" (game data loc 2806251612, UI loc 4281410542), \"Yeti Pounder\" (game data loc 1318614414, UI loc 251233426). Many other yeti names exist (\"Frosty Yeti\", \"Icy Yeti\", \"Cave Yeti\", \"Yeti Mystic\", \"Yeti Frostlord\"). Which ones spawn in the canyon is not shown. Quest text confirms both sides: \"Defeat some of the yeti within Snowy Canyon!\" (loc 1091593956) and \"Find and knock out Ice Trolls at Snowy Canyon.\" (loc 557938627). | [wiki] [client]",
+                "value": "Icy Crawlers have white bodies and purple legs. The Ice Trolls and the larger Icetroll Champion use troll_ice (100). Blue Yetis and the larger violet Yeti Pounders use sasquatch_01 (51). Icy Crawlers (412) emerge from attackable Spider Nests (1915). The Champion, Pounder and Nest display names and health bars.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 0–18s: level-20 Ninja, five knockouts, leader and Sasquatch objectives; open snow with pale trolls and purple-legged crawlers. 18–32s and 38–54s: two labelled Spider Nests with their own bars, webbing and adds. 56–82s: fenced camp, fire, barrels and named Icetroll Champion."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
                   },
                   {
                     "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                    "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) Model and texture matches follow the video rather than the legacy static Yeti decoration."
                   }
                 ]
               },
               "model_id": {
                 "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "reason": "The group uses multiple models: 412, 100 and 51; its nests use 1915.",
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not map Enemies (wiki) to a model ID."
+                    "kind": "client",
+                    "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": "The Ninja takes −207 and −235 hits in these groups. Exact health totals and pre-defense damage are unknown.",
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not source stats for Enemies (wiki)."
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
                   }
                 ]
               },
               "source": [
                 {
                   "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                  "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 0–18s: level-20 Ninja, five knockouts, leader and Sasquatch objectives; open snow with pale trolls and purple-legged crawlers. 18–32s and 38–54s: two labelled Spider Nests with their own bars, webbing and adds. 56–82s: fenced camp, fire, barrels and named Icetroll Champion."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
                 },
                 {
                   "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
+                  "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
                 }
               ]
             },
@@ -546,47 +743,51 @@
                 "Elusive Tranquil Sasquatch"
               ],
               "description": {
-                "value": "Elusive Tranquil Sasquatch (game data loc 720135146, UI loc 3842035294) | See Goals. | [client] [wiki]",
+                "value": "Elusive Tranquil Sasquatch: the friendly mint-colored figure, not a hostile Yeti. Red exclamations at the final sighting, then “How did you find me!?” and a request to keep the hiding place secret.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Bonus target; cited [client] [wiki]"
+                    "kind": "video",
+                    "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."
                   },
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Bonus target; cited [client] [wiki]"
+                    "kind": "client",
+                    "evidence": "Global.Text 130569, 130573, 130574."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 51,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not map Bonus target to a model ID."
+                    "evidence": "(R) Use the mint _sasquatch_02 variant."
                   }
                 ]
               },
               "stats": {
                 "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "reason": "The player does not fight him.",
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not source stats for Bonus target."
+                    "kind": "video",
+                    "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Bonus target; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Bonus target; cited [client] [wiki]"
+                  "kind": "client",
+                  "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
                 }
               ]
             }
@@ -594,8 +795,20 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+              "kind": "wiki",
+              "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."
+            },
+            {
+              "kind": "video",
+              "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
+            },
+            {
+              "kind": "video",
+              "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."
+            },
+            {
+              "kind": "client",
+              "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
             }
           ]
         },
@@ -607,47 +820,55 @@
                 "Unga Frostclaw"
               ],
               "description": {
-                "value": "Unga Frostclaw (game data loc 1755324008, UI loc 1289647903) | Yeti war leader. He also appears as the last fight in [[Hot Springs Haven]]: \"He must have been visiting the haven from his home in Snowy Canyon\" (loc 3292573459). Dev lines \"snowy canyon - elite ability\" (loc 3877761380) and \"snowy canyon - yeti basepop extra attack\" (loc 2570447616) exist. The first may be the boss or elites. Effects unknown. | [client] [wiki]",
+                "value": "Unga Frostclaw, the Yeti war leader. Blue fur, pink crest and heavy gold bracers. The red calls are “You dare enter my chamber?” and “You WILL fall to my power!” His bar appears in combat, not on the approach.",
                 "reason": null,
                 "source": [
                   {
-                    "kind": "client",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
                   },
                   {
-                    "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                    "kind": "client",
+                    "evidence": "Global.Text 4218, 77782 and 35762."
                   }
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 146,
+                "reason": null,
                 "source": [
                   {
+                    "kind": "client",
+                    "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
+                  },
+                  {
                     "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not map Boss to a model ID."
+                    "evidence": "(R) Match the silhouette and bracers in the chamber to sasquatch_boss.adr."
                   }
                 ]
               },
               "stats": {
-                "value": null,
-                "reason": "No numeric HP/damage value is stated in this row.",
+                "value": "The Ninja takes repeated −966 hits alongside −207 from the crawlers. These are displayed hits, not a recovered raw attack or HP table.",
+                "reason": null,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Snowy Canyon.md does not source stats for Boss."
+                    "kind": "video",
+                    "evidence": "gRREic6P_0k 256–262s, 270–278s and 294s: red damage on the player."
                   }
                 ]
               },
               "source": [
                 {
-                  "kind": "client",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
                 },
                 {
-                  "kind": "wiki",
-                  "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Boss; cited [client] [wiki]"
+                  "kind": "video",
+                  "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."
                 }
               ]
             }
@@ -655,8 +876,12 @@
           "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Boss classification follows page row labels; no unnamed boss is inferred."
+              "kind": "video",
+              "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."
+            },
+            {
+              "kind": "video",
+              "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."
             }
           ]
         },
@@ -665,16 +890,16 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"186 Stars or less\" (wiki wording). The results frame has a \"Rewards\" panel, but the star and coin values are not recorded. | [wiki] [video fMSzCfrLzc8/00062]",
+                "value": "186 Stars or less. The older results screen leads to a separate reward grid.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Rewards > Stars; cited [wiki] [video fMSzCfrLzc8/00062]"
+                    "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."
                   },
                   {
                     "kind": "video",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Rewards > Stars; cited [wiki] [video fMSzCfrLzc8/00062]"
+                    "evidence": "fMSzCfrLzc8 6s and 20–34s: two challenges separated by a delay and small violet reinforcements. 46–58s: walk to and use Exit, then win. 62s: 47 × 3,000; 18:13 → 181,000; 5 × 50,000; 1/1 → 120,000; bonus 1/1 → 75,000; total 767,000. 64s shows a reward grid, not a spin. 63OMAY4hi-M 10–38s: stun, white radial ice, small Yetis, ten-second recovery."
                   }
                 ]
               },
@@ -702,12 +927,12 @@
               },
               {
                 "label": "Bonus-goal clothing",
-                "value": "Completing the bonus goal gives every player in the instance one piece of clothing from a set for their current job. Colour and body slot are random. | [wiki]",
+                "value": "One random article for each player’s current job. Archer: Bull’s-Eye, Pin Hole, Upshot. Brawler: Bare-Knuckle, Knockdown, Power Punch. Medic: Energy Transfer, Stopping Power, Wound Ballistic. Ninja: Chunin, Jonin, Soke. Warrior: Action Power, Called Shot, Critical Hit. Wizard: Adept, Arcane Master, Archmagus. Slot and color vary.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
-                    "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Rewards > Bonus-goal clothing; cited [wiki]"
+                    "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."
                   }
                 ]
               },
@@ -2752,12 +2977,16 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Unga’s defeat opens the rear exit. Clearing the nests or finding the Sasquatch is not required. Use Exit to proceed to results.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."
+              },
+              {
+                "kind": "video",
+                "evidence": "fMSzCfrLzc8 6s and 20–34s: two challenges separated by a delay and small violet reinforcements. 46–58s: walk to and use Exit, then win. 62s: 47 × 3,000; 18:13 → 181,000; 5 × 50,000; 1/1 → 120,000; bonus 1/1 → 75,000; total 767,000. 64s shows a reward grid, not a spin. 63OMAY4hi-M 10–38s: stun, white radial ice, small Yetis, ten-second recovery."
               }
             ]
           },
@@ -3570,72 +3799,18 @@
             "status": "resolved",
             "source": [
               {
-                "kind": "wiki",
-                "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
-              },
-              {
                 "kind": "client",
-                "evidence": "notes/Build Guides/Content/Dungeons/Snowy Canyon.md > Enemies and boss > Enemies (wiki); cited [wiki] [client]"
-              },
-              {
-                "kind": "client",
-                "evidence": "lab/reports/locale-id-to-text.json id=2245 resolves to 'Yeti'; lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:3529 maps model_id=4547 to sh_standard_yeti_01.adr; lab/extracted/client-assets/catalog.tsv:59605 contains pack_14/002627.adr (128 bytes, CRC32 71ba6afa)."
+                "evidence": "Global.Text 2245 Yeti and Models.txt 51 sasquatch_01.adr."
               },
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Yetis maps to the exact singular client name and the standard yeti model."
+                "evidence": "(R) Retain the singular legacy Yeti definition 930073. Use the animated creature, not 4547 sh_standard_yeti_01.adr; the bridge shout belongs to Ice Trolls."
+              },
+              {
+                "kind": "video",
+                "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."
               }
-            ],
-            "behaviour": {
-              "rules": [
-                {
-                  "id": "l1189_bark",
-                  "when": {
-                    "engaged": {}
-                  },
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          78160,
-                          78161,
-                          78162
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "once": true
-                },
-                {
-                  "id": "l1189_taunt",
-                  "when": {
-                    "every": {
-                      "ms": 9000,
-                      "first_ms": 7000
-                    }
-                  },
-                  "if": [
-                    {
-                      "chance": 0.35
-                    }
-                  ],
-                  "do": [
-                    {
-                      "say": {
-                        "text_ids": [
-                          78160,
-                          78161,
-                          78162
-                        ],
-                        "how": "bubble"
-                      }
-                    }
-                  ],
-                  "cooldown_ms": 15000
-                }
-              ]
-            }
+            ]
           },
           {
             "source_field": "enemies",

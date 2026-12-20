@@ -145,6 +145,30 @@ fn fitting_echoes_53_16_and_a_wrong_slot_type_or_vanity_pet_changes_nothing() {
 }
 
 #[test]
+fn a_morph_vitamin_cannot_substitute_for_food_or_be_spent_as_an_ordinary_meal() {
+    let (mut service, pet) = dog();
+    let mut fixture = InventoryFixture::with_kit_items(
+        &[(BOWL_ITEM, BOWL, 1), (FOOD_ITEM, FOOD, 1), (31, 2673, 1)],
+        &[(BOWL, 204, 73), (FOOD, 205, 73), (2673, 206, 73)],
+    );
+    send(&mut service, &mut fixture, &summon(pet), T0);
+    for (slot, item) in [(5, BOWL_ITEM), (7, 31)] {
+        assert!(send(&mut service, &mut fixture, &fit(pet, slot, item), T0).changed);
+    }
+    send(&mut service, &mut fixture, &feed(pet), T0 + 1_000);
+    let empty = service.care_tick(&mut fixture.inventory, T0 + 2_000);
+    assert!(!empty.changed && empty.notice.is_none());
+    assert_eq!(count(&fixture, 31), 1);
+    send(&mut service, &mut fixture, &fit(pet, 6, FOOD_ITEM), T0 + 3_000);
+    send(&mut service, &mut fixture, &feed(pet), T0 + 4_000);
+    let meal = service.care_tick(&mut fixture.inventory, T0 + 5_000);
+    assert_eq!(meal.notice, Some(FEED_DONE));
+    assert_eq!(count(&fixture, FOOD_ITEM), 0);
+    assert_eq!(count(&fixture, 31), 1, "no effect, no vitamin charge");
+    assert_eq!(service.pet(pet).unwrap().equipment.utilities[7], Some(31));
+}
+
+#[test]
 fn a_feed_begins_applies_one_food_once_and_ends() {
     let (mut service, mut fixture, pet) = ready_to_feed();
     let before = service.pet(pet).unwrap().needs.food;

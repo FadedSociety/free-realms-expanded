@@ -258,6 +258,98 @@ fn a_visible_one_hit_king_is_rammed_instead_of_dodged() {
     panic!("car started a charge but did not finish the visible king");
 }
 
+fn pad(id: u32, kind: PickupKind, [x, y, z]: [f32; 3]) -> DerbyPickup {
+    DerbyPickup { id, definition_id: 900 + id, kind, position_bits: [x, y, z, 1.0].map(f32::to_bits),
+        unknown_floats_bits: [0; 2], response_parameters_bits: [0; 3] }
+}
+
+#[test]
+fn a_repair_run_needs_bumper_clearance_and_can_round_an_open_rail_tip() {
+    let policy = DerbyTactics { repair_seek_health_pct: 25, ..Default::default() };
+    let (mut s, car) = bout(ORIGIN, 0.0, 0.0, policy);
+    s.drivers.get_mut(&car).unwrap().state.health = 1;
+    s.pickups.insert(1, pad(1, PickupKind::Health, [0.0, 0.0, 10.0]));
+    s.driving_surface = Some(flat_with(vec![
+        vec![[-20.0, 5.0], [-1.0, 5.0]], vec![[1.0, 5.0], [20.0, 5.0]],
+    ]).into());
+    assert_eq!(pose_position(&wire(&mut s, car, 1000)), Some(ORIGIN),
+        "a clear centre ray is not a lane wide enough for this car");
+    s.driving_surface = Some(flat_with(vec![vec![[-20.0, 5.0], [1.0, 5.0]]]).into());
+    let turn = wire(&mut s, car, 1050);
+    assert!(f32::from_bits(turn.controls_bits[2]) > 0.0, "take the open right end");
+    assert_eq!(s.drivers[&car].state.health, 1, "a waypoint cannot claim the repair");
+}
+
+#[test]
+fn a_rival_cannot_heal_through_a_rail_or_collect_twice_on_one_room_step() {
+    let (mut s, car) = bout(ORIGIN, 0.0, 0.0, DerbyTactics::default());
+    s.drivers.get_mut(&car).unwrap().state.health = 1;
+    s.driving_surface = Some(flat_with(vec![vec![[-20.0, 1.0], [20.0, 1.0]]]).into());
+    for (id, at) in [(1, [0.0, 0.0, 2.0]), (2, [2.5, 0.0, 0.0]), (3, [-2.8, 0.0, 0.0])] {
+        s.pickups.insert(id, pad(id, PickupKind::Health, at));
+    }
+    let step = s.tick(1000).unwrap();
+    assert!(step.iter().any(|a| matches!(decode_inner(&a.packet), Ok(DerbyMessage::DestroyPickup(2)))));
+    assert!(s.tick(1000).unwrap().is_empty());
+    assert_eq!(s.drivers[&car].state.health, 1 + s.rules.health_pickup);
+    assert!(s.pickups.contains_key(&1) && s.pickups.contains_key(&3));
+    s.tick(1050).unwrap();
+    assert_eq!(s.drivers[&car].state.health, 1 + 2 * s.rules.health_pickup);
+    assert!(s.pickups.contains_key(&1));
+}
+
+#[test]
+fn a_reactive_rival_steers_for_useful_supplies_without_abandoning_the_attack() {
+    for kind in [PickupKind::Shield, PickupKind::Boost] {
+        let (mut s, car) = bout(ORIGIN, 13.0, 0.0, hard());
+        s.pickups.insert(1, pad(1, kind, [3.05, 0.0, 10.0]));
+        observe(&mut s, 950, [0.0, 0.0, 50.0], ORIGIN);
+        let mut stocked = s.clone();
+        let state = &mut stocked.drivers.get_mut(&car).unwrap().state;
+        state.boost = BOOST_CAPACITY;
+        state.shield_until_ms = Some(5000);
+        let straight = wire(&mut stocked, car, 1000);
+        assert_eq!(f32::from_bits(straight.controls_bits[2]), 0.0, "no benefit from {kind:?}");
+        let turn = wire(&mut s, car, 1000);
+        assert!(f32::from_bits(turn.controls_bits[2]) > 0.0, "missed useful {kind:?}");
+        for now in (1050..=2000).step_by(50) {
+            observe(&mut s, now, [0.0, 0.0, 50.0], ORIGIN);
+            s.tick(now).unwrap();
+            if !s.pickups.contains_key(&1) { break; }
+        }
+        let rival = &s.drivers[&car];
+        assert_eq!(rival.state.pickups_taken.get(&kind), Some(&1), "{kind:?}");
+        assert_eq!(rival.npc_target, Some(HUMAN));
+    }
+}
+
+#[test]
+fn the_last_rival_drives_clear_instead_of_stranding_a_human_at_reset() {
+    let (mut s, car) = bout([0.0, 0.0, -1.0], 0.0, 0.0, DerbyTactics::default());
+    observe(&mut s, 950, [0.0, 0.0, 30.0], ORIGIN);
+    let human = s.drivers.get_mut(&HUMAN).unwrap();
+    human.vehicle.start_transform_bits = motion::Motion::default().frame(ORIGIN).map(f32::to_bits);
+    human.state.health = 0;
+    human.recovery = Some(Recovery::ResetAt(1000));
+    let mut previous = s.driver_position(car).unwrap();
+    for now in (1000..=4000).step_by(50) {
+        let actions = s.tick(now).unwrap();
+        let at = s.driver_position(car).unwrap();
+        assert!(distance_squared(at, previous) < 1.0, "the blocker must drive, not warp");
+        previous = at;
+        if actions.iter().any(|a| matches!(decode_inner(&a.packet), Ok(DerbyMessage::ResetVehicle(HUMAN)))) {
+            assert!(at[2] <= -s.rules.contact_radius_m);
+            assert_eq!(s.driver(HUMAN).unwrap().health, 0);
+            s.tick(now + RESET_ANIMATION_MS).unwrap();
+            assert_eq!(s.driver_position(HUMAN), Some(ORIGIN));
+            assert_eq!(s.driver(HUMAN).unwrap().health, s.rules.start_health);
+            assert_eq!(s.driver(car).unwrap().score, 0);
+            return;
+        }
+    }
+    panic!("idle rival parked on the human's grid");
+}
+
 #[test]
 fn a_wounded_driver_detours_for_a_live_repair_then_reengages() {
     let policy = DerbyTactics { repair_seek_health_pct: 25, ..Default::default() };
@@ -428,6 +520,40 @@ fn rivals_drive_through_the_lower_wildwood_passage_in_both_directions() {
             if (at[0] - exit) * dir >= 0.0 { break; }
         }
         assert!((at[0] - exit) * dir >= 0.0, "did not emerge from the passage: {at:?}");
+    }
+}
+
+#[test]
+fn every_hosted_tier_reaches_both_repair_spots_on_frost_ridge_and_tangletrack() {
+    let lobby: crate::derby_gateway::DerbyLobby =
+        serde_json::from_str(include_str!("../../../data/content/derby_lobby.json")).unwrap();
+    let mut rows: serde_json::Value =
+        serde_json::from_str(include_str!("../../../data/content/derby_rows.json")).unwrap();
+    for (track, arena) in [(11, "sh_dm_arena"), (8, "bw_dm_arena")] {
+        let road: Arc<DrivingSurface> = Arc::new(serde_json::from_value(rows["driving_surfaces"][arena].take()).unwrap());
+        for tier in [4, 26, 5, 27] {
+            let plan = lobby.plan(&[(6, track), (2, tier)]).unwrap();
+            let row = rows["rows"].as_array().unwrap().iter().find(|r| r["game_id"] == plan.game_id).unwrap();
+            let pads: Vec<DerbyPickup> = serde_json::from_value(row["pickups"].clone()).unwrap();
+            let mut repaired = 0;
+            for pad in pads.into_iter().filter(|p| p.kind == PickupKind::Health) {
+                let mut start = pad.position();
+                start[2] -= 8.0;
+                start[1] = road.sample(start).0;
+                let (mut s, car) = bout(start, 8.0, 0.0, plan.tactics);
+                s.npc_driving.as_mut().unwrap().speed_mps *= plan.ai_speed;
+                s.driving_surface = Some(road.clone());
+                s.drivers.get_mut(&car).unwrap().state.health = 1;
+                s.pickups.insert(pad.id, pad);
+                for now in (1000..=2500).step_by(50) {
+                    s.tick(now).unwrap();
+                    if s.pickups.is_empty() { break; }
+                }
+                assert_eq!(s.drivers[&car].state.health, 1 + s.rules.health_pickup, "{arena} tier {tier}");
+                repaired += 1;
+            }
+            assert_eq!(repaired, 2, "{arena} tier {tier}");
+        }
     }
 }
 

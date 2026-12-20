@@ -188,7 +188,7 @@ pub(super) struct EarnSession {
     swept_at: Option<u64>,
     /// Today's activity day, set by the pet tick; the daily caps count against it.
     day: u64,
-    /// Every item definition that becomes a pet, for the bag search of `adopt_bag_items`.
+    /// Every item definition that becomes a pet, for the bag search of `reconcile_inventory`.
     adoption_items: Arc<BTreeSet<i32>>,
 }
 
@@ -303,7 +303,7 @@ impl PetService {
         self.earn.unsaved = true;
     }
 
-    /// Today's activity day for the daily caps; the pet tick sets it.
+    /// Today's activity day for the daily caps; refreshed on a pet tick or accepted trick.
     pub fn set_earn_day(&mut self, day: u64) {
         self.earn.day = day;
     }
@@ -314,7 +314,9 @@ impl PetService {
             return amount;
         };
         let state = &mut self.roster.earn;
-        if state.capped_day != Some(self.earn.day) {
+        // A reconnect starts before its first pet tick, and the wall clock can
+        // move backwards. Neither may reopen a day already present in the save.
+        if state.capped_day.is_none_or(|day| self.earn.day > day) {
             state.capped_day = Some(self.earn.day);
             state.capped.clear();
         }
@@ -450,45 +452,49 @@ impl PetService {
         })
     }
 
-    /// Pet adoption items a reward left in the bag (a quest or collection reward, a treasure
-    /// chest, a full roster earlier) become pets, at most once a second. The buy and `realm give`
-    /// paths adopt at once (`adopt_granted`); the reward applier replaces the inventory without a
-    /// grant list, so its pet items are found here.
-    pub fn adopt_bag_items(&mut self, inventory: &mut Inventory, now: u64) -> Vec<Vec<u8>> {
-        if self.earn.swept_at == Some(now) || self.room() == 0 {
-            return Vec::new();
+    /// Once per second, adopt certificates left by rewards and reconcile fitted
+    /// instances, including on reconnect. Adoption consumes the certificate;
+    /// its absence is never grounds for removing a saved or earned pet.
+    pub fn reconcile_inventory(&mut self, inventory: &mut Inventory, now: u64) -> PetWire {
+        let mut wire = PetWire::default();
+        if self.earn.swept_at == Some(now) || inventory.definition_ids().next().is_none() {
+            return wire;
         }
         self.earn.swept_at = Some(now);
-        let waiting: Vec<(i32, u32)> = inventory
-            .state()
-            .items
-            .iter()
-            .filter(|item| self.earn.adoption_items.contains(&item.definition_id))
-            .map(|item| (item.id, item.count))
-            .collect();
-        // One item at a time: an item that cannot be adopted is skipped, and the pets already
-        // adopted keep their inventory replies and the roster packet.
-        let mut replies = Vec::new();
-        for (instance_id, units) in waiting {
-            let definition = inventory
+        if self.room() != 0 {
+            let waiting: Vec<_> = inventory
                 .state()
                 .items
                 .iter()
-                .find(|item| item.id == instance_id)
-                .and_then(|item| self.content.definition_for_item(item.definition_id));
-            let Some(definition) = definition else {
-                continue;
-            };
-            for _ in 0..units.min(self.room() as u32) {
-                match self.adopt_with_replies(inventory, instance_id, &definition, now) {
-                    Ok((_, adopted)) => replies.extend(adopted),
-                    Err(_) => break,
+                .filter(|item| self.earn.adoption_items.contains(&item.definition_id))
+                .filter_map(|item| {
+                    let units = adoptable_units(item);
+                    (units > 0).then_some((item.id, item.definition_id, units))
+                })
+                .collect();
+            // Each adoption is independent. A failed one keeps its unit in the bag.
+            for (instance, item, units) in waiting {
+                if self.room() == 0 {
+                    break;
+                }
+                let Some(definition) = self.content.definition_for_item(item) else {
+                    continue;
+                };
+                for _ in 0..units.min(self.room() as u32) {
+                    let Ok((_, adopted)) =
+                        self.adopt_with_replies(inventory, instance, &definition, now)
+                    else {
+                        break;
+                    };
+                    wire.private.extend(adopted);
+                    wire.changed = true;
                 }
             }
         }
-        if !replies.is_empty() {
-            replies.push(self.list_packet());
+        self.reconcile_equipment(inventory.state(), &mut wire);
+        if wire.changed {
+            wire.private.push(self.list_packet());
         }
-        replies
+        wire
     }
 }

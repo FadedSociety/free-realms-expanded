@@ -609,9 +609,10 @@
       "name": "Blast Sphere",
       "items": [
         {
-          "item_id": 3074,
+          "item_id": 10520,
           "count": 3,
-          "name_id": 37409
+          "name_id": 37409,
+          "previous_offer_id": 3074
         }
       ],
       "source": "profile",
@@ -625,7 +626,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered September, 2010; (R) 2 client rows read this name; 3074 picked (section block, the gift variant's no-trade rarity-2 row, rank, lowest id); (R) the client's item is tradeable; the trade window follows the client",
+      "note": "First offered September, 2010. (R) Gift variant 10520 in the 10516-10520 sphere set; captured 10516-10518 are NoTrade. Keep the store version 3074 tradeable.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in September, 2010: Blast Sphere x3"
     },
     {
@@ -657,9 +658,10 @@
       "name": "Flabbergast Sphere",
       "items": [
         {
-          "item_id": 3015,
+          "item_id": 10518,
           "count": 3,
-          "name_id": 36523
+          "name_id": 36523,
+          "previous_offer_id": 3015
         }
       ],
       "source": "profile",
@@ -673,7 +675,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered September, 2010; (R) 2 client rows read this name; 3015 picked (section block, the gift variant's no-trade rarity-2 row, rank, lowest id); (R) the client's item is tradeable; the trade window follows the client",
+      "note": "First offered September, 2010. (R) Gift variant 10518 in the 10516-10520 sphere set; captured 10516-10518 are NoTrade. Keep the store version 3015 tradeable.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in September, 2010: Flabbergast Sphere x3"
     },
     {
@@ -681,9 +683,10 @@
       "name": "Frag Sphere",
       "items": [
         {
-          "item_id": 3025,
+          "item_id": 10519,
           "count": 3,
-          "name_id": 36540
+          "name_id": 36540,
+          "previous_offer_id": 3025
         }
       ],
       "source": "profile",
@@ -697,7 +700,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered September, 2010; (R) 2 client rows read this name; 3025 picked (section block, the gift variant's no-trade rarity-2 row, rank, lowest id); (R) the client's item is tradeable; the trade window follows the client",
+      "note": "First offered September, 2010. (R) Gift variant 10519 in the 10516-10520 sphere set; captured 10516-10518 are NoTrade. Keep the store version 3025 tradeable.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in September, 2010: Frag Sphere x3"
     },
     {
@@ -830,9 +833,10 @@
       "name": "Sleep Sphere",
       "items": [
         {
-          "item_id": 3011,
+          "item_id": 10516,
           "count": 3,
-          "name_id": 36525
+          "name_id": 36525,
+          "previous_offer_id": 3011
         }
       ],
       "source": "profile",
@@ -846,7 +850,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered September, 2010; (R) 2 client rows read this name; 3011 picked (section block, the gift variant's no-trade rarity-2 row, rank, lowest id); (R) the client's item is tradeable; the trade window follows the client",
+      "note": "First offered September, 2010. (R) Gift variant 10516 in the 10516-10520 sphere set; captured 10516-10518 are NoTrade. Keep the store version 3011 tradeable.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in September, 2010: Sleep Sphere x3"
     },
     {
@@ -902,9 +906,10 @@
       "name": "Unmoving Sphere",
       "items": [
         {
-          "item_id": 3013,
+          "item_id": 10517,
           "count": 3,
-          "name_id": 36527
+          "name_id": 36527,
+          "previous_offer_id": 3013
         }
       ],
       "source": "profile",
@@ -918,7 +923,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "first offered September, 2010; (R) 2 client rows read this name; 3013 picked (section block, the gift variant's no-trade rarity-2 row, rank, lowest id); (R) the client's item is tradeable; the trade window follows the client",
+      "note": "First offered September, 2010. (R) Gift variant 10517 in the 10516-10520 sphere set; captured 10516-10518 are NoTrade. Keep the store version 3013 tradeable.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in September, 2010: Unmoving Sphere x3"
     },
     {
@@ -1024,7 +1029,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "movie or TV tie-in: the original never repeated it (Hoodwinked Too © The Weinstein Co.); first offered April, 2011; (R) the outfit as its 3 client pieces; (R) the client's item is tradeable; the trade window follows the client",
+      "note": "movie or TV tie-in: the original never repeated it (Hoodwinked Too © The Weinstein Co.); first offered April, 2011; Fanbyte: Cannot Trade on each of the three redeemed posters.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in April, 2011: Hoodwinked Poster Pack (Hoodwinked Too © The Weinstein Co.)"
     },
     {
@@ -1096,7 +1101,7 @@
       "stock_per_event": null,
       "per_player": null,
       "stock_group": null,
-      "note": "movie or TV tie-in: the original never repeated it (ThunderCats © Warner Brothers); first offered July, 2011; (R) the client's item is tradeable; the trade window follows the client",
+      "note": "movie or TV tie-in: the original never repeated it (ThunderCats © Warner Brothers); first offered July, 2011; Fanbyte: Cannot Trade on the ThunderCats Poster.",
       "evidence": "https://eq2.fanbyte.com/wiki/Free_Items_(FR) 'All Known Free Items', Started Appearing in July, 2011: ThunderCats Poster (ThunderCats © Warner Brothers); https://freerealms.fandom.com/wiki/Category:Promotional: Thundercats Poster"
     },
     {

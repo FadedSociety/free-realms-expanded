@@ -238,10 +238,10 @@ fn log_refused_entry(entry: i32, error: &io::Error) {
 }
 
 impl Gameplay {
-    /// T524: deterministic collection-node rolls for tests and offline fixtures. `Gameplay::load`
-    /// seeds the per-player stream from OS entropy and the request path never calls this, so no
-    /// client value can reach a roll.
+    /// Deterministic node and pet treasure rolls for offline fixtures only. The request path
+    /// never calls this; the two production streams use independent OS entropy.
     pub fn seed_collection_rolls(&mut self, seed: u64) {
+        self.pets.set_treasure_seed(seed);
         if let Some(nodes) = self.gathering_nodes.as_mut() {
             nodes.seed_rolls(seed);
         }
@@ -285,7 +285,7 @@ impl Gameplay {
             .zip(character.position)
             .map(|(a, b)| (a - b).powi(2))
             .sum();
-        let denied = if self.activity_busy() {
+        let denied = if self.blocks_exploration_coin() {
             Some(Denied::Busy)
         } else if character.zone_id != OPEN_WORLD_ZONE
             || !(reach <= world.coins.pickup_range().powi(2))
@@ -416,6 +416,30 @@ impl Gameplay {
         }
     }
 
+    fn material_room<'a>(
+        encounter: Option<&'a EncounterEngine>,
+        profiles: Option<&Profiles>,
+    ) -> Option<(&'a crate::encounter::ActiveEncounter, i32)> {
+        let engine = encounter?;
+        let state = engine.state();
+        let run = state.active.as_ref()?;
+        if run.phase != crate::encounter::EncounterPhase::Fighting
+            || state.player_health == 0
+            || engine.in_rehearsal()
+        {
+            return None;
+        }
+        Some((run, profiles?.active()))
+    }
+
+    pub(super) fn sync_dungeon_materials(&mut self, out: &mut Outcome) -> io::Result<()> {
+        let (Some(nodes), Some(view)) = (&mut self.gathering_nodes, &mut self.npc_visibility) else {
+            return Ok(());
+        };
+        let room = Self::material_room(self.encounter.as_ref(), self.profiles.as_ref());
+        nodes.sync_materials(room, view, &mut out.replies)
+    }
+
     /// T524: a 26/8 click on a sparkling collection node (the caller matched the guid with
     /// `GatheringNodes::is_collect` and validated the request). The node's pool yields one
     /// item; the item's catalogue entry is recorded through the same shared ledger path as a
@@ -428,25 +452,24 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
-        let denied = self.gathering_nodes.as_ref().and_then(|nodes| {
-            nodes
-                .admit_collect(
-                    target,
-                    character.zone_id,
-                    character.position,
-                    self.activity_busy(),
-                )
-                .err()
-        });
-        if let Some(denied) = denied {
+        let Some(nodes) = &self.gathering_nodes else { return Ok(out) };
+        let fight = nodes.material_fight(target);
+        let busy = if let Some(fight) = fight {
+            let room = Self::material_room(self.encounter.as_ref(), self.profiles.as_ref());
+            !room.is_some_and(|(run, job)| {
+                run.encounter_id == fight && nodes.material_view() == Some((fight, job))
+            }) || !self.encounter.as_ref().is_some_and(|e| e.supports_location(character))
+                || self.busy_except(occupation::Occupation::Encounter)
+        } else {
+            self.activity_busy()
+        };
+        if let Err(denied) = nodes.admit_collect(target, character.zone_id, character.position, busy) {
             out.replies.push(chat::system(&denied.message()));
             return Ok(out);
         }
         // A row that could only repeat an entry this player holds is left out of the draw.
         let ledger = self.progression_extras.collections();
-        let Some((item, row_entry)) = self.gathering_nodes.as_ref().and_then(|nodes| {
-            nodes.collect_drop_skipping(target, |entry| ledger.is_collected(entry))
-        }) else {
+        let Some((item, row_entry)) = nodes.collect_drop_skipping(target, |entry| ledger.is_collected(entry)) else {
             out.replies
                 .push(chat::system("There is nothing new for you here."));
             return Ok(out);
@@ -458,6 +481,10 @@ impl Gameplay {
         };
         // An entry-only row (item 0) fills an entry that has no item definition.
         let item = match i32::try_from(item) {
+            // (R) Building a Better Bow also accepts an Archer Materials find.
+            // Only the live string step disambiguates this otherwise ledger-only roll.
+            Ok(0) if row_entry == Some(1615)
+                && crate::coin_shop::quest_stock_available(45_094, self.npc_quests.as_ref()) => Some(45_094),
             Ok(0) if row_entry.is_some() => None,
             Ok(item) if self.inventory.has_definition(item) => Some(item),
             _ => {
@@ -473,9 +500,14 @@ impl Gameplay {
             refuse("collection_node_no_content", &mut out);
             return Ok(out);
         };
-        let entry = row_entry
-            .filter(|entry| world.catalogue.entry(*entry).is_some())
-            .or_else(|| item.and_then(|item| world.catalogue.entry_for_item(item)));
+        // An explicit entry disambiguates a drop; it must not award an unrelated album
+        // or silently fall back to a different entry when the named one is absent.
+        let entry = match row_entry {
+            Some(id) => world.catalogue.entry(id).and_then(|(entry, _)| {
+                (item.is_none() || entry.item_definition_id == item).then_some(id)
+            }),
+            None => item.and_then(|item| world.catalogue.entry_for_item(item)),
+        };
         let Some(entry) = entry else {
             refuse("collection_node_no_entry", &mut out);
             return Ok(out);
@@ -490,8 +522,12 @@ impl Gameplay {
             ));
             return Ok(out);
         }
-        // Stage the item grant, then its 38/10, then the hide: one commit or none.
+        // The per-instance claim commits together with the item, 38/10 and hide.
         let mut staged = self.clone();
+        if fight.is_some() && !staged.encounter.as_mut().is_some_and(|e| e.take_material_node(target)) {
+            out.replies.push(chat::system(&Denied::Gone.message()));
+            return Ok(out);
+        }
         let mut staged_out = Outcome::default();
         let granted = if grant.is_empty() {
             Ok(())
@@ -542,7 +578,7 @@ impl Gameplay {
     /// collection that maps to a meta collection entry (T522) records that entry too through
     /// the same staged path, and that collection's completion then pays its own reward. An
     /// `Err` may leave `self` half changed; the caller discards the staged copy.
-    fn record_collection_entry(
+    pub(super) fn record_collection_entry(
         &mut self,
         world: &CollectionWorld,
         entry_id: i32,
@@ -601,11 +637,11 @@ impl Gameplay {
             entry_id,
             wire_update: Some(update),
         };
-        let rewards = self.reward_snapshot();
+        let rewards = self.reward_snapshot().with_gender(self.gender);
         let grant = world.catalogue.completion_grant(
             collection.id,
             player_guid,
-            self.gender,
+            rewards.gender,
             &rewards.profiles.unlocked,
             |id| rewards.inventory.has_definition(id),
         );
@@ -615,9 +651,31 @@ impl Gameplay {
             &grant,
             &rewards,
         )?;
+        // The shared applier skips opposite-gender rows in bundles listing both variants.
+        // A collection lists only the selected one: never commit a completion without it.
+        if transition.outcome.completion.is_some()
+            && grant.items.iter().any(|item| {
+                !rewards.inventory.reward_fits_gender(item.definition_id, rewards.gender)
+            })
+        {
+            return Err(GrantFailure::BadItem.into());
+        }
         out.replies.extend(transition.collection_packets);
         if !transition.reward_packets.is_empty() {
             out.replies.extend(transition.reward_packets);
+            // Report the amount actually committed (including boosters), not the
+            // nominal catalogue award or the job equipped at pickup time.
+            for &profile in grant.job_xp.keys() {
+                let previous = rewards.profiles.experience.get(&profile).copied().unwrap_or(0);
+                if let Some(&current) = transition.reward_state.profiles.experience.get(&profile)
+                    && current > previous
+                    && let Some(job) = crate::profiles::job_name(profile)
+                {
+                    out.replies.push(chat::system(&format!(
+                        "Collection complete: +{} {job} XP.", current - previous
+                    )));
+                }
+            }
             self.adopt_reward_state(transition.reward_state, out)?;
         }
         if let Some(done) = &transition.outcome.completion {

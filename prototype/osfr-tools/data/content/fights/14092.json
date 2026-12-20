@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 42169,
   "description_id": 45280,
-  "icon_id": 310,
+  "icon_id": 4540,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -203,6 +203,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 4540 (icon_ui_combatstart_panelgraphic_bandofrobgoblins.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 42169 'Picnic Pandemonium' (title), 45280 (card), objective 45290; icon 310."

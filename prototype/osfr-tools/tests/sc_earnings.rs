@@ -580,12 +580,20 @@ fn first_clear() -> (u32, i32) {
     (ride.dungeon_id, ride.item_id)
 }
 
+/// Stone Heart's Hideaway is seasonal. The clock belongs to the session, not its save.
+fn during_festival(fixture: &fb::Fixture, gateway: &mut Gateway) {
+    let game = gateway.gameplay_mut().unwrap();
+    game.set_world_dir(Some(fixture.root.join("world"))).unwrap();
+    game.set_event_clock(Some(1_771_070_400_000)); // 2026-02-14 12:00 UTC
+}
+
 /// A level-20 Brawler beside the first-clear dungeon's marker (any level gate is below 20; the
 /// gate itself is pinned by `dungeon_stone_heart`).
 fn hardest_session(fixture: &fb::Fixture, guid: u64) -> Gateway {
     let file = fb::battles();
     let row = fb::battle(&file, first_clear().0);
     let mut gateway = fixture.gateway(fb::position(&row["spawner"]["position"]), guid);
+    during_festival(fixture, &mut gateway);
     assert!(fb::send(&mut gateway, &fb::switch_job(BRAWLER), 300).state_changed);
     fb::send(&mut gateway, &chat::local_request("realm level 20"), 350);
     assert_eq!(fb::level(&gateway, BRAWLER), 20);
@@ -727,6 +735,7 @@ fn an_owned_ride_pays_its_marketplace_value_and_leaving_early_pays_nothing() {
         state.inventory.items.push(fb::stack(id, ride, 1));
         state.inventory.next_instance_id = Some(i64::from(id) + 1);
     });
+    during_festival(&fixture, &mut gateway);
     assert_eq!(rides_owned(&gateway, ride), 1);
 
     let file = fb::battles();
@@ -795,6 +804,7 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
     let mut gateway = fb::reopen_with(&fixture, &seed, "full.json", 400, |state| {
         state.inventory = fb::full_bag(&state.inventory, 99, dungeon, fb::PrizeStacks::MakeRoom);
     });
+    during_festival(&fixture, &mut gateway);
     assert_eq!(
         gateway.snapshot().gameplay.unwrap().inventory.items.len(),
         99
@@ -820,6 +830,7 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
         let keep = state.inventory.items.len() - 3;
         state.inventory.items.truncate(keep);
     });
+    during_festival(&fixture, &mut gateway);
     let (now, replies) = win_hardest_replies(&mut gateway, now + 1_000);
     let second = saved_wallet(&gateway).expect("the second win pays");
     assert_eq!(

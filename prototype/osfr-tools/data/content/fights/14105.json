@@ -4,32 +4,37 @@
   "kind": "battle",
   "title_id": 141038,
   "description_id": 141355,
-  "icon_id": 313,
+  "icon_id": 11413,
   "difficulty": 5,
   "entry": {
     "min_combat_level": 13,
     "starter": {
-      "definition": "b5_vengeful_wraith",
+      "definition": "lukov",
       "at": [
-        -2401.75,
-        -23.98,
-        1231.56
+        -2488.4,
+        -0.352,
+        1310.2
       ],
-      "roam": 5
+      "roam": 0
     }
   },
   "place": {
     "zone": 1249,
     "arena": "bs_random_encounter_01",
     "arrive": [
-      143.66,
-      2.9,
-      135.52
+      105,
+      4.2,
+      160
     ],
     "exit_door": [
-      138.36,
-      2.85,
-      146.43
+      140,
+      3.62,
+      153
+    ],
+    "heading": [
+      1,
+      0,
+      0
     ]
   },
   "rules": {
@@ -51,206 +56,303 @@
       "name": "Vengeful Wraith",
       "name_id": 141352,
       "model_id": 751,
+      "rank": "normal",
+      "behaviour": {
+        "preset": "field_roamer",
+        "attack_ms": 2300
+      }
+    },
+    "lukov": {
+      "definition_id": 1410502,
+      "name": "Lukov",
+      "name_id": 78458,
+      "model_id": 404,
       "rank": "normal"
     },
-    "w58b_tormented_spirit": {
-      "definition_id": 930044,
-      "name": "Tormented Spirit",
-      "name_id": 76190,
-      "model_id": 10,
-      "rank": "normal"
+    "traveler": {
+      "name": "Traveler",
+      "name_id": 139314,
+      "model_id": 505,
+      "side": "ally"
     }
   },
-  "actors": {},
   "points": {
-    "w1_b5_vengeful_wraith": [
+    "relic": [
       [
-        120.6,
-        3.26,
-        130.26
-      ],
-      [
-        117.31,
-        2.87,
-        133.89
-      ],
-      [
-        118.64,
-        3.04,
-        127.44
-      ]
-    ],
-    "w2_b5_vengeful_wraith": [
-      [
-        118.66,
-        3.31,
-        160.17
-      ],
-      [
-        116.16,
-        1.92,
-        142.21
-      ],
-      [
-        124.13,
-        3.36,
-        150.81
-      ],
-      [
-        141.15,
-        2.78,
-        177.67
-      ]
-    ],
-    "w3_b5_vengeful_wraith": [
-      [
-        148.18,
-        4.03,
-        160.29
-      ],
-      [
-        155.19,
-        4.1,
-        150.67
-      ],
-      [
-        166.77,
-        4.89,
-        134.0
-      ]
-    ],
-    "w3_w58b_tormented_spirit": [
-      [
-        152.18,
-        2.14,
-        168.11
-      ],
-      [
-        170.94,
-        4.45,
-        135.17
-      ],
-      [
-        181.83,
-        3.33,
-        161.93
-      ]
-    ],
-    "w4_b5_vengeful_wraith": [
-      [
-        111.0,
-        2.93,
-        131.94
-      ],
-      [
-        104.97,
-        4.14,
-        139.85
-      ],
-      [
-        119.3,
-        3.32,
-        151.85
-      ],
-      [
-        108.21,
-        3.57,
-        141.34
-      ],
-      [
-        119.05,
-        1.84,
-        141.14
+        178,
+        4.84,
+        155
       ]
     ]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_vengeful_wraith",
-          "count": 3,
-          "at": "w1_b5_vengeful_wraith"
-        }
+  "actors": {
+    "wraith_01": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        113,
+        2.71,
+        139
       ]
     },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_vengeful_wraith",
-          "count": 4,
-          "at": "w2_b5_vengeful_wraith"
-        }
+    "wraith_02": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        124,
+        3.13,
+        135
       ]
     },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_vengeful_wraith",
-          "count": 3,
-          "at": "w3_b5_vengeful_wraith"
-        },
-        {
-          "definition": "w58b_tormented_spirit",
-          "count": 3,
-          "at": "w3_w58b_tormented_spirit"
-        }
+    "wraith_03": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        124,
+        4.28,
+        118
       ]
     },
-    {
-      "id": "w4",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_vengeful_wraith",
-          "count": 5,
-          "at": "w4_b5_vengeful_wraith"
-        }
+    "wraith_04": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        147,
+        2.87,
+        136
       ]
+    },
+    "wraith_05": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        160,
+        4.3,
+        135
+      ]
+    },
+    "wraith_06": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        144,
+        3.45,
+        146
+      ]
+    },
+    "wraith_07": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        154,
+        4.37,
+        154
+      ]
+    },
+    "wraith_08": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        150,
+        3.12,
+        166
+      ]
+    },
+    "wraith_09": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        163,
+        2.75,
+        189
+      ]
+    },
+    "wraith_10": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        154,
+        3.6,
+        182
+      ]
+    },
+    "wraith_11": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        138,
+        3.53,
+        177
+      ]
+    },
+    "wraith_12": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        130,
+        3.73,
+        177
+      ]
+    },
+    "wraith_13": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        130,
+        2.83,
+        185
+      ]
+    },
+    "wraith_14": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        146,
+        3.62,
+        198
+      ]
+    },
+    "wraith_15": {
+      "definition": "b5_vengeful_wraith",
+      "at": [
+        117,
+        4.7,
+        198
+      ]
+    },
+    "speaker": {
+      "definition": "lukov",
+      "side": "ally",
+      "dormant": true,
+      "at": "relic",
+      "heading": -1.78
+    },
+    "lukov": {
+      "definition": "lukov",
+      "dormant": true,
+      "at": "relic",
+      "heading": -1.78,
+      "behaviour": {
+        "rules": [
+          {
+            "id": "fall",
+            "when": {
+              "died": {}
+            },
+            "do": [
+              {
+                "set": {
+                  "disposition": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "traveler": {
+      "definition": "traveler",
+      "at": [
+        179,
+        3.12,
+        161
+      ],
+      "heading": -2.976,
+      "dormant": true,
+      "pose": {
+        "animation": 1401,
+        "effect": 15223,
+        "effect_from": "speaker"
+      }
     }
-  ],
+  },
   "objectives": [
     {
-      "id": "waves",
+      "id": "wraiths",
       "kind": "defeat",
       "text_id": 141356,
       "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3",
-          "w4"
-        ]
+        "definition": "b5_vengeful_wraith"
       },
       "primary": true
     }
   ],
-  "script": [],
+  "script": [
+    {
+      "id": "reveal",
+      "when": {
+        "objective_done": {
+          "id": "wraiths"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:speaker"
+          }
+        },
+        {
+          "wake": {
+            "tag": "actor:traveler"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confront",
+      "when": {
+        "player_within": {
+          "point": "relic",
+          "m": 7
+        }
+      },
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:speaker",
+            "min": 1
+          }
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "on": "actor:traveler",
+          "effect": {
+            "id": 15972
+          },
+          "wait_ms": 2000
+        },
+        {
+          "on": "actor:traveler",
+          "leave": {
+            "ms": 0
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:speaker",
+          "say": {
+            "text_id": 384198
+          },
+          "wait_ms": 1000
+        },
+        {
+          "on": "actor:speaker",
+          "say": {
+            "text_id": 384208
+          },
+          "wait_ms": 4000
+        },
+        {
+          "on": "actor:speaker",
+          "say": {
+            "text_id": 384209
+          },
+          "wait_ms": 4000
+        },
+        {
+          "on": "actor:speaker",
+          "leave": {
+            "ms": 0
+          },
+          "wait_ms": 6000
+        },
+        {
+          "wake": {
+            "tag": "actor:lukov"
+          }
+        }
+      ]
+    }
+  ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -481,29 +583,58 @@
     "wheel_coins": 26
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 141038 'Wraiths of Wrath!' (title), 141355 (card), objective 141356; icon 313."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-2401.75, -23.98, 1231.56]: BJX fork Battles.lua:85 (BJX fork Npcs.json Id 46258, wraith_m_cloakedskelly.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 93: scene bs_random_encounter_01, entry, exit, 4 waves, 18 spawns ({'Vengeful Wraith': 15, 'Tormented Spirit': 3})."
+      "kind": "wiki",
+      "evidence": "Fanbyte Wraiths of Wrath! and Consumed by the Past: click Lukov in front of the huge standalone gravestone further east. Only during this quest; the prize without Lukov permits a retry."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 93 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1249 is the entrances table's row for bs_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "evidence": "(R) Largest isolated gravestone measured in the area. Position 2.5 m in front on the approach side, stationary facing the path. Body from Legacy 1548; no footage of this approach."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) b5_vengeful_wraith: kill-credit id 1410501; body and name from the BJX fork's Npcs.json Id 46180 (wraith_m_cloakedskelly.adr, name id 141352), the fork's choice, not a captured one."
+      "evidence": "(R) BJX Resources/Battles.json 93 and the registered original minimap support bs_random_encounter_01. This scene still needs one native load for visual verification."
+    },
+    {
+      "kind": "video",
+      "evidence": "8F4ZomE2kxI 0:00–0:06: one 0/15 goal, west, central and east markers already present. 0:24 two down, 2:46 eight down, 4:42 fourteen down. Last Vengeful Wraith at 4:54 completes the goal before Lukov speaks. Exit marker 4:58–5:52, door taken at 5:54."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Opening dots split across the first four frames, registered to bs_random_encounter_01 (HUD centre 1173,92; about 0.625 horizontal and 0.563 vertical pixels/m). Entry approximates the first position, exit the post-clear marker. Adjusted to dry ground in Studio. Local pursuit and swing interval inferred; model 751 and credit 1410501 retained from the previous Vengeful Wraith."
     },
     {
       "kind": "wiki",
       "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Wraiths of Wrath (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Wraiths_of_Wrath_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    },
+    {
+      "kind": "video",
+      "evidence": "8F4ZomE2kxI 4:54 primary complete, 5:02 Lukov beyond the Traveler. At 5:08 / 5:12 / 5:16 his name stays white through the three speech bubbles (Global.Text 384198, 384208, 384209). Hostile by 5:32; Return to Iliya at 5:40."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Fanbyte Consumed by the Past: clear all Wraiths, then approach Lukov. The player can leave with the battle prize without confronting him."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Actor 404, name 78458 from Blackspore Lukov (Legacy 1548). The fallen tree, measured approach and dry shelf inform position and facing. Seven metre trigger, opening pause, last line to combat delay (gap in footage), rank and kill id are inferred."
+    },
+    {
+      "kind": "video",
+      "evidence": "8F4ZomE2kxI 4:58–5:04 purple tether and blue lights between Lukov and the bent Traveler in a pale knit hat, backpack and blue hoodie. 5:06 branching blue burst, 5:08 only the trail remains. At 5:40 Lukov’s name turns white before he falls."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 139314, 384161, 384218 and 384409: Traveler, drain event, model change and cleanup. Models 505/557 use the same human_m_freestyle_11.agr (snow knit hat, raincloud hoodie, navy trousers, backpack). Effect 15223 links both SPINEUPPER bones via 16450; 15972 uses COG_UPPER blue starburst and forked lightning 21478/21479."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Traveler pose, tint, beam direction and effect IDs from visible cues, not a packet capture. Position on the dry bank to the right of the registered 5:04 approach. Burst at +2s, departure at +3s and first speech at +4s. No subsequent Traveler body visible. Legacy Lukov 404 has a pointed cap absent in the film."
     }
   ]
 }

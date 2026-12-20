@@ -2861,6 +2861,10 @@
    "reason": "In no item table the server ships (review 2026-11-09): held back until a native run shows the client draws this pet's card and actor."
   },
   {
+   "item_id": 910228,
+   "reason": "Rescue in the Ruins awards the Cactoid Pet Pal directly (Fanbyte fr_item_Cactoid_c07cabed). The bag search adopts it; a quest counter would award a second pet."
+  },
+  {
    "item_id": 911019,
    "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
   },

@@ -1,3 +1,6 @@
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
+
 use osfr_tools::{content, inventory, opening, profiles, quest_engine, rewards, startup_world};
 
 use content::ContentDb;
@@ -116,6 +119,24 @@ fn opening_fixture() -> PathBuf {
 
 fn split_quest_directory() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/quests")
+}
+
+// The catalogue packet tests own a character bag/book too. An authored supply must actually
+// be delivered before the engine can emit that quest's activation packets.
+fn supply_sink() -> impl FnMut(&content::QuestAcceptance) -> std::io::Result<()> {
+    let mut bag = None;
+    let mut book = BTreeSet::<u32>::new();
+    move |grant| {
+        if !grant.items.is_empty() {
+            let bag = bag.get_or_insert_with(|| {
+                Inventory::load(npc_quest_chain::reference_with_reward_items(), None).unwrap()
+            });
+            let rows: Vec<_> = grant.items.iter().map(|i| (i.definition_id, i.count)).collect();
+            bag.grant_bundle(0, &rows)?;
+        }
+        book.extend(grant.recipe_ids.iter().copied());
+        Ok(())
+    }
 }
 
 fn eligibility(limit: usize) -> CharacterEligibility {
@@ -448,6 +469,36 @@ fn prerequisite_level_job_member_and_limit_gates_are_server_owned() {
         QuestEngine::new(CHARACTER, definitions, qualified_context, Some(saved)).unwrap();
     assert!(qualified.offer(2, 2).changed);
     assert_eq!(reward_state.inventory.state().coins, 0);
+}
+
+#[test]
+fn mixed_gather_order_survives_reload_and_does_not_prepay_a_second_order() {
+    let gather = |id, resource_id| objective(id, 2, ObjectiveKind::GatherResource { resource_id });
+    let talk = QuestEvent::TalkToNpc { npc_id: 9 };
+    let mut quest = definition(77, 7, 9, vec![
+        objective(1, 1, ObjectiveKind::FinishMinigame { minigame_id: 109 }),
+        gather(2, 2889), gather(3, 2875), gather(4, 2875),
+        objective(5, 1, ObjectiveKind::TalkToNpc { npc_id: 9 }),
+    ], 0);
+    quest.ordered = true;
+    let mut engine = QuestEngine::new(CHARACTER, vec![quest.clone()], eligibility(8), None).unwrap();
+    engine.offer(77, 7);
+    engine.accept(77);
+    let harvest = |resource_id| QuestEvent::GatherResource { resource_id, quantity: 5, game_id: None };
+    assert!(!engine.on_event(harvest(2875)).unwrap().changed);
+    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 109 }).unwrap();
+    engine.on_event(harvest(2875)).unwrap();
+    assert_eq!(engine.progress(77).unwrap().counts, [1, 0, 2, 0, 0]);
+    let mut engine = QuestEngine::new(
+        CHARACTER, vec![quest], eligibility(8), Some(engine.state().clone()),
+    ).unwrap();
+    assert_eq!(engine.current_objectives(77).iter().map(|o| o.id).collect::<Vec<_>>(), [2]);
+    assert!(!engine.on_event(harvest(2875)).unwrap().changed);
+    assert!(engine.on_event(harvest(2889)).unwrap().activated_step());
+    assert!(!engine.on_event(talk.clone()).unwrap().changed);
+    assert!(engine.on_event(harvest(2875)).unwrap().activated_step());
+    assert!(engine.on_event(talk).unwrap().changed);
+    assert_eq!(engine.state().pending_turnin, Some(77));
 }
 
 #[test]
@@ -871,8 +922,8 @@ fn split_regional_quest_catalogue_accepts_and_restores_an_npc_offer() {
     let giver_npc_id = quest["giver_npc_id"].as_u64().unwrap();
     let offer = engine.offer(quest_id, giver_npc_id);
     assert!(offer.changed);
-    let accepted = engine.accept(quest_id);
-    assert!(accepted.changed);
+    let accepted = engine.accept_with(quest_id, supply_sink());
+    assert!(accepted.changed && accepted.denial.is_none());
     let packet = engine.quest_add_packet(quest_id).unwrap();
     assert_eq!(&packet[..6], &[49, 0, 3, 0, 0, 0]);
     assert!(packet.len() >= 6 + 4 * 3 + 1);
@@ -914,6 +965,7 @@ fn enabled_split_quests_send_their_goal_text_and_live_keys() {
         .collect();
     files.sort();
     let mut checked = 0;
+    let mut give = supply_sink();
     for path in files {
         let document: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
         for quest in document["records"].as_array().unwrap() {
@@ -922,8 +974,8 @@ fn enabled_split_quests_send_their_goal_text_and_live_keys() {
             }
             let quest_id = quest["id"].as_u64().unwrap() as u32;
             assert!(engine.dev_mark_offered(quest_id), "quest {quest_id} offers");
-            let accepted = engine.accept(quest_id);
-            assert!(accepted.changed, "quest {quest_id} accepts");
+            let accepted = engine.accept_with(quest_id, &mut give);
+            assert!(accepted.changed && accepted.denial.is_none(), "quest {quest_id}: {:?}", accepted.denial);
             let record = engine.quest_add_packet(quest_id).unwrap();
             let dword = |at: usize| u32::from_le_bytes(record[at..at + 4].try_into().unwrap());
             let goals = quest["objectives"].as_array().unwrap();

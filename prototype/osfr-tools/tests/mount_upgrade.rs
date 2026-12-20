@@ -299,6 +299,137 @@ fn a_saddle_upgrades_an_owned_winged_ride() {
 }
 
 #[test]
+fn earned_chrome_drake_training_follows_one_row_through_automount_and_reload() {
+    const CHROME_DRAKE: i32 = 79_454;
+    const TWIN: i32 = DRAGON_ROW + 10;
+    let mut game = game_with(&[
+        (CHROME_DRAKE, DRAGON_ROW, 1),
+        (CHROME_DRAKE, TWIN, 1),
+        (SADDLE, SADDLE_ROW, 1),
+    ]);
+    ride(&mut game, TWIN, NOW);
+    assert_eq!(game.mounted_speed(), Some(12.5));
+    let upgraded = game
+        .handle_in_world(&upgrade(TWIN, SADDLE), &who(), NOW + 20)
+        .unwrap();
+    assert_eq!(upgrade_reply(&upgraded), Some(TWIN));
+    let list = upgraded.replies.iter().find(|p| p.starts_with(&[168, 0, 5])).unwrap();
+    assert_eq!(roster_rows(list), [(DRAGON_ROW, true, false), (TWIN, true, true)]);
+
+    // 168/15 immediately triggers a put-away and re-summon, even inside the click debounce.
+    game.handle_in_world(&[168, 0, 3], &who(), NOW + 30).unwrap();
+    let boarded = ride(&mut game, TWIN, NOW + 40);
+    assert_eq!(owner_updates(&boarded), vec![(OWNER, ride_block(TRAINED_BLOCK))]);
+
+    let saved = game.state();
+    assert_eq!(saved.upgraded_rides, BTreeSet::from([TWIN]));
+    let mut reloaded = Gameplay::load(&content(), Some(saved)).unwrap();
+    reloaded.initialize_world(&who(), 0).unwrap();
+    assert!(!reloaded.is_mounted());
+    ride(&mut reloaded, DRAGON_ROW, NOW);
+    assert_eq!(reloaded.mounted_speed(), Some(12.5));
+    ride(&mut reloaded, TWIN, NOW + 2_000);
+    assert_eq!(reloaded.mounted_speed(), Some(18.0));
+}
+
+#[test]
+fn a_banked_or_applied_saddle_cannot_mask_a_spendable_copy() {
+    let mut game = game_with_edit(
+        &[
+            (SCALED_DRAGON, DRAGON_ROW, 1),
+            (SADDLE, SADDLE_ROW, 2),
+            (SADDLE, SPARE_SADDLE_ROW, 1),
+        ],
+        |state| {
+            let first = state.inventory.items.iter_mut().find(|i| i.id == SADDLE_ROW).unwrap();
+            first.stored_count = 1;
+            first.consumed_count = 1;
+        },
+    );
+    for request in [check_item(SADDLE_ROW), use_item(SADDLE_ROW)] {
+        let out = game.handle_in_world(&request, &who(), NOW).unwrap();
+        assert!(notice(&out));
+        assert!(!out.changed);
+    }
+    let out = game.handle_in_world(&upgrade(DRAGON_ROW, SADDLE), &who(), NOW + 1).unwrap();
+    assert_eq!(upgrade_reply(&out), Some(DRAGON_ROW));
+    let held = &game.inventory_state().items;
+    assert!(!held.iter().any(|i| i.id == SPARE_SADDLE_ROW));
+    let first = held.iter().find(|i| i.id == SADDLE_ROW).unwrap();
+    assert_eq!((first.count, first.stored_count, first.consumed_count), (2, 1, 1));
+}
+
+#[test]
+fn parachute_glide_tracks_the_active_outfit_and_returns_after_a_fire_hawk() {
+    const PARACHUTE: i32 = 18_092;
+    const CHUTE_ROW: i32 = DRAGON_ROW + 20;
+    const HAWK_ROW: i32 = DRAGON_ROW + 21;
+    const PROFILE: i32 = 1;
+    let mut game = game_with_edit(
+        &[(PARACHUTE, CHUTE_ROW, 1), (78_397, HAWK_ROW, 1), (WOLF, WOLF_ROW, 1)],
+        |state| {
+            let profiles = state.profiles.as_mut().unwrap();
+            profiles.unlocked.insert(PROFILE);
+            profiles.active = PROFILE;
+        },
+    );
+    assert_eq!(Gameplay::speed_modifiers(Some(&game)).mount_multiplier, 1.0);
+    let equip = [
+        vec![42, 0, 3, 0],
+        CHUTE_ROW.to_le_bytes().to_vec(),
+        PROFILE.to_le_bytes().to_vec(),
+        6_i32.to_le_bytes().to_vec(),
+    ].concat();
+    game.handle_in_world(&equip, &who(), NOW).unwrap();
+    let glide = ride_block([8.0, 8.0, 2.0, 18.0, 0.75, 4.0, 1.0, 4.0, 0.0]);
+    let worn = game.settle_mounts(&who(), false);
+    assert_eq!(owner_updates(&worn), vec![(OWNER, glide[1..].to_vec())]);
+    assert!(owner_updates(&game.settle_mounts(&who(), false)).is_empty());
+    assert_eq!(game.mounted_speed(), None);
+    assert_eq!(Gameplay::speed_modifiers(Some(&game)).mount_multiplier, 1.8);
+
+    let saved = game.state();
+    let mut inactive = saved.clone();
+    let profiles = inactive.profiles.as_mut().unwrap();
+    profiles.unlocked.insert(43);
+    profiles.active = 43;
+    let mut other = Gameplay::load(&content(), Some(inactive)).unwrap();
+    other.initialize_world(&who(), 0).unwrap();
+    assert_eq!(Gameplay::speed_modifiers(Some(&other)).mount_multiplier, 1.0);
+
+    let mut reloaded = Gameplay::load(&content(), Some(saved)).unwrap();
+    assert!(owner_updates(&reloaded.settle_mounts(&who(), false)).is_empty());
+    let login = reloaded.initialize_world(&who(), 0).unwrap();
+    assert!(
+        login.replies.iter().filter_map(|p| stat_update(p))
+            .any(|(guid, stats)| guid == OWNER && stats == glide[1..])
+    );
+    let wolf = ride(&mut reloaded, WOLF_ROW, NOW);
+    assert_eq!(owner_updates(&wolf), vec![(OWNER, ride_block(TRAINED_BLOCK))]);
+    assert_eq!(reloaded.mounted_speed(), Some(18.0));
+    let hawk = ride(&mut reloaded, HAWK_ROW, NOW + 2_000);
+    assert_eq!(owner_updates(&hawk), vec![(
+        OWNER,
+        ride_block([12.5, 12.0, 6.0, 22.0, 0.75, 3.0, 1.0, 4.0, 5.0])
+    )]);
+    assert_eq!(reloaded.mounted_speed(), Some(22.0));
+    let ended = reloaded.handle_in_world(&[168, 0, 3], &who(), NOW + 2_100).unwrap();
+    assert_eq!(owner_updates(&ended), vec![(OWNER, glide)]);
+    assert!(reloaded.state().upgraded_rides.is_empty());
+
+    let remove = [
+        vec![42, 0, 2, 0],
+        6_i32.to_le_bytes().to_vec(),
+        PROFILE.to_le_bytes().to_vec(),
+    ]
+    .concat();
+    reloaded.handle_in_world(&remove, &who(), NOW + 2_200).unwrap();
+    let off = reloaded.settle_mounts(&who(), false);
+    assert_eq!(owner_updates(&off), vec![(OWNER, ride_block([0.0; 9])[1..].to_vec())]);
+    assert_eq!(Gameplay::speed_modifiers(Some(&reloaded)).mount_multiplier, 1.0);
+}
+
+#[test]
 fn a_repeat_upgrade_is_refused_and_consumes_nothing() {
     // Canary: drop the `AlreadyUpgraded` guard in `MountService::upgrade_plan` and this test
     // fails by consuming the second saddle.

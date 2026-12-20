@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "id": 14113,
+  "kind": "battle",
+  "title_id": 427849,
+  "description_id": 4732,
+  "icon_id": 94,
+  "difficulty": 1,
+  "entry": {
+    "min_combat_level": 1,
+    "starter": {
+      "definition": "cakeling",
+      "at": [
+        -1031,
+        -30.75,
+        -548
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "arrive": [
+      137,
+      -0.1,
+      144
+    ],
+    "exit_door": [
+      133,
+      -0.2,
+      154
+    ]
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "cakeling": {
+      "definition_id": 930029,
+      "name": "Cakeling",
+      "name_id": 6215,
+      "model_id": 152,
+      "rank": "tough",
+      "behaviour": {
+        "stance": {"move": "hold", "attack": "melee"},
+        "rules": [
+          {"id": "approach", "when": {"player_within": {"m": 9}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true},
+          {"id": "provoke", "when": {"hit": {}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true}
+        ]
+      },
+      "max_health": 2800
+    },
+    "cake": {
+      "definition_id": 1411301,
+      "name": "Birthday Cake",
+      "name_id": 427853,
+      "model_id": 2090,
+      "rank": "object",
+      "side": "ally",
+      "max_health": 100,
+      "scale": 0.38
+    }
+  },
+  "actors": {
+    "cake_1": {
+      "definition": "cake",
+      "at": [
+        137,
+        0.7,
+        126
+      ],
+      "consume": {
+        "pressure": {
+          "within": 4.0,
+          "damage": 1,
+          "every_ms": 1500
+        },
+        "status": "super_size",
+        "scale": 1.65
+      }
+    },
+    "batch_1_1": {
+      "definition": "cakeling",
+      "at": [
+        139,
+        0.725,
+        127
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_1_2": {
+      "definition": "cakeling",
+      "at": [
+        135,
+        0.8,
+        125
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_1_3": {
+      "definition": "cakeling",
+      "at": [
+        136,
+        0.7,
+        128
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_1_4": {
+      "definition": "cakeling",
+      "at": [
+        138,
+        0.8,
+        124
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "cake_2": {
+      "definition": "cake",
+      "at": [
+        116,
+        0.4,
+        145
+      ],
+      "consume": {
+        "pressure": {
+          "within": 4.0,
+          "damage": 1,
+          "every_ms": 1500
+        },
+        "status": "super_size",
+        "scale": 1.65
+      }
+    },
+    "batch_2_1": {
+      "definition": "cakeling",
+      "at": [
+        118,
+        0.2,
+        146
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_2_2": {
+      "definition": "cakeling",
+      "at": [
+        114,
+        0.6,
+        144
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_2_3": {
+      "definition": "cakeling",
+      "at": [
+        115,
+        0.2,
+        147
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_2_4": {
+      "definition": "cakeling",
+      "at": [
+        117,
+        0.625,
+        143
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "cake_3": {
+      "definition": "cake",
+      "at": [
+        156,
+        0.6,
+        154
+      ],
+      "consume": {
+        "pressure": {
+          "within": 4.0,
+          "damage": 1,
+          "every_ms": 1500
+        },
+        "status": "super_size",
+        "scale": 1.65
+      }
+    },
+    "batch_3_1": {
+      "definition": "cakeling",
+      "at": [
+        158,
+        0.6,
+        155
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_3_2": {
+      "definition": "cakeling",
+      "at": [
+        154,
+        0.4,
+        153
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_3_3": {
+      "definition": "cakeling",
+      "at": [
+        155,
+        0.5,
+        156
+      ],
+      "tags": [
+        "eaters"
+      ]
+    },
+    "batch_3_4": {
+      "definition": "cakeling",
+      "at": [
+        157,
+        0.5,
+        152
+      ],
+      "tags": [
+        "eaters"
+      ]
+    }
+  },
+  "objectives": [
+    {
+      "id": "cakelings",
+      "kind": "defeat",
+      "text_id": 427929,
+      "target": {
+        "tag": "eaters"
+      },
+      "primary": true
+    }
+  ],
+  "script": [],
+  "rewards": {
+    "coins": 15,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 77438,
+        "name_id": 14573,
+        "icon_id": 6363,
+        "job": 2
+      },
+      {
+        "item_id": 77435,
+        "name_id": 14570,
+        "icon_id": 6361,
+        "job": 2
+      },
+      {
+        "item_id": 9092,
+        "name_id": 19956,
+        "icon_id": 6398,
+        "job": 2
+      },
+      {
+        "item_id": 9094,
+        "name_id": 19958,
+        "icon_id": 6400,
+        "job": 2
+      },
+      {
+        "item_id": 9097,
+        "name_id": 19961,
+        "icon_id": 6403,
+        "job": 2
+      },
+      {
+        "item_id": 77439,
+        "name_id": 14574,
+        "icon_id": 6364,
+        "job": 11
+      },
+      {
+        "item_id": 77440,
+        "name_id": 14575,
+        "icon_id": 6365,
+        "job": 11
+      },
+      {
+        "item_id": 9097,
+        "name_id": 19961,
+        "icon_id": 6403,
+        "job": 11
+      },
+      {
+        "item_id": 9098,
+        "name_id": 19962,
+        "icon_id": 6404,
+        "job": 11
+      },
+      {
+        "item_id": 77457,
+        "name_id": 5723,
+        "icon_id": 6405,
+        "job": 11
+      },
+      {
+        "item_id": 77456,
+        "name_id": 5721,
+        "icon_id": 6397,
+        "job": 12
+      },
+      {
+        "item_id": 77442,
+        "name_id": 4974,
+        "icon_id": 922,
+        "job": 12
+      },
+      {
+        "item_id": 77440,
+        "name_id": 14575,
+        "icon_id": 6365,
+        "job": 12
+      },
+      {
+        "item_id": 9096,
+        "name_id": 19960,
+        "icon_id": 6402,
+        "job": 12
+      },
+      {
+        "item_id": 77457,
+        "name_id": 5723,
+        "icon_id": 6405,
+        "job": 12
+      },
+      {
+        "item_id": 77436,
+        "name_id": 14571,
+        "icon_id": 6362,
+        "job": 32
+      },
+      {
+        "item_id": 77439,
+        "name_id": 14574,
+        "icon_id": 6364,
+        "job": 32
+      },
+      {
+        "item_id": 9093,
+        "name_id": 19957,
+        "icon_id": 6399,
+        "job": 32
+      },
+      {
+        "item_id": 9095,
+        "name_id": 19959,
+        "icon_id": 6401,
+        "job": 32
+      },
+      {
+        "item_id": 9098,
+        "name_id": 19962,
+        "icon_id": 6404,
+        "job": 32
+      },
+      {
+        "item_id": 77436,
+        "name_id": 14571,
+        "icon_id": 6362,
+        "job": 35
+      },
+      {
+        "item_id": 77435,
+        "name_id": 14570,
+        "icon_id": 6361,
+        "job": 35
+      },
+      {
+        "item_id": 9093,
+        "name_id": 19957,
+        "icon_id": 6399,
+        "job": 35
+      },
+      {
+        "item_id": 9092,
+        "name_id": 19956,
+        "icon_id": 6398,
+        "job": 35
+      },
+      {
+        "item_id": 77456,
+        "name_id": 5721,
+        "icon_id": 6397,
+        "job": 35
+      },
+      {
+        "item_id": 77438,
+        "name_id": 14573,
+        "icon_id": 6363,
+        "job": 43
+      },
+      {
+        "item_id": 77442,
+        "name_id": 4974,
+        "icon_id": 922,
+        "job": 43
+      },
+      {
+        "item_id": 9094,
+        "name_id": 19958,
+        "icon_id": 6400,
+        "job": 43
+      },
+      {
+        "item_id": 9095,
+        "name_id": 19959,
+        "icon_id": 6401,
+        "job": 43
+      },
+      {
+        "item_id": 9096,
+        "name_id": 19960,
+        "icon_id": 6402,
+        "job": 43
+      },
+      {
+        "item_id": 77451,
+        "name_id": 14420,
+        "icon_id": 6376
+      },
+      {
+        "item_id": 77453,
+        "name_id": 14422,
+        "icon_id": 6374
+      },
+      {
+        "item_id": 77455,
+        "name_id": 14424,
+        "icon_id": 6369
+      }
+    ],
+    "wheel_coins": 1
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 94 (icon_ui_combatstart_panelgraphic_cakeling.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "client",
+      "evidence": "Global.Text 427849/4732/427929, 2286 (5 knockouts), 427853, 6215/427920. 427861, 427864, 427866 and 427930: countdown, then nearby opponents gain power, defense and size. Models.txt 152 cakeling_m_basic and 2090 mkt_cakes_boss_birthday_01."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Cakeling wiki page 16776 rev 49041. Retail a1p2wZhNao0 0:00-0:06 Merry Vale cooking table, 0:22-1:00 separate groups around cakes in a clearing, 2:04 single checked goal with Exit, 2:10 wheel."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Three edible cakes with four nearby opponents apiece. The source varies count by level but gives no curve. One damage per eater per 1.5 s within 4 m; a full group finishes in 37.5 s if left there. Consumption strengthens the survivors; it is not a second loss condition. Eater health is tuned for the level-one solo clear budget with independent attackers, not a retail value."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Fanbyte Cake_Eating_Cakelings_FR_Battle.html, own general and six job rows. The HTML lists Coins with no quantity."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Arena, tier tuning, combat job XP, coins, Birthday Gift icon, one coin on the unnumbered wheel slot, nearest-matching cake prop and scales. Y from the client zone 9600 terrain raster. World placement and season in entrances.json."
+    }
+  ]
+}

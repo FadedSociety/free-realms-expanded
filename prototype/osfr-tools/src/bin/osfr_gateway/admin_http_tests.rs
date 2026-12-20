@@ -631,6 +631,9 @@ fn admin_icons_come_from_the_client_install() {
     assert!(icon.header("cache-control").unwrap().contains("max-age"));
     assert_eq!(&icon.body[..8], b"\x89PNG\r\n\x1a\n");
     assert_eq!(&icon.body[16..24], [0, 0, 0, 4, 0, 0, 0, 4]);
+    let browse = get(&mut rig, &format!("/admin/api/items?browse=1&q={item}"), Some(&mo));
+    assert_eq!(browse.status, 200);
+    assert_eq!(browse.json()["rows"][0]["png"], hex(&icon.body));
     assert_eq!(get(&mut rig, "/admin/icon/2147483647", Some(&mo)).status, 404);
     assert_eq!(get(&mut rig, "/admin/icon/abc", Some(&mo)).status, 400);
 }

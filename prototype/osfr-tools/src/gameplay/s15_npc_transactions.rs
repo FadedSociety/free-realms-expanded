@@ -805,6 +805,61 @@ fn unlocked_fisherman(game: &Gameplay) -> bool {
         .contains(&crate::fishing_service::FISHERMAN_PROFILE)
 }
 
+#[test]
+fn a_relocated_quest_giver_answers_only_at_its_current_body() {
+    const SPEEDY: u64 = 9_500_000_535;
+    const TALK: u32 = 3300;
+    let fixture = Fixture::full();
+    let mut game = fixture.game();
+    let mut player = character(&game, SPEEDY);
+    player.zone_id = 0;
+    let choice = u32::try_from(open_menu(&mut game, &player, SPEEDY, TALK)).unwrap();
+    let before = state_bytes(&game);
+
+    // Move the body between the click and the choice without changing its content record.
+    let mut moved = player.position;
+    moved[0] += 2.0 * crate::npc_interaction::INTERACTION_RADIUS as f32;
+    game.npc_visibility.as_mut().unwrap().place(&crate::world::Placement {
+        guid: SPEEDY,
+        model_id: 363,
+        name_string_id: 7608,
+        name: None,
+        position: moved,
+        heading: 0.0,
+        scale: 1.0,
+        extra: Default::default(),
+    });
+    for packet in [interact(SPEEDY), select(SPEEDY, choice)] {
+        let refused = game.handle_in_world(&packet, &player, NOW + 1).unwrap();
+        assert!(!refused.changed && refused.replies.is_empty());
+    }
+    assert_eq!(state_bytes(&game), before);
+
+    // The refused requests did not consume the menu. Following the actor permits
+    // the same Talk, and a fresh click there opens another menu.
+    player.position = moved;
+    let talked = game.handle_in_world(&select(SPEEDY, choice), &player, NOW + 2).unwrap();
+    assert!(talked.replies.iter().any(|p| matches!(&p[..], [26, 0, 3, 0, ..] | [49, 0, 1, 0, ..])));
+    let menu = game.handle_in_world(&interact(SPEEDY), &player, NOW + 3).unwrap();
+    assert!(menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])));
+}
+
+#[test]
+fn a_distant_npc_click_does_not_close_another_actors_prompt() {
+    let fixture = Fixture::full();
+    let mut game = fixture.game();
+    let mut player = character(&game, SAMANTHA);
+    player.position[0] += 2.0 * crate::npc_interaction::INTERACTION_RADIUS as f32;
+    for target in [u64::MAX, SAMANTHA] {
+        assert!(game.handle_npc_packet(&interact(target), &player, NOW).unwrap().is_none());
+    }
+    let response = gateway_packets::dialogue_choice(1);
+    assert!(
+        game.handle_npc_packet(&response, &player, NOW + 1).unwrap().is_none(),
+        "foreign 26/6 must fall through"
+    );
+}
+
 /// Menus live on the per-session `Gameplay`: one player opening the same NPC's menu
 /// does not give another player a choice, and it does not consume theirs.
 #[test]

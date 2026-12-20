@@ -68,6 +68,7 @@ mod quest_target_sets;
 use npc_quest_chain::{content_dir, read_json, reference_content};
 use osfr_tools::{
     chess_service,
+    encounter::director::{self, fight::GoalKind},
     quest_engine::{CharacterEligibility, QuestEngine},
     world::NpcVisibility,
 };
@@ -111,6 +112,8 @@ struct Catalogue {
     giver_role_npcs: BTreeSet<u64>,
     /// Every drawn actor's runtime guid, content or not.
     drawn_actors: BTreeSet<u64>,
+    /// Fight actors that can actually produce a Freed fact, not just a kill.
+    freeable: BTreeSet<u32>,
     /// Shipped id sets the graded objective targets must resolve in.
     targets: Targets,
 }
@@ -129,7 +132,33 @@ impl Catalogue {
             .filter_map(|target| visibility.content_key(target.guid))
             .collect();
         let giver_role_npcs = read_quest_giver_rows(root);
-        let targets = Targets::load(root, &reference_content())?;
+        let mut targets = Targets::load(root, &reference_content())?;
+        let mut freeable = BTreeSet::new();
+        for fight in director::load_dir(root)?.iter().filter(|fight| fight.is_enabled()) {
+            // The director also resolves kinds local to a fight, absent from enemies.json.
+            for slot in &fight.roster {
+                if slot.side == director::fight::Side::Enemy {
+                    targets.defeatable.insert(slot.definition_id);
+                    targets.enemy_kinds.insert(slot.definition_id);
+                }
+            }
+            // Scripted rescues (e.g. dousing Chilly's bonfire) emit the same Freed
+            // fact as a Free objective, without adding a separate dungeon goal.
+            for step in fight.script.iter().flat_map(|rule| &rule.steps) {
+                if let director::fight::Action::Rescue = step.action {
+                    let tag = step.on.as_ref().expect("validated rescue tag");
+                    freeable.extend(fight.roster.iter().filter(|s| s.tags.contains(tag))
+                        .map(|s| s.definition_id));
+                }
+            }
+            for goal in fight.objectives.iter().filter(|goal| goal.kind == GoalKind::Free) {
+                for i in fight.targets(&goal.target) {
+                    if fight.interact(i).is_some_and(|interaction| interaction.enabled) {
+                        freeable.insert(fight.roster[i].definition_id);
+                    }
+                }
+            }
+        }
         let quests = read_quests(root);
         // `from_split_content` already rejected duplicate ids and an empty list.
         let by_id = quests
@@ -143,6 +172,7 @@ impl Catalogue {
             by_id,
             drawable,
             drawn_actors,
+            freeable,
             giver_role_npcs,
             targets,
         })
@@ -344,7 +374,8 @@ impl Catalogue {
                     .or_default();
                 let shared = holders.iter().any(|&other| {
                     other == quest.id
-                        || !(self.is_ancestor(other, quest.id) || self.is_ancestor(quest.id, other))
+                        || !(quest.excludes_quest_ids.contains(&other)
+                            || self.is_ancestor(other, quest.id) || self.is_ancestor(quest.id, other))
                 });
                 holders.push(quest.id);
                 if shared {
@@ -390,14 +421,13 @@ impl Catalogue {
                 self.target_violation(violations, owner, goal["npc_id"].as_u64());
             }
             // The click names the runtime actor, which need not be NPC content (a game table).
-            // A guarded step is a captive a fight places: it resolves as an enemy-catalogue
-            // kind, or as a drawn actor when it names one guid (combat design section 12).
+            // A guarded step needs a freeable kind, or a drawn actor when it names one guid.
             "interact_actor" if goal["guarded"] == true => {
                 let actor = goal["actor_guid"].as_u64().unwrap_or(0);
                 let kind = as_u32(&goal["actor_kind_id"]).unwrap_or(0);
-                if !self.drawn_actors.contains(&actor) && !self.targets.defeatable.contains(&kind) {
+                if !self.drawn_actors.contains(&actor) && !self.freeable.contains(&kind) {
                     violations.push(format!(
-                        "{owner} (interact_actor, guarded): actor {actor} is not drawn and kind {kind} is not a placed enemy or fight actor"
+                        "{owner} (interact_actor, guarded): actor {actor} is not drawn and kind {kind} cannot be freed"
                     ));
                 }
             }
@@ -576,7 +606,7 @@ impl Catalogue {
                 let ability = as_u32(&goal["ability_id"]).unwrap_or(0);
                 if !self.targets.abilities.contains(&ability) {
                     violations.push(format!(
-                                "{owner} (use_ability): ability {ability} is not a job_abilities.json definition id"
+                                "{owner} (use_ability): ability {ability} is not a job or weapon-kit ability id"
                             ));
                 }
                 // An absent target is legal: a self cast, or a goal that counts the
@@ -585,7 +615,7 @@ impl Catalogue {
                     let target = as_u32(target).unwrap_or(0);
                     if !self.targets.enemy_kinds.contains(&target) {
                         violations.push(format!(
-                                    "{owner} (use_ability): target {target} is not an enemies.json definition id"
+                                    "{owner} (use_ability): target {target} is not a catalogue or enabled encounter enemy"
                                 ));
                     }
                 }
@@ -794,13 +824,16 @@ fn every_talk_target_and_visit_point_resolves() {
 #[test]
 fn shipped_minigame_producers_are_pinned() {
     let catalogue = Catalogue::load(&content_dir()).expect("the shipped split catalogue loads");
+    // A node-only mining row must be a playable producer AND have a placed start.
+    // This is independent of the producer table, which reads mining.json.
+    let veins = read_json(&content_dir().join("mining_nodes.json"));
+    let starts = veins["pools"].as_array().unwrap().iter().filter_map(|pool| {
+        let game = pool["game_id"].as_u64()? as u32;
+        assert!(veins["spawns"].as_array().unwrap().iter().any(|s| s["pool_key"] == pool["key"]));
+        Some(game)
+    });
     assert_eq!(
-        catalogue
-            .targets
-            .minigames
-            .iter()
-            .copied()
-            .collect::<Vec<_>>(),
+        catalogue.targets.minigames,
         // L099: each cooking recipe credits its own MiniGameData row (173-199) since the movie
         // runs it, no longer game 46 for every recipe.
         // L932: the soccer quest rows 322-333 (`soccer.json` games), each a server-settled win
@@ -821,12 +854,11 @@ fn shipped_minigame_producers_are_pinned() {
         // (499 lobby, 500-531 the named decks, 537 tutorial) on a Skirmish or Scenario win.
         // P-autograph: 592 is Can I Have Your Autograph, Roxy's Seaside signing, a hand id (R)
         // for a game the client's MiniGameData has no row for (`world_challenges.json`).
-        // P-quest-games: the rich veins' rows 92/94/96/98/100 (`mining.json` games, started by
-        // their nodes), the Postman's Biting Back 301 (`world_challenges.json`) and the Tempest
+        // P-quest-games: the Postman's Biting Back 301 (`world_challenges.json`) and the Tempest
         // Woven and Void Woven Wand forging rows 367/369 (`recipes.json`).
-        vec![
+        [
             14, 18, 20, 21, 28, 29, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 57, 66, 67, 74, 77, 79,
-            91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 109, 111, 113, 115, 117, 119, 125, 126, 134,
+            91, 93, 95, 97, 99, 109, 111, 113, 115, 117, 119, 125, 126, 134,
             135, 136, 137, 138, 139, 141, 142, 144, 146, 147, 148, 149, 150, 151, 152, 153, 154,
             155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 169, 170, 171, 172,
             173, 174, 175, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
@@ -851,11 +883,11 @@ fn shipped_minigame_producers_are_pinned() {
             686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 710, 711, 726,
             // (R) Trina's snowball challenges in Snowhill: Calvin, the invaders and the boss.
             733, 734, 735,
-            1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1076, 1077, 1078,
+            1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1047, 1076, 1077, 1078,
             1079, 1080, 1081, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093,
             1094, 1095, 1096, 1097, 1098, 1103, 1105, 1106, 1107, 1108, 1110, 1112,
-        ],
-        "the finish_minigame producer set changed; update the producer table and this pin"
+        ].into_iter().chain(starts).collect::<BTreeSet<_>>(),
+        "finish_minigame producers must match the game starts"
     );
     assert_eq!(
         catalogue.targets.facts.len(),
@@ -948,8 +980,12 @@ fn shipped_minigame_producers_are_pinned() {
     {
         assert!(catalogue.targets.reports(kart, MinigameFact::Elapsed));
         assert!(!catalogue.targets.reports(kart, MinigameFact::Score));
-        // C6: every row on a track with an AI field also reports its place.
-        assert!(catalogue.targets.reports(kart, MinigameFact::Placement));
+        // Clock trials race alone; all other shipped grids have seven opponents.
+        assert_eq!(
+            catalogue.targets.reports(kart, MinigameFact::Placement),
+            !matches!(kart, 631 | 632 | 638 | 639 | 645 | 646 | 652 | 653),
+            "kart {kart} placement"
+        );
     }
     // L935: a card duel win reports only the server-measured time (the DLL's own score is not
     // certified); a deck with no Games row counts once its NPC offers it, so only decks with
@@ -990,7 +1026,7 @@ fn every_reachable_enabled_quest_has_a_real_reward_and_title() {
     // set; disabling it would otherwise make the reward gate pass silently.
     assert!(
         reachable.iter().any(|quest| quest.id == 3_130_032),
-        "Postmaster Lane's one-Talk referral 3130032 must stay reachable and enabled"
+        "Postmaster Lane's Trail of Mail must stay reachable and enabled"
     );
     for (id, reason) in catalogue.unreachable() {
         println!("reward gate skipped unreachable enabled quest {id}: {reason}");
@@ -1949,8 +1985,8 @@ fn visit_geometry_bounds_are_enforced() {
     }
 }
 
-/// T789: a `use_ability` step must name a `job_abilities.json` definition id and, when it binds a
-/// target, an `enemies.json` `definition_id`. The gate resolves both in
+/// T789: a `use_ability` step must name a job or weapon-kit ability id and, when it binds a
+/// target, a catalogue enemy or an enemy in an enabled encounter. The gate resolves both in
 /// `Targets::{abilities, enemy_kinds}`, so a typo is refused instead of certifying a step no
 /// accepted cast can credit. A zero id is refused earlier by the production split loader
 /// (`valid_objective_kind`). Canary: patch either id and the clean fixture's empty report fails.
@@ -1986,7 +2022,7 @@ fn unknown_ability_is_rejected_at_load() {
         "the unknown ability was not reported: {violations:?}"
     );
 
-    // A target that is not an enemies.json definition id (a field actor with no catalogue row).
+    // A target that is not a catalogue enemy or a spawned battle kind (a field actor with no catalogue row).
     let unknown_target = fixture("use-ability-target", Defect::None);
     patch_fixture_objective(
         &unknown_target,
@@ -2060,7 +2096,7 @@ fn unknown_use_item_is_rejected_at_load() {
 #[test]
 fn every_authored_use_goal_resolves_in_the_shipped_tables() {
     let root = content_dir();
-    let targets = Targets::load(&root, &reference_content()).expect("the target sets load");
+    let targets = Catalogue::load(&root).expect("the target sets load").targets;
     let mut ability_steps = 0;
     for quest in read_quests(&root) {
         for goal in &quest.objectives {
@@ -2070,7 +2106,7 @@ fn every_authored_use_goal_resolves_in_the_shipped_tables() {
                     let ability = as_u32(&goal["ability_id"]).unwrap_or(0);
                     assert!(
                         targets.abilities.contains(&ability),
-                        "quest {} objective {}: ability {ability} is not a job_abilities.json definition id",
+                        "quest {} objective {}: ability {ability} is not a job or weapon-kit ability id",
                         quest.id,
                         goal["id"].as_u64().unwrap_or(0)
                     );
@@ -2078,7 +2114,7 @@ fn every_authored_use_goal_resolves_in_the_shipped_tables() {
                         let target = as_u32(target).unwrap_or(0);
                         assert!(
                             targets.enemy_kinds.contains(&target),
-                            "quest {} objective {}: target {target} is not an enemies.json definition id",
+                            "quest {} objective {}: target {target} is not a catalogue or enabled encounter enemy",
                             quest.id,
                             goal["id"].as_u64().unwrap_or(0)
                         );

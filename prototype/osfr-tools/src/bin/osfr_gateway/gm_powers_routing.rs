@@ -35,6 +35,7 @@ pub(super) struct Actor {
     pub(super) character: u64,
     pub(super) staff: Staff,
     pub(super) via: &'static str,
+    pub(super) reason: Option<String>,
 }
 
 impl Actor {
@@ -44,6 +45,7 @@ impl Actor {
             character: session.character_guid,
             staff: admin_http::chat_staff(session),
             via: "chat",
+            reason: None,
         }
     }
 }
@@ -212,6 +214,9 @@ pub(super) fn jail(
     on: bool,
     spot: [f32; 3],
 ) -> Result<String, String> {
+    if on && world.gm.frozen.contains(&guid) {
+        return Err("unfreeze that player before jailing them".into());
+    }
     if world.gm.jailed.contains(&guid) == on {
         return Err(if on {
             "that player is already jailed".into()
@@ -907,7 +912,7 @@ fn audit(
             target: admin_http::audit_target(store, target),
             before: serde_json::Value::Null,
             after: json!({ "result": reply }),
-            reason: None,
+            reason: actor.reason.clone(),
             via: actor.via.to_owned(),
         };
         audit::record_beside(store, &row);

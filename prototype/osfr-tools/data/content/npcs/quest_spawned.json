@@ -6641,6 +6641,7 @@
     },
     {
       "npc_id": 9500002356,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Zob's Barrel",
@@ -6704,6 +6705,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 229; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -11621,6 +11628,7 @@
     },
     {
       "npc_id": 9500003217,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Power Source",
@@ -11684,6 +11692,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 383; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -16827,6 +16841,7 @@
     },
     {
       "npc_id": 9500004006,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Crate of Fireworks",
@@ -16890,6 +16905,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 539; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -17111,6 +17132,7 @@
     },
     {
       "npc_id": 9500004075,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Jonelle's Mailbag",
@@ -17174,6 +17196,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 538; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -24560,6 +24588,7 @@
     },
     {
       "npc_id": 9500005519,
+      "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Roxy's Barrel",
@@ -24623,6 +24652,12 @@
         }
       ],
       "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 592; the prop has no speaker."
+          }
+        ],
         "npc_id": [
           {
             "kind": "reconstructed",
@@ -27439,6 +27474,3140 @@
         ]
       },
       "greeting_reason": "No greeting is recorded for this NPC; its kart_garage.json gate opens the Garage menu."
+    },
+    {
+      "npc_id": 9500005981,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Crystal Collection",
+      "name_reason": null,
+      "name_string_id": 394633,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 394633
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Crystal Collection starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "T.R. Walker Jr. handles the turn-in.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 311.",
+      "position": [
+        -2263.056,
+        -16.23558,
+        562.7357
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.7271004706021801,
+        0.0,
+        0.6865310667770893
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 311; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1757; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3014 (ModelId=1076, ModelFileName=sg_car_crystals_01.adr, NameId=394633)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Crystal Collection starter 100000003014, FabledRealms.lua:1757, Npcs.json 3014; Challenge 311. The existing actor draws it."
+          }
+        ]
+      },
+      "greeting_reason": "The crystal collection is a prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005982,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Shrouded Glade Postboxes",
+      "name_reason": null,
+      "name_string_id": 104027,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 104027
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Shrouded Glade",
+      "zone_id": 12,
+      "zone_reason": null,
+      "region_pages": [
+        "Shrouded Glade"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 265.",
+      "position": [
+        68.5,
+        60.87,
+        1181.4
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9632806738371298,
+        0.0,
+        0.2684964495331087
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+        },
+        {
+          "kind": "video",
+          "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 265; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:193; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1426 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=104027)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Shrouded Glade Postboxes solved at x=68.5 z=1181.4, error 3.2 m, 4 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Shrouded Glade Postboxes: bind timed activity 265 to existing spawn 100000001426."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005983,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Seaside Postboxes",
+      "name_reason": null,
+      "name_string_id": 101587,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 101587
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Seaside",
+      "zone_id": 11,
+      "zone_reason": null,
+      "region_pages": [
+        "Seaside"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 262, 263.",
+      "position": [
+        -376.7556,
+        10.82801,
+        -1123.785
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.9912576395429735,
+        0.0,
+        0.1319404867646481
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 262, 263; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:639; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1881 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=101587)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside Postboxes: bind timed activity 262, 263 to existing spawn 100000001881."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005984,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Merry Vale Party Flyers",
+      "name_reason": null,
+      "name_string_id": 76488,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 76488
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Merry Vale",
+      "zone_id": 9,
+      "zone_reason": null,
+      "region_pages": [
+        "Merry Vale"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 227.",
+      "position": [
+        -1107.95,
+        -39.79205,
+        -425.3391
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.8114880188349899,
+        0.0,
+        0.5843690574348227
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 227; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:930; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2178 (ModelId=584, ModelFileName=sg_papers_01.adr, NameId=76488)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Party Flyers: bind timed activity 227 to existing spawn 100000002178."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005985,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Merry Vale Postboxes",
+      "name_reason": null,
+      "name_string_id": 41452,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 41452
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Merry Vale",
+      "zone_id": 9,
+      "zone_reason": null,
+      "region_pages": [
+        "Merry Vale"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 246, 248.",
+      "position": [
+        -1109.795,
+        -40.10367,
+        -397.9945
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.8259196753562089,
+        0.0,
+        0.5637878057030805
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 246, 248; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1043; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2297 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=41452)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merry Vale Postboxes: bind timed activity 246, 248 to existing spawn 100000002297."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005986,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "mailbox",
+      "name_reason": null,
+      "name_string_id": 23500,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 23500
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "mailbox: bind timed activity 241 to existing spawn 100000002375."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 241.",
+      "position": [
+        -1100.981,
+        5.187627,
+        223.4131
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.6407974081606023,
+        0.0,
+        0.7677100244849318
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "mailbox: bind timed activity 241 to existing spawn 100000002375.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 241; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2375 (ModelId=340, ModelFileName=sg_mailbox_group_01.adr, NameId=23500)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) mailbox: bind timed activity 241 to existing spawn 100000002375."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005987,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Noglash Stew",
+      "name_reason": null,
+      "name_string_id": 45257,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 45257
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 209.",
+      "position": [
+        -394.3753,
+        4.683947,
+        1081.598
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.04618156869987501,
+        0.0,
+        0.9989330621780514
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Noglash Stew: bind timed activity 209 to existing spawn 100000003110.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 209; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1853; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3110 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=45257)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Noglash Stew: bind timed activity 209 to existing spawn 100000003110."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005988,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Bait Bucket",
+      "name_reason": null,
+      "name_string_id": 73178,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 73178
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Lakeshore",
+      "zone_id": 8,
+      "zone_reason": null,
+      "region_pages": [
+        "Lakeshore"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 224.",
+      "position": [
+        -786.4425,
+        -5.199605,
+        811.7308
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.5792717451830705,
+        0.0,
+        0.8151344951801266
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Bait Bucket: bind timed activity 224 to existing spawn 100000033455.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 224; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3677 spawnNpcWithGuid(33455); src/Resources/Npcs.json Id=33455 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 73178)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.73178 = Bait Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bait Bucket: bind timed activity 224 to existing spawn 100000033455."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005989,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Hot Water Bucket",
+      "name_reason": null,
+      "name_string_id": 45979,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 45979
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 216.",
+      "position": [
+        257.7269,
+        22.26401,
+        260.65613
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.44716653906583853,
+        0.0,
+        0.8944507176697215
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 216; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3889 spawnNpcWithGuid(33671); src/Resources/Npcs.json Id=33671 (ModelId 521, ModelFileName sh_bucket_01.adr, NameId 45979)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.45979 = Hot Water Bucket (lab/reports/locale-id-to-text.json); Models.txt 521 = sh_bucket_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Hot Water Bucket: bind timed activity 216 to existing spawn 100000033671."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005990,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Snowhill Postboxes",
+      "name_reason": null,
+      "name_string_id": 5035,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 5035
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "zone_reason": null,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 301.",
+      "position": [
+        219.05415,
+        27.934496,
+        438.7915
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.8924324201059184,
+        0.0,
+        0.4511810895238114
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 301; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3909 spawnNpcWithGuid(33695); src/Resources/Npcs.json Id=33695 (ModelId 228, ModelFileName sh_mailbox_blue_group_01.adr, NameId 5035, Scale 1.5)"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.5035 = Snowhill Postboxes (lab/reports/locale-id-to-text.json); Models.txt 228 = sh_mailbox_blue_group_01.adr"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
     }
   ]
 }

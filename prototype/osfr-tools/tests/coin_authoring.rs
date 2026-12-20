@@ -1,8 +1,8 @@
 //! T525: live coin authoring through the real chat path (`Gameplay::handle_in_world`).
 //!
 //! The gameplay content is the private opening package the collection pickup suite uses,
-//! copied with the shipped `mining.json`; NPCs, coins and the collection catalogue are the
-//! repository's `data/content`. The live-world folder is the overlay's home, exactly as
+//! copied with a private NPC package that leaves the two placement targets unbound.
+//! The live-world folder is the overlay's home, exactly as
 //! `--world` uses it.
 #[path = "common/content_copy.rs"]
 mod content_copy;
@@ -54,7 +54,27 @@ impl Fixture {
                     .join("../../../lab/references/opening-journal-text-v2/content")
             });
         content_copy::copy_tree(&opening, &dir);
-        fs::copy(bundled().join("mining.json"), dir.join("mining.json")).unwrap();
+        for name in ["mining.json", "zones.json", "collection_catalogue.json"] {
+            content_copy::hard_link_or_copy(&bundled().join(name), &dir.join(name));
+        }
+        fs::create_dir_all(dir.join("npcs")).unwrap();
+        fs::copy(bundled().join("npcs/durango_zoo.json"), dir.join("npcs/durango_zoo.json")).unwrap();
+        // Keep authoring independent of which gaps remain in the shipped map.
+        let read = |file: &str| -> Value {
+            serde_json::from_slice(&fs::read(bundled().join(file)).unwrap()).unwrap()
+        };
+        let mut coins = read("collection_coins.json");
+        let mut keep = std::collections::BTreeSet::new();
+        coins["records"].as_array_mut().unwrap().retain(|row| {
+            !matches!(row["entry_id"].as_i64(), Some(1950 | 1954))
+                && keep.insert(row["spawn_guid"].as_u64().unwrap())
+        });
+        let mut spawns = read("npc_spawns_extra.json");
+        spawns["records"].as_array_mut().unwrap().retain(|row| {
+            keep.contains(&row["spawn_guid"].as_u64().unwrap())
+        });
+        fs::write(dir.join("collection_coins.json"), serde_json::to_vec(&coins).unwrap()).unwrap();
+        fs::write(dir.join("npc_spawns_extra.json"), serde_json::to_vec(&spawns).unwrap()).unwrap();
         let live = dir.join("live");
         fs::create_dir_all(&live).unwrap();
         Self { dir, live }
@@ -227,6 +247,49 @@ fn place_binds_1950_and_a_reload_can_collect_it() {
         "38/10 AddEntry"
     );
     assert!(ledger_holds(&reloaded, 1950));
+}
+
+#[test]
+fn saved_bridge_view_and_its_authored_move_survive_the_wilds_correction() {
+    let fixture = Fixture::new();
+    let path = fixture.dir.join("collection_coins.json");
+    let current = fs::read(&path).unwrap();
+    let mut prior: Value = serde_json::from_slice(&current).unwrap();
+    let rows = prior["records"].as_array_mut().unwrap();
+    // In the previous map 4467 credited Bridge View, not Spying On Bandits.
+    let old = 100_000_004_467_u64;
+    let bridge = 9_700_004_498_u64;
+    rows.retain(|row| row["spawn_guid"] != bridge);
+    let row = rows.iter_mut().find(|row| row["spawn_guid"] == old).unwrap();
+    row["entry_id"] = json!(1986);
+    row["collection_id"] = json!(276);
+    row.as_object_mut().unwrap().remove("previous_binding");
+    fs::write(&path, serde_json::to_vec(&prior).unwrap()).unwrap();
+
+    let mut before = fixture.admin();
+    let who = at(HERE);
+    before.update_npc_visibility(&who).unwrap();
+    realm(&mut before, "realm coin move 100000004467", &who);
+    let live = single_row(&fixture)["spawn_guid"].as_u64().unwrap();
+    assert!(click(&mut before, live, &who).changed);
+    assert!(ledger_holds(&before, 1986));
+    let save = serde_json::to_vec(&before.state()).unwrap();
+    let overlay = fixture.edits_bytes().unwrap();
+
+    fs::write(path, current).unwrap();
+    let mut after = fixture.load(Some(serde_json::from_slice(&save).unwrap()));
+    assert_eq!(fixture.edits_bytes().unwrap(), overlay);
+    assert!(ledger_holds(&after, 1986));
+    assert!(!ledger_holds(&after, 1978));
+    assert!(!added(&after.update_npc_visibility(&who).unwrap(), live));
+    assert!(!click(&mut after, live, &who).changed);
+    let ledge = at([-135.0, 32.3, -485.0]);
+    assert!(!added(&after.update_npc_visibility(&ledge).unwrap(), bridge));
+    assert!(!click(&mut after, bridge, &ledge).changed);
+    let gully = at([-1680.455, 10.25717, -101.7614]);
+    assert!(added(&after.update_npc_visibility(&gully).unwrap(), old));
+    assert!(click(&mut after, old, &gully).changed);
+    assert!(ledger_holds(&after, 1978));
 }
 
 #[test]

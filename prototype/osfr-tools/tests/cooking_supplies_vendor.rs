@@ -1,12 +1,8 @@
 //! T275: Bordon Cloo's recovered cooking-supply stock.
 //!
-//! The Chef guide Vendors/Ingredients list and video `ukTXIyG6EKI/00006` recover a
-//! 12-row cooking-supply shop at 12 coins each: Spice, Bat Meat, Mystery Meat,
-//! Spider Meat, Bear Meat, Butter, Egg, Broth, Sugar, Chocolate Bar and the two
-//! Snowhill Ice Creams. The video's name plate is unreadable, so the Bordon Cloo
-//! identity is reconstructed from the client Chef-vendor text (2840821030, store
-//! names 102334807 and 1311255679) and the Sanctuary map frame
-//! `ukTXIyG6EKI/00320` in the same video.
+//! `ukTXIyG6EKI/00006` shows three recipe cards and twelve ingredients.
+//! `iud_NyVa_2o` shows Bordon's name at 57:58, six recipe cards at 58:04,
+//! then a Broth purchase at 58:56 and his Chef Supplies & Recipes title.
 //!
 //! The stock rows are shipped content. The tests drive the production path:
 //! `NpcVisibility`/`Gameplay::load` -> 26/8 (`008b6bc0`) -> 26/10
@@ -50,20 +46,22 @@ const PRICE: u32 = 12;
 /// A pre-existing sellable item used to free a bag slot or top up coins.
 const SEED_DEFINITION: i32 = 75_060;
 
+const CARDS: [i32; 6] = [844, 845, 848, 849, 851, 852];
+
 /// The recovered shop rows in video order: (display name, definition id).
 const INGREDIENTS: [(&str, i32); 12] = [
     ("Spice", 2900),
     ("Bat Meat", 2862),
     ("Mystery Meat", 2859),
+    ("Snowhill Ice Cream: Chocolate", 2896),
+    ("Chocolate Bar", 2898),
+    ("Snowhill Ice Cream: Vanilla", 2895),
     ("Spider Meat", 2861),
     ("Bear Meat", 2860),
     ("Butter", 2902),
     ("Egg", 2897),
     ("Broth", 2899),
     ("Sugar", 2906),
-    ("Chocolate Bar", 2898),
-    ("Snowhill Ice Cream: Chocolate", 2896),
-    ("Snowhill Ice Cream: Vanilla", 2895),
 ];
 
 /// Exact-name duplicates that the Chef recipe binding excludes: the NoSale
@@ -317,7 +315,7 @@ fn sell_completion(replies: &[Vec<u8>]) -> (u32, u32, u32, u32) {
 }
 
 #[test]
-fn bordon_sells_only_the_resolved_recovered_ingredients() {
+fn bordon_sells_the_filmed_recipe_cards_and_ingredients() {
     let vendor = vendor_record();
     assert_eq!(vendor["npc_name"], BORDON_NAME);
     assert_eq!(vendor["npc_content_file"], "sanctuary.json");
@@ -333,8 +331,8 @@ fn bordon_sells_only_the_resolved_recovered_ingredients() {
         .iter()
         .map(|id| id.as_i64().expect("item id is an integer") as i32)
         .collect();
-    assert_eq!(items.len(), INGREDIENTS.len(), "all twelve rows resolved");
-    let expected: Vec<i32> = INGREDIENTS.iter().map(|(_, id)| *id).collect();
+    assert_eq!(items.len(), CARDS.len() + INGREDIENTS.len());
+    let expected: Vec<_> = CARDS.into_iter().chain(INGREDIENTS.map(|(_, id)| id)).collect();
     assert_eq!(item_ids, expected, "video order and no invented id");
 
     let unique: BTreeSet<i32> = item_ids.iter().copied().collect();
@@ -384,7 +382,15 @@ fn bordon_sells_only_the_resolved_recovered_ingredients() {
         })
         .collect();
 
-    for ((name, expected_id), item) in INGREDIENTS.iter().zip(items) {
+    for (id, item) in CARDS.into_iter().zip(items) {
+        let recipe = recipes["records"].as_array().unwrap().iter()
+            .find(|r| r["job"] == "chef" && r["recipe_item_definition_id"] == id).unwrap();
+        assert_eq!(item["item_id"], id);
+        assert_eq!(item["item_name"], format!("{} Recipe", recipe["name"].as_str().unwrap()));
+        assert_eq!(item["item_name"], locale[&item["item_name_id"].as_u64().unwrap()]);
+        assert_eq!(store_rows[&id]["purchase_price_coins"], 540);
+    }
+    for ((name, expected_id), item) in INGREDIENTS.iter().zip(&items[CARDS.len()..]) {
         assert_eq!(item["item_id"].as_i64(), Some(i64::from(*expected_id)));
         assert_eq!(item["item_name"], *name);
         assert_eq!(item["source_stock_name"], *name);
@@ -434,13 +440,38 @@ fn bordon_sells_only_the_resolved_recovered_ingredients() {
 }
 
 #[test]
+fn bordon_sells_each_chef_card_at_the_displayed_price() {
+    let mut gateway = player(540 * CARDS.len() as u32, &[]);
+    open_shop(&mut gateway);
+    for id in CARDS {
+        let before = inventory_of(&gateway);
+        assert_eq!(buy_result(&buy(&mut gateway, id as u32, id, 1)), 1);
+        let after = inventory_of(&gateway);
+        assert_eq!(after.coins + 540, before.coins);
+        assert_eq!(count_definition(&after, id), 1);
+    }
+}
+
+#[test]
+fn member_can_buy_an_ingredient_with_exactly_the_displayed_ten_coins() {
+    let mut gateway = player(10, &[]);
+    gateway.set_game_rules(Default::default());
+    open_shop(&mut gateway);
+    let item = INGREDIENTS[0].1;
+    assert_eq!(buy_result(&buy(&mut gateway, 5_500, item, 1)), 1);
+    let after = inventory_of(&gateway);
+    assert_eq!(after.coins, 0);
+    assert_eq!(stack_of(&after, item).unwrap().1, 1);
+}
+
+#[test]
 fn buying_each_ingredient_grants_one_stack_and_debits_twelve_coins() {
     let mut gateway = player(200, &[]);
     let before = inventory_of(&gateway);
     let entries = shop_entries(&open_shop(&mut gateway));
-    let mut expected: Vec<i32> = INGREDIENTS.iter().map(|(_, id)| *id).collect();
+    let mut expected: Vec<_> = CARDS.into_iter().chain(INGREDIENTS.map(|(_, id)| id)).collect();
     expected.sort_unstable();
-    assert_eq!(entries, expected, "165/10 lists exactly the twelve rows");
+    assert_eq!(entries, expected, "165/10 lists both categories");
 
     let mut coins = before.coins;
     for (index, (name, item_id)) in INGREDIENTS.iter().enumerate() {
@@ -742,7 +773,7 @@ fn the_vendor_is_keyed_to_the_drawable_bordon() {
     let menu = send(&mut gateway, &interact(BORDON));
     assert!(menu.iter().any(|packet| packet.starts_with(&[26, 0, 9, 0])));
     let replies = send(&mut gateway, &select(BORDON, shop_choice()));
-    assert_eq!(shop_entries(&replies).len(), INGREDIENTS.len());
+    assert_eq!(shop_entries(&replies).len(), CARDS.len() + INGREDIENTS.len());
     let replies = buy(&mut gateway, 9_001, INGREDIENTS[0].1, 1);
     assert_eq!(buy_result(&replies), 1);
 

@@ -14,7 +14,8 @@
 //! Adventurer, whom everyone has. The Games window starts the home game; each dig site (client
 //! MiniGameData 681-683, TYPE 8 with this game's icon) starts its own board from its prop's menu,
 //! while a quest asks for it.
-use crate::mining::{Type8Engine, Type8State};
+use crate::mining::{Type8Engine, Type8Phase, Type8State};
+use crate::quest_engine::QuestEvent;
 use serde::Deserialize;
 use std::{fs, io, path::Path};
 
@@ -62,6 +63,44 @@ pub fn load_dig_sites(directory: &Path) -> io::Result<Vec<DigSite>> {
         return Err(invalid("dig sites need version 1, a source and at most 16 rows".into()));
     }
     Ok(file.sites)
+}
+
+// CodeStringMappings artifactValue407 -> 117096 (Bowl). Bin order changes each level.
+fn bowls(engine: &Type8Engine) -> u32 {
+    let Some(run) = &engine.state().active else { return 0 };
+    engine.spec().goals.iter().zip(&run.collected)
+        .find_map(|(goal, count)| (goal.value == 407).then_some(*count))
+        .unwrap_or(0)
+}
+
+/// Start and level objectives track actual milestones, not the result screen. Bank each
+/// cleared level's bowls before the next board resets its bins.
+pub(crate) fn progress(engine: &mut Type8Engine, before: Option<Type8Phase>) -> Option<QuestEvent> {
+    use Type8Phase::{Connected, LevelComplete, LevelOffered, Playing};
+    if engine.game_id() != GAME_ID {
+        return None;
+    }
+    let run = engine.state().active.as_ref()?;
+    let started = before == Some(Connected) && run.phase == LevelOffered;
+    let cleared = if before == Some(Playing) && run.phase == LevelComplete && engine.quota_met() {
+        engine.banked_bowls += bowls(engine);
+        engine.level()
+    } else {
+        0
+    };
+    (started || cleared != 0).then_some(QuestEvent::ArtifactProgress { started, cleared, bowls: 0 })
+}
+
+/// (R) Only a normal end counts for Howl of Hunger. A timeout can leave a partially
+/// filled final bin even when a previous level secured the primary goal.
+pub(crate) fn settle_bowls(engine: &mut Type8Engine) -> Option<QuestEvent> {
+    let run = engine.state().active.as_ref()?;
+    if engine.game_id() != GAME_ID || run.end_sent || !matches!(run.phase, Type8Phase::Won | Type8Phase::Lost) {
+        return None;
+    }
+    let current = if engine.quota_met() { 0 } else { bowls(engine) };
+    let bowls = std::mem::take(&mut engine.banked_bowls) + current;
+    (bowls != 0).then_some(QuestEvent::ArtifactProgress { started: false, cleared: 0, bowls })
 }
 
 /// The engine for `directory`'s file with the player's saved runs, bound to the Adventurer.

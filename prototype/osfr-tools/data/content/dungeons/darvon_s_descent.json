@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14079.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14079.json goal 'main': Darvon alone, checked at 7CQfL2pduVk 312s."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14079,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) fights/14079.json goal 'bonus': four destructible cages. Global.Text 16798–16800; 7CQfL2pduVk 46s, 100s, 152s and 444s."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14079.json (scripts/dungeon_fights.py); not mapped: bonus 'Free the captured Pixies': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14079.json: knock out Darvon and optionally destroy four cages. The bonus can be finished after the main goal."
               }
             ]
           }
@@ -298,12 +311,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "sg_changeling_caverns_return",
+          "reason": null,
           "source": [
             {
+              "kind": "client",
+              "evidence": "sg_changeling_caverns_return.gzne and its scene chunks: static Pixie cages in three rooms, a furnished upper balcony and a lower lair."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Darvon's Descent.md has no exact instance scene-name field."
+              "evidence": "(R) Registered 7CQfL2pduVk minimaps from 0–444s to the two cave collision meshes. The fork, three cage rooms and return passage fit zone 1234 rather than 1213; see fights/14079.json."
             }
           ]
         },
@@ -352,12 +369,16 @@
             },
             {
               "label": "Barrier clue",
-              "value": "\"Darvon is leading the way towards the kidnapped Pixies. Knock him out in order to break the barrier to Autumn and Flutter fly!\" (loc 3557360906). This suggests two pixies sit behind a barrier that falls when Darvon is knocked out, and two are in cages. That reading is an inference. | [client] (inference)",
+              "value": "\"Darvon is leading the way towards the kidnapped Pixies. Knock him out in order to break the barrier to Autumn and Flutter fly!\" (loc 3557360906). The recorded run has three rescues before the knockout and a fourth cage afterwards; it does not establish a two-and-two barrier.",
               "reason": null,
               "source": [
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Darvon's Descent.md > Goals > Barrier clue; cited [client]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "7CQfL2pduVk 152s, 312s and 442–444s: 3/4 before and at knockout, then the final rescue."
                 }
               ]
             },
@@ -404,12 +425,37 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Cage rooms",
+              "value": "The player drops into the first room, passes the paired Bruisers and an Arcanus, then climbs to the third cage. The counter advances while enemies are still fighting.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "7CQfL2pduVk 26–46s, 62–100s and 124–162s."}
+              ]
+            },
+            {
+              "label": "Darvon's lair",
+              "value": "Darvon warns the player on the descent. In the lower chamber he challenges the player, gains a boss bar after taking damage and calls out Bladestorm. His knockout completes the main goal with three rescues.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "7CQfL2pduVk 202–210s, 282–288s, 296–312s."}
+              ]
+            },
+            {
+              "label": "Optional return",
+              "value": "The player passes the exit, fights more Changelings and frees the last Pixie on the upper level.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "7CQfL2pduVk 314–322s, 338–398s and 442–444s."}
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Darvon's Descent.md does not define phase/wave ordering or triggers."
+              "kind": "video",
+              "evidence": "7CQfL2pduVk 0–450s: one traversal, not a required kill order."
             }
           ]
         },
@@ -2358,12 +2404,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "The exit is marked after Darvon falls. The player can pass it and continue the Pixie bonus.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "7CQfL2pduVk 312–322s: exit marked with 3/4 rescued; 442–444s: final rescue. The clip does not show leaving."
               }
             ]
           },

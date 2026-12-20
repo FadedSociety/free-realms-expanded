@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": 13074,
+  "kind": "dungeon",
+  "title_id": 102010,
+  "description_id": 102011,
+  "icon_id": 34069,
+  "difficulty": 1,
+  "entry": {"interact": {"npc_guid": 100003000066}, "min_combat_level": 1},
+  "place": {"zone": 20103, "arena": "sg_bear_cave_combat", "arrive": [578.25, -0.049, 534], "exit_door": [577.5, -0.049, 521.5], "heading": [0.06, 0, 0.9982], "fall_below": -7, "exit_requires_use": true},
+  "rules": {"knockouts": 5, "wire": {"lives": true}, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}},
+  "kinds": {
+    "hewey": {"definition_id": 3753, "name": "Hewey the Bear", "name_id": 5734, "model_id": 91, "texture_alias": "hewey", "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "normal", "overhead_effect_id": 5486, "target_radius": 1.2, "max_health": 13000, "damage": 37, "behaviour": {"move_speed": 3.5, "notice": 7.5, "chase_limit": 40, "leash": 40, "stance": {"move": "route", "id": "pursuit", "attack": "hewey_swipe"}, "rules": [{"id": "rescue", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "engaged"}}, {"attack": {"id": "hewey_claw"}}]}, {"id": "claw", "when": {"every": {"ms": 12500, "first_ms": 12500}}, "do": [{"attack": {"id": "hewey_claw"}}]}, {"id": "lesson_0", "when": {"every": {"ms": 40000, "first_ms": 4200}}, "once": true, "do": [{"signal": {"name": "lesson_0"}}]}, {"id": "lesson_1", "when": {"every": {"ms": 40000, "first_ms": 7500}}, "once": true, "do": [{"drop": {"table": "hewey_flame"}}, {"signal": {"name": "lesson_1"}}]}, {"id": "lesson_2", "when": {"every": {"ms": 40000, "first_ms": 16800}}, "once": true, "do": [{"signal": {"name": "lesson_2"}}]}, {"id": "lesson_3", "when": {"every": {"ms": 40000, "first_ms": 29200}}, "once": true, "do": [{"signal": {"name": "lesson_3"}}]}, {"id": "lesson_4", "when": {"every": {"ms": 40000, "first_ms": 34500}}, "once": true, "do": [{"drop": {"table": "hewey_flame"}}, {"signal": {"name": "lesson_4"}}]}]}},
+    "harold": {"definition_id": 1307402, "name": "Harold", "name_id": 103736, "model_id": 3161, "rank": "normal", "side": "ally", "nameplate": "normal"}
+  },
+  "actors": {
+    "hewey": {"definition": "hewey", "at": [573.2, 0.016, 553.5], "heading": 1.42},
+    "harold": {"definition": "harold", "at": [576.5, -0.018, 554], "heading": 1.11, "flee": {"route": "flight", "speed": 3.5, "until": "engaged", "animation": 2100}}
+  },
+  "points": {
+    "pursuit": [[573.2, 0.016, 553.5], [576.5, -0.018, 554], [581, -0.064, 556.2], [586, -0.116, 556.5], [589, -0.15, 553], [589, -0.153, 547], [584, -0.104, 543], [579.5, -0.057, 542.5], [575, -0.009, 544.5], [571.5, 0.03, 548], [573.2, 0.016, 553.5]],
+    "flight": [[576.5, -0.018, 554], [581, -0.064, 556.2], [586, -0.116, 556.5], [589, -0.15, 553], [589, -0.153, 547], [584, -0.104, 543], [579.5, -0.057, 542.5], [575, -0.009, 544.5], [571.5, 0.03, 548], [573.2, 0.016, 553.5], [576.5, -0.018, 554]]
+  },
+  "objectives": [
+    {"id": "main", "kind": "defeat", "text_id": 101560, "target": {"actor": "hewey"}, "primary": true}
+  ],
+  "script": [
+    {"id": "panic_0", "when": {"every": {"ms": 12000, "first_ms": 1000}}, "if": [{"phase": 0}], "do": [{"on": "actor:harold", "say": {"text_id": 430194, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430194, "how": "white"}}]},
+    {"id": "panic_1", "when": {"every": {"ms": 12000, "first_ms": 5000}}, "if": [{"phase": 0}], "do": [{"on": "actor:harold", "say": {"text_id": 430193, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430193, "how": "white"}}]},
+    {"id": "panic_2", "when": {"every": {"ms": 12000, "first_ms": 9000}}, "if": [{"phase": 0}], "do": [{"on": "actor:harold", "say": {"text_id": 430063, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430063, "how": "white"}}]},
+    {"id": "rescued", "when": {"signal": {"name": "engaged"}}, "if": [{"phase": 0}], "do": [{"phase": {"n": 1}}, {"on": "actor:harold", "say": {"text_id": 430138, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430138, "how": "white"}}], "once": true},
+    {"id": "lesson_0", "when": {"signal": {"name": "lesson_0"}}, "if": [{"phase": 1}], "do": [{"on": "actor:harold", "say": {"text_id": 430140, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430140, "how": "white"}}], "once": true},
+    {"id": "lesson_1", "when": {"signal": {"name": "lesson_1"}}, "if": [{"phase": 1}], "do": [{"on": "actor:harold", "say": {"text_id": 430154, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430154, "how": "white"}}], "once": true},
+    {"id": "lesson_2", "when": {"signal": {"name": "lesson_2"}}, "if": [{"phase": 1}], "do": [{"on": "actor:harold", "say": {"text_id": 430141, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430141, "how": "white"}}], "once": true},
+    {"id": "lesson_3", "when": {"signal": {"name": "lesson_3"}}, "if": [{"phase": 1}], "do": [{"on": "actor:harold", "say": {"text_id": 430142, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430142, "how": "white"}}], "once": true},
+    {"id": "lesson_4", "when": {"signal": {"name": "lesson_4"}}, "if": [{"phase": 1}], "do": [{"on": "actor:harold", "say": {"text_id": 430156, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430156, "how": "white"}}], "once": true},
+    {"id": "potion", "when": {"every": {"ms": 1000, "first_ms": 1800}}, "if": [{"phase": 1}, {"player_health_below": 50}], "do": [{"on": "actor:harold", "say": {"text_id": 430151, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430151, "how": "white"}}, {"on": "actor:harold", "say": {"text_id": 430152, "how": "bubble"}, "wait_ms": 2500}, {"on": "actor:harold", "say": {"text_id": 430152, "how": "white"}}], "once": true},
+    {"id": "special", "when": {"every": {"ms": 5000, "first_ms": 3000}}, "if": [{"phase": 1}, {"full_energy": true}], "do": [{"on": "actor:harold", "say": {"text_id": 430143, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430143, "how": "white"}}, {"on": "actor:harold", "say": {"text_id": 430144, "how": "bubble"}, "wait_ms": 2400}, {"on": "actor:harold", "say": {"text_id": 430144, "how": "white"}}], "once": true},
+    {"id": "draft", "when": {"died": {"tag": "actor:hewey"}}, "once": true, "do": [{"phase": {"n": 2}}, {"on": "actor:harold", "say": {"text_id": 430157, "how": "bubble"}, "wait_ms": 800}, {"on": "actor:harold", "say": {"text_id": 430157, "how": "white"}}, {"on": "actor:harold", "animation": {"id": 2002}, "wait_ms": 4800}, {"on": "actor:harold", "say": {"text_id": 430158, "how": "bubble"}}, {"on": "actor:harold", "say": {"text_id": 430158, "how": "white"}}]},
+    {"id": "farewell", "when": {"died": {"tag": "actor:hewey"}}, "once": true, "do": [{"on": "actor:harold", "say": {"text_id": 430159, "how": "bubble"}, "wait_ms": 8600}, {"on": "actor:harold", "say": {"text_id": 430159, "how": "white"}}, {"on": "actor:harold", "say": {"text_id": 430160, "how": "bubble"}, "wait_ms": 4000}, {"on": "actor:harold", "say": {"text_id": 430160, "how": "white"}}]}
+  ],
+  "rewards": {
+    "job_xp": 10,
+    "wheel": [{"item_id": 76210, "name_id": 133218, "icon_id": 2489, "job": 2}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2}, {"item_id": 76080, "name_id": 133088, "icon_id": 5337, "job": 11}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11}, {"item_id": 76429, "name_id": 133437, "icon_id": 5041, "job": 12}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12}, {"item_id": 76320, "name_id": 133328, "icon_id": 5439, "job": 32}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32}, {"item_id": 75734, "name_id": 132742, "icon_id": 4946, "job": 35}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35}, {"item_id": 75855, "name_id": 132863, "icon_id": 4988, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}],
+    "wheel_coins": 36
+  },
+  "source": [
+    {"kind": "video", "evidence": "fktAs_GRrjM 390–512 s, _PEkuJgkSDw 154–270 s and DheErd-aDpQ 58–68 s: one pursuing bear, ripped trousers, Flame Wave, five lives and the wooden return door behind the start."},
+    {"kind": "client", "evidence": "sg_bear_cave_combat.gzne, Area3305 at (580,0,544), gl_cave_shrine_01 collision under the hill; Resources/SKY/sky_bear_cave.xml."},
+    {"kind": "video", "evidence": "_PEkuJgkSDw 184–236: -37 and repeated displacement with stun, red-orange pickups 192/220, Harold coaches first attacks, bends after KO. fktAs_GRrjM 396/504/512: Adherent Wizard Gloves, not Novice. Both results: 10 Stars plus one prize."},
+    {"kind": "client", "evidence": "Global.Text 101560, 102010–11, 430057–58, 430063, 430138–60 and 430193–94. Bear 91 variant hewey from Legacy 3753. Interior 3161 human_m_harold_rippedpants.agr, run 2100 and torn-seat take 2002."},
+    {"kind": "wiki", "evidence": "Archived Hewey’s Escape, 2011-11-08: 36 coins, three Small Health Potions or job gloves. Later marked removed; archived replay also seen in DheErd-aDpQ."},
+    {"kind": "reconstructed", "evidence": "(R) Room-specific track interpolates the two chase angles. Approximate 13000 HP from 1333 hit vs bar segment; aggro, swing and cue timings, knockback, HP warning, score and prize weights inferred. Gate replay distinct from Merigold’s Brawler quest."}
+  ]
+}

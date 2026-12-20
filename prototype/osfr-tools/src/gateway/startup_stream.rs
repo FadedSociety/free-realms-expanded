@@ -54,6 +54,8 @@ impl Gateway {
                     }
                     None => snapshot.build_packet(index, state.guid)?,
                 },
+                // A reload can follow a calendar change without rebuilding the gateway.
+                40 => snapshot.build_coin_store(|id| gameplay.is_none_or(|g| g.coin_row_in_season(id))),
                 _ => snapshot.build_packet(index, state.guid)?,
             });
         }

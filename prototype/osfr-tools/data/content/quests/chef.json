@@ -501,7 +501,7 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 1,
           "text_string_id": 100538,
           "source": [
@@ -522,7 +522,7 @@
               "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_chef_package_recovery_bf0fa0)."
             }
           ],
-          "npc_id": 9500004075
+          "actor_guid": 100000004095
         },
         {
           "kind": "finish_minigame",
@@ -1009,7 +1009,7 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 1,
           "text_string_id": 115583,
           "source": [
@@ -1030,7 +1030,7 @@
               "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_chef_fireworks_frenzy_2146d1)."
             }
           ],
-          "npc_id": 9500004006
+          "actor_guid": 100000002941
         },
         {
           "kind": "finish_minigame",
@@ -1454,10 +1454,36 @@
       "title_string_id": 116477,
       "giver_npc_id": 9000000103,
       "prerequisite_quest_ids": [],
+      "acceptance": {
+        "recipe_ids": [33],
+        "items": [
+          {
+            "definition_id": 2877,
+            "count": 6,
+            "source": [{"kind": "wiki", "evidence": "Chef recipe list, revision 45318: three Bundles of Spiralmint per steak; Helena supplies two steaks' worth (client text 116927)."}]
+          },
+          {
+            "definition_id": 2862,
+            "count": 6,
+            "source": [{"kind": "wiki", "evidence": "Chef recipe list, revision 45318: three Bat Meat per steak; Helena supplies two steaks' worth (client text 116927)."}]
+          },
+          {
+            "definition_id": 2889,
+            "count": 6,
+            "source": [{"kind": "wiki", "evidence": "Chef recipe list, revision 45318: three Bundles of Bumbleberry per steak; Helena supplies two steaks' worth (client text 116927)."}]
+          },
+          {
+            "definition_id": 2900,
+            "count": 6,
+            "source": [{"kind": "wiki", "evidence": "Chef recipe list, revision 45318: three Spice per steak; Helena supplies two steaks' worth (client text 116927)."}]
+          }
+        ]
+      },
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "interact_actor",
           "id": 1,
+          "actor_guid": 100000095459,
           "text_string_id": 46329,
           "source": [
             {
@@ -1465,20 +1491,10 @@
               "evidence": "Click on the Cooking Table (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chef_stillwater_inn_7e61db)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: model sg_cooking_table_nodes_01.adr is what the world draws for this kind of thing; the nearest placed one is 441 m from the quest's giver, so the quest's own instance needs placing"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "seen: wooden worktable covered in pots, pans and cooking clutter (sheets/a_world_click1.png r0c1, tile of sg_cooking_table_nodes_01.adr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_chef_stillwater_inn_7e61db)."
+              "kind": "client",
+              "evidence": "FabledRealms_12_-20.gcnk object 1254775960 is the cooking table in front of Helena (client 116919)."
             }
-          ],
-          "node_type": "quest-table",
-          "quantity": 1
+          ]
         },
         {
           "kind": "craft_recipe",
@@ -1615,6 +1631,10 @@
         }
       ],
       "source": [
+        {
+          "kind": "client",
+          "evidence": "Helena offers to teach Spiralmint Steak (116476); her lesson says she has taught it and supplied the order's ingredients (116921), enough for two steaks (116927). Recipe 33, not its pattern item 843, is the lesson. The listed turn-in rewards remain separate."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S1; name 'Chef: Stillwater Inn'; title id cell ucdt 2218586113 / ugdt 3752834667"
@@ -2252,10 +2272,49 @@
       "prerequisite_quest_ids": [
         3050020
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "gather_resource",
+          "id": 1,
+          "text_string_id": 38082,
+          "resource_id": 2875,
+          "quantity": 9,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Harvest some Gummyfruit (0/9). Queensfields harvesting 109 produces bundle 2875; client 139833."
+            }
+          ]
+        },
+        {
+          "kind": "gather_resource",
+          "id": 2,
+          "text_string_id": 140133,
+          "resource_id": 2887,
+          "quantity": 9,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Harvest some Stainberry (0/9). Farnum's Farmstead harvesting 111 produces bundle 2887; client 139836."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 140200,
+          "npc_id": 9000000044,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Visit Chef Jarvie in Merry Vale. Client 24888 sends the player there."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 26,
           "items": [],
           "job_xp": {
             "45": 113
@@ -2264,6 +2323,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 113 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/chef.json, record 3050021)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Chef: Learning to Crave the Flave (2010-01-29 11:24:16, wiki:fr_quest_chef_learning_to_crave_the_flave_cac005); ukTXIyG6EKI 338 s shows this title with Gummyfruit complete and Stainberry 7/9. Client 24888 and 24035 name the harvest and Jarvie. Reward: 26 coins and 113 Chef stars."
             }
           ]
         }
@@ -2274,39 +2337,23 @@
           "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Main series, band 1: level 1 to 5 (Honey, Bordon Cloo), row M3; name 'Chef: Learning to Crave the Flave'; title id cell ucdt 971072598 / ugdt 2339578497"
         },
         {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Main series, band 1: level 1 to 5 (Honey, Bordon Cloo), row M3; name 'Chef: Learning to Crave the Flave'; title id cell ucdt 971072598 / ugdt 2339578497"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Main series, band 1: level 1 to 5 (Honey, Bordon Cloo), row M3; name 'Chef: Learning to Crave the Flave'; title id cell ucdt 971072598 / ugdt 2339578497"
+          "evidence": "Fanbyte Chef: Learning to Crave the Flave (2010-01-29 11:24:16, wiki:fr_quest_chef_learning_to_crave_the_flave_cac005); ukTXIyG6EKI 338 s shows this title with Gummyfruit complete and Stainberry 7/9. Client 24888 and 24035 name the harvest and Jarvie."
+        },
+        {
+          "kind": "video",
+          "evidence": "ukTXIyG6EKI 318–338 s shows the two fruit goals under the active Flave journal, not the six unrelated dish strings."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3050021 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) Use the standard acknowledgement 416261 at hand-in; the original closing line is not identified."
         }
       ],
-      "enabled": false
+      "enabled": true,
+      "job": 45,
+      "intro_text_string_id": 24888,
+      "description_string_id": 24035,
+      "end_text_string_id": 416261
     },
     {
       "id": 3050022,
@@ -2315,11 +2362,52 @@
       "prerequisite_quest_ids": [
         3050021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "craft_recipe",
+          "id": 1,
+          "text_string_id": 71810,
+          "recipe_id": 40,
+          "quantity": 3,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Chef: Roasted Mysteries (2010-01-29 11:27:12, wiki:fr_quest_chef_roasted_mysteries_a68218): cook three roasts, then deliver to Jarvie. His offer 71783 teaches the recipe and directs the player to Elden."
+            },
+            {
+              "kind": "client",
+              "evidence": "Client MiniGameData 180, pattern 850. Recipe 40 is the active lesson; Tarisa is a separate event."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 71834,
+          "npc_id": 9000000044,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Give the Mystery Pot Roasts to Chef Jarvie, the final step on the quest page."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75667,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Chef's Power Shard of Timing II (client 132113, vendor item 75667), not the obsolete Pro Chef Square Shard."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "45": 113
           },
@@ -2338,41 +2426,19 @@
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Main series, band 2: level 5 to 10 (Chef Jarvie, Merry Vale), row M4; name 'Chef: Roasted Mysteries'; title id cell ucdt 3470808793 / ugdt 3530732115"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3050022 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "Fanbyte Chef: Roasted Mysteries (2010-01-29 11:27:12, wiki:fr_quest_chef_roasted_mysteries_a68218): cook three roasts, then deliver to Jarvie. His offer 71783 teaches the recipe and directs the player to Elden."
         }
       ],
       "description_string_id": 71785,
       "intro_text_string_id": 71783,
       "end_text_string_id": 71786,
-      "enabled": false
+      "enabled": true,
+      "job": 45,
+      "acceptance": {
+        "recipe_ids": [
+          40
+        ]
+      }
     },
     {
       "id": 3050023,
@@ -2380,7 +2446,7 @@
       "title_string_id": 387255,
       "giver_npc_id": 9000000044,
       "prerequisite_quest_ids": [
-        3050020
+        3050022
       ],
       "objectives": [
         {
@@ -2460,8 +2526,8 @@
           "evidence": "Global.Text 387254 Jarvie's intro (come back at level 10), 387255 title, 387256 description, 387257 end text (lab/reports/locale-id-to-text.json; quest-lines/quests.json q3050023 live 'yes', status final; quest-lines/dialogs.json offer 387254, complete 387257)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T672 enabled: Chef Jarvie offers it, the Chef rank-10 goal and his Talk complete it, and he takes it in. job gate 45 keeps the quest Chef-only like the enabled 3050004, 3050020 and 3050031. Prerequisite 3050020 (Chef: Reach Level 5), the last enabled quest before it: the line order puts Chef: Learning to Crave the Flave (3050021) and Chef: Roasted Mysteries (3050022) in between, but those are disabled stubs, so a prerequisite on them would make this quest unreachable; the same call T667 made for Chef: Reach Level 20. The parallel client set 387274-387277 ('Chef: Level 10') is not bound: the critics left open whether it is a separate quest."
+          "kind": "wiki",
+          "evidence": "Fanbyte Chef: Achieve Level 10 lists Chef: Roasted Mysteries as previous. The guide M5 maps the title to client 387255."
         }
       ],
       "description_string_id": 387256,
@@ -2583,12 +2649,13 @@
               "evidence": "client 72245: 'As a chef, cook Rainleaf Wrapped Dumplings and score 20,000 or higher'; MiniGameData 188 'Cooking: Rainleaf Wrapped Dumpling'; the id is in the pinned producer set (tests/enabled_quest_reachability.rs shipped_minigame_producers_are_pinned)"
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) the 20,000 score is not required: cooking credits the id only (crafting.rs npc_minigame_win_id_only)"
+              "kind": "client",
+              "evidence": "Global.Text 72245, 72247: at least one of the three dumplings must score 20,000 or higher."
             }
           ],
           "minigame_id": 188,
-          "count": 1
+          "count": 1,
+          "min_movie_score": 20000
         },
         {
           "kind": "craft_recipe",
@@ -2809,12 +2876,13 @@
               "evidence": "Perfectly smash fruits for Fried Starnut Stick (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chef_double_dog_dare_74bb63)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) Any finish of this game counts: the goal's 'perfectly' is not modelled."
+              "kind": "client",
+              "evidence": "Global.Text 72563–64: at least once while making Fried Starnut Stick, smash a fruit perfectly. CookingGameClient.roundCompleted sends the perfect-action count (GameData stat 2) for the fruit-smash stage."
             }
           ],
           "minigame_id": 185,
-          "count": 1
+          "count": 1,
+          "perfect_smash": true
         },
         {
           "kind": "craft_recipe",
@@ -3612,7 +3680,7 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 0,
           "items": [
             {
               "definition_id": 6598,
@@ -3703,18 +3771,32 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
-          "npc_id": 9000000467,
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000467
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000019
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000103
+            }
+          ],
           "text_string_id": 413022,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 413022 'Learn how to be a chef by finding any trainer.' (lab/reports/locale-id-to-text.json) sends the player to the trainer; the target is that job_trainers.json row, npc 9000000467."
+              "evidence": "Global.Text 413022 'Learn how to be a chef by finding any trainer.' Client 128204835 explicitly names Simone, Auguste Frydaze and Helena (notes/Build Guides/Content/Jobs/Chef.md:25)."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T542: one talk_to_npc step (id 1) at the trainer; its goal line is the Jobs-window description 413022 (an enabled step needs a resolving text id, T403), and no dialogue line is bound because the original step dialogue is not recovered."
+              "evidence": "(R) One Talk to any of the three client-named trainers, mapped to their profile 45 rows in job_trainers.json. No original step dialogue is recovered."
             }
           ]
         }
@@ -3743,7 +3825,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T542: the original was started from the Jobs window (147/1 row, then 49/15 with original quest id 1978); the giver is the trainer Simone (9000000467), the single talk target is the same trainer, and the turn-in is the giver, so one Talk to the trainer completes the step and opens the end screen there. Reward: 5 coins (the W110 fallback for an unknown payout) and no job XP, so a locked profile can never block the turn-in. No intro, prerequisite or job gate is bound; because the giver is the trainer, the trainer's own menu also offers it."
+          "evidence": "(R) Jobs window original 1978 maps to this referral. Simone (9000000467) is the giver; any of the three named targets can open the end screen. The trainer choice, not the five-coin quest, grants the job."
         },
         {
           "kind": "reconstructed",

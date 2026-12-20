@@ -105,7 +105,7 @@ impl Gameplay {
         }
         out.replies.extend(run.reward_packets);
         if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win_id_only(&run.replies, &mut out)?;
+            self.npc_movie_win(&run.replies, &mut out)?;
         }
         Ok(Some(out))
     }
@@ -127,11 +127,12 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<(Outcome, Option<i32>)> {
         let mut out = Outcome::default();
-        let table = self
+        if self.warp_blocker().is_some() {
+            return Ok((out, None));
+        }
+        let Some((run, instance)) = self
             .treasure_war
             .as_deref_mut()
-            .filter(|table| table.is_open());
-        let Some((run, instance)) = table
             .map(|t| t.begin_hosted(table_id, now_ms))
             .transpose()?
             .flatten()

@@ -124,7 +124,7 @@ pub struct RewardItem {
     /// stands).
     pub item_definition_id: Option<i32>,
     pub count: u32,
-    /// Lxzxrus `RewardItemIdsGirls`, only where it lists one.
+    /// Lxzxrus `RewardItemIdsGirls`, otherwise a matching release item-table variant (R).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub female_item_definition_id: Option<i32>,
     /// The captured `+0x24` id, kept when the Legacy table has no row for it. Granted only when

@@ -1,0 +1,580 @@
+{
+  "schema_version": 1,
+  "id": 14116,
+  "kind": "battle",
+  "title_id": 6756,
+  "description_id": 6757,
+  "icon_id": 31481,
+  "difficulty": 3,
+  "entry": {
+    "min_combat_level": 5,
+    "starter": {
+      "definition": "bigfoot",
+      "at": [
+        -1614.588,
+        -35.00095,
+        -681.1423
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "arrive": [
+      137,
+      0.15,
+      146
+    ],
+    "exit_door": [
+      133,
+      -0.2,
+      154
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "bigfoot": {
+      "definition_id": 930000,
+      "name": "Bigfoot",
+      "name_id": 428930,
+      "model_id": 3001,
+      "rank": "dungeon_boss",
+      "boss": true,
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 9
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "greenwood_bear": {
+      "definition_id": 1411601,
+      "name": "Greenwood Bear",
+      "name_id": 428929,
+      "model_id": 91,
+      "rank": "normal",
+      "behaviour": {
+        "stance": {
+          "move": "hold",
+          "attack": "melee"
+        },
+        "rules": [
+          {
+            "id": "approach",
+            "when": {
+              "player_within": {
+                "m": 9
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "provoke",
+            "when": {
+              "hit": {}
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      }
+    },
+    "edmond": {
+      "definition_id": 930004,
+      "name": "Counselor Edmond",
+      "name_id": 428934,
+      "model_id": 3019,
+      "rank": "normal",
+      "side": "ally"
+    },
+    "tyra": {
+      "definition_id": 930007,
+      "name": "Counselor Tyra",
+      "name_id": 428932,
+      "model_id": 3020,
+      "rank": "normal",
+      "side": "ally"
+    },
+    "robbie": {
+      "definition_id": 1411602,
+      "name": "Robbie",
+      "name_id": 429024,
+      "model_id": 1027,
+      "rank": "normal",
+      "side": "ally"
+    }
+  },
+  "actors": {
+    "bigfoot": {
+      "definition": "bigfoot",
+      "at": [
+        137,
+        1.0,
+        120
+      ]
+    },
+    "bear_1": {
+      "definition": "greenwood_bear",
+      "at": [
+        137,
+        0.7,
+        131
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_2": {
+      "definition": "greenwood_bear",
+      "at": [
+        122,
+        0.3,
+        142
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_3": {
+      "definition": "greenwood_bear",
+      "at": [
+        152,
+        0.9,
+        135
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_4": {
+      "definition": "greenwood_bear",
+      "at": [
+        149,
+        4.05,
+        112
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_5": {
+      "definition": "greenwood_bear",
+      "at": [
+        131,
+        0.6,
+        133
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_6": {
+      "definition": "greenwood_bear",
+      "at": [
+        144,
+        0.8,
+        128
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_7": {
+      "definition": "greenwood_bear",
+      "at": [
+        119,
+        0.6,
+        114
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "bear_8": {
+      "definition": "greenwood_bear",
+      "at": [
+        153,
+        0.025,
+        145
+      ],
+      "tags": [
+        "bears"
+      ]
+    },
+    "edmond": {
+      "definition": "edmond",
+      "at": [
+        134,
+        0.3,
+        146
+      ]
+    },
+    "tyra": {
+      "definition": "tyra",
+      "at": [
+        142,
+        0.7,
+        136
+      ]
+    },
+    "robbie": {
+      "definition": "robbie",
+      "at": [
+        136,
+        0.9,
+        121
+      ],
+      "dormant": true
+    }
+  },
+  "points": {
+    "guard": [
+      [
+        137,
+        1.0,
+        120
+      ]
+    ]
+  },
+  "objectives": [
+    {
+      "id": "unmask",
+      "kind": "defeat",
+      "text_id": 428981,
+      "target": {
+        "actor": "bigfoot"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "greeting",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 428938
+          },
+          "on": "actor:edmond"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "when": {
+        "tag_dead": {
+          "tag": "bears",
+          "left": 6
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429142
+          },
+          "on": "actor:tyra"
+        }
+      ]
+    },
+    {
+      "id": "roar",
+      "when": {
+        "player_within": {
+          "point": "guard",
+          "m": 10
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429003
+          },
+          "on": "actor:bigfoot"
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "when": {
+        "tag_dead": {
+          "tag": "actor:bigfoot",
+          "left": 0
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:robbie"
+          }
+        },
+        {
+          "say": {
+            "text_id": 429240
+          },
+          "on": "actor:robbie"
+        },
+        {
+          "say": {
+            "text_id": 429246
+          },
+          "on": "actor:edmond"
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 0,
+    "job_xp": 0,
+    "wheel": [
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 2
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 2
+      },
+      {
+        "item_id": 16039,
+        "name_id": 23405,
+        "icon_id": 6469,
+        "job": 2
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 11
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 11
+      },
+      {
+        "item_id": 16043,
+        "name_id": 23409,
+        "icon_id": 6473,
+        "job": 11
+      },
+      {
+        "item_id": 14299,
+        "name_id": 31502,
+        "icon_id": 6426,
+        "job": 12
+      },
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 12
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 12
+      },
+      {
+        "item_id": 16042,
+        "name_id": 23408,
+        "icon_id": 6472,
+        "job": 12
+      },
+      {
+        "item_id": 14307,
+        "name_id": 31510,
+        "icon_id": 6430,
+        "job": 12
+      },
+      {
+        "item_id": 15896,
+        "name_id": 5353,
+        "icon_id": 6434,
+        "job": 12
+      },
+      {
+        "item_id": 10328,
+        "name_id": 23421,
+        "icon_id": 6485,
+        "job": 32
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 32
+      },
+      {
+        "item_id": 16044,
+        "name_id": 23410,
+        "icon_id": 6474,
+        "job": 32
+      },
+      {
+        "item_id": 14299,
+        "name_id": 31502,
+        "icon_id": 6426,
+        "job": 35
+      },
+      {
+        "item_id": 14309,
+        "name_id": 31512,
+        "icon_id": 6477,
+        "job": 35
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 35
+      },
+      {
+        "item_id": 16040,
+        "name_id": 23406,
+        "icon_id": 6470,
+        "job": 35
+      },
+      {
+        "item_id": 14305,
+        "name_id": 31508,
+        "icon_id": 6428,
+        "job": 35
+      },
+      {
+        "item_id": 15896,
+        "name_id": 5353,
+        "icon_id": 6434,
+        "job": 35
+      },
+      {
+        "item_id": 14300,
+        "name_id": 31503,
+        "icon_id": 6427,
+        "job": 43
+      },
+      {
+        "item_id": 10329,
+        "name_id": 23422,
+        "icon_id": 6487,
+        "job": 43
+      },
+      {
+        "item_id": 14310,
+        "name_id": 31513,
+        "icon_id": 6478,
+        "job": 43
+      },
+      {
+        "item_id": 14306,
+        "name_id": 31509,
+        "icon_id": 6429,
+        "job": 43
+      },
+      {
+        "item_id": 9117,
+        "name_id": 6835,
+        "icon_id": 6493,
+        "job": 43
+      },
+      {
+        "item_id": 16041,
+        "name_id": 23407,
+        "icon_id": 6471,
+        "job": 43
+      }
+    ],
+    "wheel_coins": 990
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "client",
+      "evidence": "Global.Text 6756/6757, 428981, 428938, 429142, 429003, 429240, 429246, 429024; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
+    },
+    {
+      "kind": "reference",
+      "evidence": "L27vxozHOls 0:06, 0:40 Edmond and Tyra, 1:04-2:40 bears and single goal, 2:58 Bigfoot, 3:18 Robbie and Edmond reveal, 3:54 wheel, 5:24 Confronting Bigfoot. Wiki 4618 rev 49158: Putting Your Foot Down, six job lists, each 990 Coins. No invented items in the short lists."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Eight optional bears; two defeated cue Tyra. Robbie appears on the boss KO. The allies speak, not extra victory conditions. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+    }
+  ]
+}

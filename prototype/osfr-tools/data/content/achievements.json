@@ -2217,7 +2217,7 @@
         "wiki_text": "Gold Trophy - 15 Points; Title: Delivers On Time",
         "trophy_points": 15,
         "title_names": [
-          "Delivers On Time"
+          "Delivers on Time"
         ],
         "client_trophy_id": 7,
         "item_ids": null,
@@ -2675,7 +2675,7 @@
       "name": "Builder",
       "description": "Place 100 items in a single house or lot.",
       "threshold": 100,
-      "counter_key": "waiting:house_items_max",
+      "counter_key": "house_items_max",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -2699,7 +2699,7 @@
       "name": "Decorator",
       "description": "Place 1,000 items in a single house or lot.",
       "threshold": 1000,
-      "counter_key": "waiting:house_items_max",
+      "counter_key": "house_items_max",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Silver Trophy - 10 Points",
@@ -2723,7 +2723,7 @@
       "name": "Home Maker",
       "description": "Place 5,000 items in a single house or lot.",
       "threshold": 5000,
-      "counter_key": "waiting:house_items_max",
+      "counter_key": "house_items_max",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points",
@@ -2747,7 +2747,7 @@
       "name": "Architect",
       "description": "Place 9,999 items in a single house or lot.",
       "threshold": 9999,
-      "counter_key": "waiting:house_items_max",
+      "counter_key": "house_items_max",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Platinum Trophy - 25 Points; Title: Homemaker",
@@ -2773,7 +2773,7 @@
       "name": "House Warmer",
       "description": "Visit another player's house.",
       "threshold": 1,
-      "counter_key": "waiting:house_visited",
+      "counter_key": "house_visited",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -2797,7 +2797,7 @@
       "name": "Designer",
       "description": "Use a housing customization on your house.",
       "threshold": 1,
-      "counter_key": "waiting:house_customized",
+      "counter_key": "house_customized",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -3231,7 +3231,7 @@
       "name": "Highroad Hijinx",
       "description": "Complete the Highroad Hijinx encounter.",
       "threshold": 1,
-      "counter_key": "waiting:dungeon_no_fight:highroad_hijinx",
+      "counter_key": "dungeon_clear:highroad_hijinx",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -3327,7 +3327,7 @@
       "name": "Bone Bog Cemetery",
       "description": "Complete the Bone Bog Cemetery encounter.",
       "threshold": 1,
-      "counter_key": "waiting:dungeon_no_fight:bone_bog_cemetery",
+      "counter_key": "dungeon_clear:bone_bog_cemetery",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -3519,7 +3519,7 @@
       "name": "The Snarling Hedges",
       "description": "Complete the The Snarling Hedges encounter.",
       "threshold": 1,
-      "counter_key": "waiting:dungeon_no_fight:the_snarling_hedges",
+      "counter_key": "dungeon_clear:the_snarling_hedges",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -5941,7 +5941,7 @@
       "name": "Doctor",
       "description": "Complete the Medic Questline.",
       "threshold": 1,
-      "counter_key": "waiting:quest_disabled:3090033",
+      "counter_key": "quest_done:3090033",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points; Title: Doctor",
@@ -6071,7 +6071,7 @@
       "name": "Arcane Master",
       "description": "Complete the Wizard Questline.",
       "threshold": 1,
-      "counter_key": "waiting:quest_disabled:3160034",
+      "counter_key": "quest_done:3160034",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points; Title: Arcane Master",
@@ -6583,7 +6583,7 @@
       "name": "Stylist",
       "description": "Equip a style card.",
       "threshold": 1,
-      "counter_key": "waiting:style_card_equipped",
+      "counter_key": "style_card_equipped",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -7807,7 +7807,7 @@
       "name": "Ghost Vision",
       "description": "Acquire and equip the Spectral Spectacles",
       "threshold": 1,
-      "counter_key": "waiting:spectral_spectacles_equipped",
+      "counter_key": "item_equipped:69831",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points",
@@ -8023,7 +8023,7 @@
       "name": "Coal Carrier",
       "description": "Complete Snowman Showdown for Everett 5 times.",
       "threshold": 5,
-      "counter_key": "waiting:quest_repeat_completions:3954720",
+      "counter_key": "quest_repeat_completions:3954720",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Silver Trophy - 10 Points",
@@ -8047,7 +8047,7 @@
       "name": "Coal Train",
       "description": "Complete Snowman Showdown for Everett 20 times.",
       "threshold": 20,
-      "counter_key": "waiting:quest_repeat_completions:3954720",
+      "counter_key": "quest_repeat_completions:3954720",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Platinum Trophy - 25 Points; Lump of Coal",
@@ -8407,7 +8407,7 @@
       "name": "Florist",
       "description": "Complete Petal Picker for Cudip 5 times.",
       "threshold": 5,
-      "counter_key": "waiting:quest_repeat_completions:3955888",
+      "counter_key": "quest_repeat_completions:3955888",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -8431,7 +8431,7 @@
       "name": "Botanist",
       "description": "Complete Petal Picker for Cudip 30 times.",
       "threshold": 30,
-      "counter_key": "waiting:quest_repeat_completions:3955888",
+      "counter_key": "quest_repeat_completions:3955888",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -8479,7 +8479,7 @@
       "name": "Errand Lover",
       "description": "Complete 100 Festival of Hearts repeatable quests.",
       "threshold": 100,
-      "counter_key": "waiting:quest_repeat_completions:festival_of_hearts",
+      "counter_key": "event_repeat_completions:festival_of_hearts",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -10858,12 +10858,17 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 202,
-    "waiting_rows": 124,
+    "live_rows": 215,
+    "waiting_rows": 111,
     "counter_classes": {
       "completed_of": 11,
       "consumable_use": 1,
       "dungeon_clear": 32,
+      "event_repeat_completions": 1,
+      "house_customized": 1,
+      "house_items_max": 4,
+      "house_visited": 1,
+      "item_equipped": 1,
       "job_rank": 80,
       "job_rank_max": 1,
       "join_dance_team": 2,
@@ -10876,14 +10881,17 @@
       "pets_owned": 1,
       "quest_completed_count": 5,
       "quest_done": 11,
+      "quest_repeat_completions": 4,
       "recipes_all": 1,
       "retired": 5,
+      "style_card_equipped": 1,
       "tcg_win": 4,
       "tcg_win_under": 4,
-      "waiting": 124
+      "waiting": 111
     },
     "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, quest_done:<id> (an enabled quest), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100; waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
-    "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin, house_items_max) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
+    "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
+    "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {
       "bound_as_claims": {
         "Mini Holiday Tree 911083": "row 309",

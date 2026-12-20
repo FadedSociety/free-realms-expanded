@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "id": 14114,
+  "kind": "battle",
+  "title_id": 4917,
+  "description_id": 4918,
+  "icon_id": 94,
+  "difficulty": 5,
+  "entry": {
+    "min_combat_level": 13,
+    "starter": {
+      "definition": "cakenstein",
+      "at": [
+        -1491.21,
+        -35.024,
+        412.76
+      ],
+      "roam": 0
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "arrive": [
+      137,
+      -0.1,
+      144
+    ],
+    "exit_door": [
+      133,
+      -0.2,
+      154
+    ]
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "cakeling": {
+      "definition_id": 930029,
+      "name": "Cakeling",
+      "name_id": 6215,
+      "model_id": 152,
+      "rank": "normal"
+    },
+    "cake": {
+      "definition_id": 1411401,
+      "name": "Big Birthday Cake",
+      "name_id": 428028,
+      "model_id": 2090,
+      "rank": "object",
+      "side": "ally",
+      "max_health": 100,
+      "scale": 0.68
+    },
+    "cakenstein": {
+      "definition_id": 930030,
+      "name": "Cakenstein",
+      "name_id": 9043,
+      "model_id": 22,
+      "rank": "dungeon_boss",
+      "behaviour": {
+        "stance": {"move": "hold", "attack": "melee"},
+        "rules": [
+          {"id": "approach", "when": {"player_within": {"m": 9}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true},
+          {"id": "provoke", "when": {"hit": {}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true}
+        ]
+      },
+      "boss": true,
+      "scale": 1.8
+    }
+  },
+  "actors": {
+    "monster": {
+      "definition": "cakenstein",
+      "at": [
+        137,
+        0.9,
+        122
+      ],
+      "boss": true
+    },
+    "last_cake": {
+      "definition": "cake",
+      "at": [
+        141,
+        1.05,
+        122
+      ],
+      "consume": {
+        "pressure": {
+          "within": 6.0,
+          "damage": 4,
+          "every_ms": 1000
+        },
+        "status": "cake_power",
+        "by": "monster"
+      }
+    },
+    "helper_1": {
+      "definition": "cakeling",
+      "at": [
+        134,
+        0.9,
+        124
+      ],
+      "dormant": true,
+      "tags": [
+        "first"
+      ]
+    },
+    "helper_2": {
+      "definition": "cakeling",
+      "at": [
+        140,
+        0.8,
+        125
+      ],
+      "dormant": true,
+      "tags": [
+        "first"
+      ]
+    },
+    "helper_3": {
+      "definition": "cakeling",
+      "at": [
+        133,
+        1.0,
+        120
+      ],
+      "dormant": true,
+      "tags": [
+        "second"
+      ]
+    },
+    "helper_4": {
+      "definition": "cakeling",
+      "at": [
+        139,
+        1.25,
+        118
+      ],
+      "dormant": true,
+      "tags": [
+        "second"
+      ]
+    }
+  },
+  "objectives": [
+    {
+      "id": "monster",
+      "kind": "defeat",
+      "text_id": 4948,
+      "target": {
+        "actor": "monster"
+      },
+      "primary": true
+    }
+  ],
+  "script": [
+    {
+      "id": "hungry",
+      "when": {
+        "fight_started": {
+          "after_ms": 1500
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 428132
+          },
+          "on": "actor:monster"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "when": {
+        "health_below": {
+          "tag": "actor:monster",
+          "pct": 75
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 428131
+          },
+          "on": "actor:monster"
+        },
+        {
+          "wake": {
+            "tag": "first"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reinforce",
+      "when": {
+        "health_below": {
+          "tag": "actor:monster",
+          "pct": 40
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 428133
+          },
+          "on": "actor:monster"
+        },
+        {
+          "wake": {
+            "tag": "second"
+          }
+        }
+      ]
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 9092,
+        "name_id": 19956,
+        "icon_id": 6398,
+        "job": 2
+      },
+      {
+        "item_id": 9094,
+        "name_id": 19958,
+        "icon_id": 6400,
+        "job": 2
+      },
+      {
+        "item_id": 9097,
+        "name_id": 19961,
+        "icon_id": 6403,
+        "job": 2
+      },
+      {
+        "item_id": 77435,
+        "name_id": 14570,
+        "icon_id": 6361,
+        "job": 2
+      },
+      {
+        "item_id": 77438,
+        "name_id": 14573,
+        "icon_id": 6363,
+        "job": 2
+      },
+      {
+        "item_id": 77447,
+        "name_id": 17874,
+        "icon_id": 6392,
+        "job": 2
+      },
+      {
+        "item_id": 9097,
+        "name_id": 19961,
+        "icon_id": 6403,
+        "job": 11
+      },
+      {
+        "item_id": 9098,
+        "name_id": 19962,
+        "icon_id": 6404,
+        "job": 11
+      },
+      {
+        "item_id": 77457,
+        "name_id": 5723,
+        "icon_id": 6405,
+        "job": 11
+      },
+      {
+        "item_id": 77440,
+        "name_id": 14575,
+        "icon_id": 6365,
+        "job": 11
+      },
+      {
+        "item_id": 77439,
+        "name_id": 14574,
+        "icon_id": 6364,
+        "job": 11
+      },
+      {
+        "item_id": 77446,
+        "name_id": 17873,
+        "icon_id": 6391,
+        "job": 11
+      },
+      {
+        "item_id": 77456,
+        "name_id": 5721,
+        "icon_id": 6397,
+        "job": 12
+      },
+      {
+        "item_id": 9096,
+        "name_id": 19960,
+        "icon_id": 6402,
+        "job": 12
+      },
+      {
+        "item_id": 77457,
+        "name_id": 5723,
+        "icon_id": 6405,
+        "job": 12
+      },
+      {
+        "item_id": 77442,
+        "name_id": 4974,
+        "icon_id": 922,
+        "job": 12
+      },
+      {
+        "item_id": 77440,
+        "name_id": 14575,
+        "icon_id": 6365,
+        "job": 12
+      },
+      {
+        "item_id": 77449,
+        "name_id": 17876,
+        "icon_id": 6394,
+        "job": 12
+      },
+      {
+        "item_id": 9093,
+        "name_id": 19957,
+        "icon_id": 6399,
+        "job": 32
+      },
+      {
+        "item_id": 9095,
+        "name_id": 19959,
+        "icon_id": 6401,
+        "job": 32
+      },
+      {
+        "item_id": 9098,
+        "name_id": 19962,
+        "icon_id": 6404,
+        "job": 32
+      },
+      {
+        "item_id": 77436,
+        "name_id": 14571,
+        "icon_id": 6362,
+        "job": 32
+      },
+      {
+        "item_id": 77439,
+        "name_id": 14574,
+        "icon_id": 6364,
+        "job": 32
+      },
+      {
+        "item_id": 77448,
+        "name_id": 17875,
+        "icon_id": 6387,
+        "job": 32
+      },
+      {
+        "item_id": 9092,
+        "name_id": 19956,
+        "icon_id": 6398,
+        "job": 35
+      },
+      {
+        "item_id": 9093,
+        "name_id": 19957,
+        "icon_id": 6399,
+        "job": 35
+      },
+      {
+        "item_id": 77456,
+        "name_id": 5721,
+        "icon_id": 6397,
+        "job": 35
+      },
+      {
+        "item_id": 77436,
+        "name_id": 14571,
+        "icon_id": 6362,
+        "job": 35
+      },
+      {
+        "item_id": 77435,
+        "name_id": 14570,
+        "icon_id": 6361,
+        "job": 35
+      },
+      {
+        "item_id": 77444,
+        "name_id": 17871,
+        "icon_id": 6388,
+        "job": 35
+      },
+      {
+        "item_id": 9094,
+        "name_id": 19958,
+        "icon_id": 6400,
+        "job": 43
+      },
+      {
+        "item_id": 9095,
+        "name_id": 19959,
+        "icon_id": 6401,
+        "job": 43
+      },
+      {
+        "item_id": 9096,
+        "name_id": 19960,
+        "icon_id": 6402,
+        "job": 43
+      },
+      {
+        "item_id": 77442,
+        "name_id": 4974,
+        "icon_id": 922,
+        "job": 43
+      },
+      {
+        "item_id": 77438,
+        "name_id": 14573,
+        "icon_id": 6363,
+        "job": 43
+      },
+      {
+        "item_id": 77445,
+        "name_id": 17872,
+        "icon_id": 6390,
+        "job": 43
+      },
+      {
+        "item_id": 77452,
+        "name_id": 14421,
+        "icon_id": 6375
+      },
+      {
+        "item_id": 77454,
+        "name_id": 14423,
+        "icon_id": 6373
+      }
+    ],
+    "wheel_coins": 1
+  },
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 94 (icon_ui_combatstart_panelgraphic_cakeling.dds), shared by encounter family; original binding unconfirmed."},
+    {
+      "kind": "client",
+      "evidence": "Global.Text 4917/4918/4948, 2286 (5 knockouts), 9043, 6215, 428028, 428131-3, 428191-4 (10% more damage after the last cake). Models.txt 22 cakenstein, 152 cakeling_m_basic, 2090 mkt_cakes_boss_birthday_01."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Cakenstein wiki page 2426 rev 49987, Queensfields section: level 13, boss eats cake and spawns attackers. Retail TfNkD9da_Qc 0:02 outdoor starter, 0:14-1:19 boss and adds, 1:38-1:46 win and wheel. Not the open-world festival boss."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Only the final cake is modeled: 4 damage/s while the boss is within 6 m. Pull him away to interrupt. Two pairs of adds at 75/40 percent; no invented player credit for the adds. No self-damage amount or fire susceptibility assumed. The six prize versions are 77444-77449 (Global.Text 17878), not the five recolors of each."
+    },
+    {
+      "kind": "reference",
+      "evidence": "Fanbyte Cakenstein_Attacks_FR_Battle.html, own general and six job rows. The HTML lists Coins with no quantity."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Arena, tier tuning, combat job XP, coins, Birthday Gift icon, one coin on the unnumbered wheel slot, nearest-matching cake prop and scales. Y from the client zone 9600 terrain raster. World placement and season in entrances.json."
+    }
+  ]
+}

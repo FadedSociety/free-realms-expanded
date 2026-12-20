@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14003.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14003.json main: only the final Geomancer Hailstorm. YJF00ORul9I 250–296s."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14003,
+                "goal": "bonus",
+                "count": 117,
+                "source": [
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) All enemies in fights/14003.json, excluding the noncombat warning and chest. YJF00ORul9I 8s and 300s shows both objectives."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14003.json (scripts/dungeon_fights.py)."
+                "evidence": "(R) Goals map onto fights/14003.json. kJpAm8IAtjs 424s shows 1/1 for each."
               }
             ]
           }
@@ -348,9 +361,17 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Defeat all enemies!\" No counter is described. The exact text is wiki-only: no client string \"Defeat all enemies!\" was found. | [wiki]",
+              "value": "\"Bonus: Defeat all opponents!\" | [video] [client]",
               "reason": null,
               "source": [
+                {
+                  "kind": "video",
+                  "evidence": "YJF00ORul9I 8–18s and 300–304s: both goals shown, no counter."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 76355: Defeat all opponents!"
+                },
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Briarheart Caverns.md > Goals > Bonus; cited [wiki]"
@@ -378,12 +399,25 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "Warning and retreats",
+              "value": "After the opening pack, Hailstorm warns the party. He fights and retreats four times along the path to the bridge.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "YJF00ORul9I 18–24s, 62s, 104s, 148s and 196s."}]
+            },
+            {
+              "label": "Final stand",
+              "value": "Across the bridge the boss bar appears. Defeating Hailstorm opens the exit; remaining opponents are optional.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "YJF00ORul9I 250–304s; kJpAm8IAtjs 288–400s."}]
+            }
+          ],
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Briarheart Caverns.md does not define phase/wave ordering or triggers."
+              "kind": "video",
+              "evidence": "_n1ZmxV-KNQ 336–364s: last retreat, crossing and new boss bar."
             }
           ]
         },

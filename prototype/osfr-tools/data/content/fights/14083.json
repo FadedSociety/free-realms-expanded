@@ -4,10 +4,10 @@
   "kind": "battle",
   "title_id": 75451,
   "description_id": 76336,
-  "icon_id": 310,
+  "icon_id": 665,
   "difficulty": 2,
   "entry": {
-    "min_combat_level": 3,
+    "min_combat_level": 0,
     "starter": {
       "definition": "b5_fleetfoot_ninja",
       "at": [
@@ -19,18 +19,13 @@
     }
   },
   "place": {
-    "zone": 1242,
-    "arena": "sg_random_encounter_02",
-    "arrive": [
-      139.68,
-      1.12,
-      147.24
-    ],
-    "exit_door": [
-      143.59,
-      0.31,
-      157.32
-    ]
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [116.5, -0.298, 201.5],
+    "heading": [0.313, 0, -0.95],
+    "exit_door": [117.45, 0.036, 203.8]
   },
   "rules": {
     "knockouts": 10,
@@ -50,15 +45,20 @@
       "definition_id": 1408301,
       "name": "Fleetfoot Ninja",
       "name_id": 76024,
-      "model_id": 390,
-      "rank": "normal"
-    },
-    "b5_ninja_ambusher": {
-      "definition_id": 1408302,
-      "name": "Ninja Ambusher",
-      "name_id": 440722,
-      "model_id": 393,
-      "rank": "normal"
+      "model_id": 161,
+      "rank": "normal",
+      "max_health": 3800,
+      "nameplate": "normal",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 40,
+        "leash": 55,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {"id": "close_distance", "when": {"engaged": {}}, "once": true, "if": [{"target_beyond": 4}],
+           "do": [{"relocate": {"to": "target", "effect": "flash"}}]}
+        ]
+      }
     },
     "b5_niobe": {
       "definition_id": 1408303,
@@ -66,182 +66,99 @@
       "name_id": 76013,
       "model_id": 354,
       "rank": "boss",
-      "boss": true
+      "max_health": 10800,
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "nameplate": "normal",
+      "wake_effect_id": 46,
+      "behaviour": {
+        "notice": 40,
+        "leash": 55,
+        "stance": {"move": "chase", "attack": "melee"},
+        "rules": [
+          {"id": "close_distance", "when": {"engaged": {}}, "once": true, "if": [{"target_beyond": 4}],
+           "do": [{"relocate": {"to": "target", "effect": "flash"}}]}
+        ]
+      }
+    },
+    "tent": {
+      "definition_id": 1408304, "name": "Tent", "name_id": 16108, "model_id": 678,
+      "rank": "object", "side": "ally", "nameplate": "hidden"
+    },
+    "niobe_speaker": {
+      "definition_id": 1408305, "name": "Niobe", "name_id": 76013, "model_id": 354,
+      "rank": "normal", "side": "ally", "nameplate": "normal"
+    },
+    "pink_ninja": {
+      "definition_id": 1408306, "name": "Fleetfoot Ninja", "name_id": 76024, "model_id": 161,
+      "rank": "normal", "side": "ally", "nameplate": "normal"
+    },
+    "black_ninja": {
+      "definition_id": 1408307, "name": "Fleetfoot Ninja", "name_id": 76024, "model_id": 390,
+      "rank": "normal", "side": "ally", "nameplate": "normal"
     }
   },
   "actors": {
-    "boss": {
-      "definition": "b5_niobe",
-      "at": [
-        151.99,
-        -1.57,
-        182.89
-      ],
-      "heading": -2.809,
-      "boss": true,
-      "dormant": true
-    }
+    "tent": {"definition": "tent", "at": [126.9, -0.709, 170], "heading": 1.309},
+    "niobe_front": {"definition": "niobe_speaker", "at": [125.19, -0.515, 176.53], "heading": -0.24},
+    "niobe_peak": {"definition": "niobe_speaker", "at": [126.926, 5.921, 170.173], "heading": -0.262, "dormant": true, "tags": ["on_prop"]},
+    "pink_left": {"definition": "pink_ninja", "at": [123.992, 4.611, 172.161], "heading": -0.1, "dormant": true, "tags": ["on_prop", "assembly", "in_pink"]},
+    "pink_right": {"definition": "pink_ninja", "at": [128.338, 4.611, 173.326], "heading": -0.395, "dormant": true, "tags": ["on_prop", "assembly", "in_pink"]},
+    "black_center": {"definition": "black_ninja", "at": [125.648, 2.718, 174.944], "heading": -0.262, "dormant": true, "tags": ["on_prop", "assembly"]},
+    "pink_center": {"definition": "pink_ninja", "at": [125.648, 2.718, 174.944], "heading": -0.262, "dormant": true, "tags": ["on_prop", "in_pink"]},
+    "niobe_lip": {"definition": "niobe_speaker", "at": [126.269, 3.453, 172.626], "heading": -0.262, "dormant": true, "tags": ["on_prop"]},
+    "ninja_left": {"definition": "b5_fleetfoot_ninja", "at": [121.3, -0.519, 185.5], "heading": 0.682, "dormant": true, "tags": ["attackers"]},
+    "ninja_right": {"definition": "b5_fleetfoot_ninja", "at": [124.4, -0.342, 186], "heading": -1.022, "dormant": true, "tags": ["attackers"]},
+    "ninja_rear": {"definition": "b5_fleetfoot_ninja", "at": [121.6, -0.33, 188.9], "heading": 2.634, "dormant": true, "tags": ["attackers"]},
+    "boss": {"definition": "b5_niobe", "at": [124.1, -0.242, 188.4], "heading": -2.285, "dormant": true}
   },
-  "points": {
-    "w1_b5_fleetfoot_ninja": [
-      [
-        112.88,
-        0.74,
-        144.99
-      ],
-      [
-        115.44,
-        1.35,
-        133.2
-      ],
-      [
-        115.55,
-        0.26,
-        148.23
-      ]
-    ],
-    "w2_b5_fleetfoot_ninja": [
-      [
-        114.48,
-        -0.3,
-        181.6
-      ],
-      [
-        139.47,
-        -0.76,
-        175.29
-      ]
-    ],
-    "w2_b5_ninja_ambusher": [
-      [
-        123.8,
-        0.13,
-        153.98
-      ],
-      [
-        124.25,
-        -0.56,
-        177.91
-      ]
-    ],
-    "w3_b5_fleetfoot_ninja": [
-      [
-        121.07,
-        0.0,
-        190.4
-      ],
-      [
-        149.34,
-        0.6,
-        160.6
-      ],
-      [
-        154.88,
-        0.02,
-        173.93
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_fleetfoot_ninja",
-          "count": 3,
-          "at": "w1_b5_fleetfoot_ninja"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_fleetfoot_ninja",
-          "count": 2,
-          "at": "w2_b5_fleetfoot_ninja"
-        },
-        {
-          "definition": "b5_ninja_ambusher",
-          "count": 2,
-          "at": "w2_b5_ninja_ambusher"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_fleetfoot_ninja",
-          "count": 3,
-          "at": "w3_b5_fleetfoot_ninja"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 76347,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "boss", "kind": "defeat", "text_id": 76347, "target": {"actor": "boss"}, "primary": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "challenge", "when": {"fight_started": {"after_ms": 5000}}, "once": true, "do": [
+      {"on": "actor:niobe_front", "say": {"text_id": 76302, "how": "bubble"}}
+    ]},
+    {"id": "take_roof", "when": {"fight_started": {"after_ms": 9500}}, "once": true, "do": [
+      {"on": "actor:niobe_front", "effect": {"id": 46}},
+      {"on": "actor:niobe_front", "leave": {}},
+      {"wake": {"tag": "actor:niobe_peak"}}
+    ]},
+    {"id": "assemble", "when": {"fight_started": {"after_ms": 10500}}, "once": true, "do": [
+      {"on": "actor:niobe_peak", "say": {"text_id": 76305, "how": "red"}},
+      {"wake": {"tag": "assembly"}}
+    ]},
+    {"id": "dress_code", "when": {"fight_started": {"after_ms": 14500}}, "once": true, "do": [
+      {"on": "actor:niobe_peak", "say": {"text_id": 76312, "how": "red"}}
+    ]},
+    {"id": "change_outfit", "when": {"fight_started": {"after_ms": 17500}}, "once": true, "do": [
+      {"on": "actor:black_center", "effect": {"id": 46}},
+      {"on": "actor:black_center", "leave": {}},
+      {"wake": {"tag": "actor:pink_center"}}
+    ]},
+    {"id": "order_attack", "when": {"fight_started": {"after_ms": 19000}}, "once": true, "do": [
+      {"on": "actor:niobe_peak", "say": {"text_id": 76324, "how": "bubble"}}
+    ]},
+    {"id": "surround", "when": {"fight_started": {"after_ms": 20250}}, "once": true, "do": [
+      {"on": "in_pink", "effect": {"id": 46}},
+      {"on": "in_pink", "leave": {}},
+      {"wake": {"tag": "attackers"}}
+    ]},
+    {"id": "last_ninja", "when": {"tag_dead": {"tag": "attackers", "left": 1}}, "once": true, "do": [
+      {"on": "actor:niobe_peak", "say": {"text_id": 76409, "how": "red"}},
+      {"on": "actor:niobe_peak", "say": {"text_id": 93792, "how": "red"}},
+      {"on": "actor:niobe_peak", "leave": {}},
+      {"wake": {"tag": "actor:niobe_lip"}}
+    ]},
+    {"id": "finish_this_myself", "when": {"tag_dead": {"tag": "attackers", "left": 0}}, "once": true, "do": [
+      {"on": "actor:niobe_lip", "effect": {"id": 46}},
+      {"on": "actor:niobe_lip", "leave": {}},
+      {"wake": {"tag": "actor:boss"}}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 13,
+    "job_xp": 41,
     "wheel": [
       {
         "item_id": 75095,
@@ -433,41 +350,42 @@
     "wheel_coins": 8
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 665 (icon_ui_combatstart_panelgraphic_cliffsofinsanity.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 75451 'Fleetfoot Ninja!' (title), 76336 (card), objective 76347; icon 310."
+      "evidence": "Global.Text 75451 title, 76336 card, 76347 sole goal, 76348 explanation. 76344 says 'defeated the 3 fleetfoot ninja'. 76304 Niobe teleport, 76321 black teleport, 93769 teleport to player; 76434 and 76448–54 name kick and punch combo, not a recovered attack schedule."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-1473.01, -19.45, -858.96]: BJX fork Battles.lua:58 (BJX fork Npcs.json Id 46234, human_m_ninja_flyingdragon_01.agr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+      "kind": "video",
+      "evidence": "F_b-gUl6Pgs 0–2s: pink Fleetfoot starter, Niobe goal, three knockouts. 6s Niobe at the brown tent, 12–14s challenge (76302); 18s Niobe atop the peak calls assembly (76305), pink flankers over the two posts and a black ninja on the awning. 28s pink reprimand (76312) still on HUD, attack order in chat, Niobe above and three pink ninjas at the player; 32s three attackers. Use the later 76324 'That's better. Now, get them!' for the older 'That's better. Fleetfoot ninja, attack!'."
     },
     {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 61: scene sg_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Fleetfoot Ninja': 8, 'Ninja Ambusher': 2, 'Niobe': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 61 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1242 is the entrances table's row for sg_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) b5_fleetfoot_ninja: (R) its name is 'Fleetfoot Ninja' (76024): no client string reads 'Fleetfoot Ninja'; 76024 'Fleetfoot Ninja!' sits beside 76013 'Niobe' (the boss), the battle's own name block."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) b5_fleetfoot_ninja: kill-credit id 1408301; body and name from the BJX fork's Npcs.json Id 46145 (human_m_ninja_flyingdragon_01.agr, name id 76024), the fork's choice, not a captured one."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) b5_ninja_ambusher: kill-credit id 1408302; body and name from the BJX fork's Npcs.json Id 3509 (human_m_ninja_shadowtalon_05.agr, name id 440722), the fork's choice, not a captured one."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) b5_niobe: kill-credit id 1408303; body and name from the BJX fork's Npcs.json Id 46146 (human_f_ninja_01.agr, name id 76013), the fork's choice, not a captured one."
+      "kind": "video",
+      "evidence": "F_b-gUl6Pgs 42–44s: one upright pink ninja during player KO; 76409 and 93792 together on HUD by 44s. 54s last pink still fighting, Niobe lower on roof. 58–62s empty roof, last ninja down, Niobe fighting. 80s Niobe down, exit by flowers, 11 Stars and 13 coins announced; 82–88s exit to win, 94s results 13 coins and 56 Stars."
     },
     {
       "kind": "wiki",
-      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/fleetfoot_ninja.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
+      "evidence": "Fleetfoot Ninja! rev 49160 and dungeons/fleetfoot_ninja.json: click Fleetfoot in Greenwood; only Fleetfoot Ninjas and Niobe; defeat Niobe. Battles rev 48953: level 3 recommended, not required. The 2009 Fanbyte battle page and recording say three knockouts; Combat rev 10466 (2013) gives wandering battles ten shared knockouts and ten-second recovery."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Fleetfoot Ninja! rev 49160 replaces the pre-wheel results with 41 Stars, six job wheels (five items and an 8-coin slot per job), and a separate 22-coin members-only bonus. Wheel items use release item-table names/icons and inventory 10482 (Battle Item Mystery Pack). The member bonus is not a flat award."
+    },
+    {
+      "kind": "client",
+      "evidence": "Models.txt: 161 human_m_ninja_caucasian_01.agr has bubblegum hood, sleeveless blue-belt chest and leggings; 390 flyingdragon_01 is charcoal, 354 human_f_ninja_01 plum/violet. 678 sg_tents_med_01 uses sg_chugawug_tents_01.dds. Local DME apex (-0.16,6.63,0.07), post tips (-2.84,5.32,±2.25), front slope (-2.70,4.16,0.07); CDTA awning Y 3.427. Composite 46 is PFX_Teleport_Flash."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Minimap open-grass correlation against client tiles at 18/28/42s favors sg_random_encounter_clearing (0.90/0.91/0.92) over the fork's wooded _02 (0.61/0.60/0.61). Zone 9600 and geometry 214 from entrances.json. Estimated X/Z at 6s (117,202), 18–42s (123,187), 82s (119,201). Tent sightline, yaw and door near the east flower cluster inferred; ground elevations sampled from clearing_0_0.gcnk, stationary roof displays from tent mesh offsets. World starter X/Z retained from BJX Battles.lua:58, height from entrances.json."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Local solo durability, not measured retail HP. Allow time for the three ninjas (28–54s, including a player knockout) and Niobe (58–80s) without adding substitute waves or delaying the roof sequence."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Clock starts near 6s; exact speech, outfit swap and teleport frames are unsampled. Stage doubles leave without kill credit. Last-ninja speeches may instead follow damage or a timer; use one left for the challenge, none for the actual attack per 76344. Flash, melee timing, landing triangle and relocation beyond 4 m approximate the filmed action. 76024 includes a trailing exclamation. Use observed 13 coins with later 41 Stars; retain score defaults. Exact light column, move sequence, member payout and native appearance unverified."
     }
   ]
 }

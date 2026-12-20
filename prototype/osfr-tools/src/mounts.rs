@@ -5,6 +5,7 @@
 
 use crate::{
     inventory::{Inventory, InventoryItem, InventoryState, ItemLook},
+    le,
     startup_catalogues::{self, CharacterStat, StatUpdate, StatValue},
     startup_world, world,
 };
@@ -85,7 +86,7 @@ pub struct MountDefinition {
     pub tint_id: i32,
     pub tint_alias: String,
     pub seat_count: u8,
-    /// Glide and jump stats the rider gets on boarding (`MountCatalog::boarded_stats`).
+    /// Glide and jump stats the rider gets on boarding.
     #[serde(default)]
     pub stats: RideStats,
     pub source: Vec<MountSource>,
@@ -127,6 +128,59 @@ impl RideStats {
             && (!self.glide_enabled
                 || (self.glide_min_forward_speed <= self.glide_default_forward_speed
                     && self.glide_default_forward_speed <= self.glide_max_forward_speed))
+    }
+
+    /// The captured Parachute (18092) carries its own glide vector. Other items can
+    /// share its slot, class or model without granting glide. The item stat list starts
+    /// after ResellValue and three words, as in `inventory::ability_entries`.
+    fn parachute(record: &[u8]) -> Option<Self> {
+        const MODEL: &[u8] = b"equipment_ar_ag_parachute.adr";
+        if le::i32(record, 40)? != 6
+            || le::u32(record, 46)? as usize != MODEL.len()
+            || record.get(50..50 + MODEL.len())? != MODEL
+        {
+            return None;
+        }
+        let at = crate::inventory::resell_value_offset(record)? + 16;
+        let count = le::u32(record, at)? as usize;
+        let rows = record.get(at + 4..)?.get(..count.checked_mul(17)?)?;
+        let value = |id| {
+            let row = rows
+                .chunks_exact(17)
+                .find(|row| le::i32(row, 0) == Some(id))?;
+            le::f32(row, 12).filter(|v| v.is_finite())
+        };
+        let stats = Self {
+            glide_default_forward_speed: value(59)?,
+            glide_min_forward_speed: value(60)?,
+            glide_max_forward_speed: value(61)?,
+            glide_fall_time: value(62)?,
+            glide_fall_speed: value(63)?,
+            glide_enabled: value(GLIDE_ENABLED)? > 0.0,
+            glide_accel: value(67)?,
+            jump_height: 0.0,
+        };
+        (stats.glide_enabled && stats.valid()).then_some(stats)
+    }
+
+    fn glide_block(self, jump: f32) -> [CharacterStat; 8] {
+        [
+            float_stat(59, self.glide_default_forward_speed),
+            float_stat(60, self.glide_min_forward_speed),
+            float_stat(61, self.glide_max_forward_speed),
+            float_stat(62, self.glide_fall_time),
+            float_stat(63, self.glide_fall_speed),
+            int_stat(GLIDE_ENABLED, self.glide_enabled.into()),
+            float_stat(67, self.glide_accel),
+            float_stat(JUMP_HEIGHT, jump),
+        ]
+    }
+
+    fn movement_stats(self, speed: f32, jump: f32) -> Vec<CharacterStat> {
+        let mut stats = Vec::with_capacity(9);
+        stats.push(float_stat(MAX_MOVEMENT_SPEED, speed));
+        stats.extend(self.glide_block(jump));
+        stats
     }
 }
 
@@ -316,30 +370,7 @@ impl MountCatalog {
         })
     }
 
-    /// The full 38/7 block a boarded ride sends its rider, always all nine stats so a replacement
-    /// ride never keeps an earlier ride's glide. The glide comes from the ride's own stats when
-    /// they enable it, else from `trained_glide` for a trained upgradable ride, else it is off.
-    fn boarded_stats(
-        &self,
-        mount: &MountDefinition,
-        instance_id: i32,
-        upgraded: &BTreeSet<i32>,
-    ) -> Vec<CharacterStat> {
-        let glide = self.glide(mount, instance_id, upgraded);
-        vec![
-            float_stat(MAX_MOVEMENT_SPEED, mount.max_movement_speed),
-            float_stat(59, glide.glide_default_forward_speed),
-            float_stat(60, glide.glide_min_forward_speed),
-            float_stat(61, glide.glide_max_forward_speed),
-            float_stat(62, glide.glide_fall_time),
-            float_stat(63, glide.glide_fall_speed),
-            int_stat(GLIDE_ENABLED, glide.glide_enabled.into()),
-            float_stat(67, glide.glide_accel),
-            float_stat(JUMP_HEIGHT, mount.stats.jump_height),
-        ]
-    }
-
-    /// The glide block this ride instance flies with; all zero (off) when it cannot glide.
+    /// Only the ride's own glide or training, before considering the rider's equipment.
     fn glide(
         &self,
         mount: &MountDefinition,
@@ -353,16 +384,6 @@ impl MountCatalog {
         } else {
             RideStats::default()
         }
-    }
-
-    /// (R) What a ride's end restores: on-foot speed, glide off and no jump bonus. Both community
-    /// servers send exactly these three; the captured snapshot holds only the speed.
-    fn on_foot_stats(&self, run_factor: f32) -> Vec<CharacterStat> {
-        vec![
-            float_stat(MAX_MOVEMENT_SPEED, self.on_foot_speed * run_factor),
-            int_stat(GLIDE_ENABLED, 0),
-            float_stat(JUMP_HEIGHT, 0.0),
-        ]
     }
 
     pub fn mount_types(&self) -> impl Iterator<Item = &MountType> {
@@ -398,7 +419,7 @@ impl MountCatalog {
         let owned_items: BTreeSet<i32> = inventory
             .items
             .iter()
-            .filter(|item| item.count > 0)
+            .filter(|item| self.is_ride_row(item))
             .map(|item| item.definition_id)
             .collect();
         self.mounts()
@@ -567,6 +588,8 @@ pub struct MountService {
     catalog: Arc<MountCatalog>,
     /// The current job's passive applies on foot only, including after a dismount.
     run_factor: f32,
+    /// Session-only: the worn item's definition and its glide stats, not a ride upgrade.
+    parachute: Option<(i32, RideStats)>,
     state: MountState,
     last_spawn_ms: Option<u64>,
     /// Session-only: what the last roster (168/5) sent. `list_packet` records it, `roster_sync`
@@ -594,6 +617,7 @@ impl MountService {
         Self {
             catalog: Arc::new(catalog),
             run_factor: 1.0,
+            parachute: None,
             state: MountState::Empty,
             last_spawn_ms: None,
             last_sent: None,
@@ -656,8 +680,82 @@ impl MountService {
             return None;
         };
         let mount = self.catalog.mount(ride.mount_id)?;
-        let glide = self.catalog.glide(mount, ride.instance_id, &self.upgraded);
+        let glide = self.rider_glide(mount, ride.instance_id);
         Some(mount.max_movement_speed.max(glide.glide_max_forward_speed))
+    }
+
+    pub(crate) fn parachute_speed(&self) -> Option<f32> {
+        self.parachute.map(|(_, stats)| stats.glide_max_forward_speed)
+    }
+
+    fn rider_glide(&self, mount: &MountDefinition, instance_id: i32) -> RideStats {
+        let glide = self.catalog.glide(mount, instance_id, &self.upgraded);
+        if glide.glide_enabled {
+            glide
+        } else {
+            self.parachute.map_or(glide, |(_, stats)| stats)
+        }
+    }
+
+    fn on_foot_stats(&self) -> Vec<CharacterStat> {
+        let speed = self.catalog.on_foot_speed * self.run_factor;
+        if let Some((_, glide)) = self.parachute {
+            return glide.movement_stats(speed, 0.0);
+        }
+        vec![
+            float_stat(MAX_MOVEMENT_SPEED, speed),
+            int_stat(GLIDE_ENABLED, 0),
+            float_stat(JUMP_HEIGHT, 0.0),
+        ]
+    }
+
+    /// Refresh the active outfit's glide on entry or an equipment/job change. A
+    /// Fire Hawk or trained ride keeps its own tuning until the rider steps off.
+    pub(crate) fn sync_parachute(
+        &mut self,
+        guid: u64,
+        inventory: &Inventory,
+        profile: Option<i32>,
+        entering: bool,
+    ) -> Option<Vec<u8>> {
+        self.last_sent.as_ref()?;
+        let state = inventory.state();
+        let worn = state
+            .equipment
+            .iter()
+            .find(|slot| slot.slot == 6 && slot.item_id != 0 && Some(slot.profile_id) == profile);
+        let definition = worn.and_then(|slot| {
+            let item = state.items.iter().find(|item| item.id == slot.item_id)?;
+            (item.spendable() > item.consumed_count).then_some(item.definition_id)
+        });
+        let previous = self.parachute;
+        if definition != previous.map(|(id, _)| id) {
+            self.parachute = definition.and_then(|id| {
+                let stats = RideStats::parachute(inventory.definition_record(id)?)?;
+                Some((id, stats))
+            });
+        }
+        if previous == self.parachute && !(entering && self.parachute.is_some()) {
+            return None;
+        }
+        let mut jump = 0.0;
+        if let MountState::Mounted { ride, .. } = &self.state {
+            let mount = self.catalog.mount(ride.mount_id)?;
+            if self
+                .catalog
+                .glide(mount, ride.instance_id, &self.upgraded)
+                .glide_enabled
+            {
+                return None;
+            }
+            jump = mount.stats.jump_height;
+        }
+        let glide = self.parachute.map(|(_, stats)| stats).unwrap_or_default();
+        world::unframe_tunnel(&startup_catalogues::build_stat_update(StatUpdate {
+            target_guid: guid,
+            stats: &glide.glide_block(jump),
+        }))
+        .ok()
     }
 
     pub(crate) fn sync_run_speed(
@@ -694,6 +792,7 @@ impl MountService {
     /// A new network session starts with no ride out (the actor does not survive a disconnect).
     pub fn reset(&mut self) {
         self.state = MountState::Empty;
+        self.parachute = None;
         self.last_spawn_ms = None;
         self.last_sent = None;
     }
@@ -702,6 +801,11 @@ impl MountService {
     /// the client now holds (`last_sent`).
     pub fn list_packet(&mut self, inventory: &InventoryState) -> Vec<u8> {
         let rows = self.catalog.owned_rides(inventory);
+        // A stale save must not train a future acquisition that reuses an absent row.
+        self.upgraded.retain(|id| {
+            rows.binary_search_by_key(id, |(item, _)| item.id)
+                .is_ok_and(|index| rows[index].1.is_upgradable)
+        });
         let active = self.state.active_ride();
         self.last_sent = Some(SentRoster {
             rows: rows
@@ -881,7 +985,7 @@ impl MountService {
         if !self.catalog.is_upgrade_item(item.definition_id) {
             return Err(MountError::NotUpgradeItem);
         }
-        if item.count.saturating_sub(item.consumed_count) == 0 {
+        if item.spendable() <= item.consumed_count {
             return Err(MountError::UpgradeItemNotOwned);
         }
         if !restrictions.allows() {
@@ -923,8 +1027,7 @@ impl MountService {
             .items
             .iter()
             .filter(|held| {
-                held.definition_id == item_definition_id
-                    && held.count.saturating_sub(held.consumed_count) > 0
+                held.definition_id == item_definition_id && held.spendable() > held.consumed_count
             })
             .min_by_key(|held| held.id)
             .ok_or(MountError::UpgradeItemNotOwned)?;
@@ -937,6 +1040,14 @@ impl MountService {
     /// T527: record the training after the saddle was consumed.
     pub fn commit_upgrade(&mut self, row_id: i32) {
         self.upgraded.insert(row_id);
+        // 168/15 triggers an immediate dismount and fresh summon, not a duplicate click.
+        if self
+            .state
+            .active_ride()
+            .is_some_and(|ride| ride.instance_id == row_id)
+        {
+            self.last_spawn_ms = None;
+        }
     }
 
     /// T527: 168/15 (reader `00b05590` -> `00b05220` reads one i32 into the reply at +0xc). On it
@@ -979,7 +1090,11 @@ impl MountService {
             None => RideLook {
                 texture_alias: String::new(),
                 tint_alias: mount.tint_alias.clone(),
-                tint_id: mount.tint_id,
+                tint_id: if item.tint != 0 {
+                    item.tint
+                } else {
+                    mount.tint_id
+                },
             },
         }
     }
@@ -1059,7 +1174,7 @@ impl MountService {
         if was_mounted {
             outcome
                 .effects
-                .push(rider_stats(owner_guid, self.catalog.on_foot_stats(self.run_factor)));
+                .push(rider_stats(owner_guid, self.on_foot_stats()));
         }
         Ok(outcome)
     }
@@ -1119,8 +1234,8 @@ impl MountService {
                 ),
                 rider_stats(
                     owner_guid,
-                    self.catalog
-                        .boarded_stats(mount, ride.instance_id, &self.upgraded),
+                    self.rider_glide(mount, ride.instance_id)
+                        .movement_stats(mount.max_movement_speed, mount.stats.jump_height),
                 ),
             ],
             debounced: false,
@@ -1163,7 +1278,7 @@ impl MountService {
         });
         effects.push(packet(vec![owner_guid], self.list_packet(inventory)));
         if was_mounted {
-            effects.push(rider_stats(owner_guid, self.catalog.on_foot_stats(self.run_factor)));
+            effects.push(rider_stats(owner_guid, self.on_foot_stats()));
         }
         MountOutcome {
             changed: true,

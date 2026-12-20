@@ -6566,11 +6566,24 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958537,
+          "title": "Putting Your Foot Down",
+          "title_string_id": 429331,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Putting Your Foot Down (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_putting_your_foot_down_ee2dc3)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3955105,
-        3957927
+        3957927,
+        3958537
       ],
       "quests_given_text": [
         "Camp Troubles (wiki; client title 3182673722; text 1503619310 \"Bigfoot has been scaring off many campers... See if you can find its lair\", 3971714069 \"Help the camp counselors find Bigfoot's lair\"); Confronting Bigfoot (wiki; video tracker with \"Confront Bigfoot and see what he wants\", \"Speak to Counselor Edmond\", \"Return to Chatty\", \"Talk to Bob\", L27vxozHOls/00280, /00296; reward \"You receive 1 Camp Chatty Hat\", L27vxozHOls/00326); Putting Your Foot Down (wiki, repeatable; client text 3852371818). Details on Bigfoot's Lair. Goal target \"Knock out Counselor Edmond\" (1141526814)."
@@ -7107,9 +7120,23 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 46; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3958536,
+          "title": "Bigfoot's Endangered",
+          "title_string_id": 429371,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Bigfoot's Endangered (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bigfoot_s_endangered_0c78d3)."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3958536
+      ],
       "quests_given_text": [
         "Bigfoot's Endangered (wiki, repeatable; client title 54624951): \"Counselor Jacen is worried about his friend, Bigfoot. It seems that the camp counselors from Camp Chatty just won't leave him be! Help him out.\" (1515101801). Robbie sends the player to him in Bigfooted Friend (\"Ask Counselor Jacen about \"Bigfoot\"\", 788218943). Leads to Bigfoot Defender."
       ],
@@ -11200,6 +11227,7 @@
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": "Archer gear only: Hen Feather Archer Quiver, Leggings, Cap, Gloves, Boots and Tunic; Archer's Flair Shard of the Forest and of Smoldering; Archer's Power Shard of Vitality I; Archer's Necklace of Vitality I; Archer's Ring of Regeneration I; Archer's Bow of Volleys (wiki; all names found in the client).",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
         "Archer gear only: Hen Feather Archer Quiver, Leggings, Cap, Gloves, Boots and Tunic; Archer's Flair Shard of the Forest and of Smoldering; Archer's Power Shard of Vitality I; Archer's Necklace of Vitality I; Archer's Ring of Regeneration I; Archer's Bow of Volleys (wiki; all names found in the client)."
@@ -11474,6 +11502,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part B. The Greenwood Camp (chugawug archer camp) and the merchants around it, row 74; source cell: [client name][wiki]"
+          }
+        ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 0:22: Gilbert merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
           }
         ],
         "vendor_stock_reason": [
@@ -20515,11 +20553,24 @@
               "evidence": "Certified Treasure Hunter (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_certified_treasure_hunter_53ce56)."
             }
           ]
+        },
+        {
+          "quest_id": 3958510,
+          "title": "Bigfooted Friend",
+          "title_string_id": 429188,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Bigfooted Friend (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bigfooted_friend_76f340)."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3950333,
-        3954033
+        3954033,
+        3958510
       ],
       "quests_given_text": [
         "Rags to Riches (wiki; client title 40276724; Robbie: \"Yeah, welcome to my camp... if you hang out here, you can go from rags, to being rich!\" 2093705484); Certified Treasure Hunter (wiki; client title 2090142817; \"win either a scavenger hunt or dig up some artifacts\", 3882605396, 645926711); Bigfooted Friend (wiki; client title 1628471361; \"Now that you're officially part of Robbie's camp, he asks that you help their misunderstood friend, Bigfoot\", 3849973998). Hand-in for Unearthing Treasures (\"show Robbie your findings\", 2812940865). The daily junk pile in his tent is Rob Robbie daily (see the quest table)."
@@ -24699,27 +24750,31 @@
       "services": [],
       "services_reason": "(R) No distinct service is recorded for this prop.",
       "position": [
-        -1759.041,
-        -33.59748,
-        -773.5538
+        -1769.585,
+        -33.38264,
+        -784.5383
       ],
       "position_w": null,
       "rotation": [
         0.0,
+        0.2841487841754732,
         0.0,
-        0.0,
-        1.0
+        0.9587801981953947
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record).",
+      "position_reason": "(R) Quest anchor follows the single bound Legacy tripod 100000003495. Its spawn handles ordinary hunts; this key handles quest steps.",
       "source": [
         {
           "kind": "reconstructed",
           "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2238; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3495 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=70351)."
         }
       ],
       "field_sources": {
@@ -24882,11 +24937,7 @@
         "position": [
           {
             "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2237; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3494 (ModelId=438, ModelFileName=human_m_andrew.agr, NameId=70339)."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) 4 m from NPC 9000000005, the person whose quests name this dig site."
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2238; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3495 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=70351)."
           }
         ],
         "position_w": [
@@ -24897,8 +24948,8 @@
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2238; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3495 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=70351)."
           }
         ],
         "placement": [
@@ -24910,13 +24961,13 @@
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000003495. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000003495. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "placement_candidates": [
@@ -24934,13 +24985,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+            "evidence": "(R) Quest anchor follows the single bound Legacy tripod 100000003495. Its spawn handles ordinary hunts; this key handles quest steps."
           }
         ],
         "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Quest prop for a Card Duelist dig (MiniGameData 681), placed beside the person the quest sends you to. Ambrose's Dig Site is north of the Greenwood archer camp (client lines on Ambrose Worcester's record)."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2238; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3495 (ModelId=310, ModelFileName=sg_archaeologist_tool_node_01.adr, NameId=70351)."
           }
         ],
         "model_id": [
@@ -24962,7 +25013,7 @@
           }
         ]
       },
-      "heading": 0.0,
+      "heading": 0.576237,
       "model_id": 310,
       "model_file_name": "sg_archaeologist_tool_node_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."

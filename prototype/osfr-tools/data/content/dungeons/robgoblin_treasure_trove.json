@@ -23,13 +23,26 @@
                     "evidence": "(R) fights/14041.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14041,
+                "goal": "bonus",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "WuTrZmFvTmI 28–32s and qCG_K2piQgE 68–70s: one spellbook in different chambers, one bonus."
+                  }
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14041.json (scripts/dungeon_fights.py); not mapped: bonus 'Find Wizard Hildegarde's Spellbook!': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14041.json. Room clears move the party but are not separate HUD goals."
               }
             ]
           }

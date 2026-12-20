@@ -131,6 +131,9 @@ pub struct Gateway {
     trace_enabled: bool,
     // (R) Server-only authorization seam; no client parser sets an instance id.
     pending_transfer: Option<crate::players::ZoneInstance>,
+    // Membership consumes pending_transfer before the client has even received
+    // BeginZoning. Keep only the previous pose until Loaded commits the arrival.
+    transfer_origin: Option<CharacterState>,
     mail: crate::mail::chat::Slot, // staged staff sends and this login's notice (gateway/staff.rs)
 }
 
@@ -513,15 +516,15 @@ fn application_handler(body: &[u8]) -> &'static str {
         // T006: family 129 (guilds) is answered by the binary's guild router; naming it here
         // keeps an understood refusal out of the "unknown application message" log.
         (Some(129), _) => "guilds",
+        (Some(192), _) if crate::guilds::is_guild_name_request(body) => "guilds",
         // T519: the Fotomat portrait request and the quiet portrait upload CRC.
         (Some(115), _) => "fotomat",
         (Some(156), Some(2)) => "fotomat",
-        // T007: the matchmaking list/stats/join, the empty in-progress list, and the
-        // lobby close. Family 101 has a one-byte subtype, so 101/9 is matched on body[2].
+        // Lobby close has a one-byte subtype, unlike queue list/join/cancel/stats below.
         (Some(101), _) if body.get(2) == Some(&9) => "matchmaking",
         // Join, leave, start and create run in the session's room routing.
         (Some(101), _) if matches!(body.get(2), Some(1 | 2 | 3 | 5)) => "game_room",
-        (Some(141), Some(1 | 3 | 13)) | (Some(41), Some(129)) => "matchmaking",
+        (Some(141), Some(1 | 3 | 6 | 13)) | (Some(41), Some(129)) => "matchmaking",
         (Some(15), Some(1)) => "social_chat",
         (Some(67), Some(2 | 3)) => "quick_chat",
         (Some(26), Some(4 | 6 | 8 | 10 | 23)) => "npc_interaction",
@@ -804,6 +807,15 @@ impl Gateway {
             .ok_or_else(|| invalid("shared motion requires gameplay"))?
             .tick_shared_motion(field, players, now_ms, elapsed)
     }
+    pub fn tick_harley_shared(
+        &mut self,
+        field: &crate::encounter::SharedFieldState,
+        now_ms: u64,
+    ) -> io::Result<crate::gameplay::Outcome> {
+        self.gameplay.as_deref_mut().ok_or_else(|| invalid("shared escort requires gameplay"))?
+            .tick_harley_shared(&self.state, field, now_ms)
+    }
+
     pub fn receive_field_damage(
         &mut self,
         damage: u32,
@@ -860,7 +872,7 @@ impl Gateway {
         let base = source.base()?;
         // (R) The local account-store path assigns a distinct GUID to each character;
         // the shared startup template is patched with that GUID at send time.
-        let startup_snapshot = if let Some(snapshot) = snapshot_override {
+        let mut startup_snapshot = if let Some(snapshot) = snapshot_override {
             snapshot.validate()?;
             snapshot
         } else {
@@ -878,7 +890,7 @@ impl Gateway {
                     .iter()
                     .map(|npc| npc.actor_id),
             );
-            game.adopt_coin_store_lists(&startup_snapshot.catalogues.coin_store);
+            game.adopt_coin_store_lists(&mut startup_snapshot.catalogues.coin_store);
             if let Some(return_location) = game.abandon_battle_for_reconnect() {
                 if state.guid != return_location.guid {
                     return Err(invalid("battle reconnect character ownership differs"));
@@ -936,6 +948,7 @@ impl Gateway {
             jump_relay: None,
             trace_enabled: false,
             pending_transfer: None,
+            transfer_origin: None,
             mail: Default::default(),
         })
     }
@@ -1015,6 +1028,7 @@ impl Gateway {
         let packet = wrapped(&zone_begin_packet(&scene));
         // Reuse opcode-31 layout, native reader 008e4ae0 (zone_transition.rs).
         crate::zone_transition::decode(&packet)?;
+        self.transfer_origin = Some(self.saved_character());
         self.state = state;
         self.movement_state = MovementState::new(scene.zone_id, scene.position, scene.rotation);
         self.expected_discontinuity = Some(ExpectedDiscontinuity::zone_change(
@@ -1101,6 +1115,7 @@ impl Gateway {
             .unwrap_or(self.self_data_template.jobs.active_profile_id as i32);
         look.active_profile = profile;
         if let Some(game) = &self.gameplay {
+            look.active_title = game.public_title();
             look.attachments_wire = game.profile_attachments(profile)?;
             look.wield_type = game.public_wield_type(profile);
             look.set_visual(game.consumable_effects().visual());
@@ -1138,6 +1153,7 @@ impl Gateway {
         gameplay.set_terrain(self.terrain.clone());
         gameplay.set_style_tables(self.style_tables.clone());
         gameplay.set_world_dir(self.world_dir.clone())?;
+        gameplay.adopt_coin_store_lists(&mut self.startup_snapshot.catalogues.coin_store);
         gameplay.set_stock_text(self.stock_text.clone());
         gameplay.set_role(self.role);
         if let Some(identity) = &self.identity {
@@ -1300,17 +1316,17 @@ impl Gateway {
         }
     }
 
+    fn saved_character(&self) -> CharacterState {
+        // L012, T514: a match, house or fishing hole keeps its own world return.
+        self.gameplay
+            .as_deref()
+            .and_then(|game| game.soccer_return(&self.state).or_else(|| game.scene_return()))
+            .unwrap_or_else(|| self.transfer_origin.as_ref().unwrap_or(&self.state).clone())
+    }
+
     pub fn snapshot(&self) -> Snapshot {
         Snapshot {
-            // L012, T514: a save taken in a match, a house or a fishing hole stores the world pose.
-            character: self
-                .gameplay
-                .as_deref()
-                .and_then(|game| {
-                    game.soccer_return(&self.state)
-                        .or_else(|| game.scene_return())
-                })
-                .unwrap_or_else(|| self.state.clone()),
+            character: self.saved_character(),
             gameplay: self.gameplay.as_deref().map(Gameplay::state),
             // S17: the roster rides in the same document write as the character and inventory.
             pets: self.gameplay.as_deref().and_then(Gameplay::pets_document),
@@ -1386,6 +1402,10 @@ impl Gateway {
         self.ready = false;
         self.loaded = false;
         self.welcomed = false;
+        self.pending_transfer = None;
+        if let Some(origin) = self.transfer_origin.take() {
+            self.state = origin;
+        }
         if let Some(game) = self.gameplay.as_deref_mut() {
             if let Some(return_location) = game.abandon_kart_for_reconnect() {
                 self.state = return_location;
@@ -1430,6 +1450,7 @@ impl Gateway {
                 .collect::<Vec<_>>()
         });
         let mut state = self.state.clone();
+        let mut transfer_origin = self.transfer_origin.clone();
         let mut gameplay = self.gameplay.clone();
         let mut movement_state = self.movement_state;
         let mut expected_discontinuity = self.expected_discontinuity.clone();
@@ -1490,6 +1511,8 @@ impl Gateway {
                     }
                     outcome.entered_world |= !loaded;
                     if !loaded {
+                        // The whole bundle must commit before an arrival replaces its origin.
+                        outcome.state_changed |= transfer_origin.take().is_some();
                         if let Some(game) = gameplay.as_deref_mut() {
                             let result = game.initialize_world(&state, now_ms)?;
                             outcome.state_changed |= result.changed;
@@ -1537,7 +1560,7 @@ impl Gateway {
                         &movement_state,
                         update,
                         state.zone_id,
-                        elapsed,
+                        gameplay.as_deref().map_or(elapsed, |g| g.pad_interval(&state, update.position, now_ms, elapsed)),
                         Gameplay::speed_modifiers(gameplay.as_deref()),
                         expected_discontinuity,
                     );
@@ -1574,6 +1597,14 @@ impl Gateway {
                             continue;
                         }
                         MovementDecision::Accept | MovementDecision::Clamp => {
+                            if gameplay.as_deref().is_some_and(|game| game.arena_blocks_step(&state, validated.state.position)) {
+                                set_trace(&mut trace, event_index, "rejected", None,
+                                    Some("arena_barrier".into()), Some("reject"));
+                                outcome.replies.push(wrapped(&dev_teleport::location_packet(
+                                    state.position, state.rotation,
+                                )));
+                                continue;
+                            }
                             let clamped = validated.decision == MovementDecision::Clamp;
                             set_trace(
                                 &mut trace,
@@ -1590,7 +1621,31 @@ impl Gateway {
                             movement_state = validated.state;
                             last_movement_ms = Some(now_ms);
                             impulse = jump.or(impulse);
-                            if clamped {
+                            // Only the accepted pose can trigger a pad. Rebase the validator
+                            // before another event in this bundle, just like a 26/8 relocation.
+                            let mut send_location = clamped;
+                            if expected_discontinuity
+                                .as_ref()
+                                .and_then(ExpectedDiscontinuity::staff_motion)
+                                .is_none()
+                                && let Some(to) = gameplay
+                                    .as_deref_mut()
+                                    .and_then(|game| game.house_teleport(&state, None))
+                            {
+                                state.position = to.position;
+                                state.rotation = to.rotation;
+                                movement_state =
+                                    MovementState::new(state.zone_id, to.position, to.rotation);
+                                expected_discontinuity =
+                                    Some(ExpectedDiscontinuity::developer_teleport(
+                                        state.zone_id,
+                                        to.position,
+                                    ));
+                                impulse = None;
+                                outcome.state_changed = true;
+                                send_location = true;
+                            }
+                            if send_location {
                                 outcome.replies.push(wrapped(&dev_teleport::location_packet(
                                     state.position,
                                     state.rotation,
@@ -1692,6 +1747,29 @@ impl Gateway {
                                 continue;
                             }
                         };
+                        // A 26/8 relocation inside a lot is a pad click. Discard the staged
+                        // landing too if a staff power owns movement. Other clicks still work.
+                        if result.relocation.is_some()
+                            && inner.starts_with(&[26, 0, 8, 0])
+                            && staged_game.visiting_house().is_some()
+                        {
+                            if expected_discontinuity
+                                .as_ref()
+                                .and_then(ExpectedDiscontinuity::staff_motion)
+                                .is_some()
+                            {
+                                set_trace(
+                                    &mut trace,
+                                    event_index,
+                                    "ignored",
+                                    Some("gateway.application"),
+                                    Some("staff_motion".into()),
+                                    None,
+                                );
+                                continue;
+                            }
+                            impulse = None;
+                        }
                         if !result.changed
                             && result.replies.is_empty()
                             && result.relocation.is_none()
@@ -1726,7 +1804,7 @@ impl Gateway {
                         outcome.world_event = result.world_event.or(outcome.world_event.take());
                         outcome.open_lobby = result.open_lobby.or(outcome.open_lobby.take());
                         outcome.boombox = result.boombox.or(outcome.boombox.take());
-                        outcome.shared_cake = result.shared_cake.or(outcome.shared_cake.take());
+                        crate::placed_cakes::add(&mut outcome.shared_cake, result.shared_cake)?;
                         outcome.group_heal = result.group_heal.or(outcome.group_heal.take());
                         outcome.house_broadcast = crate::housing_service::HouseBroadcast::merge(
                             outcome.house_broadcast.take(),
@@ -1765,6 +1843,11 @@ impl Gateway {
                             .extend(result.replies.iter().map(|reply| wrapped(reply)));
                         if let Some(zone) = result.zoning {
                             outcome.began_zoning = true;
+                            // An in-world door reloads the same zone. Cross-zone
+                            // encounters instead own a resumable gameplay checkpoint.
+                            if state.zone_id == zone.zone_id {
+                                transfer_origin = Some(state.clone());
+                            }
                             state.zone_id = zone.zone_id;
                             state.position = zone.position;
                             state.rotation = zone.rotation;
@@ -1826,6 +1909,7 @@ impl Gateway {
         self.logged_in = logged_in;
         self.ready = ready;
         self.loaded = loaded;
+        self.transfer_origin = transfer_origin;
         self.welcomed = welcomed;
         outcome.trace = trace.unwrap_or_default();
         Ok(outcome)
@@ -1844,7 +1928,12 @@ impl Gateway {
         let Some(game) = &self.gameplay else {
             return Ok(GatewayOutcome::default());
         };
+        if let Some(dst) = game.arena_relocation(&self.state) {
+            // Rebase both the client's pose and the movement validator before combat runs.
+            return self.stage_staff_pose(dst.position, dst.rotation, None, now_ms);
+        }
         if !game.is_opening()
+            && !game.needs_personal_tick()
             && !game.accepts_kart_loading_application(&[33, 0])
             && !game.derby_active()
             && !game.is_soccer_active()
@@ -1864,6 +1953,9 @@ impl Gateway {
         };
         if let Some(zone) = result.zoning {
             outcome.began_zoning = true;
+            if self.state.zone_id == zone.zone_id {
+                self.transfer_origin = Some(self.saved_character());
+            }
             self.state.zone_id = zone.zone_id;
             self.state.position = zone.position;
             self.state.rotation = zone.rotation;
@@ -1934,208 +2026,4 @@ fn load_profile_rank_offsets(content: &Path) -> io::Result<BTreeMap<i32, usize>>
 }
 
 #[cfg(test)]
-mod radial_routing {
-    use super::application_handler;
-
-    #[test]
-    fn player_radial_requests_have_a_known_handler() {
-        let mut select = vec![26, 0, 19, 0];
-        select.extend([0u8; 16]);
-        assert_eq!(application_handler(&select), "player_radial");
-        // StopInspect is u16 149 + u8 2: three bytes, no u16 sub-opcode.
-        assert_eq!(application_handler(&[149, 0, 2]), "player_radial");
-        // Neighbouring traffic keeps its handler.
-        assert_eq!(application_handler(&[26, 0, 10, 0]), "npc_interaction");
-        assert_eq!(
-            application_handler(&[149, 0, 3]),
-            "gameplay.handle_in_world"
-        );
-    }
-
-    #[test]
-    fn trade_requests_are_forwarded_to_the_binary() {
-        // W163: the six client trade senders (sub 3 reply, 6 accept, 7 cancel, 8 lock, 9 item,
-        // 10 coins). Server-only subs and a bare header stay unknown.
-        for sub in [3u8, 6, 7, 8, 9, 10] {
-            assert_eq!(application_handler(&[0x3b, 0, sub, 1, 0, 0, 0]), "trade");
-        }
-        assert_eq!(
-            application_handler(&[0x3b, 0, 5, 1, 0, 0, 0]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(application_handler(&[0x3b, 0]), "gameplay.handle_in_world");
-    }
-
-    #[test]
-    fn chat_settings_requests_are_forwarded_to_the_binary() {
-        // W173: 26/18 bubble colour, 26/32 channel on, 26/33 channel off.
-        for sub in [18u8, 32, 33] {
-            assert_eq!(
-                application_handler(&[26, 0, sub, 0, 0, 0, 0, 0]),
-                "chat_settings"
-            );
-        }
-        assert_eq!(
-            application_handler(&[26, 0, 34, 0]),
-            "gameplay.handle_in_world"
-        );
-    }
-
-    fn head(family: u16, sub: u16) -> Vec<u8> {
-        [family.to_le_bytes(), sub.to_le_bytes()].concat()
-    }
-
-    #[test]
-    fn handled_requests_carry_their_handler_names() {
-        // W174: these reach their handlers inside gameplay.rs; a refusal that sends nothing must
-        // not be logged as an unknown message.
-        for (family, sub, label) in [
-            (42, 6, "item_bar"),
-            (42, 9, "item_bar"),
-            (42, 15, "item_use"),
-            (42, 16, "item_use"),
-            (26, 24, "recipe_book"),
-            (26, 13, "class_selection"),
-            (36, 12, "combat"),
-            (41, 122, "encounter"),
-            (41, 109, "encounter"),
-            (34, 6, "derby"),
-            (56, 0, "warp"),
-            (58, 0, "warp"),
-            (90, 0, "warp"),
-            (122, 0, "warp"),
-            (141, 1, "matchmaking"),
-            (141, 3, "matchmaking"),
-            (141, 13, "matchmaking"),
-            (41, 129, "matchmaking"),
-        ] {
-            let mut body = head(family, sub);
-            body.extend([0u8; 8]);
-            assert_eq!(application_handler(&body), label, "{family}/{sub}");
-        }
-        // T007: family 101 has a one-byte subtype; 101/9 carries a u32 lobby type.
-        assert_eq!(application_handler(&[101, 0, 9, 3, 0, 0, 0]), "matchmaking");
-        for sub in [1, 2, 3, 5] {
-            assert_eq!(application_handler(&[101, 0, sub, 0]), "game_room", "101/{sub}");
-        }
-        assert_eq!(
-            application_handler(&[101, 0, 4, 0]),
-            "gameplay.handle_in_world"
-        );
-        // 167 carries a service byte and a one-byte sub: 1/2 Play and 1/4 Refresh only.
-        assert_eq!(application_handler(&[167, 0, 1, 4]), "activity_portal");
-        assert_eq!(application_handler(&[53, 0, 4, 0, 0, 0, 0, 1]), "pets");
-        assert_eq!(application_handler(&[53, 0, 6, 1, 0, 0, 0, b'A']), "pets");
-        assert_eq!(application_handler(&[53, 0, 24, 2, 0, 0, 0]), "pets");
-        assert_eq!(application_handler(&[39, 0, 37, 1, 0, 0, 0]), "card_game");
-        assert_eq!(application_handler(&[39, 0, 14, 1, 0, 0, 0]), "minigame_movie");
-        assert_eq!(application_handler(&[39, 0, 25, 1, 0, 0, 0]), "minigame_tutorial");
-        assert_eq!(application_handler(&[39, 0, 26, 1, 0, 0, 0]), "minigame_tutorial");
-        assert_eq!(application_handler(&[94, 0, 3, 0, 1, 0, 0, 0]), "ship_combat");
-        assert_eq!(
-            application_handler(&[53, 0, 19, 1, 0, 0, 0, 0, 0, 0, 0]),
-            "pets"
-        );
-        assert_eq!(application_handler(&[53, 0, 28, 1]), "pets");
-        assert_eq!(
-            application_handler(&[53, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0]),
-            "pets"
-        );
-        assert_eq!(
-            application_handler(&[53, 0, 0xff, 0xff]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(
-            application_handler(&[167, 0, 1, 2, 0, 0, 0, 0]),
-            "activity_portal"
-        );
-        assert_eq!(
-            application_handler(&[167, 0, 1, 1]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(
-            application_handler(&[167, 0, 2, 4]),
-            "gameplay.handle_in_world"
-        );
-    }
-
-    #[test]
-    fn telemetry_and_benign_requests_are_a_named_quiet_list() {
-        // W174 (R): accepted, answered with nothing, never stored or relayed.
-        let mut metrics = head(105, 1);
-        metrics.extend([0u8; 146]);
-        assert_eq!(application_handler(&metrics), "client_metrics");
-        // 109 is two strings after the opcode, no sub-opcode: any first byte is the same message.
-        for first in [17u8, 18, 19, 20, 25] {
-            assert_eq!(application_handler(&[109, 0, first, 0, 0, 0]), "client_log");
-        }
-        // 194 has a one-byte sub (2 and 3 in the traces).
-        assert_eq!(
-            application_handler(&[194, 0, 2, 1, 0, 0, 0]),
-            "ui_telemetry"
-        );
-        assert_eq!(application_handler(&[194, 0, 3, 5, 0]), "ui_telemetry");
-        // 193/1 is the client's AnnouncementDataRequestPacket; 193/2 and 193/4 are server sends.
-        assert_eq!(application_handler(&[193, 0, 1]), "announcements_request");
-        assert_eq!(
-            application_handler(&[193, 0, 2]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(
-            application_handler(&[193, 0, 4]),
-            "gameplay.handle_in_world"
-        );
-        // Bare family 16 (two bytes) is the exit notice (R); anything longer stays unknown.
-        assert_eq!(application_handler(&[16, 0]), "client_exit_notice");
-        assert_eq!(application_handler(&[16, 0, 0]), "gameplay.handle_in_world");
-        assert_eq!(
-            application_handler(&[16, 0, 0, 0]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(application_handler(&head(26, 20)), "free_interaction");
-        assert_eq!(application_handler(&head(26, 26)), "profile_notice");
-        assert_eq!(application_handler(&head(26, 37)), "profile_notice");
-    }
-
-    #[test]
-    fn coin_store_and_marketplace_siblings_are_merchant_traffic() {
-        // W172: the five login-time Marketplace requests and the Coin Store siblings are
-        // understood requests, so a silent refusal must not log as an unknown message.
-        for sub in [1u8, 3, 10, 12, 14, 16, 18, 20, 22, 25, 27, 38, 43] {
-            assert_eq!(application_handler(&[66, 0, sub, 0]), "merchant");
-        }
-        for sub in [2u8, 4, 5, 8, 12, 14] {
-            assert_eq!(application_handler(&[165, 0, sub, 0]), "merchant");
-        }
-        // Unrelated neighbours stay unknown (6 is the server-to-client completion).
-        assert_eq!(
-            application_handler(&[165, 0, 6, 0]),
-            "gameplay.handle_in_world"
-        );
-        assert_eq!(
-            application_handler(&[66, 0, 11, 0]),
-            "gameplay.handle_in_world"
-        );
-    }
-
-    #[test]
-    fn real_unknowns_still_stand_out() {
-        // Neighbours of the quiet list and families nothing routes.
-        for (family, sub) in [
-            (104, 1),
-            (106, 1),
-            (192, 1),
-            (195, 1),
-            (777, 1),
-            (0xffff, 0xffff),
-        ] {
-            let mut body = head(family, sub);
-            body.extend([0u8; 8]);
-            assert_eq!(
-                application_handler(&body),
-                "gameplay.handle_in_world",
-                "{family}/{sub}"
-            );
-        }
-    }
-}
+mod radial_routing;

@@ -4,6 +4,8 @@ use crate::{
     checkers_lobby::HostedGame,
     chess::{ChessMessage, ChessTable},
     derby_gateway::HostedDerby,
+    ship_combat::HostedPirates,
+    soccer_entry::HostedSoccer,
 };
 use std::io;
 
@@ -16,6 +18,9 @@ pub enum HostedTable {
     Checkers(HostedGame),
     /// A derby room's match: several drivers, and its own clock rather than turns.
     Derby(Box<HostedDerby>),
+    /// A Pirate's Plunder match the queue formed: its players' sessions each run it on its clock.
+    Pirates(Box<HostedPirates>),
+    Soccer(Box<HostedSoccer>),
 }
 
 /// Addressed packets as the relay carries them.
@@ -30,6 +35,8 @@ impl HostedTable {
             Self::Chess(table) => table.id() as u32,
             Self::Checkers(game) => game.id(),
             Self::Derby(derby) => derby.id(),
+            Self::Pirates(pirates) => pirates.id(),
+            Self::Soccer(soccer) => soccer.id(),
         }
     }
 
@@ -38,6 +45,8 @@ impl HostedTable {
             Self::Chess(table) => table.seated(guid),
             Self::Checkers(game) => game.seated(guid),
             Self::Derby(derby) => derby.seated(guid),
+            Self::Pirates(pirates) => pirates.seated(guid),
+            Self::Soccer(soccer) => soccer.seated(guid),
         }
     }
 
@@ -47,6 +56,12 @@ impl HostedTable {
             Self::Chess(table) => Ok(table.forfeit(guid)?.messages),
             Self::Checkers(game) => game.forfeit(guid),
             Self::Derby(derby) => derby.forfeit(guid).map(messages),
+            // The ship leaves the others' sea at once; the time only stamps a player already gone.
+            Self::Pirates(pirates) => Ok(messages(pirates.forfeit(guid, 0))),
+            Self::Soccer(soccer) => {
+                soccer.forfeit(guid)?;
+                Ok(Vec::new())
+            }
         }
     }
 
@@ -56,7 +71,7 @@ impl HostedTable {
             Self::Chess(table) => table.waiting_on(),
             Self::Checkers(game) => game.waiting_on(),
             // A derby waits on nobody's turn; its start has its own watch.
-            Self::Derby(_) => None,
+            Self::Derby(_) | Self::Pirates(_) | Self::Soccer(_) => None,
         }
     }
 
@@ -64,6 +79,7 @@ impl HostedTable {
     pub fn watch(&mut self, now_ms: u64) -> io::Result<Vec<ChessMessage>> {
         match self {
             Self::Derby(derby) => derby.watch(now_ms).map(messages),
+            Self::Soccer(soccer) => soccer.watch(now_ms).map(messages),
             _ => Ok(Vec::new()),
         }
     }
@@ -86,6 +102,8 @@ impl HostedTable {
             Self::Chess(table) => table.release(guid),
             Self::Checkers(game) => game.release(guid),
             Self::Derby(derby) => derby.release(guid),
+            Self::Pirates(pirates) => pirates.release(guid),
+            Self::Soccer(soccer) => soccer.release(guid),
         }
     }
 
@@ -94,6 +112,8 @@ impl HostedTable {
             Self::Chess(table) => table.is_settled(guid),
             Self::Checkers(game) => game.is_settled(guid),
             Self::Derby(derby) => derby.is_settled(guid),
+            Self::Pirates(pirates) => pirates.is_settled(guid),
+            Self::Soccer(soccer) => !soccer.seated(guid),
         }
     }
 
@@ -102,6 +122,8 @@ impl HostedTable {
             Self::Chess(table) => table.all_settled(),
             Self::Checkers(game) => game.all_settled(),
             Self::Derby(derby) => derby.all_settled(),
+            Self::Pirates(pirates) => pirates.all_settled(),
+            Self::Soccer(soccer) => soccer.all_settled(),
         }
     }
 }

@@ -97,6 +97,13 @@ fn verified_owner_roles_persist_and_online_demotion_is_immediate() {
         AccountStore::load(&path).unwrap().account_role(1),
         Some(AccountRole::Builder)
     );
+    let refused = send(&mut gateway, "realm role 2 player");
+    assert!(refused.replies.iter().any(|p| String::from_utf8_lossy(p).contains("not saved")));
+    assert_eq!(gateway.role(), AccountRole::Admin);
+    assert_eq!(AccountStore::load(&path).unwrap().account_role(2), Some(AccountRole::Admin));
+
+    send(&mut gateway, "realm role 1 admin");
+    assert_eq!(AccountStore::load(&path).unwrap().account_role(1), Some(AccountRole::Admin));
     assert!(
         send(&mut gateway, "realm role 2 player")
             .replies

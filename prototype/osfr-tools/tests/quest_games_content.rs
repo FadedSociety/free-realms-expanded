@@ -107,12 +107,12 @@ fn every_rich_vein_starts_a_row_the_board_offers() {
     started.dedup();
     assert_eq!(
         started,
-        RICH_ROWS.map(|(row, ..)| row).to_vec(),
-        "a vein stands for every rich row"
+        RICH_ROWS.map(|(row, ..)| row).into_iter().chain([335, 336]).collect::<Vec<_>>(),
+        "a vein stands for every rich and Valley row"
     );
 }
 
-/// The loader accepts any of the client's ore rows (91-100) for a Miner pool and refuses every
+/// The loader accepts the supported ore rows for a Miner pool and refuses every
 /// other game; a row the board does not offer is refused later, at the click
 /// (`tests/gathering_nodes.rs`).
 #[test]
@@ -154,7 +154,8 @@ fn the_wand_recipes_run_their_own_forging_rows_and_the_chef_pots_have_recipe_ids
     assert_eq!((tempest.recipe_id, tempest.minigame_id), (Some(200), Some(367)));
     assert_eq!(tempest.output.definition_id, 30480, "the wand the quest hands over");
     let void = recipe("blacksmith.void_woven_wand");
-    assert_eq!((void.recipe_id, void.minigame_id), (Some(202), Some(369)));
+    assert!(void.recipe_id.is_some() && void.recipe_item_definition_id.is_some());
+    assert_eq!(void.minigame_id, Some(369), "the Void card still starts its own game");
     let eclipse = recipe("blacksmith.eclipse_infused_wand");
     assert_eq!(eclipse.minigame_id, Some(365), "the Eclipse row keeps its own game");
     let roast = recipe("chef.mystery_pot_roast");
@@ -175,12 +176,12 @@ fn the_wand_recipes_run_their_own_forging_rows_and_the_chef_pots_have_recipe_ids
 }
 
 #[test]
-fn biting_back_is_loryns_catch_of_the_tricksters_and_bixie_bud_blitz_is_honeys() {
+fn biting_back_starts_at_the_snowhill_postboxes_and_bixie_bud_blitz_at_honey() {
     let games = Challenges::load(&content())
         .expect("world challenges load")
         .expect("world challenges are shipped");
     let biting = games.get(301).expect("Biting Back is served");
-    assert_eq!((biting.giver, biting.profile), (9_000_000_132, 4), "Loryn, for the Postman");
+    assert_eq!((biting.giver, biting.profile), (9_500_005_990, 4), "Snowhill Postboxes, for the Postman");
     assert_eq!(biting.stages.len(), 1);
     assert_eq!(biting.stages[0].kind, Kind::Catch);
     assert_eq!(biting.stages[0].model_id, 489, "the PCA Trickster body (as PCA Takedown's Campers)");

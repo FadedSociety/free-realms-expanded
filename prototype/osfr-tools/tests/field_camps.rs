@@ -2,7 +2,7 @@
 //! although they are enemies (Sandscale, Skullz, cultists, crays, widows, ...) fight through the
 //! field enemy system: `field_camps.json` takes each body over by `spawn_guid`, so it keeps its
 //! place and model, shows a hostile name, can be fought and respawns, and the passive table no
-//! longer draws it. Hooligan family bodies belong to T889; bosses, Group N enemies without a
+//! longer draws it. T889 owns the tent Hooligans; bosses, Group N enemies without a
 //! definition and the Stone Heart battle marker are not routed here.
 //!
 //! The fight runs through the real 26/8 -> Attack -> 26/10 path (`kill_field_enemy`); a body is
@@ -74,7 +74,7 @@ fn home(guid: u64) -> [f32; 3] {
     serde_json::from_value(EXTRAS[&guid]["position"].clone()).unwrap()
 }
 
-/// The named Sandscale bodies of Sunstone Valley (27 Scavengers and 18 Hunters) with the
+/// The named Sandscale Scavengers, Hunters and Magi of Sunstone Valley with the
 /// respawn timer of the camp that took them over.
 fn sandscale() -> Vec<(u64, [f32; 3], u64)> {
     camps()
@@ -85,7 +85,7 @@ fn sandscale() -> Vec<(u64, [f32; 3], u64)> {
                 .filter(|guid| {
                     matches!(
                         EXTRAS[guid]["name"].as_str(),
-                        Some("Sandscale Scavenger" | "Sandscale Hunter")
+                        Some("Sandscale Scavenger" | "Sandscale Hunter" | "Sandscale Magus")
                     )
                 })
                 .map(move |guid| (guid, home(guid), respawn_ms))
@@ -104,13 +104,12 @@ fn rig() -> (mining_quest_chain::Fixture, Gameplay) {
 #[test]
 fn the_sandscale_camp_fights_and_respawns() {
     let camp = sandscale();
-    assert_eq!(camp.len(), 45, "Sunstone Valley's Sandscale camp");
+    assert_eq!(camp.len(), 27 + 18 + 24, "Sunstone Valley's Sandscale camp");
     let (_fixture, mut game) = rig();
     let mut now = 1_000;
 
-    // L1191 (owner 2026-11-12): no overworld aggro. Standing at a body, nothing swings; hit it
-    // once, and it fights back.
-    let (first, at, _) = camp[0];
+    // A Hunter away from the proactive packs still retaliates only after a hit.
+    let &(first, at, _) = camp.iter().find(|c| c.0 == 100_000_003_888).unwrap();
     let character = character_at_for(CHARACTER, 0, at);
     let swings = |game: &mut Gameplay, from: u64| -> Vec<u32> {
         (0..30)
@@ -129,7 +128,9 @@ fn the_sandscale_camp_fights_and_respawns() {
 
     // Every body is fightable, dies, and returns exactly on its camp's timer.
     let away = character_at_for(CHARACTER, 0, [10_000.0, 0.0, 10_000.0]);
-    for (guid, at, respawn_ms) in camp {
+    for (guid, _, respawn_ms) in camp {
+        // Idle movement continues between kills. Attack the body, not its old home.
+        let at = game.known_actors(&away).into_iter().find(|a| a.guid == guid).unwrap().position;
         assert!(
             npc_quest_chain::kill_field_enemy(&mut game, at, guid, &mut now),
             "{guid} dies to basic attacks"
@@ -147,6 +148,41 @@ fn the_sandscale_camp_fights_and_respawns() {
         );
         now = killed + respawn_ms + 1_000;
     }
+}
+
+#[test]
+fn sarkins_defense_requires_real_defeats_and_stops_when_the_quest_ends() {
+    const WIZARD: i32 = 12;
+    const AMBUSHER: u32 = 1_307_643;
+    let mut engine = EngineFixture::shipped().load_paying();
+    engine.set_player_job(WIZARD, 20);
+    let (guid, home) = engine.field_enemy_site(AMBUSHER, None).unwrap();
+    let ready = engine.on_zone_ready(WIZARD, 0).unwrap();
+    assert!(!field_enemy_fixture::spawned(&ready).contains(&guid));
+    let start = engine.set_active_quests(&BTreeSet::from([3_958_643]));
+    assert!(field_enemy_fixture::spawned(&start).contains(&guid));
+    assert!(start.defeated.is_empty());
+    let mut now = 1_000;
+    for _ in 0..20 {
+        let mut kill = None;
+        for _ in 0..16 {
+            now += 1_000;
+            let hit = engine.attack(guid, home, WIZARD, 0, now).unwrap();
+            if !hit.defeated.is_empty() {
+                kill = Some(hit);
+                break;
+            }
+        }
+        let kill = kill.expect("a live ambusher must be defeatable");
+        assert_eq!(kill.defeated, [AMBUSHER as i32]);
+        assert!(kill.rewards.is_empty());
+        now += 30_000;
+        let returned = engine.tick([0.0; 3], WIZARD, now).unwrap();
+        assert!(returned.defeated.is_empty(), "a timer cannot grant credit");
+        assert!(field_enemy_fixture::spawned(&returned).contains(&guid));
+    }
+    engine.set_active_quests(&BTreeSet::new());
+    assert_eq!(engine.field_level(guid), None);
 }
 
 #[test]
@@ -170,10 +206,9 @@ fn camp_bodies_are_no_longer_drawn_as_friendly_actors() {
 
 #[test]
 fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
-    // Not routed here: the Hooligan family (T889), bosses (a boss cannot be a field enemy), the
+    // Not routed here: the T889 Archer, bosses (a boss cannot be a field enemy), the
     // census Group N enemies that have no definition yet, and the Stone Heart battle marker.
     let elsewhere = [
-        "Hooligan",
         "Hooligan Archer",
         "Hooligan Wolf",
         "Hooligan Bullies!",
@@ -183,6 +218,7 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Stone Heart's Hideaway",
         // rc-0136: the Snarler den is the Frostfang Snarlers battle's starter (entrances.json).
         "Frostfang Snarler",
+        "Evil Postman", // The river-fork body starts Return to Sender.
         // L1193: the Legacy body 4115 is the Thugawug Thug! battle's starter (entrances.json).
         "Thugawug Thug!",
         "Ninja Apprentice",
@@ -190,7 +226,6 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Robgoblin Mechanic",
         "Robgoblin Shinyseeker",
         "Mini Necrowart Zombie",
-        "Skullz Roughrider",
         "Jintaka",
         "King of Low Tide",
         "Three of Three",
@@ -201,6 +236,7 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Skullz Hooligan",
         "Skullz Commander",
         "Sandscale Scavenger",
+        "Sandscale Magus",
         "Sandscale Hunter",
         "Sandscale Water Seeker",
         "Cultist Initiate",
@@ -221,7 +257,7 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Stealthy Despoiler",
         "Shady Smuggler",
         "Troll Guard",
-        "Evil Postman",
+
         "Brutus the Brute",
         "Snake",
         // Has its definition since the combat quests went on (Ka-Boom or Not To Boom).
@@ -229,11 +265,17 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
     ];
     let camps = camps();
     let taken: BTreeSet<u64> = camps.iter().flat_map(members).collect();
+    let field = read_json(&content_dir().join("field_enemies.json"));
+    assert!(!taken.contains(&100_000_004_297), "the party tent is not a bear camp");
     let mut seen = BTreeSet::new();
     for (guid, row) in EXTRAS.iter() {
         let Some(name) = row["name"].as_str() else {
             continue;
         };
+        if matches!(name, "Hooligan" | "Skullz Roughrider") {
+            let own_row = field["enemies"].as_array().unwrap().iter().any(|r| r["guid"] == *guid);
+            assert_ne!(own_row, taken.contains(guid), "{guid} needs exactly one field owner");
+        }
         if routed.contains(&name) {
             seen.insert(name);
             // A Shady Smuggler on the boss smuggler's spot is the one named exception.

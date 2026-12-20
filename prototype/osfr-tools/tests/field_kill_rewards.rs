@@ -771,6 +771,8 @@ fn a_battle_reward_at_the_coin_cap_is_refused_with_feedback() {
         .unwrap();
     let text = s6::chat_texts(&won.replies).join("\n");
     assert!(won.changed, "the battle still completes: {text}");
+    assert!(!won.replies.iter().any(|p| p.starts_with(&[39, 0, 68])),
+        "the results must not show an unpaid victory grant");
     assert!(
         text.contains(REWARD_REFUSED),
         "the player is told the reward, any prize and any chance drop were not granted: {text}"
@@ -804,10 +806,12 @@ fn a_battle_reward_at_the_coin_cap_is_refused_with_feedback() {
     paid.set_role(AccountRole::Admin);
     let paid_arena = start_battle(&mut paid, &paid_character, 12311, 100);
     let paid_items_before = paid.state().inventory.items.len();
-    paid.handle_in_world(&chat::local_request("realm win"), &paid_arena, 400)
+    let win = paid.handle_in_world(&chat::local_request("realm win"), &paid_arena, 400)
         .unwrap();
     let state = paid.state();
     assert_eq!(state.inventory.coins, 25, "battle 12311 pays its 25 coins");
+    let display = win.replies.iter().find(|p| p.starts_with(&[39, 0, 68])).unwrap();
+    assert_eq!(&display[41..45], &state.inventory.coins.to_le_bytes());
     assert_eq!(
         state.inventory.items.len(),
         paid_items_before + 1,

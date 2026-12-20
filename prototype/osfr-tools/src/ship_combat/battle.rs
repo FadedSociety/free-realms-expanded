@@ -1,14 +1,12 @@
 //! Cannon fire between ships: the guns a ship carries, the balls in the air and the hulls they
 //! strike. The server owns all of it; the client only says which side to fire.
-use super::{Content, Ship, VecDeque, near, packet, spawn_projectile};
+use super::{Chart, Content, Ship, VecDeque, distance, packet, spawn_projectile};
 
 /// ShipHit (23; reader `sub_CA59A0`, handler 00ca64e0).
 const SHIP_HIT: u16 = 23;
 /// The ship flag that sinks it (`sub_C9E680`: animation 7120 and the sink effect; clearing it
 /// plays the idle again).
 pub(super) const SINKING: u32 = 0x40;
-/// The owner of the player's own balls: no captain's guid is 0.
-pub(super) const PLAYER: u64 = 0;
 
 /// A ball in the air, from `from` at `velocity` since `fired_ms`.
 #[derive(Clone, Debug, PartialEq)]
@@ -26,32 +24,87 @@ pub(super) struct Shot {
 }
 
 impl Shot {
-    /// Where it is over the water at `now_ms`, at the height of the water it will meet.
-    fn over(&self, now_ms: u64) -> [f32; 3] {
-        let seconds = now_ms.min(self.lands_ms).saturating_sub(self.fired_ms) as f32 / 1000.0;
-        let [x, _, z] = self.from;
-        [x + self.velocity[0] * seconds, self.at[1], z + self.velocity[2] * seconds]
-    }
-
-    /// The stretch it has flown since last asked, as two points.
-    pub(super) fn flown(&mut self, now_ms: u64) -> ([f32; 3], [f32; 3]) {
-        let stretch = (self.over(self.checked_ms), self.over(now_ms));
-        self.checked_ms = now_ms;
-        stretch
+    /// The same parabola as SpawnProjectile, including the muzzle's height.
+    pub(super) fn flown(&mut self, now_ms: u64, gravity: f32) -> Flight {
+        let elapsed = |ms: u64| ms.saturating_sub(self.fired_ms) as f32 / 1000.0;
+        let position = |s: f32| {
+            let mut p: [f32; 3] = std::array::from_fn(|i| self.from[i] + self.velocity[i] * s);
+            p[1] -= gravity * s * s * 0.5;
+            p
+        };
+        let end = now_ms.min(self.lands_ms).max(self.checked_ms);
+        let start_s = elapsed(self.checked_ms);
+        let end_s = elapsed(end);
+        self.checked_ms = end;
+        Flight {
+            from: position(start_s),
+            to: position(end_s),
+            lift: gravity * (end_s - start_s).powi(2) * 0.5,
+        }
     }
 }
 
-/// Whether the stretch from `a` to `b` passes within `radius` of `point`, along the water: a ball
-/// flies metres between ticks, so its ends alone could step over a hull.
-pub(super) fn passes(a: [f32; 3], b: [f32; 3], point: [f32; 3], radius: f32) -> bool {
+/// One tick's flight. Compare the first contact along it, not the order of ships in the lobby.
+pub(super) struct Flight {
+    from: [f32; 3],
+    to: [f32; 3],
+    lift: f32,
+}
+
+impl Flight {
+    pub(super) fn at(&self, t: f32) -> [f32; 3] {
+        let mut p: [f32; 3] = std::array::from_fn(|i| self.from[i] + (self.to[i] - self.from[i]) * t);
+        p[1] += self.lift * t * (1.0 - t);
+        p
+    }
+
+    pub(super) fn hull(&self, point: [f32; 3], radius: f32) -> Option<f32> {
+        contact(self.from, self.to, point, radius)
+    }
+
+    /// Stop at the first bank or placed mesh before `until`. A low island under the arc
+    /// isn't a hit; neither is submerged ground under a splash.
+    pub(super) fn land(&self, chart: Chart<'_>, until: f32, radius: f32) -> Option<[f32; 3]> {
+        if chart.grid.is_none() && chart.objects.is_none() {
+            return None;
+        }
+        let step = chart.grid.map_or(radius.max(1.0), |g| g.cell * 0.5);
+        let steps = (distance(self.from, self.to) * until / step).ceil().clamp(1.0, 4096.0) as u32;
+        let mut prev = self.from;
+        for i in 0..=steps {
+            let p = self.at(until * (i as f32 / steps as f32));
+            if chart.grid.and_then(|g| g.height_at(p[0], p[2]))
+                .is_some_and(|y| y > chart.water && y >= p[1] - radius)
+            {
+                return Some(p);
+            }
+            if let Some((mesh, zone)) = chart.objects && radius * 2.0 > 0.1 {
+                let bottom = |[x, y, z]: [f32; 3]| [x, (y - radius).max(chart.water.next_up()), z];
+                if mesh.segment_blocked(zone, bottom(prev), bottom(p), 0.0, radius * 2.0) {
+                    return Some(p);
+                }
+            }
+            prev = p;
+        }
+        None
+    }
+}
+
+/// First intersection with a hull's horizontal disc, including a ball already touching it.
+pub(super) fn contact(a: [f32; 3], b: [f32; 3], point: [f32; 3], radius: f32) -> Option<f32> {
     let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
-    let length = dx * dx + dz * dz;
-    let along = if length > 0.0 {
-        (((point[0] - a[0]) * dx + (point[2] - a[2]) * dz) / length).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    near(point, [a[0] + dx * along, a[1], a[2] + dz * along], radius)
+    let (x, z) = (point[0] - a[0], point[2] - a[2]);
+    let outside = x * x + z * z - radius * radius;
+    if outside <= 0.0 {
+        return Some(0.0);
+    }
+    let toward = x * dx + z * dz;
+    let discriminant = toward * toward - (dx * dx + dz * dz) * outside;
+    if toward <= 0.0 || discriminant < 0.0 {
+        return None;
+    }
+    let t = outside / (toward + discriminant.sqrt());
+    (t <= 1.0).then_some(t)
 }
 
 /// A ship a gun can swing to: where it is, and how fast it moves if the gunner leads it.
@@ -77,18 +130,21 @@ fn lay(
     marks: &[Mark],
 ) -> Option<([f32; 2], f32)> {
     let reach = speed * flight;
-    let bearing = |mark: &&Mark| {
-        let (dx, dz) = (mark.at[0] - from[0], mark.at[2] - from[2]);
+    let bearing = |x: f32, z: f32| {
+        let (dx, dz) = (x - from[0], z - from[2]);
         let range = dx.hypot(dz);
         let on_side = dx * out_of_side[0] + dz * out_of_side[1];
         (range > 1.0 && range <= reach && on_side >= SWING * range).then_some(range)
     };
-    let nearest = (marks.iter()).filter(|mark| bearing(mark).is_some()).min_by(|a, b| {
-        bearing(a).unwrap_or(reach).total_cmp(&bearing(b).unwrap_or(reach))
-    })?;
-    let time = (bearing(&nearest)? / speed).clamp(MIN_FLIGHT, flight);
-    let [vx, _, vz] = nearest.velocity;
-    Some(([nearest.at[0] + vx * time, nearest.at[2] + vz * time], time))
+    marks.iter().filter_map(|mark| {
+        let range = bearing(mark.at[0], mark.at[2])?;
+        let time = (range / speed).max(MIN_FLIGHT).min(flight);
+        let x = mark.at[0] + mark.velocity[0] * time;
+        let z = mark.at[2] + mark.velocity[2] * time;
+        // A lead cannot swing the gun through its own ship or past its reach.
+        bearing(x, z)?;
+        Some((range, ([x, z], time)))
+    }).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, aim)| aim)
 }
 
 /// Who fires, from where, and how it moves: the bow is flat and of length 1.

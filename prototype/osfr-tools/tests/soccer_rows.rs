@@ -321,8 +321,11 @@ fn shot_along(game: &mut Gameplay, character: &CharacterState, at: u64, z: f32, 
 /// server starts with a BaseUi 47/7 ExecuteScript at the first kickoff (native 2026-11-03), once.
 #[test]
 fn the_soccer_tutorial_row_opens_the_clients_tutorial_at_its_first_kickoff_only() {
-    let fixture = Fixture::new(SNOWHILL, 1);
-    let mut game = player(&fixture, false);
+    check_tutorial_kickoff(player(&Fixture::new(SNOWHILL, 1), false));
+    check_tutorial_kickoff(player(&Fixture::new(SLOWING_THE_SNOWSPURS, 1), true));
+}
+
+fn check_tutorial_kickoff(mut game: Gameplay) {
     let character = character();
     let mut replies = Vec::new();
     let played = game
@@ -330,9 +333,13 @@ fn the_soccer_tutorial_row_opens_the_clients_tutorial_at_its_first_kickoff_only(
         .unwrap();
     assert!(played.scene_zoning.is_some(), "Play zones into sg_soccer");
     let loaded = game.initialize_world(&character, 1_100).unwrap();
+    // Row 1030's sports icon 15 is absent from the PC packs. The tutorial
+    // uses the same soccer start panel as the other pitches.
+    let card = loaded.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+    let field = |at: usize| u32::from_le_bytes(card[at..at + 4].try_into().unwrap());
     assert_eq!(
-        game_id(&loaded.replies, &[39, 0, 16]),
-        SOCCER_TUTORIAL as i32
+        (field(11), field(15), field(19), field(23), field(27)),
+        (SOCCER_TUTORIAL, 407373, 20992, 407374, 1)
     );
     let start = lifecycle(5, offer_instance(&loaded.replies));
     let started = game.handle_in_world(&start, &character, 1_200).unwrap();

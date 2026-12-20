@@ -10,12 +10,43 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 13077,
+                "goal": "main",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "rWTxDOHv-eY 202–206s: defeating Jake checks the primary goal with four bandits credited."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13077,
+                "goal": "bonus",
+                "count": 10,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "rWTxDOHv-eY 146–174s: Cactus Bandit counter advances to 4/10 independent of the primary goal."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
+                "kind": "wiki",
+                "evidence": "FR_Place:Sandscale_Oasis (2012-11-01): Jake, 0/10 Cactus Bandits, five knockouts, no wheel."
+              },
+              {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/13077.json (scripts/dungeon_fights.py)."
               }
             ]
           }
@@ -298,12 +329,16 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "gw_monster_mesa",
+          "reason": null,
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Sandscale Oasis.md has no exact instance scene-name field."
+              "kind": "client",
+              "evidence": "gw_monster_mesa.gzne, gw_monster_mesaAreas.xml 6023 and sv_bridge_rock_large_01.adr at (1152,1202), (1308,1016) and (1049,824)."
+            },
+            {
+              "kind": "video",
+              "evidence": "rWTxDOHv-eY 2–212 s: entry, three rock bridges, two watering holes and the summit exit registered to gw_monster_mesa minimap tiles."
             }
           ]
         },

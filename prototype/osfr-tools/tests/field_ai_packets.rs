@@ -656,6 +656,39 @@ fn wall() -> HeightGrid {
 }
 
 #[test]
+fn pursuit_follows_the_dry_span_not_the_ground_far_below() {
+    // The Howling Hills bridge sags in the middle. Approaching the same X/Z
+    // with no deck, or a platform well above the walker, must still fail.
+    for (rise, crosses) in [(0., true), (2., false), (-9., false)] {
+        let fixture = Fixture::new([0., 12., 0.], behaviour());
+        let y = 12. + rise;
+        let deck = osfr_tools::obstacles::ZoneObstacles::from_world_triangles(
+            vec![
+                [[-1., y, -2.], [1., y - 0.3, -2.], [1., y - 0.3, 2.]],
+                [[-1., y, -2.], [1., y - 0.3, 2.], [-1., y, 2.]],
+                [[1., y - 0.3, -2.], [4., y + 0.2, -2.], [4., y + 0.2, 2.]],
+                [[1., y - 0.3, -2.], [4., y + 0.2, 2.], [1., y - 0.3, 2.]],
+            ], 8.,
+        ).unwrap();
+        fs::write(fixture.dir.join("zone_0.obs"), deck.to_bytes()).unwrap();
+        let mut engine = fixture.load(Some(hole()));
+        let player = [7., 12., 0.];
+        tick(&mut engine, player, 100);
+        let low = enemy_at(&engine);
+        tick(&mut engine, player, 350);
+        let high = enemy_at(&engine);
+        if crosses {
+            assert!((low[1] - 11.7).abs() < 0.01 && (high[1] - 12.12).abs() < 0.02);
+            assert!(high[0] > 3.4);
+            tick(&mut engine, player, 600);
+            assert_eq!(enemy_at(&engine), high, "no step into open air past the deck");
+        } else {
+            assert_eq!((low, high), ([0., 12., 0.], [0., 12., 0.]));
+        }
+    }
+}
+
+#[test]
 fn ground_refusal_stands_without_moving() {
     let fixture = Fixture::new([-4.0, 0.0, 0.0], behaviour());
     let mut engine = fixture.load(Some(wall()));

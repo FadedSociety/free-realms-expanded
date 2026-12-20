@@ -1,4 +1,4 @@
-//! Power-ups on the ground. A kill's drop table and (rc-0136) a paced fight's heal drop both
+//! Personal ground pickups. A kill's drop table and (rc-0136) a paced fight's heal drop both
 //! place their pickups through [`EncounterEngine::place_pickup`]; moved out of `encounter.rs`.
 //!
 //! The client decides none of this: it holds no combat power-up drop chances (its one pickup
@@ -12,15 +12,46 @@ use super::*;
 // orphaned. Use the pile's own tag (35/41, 35/42) and the finite 15094 on removal.
 const COIN_DROP_EFFECT: i32 = 15093;
 const COIN_PICKUP_EFFECT: i32 = 15094;
-const COIN_DROP_TAG: i32 = 2; // One tag per actor, as for a fight ally's pose.
+const PICKUP_TAG: i32 = 2; // One tag per actor, as for a fight ally's pose.
 const USE_CURSOR: u8 = 17; // Cursors.txt: cursor_interaction_default_use
+
+/// One personal actor namespace and scene lifetime. Quest items don't occupy
+/// power-up slots, expire on a timer, or grant anything on walk-over.
+#[derive(Clone)]
+pub(super) enum GroundDrop {
+    PowerUp(PowerUpDrop),
+    Quest { guid: u64, position: [f32; 3], quest: u32, item: i32 },
+}
+
+#[derive(Clone)]
+pub(super) struct PowerUpDrop {
+    guid: u64,
+    kind: String,
+    /// Rolled at death, not when a player walks over the bag or reloads its table.
+    item: Option<i32>,
+    kill: (u64, u64),
+    position: [f32; 3],
+    expires_ms: u64,
+    /// Until landing, a coin pile owns the tagged burst on its client actor.
+    burst_until_ms: Option<u64>,
+    /// The one-at-a-time refusal was already shown for this pickup.
+    told: bool,
+}
+
+pub(crate) struct QuestPickup {
+    pub quest: u32,
+    pub item: i32,
+    pub model: i32,
+    pub name: i32,
+    pub effect: i32,
+}
 
 impl PowerUpDrop {
     fn stop_burst(&mut self, replies: &mut Vec<Vec<u8>>) -> bool {
         if self.burst_until_ms.take().is_none() {
             return false;
         }
-        replies.push(wire::detach(self.guid, COIN_DROP_TAG));
+        replies.push(wire::detach(self.guid, PICKUP_TAG));
         true
     }
 }
@@ -78,6 +109,148 @@ impl EncounterEngine {
         self.pickups.len()
     }
 
+    fn next_pickup_guid(&mut self) -> u64 {
+        self.next_pickup += 1;
+        PICKUP_GUID_BASE | self.next_pickup
+    }
+
+    fn power_up_drops(&self) -> impl Iterator<Item = &PowerUpDrop> {
+        self.pickups.iter().filter_map(|drop| match drop {
+            GroundDrop::PowerUp(power) => Some(power),
+            GroundDrop::Quest { .. } => None,
+        })
+    }
+
+    fn power_up_slots_full(&self, power_ups: &PowerUps) -> bool {
+        let max = power_ups.pickup.max_alive_per_instance as usize;
+        self.pickups.len() >= max && self.power_up_drops().count() >= max
+    }
+
+    /// A shared credit can arrive before this member's local roster has seen
+    /// the death. Read the arena in that case, never the authored spawn point.
+    pub(crate) fn place_quest_pickup(
+        &mut self,
+        kill: &KillFact,
+        arena: Option<&SharedArena>,
+        pickup: QuestPickup,
+        replies: &mut Vec<Vec<u8>>,
+    ) -> bool {
+        let Some(active) = self.state.active.as_ref() else { return false };
+        if !self.armed || self.in_rehearsal() || self.state.player_health == 0
+            || active.phase != EncounterPhase::Fighting
+            || kill.fight != Some(active.encounter_id)
+            || !self.dungeon().is_some_and(|d| d.zone.zone_id == kill.zone)
+        {
+            return false;
+        }
+        if arena.is_some_and(|a| a.won() || a.lost() || a.faulted) {
+            return false;
+        }
+        let enemies = arena.map_or(active.enemies.as_slice(), SharedArena::enemies);
+        let Some(dead) = enemies.iter().find(|e| e.guid == kill.guid && e.health == 0) else {
+            return false;
+        };
+        let position = dead.position;
+        // A kill may precede the first world tick in the new scene.
+        self.enter_zone(kill.zone);
+        let guid = self.next_pickup_guid();
+        let actor = Actor {
+            guid,
+            model_id: pickup.model,
+            name_id: pickup.name,
+            scale: Some(1.0),
+            ..Default::default()
+        };
+        replies.push(self.spawn(&actor, position, 1));
+        replies.push(wire::hover(guid, USE_CURSOR));
+        replies.push(wire::attach(guid, PICKUP_TAG, pickup.effect, 0));
+        self.pickups.push(GroundDrop::Quest {
+            guid, position, quest: pickup.quest, item: pickup.item,
+        });
+        true
+    }
+
+    pub(crate) fn quest_pickup(
+        &self,
+        target: u64,
+        character: &CharacterState,
+    ) -> Option<Result<(u32, i32), crate::harvest_nodes::Denied>> {
+        use crate::harvest_nodes::Denied;
+        self.pickups.iter().find_map(|drop| {
+            let GroundDrop::Quest { guid, position, quest, item } = drop else { return None };
+            if *guid != target {
+                return None;
+            }
+            Some(if !self.supports_location(character) || distance(*position, character.position) > wire::OBJECT_REACH as f32 {
+                Err(Denied::TooFar)
+            } else if !self.armed || self.in_rehearsal() || self.state.player_health == 0
+                || self.run_phase() != Some(EncounterPhase::Fighting)
+            {
+                Err(Denied::Busy)
+            } else {
+                Ok((*quest, *item))
+            })
+        })
+    }
+
+    pub(crate) fn retain_quest_pickups(
+        &mut self,
+        keep: impl Fn(u64, u32, i32) -> bool,
+        replies: &mut Vec<Vec<u8>>,
+    ) {
+        self.pickups.retain(|drop| {
+            if let GroundDrop::Quest { guid, quest, item, .. } = *drop
+                && !keep(guid, quest, item)
+            {
+                replies.push(wire::detach(guid, PICKUP_TAG));
+                replies.push(remove(guid));
+                return false;
+            }
+            true
+        });
+    }
+
+    fn item_bags_enabled(&self) -> bool {
+        !self.in_rehearsal() && self.run_phase() == Some(EncounterPhase::Fighting)
+            && self.fight_run().is_some_and(|r| r.def.kind == director::fight::Kind::Dungeon)
+    }
+
+    /// Arena attacks run on the killer's engine only. A party member's kill credit
+    /// rolls their own bag, never a second set of hearts, coins or held power-ups.
+    /// A miss still advances this member's random stream on the staged session.
+    pub(crate) fn shared_item_bag(
+        &mut self,
+        kill: &KillFact,
+        arena: &SharedArena,
+    ) -> Option<Vec<Vec<u8>>> {
+        if !self.armed || !self.item_bags_enabled() || arena.won() || arena.lost() || arena.faulted {
+            return None;
+        }
+        let active = self.state.active.as_ref()?;
+        let dungeon = self.dungeon()?;
+        if kill.fight != Some(self.fight_state.doors.fight(active.encounter_id))
+            || dungeon.zone.zone_id != kill.zone
+        {
+            return None;
+        }
+        let actor = dungeon.enemies.iter().find(|a| a.guid == kill.guid)?;
+        let power_ups = self.power_ups.clone()?;
+        let table = power_ups.table(actor.power_up_table.as_deref()?)?;
+        if table.bag_slots(&power_ups.kinds) == 0 {
+            return None;
+        }
+        let at = arena.enemies().iter().find(|e| e.guid == kill.guid && e.health == 0)?.position;
+        let now_ms = self.last_tick?;
+        let mut out = EncounterOutcome::default();
+        if let Some(id) = power_ups::roll(table, self.power_up_rng.as_mut()?).into_iter()
+            .find(|id| power_ups.kind(id).is_some_and(|k| k.item_pool.is_some()))
+        {
+            self.enter_zone(kill.zone);
+            self.place_pickup(&power_ups, id, 0, (kill.guid, now_ms), at, now_ms, &mut out);
+        }
+        Some(out.replies)
+    }
+
     /// Roll `table` for one participant of the kill and spawn each drop as a
     /// pickup actor. An unknown table, no loaded file or a full ground drops
     /// nothing. With several participants every chance is scaled by the file's
@@ -105,18 +278,25 @@ impl EncounterEngine {
         } else {
             1.0
         };
-        let kinds = power_ups::roll_scaled(table, rng, scale);
-        // Centre the coin burst on the defeated actor even when a heart rolled first.
-        // Swap only ground slots, not the order in which drops take the remaining capacity.
-        let centre = if coin_piles && kinds.len() > 1 {
-            kinds
-                .iter()
-                .position(|id| power_ups.kind(id).is_some_and(|k| k.coins_by_tier.is_some()))
-        } else {
-            None
-        };
+        let mut kinds = power_ups::roll_scaled(table, rng, scale);
+        // A bag belongs to an actual dungeon death, not a scripted spawn or a field kill.
+        let mut centre = kinds.iter()
+            .position(|id| power_ups.kind(id).is_some_and(|k| k.item_pool.is_some()));
+        if let Some(i) = centre
+            && (!self.item_bags_enabled() || !self.state.active.as_ref()
+                .is_some_and(|a| a.enemies.iter().any(|e| e.guid == kill.0 && e.health == 0)))
+        {
+            kinds.remove(i);
+            centre = None;
+        }
+        // Centre the bag, otherwise the coin burst. Swap only ground slots, not
+        // the order in which drops take the remaining capacity.
+        if centre.is_none() && coin_piles && kinds.len() > 1 {
+            centre = kinds.iter()
+                .position(|id| power_ups.kind(id).is_some_and(|k| k.coins_by_tier.is_some()));
+        }
         for (i, kind_id) in kinds.into_iter().enumerate() {
-            if self.pickups.len() >= power_ups.pickup.max_alive_per_instance as usize {
+            if self.power_up_slots_full(power_ups.as_ref()) {
                 break;
             }
             let kind = power_ups.kind(kind_id);
@@ -155,21 +335,35 @@ impl EncounterEngine {
         let Some(kind) = power_ups.kind(kind_id) else {
             return false;
         };
-        if self.pickups.len() >= power_ups.pickup.max_alive_per_instance as usize {
+        if self.power_up_slots_full(power_ups) {
             return false;
         }
-        self.next_pickup += 1;
-        let guid = PICKUP_GUID_BASE | self.next_pickup;
-        // (R) Several drops from one kill sit side by side, not stacked.
-        let position = self
-            .ground()
-            .snapped([at[0] + i as f32 * 0.8, at[1], at[2]]);
+        // A content set without a status table cannot grant timed pickups.
+        if kind.status.as_deref().is_some_and(|id| self.skills.kit.statuses.row(id).is_none()) {
+            return false;
+        }
+        let item = if let Some(pool) = &kind.item_pool {
+            if self.power_up_drops().any(|d| d.item.is_some() && d.kill.0 == kill.0) {
+                return false;
+            }
+            let Some(rng) = self.power_up_rng.as_mut() else { return false };
+            Some(pool[(rng.next_u64() % pool.len() as u64) as usize])
+        } else {
+            None
+        };
+        let guid = self.next_pickup_guid();
+        // (R) Other drops sit side by side; a bag uses the actual death pose.
+        let position = if item.is_some() {
+            at
+        } else {
+            self.ground().snapped([at[0] + i as f32 * 0.8, at[1], at[2]])
+        };
         let coin = kind.coins_by_tier.is_some();
         let actor = Actor {
             guid,
             definition_id: 0,
             model_id: kind.model_id as i32,
-            name_id: if coin { kind.name_id.unwrap_or(0) as i32 } else { 0 },
+            name_id: if coin || item.is_some() { kind.name_id.unwrap_or(0) as i32 } else { 0 },
             name: String::new(),
             texture_alias: String::new(),
             position,
@@ -191,19 +385,20 @@ impl EncounterEngine {
         out.replies.push(self.spawn(&actor, position, 1));
         let burst_until_ms = coin.then(|| {
             out.replies
-                .push(wire::attach(guid, COIN_DROP_TAG, COIN_DROP_EFFECT, kill.0));
+                .push(wire::attach(guid, PICKUP_TAG, COIN_DROP_EFFECT, kill.0));
             // Never keep a pickup in flight past the asset's transition to the idle loop.
             now_ms.saturating_add(u64::from(kind.duration_ms.unwrap_or(500).min(750)))
         });
-        self.pickups.push(PowerUpDrop {
+        self.pickups.push(GroundDrop::PowerUp(PowerUpDrop {
             guid,
             kind: kind_id.to_owned(),
+            item,
             kill,
             position,
             expires_ms: now_ms.saturating_add(u64::from(power_ups.pickup.ttl_ms)),
             burst_until_ms,
             told: false,
-        });
+        }));
         true
     }
 
@@ -224,6 +419,7 @@ impl EncounterEngine {
         };
         let mut pickups = std::mem::take(&mut self.pickups);
         pickups.retain_mut(|drop| {
+            let GroundDrop::PowerUp(drop) = drop else { return true };
             if clicked.is_some_and(|guid| guid != drop.guid) {
                 return true;
             }
@@ -244,7 +440,7 @@ impl EncounterEngine {
             };
             if in_reach
                 && self.state.player_health > 0
-                && let Some(effect) = self.collect_power_up(drop, &power_ups, out)
+                && let Some(effect) = self.collect_power_up(drop, &power_ups, now_ms, out)
             {
                 out.replies.push(crate::abilities::effect_packets::encode_remove_gracefully(
                     drop.guid, effect,
@@ -273,12 +469,27 @@ impl EncounterEngine {
         &mut self,
         drop: &mut PowerUpDrop,
         power_ups: &PowerUps,
+        now_ms: u64,
         out: &mut EncounterOutcome,
     ) -> Option<i32> {
         // A reload that removed the kind just clears the stale pickup.
         let Some(kind) = power_ups.kind(&drop.kind) else {
             return Some(0);
         };
+        // Never turn an existing pickup into a bag (or vice versa) on a content reload.
+        if drop.item.is_some() != kind.item_pool.is_some() {
+            return Some(0);
+        }
+        if let Some(item) = drop.item {
+            if self.in_rehearsal() {
+                return Some(0);
+            }
+            // As with other chance loot, gameplay checks catalogue and bag capacity.
+            out.rewards.push(EncounterReward {
+                bonus_items: vec![(item, 1)],
+                ..Default::default()
+            });
+        }
         if !kind.auto {
             if self.held_power_up.is_some() {
                 if !drop.told && out.feedback.is_none() {
@@ -288,6 +499,9 @@ impl EncounterEngine {
                 return None;
             }
             self.held_power_up = Some(drop.kind.clone());
+        }
+        if let Some(id) = &kind.status {
+            self.apply_status(self.me(), id, 0, now_ms, out);
         }
         if let Some(percent) = kind.heal_pct_max {
             self.heal_with_number(percent, out);
@@ -303,8 +517,12 @@ impl EncounterEngine {
         // A40: a coin pile pays its tier's coins through the reward path (wallet, booster, 38/19).
         let coins = (kind.coins_by_tier.as_ref()).and_then(|t| t.get(self.battle_tier() - 1));
         if let Some(&coins) = coins {
+            if self.in_rehearsal() {
+                return Some(COIN_PICKUP_EFFECT);
+            }
             out.rewards.push(EncounterReward {
                 coins,
+                coin_pickup: Some((drop.guid, self.me())),
                 ..Default::default()
             });
             self.fight_state.pile_coins = self.fight_state.pile_coins.saturating_add(coins);
@@ -320,12 +538,19 @@ impl EncounterEngine {
         self.fight_state.pile_coins
     }
 
+    pub(super) fn coin_pickups(&self) -> impl Iterator<Item = [f32; 3]> + '_ {
+        self.power_up_drops()
+            .filter(|d| self.power_ups.as_ref().and_then(|p| p.kind(&d.kind))
+                .is_some_and(|kind| kind.coins_by_tier.is_some()))
+            .map(|d| d.position)
+    }
+
     /// Where the health pickups lying in this run stand (the simulator steps onto them).
     pub(super) fn health_pickups(&self) -> Vec<[f32; 3]> {
         let Some(power_ups) = self.power_ups.as_ref() else {
             return Vec::new();
         };
-        (self.pickups.iter())
+        self.power_up_drops()
             .filter(|d| (power_ups.kind(&d.kind)).is_some_and(|k| k.heal_pct_max.is_some()))
             .map(|d| d.position)
             .collect()
@@ -338,9 +563,18 @@ impl EncounterEngine {
     /// leaving Cracked Claw Caverns mid-run (tester notes, dungeons 10). They are the client's
     /// actors until now, so removing them is safe before the zone change.
     pub(in crate::encounter) fn remove_pickups(&mut self, replies: &mut Vec<Vec<u8>>) {
-        for mut drop in self.pickups.drain(..) {
-            drop.stop_burst(replies);
-            replies.push(remove(drop.guid));
+        for drop in self.pickups.drain(..) {
+            let guid = match drop {
+                GroundDrop::PowerUp(mut power) => {
+                    power.stop_burst(replies);
+                    power.guid
+                }
+                GroundDrop::Quest { guid, .. } => {
+                    replies.push(wire::detach(guid, PICKUP_TAG));
+                    guid
+                }
+            };
+            replies.push(remove(guid));
         }
     }
 }

@@ -5,7 +5,7 @@
 //!
 //! Every test drives the production paths in `tests/support/npc_quest_chain.rs`: the 26/8 ->
 //! 26/10 -> 26/6 offer (49/1, decoded with the production reader), the 49/2 accept, Talk
-//! steps, `realm level` for the rank goals, a position report for the Howling Hills goal, the
+//! steps, `realm level` for the rank goals, refusal of the old Howling Hills shortcut, the
 //! Talk that holds the 49/13, the 26/6 that releases it and the 49/14 turn-in. Job gates,
 //! givers, card ids, end texts and payouts are read from the shipped records through
 //! `tests/support/quest_records.rs`, never pinned here (gameplay values stay tunable).
@@ -195,7 +195,7 @@ fn meeting_the_team_survives_a_reconnect() {
 }
 
 #[test]
-fn you_deserve_better_walks_steele_terrence_tumbolina() {
+fn weapons_require_all_three_crates_and_preserve_legacy_progress() {
     let fixture = Fixture::minimal(CHARACTER);
     let mut game = warrior(&fixture, CHARACTER);
     let quest = you_deserve_better();
@@ -203,12 +203,11 @@ fn you_deserve_better_walks_steele_terrence_tumbolina() {
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
 
-    // Tumbolina cannot take the hand-in before Terrence: her Talk credits no goal. (She also
-    // offers Distracted, T672, so this is not an "nothing offered" check.)
+    // Talking to Tumbolina first cannot earn a crate or unlock her next quest.
     let tumbolina = MAP.at(CHARACTER, TUMBOLINA);
     now += 10;
     interact(&mut game, &tumbolina, TUMBOLINA, now);
-    assert_eq!(counts(&game, YOU_DESERVE_BETTER), [0, 0], "Tumbolina first");
+    assert_eq!(counts(&game, YOU_DESERVE_BETTER), [0, 0, 0], "Tumbolina first");
     assert_packet_changes_nothing(
         &mut game,
         &tumbolina,
@@ -218,9 +217,34 @@ fn you_deserve_better_walks_steele_terrence_tumbolina() {
     );
 
     MAP.step(&mut game, CHARACTER, &quest, 0, &mut now);
-    // The last goal is Tumbolina herself: her Talk completes it and holds the end screen.
-    MAP.turn_in(&mut game, CHARACTER, &quest, WARRIOR, &mut now);
-    assert_eq!(counts(&game, YOU_DESERVE_BETTER), [1, 1]);
+    let mut state = game.state();
+    // The skirmish journey earns each kill. Here, load the old two-talk save
+    // and a partially recovered set: neither may open Tumbolina's reward.
+    for (old, recovered) in [(&[1, 0][..], 0), (&[1, 2, 0][..], 2)] {
+        npc_quest_chain::seed_quest(&mut state, quest.id, QuestStatus::Active, old);
+        game = fixture.game_as(CHARACTER, Some(state.clone()));
+        now += 10;
+        interact(&mut game, &tumbolina, TUMBOLINA, now);
+        assert_eq!(counts(&game, quest.id), [1, recovered, 0]);
+        assert_eq!(pending_turnin(&game), None);
+        assert_packet_changes_nothing(&mut game, &tumbolina, &quest_end_reply(quest.id), now, "missing crates");
+    }
+
+    // A held reward earned before crates were tracked still pays exactly once.
+    npc_quest_chain::seed_quest(&mut state, quest.id, QuestStatus::Active, &[1, 1]);
+    let journal = state.npc_quests.as_mut().unwrap();
+    journal.pending_turnin = Some(quest.id);
+    journal.pending_turnin_actor = Some(TUMBOLINA);
+    game = fixture.game_as(CHARACTER, Some(state));
+    assert_eq!(counts(&game, quest.id), [1, 3, 1]);
+    let packets = game.update_npc_visibility(&tumbolina).unwrap();
+    let end = packets.iter().find(|packet| npc_quest_chain::has_family(packet, 49, 13, Some(quest.id)))
+        .expect("Tumbolina's held reward is resent on reconnect");
+    assert_eq!(npc_quest_chain::end_screen_reward(end), (quest.coins, quest.xp));
+    now += 10;
+    npc_quest_chain::finish_quest(
+        &mut game, &tumbolina, quest.id, WARRIOR, quest.coins, quest.profile_xp, now,
+    );
 
     assert!(quest.coins > 0 && quest.profile_xp > 0);
     assert_eq!(coins(&game), coins_before + quest.coins);
@@ -278,14 +302,14 @@ fn two_players_are_independent() {
     let b_before = saved(&b);
     MAP.step(&mut a, CHARACTER, &quest, 0, &mut now);
     assert_eq!(saved(&b), b_before, "A's talk changed B");
-    assert_eq!(counts(&b, YOU_DESERVE_BETTER), [0, 0]);
+    assert_eq!(counts(&b, YOU_DESERVE_BETTER), [0, 0, 0]);
 }
 
 /// The two level gates: (quest, job, completed prerequisites). Each ends with a Talk to its
 /// giver after the rank goal.
 const GATES: [(u32, i32, &[(u32, &[u32])]); 2] = [
     (MINER_LEVEL_5, MINER, &[]),
-    (NINJA_LEVEL_20, NINJA, &[(ICE_TROLL, &[1])]),
+    (NINJA_LEVEL_20, NINJA, &[(ICE_TROLL, &[1, 1, 1])]),
 ];
 
 #[test]
@@ -374,72 +398,24 @@ fn level_gates_are_offered_only_to_their_job() {
 }
 
 #[test]
-fn ice_troll_rampage_completes_at_the_howling_hills_and_unlocks_the_level_gate() {
+fn ice_troll_rampage_is_not_completed_by_approaching_the_overworld_gate() {
     let fixture = Fixture::minimal(CHARACTER);
-    let mut game = player(&fixture, CHARACTER, NINJA, &[]);
-    let record = shipped_quest(ICE_TROLL);
-    let goal = &record.objectives[0];
-    assert_eq!(goal["kind"], "reach_poi");
-    let spot: Vec<f32> = goal["position"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|axis| axis.as_f64().unwrap() as f32)
-        .collect();
-    let radius = goal["radius"].as_f64().unwrap() as f32;
-    let at = |metres: f32| character_at_for(CHARACTER, 0, [spot[0] + metres, spot[1], spot[2]]);
+    let mut game = player(&fixture, CHARACTER, NINJA, &[(3_110_022, &[1; 5])]);
     let quest = quest(ICE_TROLL, &[], MICHI, NINJA);
-    let michi = MAP.at(CHARACTER, MICHI);
     let mut now = 1_000;
-
-    // The level gate waits for this quest: nothing at Michi but the Howling Hills errand.
-    let forged_gate = quest_reply(NINJA_LEVEL_20, true);
-    assert_packet_changes_nothing(&mut game, &michi, &forged_gate, now, "a forged 49/2");
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
-
-    // Outside the radius, or in another zone, credits nothing and changes nothing.
-    let mut wrong_zone = at(0.0);
-    wrong_zone.zone_id = 2;
-    for (refused, label) in [(at(radius + 0.5), "just outside"), (wrong_zone, "zone 2")] {
-        let before = saved(&game);
-        let moved = game
-            .on_location(&refused, now)
-            .expect("a position is accepted");
-        assert!(!moved.changed, "{label} credited the goal");
-        assert_eq!(saved(&game), before, "{label} changed the save");
-        now += 10;
-    }
+    let poi = character_at_for(CHARACTER, 0, [385.37256, 117.92403, -16.92501]);
+    game.on_location(&poi, now).unwrap();
+    assert_eq!(counts(&game, ICE_TROLL), [0, 0, 0]);
+    let michi = MAP.at(CHARACTER, MICHI);
     assert_no_offer(&mut game, &michi, MICHI, &mut now, "Michi before the hills");
     assert_eq!(pending_turnin(&game), None);
-
-    let arrived = game
-        .on_location(&at(radius - 0.5), now)
-        .expect("a position inside is accepted");
-    assert!(arrived.changed);
-    assert!(objective_complete(&arrived, ICE_TROLL, 1));
-    assert_eq!(counts(&game, ICE_TROLL), [1]);
-    now += 10;
-
-    let coins_before = coins(&game);
-    MAP.turn_in(&mut game, CHARACTER, &quest, NINJA, &mut now);
-    assert!(quest.coins > 0);
-    assert_eq!(coins(&game), coins_before + quest.coins);
-    assert_eq!(quest_status(&game, ICE_TROLL), QuestStatus::Completed);
-    assert_packet_changes_nothing(
-        &mut game,
-        &michi,
-        &quest_end_reply(ICE_TROLL),
-        now,
-        "a duplicate 49/14",
-    );
-    // Michi now offers the level gate.
-    offer(&mut game, &michi, MICHI, NINJA_LEVEL_20, now + 10);
 }
 
 #[test]
 fn the_ninja_level_gate_waits_for_ice_troll_rampage() {
     let fixture = Fixture::minimal(CHARACTER);
-    let mut game = player(&fixture, CHARACTER, NINJA, &[]);
+    let mut game = player(&fixture, CHARACTER, NINJA, &[(3_110_022, &[1; 5])]);
     let michi = MAP.at(CHARACTER, MICHI);
     let now = 1_000;
     // Michi offers the Howling Hills errand; a forged accept of the gate behind it changes

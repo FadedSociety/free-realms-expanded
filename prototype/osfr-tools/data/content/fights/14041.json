@@ -6,587 +6,111 @@
   "description_id": 7067,
   "icon_id": 677,
   "difficulty": 2,
-  "entry": {
-    "min_combat_level": 3,
-    "interact": {
-      "npc_guid": 100000046191
-    }
-  },
+  "entry": {"min_combat_level": 3, "interact": {"npc_guid": 100003000037}},
   "place": {
     "zone": 1208,
     "arena": "sg_robgoblin_trove",
-    "arrive": [
-      344.84,
-      39.33,
-      150.09
-    ],
-    "exit_door": [
-      85.0,
-      30.0,
-      159.46
-    ]
+    "arrive": [264.3, 31.744, 224.5],
+    "heading": [0.38, 0, 0.925],
+    "exit_door": [62, 30.529, 151],
+    "fall_below": 10,
+    "rooms": [{"id": "bruisers", "box": [237, 10, 111, 344, 83, 197], "landing": {"phase": 1, "at": [277, 17.864, 137.3], "heading": [0.72, 0, 0.694]}}, {"id": "wizards", "box": [92, 10, 124, 203, 83, 243], "landing": {"phase": 2, "at": [171.7, 20.464, 181.2], "heading": [0.25, 0, 0.968]}}, {"id": "chamber", "box": [40, 10, 111, 91, 83, 176], "landing": {"phase": 3, "at": [75.4, 31.006, 156.5], "heading": [-0.585, 0, -0.811]}}]
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "robgoblin_bruiser": {
-      "definition_id": 950108,
-      "name": "Robgoblin Bruiser",
-      "name_id": 6944,
-      "model_id": 189,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    117230,
-                    117231,
-                    117236,
-                    117237,
-                    117238
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    117230,
-                    117231,
-                    117236,
-                    117237,
-                    117238
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "robgoblin_wiz_ord": {
-      "definition_id": 950109,
-      "name": "Robgoblin Wiz-ord",
-      "name_id": 6945,
-      "model_id": 191,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    36799,
-                    36800,
-                    36801
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    36799,
-                    36800,
-                    36801
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "wizard_hildegarde": {
-      "definition_id": 950110,
-      "name": "Wizard Hildegarde",
-      "name_id": 6946,
-      "model_id": 188,
-      "rank": "dungeon_boss",
-      "boss": true,
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    7588,
-                    7592,
-                    7596,
-                    7600
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    7588,
-                    7592,
-                    7596,
-                    7600
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    }
+    "robgoblin_bruiser": {"definition_id": 950108, "name": "Robgoblin Bruiser", "name_id": 6944, "model_id": 189, "rank": "normal", "behaviour": {"notice": 13}, "nameplate": "normal", "power_up_table": "trove_pack"},
+    "robgoblin": {"definition_id": 930065, "name": "Robgoblin", "name_id": 2232, "model_id": 4, "texture_alias": "LongJohns", "rank": "minion", "behaviour": {"notice": 13}, "nameplate": "hidden", "power_up_table": "trove_pack"},
+    "robgoblin_wiz_ord": {"definition_id": 950109, "name": "Robgoblin Wiz-ord", "name_id": 6945, "model_id": 191, "rank": "normal", "behaviour": {"notice": 14, "stance": {"move": "keep_away", "min": 4, "max": 11, "attack": "mine_fireball"}}, "nameplate": "normal", "power_up_table": "trove_pack"},
+    "wizard_hildegarde": {"definition_id": 950110, "name": "Wizard Hildegarde", "name_id": 6946, "model_id": 188, "rank": "dungeon_boss", "boss": true, "behaviour": {"notice": 17, "stance": {"move": "keep_away", "min": 6, "max": 12, "attack": "hildegarde_bolt"}}, "nameplate": "normal", "boss_bar_on_hit": true},
+    "speaker": {"definition_id": 1404101, "name": "Wizard Hildegarde", "name_id": 6946, "model_id": 188, "rank": "minion", "nameplate": "normal", "side": "ally"},
+    "mobile_home": {"definition_id": 1404102, "name": "Robgoblin Mobile Home", "name_id": 423026, "model_id": 1914, "rank": "object", "nameplate": "normal", "target_radius": 2, "death_effect_id": 16317, "power_up_table": "trove_pack"},
+    "armored": {"definition_id": 1404103, "name": "Armored Robgoblin", "name_id": 423028, "model_id": 786, "rank": "tough", "nameplate": "normal", "behaviour": {"notice": 12}, "power_up_table": "trove_guard"},
+    "spellbook": {"definition_id": 1404104, "name": "Hildegarde's Spellbook", "name_id": 130542, "model_id": 797, "rank": "object", "nameplate": "normal", "side": "ally", "interact": {"cursor": 17, "single_use": true, "goal": "bonus"}, "scale": 1.45},
+    "medic": {"definition_id": 1404105, "name": "Robgoblin Medic", "name_id": 23368, "model_id": 191, "rank": "normal", "nameplate": "normal", "wake_effect_id": 16335, "behaviour": {"notice": 18, "stance": {"move": "hold", "attack": null}, "rules": [{"id": "heal", "when": {"every": {"ms": 4000, "first_ms": 1800}}, "if": [{"target_within": 18}], "do": [{"heal": {"who": "boss", "pct": 5}}]}]}, "power_up_table": "trove_pack"}
   },
   "actors": {
-    "a1": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        312.68,
-        38.71,
-        142.23
-      ],
-      "heading": 1.067,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        313.61,
-        38.43,
-        144.93
-      ],
-      "heading": 1.201,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        308.09,
-        38.46,
-        145.5
-      ],
-      "heading": 1.331,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a4": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        271.16,
-        31.16,
-        125.85
-      ],
-      "heading": 1.718,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        273.82,
-        32.83,
-        122.49
-      ],
-      "heading": 1.528,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        274.76,
-        32.21,
-        125.12
-      ],
-      "heading": 1.705,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        249.55,
-        30.0,
-        152.7
-      ],
-      "heading": 2.464,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        245.69,
-        30.0,
-        152.66
-      ],
-      "heading": 2.237,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        247.66,
-        30.0,
-        155.31
-      ],
-      "heading": 2.476,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        246.32,
-        31.51,
-        192.21
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        244.3,
-        32.67,
-        194.9
-      ],
-      "heading": 2.496,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        250.12,
-        31.01,
-        190.33
-      ],
-      "heading": -1.112,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        192.53,
-        30.4,
-        189.41
-      ],
-      "heading": 1.815,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        192.98,
-        30.13,
-        184.18
-      ],
-      "heading": 1.376,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        194.83,
-        30.54,
-        192.48
-      ],
-      "heading": 2.131,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        149.54,
-        30.03,
-        184.2
-      ],
-      "heading": 0.801,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "robgoblin_bruiser",
-      "at": [
-        153.0,
-        29.94,
-        183.65
-      ],
-      "heading": 0.517,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "robgoblin_wiz_ord",
-      "at": [
-        145.58,
-        30.05,
-        182.32
-      ],
-      "heading": 0.89,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "wizard_hildegarde",
-      "at": [
-        92.19,
-        30.0,
-        164.45
-      ],
-      "heading": -0.142,
-      "boss": true,
-      "scale": 1.3,
-      "dormant": true
-    }
+    "host": {"definition": "speaker", "at": [271, 32.053, 239], "heading": -2.71},
+    "camp_host": {"definition": "speaker", "at": [287, 17.36, 147], "heading": -2.4, "dormant": true},
+    "bruiser_1": {"definition": "robgoblin_bruiser", "at": [281, 17.408, 134], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_2": {"definition": "robgoblin_bruiser", "at": [282, 17.38, 139], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_3": {"definition": "robgoblin_bruiser", "at": [285, 17.329, 142], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_4": {"definition": "robgoblin_bruiser", "at": [280, 17.982, 144], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_5": {"definition": "robgoblin_bruiser", "at": [277, 17.459, 133], "heading": 0, "tags": ["camp"]},
+    "bruiser_6": {"definition": "robgoblin_bruiser", "at": [287, 17.336, 145], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_7": {"definition": "robgoblin_bruiser", "at": [285, 17.786, 147], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_8": {"definition": "robgoblin_bruiser", "at": [294, 17.073, 157], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_9": {"definition": "robgoblin_bruiser", "at": [299, 17.033, 154], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_10": {"definition": "robgoblin_bruiser", "at": [297, 16.935, 162], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_11": {"definition": "robgoblin_bruiser", "at": [296, 17.06, 165], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_12": {"definition": "robgoblin_bruiser", "at": [300, 16.943, 163], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_13": {"definition": "robgoblin_bruiser", "at": [299, 17.246, 166], "heading": -2.42, "tags": ["camp"]},
+    "bruiser_14": {"definition": "robgoblin_bruiser", "at": [302, 17.011, 165], "heading": -2.42, "tags": ["camp"]},
+    "mage_1": {"definition": "robgoblin_wiz_ord", "at": [176, 19.989, 197], "heading": -1.82, "tags": ["den"]},
+    "mage_2": {"definition": "robgoblin_wiz_ord", "at": [180, 20.015, 199], "heading": -1.82, "tags": ["den"]},
+    "mage_3": {"definition": "robgoblin_wiz_ord", "at": [164, 19.976, 207], "heading": -1.82, "tags": ["den"]},
+    "mage_4": {"definition": "robgoblin_wiz_ord", "at": [161, 19.965, 209], "heading": -1.82, "tags": ["den"]},
+    "mage_5": {"definition": "robgoblin_wiz_ord", "at": [160, 19.187, 154], "heading": 1.04, "tags": ["den"]},
+    "mage_6": {"definition": "robgoblin_wiz_ord", "at": [156, 19.303, 152], "heading": 1.04, "tags": ["den"]},
+    "mage_7": {"definition": "robgoblin_wiz_ord", "at": [116, 20.336, 200], "heading": 1.04, "tags": ["den"]},
+    "mage_8": {"definition": "robgoblin_wiz_ord", "at": [117, 20.224, 203], "heading": 1.04, "tags": ["den"]},
+    "mage_9": {"definition": "robgoblin_wiz_ord", "at": [114, 20.189, 201], "heading": 1.04, "tags": ["den"]},
+    "mage_10": {"definition": "robgoblin_wiz_ord", "at": [114, 20.285, 203], "heading": 1.04, "tags": ["den"]},
+    "armor": {"definition": "armored", "at": [140, 19.888, 194], "heading": -0.2, "tags": ["den"]},
+    "camp_home": {"definition": "mobile_home", "at": [308, 16.985, 166], "heading": -2.39, "tags": ["camp"], "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "camp_crew", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "camp_crew_1": {"definition": "robgoblin", "at": [308, 16.985, 166], "heading": -2.39, "tags": ["camp_crew", "replenishing", "camp"], "dormant": true},
+    "camp_crew_2": {"definition": "robgoblin", "at": [308, 16.985, 166], "heading": -2.39, "tags": ["camp_crew", "replenishing", "camp"], "dormant": true},
+    "camp_crew_3": {"definition": "robgoblin", "at": [308, 16.985, 166], "heading": -2.39, "tags": ["camp_crew", "replenishing", "camp"], "dormant": true},
+    "den_home": {"definition": "mobile_home", "at": [109, 20.761, 203], "heading": -0.12, "tags": ["den"], "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16335, "forward_m": 1.5}, "rules": [{"id": "release", "when": {"every": {"ms": 4000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "den_crew", "count": 1, "at": "self", "radius": 0.1}}]}]}},
+    "den_crew_1": {"definition": "robgoblin", "at": [109, 20.761, 203], "heading": -0.12, "tags": ["den_crew", "replenishing", "den"], "dormant": true},
+    "den_crew_2": {"definition": "robgoblin", "at": [109, 20.761, 203], "heading": -0.12, "tags": ["den_crew", "replenishing", "den"], "dormant": true},
+    "den_crew_3": {"definition": "robgoblin", "at": [109, 20.761, 203], "heading": -0.12, "tags": ["den_crew", "replenishing", "den"], "dormant": true},
+    "den_book": {"definition": "spellbook", "at": [177, 21.096, 184], "heading": 1.55, "tags": ["books"], "tint_alias": "green"},
+    "boss": {"definition": "wizard_hildegarde", "at": [65, 30.529, 142], "heading": 0.66, "boss": true, "dormant": true, "scale": 1.3},
+    "medic_1": {"definition": "medic", "at": [74, 30.693, 146], "heading": 0.6, "dormant": true},
+    "medic_2": {"definition": "medic", "at": [59, 30.757, 154], "heading": 0.6, "dormant": true},
+    "medic_3": {"definition": "medic", "at": [66, 30.583, 139], "heading": 0.6, "dormant": true},
+    "den_host": {"definition": "speaker", "at": [169, 20.016, 187], "heading": 2.8, "dormant": true},
+    "camp_book": {"definition": "spellbook", "at": [270, 19.604, 139], "heading": 0.6, "tags": ["books"], "tint_alias": "green"}
   },
-  "points": {
-    "w1_robgoblin_wiz_ord": [
-      [
-        91.64,
-        30.0,
-        168.3
-      ]
-    ],
-    "w1_robgoblin_bruiser": [
-      [
-        89.01,
-        30.13,
-        162.8
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_wiz_ord",
-          "count": 1,
-          "at": "w1_robgoblin_wiz_ord"
-        },
-        {
-          "definition": "robgoblin_bruiser",
-          "count": 1,
-          "at": "w1_robgoblin_bruiser"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 7012,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 7012, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 140123, "target": {"tag": "books"}, "count": 1, "bonus": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "challenge", "when": {"player_within": {"point": "intro", "m": 10}}, "once": true, "do": [{"on": "actor:host", "say": {"text_id": 7588, "how": "bubble"}}, {"on": "actor:host", "say": {"text_id": 7600, "how": "bubble"}, "wait_ms": 4700}, {"on": "actor:host", "say": {"text_id": 7601, "how": "bubble"}, "wait_ms": 4800}, {"phase": {"n": 1}, "wait_ms": 3400}, {"on": "actor:host", "leave": {}}]},
+    {"id": "camp_clear", "when": {"died": {"tag": "camp"}}, "once": true, "if": [{"phase": 1}, {"tag_alive": {"tag": "camp", "min": 0, "max": 0}}], "do": [{"wake": {"tag": "actor:camp_host"}}, {"on": "actor:camp_host", "say": {"text_id": 7592, "how": "bubble"}, "wait_ms": 350}, {"phase": {"n": 2}, "wait_ms": 3700}, {"on": "actor:camp_host", "leave": {}}]},
+    {"id": "den_clear", "when": {"died": {"tag": "den"}}, "once": true, "if": [{"phase": 2}, {"tag_alive": {"tag": "den", "min": 0, "max": 0}}], "do": [{"wake": {"tag": "actor:den_host"}}, {"on": "actor:den_host", "say": {"text_id": 7596, "how": "bubble"}, "wait_ms": 350}, {"phase": {"n": 3}, "wait_ms": 3700}, {"on": "actor:den_host", "leave": {}}, {"wake": {"tag": "actor:boss"}}]},
+    {"id": "one_book", "when": {"objective_done": {"id": "bonus"}}, "once": true, "do": [{"on": "books", "leave": {}}]},
+    {"id": "medic_1", "when": {"health_below": {"tag": "actor:boss", "pct": 75}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 23394, "how": "white"}}, {"wake": {"tag": "actor:medic_1"}}]},
+    {"id": "medic_2", "when": {"health_below": {"tag": "actor:boss", "pct": 50}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 23396, "how": "white"}}, {"wake": {"tag": "actor:medic_2"}}]},
+    {"id": "medic_3", "when": {"health_below": {"tag": "actor:boss", "pct": 25}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 23397, "how": "white"}}, {"wake": {"tag": "actor:medic_3"}}]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
-    "wheel": [
-      {"item_id": 75092, "name_id": 131976, "icon_id": 3153, "job": 2},
-      {"item_id": 75376, "name_id": 131120, "icon_id": 548, "job": 2},
-      {"item_id": 75420, "name_id": 131164, "icon_id": 3721, "job": 2},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 2},
-      {"item_id": 76090, "name_id": 133098, "icon_id": 5786, "job": 11},
-      {"item_id": 75062, "name_id": 131946, "icon_id": 3221, "job": 11},
-      {"item_id": 75311, "name_id": 131055, "icon_id": 548, "job": 11},
-      {"item_id": 75355, "name_id": 131099, "icon_id": 3721, "job": 11},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 11},
-      {"item_id": 75152, "name_id": 132036, "icon_id": 3157, "job": 12},
-      {"item_id": 75506, "name_id": 131250, "icon_id": 548, "job": 12},
-      {"item_id": 75550, "name_id": 131294, "icon_id": 3721, "job": 12},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 12},
-      {"item_id": 76330, "name_id": 133338, "icon_id": 5420, "job": 32},
-      {"item_id": 75122, "name_id": 132006, "icon_id": 3099, "job": 32},
-      {"item_id": 75441, "name_id": 131185, "icon_id": 548, "job": 32},
-      {"item_id": 75485, "name_id": 131229, "icon_id": 3721, "job": 32},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 32},
-      {"item_id": 75744, "name_id": 132752, "icon_id": 2381, "job": 35},
-      {"item_id": 75002, "name_id": 131886, "icon_id": 3110, "job": 35},
-      {"item_id": 75181, "name_id": 130925, "icon_id": 548, "job": 35},
-      {"item_id": 75225, "name_id": 130969, "icon_id": 3721, "job": 35},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 35},
-      {"item_id": 75032, "name_id": 131916, "icon_id": 3130, "job": 43},
-      {"item_id": 75246, "name_id": 130990, "icon_id": 548, "job": 43},
-      {"item_id": 75290, "name_id": 131034, "icon_id": 3721, "job": 43},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43},
-      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3}
-    ],
+    "job_xp": 103,
+    "wheel": [{"item_id": 75092, "name_id": 131976, "icon_id": 3153, "job": 2}, {"item_id": 75376, "name_id": 131120, "icon_id": 548, "job": 2}, {"item_id": 75420, "name_id": 131164, "icon_id": 3721, "job": 2}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 2}, {"item_id": 76090, "name_id": 133098, "icon_id": 5786, "job": 11}, {"item_id": 75062, "name_id": 131946, "icon_id": 3221, "job": 11}, {"item_id": 75311, "name_id": 131055, "icon_id": 548, "job": 11}, {"item_id": 75355, "name_id": 131099, "icon_id": 3721, "job": 11}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 11}, {"item_id": 75152, "name_id": 132036, "icon_id": 3157, "job": 12}, {"item_id": 75506, "name_id": 131250, "icon_id": 548, "job": 12}, {"item_id": 75550, "name_id": 131294, "icon_id": 3721, "job": 12}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 12}, {"item_id": 76330, "name_id": 133338, "icon_id": 5420, "job": 32}, {"item_id": 75122, "name_id": 132006, "icon_id": 3099, "job": 32}, {"item_id": 75441, "name_id": 131185, "icon_id": 548, "job": 32}, {"item_id": 75485, "name_id": 131229, "icon_id": 3721, "job": 32}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 32}, {"item_id": 75744, "name_id": 132752, "icon_id": 2381, "job": 35}, {"item_id": 75002, "name_id": 131886, "icon_id": 3110, "job": 35}, {"item_id": 75181, "name_id": 130925, "icon_id": 548, "job": 35}, {"item_id": 75225, "name_id": 130969, "icon_id": 3721, "job": 35}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 35}, {"item_id": 75032, "name_id": 131916, "icon_id": 3130, "job": 43}, {"item_id": 75246, "name_id": 130990, "icon_id": 548, "job": 43}, {"item_id": 75290, "name_id": 131034, "icon_id": 3721, "job": 43}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43}, {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3}],
     "drops": [],
-    "wheel_coins": 98
+    "wheel_coins": 98,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {"35": [75744, 75745, 75746, 75747, 75748, 75749], "43": [75865, 75866, 75867, 75868, 75869, 75870], "11": [76090, 76091, 76092, 76093, 76094, 76095], "2": [76220, 76221, 76222, 76223, 76224, 76225], "32": [76330, 76331, 76332, 76333, 76334, 76335], "12": [76402, 76403, 76404, 76405, 76406, 76407, 76408, 76409]}
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 5697 'Robgoblin Treasure Trove' (title), 7067 (card), objective 42066; icon 677."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/robgoblin_treasure_trove.json: difficulty 2, zone 'Wilds (Robgoblin Camp, northern Wilds)', enemies ['Wizard Hildegarde', 'Robgoblins', 'Robgoblin Mages', 'Armored Robgoblins', 'Robgoblin Medics', 'Wizard Hildegarde']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [-537.53, 26.04, 772.46]: BJX fork Battles.lua:12 (Npcs.json Id 46191, bw_hedge_door_01.adr). (R) the fork's own placement, not a captured one. Region The Wilds, place The Wilds."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 9: scene sg_robgoblin_trove, entry, exit, 7 waves, 21 spawns ({'Robgoblin Bruiser': 10, 'Robgoblin Wiz-ord': 10, 'Wizard Hildegarde': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1208 is the fork's; ours must be assigned and the scene sg_robgoblin_trove has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 30 coins / 140 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046191: reference Npcs.json Id 46191, model 267, name 5697, at [-537.53, 26.04, 772.46]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/robgoblin_treasure_trove.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Robgoblin Treasure Trove' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Robgoblin_Treasure_Trove.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Wizards Ring of Regeneration II' as 'Wizard's Ring of Regeneration II'. It replaces every earlier note in this record about the prize wheel or its prizes."}
-  ]
+    {"kind": "client", "evidence": "Global.Text 5697, 7067, goals 7012 and 140123; host 7588, 7600, 7601, 7592, 7596; medic calls 23394, 23396, 23397. The four distinct sg_robgoblin_trove map islands align to zone 1208 collision."},
+    {"kind": "video", "evidence": "qCG_K2piQgE 0–24s: opening speaker and two incantations; transfers at 22–24, 58–60 and 138–140s. 34–52 and 114–124s: two mobile homes. 68–70s: spellbook. 106–110s: armored guard. 142–162s: three medic calls and boss goal. 178s: 103 stars."},
+    {"kind": "video", "evidence": "WuTrZmFvTmI 0–22s: approach and first landing; 28–32s: alternate book location and Warrior bonus before the first cart; 62–68s: next room; 106–110s: armored guard; 172–192s: final transfer. Minimap registration gives approximate player positions, not NPC coordinates."},
+    {"kind": "wiki", "evidence": "FR_Place_Robgoblin_Treasure_Trove: five knockouts, one job gear piece for the bonus. Set names supplemented by the build guide; Warrior and Medic payouts seen on film."},
+    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Robgoblin Treasure Trove' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Robgoblin_Treasure_Trove.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Wizards Ring of Regeneration II' as 'Wizard's Ring of Regeneration II'. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "video", "evidence": "qCG_K2piQgE 106–112s: Armored Robgoblin falls; wallet 421 to 511. One 90-coin drop, not a second award on exit. WuTrZmFvTmI 28s and qCG_K2piQgE 70s: green book. Use sg_book_01 directly; the attachment group has no entries in this client."},
+    {"kind": "video", "evidence": "WuTrZmFvTmI 20–24s and qCG_K2piQgE 24–26s: seven at landing (one down plus six shock hits). qCG_K2piQgE 32–40s and WAuFAJdCCo4 430s: two at the fire, five by the gold. The smaller red-clad Robgoblins leave the home at 34 and 38s in qCG_K2piQgE. 112–118s: four staff bearers already outside the second home, separate from its red-clad reinforcement. WAuFAJdCCo4 512–520s: Hildegarde defeated and victory with bonus unchecked."},
+    {"kind": "reconstructed", "evidence": "(R) Fixed bareheaded guards use Bruiser 6944 / model 189. Both mobile homes release the distinct basic Robgoblin (dungeon enemy ref 930065, name 2232, model 4, robgoblin_m_basic.adr LongJohns). The clips distinguish the bodies, not server credit IDs or simultaneous summon limits. New positions use the zone 1208 collision floor."},
+    {"kind": "reconstructed", "evidence": "(R) Room bounds, landing poses, actor placement, models, overlapping dot counts, ability timing, healing thresholds and wave sizes are estimates. Dialogue uses the scene actors, not the filmed modal cameras. One reward across the two observed book locations. Exact alternate placement selection, vortex behavior and visual parity unresolved."}
+  ],
+  "points": {
+    "intro": [[271, 32.053, 239]]
+  }
 }

@@ -1,7 +1,7 @@
 //! Mail in the player's own session, answered by the gateway before gameplay sees the packet
 //! (`Gateway::staff_packet`): the chat commands, a town postbox click and the mail dialog's
-//! buttons. Only "Mail Sorting" on a postbox is left to gameplay (`gameplay/npc/mailbox.rs`),
-//! which starts it through the Games window's own gates.
+//! buttons. The postbox's Mail Sorting and Postman referral go through gameplay
+//! (`gameplay/npc/mailbox.rs`) and the Games and Jobs windows' own gates.
 //!
 //! Chat. `realm mail [n]`, `realm mail claim <n>`, `realm mail delete <n>` for every player
 //! (newest first; `n` counts from the newest), and the same words after `/mail` for a client
@@ -21,7 +21,7 @@
 //! the message id (`response`), so no dialog state is kept: a forged id can only act on the
 //! sender's own mailbox, as the chat words can.
 
-use super::{LIMITS, Letter, Mailbox, MailError, Message, load, mailbox_path, unix_now};
+use super::{LIMITS, Letter, Message, load, mailbox_path, unix_now};
 use crate::account_store::AccountRole;
 use crate::character_store::CharacterState;
 use crate::gameplay::Gameplay;
@@ -66,6 +66,7 @@ pub enum Action {
     Delete = 3,
     Next = 4,
     Sort = 5,
+    Postman = 6,
 }
 
 /// A dialog row's response id.
@@ -84,6 +85,7 @@ pub fn decode_response(id: i32) -> Option<(Action, u32)> {
         3 => Action::Delete,
         4 => Action::Next,
         5 => Action::Sort,
+        6 => Action::Postman,
         _ => return None,
     };
     Some((action, (id & VALUE_MASK) as u32))
@@ -263,22 +265,23 @@ pub fn intercept(
     if inner.starts_with(&[26, 0, 6, 0]) {
         let id = dialog::decode_dialogue_response_26_6(inner).ok()?;
         let (action, value) = decode_response(id)?;
-        if action == Action::Sort {
-            return None; // gameplay starts it (`Gameplay::mailbox_sorting_26_6`)
+        if matches!(action, Action::Sort | Action::Postman) {
+            return None; // gameplay starts it (`Gameplay::mailbox_choice_26_6`)
         }
         let Some(store) = store else {
             return Some(Reply::line(NO_STORE));
         };
-        let path = mailbox_path(store, state.guid);
+        let path = || mailbox_path(store, state.guid);
         return Some(match action {
-            Action::Read => show(&path, 1, game.mail_busy()),
+            Action::Read => show(&path(), 1, game.mail_busy()),
             Action::Next => {
+                let path = path();
                 let at = load(&path).ok().and_then(|mailbox| mailbox.position(value));
                 show(&path, at.map_or(1, |at| at + 1), game.mail_busy())
             }
-            Action::Claim => claim(&path, value, game, now_ms),
-            Action::Delete => delete(&path, value, game.mail_busy()),
-            Action::Sort => Reply::default(),
+            Action::Claim => claim(store, state.guid, Claim::Id(value), game, now_ms),
+            Action::Delete => delete(&path(), value, game.mail_busy()),
+            Action::Sort | Action::Postman => Reply::default(),
         });
     }
     None
@@ -298,19 +301,20 @@ fn run(
     let Some(store) = store else {
         return Reply::line(NO_STORE);
     };
-    let path = mailbox_path(store, state.guid);
-    let id_at = |n: usize| -> Result<u32, Reply> {
-        let mailbox = load(&path).map_err(|_| Reply::line("Your mailbox cannot be read."))?;
-        mailbox
-            .nth_newest(n)
-            .map(|message| message.id)
-            .ok_or_else(|| Reply::line(&format!("You have {} messages.", mailbox.messages.len())))
-    };
     match command {
         Command::Help => Reply::line(USAGE),
-        Command::Read(n) => show(&path, n, game.mail_busy()),
-        Command::Claim(n) => id_at(n).map_or_else(|r| r, |id| claim(&path, id, game, now_ms)),
-        Command::Delete(n) => id_at(n).map_or_else(|r| r, |id| delete(&path, id, game.mail_busy())),
+        Command::Read(n) => show(&mailbox_path(store, state.guid), n, game.mail_busy()),
+        Command::Claim(n) => claim(store, state.guid, Claim::Position(n), game, now_ms),
+        Command::Delete(n) => {
+            let path = mailbox_path(store, state.guid);
+            let Ok(mailbox) = load(&path) else {
+                return Reply::line("Your mailbox cannot be read.");
+            };
+            let Some(message) = mailbox.nth_newest(n) else {
+                return Reply::line(&format!("You have {} messages.", mailbox.messages.len()));
+            };
+            delete(&path, message.id, game.mail_busy())
+        }
         Command::Send(_) => Reply::default(),
     }
 }
@@ -423,7 +427,7 @@ fn show(path: &Path, n: usize, busy: bool) -> Reply {
     };
     let mut packets = letter_lines(&message, n, total);
     if !busy {
-        packets.extend(dialog_packets(MAIL_TEXT_ID, read_rows(&mailbox, &message, n), 0));
+        packets.extend(dialog_packets(MAIL_TEXT_ID, read_rows(total, &message, n), 0));
     }
     if !message.read
         && let Err(error) = super::mark_read(path, message.id)
@@ -436,66 +440,67 @@ fn show(path: &Path, n: usize, busy: bool) -> Reply {
     }
 }
 
-fn read_rows(mailbox: &Mailbox, message: &Message, n: usize) -> Vec<[u32; 5]> {
+fn read_rows(total: usize, message: &Message, n: usize) -> Vec<[u32; 5]> {
     let mut rows = Vec::new();
     if message.unclaimed() {
         rows.push(row(Action::Claim, message.id, CLAIM_TEXT_ID));
     } else {
         rows.push(row(Action::Delete, message.id, DELETE_TEXT_ID));
     }
-    if n < mailbox.messages.len() {
+    if n < total {
         rows.push(row(Action::Next, message.id, NEXT_TEXT_ID));
     }
     rows.push(dialog::goodbye_dialogue_choice());
     rows
 }
 
-/// Claim message `id`: the grant runs on a copy of the player's gameplay first (bag space,
-/// stacking, catalogue: the reward path), then the mailbox marks it claimed under the mail
-/// lock, and only then does the copy become the player's. A full bag or a second claim
-/// changes nothing. (A character save that then fails loses the claimed letter's contents,
-/// as a redeemed code's would; it can never pay twice.)
-fn claim(path: &Path, id: u32, game: &mut Gameplay, now_ms: u64) -> Reply {
+enum Claim {
+    Id(u32),
+    Position(usize),
+}
+
+/// Stage only: a refused bundle or failed grant spends nothing. The host commits
+/// the character and this exact letter through the same receipt as a gift claim.
+fn claim(store: &Path, guid: u64, target: Claim, game: &mut Gameplay, now_ms: u64) -> Reply {
     if game.mail_busy() {
         return Reply::line("Finish what you are doing before you claim mail.");
     }
-    let mailbox = match load(path) {
-        Ok(mailbox) => mailbox,
-        Err(_) => return Reply::line("Your mailbox cannot be read."),
-    };
-    let Some(message) = mailbox.messages.iter().find(|m| m.id == id).cloned() else {
-        return Reply::line("That message is gone.");
-    };
-    if !message.unclaimed() {
-        return Reply::line("That message has nothing to claim.");
+    if game.gift_settlement.is_some() || crate::gifts::claim::ensure_clear(store).is_err() {
+        return Reply::line("Claims are busy; try again in a moment.");
     }
+    let Ok(mut mailbox) = load(&mailbox_path(store, guid)) else {
+        return Reply::line("Your mailbox cannot be read.");
+    };
+    let total = mailbox.messages.len();
+    let (id, n) = match target {
+        Claim::Id(id) => match mailbox.position(id) {
+            Some(n) => (id, n),
+            None => return Reply::line("That message is gone."),
+        },
+        Claim::Position(n) => match mailbox.nth_newest(n) {
+            Some(message) => (message.id, n),
+            None => return Reply::line(&format!("You have {total} messages.")),
+        },
+    };
+    let Ok(message) = mailbox.mark_claimed(id) else {
+        return Reply::line("That message has nothing to claim.");
+    };
     let mut trial = game.clone();
     let attachments = &message.attachments;
-    // The reward path's own refusal: "inventory is full", or a row the catalogue lost.
     let granted = match trial.mail_grant(attachments.coins, &attachments.items, now_ms) {
         Ok(granted) => granted,
         Err(error) => return Reply::line(&format!("Cannot claim this mail: {error}.")),
     };
-    match super::mark_claimed(path, id) {
-        Ok(_) => {}
-        Err(MailError::Refused(text)) => return Reply::line(&format!("Cannot claim: {text}.")),
-        Err(MailError::Io(_)) => return Reply::line("Your mailbox cannot be saved; try again."),
-    }
-    *game = trial;
     let mut packets = granted.replies;
     packets.push(crate::chat::system(&format!(
         "You claimed {}.",
         attachments.describe()
     )));
-    let n = mailbox.position(id).unwrap_or(1);
-    let mut claimed = message;
-    claimed.claimed = true;
-    claimed.read = true;
-    packets.extend(dialog_packets(
-        MAIL_TEXT_ID,
-        read_rows(&mailbox, &claimed, n),
-        0,
+    packets.extend(dialog_packets(MAIL_TEXT_ID, read_rows(total, message, n), 0));
+    trial.gift_settlement = Some(crate::gifts::claim::Settlement::mail(
+        store, guid, id, std::mem::take(&mut message.attachments),
     ));
+    *game = trial;
     Reply {
         packets,
         changed: true,
@@ -516,29 +521,31 @@ fn delete(path: &Path, id: u32, busy: bool) -> Reply {
     reply
 }
 
-/// A click on a town postbox: Read mail and the town's Mail Sorting. Out of reach or outside
-/// the open world it answers nothing, like an NPC click (T836).
+pub(crate) fn within_reach(postbox: &super::Postbox, state: &CharacterState) -> bool {
+    state.zone_id == OPEN_WORLD_ZONE
+        && state.position.iter().zip(postbox.position)
+            .map(|(a, b)| (a - b) * (a - b))
+            .sum::<f32>()
+            .sqrt() <= LIMITS.click_range
+}
+
+/// A town postbox offers mail, sorting and, before training, the Jobs referral.
 fn postbox_click(game: &Gameplay, inner: &[u8], state: &CharacterState) -> Option<Reply> {
     let request = dialog::decode_npc_interact_26_8(inner).ok()?;
     let postbox = LIMITS.postbox(request.target)?;
-    let reach = state
-        .position
-        .iter()
-        .zip(postbox.position)
-        .map(|(a, b)| (a - b) * (a - b))
-        .sum::<f32>()
-        .sqrt();
-    if state.zone_id != OPEN_WORLD_ZONE || !(reach <= LIMITS.click_range) {
+    if !within_reach(postbox, state) {
         return Some(Reply::default());
     }
     if game.mail_busy() {
         return Some(Reply::line("Finish what you are doing first."));
     }
-    let rows = vec![
-        row(Action::Read, 0, READ_MAIL_TEXT_ID),
-        row(Action::Sort, postbox.game as u32, MAIL_SORTING_TEXT_ID),
-        dialog::goodbye_dialogue_choice(),
-    ];
+    let mut rows = Vec::with_capacity(4);
+    rows.push(row(Action::Read, 0, READ_MAIL_TEXT_ID));
+    rows.push(row(Action::Sort, postbox.game as u32, MAIL_SORTING_TEXT_ID));
+    if let Some((_, title)) = game.postman_referral() {
+        rows.push(row(Action::Postman, postbox.game as u32, title));
+    }
+    rows.push(dialog::goodbye_dialogue_choice());
     Some(Reply {
         packets: dialog_packets(MAILBOX_TEXT_ID, rows, postbox.guid),
         ..Reply::default()
@@ -551,7 +558,7 @@ mod tests {
 
     #[test]
     fn response_ids_round_trip_and_stay_clear_of_other_rows() {
-        for action in [Action::Read, Action::Claim, Action::Delete, Action::Next, Action::Sort] {
+        for action in [Action::Read, Action::Claim, Action::Delete, Action::Next, Action::Sort, Action::Postman] {
             for value in [0, 1, 376, super::super::MAX_MESSAGE_ID] {
                 assert_eq!(decode_response(response(action, value)), Some((action, value)));
             }

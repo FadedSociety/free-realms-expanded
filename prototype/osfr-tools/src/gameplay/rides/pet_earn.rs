@@ -21,8 +21,13 @@ impl Gameplay {
             QuestEvent::Kill { .. } => pets.earn_bump("kill", 1),
             QuestEvent::KillActorKind { count, .. } => pets.earn_bump("kill", count),
             QuestEvent::GatherResource { quantity, .. } => pets.earn_bump("gather", quantity),
-            QuestEvent::CraftRecipe { quantity, .. } => pets.earn_bump("craft", quantity),
-            QuestEvent::PetTrick { .. } => pets.earn_bump("pet_trick", 1),
+            // One completed craft, even when a smelt produces five bars.
+            QuestEvent::CraftRecipe { .. } => pets.earn_bump("craft", 1),
+            QuestEvent::PetTrick { .. } => {
+                // 53/7 can precede the first tick after login or an activity-day rollover.
+                pets.set_earn_day(crate::station_cash::activity_day(current_unix_seconds()));
+                pets.earn_bump("pet_trick", 1);
+            }
             _ => {}
         }
     }
@@ -72,9 +77,10 @@ impl Gameplay {
         let now = now_ms / 1_000;
         self.pets
             .set_earn_day(crate::station_cash::activity_day(current_unix_seconds()));
-        let adopted = self.pets.adopt_bag_items(&mut self.inventory, now);
-        out.changed |= !adopted.is_empty();
-        out.replies.extend(adopted);
+        let reconciled = self.pets.reconcile_inventory(&mut self.inventory, now);
+        out.changed |= reconciled.changed;
+        out.replies.extend(reconciled.private);
+        out.nearby.extend(reconciled.shared);
 
         let claim = self.pets.claim_earned(now);
         for pet in &claim.earned {

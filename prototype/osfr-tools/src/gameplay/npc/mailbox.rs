@@ -35,9 +35,20 @@ impl Gameplay {
         self.activity_busy()
     }
 
-    /// A postbox dialog's Mail Sorting row (`mail::chat::sorting_game`): the dialog closes and the
-    /// town's game starts as Play on its Games window row would.
-    pub(super) fn mailbox_sorting_26_6(
+    /// (R) Postman.md:24: a mailbox can point a new player to Felipe.
+    /// Use the bound Jobs row and its real giver, not a second referral or unlock.
+    pub(crate) fn postman_referral(&self) -> Option<(u32, u32)> {
+        let engine = self.npc_quests.as_ref()?;
+        let id = engine.job_referral(crate::mail_sorting::POSTMAN_PROFILE_ID)?;
+        let giver = *self.breadcrumb_quests.get(&id)?;
+        if !engine.can_offer(id, giver) {
+            return None;
+        }
+        Some((id, engine.title_string_id(id)?))
+    }
+
+    /// Close the dialog, then open the Jobs referral or the town's Mail Sorting game.
+    pub(super) fn mailbox_choice_26_6(
         &mut self,
         inner: &[u8],
         character: &CharacterState,
@@ -46,11 +57,29 @@ impl Gameplay {
         if !inner.starts_with(&[26, 0, 6, 0]) {
             return Ok(None);
         }
-        let Some(game) = npc_interaction::decode_dialogue_response_26_6(inner)
-            .ok()
-            .and_then(crate::mail::chat::sorting_game)
-            .and_then(|game| u32::try_from(game).ok())
-        else {
+        use crate::mail::chat::{Action, decode_response, sorting_game, within_reach};
+        let Ok(response) = npc_interaction::decode_dialogue_response_26_6(inner) else {
+            return Ok(None);
+        };
+        if let Some((Action::Postman, town)) = decode_response(response) {
+            let mut out = Outcome::default();
+            if !self.mail_busy()
+                && crate::mail::LIMITS.mailboxes.iter()
+                    .any(|p| p.game as u32 == town && within_reach(p, character))
+                && let Some((quest_id, _)) = self.postman_referral()
+                && let Some(engine) = self.npc_quests.as_mut()
+            {
+                let offer = crate::quest_journal::handle(
+                    engine,
+                    crate::quest_journal::JournalRequest::Breadcrumb { quest_id },
+                    &self.breadcrumb_quests,
+                );
+                out.replies.push(npc_interaction::encode_dialogue_close_26_4());
+                self.append_npc_quest_outcome(offer, &mut out)?;
+            }
+            return Ok(Some(out));
+        }
+        let Some(game) = sorting_game(response).and_then(|game| u32::try_from(game).ok()) else {
             return Ok(None);
         };
         let gather = Kind::Gather {
@@ -100,11 +129,52 @@ mod tests {
             .unwrap()
             .unlock(crate::mail_sorting::POSTMAN_PROFILE_ID)
             .unwrap();
+        // This opening-only campaign has no Postman kit. An unlock alone used
+        // to allow play, then fail the session at the moment of payout.
+        let before = game.state();
+        let blocked = game.handle_in_world(&answer(Action::Sort, 376), &character, 1_500).unwrap();
+        assert!(!blocked.changed);
+        assert!(blocked.replies.contains(&chat::system("Equip your Postman outfit before starting this game.")));
+        assert!(!blocked.replies.iter().any(|p| p.starts_with(&[39, 0, 16])));
+        assert!(!game.mail_sorting.as_ref().unwrap().active());
+        assert_eq!(game.state().profiles, before.profiles);
+        game.profiles.as_mut().unwrap().activate(crate::mail_sorting::POSTMAN_PROFILE_ID).unwrap();
         let row_start = game.clone().begin_portal_game(376, row, &character, 2_000).unwrap();
         assert!(!row_start.replies.is_empty());
         let out = game.handle_in_world(&answer(Action::Sort, 376), &character, 2_000).unwrap();
         assert_eq!(out.replies[1..], row_start.replies[..]);
         assert!(game.mail_sorting.as_ref().unwrap().active(), "the Sanctuary game runs");
+    }
+
+    #[test]
+    fn a_postbox_refers_to_felipe_once_in_range_until_trained() {
+        let mut game = crate::gameplay::t013_objective_events::game();
+        let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        game.bind_npc_quest_catalogue(&content, 1).unwrap();
+        let mut character = CharacterState {
+            guid: 1,
+            zone_id: 0,
+            position: [0.0; 3],
+            rotation: [0.0, 0.0, 1.0],
+        };
+        let postbox = &crate::mail::LIMITS.mailboxes[0];
+        let select = answer(Action::Postman, postbox.game as u32);
+        assert_eq!(game.postman_referral(), Some((3_130_001, 412_445)));
+        assert!(!game.handle_in_world(&select, &character, 1).unwrap().changed);
+        character.position = postbox.position;
+        let offered = game.handle_in_world(&select, &character, 2).unwrap();
+        let offers = |out: &Outcome| out.replies.iter().filter(|p| p.starts_with(&[49, 0, 1, 0])).count();
+        assert_eq!(offers(&offered), 1);
+        let engine = game.npc_quests.as_ref().unwrap();
+        assert_eq!(engine.state().pending_offer, Some(3_130_001));
+        assert_eq!(engine.giver_npc_id(3_130_001), Some(9_000_000_086));
+        assert_eq!(offers(&game.handle_in_world(&select, &character, 3).unwrap()), 0);
+        game.profiles.as_mut().unwrap().unlock(crate::mail_sorting::POSTMAN_PROFILE_ID).unwrap();
+        game.teach_job(crate::mail_sorting::POSTMAN_PROFILE_ID, &mut Outcome::default()).unwrap();
+        let stale = game.handle_in_world(&select, &character, 4).unwrap();
+        assert_eq!(offers(&stale), 0);
+        assert_eq!(game.postman_referral(), None);
+        assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_offer, None);
     }
 
     /// Other rows are not this hook's: a game no postbox names, or another mail action.
@@ -118,7 +188,7 @@ mod tests {
             rotation: [0.0, 0.0, 1.0],
         };
         for packet in [answer(Action::Sort, 93), answer(Action::Read, 376), vec![26, 0, 8, 0]] {
-            assert!(game.mailbox_sorting_26_6(&packet, &character, 1).unwrap().is_none());
+            assert!(game.mailbox_choice_26_6(&packet, &character, 1).unwrap().is_none());
         }
     }
 }

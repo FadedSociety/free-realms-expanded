@@ -30,6 +30,16 @@ use crate::world::OPEN_WORLD_ZONE;
 #[cfg(test)]
 const OPEN_WORLD_ZONE: u32 = 0; // Mirrors world::OPEN_WORLD_ZONE for standalone source tests.
 
+// Actor, local warpstone and arrival text in client locale order 4675–4680.
+pub(crate) const MERCHANT_STOPS: [(u64, i32, &str); 6] = [
+    (9_500_000_569, 13, "Seaside"),
+    (9_500_000_739, 3, "Snowhill"),
+    (9_500_000_113, 4, "Briarwood"),
+    (9_500_000_014, 16, "Blackspore"),
+    (9_500_000_376, 14, "Merry Vale"),
+    (9_500_000_811, 152, "Sunstone Valley"),
+];
+
 const NPC_FAMILY: u16 = 26;
 const INTERACTION_LIST: u16 = 9;
 const INTERACTION_SELECT: u16 = 10;
@@ -158,6 +168,7 @@ pub struct MerchantItem {
     /// Always `Some` in a [`MerchantWindow`]: a row without a price is not stock and is not
     /// listed. Optional because the price the client displays comes from the item definition.
     pub purchase_price_coins: Option<u32>,
+    pub tint_group_id: u32,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -313,10 +324,16 @@ struct NpcRecord {
     quests_accepted: Vec<NpcQuest>,
     #[serde(default)]
     vendor_stock: Option<String>,
+    /// AANbmfy98CE 1:26–2:04: highest IDs first at Hess. Do not reorder unrelated shops.
+    #[serde(default)]
+    vendor_descending_ids: bool,
     /// Locale id of the NPC's greeting, shown as the dialog body when nothing else
     /// speaks (e.g. Samantha 24940 = guide hash 1591220599, via lab/reports/locale-id-map.json).
     #[serde(default)]
     greeting_string_id: Option<u32>,
+    /// The world actor opens an activity menu, not a conversation.
+    #[serde(default)]
+    challenge_prop: bool,
     /// (R) T773: the greeter's tips pages, sent as extra 26/3 response rows after the
     /// greeting. Array order fixes each row's response id.
     #[serde(default)]
@@ -362,6 +379,7 @@ struct VendorRecord {
 #[derive(Clone, Deserialize)]
 struct StorePrice {
     item_id: i32,
+    tint_group_id: Option<u32>,
     #[serde(default)]
     purchase_price_coins: Option<u32>,
     #[serde(default)]
@@ -371,6 +389,10 @@ struct StorePrice {
 #[derive(Clone)]
 struct ActiveInteraction {
     npc_id: u64,
+    /// A live menu belongs to one body, even if another spawn shares its content key.
+    /// Catalogue-only interactions have no world actor to follow.
+    runtime_guid: Option<u64>,
+    position: Option<[f32; 3]>,
     options: Vec<InteractionOption>,
     shop_open: bool,
     /// (R) The 26/3 this Talk actually sent, so a 26/6 can only replay what the client was
@@ -442,7 +464,9 @@ impl MenuIcons {
             NpcAction::Pirates { .. } => self.pirates,
             NpcAction::BoardGame { .. } => self.board_game,
             NpcAction::Lobby { lobby_type } => {
-                if derby_lobby.is_some_and(|(kind, _)| kind == *lobby_type) {
+                if *lobby_type == crate::soccer_entry::SOCCER_LOBBY {
+                    self.soccer
+                } else if derby_lobby.is_some_and(|(kind, _)| kind == *lobby_type) {
                     self.derby_lobby
                 } else {
                     self.board_lobby
@@ -504,6 +528,8 @@ struct NpcContent {
 pub struct NpcInteraction {
     content: Arc<NpcContent>,
     active: Option<ActiveInteraction>,
+    // Live sessions only. Content inspection still sees the entire catalogue.
+    visit: Option<(u64, [i32; 5])>,
     /// T538: the last 26/8 named an actor this router does not own (a player menu or a
     /// world-event actor), so a following 26/6 is that route's, not a dialogue's here.
     foreign_click: bool,
@@ -648,6 +674,7 @@ impl NpcInteraction {
                 challenge_gates: BTreeMap::new(),
             }),
             active: None,
+            visit: None,
             foreign_click: false,
             in_house: false,
         })
@@ -732,15 +759,29 @@ impl NpcInteraction {
         unknown
     }
 
-    /// (R) Each dig site as (NPC, game, name line); returns the NPCs the content does not know.
-    pub fn set_dig_sites(&mut self, sites: Vec<(u64, u32, u32)>) -> Vec<u64> {
-        let unknown = sites
-            .iter()
-            .map(|site| site.0)
-            .filter(|npc| !self.content.npcs.contains_key(npc))
-            .collect();
-        Arc::make_mut(&mut self.content).dig_sites =
-            sites.into_iter().map(|(npc, game, name)| (npc, (game, name))).collect();
+    /// Register menu keys and direct props. A bound tripod may also open the
+    /// ordinary hunt if its regional key names a dig site, not an unrelated NPC.
+    pub fn set_dig_sites(
+        &mut self,
+        sites: &[crate::artifact_hunt::DigSite],
+        world: Option<&crate::world::NpcVisibility>,
+    ) -> Vec<u64> {
+        let content = Arc::make_mut(&mut self.content);
+        content.dig_sites.clear();
+        let mut unknown = Vec::new();
+        let is_site = |key| {
+            content.npcs.contains_key(&key) && sites.iter().any(|site| site.npc_id == key)
+        };
+        for site in sites {
+            let target = site.npc_id;
+            if content.npcs.contains_key(&target)
+                || world.is_some_and(|view| view.has_world_prop(target, is_site))
+            {
+                content.dig_sites.insert(target, (site.game_id, site.name_id));
+            } else {
+                unknown.push(target);
+            }
+        }
         unknown
     }
 
@@ -868,6 +909,42 @@ impl NpcInteraction {
         Some((npc.zone_id.unwrap_or(OPEN_WORLD_ZONE), npc.position?))
     }
 
+    pub(crate) fn close_visiting_menu(&mut self) {
+        if self.active.as_ref().is_some_and(|a| Self::is_traveller(a.npc_id)) {
+            self.active = None;
+        }
+    }
+
+    /// (R) Five consecutive items from the town pool, advancing on each return. The
+    /// immutable catalogue stays shared and stale menus cannot outlive the visit.
+    pub(crate) fn merchant_visit(&mut self, id: u64, round: u64) {
+        self.close_visiting_menu();
+        let mut items = [0; 5];
+        if let Some(stock) = self.content.vendor_items.get(&id).filter(|s| !s.is_empty()) {
+            let start = (round % stock.len() as u64) as usize;
+            for (slot, item) in items.iter_mut().zip(stock.iter().cycle().skip(start)) {
+                *slot = *item;
+            }
+        }
+        self.visit = Some((id, items));
+    }
+
+    pub(crate) fn is_traveller(id: u64) -> bool {
+        MERCHANT_STOPS.iter().any(|stop| stop.0 == id)
+    }
+
+    fn absent_traveller(&self, id: u64) -> bool {
+        self.visit.is_some_and(|(current, _)| current != id && Self::is_traveller(id))
+    }
+
+    fn on_display(&self, id: u64, item: i32) -> bool {
+        // Filter before offering Shop, not just when encoding the merchant window.
+        !crate::coin_shop::private_party_ticket(item)
+            && self.visit.as_ref().is_none_or(|(current, items)| {
+                !Self::is_traveller(id) || (*current == id && items.contains(&item))
+            })
+    }
+
     pub fn interact(
         &mut self,
         npc_id: u64,
@@ -875,19 +952,43 @@ impl NpcInteraction {
         position: [f32; 3],
         quests: Option<&QuestEngine>,
     ) -> Result<InteractionMenu, NpcInteractionError> {
-        // T538: a click on a content NPC makes a following 26/6 this dialogue's again.
-        self.foreign_click = false;
+        self.interact_at(npc_id, None, zone_id, position, quests, None)
+    }
+
+    pub(crate) fn interact_at(
+        &mut self,
+        npc_id: u64,
+        actor: Option<(u64, [f32; 3])>,
+        zone_id: u32,
+        position: [f32; 3],
+        quests: Option<&QuestEngine>,
+        shop: Option<&CoinShop>,
+    ) -> Result<InteractionMenu, NpcInteractionError> {
+        if self.absent_traveller(npc_id) {
+            return Err(NpcInteractionError::UnknownNpc);
+        }
         let npc = self
             .content
             .npcs
             .get(&npc_id)
             .ok_or(NpcInteractionError::UnknownNpc)?;
-        check_range(npc, self.in_house, zone_id, position)?;
-        let options = self.build_options(npc, quests)?;
+        let at = actor.map(|(_, at)| at).or(npc.position);
+        check_range(npc, at, self.in_house, zone_id, position)?;
+        let mut options = self.build_options(npc, quests)?;
+        // Filter after assigning IDs so a season change cannot redirect a stale Shop click.
+        if let Some(shop) = shop {
+            options.retain(|option| {
+                option.action != NpcAction::Shop
+                    || self.merchant_items(npc_id, quests).any(|item| shop.sale_block(item.item_id).is_none())
+            });
+        }
         let packet = interaction_list_packet(npc, &options, &self.content)?;
-        // (R) Keep one active NPC/menu per session until another interaction or close.
+        // Only an accepted click takes a following 26/6 back from a foreign prompt.
+        self.foreign_click = false;
         self.active = Some(ActiveInteraction {
             npc_id,
+            runtime_guid: actor.map(|(guid, _)| guid),
+            position: at,
             options: options.clone(),
             shop_open: false,
             dialogue: None,
@@ -897,6 +998,18 @@ impl NpcInteraction {
             options,
             packet,
         })
+    }
+
+    /// A hidden or rebound actor has no reach; never fall back to its old catalogue point.
+    pub(crate) fn refresh_actor(&mut self, world: Option<&crate::world::NpcVisibility>) {
+        if let Some(active) = &mut self.active
+            && let Some(guid) = active.runtime_guid
+        {
+            active.position = world
+                .and_then(|view| view.interaction_actor(guid))
+                .filter(|(key, _)| *key == active.npc_id)
+                .map(|(_, at)| at);
+        }
     }
 
     /// Consume the exact client 26/10 body: u64 NPC GUID followed by i32 choice id.
@@ -910,22 +1023,20 @@ impl NpcInteraction {
         if packet.len() != 16 || packet[..4] != [NPC_FAMILY as u8, 0, INTERACTION_SELECT as u8, 0] {
             return Err(NpcInteractionError::InvalidPacket);
         }
-        let (Some(npc_id), Some(choice_id)) = (le::u64(packet, 4), le::i32(packet, 12)) else {
+        let (Some(guid), Some(choice_id)) = (le::u64(packet, 4), le::i32(packet, 12)) else {
             return Err(NpcInteractionError::InvalidPacket);
         };
+        let active = self.active.as_ref().ok_or(NpcInteractionError::NoInteraction)?;
+        let npc_id = active.npc_id;
+        if active.runtime_guid.unwrap_or(npc_id) != guid {
+            return Err(NpcInteractionError::NoInteraction);
+        }
         let npc = self
             .content
             .npcs
             .get(&npc_id)
             .ok_or(NpcInteractionError::UnknownNpc)?;
-        check_range(npc, self.in_house, zone_id, position)?;
-        let active = self
-            .active
-            .as_mut()
-            .ok_or(NpcInteractionError::NoInteraction)?;
-        if active.npc_id != npc_id {
-            return Err(NpcInteractionError::NoInteraction);
-        }
+        check_range(npc, active.position, self.in_house, zone_id, position)?;
         let action = active
             .options
             .iter()
@@ -937,10 +1048,14 @@ impl NpcInteraction {
         match action {
             NpcAction::Talk => Ok(NpcSelection::Talk(self.dialogue_context(npc))),
             NpcAction::Shop => {
+                let window = self.merchant_window(npc, quests.as_deref());
+                if window.items.is_empty() {
+                    return Err(NpcInteractionError::InvalidOption);
+                }
                 if let Some(active) = self.active.as_mut() {
                     active.shop_open = true;
                 }
-                Ok(NpcSelection::Shop(self.merchant_window(npc)))
+                Ok(NpcSelection::Shop(window))
             }
             NpcAction::Race => Ok(NpcSelection::Race),
             NpcAction::Derby => Ok(NpcSelection::Derby),
@@ -981,8 +1096,8 @@ impl NpcInteraction {
     ///
     /// A rejected sell (165/5) is answered with a client-readable 165/6 failure completion
     /// instead of an error, so the native window is told the sale did not happen (W148). A rejected
-    /// buy-back gets a 165/13 failure the same way (W172, R). Buys keep returning the error; their
-    /// refusals are answered by the 66/43 route.
+    /// buy-back gets a 165/13 failure the same way (W172, R). A valid 165/4 buy needs its own
+    /// 165/6 failure: the native coin window does not send a second request through 66/43.
     pub fn handle_coin_store(
         &mut self,
         shop: &mut CoinShop,
@@ -1001,13 +1116,16 @@ impl NpcInteraction {
         // sends this only for a row in its own coin store table, `00c77230`). The shop's own buy
         // still refuses a row that is not on sale, out of season or out of stock. Anything else
         // shaped like it takes the vendor checks and is refused there.
-        let window_buy = is(COIN_STORE_BUY)
-            && packet.len() == 28
-            && le::u64(packet, 4) == Some(0)
-            && le::u32(packet, 12) == Some(u32::MAX)
-            && le::i32(packet, 16).is_some_and(|item| shop.window_lists(item));
-        let session_free = window_buy || [2, 8, 14].into_iter().any(is);
-        let result = (if session_free {
+        let buy = is(COIN_STORE_BUY) && packet.len() == 28;
+        let window_item = le::i32(packet, 16).filter(|&item| {
+            buy && le::u64(packet, 4) == Some(0)
+                && le::u32(packet, 12) == Some(u32::MAX)
+                && shop.window_lists(item)
+        });
+        let session_free = window_item.is_some() || [2, 8, 14].into_iter().any(is);
+        let result = (if window_item.is_some_and(|item| shop.window_buy_disabled(item)) {
+            Err(NpcInteractionError::InvalidOption)
+        } else if session_free {
             Ok(())
         } else {
             self.check_coin_store(packet, zone_id, position)
@@ -1017,6 +1135,15 @@ impl NpcInteraction {
                 .map_err(|error| NpcInteractionError::CoinShop(error.kind()))
         });
         match result {
+            Err(error) if buy && !matches!(error, NpcInteractionError::CoinShop(_)) => {
+                let code = if error == NpcInteractionError::InvalidOption {
+                    crate::coin_shop::RESULT_INVALID_ITEM
+                } else {
+                    RESULT_INVALID_MERCHANT
+                };
+                shop.refuse_coin_buy(packet, code)
+                    .map_err(|error| NpcInteractionError::CoinShop(error.kind()))
+            }
             Err(error) if is_sell => Ok(shop.refuse_sell(packet, sell_refusal_code(&error))),
             Err(error) if is_buy_back => {
                 Ok(shop.refuse_buy_back(packet, sell_refusal_code(&error)))
@@ -1044,7 +1171,7 @@ impl NpcInteraction {
             .npcs
             .get(&active.npc_id)
             .ok_or(NpcInteractionError::UnknownNpc)?;
-        check_range(npc, self.in_house, zone_id, position)?;
+        check_range(npc, active.position, self.in_house, zone_id, position)?;
         let subtype = match (le::u16(packet, 0), le::u16(packet, 2)) {
             (Some(COIN_STORE_FAMILY), Some(subtype)) => subtype,
             _ => return Err(NpcInteractionError::InvalidPacket),
@@ -1083,6 +1210,7 @@ impl NpcInteraction {
                 .vendor_items
                 .get(&active.npc_id)
                 .is_some_and(|stock| stock.contains(&item_id))
+                || !self.on_display(active.npc_id, item_id)
             {
                 return Err(NpcInteractionError::InvalidOption);
             }
@@ -1123,6 +1251,7 @@ impl NpcInteraction {
             .vendor_items
             .get(&active.npc_id)
             .is_some_and(|stock| stock.contains(&item_id))
+            || !self.on_display(active.npc_id, item_id)
         {
             return Err(NpcInteractionError::InvalidOption);
         }
@@ -1131,7 +1260,7 @@ impl NpcInteraction {
             .npcs
             .get(&active.npc_id)
             .ok_or(NpcInteractionError::UnknownNpc)?;
-        check_range(npc, self.in_house, zone_id, position)
+        check_range(npc, active.position, self.in_house, zone_id, position)
     }
 
     /// Return the native 66/46 hide message and clear this session's active merchant.
@@ -1164,16 +1293,19 @@ impl NpcInteraction {
     /// The 26/10 start gate checks range once; a later 26/6 answer (T543 quest conversation)
     /// repeats it so a player who walked or teleported away cannot keep answering.
     pub fn in_reach_of_active(&self, npc_id: u64, zone_id: u32, position: [f32; 3]) -> bool {
-        self.active
-            .as_ref()
-            .is_some_and(|active| active.npc_id == npc_id)
-            && self.in_reach(npc_id, zone_id, position)
+        self.active.as_ref().is_some_and(|active| {
+            active.npc_id == npc_id && self.content.npcs.get(&npc_id).is_some_and(|npc| {
+                check_range(npc, active.position, self.in_house, zone_id, position).is_ok()
+            })
+        })
     }
 
     /// Whether the player stands in reach of content NPC `npc_id` (the 26/8 range rule).
     pub fn in_reach(&self, npc_id: u64, zone_id: u32, position: [f32; 3]) -> bool {
-        (self.content.npcs.get(&npc_id))
-            .is_some_and(|npc| check_range(npc, self.in_house, zone_id, position).is_ok())
+        !self.absent_traveller(npc_id)
+            && self.content.npcs.get(&npc_id).is_some_and(|npc| {
+                check_range(npc, npc.position, self.in_house, zone_id, position).is_ok()
+            })
     }
 
     /// (R) T773: remember the 26/3 a Talk actually sent: its exact rows and the page body
@@ -1193,6 +1325,12 @@ impl NpcInteraction {
                 close_echo_expected: false,
             });
         }
+    }
+
+    pub(crate) fn dialogue_has_row(&self, actor: u64, row: [u32; 5]) -> bool {
+        self.active.as_ref()
+            .and_then(|active| active.dialogue.as_ref())
+            .is_some_and(|dialogue| dialogue.runtime_guid == actor && dialogue.rows.contains(&row))
     }
 
     /// (R) T773: the page for one explainer response id on the open dialogue, with the
@@ -1221,10 +1359,15 @@ impl NpcInteraction {
 
     /// T538: the last 26/8 targeted a runtime actor this router does not own (an event actor
     /// such as the Voting Box). A 26/6 that follows belongs to that route, not to a
-    /// dialogue here, so the fallback close must not answer it. Any click on a content
-    /// NPC clears it (`interact`).
-    pub(crate) fn note_foreign_click(&mut self) {
-        self.foreign_click = true;
+    /// dialogue here, so the fallback close must not answer it. Opening a new menu clears it.
+    pub(crate) fn set_foreign_click(&mut self, foreign: bool) {
+        self.foreign_click = foreign;
+    }
+
+    /// A one-line, Exit-only dialogue takes ownership of 26/6 without opening a menu.
+    pub(crate) fn open_direct_dialogue(&mut self) {
+        self.foreign_click = false;
+        self.active = None;
     }
 
     /// T538: whether the last 26/8 targeted an actor this router does not own.
@@ -1384,7 +1527,7 @@ impl NpcInteraction {
         // list is built from priced rows only (`coin_merchant_packets`), so a role-bearing NPC
         // with no priced stock has no window to open. T774: it used to offer Shop and the client
         // opened an empty merchant window (native 2026-10-26, Mr. Twinkle).
-        if has_role(npc, NpcRole::Vendor) && !self.merchant_window(npc).items.is_empty() {
+        if has_role(npc, NpcRole::Vendor) && self.merchant_items(npc.npc_id, quests).next().is_some() {
             options.push((NpcAction::Shop, SHOP_STRING_ID));
         }
         if self.content.race_gates.contains(&npc.npc_id) {
@@ -1403,6 +1546,8 @@ impl NpcInteraction {
             options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
             let rows = self.content.soccer_rows.iter();
             options.extend(rows.map(|&(game, name)| (NpcAction::Soccer { game }, name)));
+            // Global.Text 3212 is the lobby, not Snowhill's solo/quest match (37945).
+            options.push((NpcAction::Lobby { lobby_type: crate::soccer_entry::SOCCER_LOBBY }, 3212));
         }
         // (R) A deck's row shows while the player's quest asks for that duel: Sam offered hers on
         // Practice Makes Perfect (sheet `iud_NyVa_2o_3884.00`); a lone row opens it directly.
@@ -1449,6 +1594,17 @@ impl NpcInteraction {
             .into_iter()
             .flatten()
         {
+            if crate::world_challenge::bucket_quest(id).is_some() {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
+                if !crate::world_challenge::bucket_unlocked(id, quests) {
+                    continue;
+                }
+            }
+            if matches!(id, crate::world_challenge::FLU_SEASON | crate::world_challenge::MASTERLESS_NINJA)
+                && !quests.is_some_and(|engine| engine.wants_minigame(id))
+            {
+                continue;
+            }
             if !crate::world_challenge::snowball_round(id)
                 || quests.is_some_and(|engine| engine.wants_minigame(id))
             {
@@ -1481,6 +1637,14 @@ impl NpcInteraction {
                 action,
                 string_id,
             })
+            // Keep the old IDs: a stale Talk selection must not start a challenge.
+            .filter(|option| !npc.challenge_prop || !matches!(option.action, NpcAction::Talk))
+            // Filter after assigning IDs: replaying an old selection at a multi-job
+            // trainer must never select the next lesson instead.
+            .filter(|option| !matches!(
+                option.action,
+                NpcAction::Learn { profile } if quests.is_some_and(|q| q.knows_profile(profile))
+            ))
             .collect())
     }
 
@@ -1512,29 +1676,90 @@ impl NpcInteraction {
         }
     }
 
-    fn merchant_window(&self, npc: &NpcRecord) -> MerchantWindow {
-        // (R) Item IDs require an explicit vendor mapping; never show the global price catalogue.
-        // The stock list is the buy list: a row without a `stores.json` purchase price cannot be
-        // bought and the merchant list skips it, so it is not part of the window either.
-        let items = self
-            .content
+    // The menu only needs the first eligible item. Build the full list on selection.
+    fn merchant_items<'a>(
+        &'a self,
+        npc_id: u64,
+        quests: Option<&'a QuestEngine>,
+    ) -> impl Iterator<Item = MerchantItem> + 'a {
+        self.content
             .vendor_items
-            .get(&npc.npc_id)
+            .get(&npc_id)
             .into_iter()
             .flatten()
+            .filter(move |&&item| self.on_display(npc_id, item))
+            .filter(move |&&item| crate::coin_shop::quest_stock_available(item, quests))
             .filter_map(|item_id| {
                 let price = self.content.prices.get(item_id)?;
                 Some(MerchantItem {
                     item_id: price.item_id,
                     purchase_price_coins: Some(price.purchase_price_coins?),
+                    tint_group_id: price.tint_group_id.unwrap_or(0),
                 })
             })
-            .collect();
+    }
+
+    fn merchant_window(&self, npc: &NpcRecord, quests: Option<&QuestEngine>) -> MerchantWindow {
+        let mut items: Vec<_> = self.merchant_items(npc.npc_id, quests).collect();
+        if npc.vendor_descending_ids {
+            items.reverse();
+        }
         MerchantWindow {
             npc_id: npc.npc_id,
             stock_description: npc.vendor_stock.clone(),
             items,
         }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn traveller_has_one_location_and_rejects_stale_stock() -> Result<(), Box<dyn std::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut menu = NpcInteraction::load(&root.join("npcs"), &root.join("stores.json"))?;
+    let mut view = crate::world::NpcVisibility::load(&root)?;
+    for (id, _, _) in MERCHANT_STOPS {
+        view.merchant_visit(id);
+        menu.merchant_visit(id, 0);
+        for (other, _, _) in MERCHANT_STOPS {
+            let pos = menu.location(other).ok_or("missing merchant stop")?.1;
+            assert_eq!(view.actor_position(other).is_some(), id == other);
+            assert_eq!(menu.in_reach(other, 0, pos), id == other);
+            assert_eq!(menu.interact(other, 0, pos, None).is_ok(), id == other);
+        }
+        let first = menu.merchant_window(&menu.content.npcs[&id], None);
+        assert_eq!(first.items.len(), 5);
+        menu.merchant_visit(id, 1);
+        assert!(menu.active.is_none());
+        assert!(!menu.on_display(id, first.items[0].item_id));
+        let next = menu.merchant_window(&menu.content.npcs[&id], None);
+        assert_eq!(next.items.len(), 5);
+        assert_eq!(next.items[0].item_id, first.items[1].item_id);
+    }
+    Ok(())
+}
+
+/// F803: the 165/12 skip in `gameplay/npc.rs` now uses the Coin Store route's own predicate, so a
+/// moved subtype or a new 165/x packet is decided in one place. The client request writer is
+/// `00c759c0` and the sender `00c76600`; the 12-byte body is the sale transaction id and one
+/// context dword.
+#[cfg(test)]
+#[test]
+fn the_buy_back_predicate_matches_only_the_165_12_header() {
+    let request = [165, 0, 12, 0, 7, 0, 0, 0, 0, 0, 0, 0];
+    assert!(is_coin_store_buy_back(&request));
+    for other in [
+        &[165, 0, 4, 0][..],
+        &[165, 0, 5, 0][..],
+        &[165, 0, 13, 0][..],
+        &[66, 0, 43, 0][..],
+        &[165, 0, 12][..],
+        &[][..],
+    ] {
+        assert!(
+            !is_coin_store_buy_back(other),
+            "a non-buy-back header must not skip the collect event: {other:?}"
+        );
     }
 }
 
@@ -1564,12 +1789,13 @@ fn sell_refusal_code(error: &NpcInteractionError) -> u32 {
 
 fn check_range(
     npc: &NpcRecord,
+    at: Option<[f32; 3]>,
     in_house: bool,
     zone_id: u32,
     position: [f32; 3],
 ) -> Result<(), NpcInteractionError> {
     let npc_zone = npc.zone_id.unwrap_or(OPEN_WORLD_ZONE);
-    let npc_position = npc.position.ok_or(NpcInteractionError::MissingPosition)?;
+    let npc_position = at.ok_or(NpcInteractionError::MissingPosition)?;
     if position
         .iter()
         .chain(npc_position.iter())

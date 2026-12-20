@@ -170,11 +170,21 @@ fn the_defaults_follow_the_wiki_and_the_owner() {
         assert_eq!(catalog.by_code(code).map(|g| g.name.as_str()), Some(name), "{code}");
     }
     assert_eq!(catalog.gifts.iter().filter(|g| g.code.is_some()).count(), 47, "published codes");
-    // Where the wiki's word and the client item's own trade flag disagree, the row says so (the
-    // trade window follows the client's flag): the five spheres of September 2010 and the two
-    // poster rows B3 built tradeable.
-    let disagree = with(&|g| g.note.contains("the trade window follows the client"));
-    assert_eq!(disagree.len(), 7, "{disagree:?}");
-    assert_eq!(disagree.iter().filter(|name| name.ends_with("Sphere")).count(), 5);
-    assert!(disagree.contains("Hoodwinked Poster Pack") && disagree.contains("ThunderCats Poster"));
+}
+
+#[test]
+fn profile_trade_rules_match_inventory_without_locking_shop_spheres() {
+    use osfr_tools::inventory::Inventory;
+    let inventory = Inventory::load(&root().join("data/release"), None).unwrap();
+    for gift in catalog().gifts.iter().filter(|g| g.source == Source::Profile) {
+        for item in &gift.items {
+            let id = item.item_id;
+            let (locked, _) = inventory.trade_flags(id).unwrap();
+            assert_eq!(!locked, gift.tradeable, "{} item {id}", gift.name);
+            assert_eq!(inventory.definition_record(id).unwrap()[44] != 0, locked);
+        }
+    }
+    for shop in [3011, 3013, 3015, 3025, 3074] {
+        assert!(!inventory.trade_flags(shop).unwrap().0, "shop sphere {shop}");
+    }
 }

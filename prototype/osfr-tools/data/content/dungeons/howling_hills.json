@@ -23,13 +23,21 @@
                     "evidence": "(R) fights/14016.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14016,
+                "goal": "bonus",
+                "count": 3,
+                "source": [{"kind": "reconstructed", "evidence": "(R) fights/14016.json counts each lost cub delivered to its mother."}]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14016.json (scripts/dungeon_fights.py); not mapped: bonus 'Return all three Lost Ice Bear Cubs to their mother!': its actors are not in the fork's roster (the notes page names Lost Ice Bear Cub, Wild Mother Ice Bear; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14016.json (scripts/dungeon_fights.py); the cubs follow on click and count at their mother."
               }
             ]
           }

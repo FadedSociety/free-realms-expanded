@@ -9,7 +9,7 @@ use crate::{
 };
 
 const LUGABOW: u64 = 9_000_000_387;
-const FELIPE: u64 = 9_000_000_086;
+const SANCTUARY_POSTBOXES: u64 = 9_500_001_013;
 const ARCHER: i32 = 35;
 const POSTMAN: i32 = 4;
 const ARCHER_TEST: u32 = 74;
@@ -17,7 +17,7 @@ const DELIVERY: u32 = 302;
 /// P-quest-games: the Postman quest games. Honey's Bixie Bud Blitz (243: collect, then return)
 /// and Loryn's Biting Back (301: catch the Tricksters).
 const HONEY: u64 = 9_000_000_107;
-const LORYN: u64 = 9_000_000_132;
+const SNOWHILL_POSTBOXES: u64 = 9_500_005_990;
 const BIXIE_BUD_BLITZ: u32 = 243;
 const BITING_BACK: u32 = 301;
 const T0: u64 = 1_000_000;
@@ -119,18 +119,46 @@ fn offer(
     now: u64,
 ) -> (CharacterState, i32, Outcome) {
     let player = where_is(game, giver);
-    let menu = send(game, &player, &click(giver), now);
+    // Extra spawns (e.g. the Power Source barrel) have a distinct client GUID.
+    let table = game.npc_table().unwrap();
+    let actor = if table.content_key(giver) == Some(giver) {
+        giver
+    } else {
+        game.update_npc_visibility(&player).unwrap();
+        let table = game.npc_table().unwrap();
+        table.marker_targets(table.visible())
+            .find_map(|(guid, key, _)| (key == giver).then_some(guid))
+            .expect("the giver is visible to the player")
+    };
+    let menu = send(game, &player, &click(actor), now);
     let menu = find(&menu.replies, &[26, 0, 9, 0])
         .expect("the giver's menu")
         .clone();
     let choice = option(&menu, name_id);
     let mut select = vec![26, 0, 10, 0];
-    select.extend(giver.to_le_bytes());
+    select.extend(actor.to_le_bytes());
     select.extend(choice.to_le_bytes());
     let out = send(game, &player, &select, now + 1);
     let info = find(&out.replies, &[39, 0, 16]).expect("the start screen (39/16)");
     let instance = i32::from_le_bytes(info[3..7].try_into().unwrap());
     (player, instance, out)
+}
+
+#[test]
+fn hedges_sentries_remain_usable_after_talk() {
+    let mut game = game();
+    for guard in [9_500_000_196_u64, 9_500_000_197] {
+        let player = where_is(&game, guard);
+        let menu = send(&mut game, &player, &click(guard), T0);
+        let choice = option(find(&menu.replies, &[26, 0, 9, 0]).unwrap(), 3300);
+        let mut select = vec![26, 0, 10, 0];
+        select.extend(guard.to_le_bytes());
+        select.extend(choice.to_le_bytes());
+        send(&mut game, &player, &select, T0 + 1);
+        assert!(game.npc_visibility.as_ref().unwrap().actor_position(guard).is_some());
+        let again = send(&mut game, &player, &click(guard), T0 + 2);
+        assert!(find(&again.replies, &[26, 0, 9, 0]).is_some());
+    }
 }
 
 #[test]
@@ -328,6 +356,117 @@ fn pressing_go_away_from_the_giver_cancels_the_offer() {
 }
 
 #[test]
+fn postboxes_have_no_talk_or_stale_talk_shortcut() {
+    for (id, actor) in [(238, SANCTUARY_POSTBOXES), (301, 100_000_033_695)] {
+        let mut game = ready(POSTMAN, id);
+        let row = shipped_row(&game, id);
+        let player = where_is(&game, row.giver);
+        let clicked = send(&mut game, &player, &click(actor), T0);
+        let menu = find(&clicked.replies, &[26, 0, 9, 0]).unwrap();
+        let count = i32::from_le_bytes(menu[13..17].try_into().unwrap()) as usize;
+        for item in menu[17..].chunks_exact(28).take(count) {
+            assert_ne!(item[8..12], 3300_u32.to_le_bytes(), "Talk on {actor}");
+        }
+        let mut select = vec![26, 0, 10, 0];
+        select.extend(actor.to_le_bytes());
+        select.extend(1_i32.to_le_bytes());
+        let stale = send(&mut game, &player, &select, T0 + 1);
+        assert!(find(&stale.replies, &[26, 0, 3, 0]).is_none());
+        assert!(find(&stale.replies, &[39, 0, 16]).is_none());
+        assert!(!game.activity_busy());
+        select[12..].copy_from_slice(&option(menu, row.name_id).to_le_bytes());
+        let valid = send(&mut game, &player, &select, T0 + 2);
+        assert!(find(&valid.replies, &[39, 0, 16]).is_some());
+    }
+}
+
+#[test]
+fn beach_buckets_require_their_own_quest_even_if_another_quest_names_the_game() {
+    let mut game = ready(POSTMAN, 571);
+    for (id, actor) in [(572, 100_000_001_954_u64), (571, 100_000_001_955), (573, 100_000_001_955)] {
+        let row = shipped_row(&game, id);
+        let player = where_is(&game, row.giver);
+        let menu = send(&mut game, &player, &click(actor), T0);
+        assert!(find(&menu.replies, &[26, 0, 9, 0]).is_none());
+        let out = game.begin_world_challenge(id, row.giver, 0).unwrap();
+        assert!(find(&out.replies, &[39, 0, 16]).is_none());
+        assert!(!game.activity_busy());
+    }
+}
+
+#[test]
+fn brain_freeze_restarts_after_quit_and_timeout_without_carrying_credit() {
+    let mut game = ready(POSTMAN, 249);
+    let row = shipped_row(&game, 249);
+    let coins = game.inventory.state().coins;
+    let cherri = at(game.npc_table().unwrap().actor_position(100_000_001_859).unwrap());
+    for (attempt, quit) in [true, false].into_iter().enumerate() {
+        let now = T0 + attempt as u64 * 200_000;
+        let (player, instance, _) = offer(&mut game, row.giver, row.name_id, now);
+        assert!(game.blocks_exploration_coin());
+        let start = now + 100;
+        let go = send(&mut game, &player, &lifecycle(5, instance), start);
+        assert!(game.activity_busy());
+        assert!(!game.blocks_exploration_coin());
+        assert!(go.replies.contains(&vec![47, 0, 10, 180, 0, 0, 0]));
+        let pin = find(&go.replies, &[47, 0, 14, 1]).unwrap();
+        assert_eq!(pin[12..16], 5_u32.to_le_bytes(), "Cherri is nearest, fourth in the HUD");
+        assert_eq!(pin[16..24], 100_000_001_859_u64.to_le_bytes());
+        let mut above = cherri.clone();
+        above.position[1] += 10.56;
+        for wrong in [above, where_is(&game, 9_500_000_616)] {
+            let out = game.pet_tick(&wrong, start + 1_000).unwrap_or_default();
+            assert!(find(&out.replies, &[47, 0, 3]).is_none());
+        }
+        let first = game.pet_tick(&cherri, start + 14_000).unwrap();
+        assert!(first.replies.contains(&vec![47, 0, 3, 5, 0, 0, 0]));
+        let again = game.pet_tick(&cherri, start + 179_999).unwrap_or_default();
+        assert!(find(&again.replies, &[47, 0, 3]).is_none());
+        assert!(game.world_challenge.playing());
+        let lost = if quit {
+            send(&mut game, &cherri, &lifecycle(6, instance), start + 179_999)
+        } else {
+            game.pet_tick(&cherri, start + 180_000).unwrap()
+        };
+        assert_eq!(find(&lost.replies, &[39, 0, 18]).unwrap()[15], 0);
+        assert_eq!(lost.replies.iter().filter(|p| p.starts_with(&[47, 0, 4])).count(), 5);
+        assert!(lost.replies.contains(&vec![47, 0, 14, 0]));
+        assert!(!game.activity_busy());
+        assert!(!game.blocks_exploration_coin());
+        assert_eq!(game.inventory.state().coins, coins);
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+    }
+}
+
+#[test]
+fn shift_swap_requires_each_tower_in_order_and_above_the_sand() {
+    let mut game = ready(POSTMAN, 575);
+    let row = shipped_row(&game, 575);
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let mut step = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+    let decks = [100_000_002_026, 100_000_002_025, 100_000_002_024, 100_000_001_947]
+        .map(|id| game.npc_table().unwrap().actor_position(id).unwrap());
+    for (i, deck) in decks.into_iter().enumerate() {
+        let goal = 2 + i as u32;
+        let shown = find(&step.replies, &[47, 0, 1]).expect("next tower");
+        assert_eq!(shown[11..15], (390_140 + 2 * i as u32).to_le_bytes());
+        let mut sand = deck;
+        sand[1] -= 5.5;
+        let now = T0 + 10_000 * (i as u64 + 1);
+        for (offset, miss) in [decks[(i + 1) % 4], sand].into_iter().enumerate() {
+            let idle = game.pet_tick(&at(miss), now - 2 + offset as u64).unwrap_or_default();
+            assert!(find(&idle.replies, &[45, 0, 3]).is_none());
+            assert!(game.world_challenge.is_active());
+        }
+        step = game.pet_tick(&at(deck), now).expect("deck arrival");
+        let done = find(&step.replies, &[45, 0, 3]).expect("tower complete");
+        assert_eq!(done[3..7], goal.to_le_bytes());
+        assert_eq!(find(&step.replies, &[39, 0, 18]).is_some(), i == 3);
+    }
+    assert_eq!(find(&step.replies, &[39, 0, 18]).unwrap()[15], 1);
+}
+
+#[test]
 fn a_delivery_walks_to_the_named_people_and_pays_the_jobs_rate() {
     let mut game = ready(POSTMAN, DELIVERY);
     let coins = game.inventory.state().coins;
@@ -339,7 +478,7 @@ fn a_delivery_walks_to_the_named_people_and_pays_the_jobs_rate() {
         .get(DELIVERY)
         .unwrap()
         .clone();
-    let (player, instance, _) = offer(&mut game, FELIPE, row.name_id, T0);
+    let (player, instance, _) = offer(&mut game, SANCTUARY_POSTBOXES, row.name_id, T0);
     let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
     assert!(
         spawns(&go.replies).is_empty(),
@@ -454,6 +593,373 @@ fn take_every_thing(game: &mut Gameplay, things: &[NpcSpawn], from: u64) -> Outc
     last
 }
 
+fn pursuit_target(step: &Outcome) -> NpcSpawn {
+    let mut targets = spawns(&step.replies).into_iter()
+        .filter(|npc| world_challenge::is_challenge_prop(npc.actor_id));
+    let target = targets.next().expect("one pursuit target appeared");
+    assert!(targets.next().is_none(), "no simultaneous copies");
+    target
+}
+
+#[test]
+fn nenjai_revisits_the_ridge_but_only_the_current_appearance_can_score() {
+    let id = world_challenge::MASTERLESS_NINJA;
+    let mut game = ready(2, id);
+    game.profiles.as_mut().unwrap().activate(2).unwrap();
+    let row = shipped_row(&game, id);
+    let route = row.pursuit().unwrap();
+    let summit = where_is(&game, row.giver);
+    game.update_npc_visibility(&summit).unwrap();
+    let table = game.npc_table().unwrap();
+    let starter = table.marker_targets(table.visible())
+        .find_map(|(guid, key, _)| (key == row.giver).then_some(guid)).unwrap();
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let start = T0 + 100;
+    let go = send(&mut game, &player, &lifecycle(5, instance), start);
+    let timer = find(&go.replies, &[47, 0, 10]).unwrap();
+    assert_eq!(timer[3..7], row.time_limit_seconds.to_le_bytes());
+    let mut goals = go.replies.iter().filter(|p| p.starts_with(&[47, 0, 1]));
+    let catch = goals.next().unwrap();
+    assert_eq!(catch[11..15], row.stages[0].name_id.to_le_bytes());
+    assert_eq!(catch[catch.len() - 4..], row.stages[0].count.to_le_bytes());
+    assert!(goals.next().is_none(), "one counter, not five goals");
+    assert!(game.npc_table().unwrap().content_key(starter).is_none());
+    assert!(!game.npc_table().unwrap().visible().contains(&starter));
+    assert!(!game.shared_npc_view(&player, &[], &BTreeSet::from([starter])).unwrap().0.contains(&starter));
+
+    let mut target = pursuit_target(&go);
+    let mut previous = Vec::new();
+    let mut revisited = false;
+    let mut now = start;
+    for (index, spot) in route.spots.iter().enumerate() {
+        assert_eq!(target.name_string_id, row.stages[0].label_id);
+        assert_eq!(target.model_id, row.stages[0].model_id);
+        let here = at(target.position[..3].try_into().unwrap());
+        assert_eq!([here.position[0], here.position[2]], [spot[0], spot[2]]);
+        now += 1_000;
+        let walked = game.pet_tick(&here, now).unwrap_or_default();
+        assert!(find(&walked.replies, &[47, 0, 2]).is_none(), "standing here isn't a catch");
+        let mut above = here.clone();
+        above.position[1] += 30.0;
+        let far = send(&mut game, &above, &click(target.actor_id), now);
+        assert!(find(&far.replies, &[47, 0, 2]).is_none());
+        for &(guid, position) in &previous {
+            assert_ne!(guid, target.actor_id);
+            revisited |= position == here.position;
+            let stale = send(&mut game, &here, &click(guid), now);
+            assert!(find(&stale.replies, &[47, 0, 2]).is_none());
+        }
+        previous.push((target.actor_id, here.position));
+        let hit = send(&mut game, &here, &click(target.actor_id), now);
+        let count = find(&hit.replies, &[47, 0, 2, 2, 0, 0, 0]).unwrap();
+        assert_eq!(count[7..11], (index as u32 + 1).to_le_bytes());
+        assert!(hit.replies.contains(&chat::string_say(target.actor_id, route.taunt_id)));
+        let last = index + 1 == route.spots.len();
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [u32::from(last)]);
+        assert_eq!(find(&hit.replies, &[39, 0, 18]).map(|p| p[15]), last.then_some(1));
+        let again = send(&mut game, &here, &click(target.actor_id), now + 1);
+        assert!(find(&again.replies, &[47, 0, 2]).is_none());
+        assert!(find(&again.replies, &[39, 0, 18]).is_none());
+        if last {
+            let verdict = find(&hit.replies, &[39, 0, 18]).unwrap();
+            assert_eq!(verdict[24..28], row.stages[0].count.to_le_bytes());
+            assert!(spawns(&hit.replies).iter().any(|n| n.actor_id == starter));
+            break;
+        }
+        let gone = game.pet_tick(&here, now + route.vanish_ms).unwrap();
+        let remove = find(&gone.replies, &[35, 0, 3, 0]).unwrap();
+        assert_eq!(remove[6..14], target.actor_id.to_le_bytes());
+        assert_eq!(remove[23..27], row.stages[0].effect_id.to_le_bytes());
+        assert!(spawns(&gone.replies).is_empty());
+        let hidden = game.pet_tick(&here, now + route.reappear_ms - 1).unwrap_or_default();
+        assert!(spawns(&hidden.replies).is_empty());
+        now += route.reappear_ms;
+        target = pursuit_target(&game.pet_tick(&here, now).unwrap());
+    }
+    assert!(revisited);
+    assert_eq!(game.npc_table().unwrap().content_key(starter), Some(row.giver));
+    assert!(!game.world_challenge.playing());
+}
+
+#[test]
+fn nenjai_rechecks_the_referral_and_restores_the_starter_for_a_fresh_attempt() {
+    let id = world_challenge::MASTERLESS_NINJA;
+    let mut game = ready(2, ARCHER_TEST);
+    let row = shipped_row(&game, id);
+    game.profiles.as_mut().unwrap().activate(2).unwrap();
+    let early = game.begin_world_challenge(id, row.giver, 0).unwrap();
+    assert!(find(&early.replies, &[39, 0, 16]).is_none(), "no referral");
+    install(&mut game, ObjectiveKind::FinishMinigame { minigame_id: id }, 1);
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(ARCHER).unwrap();
+    profiles.activate(ARCHER).unwrap();
+    let refused = send(&mut game, &player, &lifecycle(5, instance), T0 + 10);
+    assert!(find(&refused.replies, &[39, 0, 17]).is_none(), "not a Ninja at Go");
+    assert!(!game.world_challenge.is_active());
+    game.profiles.as_mut().unwrap().activate(2).unwrap();
+    game.update_npc_visibility(&player).unwrap();
+    let before = game.inventory.state().coins;
+    let mut now = T0 + 100;
+    let mut previous = None;
+    for attempt in 0..3 {
+        let (_, instance, _) = offer(&mut game, row.giver, row.name_id, now);
+        now += 100;
+        let go = send(&mut game, &player, &lifecycle(5, instance), now);
+        let target = pursuit_target(&go);
+        let here = at(target.position[..3].try_into().unwrap());
+        if let Some(old) = previous {
+            let stale = send(&mut game, &here, &click(old), now + 1);
+            assert!(find(&stale.replies, &[47, 0, 2]).is_none());
+        }
+        previous = Some(target.actor_id);
+        let first = send(&mut game, &here, &click(target.actor_id), now + 10);
+        assert!(first.replies.contains(&vec![47, 0, 2, 2, 0, 0, 0, 1, 0, 0, 0]));
+        let lost = match attempt {
+            0 => send(&mut game, &here, &lifecycle(6, instance), now + 20),
+            1 => {
+                let mut away = here.clone();
+                away.zone_id = 7;
+                game.pet_tick(&away, now + 20).unwrap()
+            }
+            _ => {
+                let wait = row.pursuit().unwrap().reappear_ms;
+                let next = pursuit_target(&game.pet_tick(&here, now + 10 + wait).unwrap());
+                let there = at(next.position[..3].try_into().unwrap());
+                now += u64::from(row.time_limit_seconds) * 1_000;
+                send(&mut game, &there, &click(next.actor_id), now)
+            }
+        };
+        assert_eq!(find(&lost.replies, &[39, 0, 18]).unwrap()[15], 0);
+        assert!(find(&lost.replies, &[47, 0, 11]).is_some());
+        assert!(!game.world_challenge.playing());
+        assert_eq!(game.inventory.state().coins, before);
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+        assert!(spawns(&lost.replies).iter().any(|n| {
+            game.npc_table().unwrap().content_key(n.actor_id) == Some(row.giver)
+        }));
+        now += 100;
+    }
+}
+
+/// Follow the actors in the actual Go/stage packets, not the planner's internal list.
+/// The beach buckets have their own quest prerequisites and prop route in zone_quests_seaside.
+#[test]
+fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
+    use crate::consumable_effects::{Boosted, Kind::Boost, Spec};
+    use crate::world_challenge::Kind;
+
+    let mut base = game();
+    base.set_event_clock(Some(1_798_113_600_000)); // Both Snow Days gates open.
+    base.load_live_events();
+    for row in base.world_challenge.content.as_ref().unwrap().rows() {
+        if world_challenge::bucket_quest(row.id).is_some() {
+            continue;
+        }
+        eprintln!("course {}: {}", row.id, row.title);
+        let mut game = base.clone();
+        if row.id == world_challenge::FLU_SEASON {
+            let profiles = game.profiles.as_mut().unwrap();
+            profiles.unlock(11).unwrap();
+            profiles.select(11, &game.inventory).unwrap();
+            assert!(!game.challenge_available(row.id), "missing the mayor's list");
+        }
+        let job = game.challenge_profile(row);
+        game.profiles.as_mut().unwrap().unlock(job).unwrap();
+        if row.id == world_challenge::MASTERLESS_NINJA {
+            game.profiles.as_mut().unwrap().activate(job).unwrap();
+        }
+        install(&mut game, ObjectiveKind::FinishMinigame { minigame_id: row.id }, 1);
+        if row.id == world_challenge::FLU_SEASON {
+            let profiles = game.profiles.as_mut().unwrap();
+            profiles.unlock(35).unwrap();
+            profiles.select(35, &game.inventory).unwrap();
+            assert!(!game.challenge_available(row.id), "Archer must not administer medicine");
+            game.profiles.as_mut().unwrap().select(11, &game.inventory).unwrap();
+        }
+        let balance = |g: &Gameplay| g.inventory.state().coins;
+        let xp = |g: &Gameplay| g.profiles.as_ref().unwrap().state().experience
+            .get(&job).copied().unwrap_or_default();
+        let before = (balance(&game), xp(&game));
+        let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+        for raises in [Boosted::Stars, Boosted::Coins] {
+            game.apply_consumable_effect(player.guid, player.position, Spec {
+                kind: Boost { raises, percent: 50 },
+                duration_ms: 1_800_000,
+                icon_id: 1,
+                name_id: 1,
+            }, T0 + 10).unwrap();
+        }
+        let mut now = T0 + 100;
+        let mut step = send(&mut game, &player, &lifecycle(5, instance), now);
+        assert!(find(&step.replies, &[39, 0, 17]).is_some());
+        let timer = find(&step.replies, &[47, 0, 10]).expect("HUD countdown");
+        assert_eq!(&timer[3..], &row.time_limit_seconds.to_le_bytes());
+        for quit in [true, false] {
+            let mut attempt = game.clone();
+            let lost = if quit {
+                send(&mut attempt, &player, &lifecycle(6, instance), now + 1)
+            } else {
+                let deadline = now + u64::from(row.time_limit_seconds) * 1_000;
+                attempt.pet_tick(&player, deadline - 1);
+                assert!(attempt.world_challenge.is_active());
+                attempt.pet_tick(&player, deadline).unwrap()
+            };
+            assert_eq!(find(&lost.replies, &[39, 0, 18]).unwrap()[15], 0);
+            assert!(find(&lost.replies, &[39, 0, 68]).is_none());
+            assert!(!attempt.world_challenge.is_active());
+            assert_eq!((balance(&attempt), xp(&attempt)), before);
+            assert_eq!(attempt.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+        }
+
+        for stage in &row.stages {
+            let actors = spawns(&step.replies);
+            let tick = |g: &mut Gameplay, who, t| g.pet_tick(&who, t).unwrap_or_default();
+            match stage.kind {
+                Kind::Catch if stage.pursuit.is_some() => {
+                    let wait = stage.pursuit.as_ref().unwrap().reappear_ms;
+                    for i in 0..stage.count {
+                        let actor = pursuit_target(&step);
+                        let target = at(actor.position[..3].try_into().unwrap());
+                        now += 100;
+                        step = send(&mut game, &target, &click(actor.actor_id), now);
+                        if i + 1 < stage.count {
+                            now += wait;
+                            step = tick(&mut game, target, now);
+                        }
+                    }
+                }
+                Kind::Return => {
+                    now += 100;
+                    step = if let Some(&key) = stage.recipients.first() {
+                        let at = where_is(&game, key);
+                        let idle = tick(&mut game, at.clone(), now - 1);
+                        assert!(find(&idle.replies, &[39, 0, 18]).is_none());
+                        send(&mut game, &at, &click(key), now)
+                    } else {
+                        tick(&mut game, player.clone(), now)
+                    };
+                }
+                Kind::Deliver => {
+                    for &key in &stage.recipients {
+                        let pos = game.npc_interaction.as_ref().unwrap().location(key)
+                            .map(|(_, p)| p).or_else(|| game.npc_table()?.actor_position(key)).unwrap();
+                        now += 100;
+                        step = tick(&mut game, at(pos), now);
+                    }
+                }
+                kind => {
+                    for actor in &actors {
+                        let target = at([actor.position[0], actor.position[1], actor.position[2]]);
+                        if matches!(row.id, 216 | 224 | 227 | 232 | 241 | 243 | 246 | 262 | 265 | 301 | 311) {
+                            let idle = tick(&mut game, target.clone(), now + 1);
+                            assert!(find(&idle.replies, &[35, 0, 3, 0]).is_none(), "walk-over: {}", row.id);
+                            let mut above = target.clone();
+                            above.position[1] += 50.0;
+                            let miss = send(&mut game, &above, &click(actor.actor_id), now + 2);
+                            assert!(find(&miss.replies, &[35, 0, 3, 0]).is_none(), "wrong floor: {}", row.id);
+                        }
+                        let throws = if kind == Kind::Volley { stage.count } else { 1 };
+                        for _ in 0..throws {
+                            now += if kind == Kind::Volley { 600 } else { 100 };
+                            step = if kind == Kind::Race {
+                                tick(&mut game, target.clone(), now)
+                            } else {
+                                send(&mut game, &target, &click(actor.actor_id), now)
+                            };
+                        }
+                        if kind == Kind::Carry {
+                            now += 100;
+                            step = tick(&mut game, player.clone(), now);
+                        }
+                    }
+                }
+            }
+        }
+        let over = find(&step.replies, &[39, 0, 18]).expect("course completed");
+        assert_eq!(over[15], 1);
+        let coins = balance(&game) - before.0;
+        let stars = xp(&game) - before.1;
+        let raised = |n: u32| n + n.div_ceil(2);
+        assert_eq!(coins, raised(row.coins + row.bonuses.iter().map(|b| b.coins).sum::<u32>()));
+        assert_eq!(stars, raised(game.challenge_xp(row)));
+        assert_eq!(over[16..20], stars.to_le_bytes());
+        let paid = find(&step.replies, &[39, 0, 68]).expect("paid reward bundle");
+        // 15-byte header, six dwords, members-only byte, then the first reward bundle.
+        assert_eq!(paid[40], 1);
+        assert_eq!(paid[41..45], coins.to_le_bytes());
+        assert_eq!(paid[45..49], stars.to_le_bytes());
+        let goal = find(&step.replies, &[45, 0, 3, 1, 0, 0, 0]).unwrap();
+        assert_eq!(goal[11..15], stars.to_le_bytes());
+        send(&mut game, &player, &lifecycle(7, instance), now + 1);
+        assert_eq!((balance(&game), xp(&game)), (before.0 + coins, before.1 + stars));
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [1]);
+        eprintln!("course {} passed: +{coins} coins, +{stars} stars", row.id);
+    }
+}
+
+#[test]
+fn a_refused_grant_keeps_the_win_but_reports_no_earnings() {
+    let mut game = ready(ARCHER, ARCHER_TEST);
+    let cap = i32::MAX as u32;
+    game.inventory.grant_coins(cap - game.inventory.state().coins).unwrap();
+    let (player, instance, _) = offer(&mut game, LUGABOW, 22_102, T0);
+    let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+    let end = take_every_thing(&mut game, &spawns(&go.replies), T0 + 200);
+    let verdict = find(&end.replies, &[39, 0, 18]).unwrap();
+    assert_eq!(verdict[15], 1, "still a win");
+    assert_eq!(verdict[16..20], 0_u32.to_le_bytes());
+    assert!(find(&end.replies, &[39, 0, 68]).is_none());
+    assert_eq!(game.inventory.state().coins, cap);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [1]);
+}
+
+#[test]
+fn snowball_quest_drops_stale_offers_and_hits_before_the_next_tick() {
+    let mut game = game();
+    game.set_event_clock(Some(1_798_113_600_000)); // Both Snow Days gates open.
+    game.load_live_events();
+    let row = shipped_row(&game, 733);
+    install(&mut game, ObjectiveKind::FinishMinigame { minigame_id: row.id }, 1);
+
+    // A timed quest id is not a team matchmaking queue, even at Calvin.
+    let mut join = vec![141, 0, 3, 0];
+    join.extend([0; 12]);
+    join.extend(row.id.to_le_bytes());
+    let at_calvin = where_is(&game, row.giver);
+    let request = send(&mut game, &at_calvin, &join, T0 - 1);
+    assert!(find(&request.replies, &[141, 0, 4, 0]).is_none());
+    assert!(request.zoning.is_none() && request.scene_zoning.is_none());
+    assert!(!game.world_challenge.is_active());
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+
+    let mut away = player.clone();
+    away.zone_id = 7;
+    let go = lifecycle(5, instance);
+    let mut stale = game.clone();
+    let refused = send(&mut stale, &away, &go, T0 + 100);
+    assert!(find(&refused.replies, &[39, 0, 19]).is_some());
+    assert!(find(&refused.replies, &[39, 0, 17]).is_none());
+    assert!(!stale.world_challenge.is_active());
+
+    let started = send(&mut game, &player, &go, T0 + 100);
+    let gathered = take_every_thing(&mut game, &spawns(&started.replies), T0 + 500);
+    let targets = spawns(&gathered.replies);
+    let (last, others) = targets.split_last().unwrap();
+    take_every_thing(&mut game, others, T0 + 1_000);
+    away.position = [last.position[0], last.position[1], last.position[2]];
+    let mut expired = game.clone();
+    expired.set_event_clock(Some(1_798_286_400_000)); // December 26: Snow Days only.
+    let closed = expired.pet_tick(&player, T0 + 2_000).unwrap();
+    let departed = send(&mut game, &away, &click(last.actor_id), T0 + 2_000);
+    for (attempt, out) in [(&game, departed), (&expired, closed)] {
+        assert_eq!(find(&out.replies, &[39, 0, 18]).unwrap()[15], 0, "no win");
+        assert!(before(&out.replies, &[47, 0, 11], &[39, 0, 19]), "timer and HUD close");
+        assert!(!attempt.world_challenge.is_active());
+        assert_eq!(attempt.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+    }
+}
+
 /// The three reconstructed Snow Days rounds are won by actual in-range interactions,
 /// not by starting, gathering alone, replaying a used target or walking past the boss.
 #[test]
@@ -502,7 +1008,7 @@ fn trina_snowball_rounds_score_the_full_course_at_calvin_and_candi() {
 }
 
 /// P-quest-games: Postman: Bixie Buds's game, through Honey's menu. Ten buds are laid out around
-/// her, each is taken by a click, and the walk back to Honey wins the run, pays the row once and
+/// her, each is taken by a click, and clicking Honey wins the run, pays the row once and
 /// credits `FinishMinigame(243)`.
 #[test]
 fn bixie_bud_blitz_collects_the_buds_and_returns_to_honey_for_the_postman_quest() {
@@ -526,8 +1032,10 @@ fn bixie_bud_blitz_collects_the_buds_and_returns_to_honey_for_the_postman_quest(
     );
     assert!(game.world_challenge.is_active());
 
-    // Back at Honey: the return stage closes on the tick, which is the win.
-    let back = game.pet_tick(&player, T0 + 5_000).unwrap_or_default();
+    let idle = game.pet_tick(&player, T0 + 5_000).unwrap_or_default();
+    assert!(find(&idle.replies, &[39, 0, 18]).is_none());
+    assert_eq!(game.inventory.state().coins, coins);
+    let back = send(&mut game, &player, &click(HONEY), T0 + 5_100);
     let won = find(&back.replies, &[39, 0, 18]).expect("the result at Honey");
     assert_eq!(won[15], 1, "won");
     assert!(back.changed, "the payout is a save");
@@ -540,7 +1048,7 @@ fn bixie_bud_blitz_collects_the_buds_and_returns_to_honey_for_the_postman_quest(
     assert!(!game.world_challenge.is_active());
 }
 
-/// P-quest-games: Postman: Biting Back's game, through Loryn's menu at the Snowhill post office.
+/// Postman: Biting Back starts at the Snowhill Postboxes, not on Loryn.
 /// Eight Tricksters stand about; clicking each (the Mail Morph forms are not modelled, (R)) wins,
 /// pays the row to the Postman and credits `FinishMinigame(301)`.
 #[test]
@@ -548,9 +1056,8 @@ fn biting_back_catches_the_tricksters_for_the_postman_quest() {
     let mut game = ready(POSTMAN, BITING_BACK);
     let coins = game.inventory.state().coins;
     let row = shipped_row(&game, BITING_BACK);
-    assert_eq!(row.giver, LORYN, "Loryn offers it");
     assert_eq!(row.profile, POSTMAN, "a Postman game");
-    let (player, instance, _) = offer(&mut game, LORYN, row.name_id, T0);
+    let (player, instance, _) = offer(&mut game, SNOWHILL_POSTBOXES, row.name_id, T0);
     let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
     let tricksters = spawns(&go.replies);
     assert_eq!(tricksters.len(), row.stages[0].count as usize, "the row's Tricksters");
@@ -583,6 +1090,113 @@ fn biting_back_catches_the_tricksters_for_the_postman_quest() {
     assert!(!game.world_challenge.is_active());
 }
 
+#[test]
+fn packages_start_at_the_postboxes_and_go_to_vixie_in_one_trip() {
+    let vixie = 9_000_000_174;
+    let mut game = ready(POSTMAN, 246);
+    let dest = where_is(&game, vixie);
+    let row = shipped_row(&game, 246);
+    let before = game.inventory.state().coins;
+    let (boxes, instance, _) = offer(&mut game, 9_500_005_985, row.name_id, T0);
+    let go = send(&mut game, &boxes, &lifecycle(5, instance), T0 + 100);
+    let packages = spawns(&go.replies);
+    let (last, others) = packages.split_last().unwrap();
+    take_every_thing(&mut game, others, T0 + 200);
+    let early = send(&mut game, &dest, &click(vixie), T0 + 300);
+    assert!(find(&early.replies, &[39, 0, 18]).is_none());
+    take_every_thing(&mut game, std::slice::from_ref(last), T0 + 400);
+    let wrong = send(&mut game, &boxes, &click(100_000_002_297), T0 + 500);
+    assert!(find(&wrong.replies, &[39, 0, 18]).is_none());
+    assert_eq!(game.inventory.state().coins, before);
+    let win = send(&mut game, &dest, &click(vixie), T0 + 600);
+    assert_eq!(find(&win.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert_eq!(game.inventory.state().coins, before + row.coins);
+}
+
+#[test]
+fn ducks_speed_bonus_needs_two_minutes_one_second_left_not_a_two_minute_deadline() {
+    let mut game = ready(48, 224);
+    let row = shipped_row(&game, 224);
+    let before = game.inventory.state().coins;
+    let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let start = T0 + 100;
+    let go = send(&mut game, &player, &lifecycle(5, instance), start);
+    take_every_thing(&mut game, &spawns(&go.replies)[..10], start + 100);
+    let waterwings = 9_000_000_233;
+    let pier = where_is(&game, waterwings);
+    for (elapsed, coins) in [(59_000, 3), (59_001, 2), (179_999, 2), (180_000, 0)] {
+        let mut attempt = game.clone();
+        let end = send(&mut attempt, &pier, &click(waterwings), start + elapsed);
+        let verdict = find(&end.replies, &[39, 0, 18]).unwrap();
+        assert_eq!(verdict[15], u8::from(coins != 0));
+        assert_eq!(attempt.inventory.state().coins, before + coins, "elapsed {elapsed}");
+    }
+}
+
+#[test]
+fn nog_takes_roots_but_only_hogosh_can_finish_the_stew_delivery() {
+    let mut game = ready(48, 209);
+    let row = shipped_row(&game, 209);
+    let before = game.inventory.state().coins;
+    let hogosh = 9_500_000_909;
+    let dest = where_is(&game, hogosh);
+    let (barrel, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let go = send(&mut game, &barrel, &lifecycle(5, instance), T0 + 100);
+    take_every_thing(&mut game, &spawns(&go.replies), T0 + 200);
+    let cook = 9_500_000_925;
+    let nog = where_is(&game, cook);
+    for (who, key, offset) in [(&dest, hogosh, 300), (&nog, cook, 400),
+                                (&nog, cook, 500), (&nog, hogosh, 600)] {
+        let out = send(&mut game, who, &click(key), T0 + offset);
+        assert!(find(&out.replies, &[39, 0, 18]).is_none());
+        assert_eq!(game.inventory.state().coins, before);
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+    }
+    let idle = game.pet_tick(&dest, T0 + 700).unwrap_or_default();
+    assert!(find(&idle.replies, &[39, 0, 18]).is_none());
+    let end = send(&mut game, &dest, &click(hogosh), T0 + 800);
+    assert_eq!(find(&end.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert_eq!(game.inventory.state().coins, before + row.coins);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [1]);
+}
+
+#[test]
+fn identical_pickups_fill_the_required_goal_then_each_bonus_in_order() {
+    // Take the last-spawned actors first. They look identical to the player.
+    for (id, required, extra, payout) in [
+        (224, 10, 0, 3),
+        (224, 10, 4, 3),
+        (224, 10, 5, 5),
+        (224, 10, 10, 7),
+        (216, 3, 0, 3),
+        (216, 3, 3, 4),
+        (232, 5, 5, 4),
+        (215, 3, 3, 4),
+    ] {
+        let mut game = ready(48, id);
+        let coins = game.inventory.state().coins;
+        let row = shipped_row(&game, id);
+        let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+        let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
+        let mut actors = spawns(&go.replies);
+        actors.reverse();
+        take_every_thing(&mut game, &actors[..required + extra], T0 + 1_000);
+        // Reclick the last pickup: it must not promote a partial bonus or pay early.
+        take_every_thing(&mut game, &actors[required + extra - 1..required + extra], T0 + 2_000);
+        assert_eq!(game.inventory.state().coins, coins);
+        let back = if let Some(&npc) = row.stages[1].recipients.first() {
+            let dest = where_is(&game, npc);
+            send(&mut game, &dest, &click(npc), T0 + 3_000)
+        } else {
+            game.pet_tick(&player, T0 + 3_000).unwrap_or_default()
+        };
+        assert_eq!(find(&back.replies, &[39, 0, 18]).unwrap()[15], 1);
+        assert_eq!(game.inventory.state().coins, coins + payout, "{id}: {extra} extra");
+        let _ = game.pet_tick(&player, T0 + 4_000);
+        assert_eq!(game.inventory.state().coins, coins + payout);
+    }
+}
+
 /// A84 14.2: row 311, Crystal Collection, after its fix: eight orange crystals by click, a return
 /// to the giver, and two collect bonuses (three blue and three green crystals) standing beside
 /// the course for the whole run. Taking every one pays both bonuses' coins on top of the row's.
@@ -613,14 +1227,36 @@ fn crystal_collection_pays_its_blue_and_green_bonuses() {
     }
     assert_eq!(things.len(), expected, "only the course and the bonuses stand");
 
+    const WALKER: u64 = 9_500_000_950;
+    let walker = where_is(&game, WALKER);
+    let early = send(&mut game, &walker, &click(WALKER), T0 + 500);
+    assert!(find(&early.replies, &[39, 0, 18]).is_none());
     let last = take_every_thing(&mut game, &things, T0 + 1_000);
     assert!(
         find(&last.replies, &[39, 0, 18]).is_none(),
         "the crystals and bonuses alone do not win: the return is still open"
     );
-    // Back at the giver: the return stage closes on the tick, which is the win.
-    let back = game.pet_tick(&player, T0 + 5_000).unwrap_or_default();
-    let won = find(&back.replies, &[39, 0, 18]).expect("the result at the giver");
+    let walk = game.pet_tick(&walker, T0 + 2_000).unwrap_or_default();
+    assert!(find(&walk.replies, &[39, 0, 18]).is_none(), "walking by cannot finish the game");
+    let mut far = walker.clone();
+    far.position[0] += 30.0;
+    let mut above = walker.clone();
+    above.position[1] += 15.0;
+    let mut zoned = walker.clone();
+    zoned.zone_id += 1;
+    for (at, target) in [(&walker, 100_000_003_014), (&far, WALKER), (&above, WALKER), (&zoned, WALKER)] {
+        let mut attempt = game.clone();
+        let out = send(&mut attempt, at, &click(target), T0 + 2_100);
+        assert!(find(&out.replies, &[39, 0, 18]).is_none());
+        assert_eq!(attempt.inventory.state().coins, coins);
+    }
+    let mut expired = game.clone();
+    let timeout = T0 + 100 + u64::from(row.time_limit_seconds) * 1_000;
+    let lost = send(&mut expired, &walker, &click(WALKER), timeout);
+    assert_eq!(find(&lost.replies, &[39, 0, 18]).unwrap()[15], 0);
+    assert_eq!(expired.inventory.state().coins, coins);
+    let back = send(&mut game, &walker, &click(WALKER), T0 + 5_000);
+    let won = find(&back.replies, &[39, 0, 18]).expect("the result on clicking T.R.");
     assert_eq!(won[15], 1, "won");
     assert!(back.changed, "the payout is a save");
     assert_eq!(

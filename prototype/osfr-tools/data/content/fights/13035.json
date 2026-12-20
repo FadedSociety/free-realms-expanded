@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 93274,
   "description_id": 116757,
-  "icon_id": -1,
+  "icon_id": 316,
   "difficulty": 2,
   "entry": {
     "min_combat_level": 0
@@ -13,9 +13,9 @@
     "zone": 1240,
     "arena": "sh_random_encounter_01",
     "arrive": [
-      139.56,
-      0.65,
-      141.72
+      127.55,
+      0.31,
+      142.14
     ],
     "exit_door": [
       131.53,
@@ -269,6 +269,7 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 316 (icon_ui_combatstart_panelgraphicyeti.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "reference",
       "evidence": "BJX fork Resources/Battles.json Id 82: scene sh_random_encounter_01, 0 groups standing at the start, 3 coming later, no boss; every spot is the fork's."

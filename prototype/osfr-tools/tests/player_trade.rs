@@ -17,6 +17,11 @@ use osfr_tools::trade::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
+#[path = "support/truffle_trade.rs"]
+mod truffle_trade;
+
 const A: u64 = 101;
 const B: u64 = 202;
 const C: u64 = 303;
@@ -969,6 +974,7 @@ fn invites_are_refused_for_busy_ignored_absent_and_far_players() {
     let name = world.social.profile(A).unwrap().name.clone();
     world.social.profile_mut(B).unwrap().ignored.insert(A, name);
     check(&mut world, A, B, TradeError::Ignored);
+    check(&mut world, B, A, TradeError::Ignored);
     world.social.profile_mut(B).unwrap().ignored.clear();
     // Out of reach, other instance.
     world
@@ -995,6 +1001,32 @@ fn invites_are_refused_for_busy_ignored_absent_and_far_players() {
     check(&mut world, C, B, TradeError::PlayerBusy);
     check(&mut world, B, C, TradeError::PlayerBusy);
     check(&mut world, A, C, TradeError::PlayerBusy);
+}
+
+#[test]
+fn ignoring_a_partner_with_a_pending_invite_or_locked_offer_cancels_it() {
+    let mut world = World::new(inventory(state(1, vec![]), 8), inventory(state(0, vec![]), 8));
+    let name = world.social.profile(B).unwrap().name.clone();
+    world.invite(A, B).unwrap();
+    let id = world.trades.session_id_for(A).unwrap();
+    world.social.profile_mut(A).unwrap().ignored.insert(B, name.clone());
+    let outcome = world.send(B, &reply(id, true)).unwrap();
+    is_closed_clean(&world, &outcome.messages, [8, 8]);
+
+    world.social.profile_mut(A).unwrap().ignored.clear();
+    let id = world.open();
+    world.send(A, &offer_coins(id, 1)).unwrap();
+    let counter = world.counter(id);
+    for guid in [A, B] {
+        world.send(guid, &lock(id, counter, true)).unwrap();
+    }
+    world.now += 10_000;
+    world.send(A, &accept(id, counter)).unwrap();
+    world.social.profile_mut(A).unwrap().ignored.insert(B, name);
+    let outcome = world.send(B, &accept(id, counter)).unwrap();
+    assert!(outcome.settlement.is_none());
+    is_closed_clean(&world, &outcome.messages, [8, 8]);
+    assert_eq!([world.inv(A).coins, world.inv(B).coins], [1, 0]);
 }
 
 #[test]
@@ -1367,11 +1399,120 @@ fn an_offer_that_became_invalid_cancels_with_the_offering_sides_status() {
         .trades
         .sync_inventory(A, inventory(state(1, vec![]), 8))
         .unwrap();
-    let outcome = world.lock_and_accept(id);
+    let outcome = world.send(A, &lock(id, world.counter(id), true)).unwrap();
     assert!(outcome.settlement.is_none());
     assert_eq!(closes(&outcome.messages), [(sess(A), 4), (sess(B), 3)]);
     assert!(world.free(A) && world.free(B));
     assert_eq!(world.inv(A).coins, 1);
+}
+
+#[test]
+fn a_replaced_or_retinted_offer_cannot_settle_under_the_old_locks() {
+    for (definition, tint) in [(200, 0), (100, 42)] {
+        let (mut world, id, _) = standing_trade();
+        let counter = world.counter(id);
+        for guid in [A, B] {
+            world.send(guid, &lock(id, counter, true)).unwrap();
+        }
+        world.now += 10_000;
+        world.send(A, &accept(id, counter)).unwrap();
+        let mut changed = world.inv(A);
+        changed.items[0].definition_id = definition;
+        changed.items[0].tint = tint;
+        world.trades.sync_inventory(A, inventory(changed.clone(), 8)).unwrap();
+        let correction = world.send(A, &offer_item(id, 10, 2)).unwrap();
+        assert_eq!(subs(&correction.messages), [13]);
+        let outcome = world.send(B, &accept(id, counter)).unwrap();
+        assert!(outcome.settlement.is_none());
+        assert_eq!(closes(&outcome.messages), [(sess(A), 4), (sess(B), 3)]);
+        assert_eq!(world.inv(A), changed);
+    }
+}
+
+#[test]
+fn the_bar_reserves_one_unbanked_unit_of_its_own_tinted_stack() {
+    let mut bound = item(10, 100, 5);
+    bound.tint = 51;
+    bound.stored_count = 1;
+    bound.consumed_count = 1;
+    let mut owner = inventory(state(0, vec![bound, item(11, 100, 1)]), 8);
+    owner.on_item_bar.insert(10);
+    let mut world = World::new(owner, inventory(state(0, vec![item(20, 100, 1)]), 8));
+    let id = world.open();
+    assert_eq!(subs(&world.send(A, &offer_item(id, 10, 3)).unwrap().messages), [13]);
+    world.send(A, &offer_item(id, 10, 2)).unwrap();
+    world.send(A, &offer_item(id, 11, 1)).unwrap();
+    let [giver, receiver] = world.lock_and_accept(id).settlement.unwrap().sides;
+    let mut kept = item(10, 100, 3);
+    kept.tint = 51;
+    kept.stored_count = 1;
+    kept.consumed_count = 1;
+    assert_eq!(giver.after.items, [kept]);
+    let mut transferred = item(21, 100, 2);
+    transferred.tint = 51;
+    assert_eq!(receiver.after.items, [item(20, 100, 2), transferred]);
+}
+
+#[test]
+fn a_trade_never_reuses_retired_or_exhausted_instance_ids() {
+    for next in [None, Some(i64::from(i32::MAX) + 1)] {
+        let mut owner = state(0, vec![item(10, 100, 1)]);
+        owner.next_instance_id = next;
+        let mut world = World::new(
+            inventory(owner.clone(), 1),
+            inventory(state(0, vec![item(20, 200, 1)]), 1),
+        );
+        let id = world.open();
+        world.send(A, &offer_item(id, 10, 1)).unwrap();
+        world.send(B, &offer_item(id, 20, 1)).unwrap();
+        let outcome = world.lock_and_accept(id);
+        if next.is_some() {
+            assert!(outcome.settlement.is_none());
+            assert_eq!(closes(&outcome.messages), [(sess(A), 3), (sess(B), 4)]);
+            assert_eq!(world.inv(A), owner);
+        } else {
+            let after = &outcome.settlement.unwrap().sides[0].after;
+            assert_eq!(after.items, [item(11, 200, 1)]);
+            assert_eq!(after.next_instance_id, Some(12));
+        }
+    }
+}
+
+#[test]
+fn a_trade_cannot_reopen_a_hidden_stack_in_a_full_bag() {
+    let mut hidden = item(21, 100, 1);
+    hidden.stored_count = 1;
+    let mut world = World::new(
+        inventory(state(0, vec![item(10, 100, 1)]), 1),
+        inventory(state(0, vec![item(20, 200, 1), hidden]), 2),
+    );
+    let id = world.open();
+    world.send(A, &offer_item(id, 10, 1)).unwrap();
+    let outcome = world.lock_and_accept(id);
+    assert!(outcome.settlement.is_none());
+    assert_eq!(closes(&outcome.messages), [(sess(A), 4), (sess(B), 3)]);
+}
+
+#[test]
+fn swapping_the_last_unbanked_unit_frees_one_visible_slot_not_two() {
+    let mut partial = item(10, 100, 2);
+    partial.stored_count = 1;
+    let mut world = World::new(
+        inventory(state(0, vec![partial]), 1),
+        inventory(state(0, vec![item(20, 200, 1), item(21, 400, 1)]), 2),
+    );
+    let id = world.open();
+    world.send(A, &offer_item(id, 10, 1)).unwrap();
+    world.send(B, &offer_item(id, 20, 1)).unwrap();
+    let transfer = world.lock_and_accept(id).settlement.unwrap();
+    assert_eq!(transfer.sides[0].after.bag_stacks(), 1);
+    world.trades.settled(id, true).unwrap();
+
+    let next = world.open();
+    world.send(B, &offer_item(next, 21, 1)).unwrap();
+    let outcome = world.lock_and_accept(next);
+    assert!(outcome.settlement.is_none());
+    assert_eq!(closes(&outcome.messages), [(sess(A), 3), (sess(B), 4)]);
 }
 
 #[test]
@@ -1453,4 +1594,8 @@ fn a_receiver_needs_no_catalogue_entry_for_an_item_it_does_not_own_yet() {
     let settlement = world.lock_and_accept(id).settlement.unwrap();
     assert_eq!(settlement.sides[1].received.len(), 1);
     assert_eq!(settlement.sides[1].after.items.len(), 2);
+    let received = settlement.sides[1].received[0].item_id;
+    world.trades.settled(id, true).unwrap();
+    let next = world.open();
+    assert_eq!(subs(&world.send(B, &offer_item(next, received, 2)).unwrap().messages), [12, 12]);
 }

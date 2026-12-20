@@ -315,9 +315,10 @@ fn a_bad_table_is_refused() {
 fn a_pet_item_a_reward_left_in_the_bag_becomes_a_pet() {
     let mut service = PetService::new(content()).unwrap();
     let mut fixture = InventoryFixture::with_items(&[(ADOPT_ITEM, ADOPT_DEF, 1), (40, 912, 1)]);
-    let replies = service.adopt_bag_items(&mut fixture.inventory, 20);
+    let wire = service.reconcile_inventory(&mut fixture.inventory, 20);
+    assert!(wire.changed);
     assert_eq!(
-        replies.last(),
+        wire.private.last(),
         Some(&service.list_packet()),
         "the roster closes the replies"
     );
@@ -330,11 +331,102 @@ fn a_pet_item_a_reward_left_in_the_bag_becomes_a_pet() {
         .map(|i| i.definition_id)
         .collect();
     assert_eq!(left, [912], "the pet item is consumed, the brush stays");
-    assert!(
-        service
-            .adopt_bag_items(&mut fixture.inventory, 21)
-            .is_empty()
+    assert_eq!(
+        service.reconcile_inventory(&mut fixture.inventory, 21),
+        osfr_tools::pets::PetWire::default()
     );
+}
+
+#[test]
+fn rentals_and_reserved_units_never_turn_into_permanent_pets() {
+    let mut pets = PetService::new(content()).unwrap();
+    let mut fixture = InventoryFixture::with_items(&[(40, CHAR, 1), (41, CHAR, 3)]);
+    let bag = &mut fixture.inventory;
+    let mut state = bag.state().clone();
+    state.items[0].rental = Some(osfr_tools::inventory::RentalState {
+        expiration: 100,
+        upsells: 0,
+        bundle_id: 1,
+    });
+    state.items[1].stored_count = 1;
+    state.items[1].consumed_count = 1;
+    bag.adopt_state(state).unwrap();
+    assert!(pets.reconcile_inventory(bag, 1).changed);
+    assert_eq!(pets.pet_count(), 1);
+    assert_eq!(bag.state().items[0].count, 1);
+    assert_eq!(bag.state().items[1].count, 2);
+    let before = bag.state().clone();
+    assert!(!pets.reconcile_inventory(bag, 2).changed);
+    let refused = pets
+        .handle_at_seconds(
+            &pet_wire::summon_by_item(CHAR as u32, 0),
+            care::OWNER,
+            [0.0; 3],
+            bag,
+            Default::default(),
+            3,
+        )
+        .unwrap()
+        .unwrap();
+    assert!(!refused.changed && refused.notice.is_some());
+    assert_eq!(bag.state(), &before);
+    assert_eq!(pets.pet_count(), 1);
+}
+
+#[test]
+fn removing_a_spare_certificate_keeps_the_active_earned_pet_and_its_duplicates() {
+    let mut pets = service(json!([row("char", "quest", 1, CHAR)]));
+    pets.earn_bump("quest", 1);
+    let earned = pets.claim_earned(1).earned[0].pet_id;
+    let mut fixture = InventoryFixture::with_tinted_items(&[
+        (40, CHAR, 2, 17),
+        (41, CHAR, 1, 17),
+        (42, CHAR, 1, 18),
+    ]);
+    let bag = &mut fixture.inventory;
+    let mut state = bag.state().clone();
+    state.items[0].stored_count = 2;
+    bag.adopt_state(state).unwrap();
+
+    // A banked stack of the very same tint must not mask the next usable copy.
+    let request = pet_wire::summon_by_item(CHAR as u32, 17);
+    let adopted = pets
+        .handle_at_seconds(&request, care::OWNER, [0.0; 3], bag, Default::default(), 2)
+        .unwrap()
+        .unwrap();
+    assert!(adopted.changed);
+    let copy = pets.active_pet_id().unwrap();
+    assert_ne!(copy, earned);
+    assert_eq!(pets.pet(copy).unwrap().tint, Some(17));
+
+    // One unit was removed before the grant settled; only the other is available.
+    let grant = bag.grant_with_tint(0, CHAR, 2, 18).unwrap();
+    bag.consume(42, 2).unwrap();
+    pets.adopt_granted(&grant.granted, bag, 3).unwrap();
+    assert_eq!(pets.pet_count(), 3);
+    assert_eq!(pets.active_pet_id(), Some(copy));
+    assert_eq!(bag.state().items.len(), 1);
+    assert_eq!(bag.state().items[0].stored_count, 2);
+
+    care::send(&mut pets, &mut fixture, &summon(earned), 4_000);
+    assert_eq!(pets.active_pet_id(), Some(earned));
+    let before = pets.document_value();
+    let bag = &mut fixture.inventory;
+    let mut state = bag.state().clone();
+    state.items[0].stored_count = 0;
+    bag.adopt_state(state).unwrap();
+    bag.consume(40, 2).unwrap();
+    let sweep = pets.reconcile_inventory(bag, 5);
+    assert!(!sweep.changed && sweep.shared.is_empty());
+    assert_eq!(pets.active_pet_id(), Some(earned));
+    assert_eq!(pets.document_value(), before);
+
+    let mut restored = PetService::from_document(content(), before.clone()).unwrap();
+    restored.keep_earn_rules_of(&pets);
+    assert_eq!(restored.active_pet_id(), None);
+    assert!(!restored.reconcile_inventory(bag, 6).changed);
+    assert!(restored.claim_earned(6).earned.is_empty());
+    assert_eq!(restored.document_value(), before);
 }
 
 fn who() -> CharacterState {
@@ -544,6 +636,29 @@ fn accepted_tricks_through_gameplay_earn_the_first_trick_pet_and_it_is_saved() {
     assert_eq!(next.pets_document(), document);
 }
 
+#[test]
+fn the_first_trick_after_rollover_counts_before_a_tick_but_a_repeat_or_grade_does_not() {
+    let fixture = Fixture::minimal(CHARACTER);
+    fixture.copy_content(EARN_FILE);
+    let (pets, pet) = dog();
+    let mut pets = pets.with_earn_rules_in(fixture.path());
+    let cap = pets.earn_rules().daily_cap("pet_trick").unwrap();
+    pets.set_earn_day(1);
+    pets.earn_bump("pet_trick", cap);
+    let mut game = Gameplay::load(fixture.path(), None).unwrap();
+    game.adopt_pets(pets.document_value()).unwrap();
+    game.initialize_world(&who(), START).unwrap();
+    game.handle_in_world(&summon(pet), &who(), START + 1_000)
+        .unwrap();
+
+    for packet in [perform_trick(TRICK), perform_trick(TRICK), pet_wire::trick_result(TRICK)] {
+        game.handle_in_world(&packet, &who(), START + 2_000).unwrap();
+        let saved = game.pets_document().unwrap();
+        assert_eq!(saved["earn"]["counts"]["pet_trick"], cap + 1);
+        assert_eq!(saved["earn"]["capped"]["pet_trick"], 1);
+    }
+}
+
 /// A content directory without the table earns nothing (dormant by default).
 #[test]
 fn a_content_directory_without_the_table_earns_nothing() {
@@ -601,6 +716,11 @@ fn a_daily_cap_limits_a_counter_per_day_and_is_saved() {
 
     let mut relogged = PetService::from_document(content(), service.document_value()).unwrap();
     relogged.set_earn_rules(load());
+    relogged.earn_bump("pet_trick", 1);
+    assert_eq!(relogged.earn_count("pet_trick"), 3, "before the first tick");
+    relogged.set_earn_day(99);
+    relogged.earn_bump("pet_trick", 1);
+    assert_eq!(relogged.earn_count("pet_trick"), 3, "a backwards clock cannot reset the cap");
     relogged.set_earn_day(100);
     relogged.earn_bump("pet_trick", 1);
     assert_eq!(relogged.earn_count("pet_trick"), 3, "a relog does not reopen the day");

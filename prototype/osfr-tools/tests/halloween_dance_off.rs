@@ -339,6 +339,49 @@ fn stopping_early_switches_the_song_off_and_removes_every_actor() {
     );
 }
 
+#[test]
+fn closing_the_calendar_ends_the_scheduled_song_and_reopening_starts_a_fresh_run() {
+    use osfr_tools::event_calendar::Mode;
+
+    let (players, mut areas) = (viewer(), ClientAreas::load(&content()).unwrap());
+    let mut events = WorldEvents::default();
+    let day = OCT_21_2026_MS;
+    let slot = 30 * 60_000;
+    let scheduled = world_events::load_scheduled(&content()).unwrap();
+    events.schedule(scheduled, WORLD, day, &areas);
+    events.tick(0, day + slot, &players, &mut areas);
+    let first = events.open_dance_offs()[0].1;
+    let song = |p: &[u8]| p.starts_with(&[89, 0]) && i32_at(p, 2) == 4299;
+    events.tick(20_000, day + slot + 20_000, &players, &mut areas);
+    let on_reload = |areas: &ClientAreas, elapsed: u64| {
+        areas
+            .world_ready_packets(day + slot + elapsed)
+            .iter()
+            .any(|p| song(p))
+    };
+    assert!(on_reload(&areas, 20_000));
+
+    areas.set_hand_modes([("halloween".to_owned(), Mode::Off)].into());
+    let end = events.tick(21_000, day + slot + 21_000, &players, &mut areas);
+    assert!(end.iter().any(|(_, p)| song(p) && p[6] == 0));
+    assert!(end.iter().any(|(_, p)| p.starts_with(&[35, 0, 3, 0])));
+    assert!(events.open_dance_offs().is_empty());
+    assert!(!on_reload(&areas, 21_000));
+
+    areas.set_hand_modes(Default::default());
+    events.tick(22_000, day + slot + 22_000, &players, &mut areas);
+    assert!(events.open_dance_offs().is_empty(), "no replay on reopening");
+    events.tick(slot, day + 2 * slot, &players, &mut areas);
+    assert_ne!(events.open_dance_offs()[0].1, first);
+
+    // Explicit admin starts are independent of the automatic season.
+    assert!(events.stop(KEY));
+    areas.set_hand_modes([("halloween".to_owned(), Mode::Off)].into());
+    assert!(events.start(event(), WORLD, slot + 1));
+    events.tick(slot + 1, day + 2 * slot + 1, &players, &mut areas);
+    assert!(!events.open_dance_offs().is_empty());
+}
+
 /// Sweeps one UTC day from midnight in 30 s ticks: `(kickoff lines, start lines, start minutes)`.
 fn sweep(day_ms: u64) -> (usize, usize, Vec<u64>) {
     let file = shipped();
@@ -379,6 +422,6 @@ fn the_dance_off_runs_every_half_hour_in_season_and_not_after_it() {
         minutes.iter().all(|m| m % 30 == 0 && m % 120 != 0),
         "{minutes:?}"
     );
-    // The season ends on 11/11: a day later nothing is announced or started.
+    // The shipped season ends on 11/12: a day later nothing is announced or started.
     assert_eq!(sweep(NOV_13_2026_MS), (0, 0, Vec::new()));
 }

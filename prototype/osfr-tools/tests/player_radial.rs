@@ -83,6 +83,7 @@ fn look() -> PublicLook {
     PublicLook {
         profiles: vec![(1, 3), (6, 1)],
         active_profile: 6,
+        active_title: 77,
         items: vec![
             PublicItem {
                 slot: 2,
@@ -344,7 +345,7 @@ fn inspect_choice_sends_the_public_look_only() {
     assert_eq!(p.items[1].3, record(55, 0));
     // achievement count and points, vip rank f32, icon, vip title, active title, coins,
     // levels, collections, quests.
-    assert_eq!(p.tail, [0, 0, 0, 0, 0, 0, 0, 2, 0, 0]);
+    assert_eq!(p.tail, [0, 0, 0, 0, 0, 77, 0, 2, 0, 0]);
     assert!(p.text.is_empty());
     // Canary: nothing private exists to leak; a scan for the marker finds nothing.
     assert!(!out[0].windows(4).any(|w| w == CANARY.to_le_bytes()));
@@ -361,6 +362,7 @@ fn inspect_carries_every_stat_the_window_reads() {
     let empty = PublicLook {
         profiles: Vec::new(),
         active_profile: 0,
+        active_title: 0,
         items: Vec::new(),
     };
     for target_look in [look(), empty] {

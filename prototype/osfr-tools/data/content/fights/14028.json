@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 422969,
   "description_id": 422970,
-  "icon_id": 882,
+  "icon_id": 4540,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -21,9 +21,9 @@
     "zone": 1240,
     "arena": "sh_random_encounter_01",
     "arrive": [
-      139.56,
-      0.65,
-      141.72
+      127.55,
+      0.31,
+      142.14
     ],
     "exit_door": [
       131.53,
@@ -132,7 +132,7 @@
       "spawn": [
         {
           "definition": "crafty_robgoblin",
-          "count": 3,
+          "count": 5,
           "at": "builders"
         }
       ]
@@ -148,13 +148,8 @@
       "spawn": [
         {
           "definition": "crafty_robgoblin",
-          "count": 2,
+          "count": 5,
           "at": "guards"
-        },
-        {
-          "definition": "evil_snowman",
-          "count": 2,
-          "at": "snowmen"
         }
       ]
     },
@@ -169,7 +164,33 @@
       "spawn": [
         {
           "definition": "evil_snowman",
-          "count": 3,
+          "tags": ["first_roar"],
+          "at": "snowmen"
+        },
+        {
+          "definition": "evil_snowman",
+          "count": 4,
+          "at": "snowmen"
+        }
+      ]
+    },
+    {
+      "id": "w4",
+      "when": {
+        "wave_left": {
+          "wave": "w3",
+          "left": 0
+        }
+      },
+      "spawn": [
+        {
+          "definition": "evil_snowman",
+          "tags": ["last_roar"],
+          "at": "last"
+        },
+        {
+          "definition": "evil_snowman",
+          "count": 4,
           "at": "last"
         }
       ]
@@ -186,7 +207,20 @@
       "primary": true
     }
   ],
-  "script": [],
+  "script": [
+    {
+      "id": "roar_1",
+      "when": {"wave_left": {"wave": "w3", "left": 5}},
+      "once": true,
+      "do": [{"say": {"text_id": 423002, "how": "red"}, "on": "first_roar"}]
+    },
+    {
+      "id": "roar_2",
+      "when": {"wave_left": {"wave": "w4", "left": 5}},
+      "once": true,
+      "do": [{"say": {"text_id": 423002, "how": "red"}, "on": "last_roar"}]
+    }
+  ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -215,6 +249,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 4540 (icon_ui_combatstart_panelgraphic_bandofrobgoblins.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 422969, 422970 and 422975: Crafty Robgoblins, defeat the Robgoblins and Evil Snowmen; names 420583 and 422981. Day 3 objective 441139."
@@ -224,8 +259,16 @@
       "evidence": "Starter 13063 in entrances.json: Snowhill battle starter from p12.pcap, t=546051.7, model 1935."
     },
     {
+      "kind": "video",
+      "evidence": "rFtZwsqnERo 0:12-1:00: 20 kills, builders in groups of 5-7, repeated Evil Snowman roars in the second half, then the exit door."
+    },
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261217T111035Z: fight 14028 loaded sh_random_encounter_01, four groups of five, exit reached on foot and Gingerbread Cookie awarded. Original entry under tree cover; (R) arrival from walkable snow recorded at [127.55, 0.31, 142.14]."
+    },
+    {
       "kind": "reconstructed",
-      "evidence": "(R) Snow Days battle 14028. Arena and spawn sites, icon, scoring and base rewards by the same clearing as Cable Guy. Three waves of five builders and five snowmen in total; model 140 as in Ambushed. The four documented Crafty Robgoblins cookie prizes share one wheel across jobs."
+      "evidence": "(R) Snow Days battle 14028. Two packs of five builders then two of five snowmen; one speaker per snowman pack uses the nearby client roar 423002. Model 140 as in Ambushed. Snowhill arena, icon, scoring and base rewards follow Cable Guy. The four documented Crafty Robgoblins cookie prizes share one wheel across jobs."
     }
   ]
 }

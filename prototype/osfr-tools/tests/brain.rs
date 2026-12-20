@@ -597,6 +597,11 @@ fn the_attack_table_is_checked_too() {
         (json!({"a": {"kind": "melee", "reach": 0}}), "reach nobody"),
         (json!({"a": {"kind": "burst", "radius": 5, "at": "moon"}}), "self or target"),
         (json!({"a": {"kind": "melee", "special": {"chance": 2.0, "hit": 1.5}}}), "special"),
+        (json!({"a": {"kind": "melee", "windup_effect": 15946}}), "windup_effect"),
+        (json!({"a": {"kind": "melee", "windup_ms": 800, "windup_effect": -1}}), "windup_effect"),
+        (json!({"a": {"kind": "lob", "range": 10, "radius": 2, "windup_ms": 800, "windup_effect": 15946}}), "windup_effect"),
+        (json!({"a": {"kind": "melee", "riders": [{"status": "burn", "ms": 600, "knockback": 4}]}}), "knockback"),
+        (json!({"a": {"kind": "melee", "riders": [{"status": "knock_down", "ms": 600, "knockback": 21}]}}), "knockback"),
         (json!({"a": {"kind": "melee", "raech": 2.0}}), "unknown field"),
     ];
     for (table, expected) in cases {

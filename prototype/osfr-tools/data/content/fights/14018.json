@@ -1,277 +1,43 @@
 {
   "schema_version": 1,
   "id": 14018,
-  "kind": "battle",
+  "kind": "dungeon",
   "title_id": 115822,
   "description_id": 115823,
-  "icon_id": 313,
+  "icon_id": 11413,
   "difficulty": 1,
-  "entry": {
-    "starter": {
-      "definition": "cursed_graveyard",
-      "at": [
-        -1160.37,
-        -40.69,
-        744.35
-      ],
-      "roam": 5
-    }
-  },
-  "place": {
-    "zone": 1249,
-    "arena": "bs_random_encounter_01",
-    "arrive": [
-      143.66,
-      2.9,
-      135.52
-    ],
-    "exit_door": [
-      147.9,
-      3.74,
-      145.69
-    ]
-  },
-  "rules": {
-    "knockouts": 10,
-    "group_max": 4,
-    "time_limit_s": 0,
-    "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
-  },
+  "entry": {"interact": {"npc_guid": 100003000011}},
+  "place": {"zone": 1251, "arena": "sg_stillwater_crossing_combat", "arrive": [314.6, -40.164, 292.71], "heading": [0.702, 0, -0.712], "exit_door": [325.3, -39.13, 286.43], "exit_requires_use": true},
+  "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}},
   "kinds": {
-    "graveyard_wraith": {
-      "definition_id": 950042,
-      "name": "Graveyard Wraith",
-      "name_id": 115827,
-      "model_id": 751,
-      "rank": "boss",
-      "boss": true
-    },
-    "lesser_grave_elemental": {
-      "definition_id": 950041,
-      "name": "Lesser Grave Elemental",
-      "name_id": 115850,
-      "model_id": 767,
-      "rank": "normal"
-    },
-    "w58b_tormented_spirit": {
-      "definition_id": 930044,
-      "name": "Tormented Spirit",
-      "name_id": 76190,
-      "model_id": 10,
-      "rank": "normal"
-    }
+    "graveyard_wraith": {"definition_id": 950042, "name": "Graveyard Wraith", "name_id": 115827, "model_id": 751, "rank": "boss", "boss": true, "max_health": 450, "boss_bar_hit_to_results": true, "nameplate": "normal", "behaviour": {"notice": 8, "chase_limit": 16}}
   },
   "actors": {
-    "boss": {
-      "definition": "graveyard_wraith",
-      "at": [
-        149.08,
-        3.69,
-        180.69
-      ],
-      "heading": -3.022,
-      "boss": true,
-      "scale": 1.2,
-      "dormant": true
-    }
+    "boss": {"definition": "graveyard_wraith", "at": [323.55, -39.226, 283.62], "heading": -0.778, "boss": true, "dormant": true}
   },
   "points": {
-    "w1_lesser_grave_elemental": [
-      [
-        120.6,
-        3.26,
-        130.26
-      ],
-      [
-        117.31,
-        2.87,
-        133.89
-      ]
-    ],
-    "w2_w58b_tormented_spirit": [
-      [
-        118.66,
-        3.31,
-        160.17
-      ],
-      [
-        116.16,
-        1.92,
-        142.21
-      ]
-    ],
-    "w2_lesser_grave_elemental": [
-      [
-        124.13,
-        3.36,
-        150.81
-      ]
-    ],
-    "w3_w58b_tormented_spirit": [
-      [
-        148.19,
-        3.56,
-        176.97
-      ],
-      [
-        140.13,
-        2.95,
-        182.38
-      ]
-    ]
+    "tomb": [[323.55, -39.226, 283.62]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "lesser_grave_elemental",
-          "count": 2,
-          "at": "w1_lesser_grave_elemental"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "w58b_tormented_spirit",
-          "count": 2,
-          "at": "w2_w58b_tormented_spirit"
-        },
-        {
-          "definition": "lesser_grave_elemental",
-          "count": 1,
-          "at": "w2_lesser_grave_elemental"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "w58b_tormented_spirit",
-          "count": 2,
-          "at": "w3_w58b_tormented_spirit"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 115968,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 115968, "target": {"actor": "boss"}, "primary": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "from_the_grave", "when": {"player_within": {"point": "tomb", "m": 8}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}, {"on": "actor:boss", "say": {"text_id": 115978, "how": "red"}, "wait_ms": 1000}]}
   ],
   "rewards": {
     "coins": 25,
-    "job_xp": 50,
-    "wheel": [
-      {"item_id": 76210, "name_id": 133218, "icon_id": 2489, "job": 2},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76080, "name_id": 133088, "icon_id": 5337, "job": 11},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 76389, "name_id": 133397, "icon_id": 5047, "job": 12},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76320, "name_id": 133328, "icon_id": 5439, "job": 32},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 75734, "name_id": 132742, "icon_id": 4946, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75855, "name_id": 132863, "icon_id": 4988, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
-    ],
+    "job_xp": 12,
+    "wheel": [{"item_id": 76210, "name_id": 133218, "icon_id": 2489, "job": 2}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2}, {"item_id": 76080, "name_id": 133088, "icon_id": 5337, "job": 11}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11}, {"item_id": 76389, "name_id": 133397, "icon_id": 5047, "job": 12}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12}, {"item_id": 76320, "name_id": 133328, "icon_id": 5439, "job": 32}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32}, {"item_id": 75734, "name_id": 132742, "icon_id": 4946, "job": 35}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35}, {"item_id": 75855, "name_id": 132863, "icon_id": 4988, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43}, {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43}, {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}, {"item_id": 10482, "name_id": 6666, "icon_id": 973}],
     "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 19
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 115822 'Cursed Graveyard!' (title), 115823 (card), objective 115968; icon 313."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/cursed_graveyard.json: difficulty 1, zone 'Stillwater Crossing', enemies ['Graveyard Wraith', 'Graveyard Wraith']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Starter at [-1160.37, -40.69, 744.35]: BJX fork Battles.lua:42 (Npcs.json Id 46221, bs_gate_01.adr). (R) the fork's own placement, not a captured one. Region Sanctuary, place Sanctuary."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 86: scene bs_random_encounter_01, entry, exit, 3 waves, 8 spawns ({'Lesser Grave Elemental': 3, 'Tormented Spirit': 4, 'Graveyard Wraith': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1249 is the fork's; ours must be assigned and the scene bs_random_encounter_01 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/cursed_graveyard.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cursed Graveyard' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cursed_Graveyard.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds), shared by encounter family; original binding unconfirmed."},
+    {"kind": "client", "evidence": "Global.Text 115822 'Cursed Graveyard!' (title), 115823 (card), objective 115968; icon 313."},
+    {"kind": "client", "evidence": "Global.Text 115978; model 751 wraith_m_cloakedskelly.adr. Stillwater GCNK 4_4 places the gate at 312.03/-40.45/295.29, facing the stacked gravestones at 326.25/-39.04/280.58."},
+    {"kind": "video", "evidence": "5Su_nfQZyHU 14–24 and 60–66 s: one cloaked Wraith materializes at the headstone, speaks in red and approaches. No preceding elemental or spirit waves. Boss HUD on damage, zero bar through 30 and 76 s. Exit right of the grave, used manually."},
+    {"kind": "reconstructed", "evidence": "(R) Both minimaps fit sg_stillwater_crossing_combat. Ground from the client terrain. Gate landing, 8 m trigger, delay and door offset inferred. The 266 hit at 70 s removes about 59% of the overhead bar (450 HP)."},
+    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cursed Graveyard' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cursed_Graveyard.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "wiki", "evidence": "Cursed Graveyard guide: 12 stars, 19 coins in the wheel slot (the older Fanbyte table lists coins without a quantity). Entrance guide: five knockouts."}
   ]
 }

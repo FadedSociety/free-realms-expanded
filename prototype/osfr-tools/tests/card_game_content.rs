@@ -211,6 +211,51 @@ fn a_pre_t545_file_without_the_type16_list_loads_and_refuses_every_duel() {
 }
 
 #[test]
+fn npc_menus_do_not_bypass_closed_rows_or_open_treasure_war() {
+    let mut value = shipped_value();
+    let trick = value["rows"].as_array_mut().unwrap().iter_mut()
+        .find(|row| row["id"] == 490).unwrap();
+    trick["can_player_join"] = json!(false);
+    value["npc_decks"] = json!([{"npc_id": 9_000_000_187_u64, "activities": [490, 498, 1078]}]);
+    let offers = load(&value).unwrap().npc_decks();
+    assert_eq!(offers[0].1, [(498, 92_723, 503)]);
+    value.as_object_mut().unwrap().remove("launch");
+    assert!(load(&value).unwrap().npc_decks().is_empty());
+}
+
+/// Global.Text.92720-92783 orders each owner's Trick, Creature, Resource and
+/// Tournament decks. The last pays the owner's Hero. Garrison is NPC-only.
+#[test]
+fn each_master_offers_their_own_four_challenges_and_tournament_hero() {
+    let cards = Content::load(&shipped_path()).unwrap();
+    let offers = cards.npc_decks();
+    for (index, owner) in [
+        9_000_000_187, // Sam
+        9_000_000_170, // Poe
+        9_000_000_035, // Bry
+        9_000_000_094, // Garrison
+        9_000_000_198, // Shifty
+        9_000_000_112, // Jammie
+        9_500_000_869, // Ari
+        9_000_000_141, // Maple
+    ].into_iter().enumerate() {
+        let (_, decks) = offers.iter().find(|(npc, _)| *npc == owner).unwrap();
+        for kind in 0..4 {
+            let offset = 4 * index as u32 + kind;
+            let (activity, _, game) = decks.iter().find(|(_, label, _)| *label == 92_720 + offset).unwrap();
+            assert_eq!(*game, 500 + offset);
+            let mut run = osfr_tools::card_game::Launches::new(cards.launch().unwrap()).unwrap();
+            run.begin(cards.row(*activity).unwrap()).unwrap();
+            assert_eq!(run.scenario(), Some(1 + offset as i32));
+            if kind == 3 {
+                let hero = 100_010_187 + 4 * index as i32;
+                assert!(cards.deck_prize(*game).unwrap().contains(&hero), "owner {owner}");
+            }
+        }
+    }
+}
+
+#[test]
 fn malformed_files_are_refused() {
     assert!(
         load(&shipped_value()).is_ok(),
@@ -254,6 +299,12 @@ fn malformed_files_are_refused() {
         "no provenance"
     );
     assert!(broken(&|v| v["rows"] = json!([])).is_err(), "no rows");
+    for game in [499, 537, 727] {
+        assert!(
+            broken(&|v| v["launch"]["prizes"][0]["minigame_id"] = json!(game)).is_err(),
+            "no deck prize for lobby, tutorial or Treasure War ({game})"
+        );
+    }
     assert!(
         broken(&|v| v["type16_minigame_ids"] = json!([])).is_err(),
         "a source without a list"

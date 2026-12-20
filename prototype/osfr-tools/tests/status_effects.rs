@@ -52,6 +52,7 @@ fn the_loader_refuses_bad_rows() {
         StatusTable::parse(&serde_json::to_vec(&content).unwrap())
     };
     assert!(parse(&|_| {}).is_ok());
+    assert!(parse(&|c| c["statuses"]["bone_root"]["native_player"]["effect_ms"] = 300.into()).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["bit"] = 32.into()).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["blocks"] = json!(["think"])).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["default_ms"] = 0.into()).is_err());
@@ -98,6 +99,117 @@ fn unproven_packets_stay_off_until_switched_on() {
     assert_eq!((has(&out, 35, 20), has(&out, 35, 41)), (0, 0));
     assert!(!out.replies.is_empty(), "the stun clip still plays");
     assert!(!e.apply_status(100, "dizzy", 2000, 1000, &mut out), "an unknown status lands nowhere");
+}
+
+#[test]
+fn a_player_root_never_exposes_other_bits_or_follows_the_player_out() {
+    use osfr_tools::{character_store::CharacterState, encounter::wire};
+    let f = Fixture::new(100_000, 0, false);
+    for end in ["exit", "knockout", "job"] {
+        let mut e = f.load(43, 1);
+        let home = CharacterState { guid: PLAYER, zone_id: 0, position: ORIGIN, rotation: [0., 0., 1.] };
+        e.begin(411, home, 43).unwrap();
+        e.on_zone_ready(43, 1000).unwrap();
+        let mut out = EncounterOutcome::default();
+        assert!(e.apply_status(PLAYER, "stun", 5000, 1100, &mut out));
+        assert!(e.apply_status(200, "bone_root", 0, 1100, &mut out));
+        assert!(e.apply_status(PLAYER, "bone_root", 0, 1100, &mut out));
+        assert!(states(&out).is_empty());
+        assert_eq!(has(&out, 35, 41), 0);
+        let flash = e.tick(ORIGIN, 43, 1600).unwrap();
+        assert_eq!(states(&flash), [(PLAYER, 0x21)]);
+        assert_eq!(has(&flash, 35, 41), 0);
+        let bones = e.tick(ORIGIN, 43, 2200).unwrap();
+        assert_eq!(has(&bones, 35, 41), 1);
+        let tag = bones.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+        let tag = i32::from_le_bytes(tag[12..16].try_into().unwrap());
+        let packets = match end {
+            "exit" => e.exit().unwrap().replies,
+            "knockout" => e.receive_arena_damage(u32::MAX, 2300).replies,
+            _ => e.set_player_job(35, 1),
+        };
+        assert!(packets.contains(&wire::detach(PLAYER, tag)), "{end}");
+        assert!(packets.contains(&wire::state(PLAYER, 1)), "{end}");
+        assert!(!e.has_status(PLAYER, "bone_root", 2300));
+    }
+}
+
+#[test]
+fn quackers_blocks_actions_and_reverts_once_on_expiry_or_interruption() {
+    use osfr_tools::character_store::CharacterState;
+    use osfr_tools::consumable_effects::{encode_remove_temporary_appearance, encode_temporary_appearance};
+    let f = Fixture::new(100_000, 0, false);
+    for end in ["expiry", "exit", "knockout", "job"] {
+        let mut e = f.load(43, 1);
+        let home = CharacterState { guid: PLAYER, zone_id: 0, position: ORIGIN, rotation: [0., 0., 1.] };
+        e.begin(411, home, 43).unwrap();
+        e.on_zone_ready(43, 1000).unwrap();
+        let mut out = EncounterOutcome::default();
+        assert!(e.apply_status(PLAYER, "quackers", 0, 1100, &mut out));
+        assert!(e.apply_status(PLAYER, "quackers", 0, 1300, &mut out));
+        assert_eq!(out.replies, [encode_temporary_appearance(417, PLAYER)]);
+        let stars = e.tick(ORIGIN, 43, 1800).unwrap();
+        assert_eq!(states(&stars), [(PLAYER, 0x41)]);
+        assert_eq!(has(&stars, 35, 41), 1);
+        assert!(e.has_status(PLAYER, "quackers", 4449));
+        let packets = match end {
+            "expiry" => e.tick(ORIGIN, 43, 4450).unwrap().replies,
+            "exit" => e.exit().unwrap().replies,
+            "knockout" => e.receive_arena_damage(u32::MAX, 1900).replies,
+            _ => e.set_player_job(35, 1),
+        };
+        let revert = encode_remove_temporary_appearance(PLAYER);
+        assert_eq!(packets.iter().filter(|p| **p == revert).count(), 1, "{end}");
+        assert!(!e.has_status(PLAYER, "quackers", 4450));
+        assert!(!e.set_player_job(35, 1).contains(&revert));
+    }
+}
+
+#[test]
+fn leaving_before_the_bone_ring_cancels_the_unsent_cues() {
+    let f = Fixture::new(100_000, 0, false);
+    for now in [1200, 1700, 7000] {
+        let mut e = f.load(43, 1);
+        let mut out = EncounterOutcome::default();
+        assert!(e.apply_status(PLAYER, "bone_root", 0, 1000, &mut out));
+        let tick = e.tick(ORIGIN, 43, now).unwrap();
+        let active = now == 1700;
+        assert_eq!(e.has_status(PLAYER, "bone_root", now), active);
+        assert_eq!(has(&tick, 35, 20), usize::from(active));
+        assert_eq!(has(&tick, 35, 41) + has(&tick, 35, 42), 0);
+        let reset = e.set_player_job(35, 1);
+        assert_eq!(reset.iter().filter(|p| p.starts_with(&[35, 0, 20, 0])).count(), usize::from(active));
+        assert!(!reset.iter().any(|p| p.starts_with(&[35, 0, 42, 0])));
+        let later = e.tick(ORIGIN, 35, now + 1500).unwrap();
+        assert_eq!(has(&later, 35, 20) + has(&later, 35, 41), 0);
+    }
+}
+
+#[test]
+fn rooting_a_running_enemy_stops_its_gait_once_and_does_not_cancel_fear() {
+    use osfr_tools::encounter::animation;
+    let f = Fixture::new(100_000, 10, false);
+    let mut e = f.load(43, 1);
+    let player = [0.0, 0.0, -5.0];
+    let at = |e: &osfr_tools::encounter::EncounterEngine| {
+        e.field_teleport_targets().into_iter().find(|t| t.guid == 101).unwrap().position
+    };
+    e.tick(player, 43, 1000).unwrap();
+    e.tick(player, 43, 1250).unwrap();
+    let stopped_at = at(&e);
+    assert!(stopped_at[2] < 2.0);
+    let mut out = EncounterOutcome::default();
+    assert!(e.apply_status(101, "root", 1000, 1250, &mut out));
+    assert!(e.apply_status(101, "root", 1000, 1500, &mut out));
+    assert_eq!(out.replies, [animation(101, 1, true)]);
+    e.scare(10.0, 4000, player, 1500);
+    for t in (1500..2500).step_by(250) {
+        e.tick(player, 43, t).unwrap();
+        assert_eq!(at(&e), stopped_at);
+    }
+    let resume = e.tick(player, 43, 2500).unwrap();
+    assert!(at(&e)[2] > stopped_at[2], "still scared, so run away");
+    assert!(resume.replies.contains(&animation(101, 3, true)));
 }
 
 #[test]

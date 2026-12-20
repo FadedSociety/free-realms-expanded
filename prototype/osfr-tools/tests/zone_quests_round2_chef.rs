@@ -75,6 +75,63 @@ fn has_quest(game: &Gameplay, id: u32) -> bool {
 }
 
 #[test]
+fn training_retires_the_pending_referral_but_keeps_simones_next_quest() {
+    use npc_quest_chain::{breadcrumb_start, find_menu_option, interact, menu_option, npc_select, offer, pending_offer, send};
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut game = fixture.game(None);
+    let simone = COBBLESTONE.at(CHARACTER, SIMONE);
+    let helena = STILLWATER.at(CHARACTER, HELENA);
+    let start = breadcrumb_start(1978);
+    send(&mut game, &simone, &start, 1_000);
+    assert_eq!(pending_offer(&game), Some(BECOME_A_CHEF));
+    let menu = interact(&mut game, &helena, HELENA, 1_010);
+    let learn = menu_option(&menu, 413_021);
+    let before = coins(&game);
+    let lesson = send(&mut game, &helena, &npc_select(HELENA, learn), 1_011);
+    assert!(lesson.changed);
+    assert_eq!(pending_offer(&game), None);
+    assert!(!has_quest(&game, BECOME_A_CHEF));
+    assert_eq!(coins(&game), before);
+    assert_eq!(npc_quest_chain::active_job(&game), ADVENTURER);
+
+    for (who, id) in [(&simone, SIMONE), (&helena, HELENA)] {
+        let menu = interact(&mut game, who, id, 1_020);
+        assert_eq!(find_menu_option(&menu, 413_021), None);
+        assert!(menu_option(&menu, npc_quest_chain::TALK_LABEL) > 0);
+    }
+    let mut back = fixture.reload_serialized(&game);
+    assert_packet_changes_nothing(&mut back, &simone, &start, 1_030, "trained Jobs Start");
+    assert_packet_changes_nothing(
+        &mut back, &simone, &quest_reply(BECOME_A_CHEF, true), 1_040, "stale accept",
+    );
+    assert!(!has_quest(&back, BECOME_A_CHEF));
+    offer(&mut back, &simone, SIMONE, DELIVERY_DERAILED, 1_050);
+}
+
+#[test]
+fn accepted_chef_referral_ends_at_the_trainer_who_taught_you_once() {
+    use npc_quest_chain::{accept, breadcrumb_start, finish_quest, interact, menu_option, npc_select, send};
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut game = fixture.game(None);
+    let helena = STILLWATER.at(CHARACTER, HELENA);
+    send(&mut game, &helena, &breadcrumb_start(1978), 1_000);
+    accept(&mut game, &helena, BECOME_A_CHEF, 1_001);
+    let menu = interact(&mut game, &helena, HELENA, 1_010);
+    let learn = npc_select(HELENA, menu_option(&menu, 413_021));
+    let lesson = send(&mut game, &helena, &learn, 1_011);
+    let mut screens = lesson.replies.iter().filter(|p| p.starts_with(&[49, 0, 13, 0]));
+    let end = screens.next().expect("one hand-in, spoken by Helena");
+    assert_eq!(&end[6..14], &HELENA.to_le_bytes());
+    assert!(screens.next().is_none());
+    assert_eq!(counts(&game, BECOME_A_CHEF), [1]);
+    assert_eq!(pending_turnin(&game), Some(BECOME_A_CHEF));
+    finish_quest(&mut game, &helena, BECOME_A_CHEF, ADVENTURER, 5, 0, 1_020);
+    assert_packet_changes_nothing(
+        &mut game, &helena, &quest_end_reply(BECOME_A_CHEF), 1_030, "repeat payment",
+    );
+}
+
+#[test]
 fn simone_offers_delivery_derailed_after_become_a_chef_and_jonelle_pays_it_once() {
     let record = shipped_quest(DELIVERY_DERAILED);
     assert!(record.enabled);
@@ -247,10 +304,7 @@ fn progress_survives_a_reconnect_and_players_are_independent() {
     assert_eq!(quest_status(&a, GAVIN_GONE_MISSING), QuestStatus::Completed);
 }
 
-/// The other 12 rows of the four matched lists, less the two already enabled (3000021, 3030008),
-/// 3000011 (wired by T730, `zone_quests_farnum_farmstead`) and the Brawler 3030011 that
-/// `card_duelist_and_brawler_quests_stay_disabled` guards. Each check fails when its blocker
-/// lifts, so the next builder re-checks the row before wiring it.
+/// The remaining round-two blockers. Highroad's Restless Rumors now follows Hewey's Escape.
 #[test]
 fn the_other_round_two_rows_stay_off_with_a_blocker() {
     let off = |id: u32| {
@@ -267,11 +321,11 @@ fn the_other_round_two_rows_stay_off_with_a_blocker() {
             .any(|p| !shipped_quest(*p).enabled);
         assert!(blocked, "{id}: its prerequisites are enabled now");
     }
-    // Stubs with no goal: a mechanic (artifact clicks, bixie and hooligan kills, a basket and
+    // Stubs with no goal: a mechanic (artifact clicks, a basket and
     // five pickups, a prank and balls to nab) or a fact (no source gives the goal) is missing.
     // 3070002 Being a Better Fisherman went live in the round-4 batch (Message Board giver, one talk).
     for id in [
-        3_000_012, 3_010_010, 3_050_006, 3_140_013,
+        3_000_012, 3_050_006, 3_140_013,
     ] {
         assert!(
             off(id).objectives.is_empty(),

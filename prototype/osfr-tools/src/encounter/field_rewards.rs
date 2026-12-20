@@ -109,11 +109,14 @@ pub(super) struct FieldKillRewards {
 /// (R) Combat design section 12: an item an enemy kind drops only for a player whose quest
 /// `quest_id` is on a step that collects it ("Collect Wolf Fangs 0/5"). `chance` is the
 /// percent of credited kills that drop one. An `item_id` the item catalogue does not define
-/// is a counter with no bag item: the kill then credits the step directly.
+/// is a counter with no bag item, credited on the kill or on collecting a physical drop.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct QuestDrop {
     definition_id: u32,
+    /// Quest-facing encounter ID, including a door's counts_as alias.
+    #[serde(default)]
+    in_fight: Option<u32>,
     item_id: i32,
     chance: u32,
     quest_id: u32,
@@ -253,12 +256,13 @@ impl FieldKillRewards {
         }
         for row in &quest_drops {
             if row.definition_id == 0
+                || row.in_fight == Some(0)
                 || row.item_id <= 0
                 || row.quest_id == 0
                 || !(1..=100).contains(&row.chance)
             {
                 return Err(invalid(
-                    "quest drop: a positive definition, item and quest, and a 1-100 chance",
+                    "quest drop: positive definition, item, quest and optional fight, and a 1-100 chance",
                 ));
             }
             validate_source(&row.source)?;
@@ -471,15 +475,16 @@ impl EncounterEngine {
         (rng.next_u64() % u64::from(n.max(1))) as u32
     }
 
-    /// (R) Section 12: the quest items one credited kill of `kind` drops for this player.
+    /// (R) Section 12: the quest items one credited kill drops for this player.
     /// `wanted(quest_id, item_id)` says whether that quest is on a step that collects the
     /// item; a row nobody wants is not rolled, so it can never drop outside its step. Works
     /// for every kill the engine reports (field, battle and dungeon).
     pub(crate) fn roll_quest_drops(
         &mut self,
-        kind: u32,
+        kill: &KillFact,
         wanted: impl Fn(u32, i32) -> bool,
-    ) -> Vec<i32> {
+    ) -> Vec<(u32, i32)> {
+        let kind = kill.kind;
         let rewards = Arc::clone(&self.field_rewards);
         let start = rewards
             .quest_drops
@@ -487,9 +492,10 @@ impl EncounterEngine {
         rewards.quest_drops[start..]
             .iter()
             .take_while(|row| row.definition_id == kind)
+            .filter(|row| row.in_fight.is_none() || row.in_fight == kill.fight)
             .filter(|row| wanted(row.quest_id, row.item_id))
             .filter(|row| self.roll_below(100) < row.chance)
-            .map(|row| row.item_id)
+            .map(|row| (row.quest_id, row.item_id))
             .collect()
     }
 }

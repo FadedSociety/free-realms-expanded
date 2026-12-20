@@ -1048,6 +1048,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 session.last.elapsed(),
                 options.authenticated && session.principal.is_none(),
                 session.service.logged_in(),
+                options.bind.ip(),
             ) {
                 return false;
             }
@@ -1061,22 +1062,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
-/// (R) Login transport lifetimes. A peer must authenticate within 30 s (key-pair mode) and stay
-/// idle no longer than 120 s; the client's keep-alive (opcode 6, about every 29 s) counts. Before
-/// login a session lives at most 10 minutes; after login (character select) up to 4 hours, so a
-/// player browsing characters is not cut off at 10 minutes (native 2026-10-27, T818).
+/// Character select sends a keep-alive about every 29 s. A loopback-only server
+/// must not silently drop a responsive picker. Network listeners also have an
+/// absolute limit on how long a peer may occupy one of the 32 login slots.
 const PRE_AUTH_DEADLINE: Duration = Duration::from_secs(30);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(120);
 const PRE_LOGIN_LIFETIME: Duration = Duration::from_secs(600);
-const LOGGED_IN_LIFETIME: Duration = Duration::from_secs(4 * 3600);
+const NETWORK_LOGIN_LIFETIME: Duration = Duration::from_secs(4 * 3600);
 
-fn expired(age: Duration, idle: Duration, awaiting_auth: bool, logged_in: bool) -> bool {
-    let lifetime = if logged_in {
-        LOGGED_IN_LIFETIME
-    } else {
-        PRE_LOGIN_LIFETIME
-    };
-    age >= lifetime || idle > IDLE_TIMEOUT || (awaiting_auth && age >= PRE_AUTH_DEADLINE)
+fn expired(age: Duration, idle: Duration, awaiting_auth: bool, logged_in: bool, bind: IpAddr) -> bool {
+    if idle > IDLE_TIMEOUT || (awaiting_auth && age >= PRE_AUTH_DEADLINE) {
+        return true;
+    }
+    if !logged_in {
+        return age >= PRE_LOGIN_LIFETIME;
+    }
+    !bind.is_loopback() && age >= NETWORK_LOGIN_LIFETIME
 }
 
 fn main() {
@@ -1143,29 +1144,32 @@ mod tests {
     }
 
     #[test]
-    fn a_logged_in_session_outlives_the_pre_login_lifetime_while_it_keeps_alive() {
-        let min = |m: u64| Duration::from_secs(m * 60);
-        let alive = Duration::from_secs(29);
-        // Native 2026-10-27: character select was cut off ~10 minutes after login.
-        assert!(!expired(min(11), alive, false, true));
-        assert!(!expired(min(239), alive, false, true));
-        assert!(
-            expired(min(240), alive, false, true),
-            "the logged-in cap still holds"
-        );
-        assert!(
-            expired(min(10), alive, false, false),
-            "pre-login cap unchanged"
-        );
-        assert!(
-            expired(min(11), Duration::from_secs(121), false, true),
-            "idle still expires"
-        );
-        assert!(
-            expired(Duration::from_secs(30), alive, true, false),
-            "pre-auth deadline unchanged"
-        );
-        assert!(!expired(Duration::from_secs(29), alive, true, false));
+    fn a_responsive_private_character_picker_survives_overnight_but_not_silence() {
+        let bind = IpAddr::from([127, 0, 0, 2]);
+        let seconds = Duration::from_secs;
+        // Native: list at 22:42:21, Play at 06:17:40. The old four-hour
+        // cutoff lost the session despite the client's regular opcode 6.
+        for age in [600, 14_399, 14_400, 27_319, 86_400] {
+            assert!(!expired(seconds(age), seconds(29), false, true, bind));
+        }
+        assert!(!expired(seconds(27_319), seconds(120), false, true, bind));
+        assert!(expired(seconds(27_319), seconds(121), false, true, bind));
+    }
+
+    #[test]
+    fn keepalives_do_not_extend_authentication_or_network_admission() {
+        let seconds = Duration::from_secs;
+        let alive = seconds(29);
+        for bind in [IpAddr::from([127, 0, 0, 1]), IpAddr::from([0, 0, 0, 0])] {
+            assert!(!expired(seconds(29), alive, true, false, bind));
+            assert!(expired(seconds(30), alive, true, false, bind));
+            assert!(!expired(seconds(599), alive, false, false, bind));
+            assert!(expired(seconds(600), alive, false, false, bind));
+        }
+        for bind in [IpAddr::from([10, 0, 0, 1]), IpAddr::from([0, 0, 0, 0])] {
+            assert!(!expired(seconds(14_399), alive, false, true, bind));
+            assert!(expired(seconds(14_400), alive, false, true, bind));
+        }
     }
 
     #[test]

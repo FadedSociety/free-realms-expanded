@@ -12,16 +12,10 @@
   "place": {
     "zone": 1232,
     "arena": "bw_mo_mushrooms",
-    "arrive": [
-      60.68,
-      30.62,
-      153.05
-    ],
-    "exit_door": [
-      259.93,
-      31.24,
-      222.1
-    ]
+    "arrive": [61.2, 30.612, 138.7],
+    "heading": [0.781, 0, 0.625],
+    "exit_door": [343, 35.472, 184],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 5,
@@ -37,355 +31,224 @@
     }
   },
   "kinds": {
-    "dark_spore_knight": {
-      "definition_id": 1402401,
-      "name": "Dark Spore Knight",
-      "name_id": 4692,
-      "model_id": 478,
-      "rank": "normal"
-    },
     "spore_shambler": {
       "definition_id": 950054,
       "name": "Spore Shambler",
       "name_id": 4456,
       "model_id": 72,
-      "rank": "normal"
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 12, "move_speed": 4.5, "chase_limit": 35}
     },
-    "mushroom_shambler": {
-      "definition_id": 1402403,
-      "name": "Mushroom Shambler",
-      "name_id": 4081,
+    "mini_necrowart": {
+      "definition_id": 1402402,
+      "name": "Mini Necrowart Zombie",
+      "name_id": 118945,
+      "model_id": 71,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 12, "move_speed": 4.5, "chase_limit": 35}
+    },
+    "dark_spore_knight": {
+      "definition_id": 1402401,
+      "name": "Dark Spore Knight",
+      "name_id": 4692,
       "model_id": 478,
-      "rank": "normal"
+      "rank": "elite",
+      "nameplate": "prominent",
+      "target_radius": 1.5,
+      "damage": 792,
+      "behaviour": {
+        "notice": 13,
+        "chase_limit": 35,
+        "rules": [
+          {
+            "id": "stump_stomp",
+            "when": {"every": {"ms": 1000}},
+            "if": [{"target_within": 4}],
+            "cooldown_ms": 8000,
+            "do": [{"attack": {"id": "dark_spore_stomp"}}]
+          }
+        ]
+      }
+    },
+    "fungus_golem": {
+      "definition_id": 1402404,
+      "name": "Fungus Golem",
+      "name_id": 4477,
+      "model_id": 235,
+      "rank": "tough",
+      "nameplate": "normal",
+      "power_up_table": "fungus_golem",
+      "behaviour": {"notice": 13, "chase_limit": 35}
+    },
+    "nettleseed_pest": {
+      "definition_id": 1402407,
+      "name": "Nettleseed Pest",
+      "name_id": 73988,
+      "model_id": 160,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "scale": 0.6,
+      "behaviour": {"notice": 12, "chase_limit": 35}
+    },
+    "necro_spore": {
+      "definition_id": 1402405,
+      "name": "Necro Spore",
+      "name_id": 130597,
+      "model_id": 93,
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "normal",
+      "damage": 430,
+      "interact": {"cursor": 17, "single_use": true, "goal": "bonus"}
+    },
+    "chest": {
+      "definition_id": 1402406,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424598,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 39,
+          "announce_blocked": true,
+          "blocked_while_targeted": true
+        }
+      }
     },
     "necrolaceous": {
       "definition_id": 1402421,
       "name": "Necrolaceous",
       "name_id": 4580,
-      "model_id": 478,
+      "model_id": 72,
       "rank": "dungeon_boss",
+      "nameplate": "prominent",
       "boss": true
     }
   },
   "actors": {
-    "g1": {
-      "definition": "dark_spore_knight",
-      "at": [
-        90.68,
-        30.06,
-        165.65
-      ],
-      "heading": -2.358,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g2": {
-      "definition": "spore_shambler",
-      "at": [
-        86.72,
-        30.08,
-        165.83
-      ],
-      "heading": -2.744,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g3": {
-      "definition": "mushroom_shambler",
-      "at": [
-        91.78,
-        30.04,
-        162.04
-      ],
-      "heading": -1.97,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g4": {
-      "definition": "dark_spore_knight",
-      "at": [
-        92.34,
-        30.03,
-        168.68
-      ],
-      "heading": -2.431,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g5": {
-      "definition": "spore_shambler",
-      "at": [
-        120.32,
-        30.0,
-        183.41
-      ],
-      "heading": -0.661,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g6": {
-      "definition": "mushroom_shambler",
-      "at": [
-        121.85,
-        30.02,
-        180.19
-      ],
-      "heading": -0.595,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "dark_spore_knight",
-      "at": [
-        117.45,
-        29.92,
-        183.98
-      ],
-      "heading": -0.352,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "spore_shambler",
-      "at": [
-        123.9,
-        29.99,
-        182.93
-      ],
-      "heading": -0.891,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "mushroom_shambler",
-      "at": [
-        158.49,
-        29.94,
-        191.05
-      ],
-      "heading": -2.854,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "dark_spore_knight",
-      "at": [
-        159.23,
-        29.99,
-        194.49
-      ],
-      "heading": -2.877,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "spore_shambler",
-      "at": [
-        155.98,
-        29.96,
-        191.79
-      ],
-      "heading": 3.123,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "mushroom_shambler",
-      "at": [
-        161.16,
-        30.14,
-        192.05
-      ],
-      "heading": -2.629,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "dark_spore_knight",
-      "at": [
-        200.84,
-        31.37,
-        203.13
-      ],
-      "heading": -1.974,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "spore_shambler",
-      "at": [
-        205.15,
-        31.82,
-        202.91
-      ],
-      "heading": -1.864,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "mushroom_shambler",
-      "at": [
-        198.53,
-        30.95,
-        199.52
-      ],
-      "heading": -1.73,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "dark_spore_knight",
-      "at": [
-        203.01,
-        31.66,
-        204.76
-      ],
-      "heading": -2.015,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "spore_shambler",
-      "at": [
-        235.4,
-        33.23,
-        204.41
-      ],
-      "heading": -2.421,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "mushroom_shambler",
-      "at": [
-        232.17,
-        33.8,
-        205.57
-      ],
-      "heading": -3.045,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "dark_spore_knight",
-      "at": [
-        237.14,
-        33.31,
-        202.45
-      ],
-      "heading": -1.97,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "spore_shambler",
-      "at": [
-        235.51,
-        32.83,
-        207.36
-      ],
-      "heading": -2.65,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "necrolaceous",
-      "at": [
-        263.07,
-        31.27,
-        219.56
-      ],
-      "heading": -2.213,
-      "boss": true,
-      "dormant": true,
-      "scale": 2.1
-    }
+    "entry_1": {"definition": "spore_shambler", "at": [93, 30, 174], "heading": -2.45},
+    "entry_2": {"definition": "mini_necrowart", "at": [99, 30.128, 170], "heading": -2.83},
+    "entry_3": {"definition": "mini_necrowart", "at": [103, 30, 177], "heading": -2.62},
+    "entry_4": {"definition": "spore_shambler", "at": [98, 30, 181], "heading": -2.33},
+    "rim_1": {"definition": "mini_necrowart", "at": [95, 30.11, 224], "heading": -1.95},
+    "rim_2": {"definition": "spore_shambler", "at": [100, 29.8, 227], "heading": -2.08},
+    "rim_3": {"definition": "mini_necrowart", "at": [117, 30.16, 225], "heading": -2.29},
+    "rim_knight": {"definition": "dark_spore_knight", "at": [105, 30.016, 231], "heading": -2.13, "tags": ["knights"]},
+
+    "drop_1": {"definition": "spore_shambler", "at": [111, 20.714, 200], "heading": 1.02},
+    "drop_2": {"definition": "mini_necrowart", "at": [108, 21.318, 205], "heading": 0.81},
+    "drop_3": {"definition": "spore_shambler", "at": [113, 20.388, 203], "heading": 1.05},
+    "passage_1": {"definition": "mini_necrowart", "at": [135, 19.81, 196], "heading": 2.93},
+    "passage_2": {"definition": "spore_shambler", "at": [142, 19.885, 193], "heading": 2.8},
+    "hollow_1": {"definition": "spore_shambler", "at": [162, 19.965, 185], "heading": 2.7},
+    "hollow_2": {"definition": "mini_necrowart", "at": [166, 19.971, 183], "heading": 2.66},
+    "hollow_golem": {"definition": "fungus_golem", "at": [172, 19.965, 184], "heading": 2.76},
+    "hollow_spore": {"definition": "necro_spore", "at": [175, 20.062, 181], "tags": ["spores"]},
+    "hollow_chest": {"definition": "chest", "at": [176, 19.987, 204], "heading": -2.41},
+
+    "bridge_1": {"definition": "mini_necrowart", "at": [194, 30.503, 190], "heading": 3.03},
+    "bridge_2": {"definition": "spore_shambler", "at": [198, 30.673, 186], "heading": 2.87},
+    "bridge_3": {"definition": "spore_shambler", "at": [200, 30.818, 192], "heading": -3.12},
+    "bridge_4": {"definition": "mini_necrowart", "at": [205, 31.318, 188], "heading": 3.02},
+    "bridge_5": {"definition": "spore_shambler", "at": [210, 31.94, 192], "heading": -3.1},
+    "bridge_knight": {"definition": "dark_spore_knight", "at": [223, 34.516, 193], "heading": -2.97, "tags": ["knights"]},
+    "east_1": {"definition": "mini_necrowart", "at": [255, 31.367, 212], "heading": -1.95},
+    "east_2": {"definition": "spore_shambler", "at": [259, 31.25, 216], "heading": -2.07},
+    "east_3": {"definition": "mini_necrowart", "at": [265, 31.341, 213], "heading": -2.38},
+    "east_4": {"definition": "spore_shambler", "at": [268, 31.273, 220], "heading": -2.29},
+    "east_knight": {"definition": "dark_spore_knight", "at": [264, 31.323, 225], "heading": -2.06, "tags": ["knights"]},
+    "east_golem": {"definition": "fungus_golem", "at": [274, 31.85, 245], "heading": -2.03},
+
+    "fork_1": {"definition": "mini_necrowart", "at": [253, 30.676, 184], "heading": 1.85},
+    "fork_2": {"definition": "spore_shambler", "at": [257, 30.315, 180], "heading": 2.03},
+    "fork_3": {"definition": "mini_necrowart", "at": [254, 29.945, 158], "heading": 1.75},
+    "fork_4": {"definition": "spore_shambler", "at": [260, 29.985, 175], "heading": 2.01},
+    "fork_5": {"definition": "spore_shambler", "at": [253, 30.006, 169], "heading": 1.74},
+    "fork_6": {"definition": "mini_necrowart", "at": [245, 30.033, 159], "heading": 1.42},
+    "fork_7": {"definition": "mini_necrowart", "at": [249, 29.995, 161], "heading": 1.58},
+    "fork_8": {"definition": "spore_shambler", "at": [252, 30.495, 178], "heading": 1.76},
+    "fork_golem": {"definition": "fungus_golem", "at": [247, 30, 158], "heading": 1.47},
+    "fork_pest_1": {"definition": "nettleseed_pest", "at": [244, 30, 154], "heading": 1.41},
+    "fork_pest_2": {"definition": "nettleseed_pest", "at": [251, 30.02, 151], "heading": 1.6},
+    "fork_left_knight": {"definition": "dark_spore_knight", "at": [249, 30, 154], "heading": 1.58, "tags": ["knights"]},
+    "fork_right_knight": {"definition": "dark_spore_knight", "at": [268, 30.003, 180], "heading": 2.42, "tags": ["knights"]},
+
+    "west_1": {"definition": "spore_shambler", "at": [278, 34.221, 118], "heading": 2.67},
+    "west_2": {"definition": "mini_necrowart", "at": [282, 34.777, 111], "heading": 2.49},
+    "west_3": {"definition": "mini_necrowart", "at": [284, 34.283, 117], "heading": 2.72},
+    "west_4": {"definition": "spore_shambler", "at": [287, 34.951, 108], "heading": 2.5},
+    "west_5": {"definition": "mini_necrowart", "at": [291, 34.997, 116], "heading": 2.79},
+    "west_6": {"definition": "spore_shambler", "at": [296, 35.282, 113], "heading": 2.75},
+    "west_7": {"definition": "spore_shambler", "at": [297, 35.186, 107], "heading": 2.62},
+    "west_knight": {"definition": "dark_spore_knight", "at": [288, 34.972, 113], "heading": 2.64, "tags": ["knights"]},
+    "west_golem": {"definition": "fungus_golem", "at": [298, 35.186, 104], "heading": 2.56},
+    "west_spore_1": {"definition": "necro_spore", "at": [305, 35.297, 107], "tags": ["spores"]},
+    "west_spore_2": {"definition": "necro_spore", "at": [306, 35.364, 109], "tags": ["spores"]},
+
+    "pit_1": {"definition": "mini_necrowart", "at": [284, 17.463, 143], "heading": 2.8},
+    "pit_2": {"definition": "spore_shambler", "at": [287, 17.377, 147], "heading": 3.01},
+    "pit_3": {"definition": "spore_shambler", "at": [293, 16.948, 164], "heading": -2.64},
+    "pit_4": {"definition": "mini_necrowart", "at": [297, 16.936, 160], "heading": -2.88},
+    "north_1": {"definition": "spore_shambler", "at": [313, 38.445, 145], "heading": -2.12},
+    "north_2": {"definition": "mini_necrowart", "at": [317, 38.36, 148], "heading": -2.23},
+    "north_3": {"definition": "mini_necrowart", "at": [320, 38.285, 153], "heading": -2.21},
+    "north_4": {"definition": "spore_shambler", "at": [321, 38.358, 146], "heading": -2.35},
+    "north_5": {"definition": "mini_necrowart", "at": [325, 38.089, 150], "heading": -2.36},
+    "north_6": {"definition": "spore_shambler", "at": [329, 38.187, 155], "heading": -2.35},
+    "north_left_knight": {"definition": "dark_spore_knight", "at": [330, 38.615, 145], "heading": -2.6, "tags": ["knights"]},
+    "north_right_knight": {"definition": "dark_spore_knight", "at": [310, 35.04, 202], "heading": -2.64, "tags": ["knights"]},
+    "north_7": {"definition": "spore_shambler", "at": [307, 34.491, 189], "heading": -2.83},
+    "north_8": {"definition": "mini_necrowart", "at": [309, 34.626, 194], "heading": -2.7},
+    "north_9": {"definition": "spore_shambler", "at": [313, 34.685, 196], "heading": -2.68},
+    "north_10": {"definition": "mini_necrowart", "at": [315, 34.567, 192], "heading": -2.81},
+    "north_11": {"definition": "mini_necrowart", "at": [341, 35.287, 195], "heading": -2.96},
+    "north_12": {"definition": "spore_shambler", "at": [336, 35.461, 177], "heading": -2.21},
+    "north_13": {"definition": "spore_shambler", "at": [340, 35.296, 185], "heading": -2.18},
+    "north_14": {"definition": "mini_necrowart", "at": [327, 34.644, 181], "heading": 2.4},
+    "north_spore_1": {"definition": "necro_spore", "at": [350, 39.243, 161], "tags": ["spores"]},
+    "north_spore_2": {"definition": "necro_spore", "at": [336, 35.099, 194], "tags": ["spores"]},
+    "boss": {"definition": "necrolaceous", "at": [331, 34.809, 182], "heading": -2.78, "boss": true, "dormant": true, "scale": 2.1}
   },
-  "points": {
-    "w1": [
-      [
-        260.1,
-        31.26,
-        216.82
-      ],
-      [
-        265.23,
-        31.24,
-        223.46
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "dark_spore_knight",
-          "count": 2,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "points": {},
+  "waves": [],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 92413,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 92413, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "destroy", "text_id": 130721, "target": {"tag": "spores"}, "count": 5, "bonus": true}
   ],
   "script": [
     {
+      "id": "toxic_mushroom",
+      "when": {"every": {"ms": 1000}},
+      "do": [{"on": "spores", "attack": {"id": "necro_spore_aura"}}]
+    },
+    {
       "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "when": {"tag_dead": {"tag": "knights", "left": 0}},
       "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
+      "do": [{"wake": {"tag": "actor:boss"}}]
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 334,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76250, 76251, 76252, 76253, 76254, 76255, 76256, 76257, 76258, 76259, 76260, 76261, 76262, 76263, 76264, 76265, 76266, 76267],
+      "11": [76120, 76121, 76122, 76123, 76124, 76125, 76126, 76127, 76128, 76129, 76130, 76131, 76132, 76133, 76134, 76135, 76136, 76137],
+      "12": [76442, 76445, 76446, 76449, 76450, 76453, 76454, 76457, 76458, 76459, 76460, 76461, 76463],
+      "32": [76360, 76361, 76362, 76363, 76364, 76365, 76366, 76367, 76368, 76369, 76370, 76371, 76372, 76373, 76374, 76375, 76376, 76377],
+      "35": [75774, 75775, 75776, 75777, 75778, 75779, 75780, 75781, 75782, 75783, 75784, 75785, 75786, 75787, 75788, 75789, 75790, 75791],
+      "43": [75895, 75896, 75897, 75898, 75899, 75900, 75901, 75902, 75903, 75904, 75905, 75906, 75907, 75908, 75909, 75910, 75911, 75912]
+    },
     "wheel": [
       {"item_id": 76266, "name_id": 133274, "icon_id": 5392, "job": 2},
       {"item_id": 76260, "name_id": 133268, "icon_id": 5395, "job": 2},
@@ -430,40 +293,40 @@
   },
   "source": [
     {
-      "kind": "reconstructed",
-      "evidence": "(R) Dark Spore Knight: model 478 (treesoldier_mushroom.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Mushroom Shambler: model 478 (treesoldier_mushroom.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Necrolaceous: model 478 (treesoldier_mushroom.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 33: scene bw_mo_mushrooms, 5 groups standing at the start, 1 coming later, the boss Necrolaceous last; every spot is the fork's."
-    },
-    {
       "kind": "client",
-      "evidence": "Card: Global.Text 4469, 92480, icon 9556 (the fork battle's own ids)."
+      "evidence": "Global.Text 4469/92480 (card and giant mushroom shambler), 92413/130721 (goals), 4656/20237 (defeat knights to bring out Necrolaceous), 92424/92432 (Dark Spore Blade Strike/Stump Stomp), 130597 (Necro Spore) and 424598 (chest refusal). Assets_manifest.txt:76343 lists bw_mo_mushrooms.gzne.z."
+    },
+    {
+      "kind": "video",
+      "evidence": "OrfNBeSJByM 0–18s: tunnel, small capped enemies and a knight by gold mushrooms; 20–48s: Dark Spore Knight, pale expanding impacts around 24/32/40s, −1188 and ability lockout. 54–78s: drop to three small shamblers, then through the lower tunnel. 80–106s: Fungus Golem, Necro Spore, skull, repeated −430 and 39 coins. 112–120s: chest blocked while attacked; 124–128s: chest and 39 coins."
+    },
+    {
+      "kind": "video",
+      "evidence": "OrfNBeSJByM 140–204s: return upstairs, bridge, capped group then knight, impacts around 188/196s. 208–276s: braziers to side branch, knight then golem and 39 coins. 288–378s: double back to fork, swarming caps, two red toothed plants at 312s, left then right knights. 384–420s: west pack, knight and golem. 422–428s: overlapping spore labels and two skulls. 440–448s: rear enemies and minimap clusters. 452–456s: no lives, Try Again, not a clear; no boss or victory card."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Dark Spore Depths rev 49154: enemy list, five Necro Spores, 334 Stars or less and six jobs’ bonus armor sets. Dark Spore Depths int.jpg: purple quadruped, clustered caps, two near and two distant knights around the pit. Nettleseed Pest.jpg: toothed red flower. Necro Spore.jpg: paired spiked stalks. Necrolaceous.jpg: large gold-capped green shambler."
+    },
+    {
+      "kind": "video",
+      "evidence": "OrfNBeSJByM 0–16s: two rim clusters flanking the first knight. 82–92s: a red double stalk next to the lower golem; the bonus counter changes from 0/5 at 102s to 1/5 at 108s. 302–304s: purple quadruped at the left knight. 312–314s: three lavender caps together behind the player by that knight and the red pests. 422–448s: two skulls do not mean two removals; the counter still shows 1/5 at 448s."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_mo_mushrooms needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14024*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
+      "evidence": "(R) Registered the minimap against the client bw_mo_mushrooms tiles (about 0.93 px/m in 1280×960 frames). Fitted the upper rim and left-fork groups to the pre-contact red marks and put three model 71 caps with the left knight. Rear red marks recur near X/Z 341/195 and 327/181 at 300–448s; assigned two existing caps, not additional enemies. Positions, facings, identities and roaming versus fixed starts are estimates. Collision heights use the walkable cave layer, not the roof."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
+      "evidence": "(R) Zone 1232 via entrances.json, fight 14024. Fitted minimap outlines and red clusters to L1612/combined/zone_1232.obs, checked heights on the appropriate floors. Start near the first filmed player position. Pack sizes, exact positions, facing, rear and pit composition are estimates, not spawn captures. No forced waves. One lower and two west spores near filmed poison; two more by rear mushroom props to complete the five, exact sites unseen. Boss and exit inferred in rear hall, not the filmed side branch. All knights, not bonus or trash, gate the boss per 4656."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
+      "evidence": "(R) Models.txt 71/72 capped Necrowarts, 72 also for the large boss (retain fork scale), 235 fungus bear, 160 man-eating fungus, 93 collectible mushrooms and 478 treesoldier_mushroom.adr for knights from the community-filled client. Names of small enemies, variants, sizes, ranks, aggro, movement and damage estimates need native comparison. Ordinary melee plus an approximately 8 s stomp; 792 × 1.5 fits −1188. One 430 hit per second per nearby active spore approximates the 88–92s and 424–428s health losses. No confirmed boss casts."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/dark_spore_depths.json, its notes page and the fork battle; under the id (14024) quests name."
+      "evidence": "(R) 39 coins attributed to golems and lower chest; chest presentation follows fight 13032. No extra flat coins assumed; 321 is listed for members only. Use the wiki star ceiling as job XP (Fanbyte differs) and match its bonus sets to the tier-five item pools in fight 14003. No observed completion amounts, item odds or score. Keep level gate, scoring and card icon from the fork."
     },
     {
       "kind": "wiki",

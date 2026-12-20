@@ -203,7 +203,7 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
             step.extend(hit.replies);
             facts.extend(hit.facts);
         }
-        // Stand clear of the door while fighting: walking into it also leaves.
+        // Start away from the exit, then approach it after the last kill.
         let tick = engine
             .tick([136.0, -0.5, 150.0], BRAWLER, now + 100)
             .unwrap();
@@ -239,6 +239,16 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     }
     let sizes: Vec<usize> = waves.iter().map(|(_, guids)| guids.len()).collect();
     assert_eq!(sizes, [6, 9, 10, 11], "the captured waves");
+    for packet in arrival.iter().chain(&replies).filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+        let npc = osfr_tools::startup_world::parse_add_npc(packet).unwrap();
+        if npc.actor_id == door {
+            continue;
+        }
+        let prominent = npc.actor_id == alpha;
+        assert_eq!(npc.hide_nameplate, u8::from(!prominent), "{}", npc.npc_name);
+        assert_eq!(npc.unknown_flag_41, u8::from(prominent), "{}", npc.npc_name);
+        assert_eq!(npc.name_scale, 0.0);
+    }
     assert!(
         waves[0].0 - 1_000 >= 7_400 && waves[0].0 - 1_000 <= 8_200,
         "the first wave 7.4 s in"
@@ -271,6 +281,13 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     friendly.extend(door.to_le_bytes());
     friendly.extend(1_i32.to_le_bytes());
     assert_eq!(replies[door_at + 1], friendly, "SetDisposition 1");
+    let exit_npc = osfr_tools::startup_world::parse_add_npc(add).unwrap();
+    assert_eq!((exit_npc.scale, exit_npc.hide_nameplate, exit_npc.interact_range), (1.2, 0, 125));
+    assert_eq!(exit_npc.unknown_float_51, 0.0, "use the session prompt radius");
+    let mut hover = vec![35, 0, 12, 0, 1, 0, 0, 0];
+    hover.extend(door.to_le_bytes());
+    hover.extend([1, 17, 0]);
+    assert!(replies.contains(&hover), "Exit must offer X or click");
     let run = engine.fight_run().unwrap();
     assert_eq!((run.kills, run.exit_is_open()), (37, true));
     assert!(facts.contains(&FightFact::Goal {
@@ -289,6 +306,18 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
 
     // Clicking the door ends the battle: results, the score, the pay.
     let exit = fight.exit_spot();
+    // Captured 35/10: 186 is NotificationImages' door, hidden overhead but on the minimap.
+    let mut marker = vec![35, 0, 10, 0, 1, 0, 0, 0];
+    marker.extend(door.to_le_bytes());
+    marker.push(0);
+    for word in [7_i32, 102, 186, 0, 4826, -1] {
+        marker.extend(word.to_le_bytes());
+    }
+    marker.extend([1, 0, 0, 0, 0, 1]);
+    assert!(!replies.contains(&marker));
+    let approach = engine.tick(exit, BRAWLER, now + 4_000).unwrap();
+    assert_eq!(approach.win_completed, None);
+    assert_eq!(approach.replies.iter().filter(|p| **p == marker).count(), 1);
     let won = engine
         .handle(
             &click(door),
@@ -307,7 +336,7 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     let rows = score_rows(&won.replies);
     assert_eq!(rows["scoreEnemiesDefeated"], (37, -1, 37 * 300));
     assert_eq!(rows["scorePlayerKnockouts"], (10, 10, 25_000));
-    assert_eq!(rows["scoreObjectives"], (1, 1, 5_000));
+    assert!(!rows.contains_key("scoreObjectives"), "client adds its goal row");
     assert_eq!(rows["scoreTimeBonus"].2, card.time_bonus as i32);
     assert_eq!(
         rows["scoreTotalScore"].2,

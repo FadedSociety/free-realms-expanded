@@ -30,6 +30,8 @@ mod combat_scale;
 mod npc_quest_chain;
 #[path = "support/packets.rs"]
 mod packets;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 
 use npc_quest_chain::{
     Fixture, character_at_for, coins, content_dir, content_position, counts, finish_quest,
@@ -216,6 +218,35 @@ fn player(fixture: &Fixture, guid: u64, position: [f32; 3]) -> Gameplay {
     game.initialize_world(&character_at_for(guid, 0, position), 0)
         .unwrap();
     game
+}
+
+/// The opening's finite world actors are separate from the regional selectors.
+#[test]
+fn the_opening_pack_advances_both_active_journals_once_per_arena_kill() {
+    let fixture = Fixture::for_character(A);
+    let encounters = npc_quest_chain::read_json(&fixture.path().join("encounters.json"));
+    let wolf = encounters["world_enemies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|enemy| enemy["definition_id"] == WOLF)
+        .expect("opening wolf");
+    let guid = wolf["guid"].as_u64().unwrap();
+    let position = serde_json::from_value(wolf["position"].clone()).unwrap();
+    let at = character_at_for(A, 0, position);
+    let mut game = player(&fixture, A, position);
+    let mut now = 1_000;
+    let mut arena = quest_battle::enter(&mut game, &at, guid, QUEST, &mut now);
+    assert_eq!(opening_counts(&game), [1, 1, 0]);
+    for kills in 1..=5 {
+        quest_battle::kill(&mut game, &mut arena, &mut now);
+        assert_eq!(opening_counts(&game), [1, 1, kills]);
+        assert_eq!(counts(&game, QUEST), [kills, 0]);
+    }
+    quest_battle::leave(&mut game, &arena, &mut now);
+    let restored = fixture.reload_serialized(&game);
+    assert_eq!(opening_counts(&restored), [1, 1, 5]);
+    assert_eq!(counts(&restored, QUEST), [5, 0]);
 }
 
 /// Production shared-field request: a basic attack on a field target.
@@ -690,11 +721,12 @@ fn the_existing_field_and_arena_suites_stay_green() {
         u64::from_le_bytes(hit[20..28].try_into().unwrap()),
         WOLF_GUID
     );
-    // The one-swing wolf has less health than a swing, and the dealt number is clamped to it.
-    assert_eq!(
-        u32::from_le_bytes(hit[28..32].try_into().unwrap()),
-        scaled(1).min(combat_scale::strike(BRAWLER, 1))
-    );
+    // The one-swing wolf has less health than a swing. The HUD still shows
+    // the full strike while shared health and the attack's HP field hit zero.
+    let basic = combat_scale::strike(BRAWLER, 1);
+    let displayed = u32::from_le_bytes(hit[28..32].try_into().unwrap());
+    assert_eq!(displayed, if hit[40] == 0 { basic } else { basic * 3 / 2 });
+    assert_eq!(field.health(WOLF_GUID), Some(0));
     assert_eq!(u32::from_le_bytes(hit[46..50].try_into().unwrap()), 0);
 }
 

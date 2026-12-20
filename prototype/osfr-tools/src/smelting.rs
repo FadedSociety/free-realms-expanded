@@ -4,6 +4,7 @@
 //! `transaction` atomically, and persist before committing either state. The
 //! movie reports its own play; these checks are not an authoritative simulation.
 use crate::activity_portal::OfferText;
+use crate::recipe_book::{assign_stat, has_ingredients};
 use crate::recipes::{CraftingJob, RecipeCatalog, RecipeFile};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -19,6 +20,59 @@ const PROFILE: i32 = 14;
 const MAX_CONTENT: u64 = 32 * 1024;
 const MAX_PAYLOAD: usize = 4096;
 const FIRST_INSTANCE: i32 = 77_000_001;
+
+/// `SmeltingGameClient.as` calls `SendGameWon(this.nTotalScore,10)` for every metal.
+pub const GAME_WON_QUANTITY_LITERAL: u32 = 10;
+/// `GameData.as` reports the actual mold performance divided by 20 here, not in GameWon.
+pub const STAT_GAME_QUANTITY: usize = 8;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Ore {
+    pub id: i32,
+    pub name: &'static str,
+    pub break_clicks: [i32; 3],
+    pub measure_percent: i32,
+    pub ml_per_ore: i32,
+}
+
+/// `SmeltingData.as` aBREAK_CLICKS, aORE_MEASURES and aML_PER_ORE, in movie ore order.
+pub const ORES: [Ore; 5] = [
+    Ore {
+        id: 1,
+        name: "Copper",
+        break_clicks: [1, 1, 1],
+        measure_percent: 65,
+        ml_per_ore: 50,
+    },
+    Ore {
+        id: 2,
+        name: "Tin",
+        break_clicks: [1, 1, 1],
+        measure_percent: 70,
+        ml_per_ore: 50,
+    },
+    Ore {
+        id: 3,
+        name: "Iron",
+        break_clicks: [2, 1, 1],
+        measure_percent: 75,
+        ml_per_ore: 50,
+    },
+    Ore {
+        id: 4,
+        name: "Silver",
+        break_clicks: [2, 2, 1],
+        measure_percent: 80,
+        ml_per_ore: 50,
+    },
+    Ore {
+        id: 5,
+        name: "Gold",
+        break_clicks: [3, 2, 1],
+        measure_percent: 85,
+        ml_per_ore: 50,
+    },
+];
 
 #[derive(Clone, Debug, Deserialize)]
 struct Content {
@@ -47,7 +101,7 @@ struct Phase {
     data: [i32; 11],
 }
 impl Phase {
-    fn row(&self, game_id: i32) -> String {
+    fn row(&self, game_id: i32, ore: Option<&Ore>) -> String {
         let mut values = vec![
             self.id,
             game_id,
@@ -58,7 +112,16 @@ impl Phase {
             self.end_id,
             self.stage_type,
         ];
-        values.extend(self.data);
+        let mut data = self.data;
+        match (self.stage_type, ore) {
+            (101, Some(ore)) => {
+                data[0] = ore.id;
+                data[2..4].copy_from_slice(&ore.break_clicks[..2]);
+            }
+            (102, Some(ore)) => data[0] = ore.measure_percent,
+            _ => {}
+        }
+        values.extend(data);
         values
             .iter()
             .map(i32::to_string)
@@ -121,6 +184,11 @@ pub struct SmeltingRun {
     pub round_stats: [[Option<f64>; 4]; 4],
     pub game_stats: [Option<f64>; 5],
     pub score: u32,
+    /// Optional cumulative ScoreSet checkpoints on either side of the mold stage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub furnace_score: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mold_score: Option<u32>,
 }
 
 /// Per-job alias of the shared completion transaction (`recipe_book::CraftTransaction`).
@@ -167,7 +235,7 @@ impl Smelting {
         {
             return Err(invalid("saved smelting recipe is unavailable"));
         }
-        Ok(Self {
+        let service = Self {
             content: Arc::new(content),
             offers: Arc::new(crate::activity_portal::offer_texts(directory)?),
             recipes,
@@ -175,7 +243,14 @@ impl Smelting {
             results_presented: false,
             rewards: Arc::new(crate::minigame::MinigameRewards::load(directory)?),
             wearer: 0,
-        })
+        };
+        if let Some(run) = &service.state.active {
+            // Old terminal runs may have no mold report. They can only close, not pay again.
+            if run.phase == SmeltingPhase::Playing || run.mold_score.is_some() {
+                service.validate_mold(run, (run.phase == SmeltingPhase::Won).then_some(run.score))?;
+            }
+        }
+        Ok(service)
     }
     pub fn state(&self) -> &SmeltingState {
         &self.state
@@ -215,6 +290,12 @@ impl Smelting {
             if a.instance_id < FIRST_INSTANCE
                 || a.instance_id >= state.next_instance_id
                 || a.score > 1_000_000_000
+                || a.furnace_score.is_some_and(|score| {
+                    score > 1_000_000_000 || a.round_stats[2].iter().any(Option::is_none)
+                })
+                || a.mold_score.is_some_and(|score| {
+                    score != a.score || a.round_stats[3].iter().any(Option::is_none)
+                })
                 || a.round_stats
                     .iter()
                     .flatten()
@@ -240,11 +321,15 @@ impl Smelting {
                 }
                 unfinished |= round.iter().any(Option::is_none);
             }
+            // Pre-checkpoint terminal saves accepted 0..10 here. They cannot settle again.
+            let terminal = matches!(a.phase, SmeltingPhase::Won | SmeltingPhase::Lost);
             for (kind, value) in a.game_stats.iter().enumerate() {
                 if let Some(value) = value {
                     if unfinished
                         || (kind != 0 && value.fract() != 0.0)
-                        || (kind == 4 && *value > 10.0)
+                        || (kind == 0 && !terminal && *value > 14_400.0)
+                        || (kind == STAT_GAME_QUANTITY - 4
+                            && if terminal { *value > 10.0 } else { !(1.0..=5.0).contains(value) })
                     {
                         return Err(invalid("invalid saved final smelting statistic"));
                     }
@@ -290,7 +375,7 @@ impl Smelting {
             .ok_or_else(|| invalid("unknown smelting recipe"))?;
         if !learned
             || recipe.job_rank.is_some_and(|required| job_rank < required)
-            || !has_ingredients(&recipe.consumes, available)
+            || !has_ingredients(recipe.consumes.iter().copied(), available)
         {
             return Err(invalid(
                 "smelting recipe is locked or ingredients are missing",
@@ -309,6 +394,8 @@ impl Smelting {
             round_stats: [[None; 4]; 4],
             game_stats: [None; 5],
             score: 0,
+            furnace_score: None,
+            mold_score: None,
         });
         self.results_presented = false;
         Ok(SmeltingOutcome {
@@ -435,7 +522,7 @@ impl Smelting {
         match fields.as_slice() {
             ["OnConnectMsg"] | ["FRServer_Connect"] => {}
             ["FRServer_ReadyForGameData"] => {
-                if matches!(a.phase, SmeltingPhase::Won | SmeltingPhase::Lost) {
+                if a.phase != SmeltingPhase::Playing {
                     return Ok(out);
                 }
                 // Reliable replies already retransmit. Re-appending phase
@@ -443,12 +530,18 @@ impl Smelting {
                 if a.data_sent {
                     return Ok(out);
                 }
+                // The catalog's Tin through Gold games are 134..137. Copper (77)
+                // and unbound recipes keep the prepared opening phase settings.
+                let ore = match game_id {
+                    134..=137 => Some(&ORES[(game_id - 133) as usize]),
+                    _ => None,
+                };
                 let mut messages = vec![format!("OnGameDataMsg\t{game_id}")];
                 messages.extend(
                     self.content
                         .phases
                         .iter()
-                        .map(|p| format!("OnPhaseDataMsg\t{}", p.row(game_id))),
+                        .map(|p| format!("OnPhaseDataMsg\t{}", p.row(game_id, ore))),
                 );
                 messages.push("OnDataComplete".into());
                 out.replies = messages
@@ -483,15 +576,18 @@ impl Smelting {
                     {
                         return Err(invalid("unordered or invalid smelting round"));
                     }
-                    a.round_stats[round][kind] = Some(value);
-                } else if stage == -1 && (4..=8).contains(&kind) {
+                    assign_stat(&mut a.round_stats[round][kind], value)?;
+                } else if stage == -1 && (4..=STAT_GAME_QUANTITY).contains(&kind) {
                     if a.round_stats.iter().any(|r| r.iter().any(Option::is_none))
                         || (kind != 4 && value.fract() != 0.0)
-                        || (kind == 8 && value > 10.0)
+                        || (kind == 4 && value > 14_400.0)
                     {
                         return Err(invalid("invalid final smelting statistics"));
                     }
-                    a.game_stats[kind - 4] = Some(value);
+                    assign_stat(&mut a.game_stats[kind - 4], value)?;
+                    if kind == STAT_GAME_QUANTITY {
+                        self.validate_mold(a, None)?;
+                    }
                 } else {
                     return Err(invalid("unknown smelting statistic"));
                 }
@@ -501,12 +597,33 @@ impl Smelting {
                 if matches!(a.phase, SmeltingPhase::Won | SmeltingPhase::Lost) {
                     return Ok(out);
                 }
+                if !a.data_sent {
+                    return Err(invalid("smelting score before data"));
+                }
+                let checkpoint = if a.round_stats[3].iter().all(Option::is_some) {
+                    Some(&mut a.mold_score)
+                } else if a.round_stats[2].iter().all(Option::is_some)
+                    && a.round_stats[3].iter().all(Option::is_none)
+                {
+                    Some(&mut a.furnace_score)
+                } else {
+                    None
+                };
+                if let Some(slot) = checkpoint {
+                    if slot.is_some_and(|old| old != score) {
+                        return Err(invalid("smelting score replay changed value"));
+                    }
+                    *slot = Some(score);
+                }
+                if a.mold_score.is_some() {
+                    self.validate_mold(a, None)?;
+                }
                 a.score = score;
             }
             ["FRServer_GameWon", score, quantity] => {
                 let score = parse_score(score)?;
                 let quantity: u32 = quantity.parse().map_err(invalid)?;
-                if quantity > 10 {
+                if quantity != GAME_WON_QUANTITY_LITERAL {
                     return Err(invalid("invalid reported smelting quantity"));
                 }
                 if a.phase == SmeltingPhase::Won {
@@ -517,6 +634,7 @@ impl Smelting {
                 {
                     return Err(invalid("smelting victory before four rounds"));
                 }
+                self.validate_mold(a, Some(score))?;
                 a.phase = SmeltingPhase::Won;
                 a.score = score;
                 next.completed = next
@@ -524,6 +642,8 @@ impl Smelting {
                     .checked_add(1)
                     .ok_or_else(|| invalid("smelting count overflow"))?;
                 let recipe = self.selected_recipe();
+                // The five-bar recipe is the settlement authority. The opening
+                // grants only one batch of ore and requires all five bars.
                 out.transaction = Some(SmeltingTransaction {
                     consumes: recipe.consumes.clone(),
                     grants: vec![(recipe.product_definition_id, recipe.product_quantity)],
@@ -576,6 +696,38 @@ impl Smelting {
         out.changed = self.state != next;
         self.state = next;
         Ok(out)
+    }
+
+    fn validate_mold(&self, run: &SmeltingRun, final_score: Option<u32>) -> io::Result<()> {
+        let bars = run.game_stats[STAT_GAME_QUANTITY - 4];
+        let max = self
+            .selected_recipe()
+            .product_quantity
+            .min(self.content.phases[0].data[1] as u32);
+        if bars.is_some_and(|n| !(1.0..=f64::from(max)).contains(&n))
+            || (final_score.is_some() && bars.is_none())
+        {
+            return Err(invalid("invalid or missing smelting mold quantity"));
+        }
+        let Some(score) = final_score.or(run.mold_score) else {
+            return Ok(());
+        };
+        let points = self.content.phases[3].data[1] as u32;
+        if run.mold_score.is_some_and(|reported| reported != score)
+            || bars.is_some_and(|n| score < n as u32 * points)
+        {
+            return Err(invalid("inconsistent smelting mold score"));
+        }
+        if let Some(base) = run.furnace_score {
+            let gain = score.saturating_sub(base);
+            if gain % points != 0
+                || !(1..=max).contains(&(gain / points))
+                || bars.is_some_and(|n| n as u32 != gain / points)
+            {
+                return Err(invalid("smelting mold increment does not match ingots"));
+            }
+        }
+        Ok(())
     }
 
     /// The player's gender (1 boy, 2 girl), so the next craft's wheel shows and lands on what
@@ -823,17 +975,6 @@ fn load_recipes(directory: &Path) -> io::Result<HashMap<String, Recipe>> {
     Ok(recipes)
 }
 
-fn has_ingredients(required: &[(i32, u32)], available: &[(i32, u32)]) -> bool {
-    required.iter().all(|(definition, needed)| {
-        available
-            .iter()
-            .filter(|(id, _)| id == definition)
-            .map(|(_, count)| u64::from(*count))
-            .sum::<u64>()
-            >= u64::from(*needed)
-    })
-}
-
 fn header_with_game(sub: u8, id: i32, game_id: i32) -> Vec<u8> {
     let mut b = 39_u16.to_le_bytes().to_vec();
     b.push(sub);
@@ -954,6 +1095,8 @@ mod ordinary_quit {
                 round_stats: [[Some(0.0), Some(0.0), Some(0.0), Some(1.0)]; 4],
                 game_stats: [Some(4.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0)],
                 score: 900,
+                furnace_score: None,
+                mold_score: None,
             }),
         }
     }
@@ -975,6 +1118,8 @@ mod ordinary_quit {
                 ],
                 game_stats: [None; 5],
                 score: 0,
+                furnace_score: None,
+                mold_score: None,
             }),
         }
     }

@@ -64,8 +64,9 @@ impl Gameplay {
                 quantity_available: 0,
                 members_only: false,
                 field_7: 0,
-                // (R) The SC row's FirstItemId (`MerchantSellSC_DS.FirstItemId`): its one item.
-                first_item_id: listing.item_id.cast_unsigned(),
+                // MerchantSellSC_DS.FirstItemId names the first delivered item, not the pack.
+                first_item_id: shop.sc_catalogue().entries(listing.item_id)
+                    .next().map_or(0, |(id, _)| id.cast_unsigned()),
                 available_tint_group_id: 0,
                 can_buy: true,
             })

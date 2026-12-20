@@ -151,6 +151,53 @@ fn a_bot_slide_tackle_steals_the_ball_and_knocks_the_carrier_down() {
     );
 }
 
+#[test]
+fn a_turn_into_a_defender_can_be_tackled_before_the_next_ball_update() {
+    let (mut game, bots) = match_with_bots();
+    soccer_bots::line_up(&mut game, &bots).unwrap();
+    place_human(&mut game, CENTRE, 1);
+    game.advance(0.25).unwrap();
+    assert_eq!(game.possession(), Some(HUMAN));
+    let (trailing, defender) = (0x104, 0x106);
+    // The old chaser was closest before the player sprinted two metres.
+    // The defender is now one metre ahead, less than CHASE_SWITCH closer.
+    game.place_server_player(trailing, [CENTRE[0] + 0.9, 0.0, CENTRE[2]]).unwrap();
+    game.place_server_player(defender, [CENTRE[0] - 3.0, 0.0, CENTRE[2]]).unwrap();
+    place_human(&mut game, [CENTRE[0] - 2.0, 0.0, CENTRE[2]], 2);
+    let mut memory = BTreeMap::new();
+    memory.insert(trailing, soccer_bots::BotMemory { chasing: true, ..Default::default() });
+    let events = soccer_bots::step(&mut game, &bots, &mut memory, 0.05).unwrap();
+    assert!(events.iter().any(|event| matches!(
+        event, BotEvent::Tackled { tackler, victim: HUMAN } if *tackler == defender
+    )));
+    assert_eq!(game.possession(), Some(defender));
+}
+
+#[test]
+fn beaten_defenders_track_back_without_stealing_during_a_juke() {
+    let (mut game, bots) = match_with_bots();
+    soccer_bots::line_up(&mut game, &bots).unwrap();
+    place_human(&mut game, CENTRE, 1);
+    game.advance(0.25).unwrap();
+    let defender = 0x104;
+    let mut memory = BTreeMap::new();
+    for side in [-1.0, 1.0] {
+        let at = [CENTRE[0] + side, 0.0, CENTRE[2]];
+        game.place_server_player(defender, at).unwrap();
+        soccer_bots::juke(&mut memory, HUMAN, game.server_time());
+        soccer_bots::step(&mut game, &bots, &mut memory, 0.1).unwrap();
+        let after = game.player(defender).unwrap().position.unwrap();
+        if side < 0.0 {
+            assert_eq!(after, at, "already goal-side, hold off");
+        } else {
+            assert!(after[0] < at[0], "recover after being passed");
+            assert!(at[0] - after[0] <= soccer_bots::SPRINT_SPEED * 0.1 + 0.001);
+        }
+        assert_eq!(game.possession(), Some(HUMAN));
+        game.advance(0.1).unwrap();
+    }
+}
+
 /// Review fix: a tackled bot waits out the cooldown too, so the ball cannot ping-pong between
 /// two bots on consecutive steps.
 #[test]
@@ -323,6 +370,62 @@ fn a_keeper_saves_without_leaping_across() {
     );
 }
 
+#[test]
+fn a_keeper_clears_when_the_last_outlet_leaves_during_the_hold() {
+    let mut settings = config();
+    settings.kickoff_spawn[0] += 25.8;
+    let mut game = Authority::new(settings).unwrap();
+    let keeper = 0x103;
+    game.register(keeper, 0, KEEPER_SLOT).unwrap();
+    game.register(HUMAN, 0, 0).unwrap();
+    game.place_server_player(keeper, settings.kickoff_spawn).unwrap();
+    game.place_server_player(HUMAN, CENTRE).unwrap();
+    game.kickoff().unwrap();
+    game.advance(0.05).unwrap();
+    assert_eq!(game.possession(), Some(keeper));
+    let keepers = BTreeSet::from([keeper]);
+    let mut memory = BTreeMap::new();
+    let mut events = Vec::new();
+    for _ in 0..8 {
+        let step = soccer_bots::step(&mut game, &keepers, &mut memory, 0.25).unwrap();
+        if goalie_states(&step).contains(&soccer_bots::BALL_IN_HAND) {
+            game.unregister(HUMAN).unwrap();
+        }
+        events.extend(step);
+        if game.possession().is_none() {
+            break;
+        }
+        game.advance(0.25).unwrap();
+    }
+    assert_eq!(goalie_states(&events), [soccer_bots::BALL_IN_HAND, soccer_bots::THROW]);
+    assert_eq!(game.possession(), None);
+    assert_eq!(game.live_pass(), None);
+    assert!(game.ball_velocity()[0] * game.attack_sign(0) > 0.0);
+}
+
+#[test]
+fn a_defender_cuts_across_the_lane_to_intercept_a_fast_pass() {
+    let (mut game, _) = match_with_bots();
+    let (target, defender) = (0x101, 0x104);
+    place_human(&mut game, CENTRE, 1);
+    game.place_server_player(target, [CENTRE[0] + 12.0, 0.0, CENTRE[2]]).unwrap();
+    game.place_server_player(defender, [CENTRE[0] + 4.0, 0.0, CENTRE[2] + 3.1]).unwrap();
+    game.advance(0.05).unwrap();
+    game.apply(HUMAN, game.server_time(), Intent::Kick {
+        player: HUMAN,
+        sequence: 2,
+        kind: KickKind::Pass,
+        direction: [1.0, 0.0, 0.0],
+        power: 30.0,
+        target: Some(target),
+    }).unwrap();
+    soccer_bots::step(&mut game, &BTreeSet::from([defender]), &mut BTreeMap::new(), 0.25).unwrap();
+    assert_eq!(game.possession(), None, "prediction is not a touch");
+    game.advance(0.25).unwrap();
+    assert_eq!(game.possession(), Some(defender));
+    assert_eq!(game.live_pass(), None);
+}
+
 /// L955: a pass's target runs to meet the ball and takes it. Before, only the team's nearest bot
 /// moved and the target stood still (owner: passes never reached a team-mate).
 #[test]
@@ -332,6 +435,10 @@ fn a_pass_target_runs_to_meet_the_ball() {
     place_human(&mut game, CENTRE, 1);
     game.advance(0.02).unwrap();
     assert_eq!(game.possession(), Some(HUMAN));
+    // Keep this slow pass unopposed: the opposing kickoff forward can now cut it out
+    // before the receiver arrives. Both sides still run the full formation.
+    game.place_server_player(0x104, [CENTRE[0] - 10.0, 0.0, CENTRE[2]])
+        .unwrap();
     let target = 0x102;
     let start = game.player(target).unwrap().position.unwrap();
     let now = game.server_time();
@@ -500,6 +607,8 @@ fn toughness_shortens_the_knockdown_a_tackle_gives() {
         if events.iter().any(|event| matches!(event, BotEvent::Tackled { .. })) {
             let down = memory[&HUMAN].down_until - now;
             assert!((down - soccer_bots::KNOCKDOWN / 2.0).abs() < 1e-4, "{down}");
+            assert!(!soccer_bots::juke(&mut memory, HUMAN, now), "still down");
+            assert!(soccer_bots::juke(&mut memory, HUMAN, now + down), "back on their feet");
             return;
         }
         game.advance(0.25).unwrap();

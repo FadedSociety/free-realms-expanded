@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 75450,
   "description_id": 77891,
-  "icon_id": 310,
+  "icon_id": 660,
   "difficulty": 2,
   "entry": {
     "starter": {
@@ -560,6 +560,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 660 (icon_ui_combatstart_panelgraphic_bandithideout.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 75450 'Thugawug Thug!' (title, the starter's own name), 77891 (card), 77893 (goal); icon 310. Local Hero's own block: 389186 'These thugawugs stole my bag!', 389192 'Defeat the Thugawug Thug in south Greenwood Forest', 389194 'He's the leader of these unruly thugawugs'."

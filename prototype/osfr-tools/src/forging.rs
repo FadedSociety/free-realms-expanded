@@ -128,6 +128,9 @@ pub struct ForgingRun {
     pub wall_ms: u32,
     pub paused: bool,
     pub chains: u32,
+    /// Old saves cannot reconstruct their longest chain from the number of moves.
+    #[serde(default)]
+    pub longest_chain: u32,
     pub reshuffles: u32,
     pub end_sent: bool,
 }
@@ -179,9 +182,16 @@ impl Forging {
         if let Some(a) = &state.active {
             validate_run(a, &content.board)?;
         }
+        let mut offers = crate::activity_portal::offer_texts(directory)?;
+        // PC MiniGameData 1047 is an anvil recipe, not a Games window tile.
+        offers.entry(1047).or_insert(OfferText {
+            name_id: 1813,
+            description_id: 22054,
+            difficulty: 1,
+        });
         Ok(Self {
             content: Arc::new(content),
-            offers: Arc::new(crate::activity_portal::offer_texts(directory)?),
+            offers: Arc::new(offers),
             recipes,
             state,
             results_presented: false,
@@ -303,6 +313,7 @@ impl Forging {
             wall_ms: 0,
             paused: true,
             chains: 0,
+            longest_chain: 0,
             reshuffles: 0,
             end_sent: false,
         };
@@ -514,6 +525,7 @@ impl Forging {
                         }
                         let chain = coordinates(list)?;
                         validate_chain(a, &chain, &self.content.board)?;
+                        a.longest_chain = a.longest_chain.max(chain.len() as u32);
                         for &(x, y) in &chain {
                             a.board[y * SIDE + x] = 0;
                         }
@@ -651,7 +663,7 @@ impl Forging {
                             grants: vec![(recipe.product_definition_id, recipe.product_quantity)],
                             experience_points: recipe.experience_points,
                         });
-                        out.payout = self.win_payout(a.instance_id);
+                        out.payout = self.win_payout(a);
                     }
                 }
                 ["FRServer_GameOver"] => {
@@ -713,10 +725,13 @@ impl Forging {
     }
 
     /// A won craft's coins and wheel slot; `None` for a recipe the table does not list.
-    fn win_payout(&self, instance_id: i32) -> Option<crate::minigame::WinPayout> {
+    fn win_payout(&self, run: &ForgingRun) -> Option<crate::minigame::WinPayout> {
         let recipe = self.rewards.recipe(self.recipe_key())?;
-        let mut payout = crate::minigame::WinPayout { coins: recipe.coins, ..Default::default() };
-        if let Some(prize) = self.wheel().and_then(|wheel| wheel.prize(instance_id)) {
+        let mut payout = crate::minigame::WinPayout {
+            coins: recipe.forging_coins(run.longest_chain, run.score),
+            ..Default::default()
+        };
+        if let Some(prize) = self.wheel().and_then(|wheel| wheel.prize(run.instance_id)) {
             payout.add_prize(&prize);
         }
         Some(payout)
@@ -1106,6 +1121,10 @@ fn validate_run(a: &ForgingRun, c: &BoardConfig) -> io::Result<()> {
         if a.board.len() != CELLS
             || !(50..=70).contains(&a.tile_queue.len())
             || a.collected > c.quota
+            || (a.longest_chain != 0
+                && (a.chains == 0
+                    || !(3..=(c.width * c.height) as u32).contains(&a.longest_chain)
+                    || a.score < 400 + (a.longest_chain - 3) * 200))
             || a.tile_queue
                 .iter()
                 .any(|v| *v != COLLECTABLE && !c.selectable_types.contains(&v.saturating_sub(400)))
@@ -1133,6 +1152,7 @@ fn validate_run(a: &ForgingRun, c: &BoardConfig) -> io::Result<()> {
         || a.collected != 0
         || a.score != 0
         || a.chains != 0
+        || a.longest_chain != 0
         || a.reshuffles != 0
     {
         return Err(invalid("forging snapshot started prematurely"));
@@ -1372,6 +1392,7 @@ mod ordinary_quit {
                 wall_ms: 20_000,
                 paused: true,
                 chains: 2,
+                longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,
             }),
@@ -1396,6 +1417,7 @@ mod ordinary_quit {
                 wall_ms: 180_000,
                 paused: false,
                 chains: 0,
+                longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,
             }),

@@ -4,27 +4,14 @@
   "kind": "dungeon",
   "title_id": 71771,
   "description_id": 76413,
-  "icon_id": 310,
+  "icon_id": 9551,
   "difficulty": 1,
   "entry": {
     "interact": {
       "npc_guid": 100000046215
     }
   },
-  "place": {
-    "zone": 1204,
-    "arena": "bs_cracked_claw_caverns",
-    "arrive": [
-      115.99,
-      41.24,
-      229.02
-    ],
-    "exit_door": [
-      160.72,
-      42.27,
-      328.43
-    ]
-  },
+  "place": {"zone": 1204, "arena": "bs_cracked_claw_caverns", "arrive": [234, 43.05, 205], "exit_door": [139.43, 40.04, 245.3], "heading": [0.78, 0.0, 0.626], "fall_below": 28.0, "exit_requires_use": true},
   "rules": {
     "knockouts": 15,
     "group_max": 4,
@@ -39,190 +26,1225 @@
     }
   },
   "kinds": {
-    "cracked_claw": {
-      "definition_id": 950016,
-      "name": "Cracked Claw",
-      "name_id": 76410,
-      "model_id": 677,
-      "rank": "dungeon_boss",
-      "boss": true
-    },
+    "cracked_claw": {"definition_id": 950016, "name": "Cracked Claw", "name_id": 76410, "model_id": 677, "rank": "dungeon_boss", "max_health": 5320, "boss": true, "nameplate": "prominent", "overhead_effect_id": 5569, "boss_bar_hit_to_results": true},
+    "cray_egg": {"definition_id": 1400704, "name": "Cray Egg", "name_id": 130682, "model_id": 682, "rank": "object", "max_health": 1, "scale": 4.5, "nameplate": "hidden", "death_effect_id": 15248, "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}},
+    "crayling": {"definition_id": 1400705, "name": "Crayling", "name_id": 76486, "model_id": 471, "rank": "minion", "scale": 0.46, "nameplate": "hidden", "wake_effect_id": 5196},
     "elder_swamp_cray": {
       "definition_id": 930078,
       "name": "Elder Swamp Cray",
       "name_id": 75949,
-      "model_id": 677,
-      "rank": "boss"
+      "model_id": 471,
+      "rank": "boss",
+      "nameplate": "prominent",
+      "scale": 1.3
     },
-    "ocean_cray": {
-      "definition_id": 930074,
-      "name": "Cray",
-      "name_id": 90007,
-      "model_id": 470,
-      "rank": "normal"
+    "swamp_cray": {
+      "definition_id": 930075,
+      "name": "Swamp Cray",
+      "name_id": 75947,
+      "model_id": 471,
+      "rank": "normal",
+      "nameplate": "prominent"
+    },
+    "swamp_cray_broodling": {
+      "definition_id": 1400706,
+      "name": "Swamp Cray Broodling",
+      "name_id": 421183,
+      "model_id": 471,
+      "rank": "normal",
+      "nameplate": "prominent"
+    },
+    "giant_toad": {
+      "definition_id": 930059,
+      "name": "Giant Toad",
+      "name_id": 433528,
+      "model_id": 141,
+      "rank": "normal",
+      "nameplate": "prominent"
+    },
+    "bones": {
+      "definition_id": 1400701,
+      "name": "Lost Explorer Bones",
+      "name_id": 139359,
+      "model_id": 725,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true
+      }
+    },
+    "lost_explorer": {
+      "definition_id": 1400702,
+      "name": "Lost Explorer",
+      "name_id": 139363,
+      "model_id": 10,
+      "rank": "normal",
+      "wake_effect_id": 5332,
+      "behaviour": {
+        "mode": "melee",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "materialize",
+            "when": {
+              "spawned": {
+                "after_ms": 2500
+              }
+            },
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee"
+                }
+              }
+            ],
+            "once": true
+          }
+        ]
+      },
+      "nameplate": "prominent"
+    },
+    "spotted_toad": {
+      "definition_id": 930059,
+      "name": "Giant Toad",
+      "name_id": 433528,
+      "model_id": 141,
+      "rank": "normal",
+      "texture_alias": "poisonous",
+      "nameplate": "prominent"
+    },
+    "frog_log": {
+      "definition_id": 1400703,
+      "name": "Frog Log",
+      "name_id": 422830,
+      "model_id": 1916,
+      "rank": "object",
+      "death_effect_id": 16297,
+      "overhead_effect_id": 16391,
+      "target_radius": 2.5,
+      "max_health": 2000,
+      "nameplate": "normal"
+    },
+    "green_toad": {
+      "definition_id": 930059,
+      "name": "Giant Toad",
+      "name_id": 433528,
+      "model_id": 141,
+      "rank": "normal",
+      "texture_alias": "green",
+      "nameplate": "prominent"
     }
   },
   "actors": {
-    "a1": {
-      "definition": "ocean_cray",
+    "entry_1": {
+      "definition": "giant_toad",
       "at": [
-        139.87,
+        252,
+        41.34,
+        220
+      ]
+    },
+    "entry_2": {
+      "definition": "giant_toad",
+      "at": [
+        252,
+        40.93,
+        227
+      ]
+    },
+    "entry_3": {
+      "definition": "spotted_toad",
+      "at": [
+        258,
+        41.18,
+        220
+      ]
+    },
+    "entry_4": {
+      "definition": "spotted_toad",
+      "at": [
+        258,
+        40.75,
+        228
+      ]
+    },
+    "entry_5": {
+      "definition": "giant_toad",
+      "at": [
+        255,
+        41.02,
+        224
+      ]
+    },
+    "entry_6": {
+      "definition": "giant_toad",
+      "at": [
+        259,
+        40.92,
+        224
+      ]
+    },
+    "bend_1": {
+      "definition": "spotted_toad",
+      "at": [
+        241,
+        41.1,
+        231
+      ]
+    },
+    "bend_2": {
+      "definition": "giant_toad",
+      "at": [
+        239,
+        41.2,
+        229
+      ]
+    },
+    "bend_3": {
+      "definition": "spotted_toad",
+      "at": [
+        230,
+        40.87,
+        235
+      ]
+    },
+    "bend_4": {
+      "definition": "spotted_toad",
+      "at": [
+        222,
+        40.2,
+        235
+      ]
+    },
+    "bend_5": {
+      "definition": "giant_toad",
+      "at": [
+        239,
+        41.13,
+        233
+      ]
+    },
+    "bend_6": {
+      "definition": "spotted_toad",
+      "at": [
+        224,
+        40.47,
+        231
+      ]
+    },
+    "pool_1": {
+      "definition": "swamp_cray_broodling",
+      "at": [
+        233.5,
+        30.09,
+        281.6
+      ],
+      "tint_alias": "purple"
+    },
+    "pool_2": {
+      "definition": "swamp_cray_broodling",
+      "at": [
+        236,
+        30.08,
+        284.4
+      ],
+      "tint_alias": "teal"
+    },
+    "pool_3": {
+      "definition": "swamp_cray",
+      "at": [
+        234.6,
+        30.04,
+        289.4
+      ],
+      "tint_alias": "pea"
+    },
+    "pool_4": {
+      "definition": "swamp_cray",
+      "at": [
+        230,
+        30.02,
+        288
+      ],
+      "tint_alias": "blue"
+    },
+    "pool_5": {
+      "definition": "swamp_cray",
+      "at": [
+        227.9,
+        30.09,
+        286.6
+      ],
+      "tint_alias": "blue"
+    },
+    "pool_6": {
+      "definition": "swamp_cray_broodling",
+      "at": [
+        227.2,
+        30.11,
+        282.7
+      ],
+      "tint_alias": "pea"
+    },
+    "pool_7": {
+      "definition": "swamp_cray",
+      "at": [
+        221.8,
+        30.04,
+        294
+      ],
+      "tint_alias": "blue"
+    },
+    "narrows_1": {
+      "definition": "elder_swamp_cray",
+      "at": [
+        202,
+        29.88,
+        276
+      ],
+      "tint_alias": "gold"
+    },
+    "narrows_2": {
+      "definition": "swamp_cray",
+      "at": [
+        188,
+        29.91,
+        284
+      ],
+      "tint_alias": "blue"
+    },
+    "narrows_3": {
+      "definition": "swamp_cray",
+      "at": [
+        182,
+        29.9,
+        282
+      ],
+      "tint_alias": "purple"
+    },
+    "narrows_4": {
+      "definition": "swamp_cray",
+      "at": [
+        181,
+        29.94,
+        286
+      ],
+      "tint_alias": "purple"
+    },
+    "narrows_5": {
+      "definition": "swamp_cray",
+      "at": [
+        178,
+        29.99,
+        288
+      ],
+      "tint_alias": "blue"
+    },
+    "rise_1": {
+      "definition": "swamp_cray",
+      "at": [
+        169,
+        40.75,
+        317
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_2": {
+      "definition": "swamp_cray",
+      "at": [
+        165,
+        39.96,
+        315
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_3": {
+      "definition": "swamp_cray",
+      "at": [
+        162,
+        39.06,
+        313
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_4": {
+      "definition": "swamp_cray",
+      "at": [
+        158,
+        39.74,
+        314
+      ],
+      "tint_alias": "blue"
+    },
+    "west_1": {
+      "definition": "swamp_cray",
+      "at": [
+        147,
+        39.94,
+        280
+      ],
+      "tint_alias": "blue"
+    },
+    "west_2": {
+      "definition": "swamp_cray",
+      "at": [
+        142,
+        40.07,
+        286
+      ],
+      "tint_alias": "pea"
+    },
+    "west_3": {
+      "definition": "swamp_cray",
+      "at": [
+        143,
+        40.39,
+        278
+      ],
+      "tint_alias": "blue"
+    },
+    "west_4": {
+      "definition": "swamp_cray",
+      "at": [
+        138,
+        40.36,
+        291
+      ],
+      "tint_alias": "pea"
+    },
+    "west_5": {
+      "definition": "swamp_cray",
+      "at": [
+        137,
+        40.81,
+        282
+      ],
+      "tint_alias": "blue"
+    },
+    "west_6": {
+      "definition": "swamp_cray",
+      "at": [
+        133,
+        40.97,
+        287
+      ],
+      "tint_alias": "pea"
+    },
+    "crossing_1": {
+      "definition": "swamp_cray",
+      "at": [
+        168.3,
+        40.07,
+        261.8
+      ],
+      "tint_alias": "blue"
+    },
+    "crossing_2": {
+      "definition": "swamp_cray",
+      "at": [
+        163,
+        40.05,
+        265.6
+      ],
+      "tint_alias": "pea"
+    },
+    "crossing_3": {
+      "definition": "swamp_cray",
+      "at": [
+        161,
+        40.05,
+        259
+      ],
+      "tint_alias": "teal"
+    },
+    "crossing_4": {
+      "definition": "swamp_cray",
+      "at": [
+        161,
+        40.05,
+        270.5
+      ],
+      "tint_alias": "pea"
+    },
+    "crossing_5": {
+      "definition": "swamp_cray",
+      "at": [
+        156,
+        40.05,
+        264
+      ],
+      "tint_alias": "blue"
+    },
+    "crossing_6": {
+      "definition": "swamp_cray",
+      "at": [
+        153,
+        40.05,
+        261.5
+      ],
+      "tint_alias": "teal"
+    },
+    "crossing_7": {
+      "definition": "swamp_cray",
+      "at": [
+        155,
+        40.14,
+        256.5
+      ],
+      "tint_alias": "blue"
+    },
+    "crossing_8": {
+      "definition": "swamp_cray",
+      "at": [
+        161,
+        40.08,
+        252.7
+      ],
+      "tint_alias": "purple"
+    },
+    "bridge_1": {
+      "definition": "swamp_cray",
+      "at": [
+        184,
+        40.09,
+        263
+      ],
+      "tint_alias": "blue"
+    },
+    "bridge_2": {
+      "definition": "swamp_cray",
+      "at": [
+        188,
         40.34,
-        243.23
+        256
       ],
-      "heading": -2.159,
-      "tags": [
-        "guards"
-      ]
+      "tint_alias": "teal"
     },
-    "a2": {
+    "bridge_3": {
+      "definition": "swamp_cray",
+      "at": [
+        190,
+        40.11,
+        262
+      ],
+      "tint_alias": "blue"
+    },
+    "bridge_4": {
+      "definition": "swamp_cray",
+      "at": [
+        194,
+        40.39,
+        252
+      ],
+      "tint_alias": "purple"
+    },
+    "bridge_5": {
+      "definition": "swamp_cray",
+      "at": [
+        195,
+        40.07,
+        259
+      ],
+      "tint_alias": "blue"
+    },
+    "approach_1": {
       "definition": "elder_swamp_cray",
       "at": [
-        136.95,
-        40.0,
-        244.4
+        140,
+        40.54,
+        242
       ],
-      "heading": -2.438,
-      "tags": [
-        "guards"
-      ]
+      "tint_alias": "gold"
     },
-    "a3": {
-      "definition": "ocean_cray",
+    "approach_2": {
+      "definition": "swamp_cray",
       "at": [
-        134.65,
-        40.06,
-        242.13
+        137.5,
+        40.71,
+        238
       ],
-      "heading": -2.484,
-      "tags": [
-        "guards"
-      ]
+      "tint_alias": "pea"
     },
-    "a4": {
-      "definition": "elder_swamp_cray",
+    "approach_3": {
+      "definition": "swamp_cray",
       "at": [
-        158.33,
-        40.0,
-        263.11
-      ],
-      "heading": -0.627,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a5": {
-      "definition": "ocean_cray",
-      "at": [
-        157.54,
-        40.0,
-        266.16
-      ],
-      "heading": 2.96,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a6": {
-      "definition": "elder_swamp_cray",
-      "at": [
-        153.85,
-        40.0,
-        264.86
-      ],
-      "heading": 1.879,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a7": {
-      "definition": "ocean_cray",
-      "at": [
-        144.61,
+        133,
         40.35,
-        297.73
+        242
       ],
-      "heading": -3.121,
-      "tags": [
-        "guards"
-      ]
+      "tint_alias": "blue"
     },
-    "a8": {
-      "definition": "elder_swamp_cray",
+    "approach_4": {
+      "definition": "swamp_cray",
       "at": [
-        143.91,
-        40.04,
-        293.92
+        136,
+        40.36,
+        246
       ],
-      "heading": 3.121,
-      "tags": [
-        "guards"
-      ]
+      "tint_alias": "pea"
     },
-    "a9": {
-      "definition": "ocean_cray",
+    "pearls_1": {"definition": "cray_egg", "at": [118.4, 41.52, 240.39]},
+    "pearls_2": {"definition": "cray_egg", "at": [114.35, 41.52, 236.19]},
+    "crayling_2": {"definition": "crayling", "at": [114.35, 41.0, 236.19], "dormant": true, "tint_alias": "red"},
+    "pearls_3": {"definition": "cray_egg", "at": [111.25, 41.8, 232.35]},
+    "crayling_3": {"definition": "crayling", "at": [111.25, 41.28, 232.35], "dormant": true, "tint_alias": "red"},
+    "pearls_4": {"definition": "cray_egg", "at": [114.16, 41.52, 224.04]},
+    "crayling_4": {"definition": "crayling", "at": [114.16, 41.0, 224.04], "dormant": true, "tint_alias": "red"},
+    "pearls_5": {"definition": "cray_egg", "at": [120.08, 41.52, 222.09]},
+    "crayling_5": {"definition": "crayling", "at": [120.08, 41.0, 222.09], "dormant": true, "tint_alias": "red"},
+    "pearls_6": {"definition": "cray_egg", "at": [124.88, 41.8, 226.6]},
+    "crayling_6": {"definition": "crayling", "at": [124.88, 41.28, 226.6], "dormant": true, "tint_alias": "red"},
+    "pearls_7": {"definition": "cray_egg", "at": [125.72, 41.53, 229.22]},
+    "crayling_7": {"definition": "crayling", "at": [125.72, 41.01, 229.22], "dormant": true, "tint_alias": "red"},
+    "pearls_8": {"definition": "cray_egg", "at": [128.5, 41.66, 232.07]},
+    "crayling_8": {"definition": "crayling", "at": [128.5, 41.14, 232.07], "dormant": true, "tint_alias": "red"},
+    "boss": {"definition": "cracked_claw", "at": [118.78, 41.28, 231.49], "heading": 0.97, "boss": true, "scale": 1, "dormant": true},
+    "tunnel": {
+      "definition": "frog_log",
       "at": [
-        141.9,
-        40.38,
-        296.48
+        130,
+        41.24,
+        289
       ],
-      "heading": 3.013,
+      "heading": 1.8,
       "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "cracked_claw",
-      "at": [
-        160.24,
-        40.5,
-        319.11
+        "tunnel"
       ],
-      "heading": -2.468,
-      "boss": true,
-      "scale": 1,
-      "dormant": true
-    }
-  },
-  "points": {
-    "w1_elder_swamp_cray": [
-      [
-        157.87,
-        40.18,
-        317.11
-      ]
-    ],
-    "w1_swamp_cray": [
-      [
-        164.17,
-        39.89,
-        316.42
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "elder_swamp_cray",
-          "count": 1,
-          "at": "w1_elder_swamp_cray"
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
         },
-        {
-          "definition": "ocean_cray",
-          "count": 1,
-          "at": "w1_swamp_cray"
-        }
+        "rules": [
+          {
+            "id": "warn",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_id": 421160,
+                  "how": "notice_green"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 2500,
+                "first_ms": 1000
+              }
+            },
+            "if": [
+              {
+                "tag_alive": {
+                  "tag": "brood_1",
+                  "max": 1
+                }
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "brood_1",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "brood_1": {
+      "definition": "green_toad",
+      "at": [
+        130,
+        41.24,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_1"
       ]
+    },
+    "brood_2": {
+      "definition": "green_toad",
+      "at": [
+        130,
+        41.24,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_1"
+      ]
+    },
+    "brood_3": {
+      "definition": "green_toad",
+      "at": [
+        130,
+        41.24,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_1"
+      ]
+    },
+    "brood_4": {
+      "definition": "green_toad",
+      "at": [
+        130,
+        41.24,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_1"
+      ]
+    },
+    "tunnel_2": {
+      "definition": "frog_log",
+      "at": [
+        168,
+        30.53,
+        289
+      ],
+      "heading": 1.8,
+      "tags": [
+        "tunnel"
+      ],
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "warn",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_id": 421160,
+                  "how": "notice_green"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 2500,
+                "first_ms": 1000
+              }
+            },
+            "if": [
+              {
+                "tag_alive": {
+                  "tag": "brood_2",
+                  "max": 1
+                }
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "brood_2",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "brood_5": {
+      "definition": "green_toad",
+      "at": [
+        168,
+        30.53,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_2"
+      ]
+    },
+    "brood_6": {
+      "definition": "green_toad",
+      "at": [
+        168,
+        30.53,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_2"
+      ]
+    },
+    "brood_7": {
+      "definition": "green_toad",
+      "at": [
+        168,
+        30.53,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_2"
+      ]
+    },
+    "brood_8": {
+      "definition": "green_toad",
+      "at": [
+        168,
+        30.53,
+        289
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_2"
+      ]
+    },
+    "tunnel_4": {
+      "definition": "frog_log",
+      "at": [
+        161,
+        40.06,
+        248
+      ],
+      "heading": 1.8,
+      "tags": [
+        "tunnel"
+      ],
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "warn",
+            "when": {
+              "engaged": {}
+            },
+            "do": [
+              {
+                "say": {
+                  "text_id": 421160,
+                  "how": "notice_green"
+                }
+              }
+            ],
+            "once": true
+          },
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 2500,
+                "first_ms": 1000
+              }
+            },
+            "if": [
+              {
+                "tag_alive": {
+                  "tag": "brood_4",
+                  "max": 1
+                }
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "brood_4",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "brood_13": {
+      "definition": "green_toad",
+      "at": [
+        161,
+        40.06,
+        248
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_4"
+      ]
+    },
+    "brood_14": {
+      "definition": "green_toad",
+      "at": [
+        161,
+        40.06,
+        248
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_4"
+      ]
+    },
+    "brood_15": {
+      "definition": "green_toad",
+      "at": [
+        161,
+        40.06,
+        248
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_4"
+      ]
+    },
+    "brood_16": {
+      "definition": "green_toad",
+      "at": [
+        161,
+        40.06,
+        248
+      ],
+      "dormant": true,
+      "tags": [
+        "brood",
+        "brood_4"
+      ]
+    },
+    "bones_1": {
+      "definition": "bones",
+      "at": [
+        236,
+        30.04,
+        289
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_1": {
+      "definition": "lost_explorer",
+      "at": [
+        236,
+        30.04,
+        289
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "bones_2": {
+      "definition": "bones",
+      "at": [
+        182,
+        29.92,
+        281
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_2": {
+      "definition": "lost_explorer",
+      "at": [
+        182,
+        29.92,
+        281
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "bones_3": {
+      "definition": "bones",
+      "at": [
+        131,
+        41.22,
+        289
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_3": {
+      "definition": "lost_explorer",
+      "at": [
+        131,
+        41.22,
+        289
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "bones_4": {
+      "definition": "bones",
+      "at": [
+        165,
+        40.19,
+        240
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_4": {
+      "definition": "lost_explorer",
+      "at": [
+        165,
+        40.19,
+        240
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "bones_5": {
+      "definition": "bones",
+      "at": [
+        204,
+        40.13,
+        255
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_5": {
+      "definition": "lost_explorer",
+      "at": [
+        204,
+        40.13,
+        255
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "bones_6": {
+      "definition": "bones",
+      "at": [
+        123,
+        41.28,
+        234
+      ],
+      "heading": -1.8,
+      "tags": [
+        "bones"
+      ],
+      "pose": {
+        "effect": 16
+      }
+    },
+    "spirit_6": {
+      "definition": "lost_explorer",
+      "at": [
+        123,
+        41.28,
+        234
+      ],
+      "heading": -1.8,
+      "dormant": true
+    },
+    "rise_5": {
+      "definition": "swamp_cray",
+      "at": [
+        154,
+        40.02,
+        314
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_6": {
+      "definition": "swamp_cray",
+      "at": [
+        165,
+        40.9,
+        321
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_7": {
+      "definition": "swamp_cray",
+      "at": [
+        162,
+        40.7,
+        320
+      ],
+      "tint_alias": "pea"
+    },
+    "rise_8": {
+      "definition": "swamp_cray",
+      "at": [
+        160,
+        40.33,
+        318
+      ],
+      "tint_alias": "blue"
+    },
+    "rise_9": {
+      "definition": "swamp_cray",
+      "at": [
+        156,
+        40.46,
+        319
+      ],
+      "tint_alias": "purple"
+    },
+    "rise_10": {
+      "definition": "swamp_cray",
+      "at": [
+        160,
+        42.01,
+        326
+      ],
+      "tint_alias": "pea"
+    },
+    "bend_7": {
+      "definition": "spotted_toad",
+      "at": [
+        226,
+        40.52,
+        233
+      ]
+    },
+    "pool_8": {
+      "definition": "swamp_cray_broodling",
+      "at": [
+        230.4,
+        30.01,
+        283.4
+      ],
+      "tint_alias": "blue"
+    },
+    "pool_9": {
+      "definition": "swamp_cray_broodling",
+      "at": [
+        232.8,
+        30.03,
+        286.2
+      ],
+      "tint_alias": "purple"
+    },
+    "pool_10": {
+      "definition": "swamp_cray",
+      "at": [
+        224.3,
+        30.12,
+        287.6
+      ],
+      "tint_alias": "pea"
+    },
+    "west_7": {
+      "definition": "swamp_cray",
+      "at": [
+        145,
+        40.02,
+        281
+      ],
+      "tint_alias": "pea"
+    },
+    "west_8": {
+      "definition": "swamp_cray",
+      "at": [
+        145.7,
+        39.76,
+        286.4
+      ],
+      "tint_alias": "blue"
+    },
+    "west_9": {
+      "definition": "swamp_cray",
+      "at": [
+        138,
+        40.52,
+        286.6
+      ],
+      "tint_alias": "purple"
+    },
+    "crossing_9": {
+      "definition": "swamp_cray",
+      "at": [
+        167.3,
+        40.05,
+        264.3
+      ],
+      "tint_alias": "blue"
+    },
+    "crossing_10": {
+      "definition": "swamp_cray",
+      "at": [
+        160,
+        40.05,
+        261
+      ],
+      "tint_alias": "purple"
+    },
+    "approach_5": {
+      "definition": "swamp_cray",
+      "at": [
+        135.6,
+        40.05,
+        242
+      ],
+      "tint_alias": "pea"
     }
-  ],
+  },
+  "points": {"pearls": [[118.78, 41.28, 231.49]], "egg_drop": [[118.4, 41.0, 240.39]]},
+  "waves": [],
   "objectives": [
     {
       "id": "main",
@@ -232,67 +1254,509 @@
         "actor": "boss"
       },
       "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "defeat",
+      "text_id": 139367,
+      "target": {
+        "definition": "lost_explorer"
+      },
+      "count": 6,
+      "bonus": true
     }
   ],
   "script": [
+    {"id": "wake_boss", "when": {"player_within": {"point": "pearls", "m": 22}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}]},
+    {"id": "burst_1", "when": {"died": {"tag": "actor:pearls_1"}}, "once": true, "do": [{"drop_power_ups": {"table": "cray_egg", "at": "egg_drop"}}]},
+    {"id": "burst_2", "when": {"died": {"tag": "actor:pearls_2"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_2"}}]},
+    {"id": "burst_3", "when": {"died": {"tag": "actor:pearls_3"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_3"}}]},
+    {"id": "burst_4", "when": {"died": {"tag": "actor:pearls_4"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_4"}}]},
+    {"id": "burst_5", "when": {"died": {"tag": "actor:pearls_5"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_5"}}]},
+    {"id": "burst_6", "when": {"died": {"tag": "actor:pearls_6"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_6"}}]},
+    {"id": "burst_7", "when": {"died": {"tag": "actor:pearls_7"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_7"}}]},
+    {"id": "burst_8", "when": {"died": {"tag": "actor:pearls_8"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_8"}}]},
+    {"id": "clear_bones_1", "when": {"died": {"tag": "actor:spirit_1"}}, "once": true, "do": [{"on": "actor:bones_1", "leave": {}}]},
+    {"id": "clear_bones_2", "when": {"died": {"tag": "actor:spirit_2"}}, "once": true, "do": [{"on": "actor:bones_2", "leave": {}}]},
+    {"id": "clear_bones_3", "when": {"died": {"tag": "actor:spirit_3"}}, "once": true, "do": [{"on": "actor:bones_3", "leave": {}}]},
+    {"id": "clear_bones_4", "when": {"died": {"tag": "actor:spirit_4"}}, "once": true, "do": [{"on": "actor:bones_4", "leave": {}}]},
+    {"id": "clear_bones_5", "when": {"died": {"tag": "actor:spirit_5"}}, "once": true, "do": [{"on": "actor:bones_5", "leave": {}}]},
+    {"id": "clear_bones_6", "when": {"died": {"tag": "actor:spirit_6"}}, "once": true, "do": [{"on": "actor:bones_6", "leave": {}}]},
     {
-      "id": "wake_boss",
+      "id": "release_1",
       "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
+        "talked": {
+          "tag": "actor:bones_1"
         }
       },
+      "once": true,
       "do": [
         {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_1"
+        },
+        {
           "wake": {
-            "tag": "actor:boss"
-          }
+            "tag": "actor:spirit_1"
+          },
+          "wait_ms": 2300
         }
-      ],
-      "once": true
+      ]
+    },
+    {
+      "id": "release_2",
+      "when": {
+        "talked": {
+          "tag": "actor:bones_2"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_2"
+        },
+        {
+          "wake": {
+            "tag": "actor:spirit_2"
+          },
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "release_3",
+      "when": {
+        "talked": {
+          "tag": "actor:bones_3"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_3"
+        },
+        {
+          "wake": {
+            "tag": "actor:spirit_3"
+          },
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "release_4",
+      "when": {
+        "talked": {
+          "tag": "actor:bones_4"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_4"
+        },
+        {
+          "wake": {
+            "tag": "actor:spirit_4"
+          },
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "release_5",
+      "when": {
+        "talked": {
+          "tag": "actor:bones_5"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_5"
+        },
+        {
+          "wake": {
+            "tag": "actor:spirit_5"
+          },
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "release_6",
+      "when": {
+        "talked": {
+          "tag": "actor:bones_6"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 139366,
+            "how": "notice_red"
+          },
+          "on": "actor:bones_6"
+        },
+        {
+          "wake": {
+            "tag": "actor:spirit_6"
+          },
+          "wait_ms": 2300
+        }
+      ]
     }
   ],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
     "wheel": [
-      {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
-      {"item_id": 76208, "name_id": 133216, "icon_id": 2481, "job": 2},
-      {"item_id": 75375, "name_id": 131119, "icon_id": 547, "job": 2},
-      {"item_id": 75419, "name_id": 131163, "icon_id": 3721, "job": 2},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 2},
-      {"item_id": 75061, "name_id": 131945, "icon_id": 3133, "job": 11},
-      {"item_id": 76078, "name_id": 133086, "icon_id": 3558, "job": 11},
-      {"item_id": 75310, "name_id": 131054, "icon_id": 547, "job": 11},
-      {"item_id": 75354, "name_id": 131098, "icon_id": 3721, "job": 11},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 11},
-      {"item_id": 75151, "name_id": 132035, "icon_id": 3158, "job": 12},
-      {"item_id": 76386, "name_id": 133394, "icon_id": 5037, "job": 12},
-      {"item_id": 75505, "name_id": 131249, "icon_id": 547, "job": 12},
-      {"item_id": 75549, "name_id": 131293, "icon_id": 3721, "job": 12},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 12},
-      {"item_id": 75121, "name_id": 132005, "icon_id": 3120, "job": 32},
-      {"item_id": 76318, "name_id": 133326, "icon_id": 5421, "job": 32},
-      {"item_id": 75440, "name_id": 131184, "icon_id": 547, "job": 32},
-      {"item_id": 75484, "name_id": 131228, "icon_id": 3721, "job": 32},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 32},
-      {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35},
-      {"item_id": 75732, "name_id": 132740, "icon_id": 2371, "job": 35},
-      {"item_id": 75180, "name_id": 130924, "icon_id": 547, "job": 35},
-      {"item_id": 75224, "name_id": 130968, "icon_id": 3721, "job": 35},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 35},
-      {"item_id": 75031, "name_id": 131915, "icon_id": 3131, "job": 43},
-      {"item_id": 75853, "name_id": 132861, "icon_id": 4968, "job": 43},
-      {"item_id": 75245, "name_id": 130989, "icon_id": 547, "job": 43},
-      {"item_id": 75289, "name_id": 131033, "icon_id": 3721, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3}
+      {
+        "item_id": 75091,
+        "name_id": 131975,
+        "icon_id": 3229,
+        "job": 2
+      },
+      {
+        "item_id": 76208,
+        "name_id": 133216,
+        "icon_id": 2481,
+        "job": 2
+      },
+      {
+        "item_id": 75375,
+        "name_id": 131119,
+        "icon_id": 547,
+        "job": 2
+      },
+      {
+        "item_id": 75419,
+        "name_id": 131163,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75061,
+        "name_id": 131945,
+        "icon_id": 3133,
+        "job": 11
+      },
+      {
+        "item_id": 76078,
+        "name_id": 133086,
+        "icon_id": 3558,
+        "job": 11
+      },
+      {
+        "item_id": 75310,
+        "name_id": 131054,
+        "icon_id": 547,
+        "job": 11
+      },
+      {
+        "item_id": 75354,
+        "name_id": 131098,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75151,
+        "name_id": 132035,
+        "icon_id": 3158,
+        "job": 12
+      },
+      {
+        "item_id": 76386,
+        "name_id": 133394,
+        "icon_id": 5037,
+        "job": 12
+      },
+      {
+        "item_id": 75505,
+        "name_id": 131249,
+        "icon_id": 547,
+        "job": 12
+      },
+      {
+        "item_id": 75549,
+        "name_id": 131293,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75121,
+        "name_id": 132005,
+        "icon_id": 3120,
+        "job": 32
+      },
+      {
+        "item_id": 76318,
+        "name_id": 133326,
+        "icon_id": 5421,
+        "job": 32
+      },
+      {
+        "item_id": 75440,
+        "name_id": 131184,
+        "icon_id": 547,
+        "job": 32
+      },
+      {
+        "item_id": 75484,
+        "name_id": 131228,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75001,
+        "name_id": 131885,
+        "icon_id": 3104,
+        "job": 35
+      },
+      {
+        "item_id": 75732,
+        "name_id": 132740,
+        "icon_id": 2371,
+        "job": 35
+      },
+      {
+        "item_id": 75180,
+        "name_id": 130924,
+        "icon_id": 547,
+        "job": 35
+      },
+      {
+        "item_id": 75224,
+        "name_id": 130968,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75031,
+        "name_id": 131915,
+        "icon_id": 3131,
+        "job": 43
+      },
+      {
+        "item_id": 75853,
+        "name_id": 132861,
+        "icon_id": 4968,
+        "job": 43
+      },
+      {
+        "item_id": 75245,
+        "name_id": 130989,
+        "icon_id": 547,
+        "job": 43
+      },
+      {
+        "item_id": 75289,
+        "name_id": 131033,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3
+      }
     ],
     "drops": [],
-    "wheel_coins": 26
+    "wheel_coins": 26,
+    "bonus_by_job": {
+      "2": [
+        76208,
+        76209,
+        76210,
+        76211,
+        76212,
+        76213
+      ],
+      "11": [
+        76078,
+        76079,
+        76080,
+        76081,
+        76082,
+        76083
+      ],
+      "12": [
+        76386,
+        76389,
+        76390,
+        76393
+      ],
+      "32": [
+        76318,
+        76319,
+        76320,
+        76321,
+        76322,
+        76323
+      ],
+      "35": [
+        75732,
+        75733,
+        75734,
+        75735,
+        75736,
+        75737
+      ],
+      "43": [
+        75853,
+        75854,
+        75855,
+        75856,
+        75857,
+        75858
+      ]
+    }
   },
   "source": [
+    {"kind": "client", "evidence": "Start panel: Images.txt 9551 (icon_ui_minigamestart_panelgraphic_crackedclawcave.dds); CombatPanels activity 118, not the Games thumbnail or marker."},
+    {"kind": "video", "evidence": "8-n-7P6VAHQ 02:06–02:09: pink-white shells, moving beam and charge. 02:11–02:18: boss down with shells intact, hits, pale splats, white puffs, small red cray and an orange pickup; 02:22 door back up the corridor. kwlcBo-8dQw 04:19–04:39 shows the travelling beam on an earlier layout."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc p.106: eight eggs around Cracked Claw, one consumable instead of a hatchling. NtXTmB-wPW0 02:14 minimap includes a central mark, not nine adult escorts. Keep the filmed near-side sixth pile: at 02:14 its prompt is already in reach upon entering."},
+    {"kind": "client", "evidence": "Models 682 bs_pearl_01 (mesh centred on origin, 0.255 m tall), 471 cray_arctic_swamp (red). Global.Text 130682 Cray Egg, 76486 Crayling, 76463 egg bursts. The decorative pearl clusters in the scene are not at these positions."},
+    {"kind": "reconstructed", "evidence": "(R) This changed chamber needs one native load. One hit to open; size and vertical offset, white splat 15248, small mist 5196, large actor god-beam 5569, pickup slot and Flame Wave are visual estimates. The exact emitter, beam colour, pickup type and possible randomization are not captured."},
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 frames 4094, 4195, 4229, 4244, 4368 and 4390: the red boss bar measures 303, 251, 198, 147, 97 and 41 pixels after successive 776 hits; empty at 4419. n9NH7VCyJrU 02:47.6–03:01.8: a 381 critical then 254 hits take about 9 pixels each off a 190-pixel bar."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Cracked Claw only: estimated 5320 HP. Fitting integer bar percentages to the six Brawler and seventeen Ninja plateaus gives 5316–5320 at assumed full widths 357 and 190 px. Video compression and the exact bar edges limit precision. Not a captured stat or a change to the dungeon boss rank."
+    },
+    {
+      "kind": "video",
+      "evidence": "4730h0KJOV4: the miner hovers through the low ring and rising light (59.31 s); the first pickaxe lift begins near 61.8 s. (R) Hold movement and attacks 2500 ms from emergence, not from the bone prompt. The spirit is targetable throughout."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 00:00–00:14 black and pink spotted toads at the landing and bend; 00:14–00:20 drop into the lower water passage; 00:20–00:48 cray in the pool and narrows, Elder at 00:38. 00:48–01:20 mushroom tunnels, ramp, west guards, green tunnel warning and dust. 01:26–01:57 crossing, tunnel and upper bridge; 02:08–02:32 Elder, pearl chamber, boss and exit."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 00:02.6: four dark and two spotted toads; 00:08.43–00:11.42: a spotted toad and two dark ones, then four spotted toads at the drop. At 00:19.32 the minimap shows ten separate red centers in the water before the first hit, plus the Elder farther west. At 00:51–00:58 and 01:09 the west group has nine guards and a tunnel marker. At 01:27.45 ten centers lie across the crossing before the tunnel. At 02:07.74 the Elder has four escorts. At 02:14 nine red markers remain by the pearls."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Matched the lower pool at 00:19.32 to the supplied cave minimap (2.82 pixels per metre, player ~230/266). Use individual diamond peaks instead of the centers of merged regions. Heights come from the deck within the room, with 5 cm clearance. Group counts are visible; mobile guards, shell colors within groups and the separation of tunnel defenders from freshly emitted frogs remain estimates."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 90432–90433: defeat Swamp Cray Brood in Cracked Claw Caverns. 421183 'Swamp Cray Broodling' is distinct from 76486 'Crayling'."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 00:20–00:26: mixed cray in shallow water by the bones before the first Elder at 00:38. 0egOV5hzmjI 00:00 shows the return to Chloe already active before Cracked Claw falls."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Local definition 1400706 identifies five existing lower pool guards as Broodlings, not extra spawns or boss-room hatchlings. The footage does not distinguish individuals or size; retain their model 471, tints, normal rank and placement. The other 47 Swamp Cray and two Elders keep their roles."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Owner playtest: names and HP bars on combatants inside, never on gate displays. NtXTmB-wPW0 00:00–00:14 and 00:59–01:02 has individual target bars, not evidence for disabling names on every client. Elder at 00:38 and Cracked Claw at 02:16 have prominent red names. 4730h0KJOV4 01:03–01:06: red Lost Explorer name and health bar; Frog Log remains a destructible object."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) NtXTmB-wPW0 00:38–00:40 and n9NH7VCyJrU 02:28–02:32: orange-gold Elder with the large plain claw and red spots, not the luminous boss carapace. Historical Sanctuary-BubbaJoeX Npcs.json rows 46006–46008: ordinary 471, Elder 471 at 1.3, Cracked Claw 677. The supplied cray_arctic_swamp.adr defines red, gold, purple, pea, blue and teal. Gold Elder and mixed shells inferred from NtXTmB-wPW0 at 00:19, 00:43, 00:59, 01:10, 01:26, 01:51, 02:08 and 4730h0KJOV4 at 00:42. Individual assignments within each pack are estimates, not captured IDs."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 00:28, 00:46, 01:21, 01:39, 01:56 and 02:15: six bone piles. 01:21–01:23 dark puffs curl inward to yellow flecks over visible bones. 01:21.43 crumble warning, spirit emerges and shimmers before the strike; 2/6 becomes 3/6 on defeat. 5/6 at 02:14, bonus checked before boss falls."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 at 30 fps. With the player still beside piles 3, 4, 5 the red warning starts at frames 2443, 2978, 3498. X remains through the delay: first frames without it +69, +68, +70; first visible spirits +71, +70, +72. The lamp, pale tail and low purple swirl precede the bright strike. The other views are obstructed or the player has already moved away."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0: GlowLightSuction and Power Up _Middle_Energy coincide at 83.934, 101.721 and 119.147 s, with Sphere Spark End about 1.24 s later. 4730h0KJOV4: 59.310 and 60.541 s. Of 1,988 supplied composites only 5332 combines those sounds with Energy Sonar Body_Deep Stuff. The ring starts low and the light climbs around the miner. Native comparison: playing at a fixed position leaves a ground flare; attaching at emergence follows the body. Do not repeat on re-entry."
+    },
+    {
+      "kind": "video",
+      "evidence": "4730h0KJOV4 01:02–01:04: helmet lamp, spectral tail, bones behind the living Lost Explorer at 1/6. 01:05–01:08: green frog and Frog Log under the green tunnel warning. 01:18–01:20 and 01:24–01:26: two more mushroom logs, frogs and dust. fXR6lw3TKws 03:18–03:38 confirms the water log and its name."
+    },
+    {
+      "kind": "video",
+      "evidence": "NtXTmB-wPW0 00:58–01:01: ten distinct diamonds over the ramp, moving cray with raised claws; no fourth log. -5UUuwaVXnM 02:58–03:06 and fXR6lw3TKws 03:46–03:50 show this group from other angles."
+    },
+    {
+      "kind": "client",
+      "evidence": "Resources/Models.txt: 10 ghostdwarf_m_miner_01.adr, 141 toad.adr (TOAD_BLACK; toad_poisonous.dds; green → toad_green.dds), 471 cray_arctic_swamp.adr, 677 cray_boss_swamp.adr, 1916 sg_spawner_toad_01.adr. Global.Text 422830 Frog Log; 421160 gives the tunnel warning. bs_cracked_claw_caverns tiles and cave_01_naturalcool collision: lower floor minimum Y 29.12. ActorCompositeEffectDefinitions.xml 16 → particle 16 → smoke_black-yellow_in_skel_med_loop_l_invisibility-cloud.xml. Native comparison of six emitters on sh_bones_02: 16 matches the moving curls, unlike the green fog of 15919."
+    },
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261217T145307Z: fight 14007 loaded bs_cracked_claw_caverns. Walked from the two toad groups through the lower water passage and back over the bridge to the pearl room. Six delayed miner ghosts, 79 defeats, bonus and exit; both quests turned in. lab/reports/codex-frx203-1383b. This run predates the persistent bones, unprefixed notice, Frog Logs and ramp correction. Its samples 61 and 63 place the player at 41.28 on the 41.24 pearl platform, and 68 at 41.01 by the door. (R) Use this exposed surface at each guard, boss and sixth pile, not the overlapping cave bed below."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Minimap registration and visible groups constrain X/Z; overlapping markers, exact variants, facing, log summons and door offset are estimates. Sample Y on the matching deck. Boss wakes on approach, not by clearing unrelated rooms. The logs release green toads, not cray. Use the Giant Toad name pending a legible minion label; stagger individual jumps by 2.5 s from the attacks around 00:48–00:53 in NtXTmB-wPW0. The wisp ID is a visual match, not a recovered packet. Use the measured 2.3 s median before removing the prompt and waking each spirit. Extending the same miner model and shimmer to obscured spawns remains inferred; the impact effect is unconfirmed."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 71771 'Cracked Claw Caverns' (title), 76413 (card), objective 76355; icon 310."
@@ -302,33 +1766,8 @@
       "evidence": "data/content/dungeons/cracked_claw_caverns.json: difficulty 1, zone 'Blackspore Swamp', enemies ['Cracked Claw', 'Giant Toads', 'Cray', 'Lost Explorers', 'Elder Swamp Cray', 'Cracked Claw']."
     },
     {
-      "kind": "reference",
-      "evidence": "Door at [-2267.7, -29.35, 896.02]: BJX fork Battles.lua:36 (Npcs.json Id 46215, sh_cave_entrance_bat_cave_01.adr). (R) the fork's own placement, not a captured one. Region Blackspore, place Blackspore."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 5: scene bs_cracked_claw_caverns, entry, exit, 4 waves, 12 spawns ({'Swamp Cray': 6, 'Elder Swamp Cray': 5, 'Cracked Claw': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1204 is the fork's; ours must be assigned and the scene bs_cracked_claw_caverns has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
-    },
-    {
       "kind": "wiki",
-      "evidence": "The quest step and the wiki put 'Cray' in this fight; the fork's layout had 'swamp_cray' there. (R) 'Cray' takes those spots (wiki over the fork's roster)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046215: reference Npcs.json Id 46215, model 251, name 71771, at [-2267.7, -29.35, 896.02]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/cracked_claw_caverns.json."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cracked Claw Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cracked_Claw_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cracked Claw Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cracked_Claw_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."
+    }
   ]
 }

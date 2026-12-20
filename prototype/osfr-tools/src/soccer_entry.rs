@@ -33,10 +33,11 @@ use crate::soccer_service::{
 use crate::zone_transition::ZoneTransition;
 use serde::Deserialize;
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     io::{self, Read},
     path::Path,
+    sync::Arc,
 };
 
 /// Bundled/content filename; loaded from the gameplay directory when present,
@@ -223,7 +224,7 @@ fn with_bot_bodies(
             continue;
         }
         if let ServiceEvent::Registered { player, .. } = event
-            && *player != human
+            && service.session_team(*player).is_none()
             && let Some(state) = service.player(*player)
             && let Some(&(name, model)) = bodies.get(&(state.team, state.slot))
         {
@@ -469,11 +470,12 @@ impl Content {
             .collect()
     }
 
-    /// L932: the row a match entered as `entered` credits. A quest objective that is open and
-    /// names the entered row wins, then the first open objective naming a quest-only row (the
-    /// derby does the same per gate, `gameplay/derby_rows.rs`); with none, the entered row.
+    /// A scripted entry must keep its own kickoff. For ordinary matches an open objective
+    /// naming the entered row wins, then the first open objective naming a quest-only row.
     pub fn credited_row(&self, entered: u32, open: &[u32]) -> u32 {
-        if open.contains(&entered) {
+        if open.is_empty() || open.contains(&entered)
+            || self.game(entered).is_some_and(|game| game.client_script.is_some())
+        {
             return entered;
         }
         let quest_only = |id: &&u32| self.game(**id).is_some_and(|game| game.quest_only);
@@ -612,6 +614,19 @@ impl Content {
         }
     }
 
+    fn service(&self, game: &Game) -> io::Result<SoccerService> {
+        let mut service = SoccerService::new(self.config(), self.policy())?;
+        service.set_loss_percent(self.reward.loss_percent);
+        service.set_offer_card(game.offer_card()?);
+        if let Some(setup) = self.setup()? {
+            service.set_setup(setup);
+        }
+        if let Some(pickups) = &self.pickups {
+            service.set_pickups(pickups.clone())?;
+        }
+        Ok(service)
+    }
+
     fn validate(&self) -> io::Result<()> {
         if self.schema_version != SCHEMA_VERSION {
             return Err(invalid("soccer content schema version is not supported"));
@@ -670,7 +685,7 @@ impl Content {
 /// not persist it, and a reconnect releases the run without a grant.
 #[derive(Clone)]
 pub struct Session {
-    service: SoccerService,
+    service: Arc<SoccerService>,
     game: Game,
     pub(crate) human: u64,
     pending: Vec<Vec<u8>>,
@@ -681,9 +696,8 @@ pub struct Session {
     /// and reports it as the runtime zone while the session lives.
     scene: ZoneTransition,
     sequence: u64,
-    last_tick_ms: Option<u64>,
-    /// L946: when a held restart or second half may start (a goal's celebration, the half-time board).
-    resume_at_ms: Option<u64>,
+    /// Only solo play advances here. A hosted seat borrows the World's match.
+    clock: Option<MatchClock>,
     /// True once the terminal score was settled; a settled match never pays
     /// again, and the flag is session-only like the match itself.
     settled: bool,
@@ -731,18 +745,8 @@ impl Session {
             .ok_or_else(|| invalid("soccer activity is not configured"))?;
         let content = &content.for_game(&game)?;
         let scene = content.entry_scene()?;
-        let mut service = SoccerService::new(content.config(), content.policy())?;
-        service.set_loss_percent(content.reward.loss_percent);
-        let hold_roster = match content.setup()? {
-            Some(setup) => {
-                service.set_setup(setup);
-                true
-            }
-            None => false,
-        };
-        if let Some(pickups) = &content.pickups {
-            service.set_pickups(pickups.clone())?;
-        }
+        let mut service = content.service(&game)?;
+        let hold_roster = service.has_setup();
         let mut roster = service.join(character.guid, 0, 0)?;
         roster.extend(service.fill_bots_for_solo(character.guid)?);
         // L940: the live server posed the human at its spawn with the bots' line-up; without it the
@@ -757,7 +761,6 @@ impl Session {
             snap: true,
         });
         let pending = with_bot_bodies(&service, &content.bot_bodies(), character.guid, &roster)?;
-        service.set_offer_card(game.offer_card()?);
         let offered = service.offer_minigame(
             character.guid,
             game.id as i32,
@@ -771,7 +774,7 @@ impl Session {
             .map(|script| crate::base_ui::execute_script(script, &[]))
             .transpose()?;
         Ok(Self {
-            service,
+            service: Arc::new(service),
             game,
             human: character.guid,
             pending,
@@ -779,8 +782,7 @@ impl Session {
             offer: offered.replies,
             scene,
             sequence: 0,
-            last_tick_ms: None,
-            resume_at_ms: None,
+            clock: Some(MatchClock::default()),
             settled: false,
             script,
             return_zone: character.zone_id,
@@ -840,7 +842,13 @@ impl Session {
         inner: &[u8],
         now_ms: u64,
     ) -> io::Result<LifecycleResult> {
-        let mut service = self.service.clone();
+        if guid != self.human {
+            return Err(invalid("soccer lifecycle owner mismatch"));
+        }
+        if self.clock.is_none() && !self.offer.is_empty() {
+            return Ok(LifecycleResult::default());
+        }
+        let mut service = (*self.service).clone();
         let change = service.handle_minigame_lifecycle(guid, inner)?;
         let mut result = LifecycleResult {
             replies: change.run.replies,
@@ -851,47 +859,24 @@ impl Session {
             .extend(change.soccer_events.iter().map(ServiceEvent::inner));
         if result.state == Some(RunState::Starting) {
             let started = service.mark_started(guid)?;
-            // L940: player status bit 12 (0x1000) puts the client in soccer: its status handler
-            // (0x932d68) then runs the soccer start (sub_B7E2D0), which builds the local
-            // "SoccerPlayerLocal". Without it the pitch stays empty and the HUD crashes on the setup.
-            // L942: the live server first stowed whatever the player held (35/61 active wield type 0),
-            // then sent the status.
-            let mut unarmed = [35u16.to_le_bytes(), 61u16.to_le_bytes()].concat();
-            unarmed.extend(guid.to_le_bytes());
-            unarmed.extend(0u32.to_le_bytes());
-            result.replies.push(unarmed);
-            result
-                .replies
-                .push(crate::kart_gateway::player_status(guid, SOCCER_STATUS));
+            activate_player(guid, &mut result.replies);
             // That soccer start also deletes every soccer player the client already has, so a held
             // roster goes after the status, where the live server sent it: after state step 4.
-            let split = started
-                .iter()
-                .position(|event| {
-                    matches!(event.packet(), SoccerPacket::UpdateGameState { words } if words[12] == 5)
-                })
-                .unwrap_or(0);
-            result
-                .replies
-                .extend(started[..split].iter().map(ServiceEvent::inner));
-            result.replies.append(&mut self.pending);
-            result
-                .replies
-                .extend(started[split..].iter().map(ServiceEvent::inner));
+            result.replies.extend(kickoff_packets(&started, std::mem::take(&mut self.pending)));
             // L952: the row's client script goes with the first kickoff.
             if !started.is_empty() {
                 result.replies.extend(self.script.take());
             }
             result.state = service.run_state(guid);
-            if result.state == Some(RunState::Playing) {
-                self.last_tick_ms = Some(now_ms);
+            if let Some(clock) = &mut self.clock {
+                clock.last_tick_ms = Some(now_ms);
             }
         }
         // L940: leaving the match clears the soccer status bit again.
         if matches!(result.state, Some(RunState::Cancelled | RunState::Closed)) {
             result.replies.push(crate::kart_gateway::player_status(guid, 1));
         }
-        self.service = service;
+        self.service = Arc::new(service);
         Ok(result)
     }
 
@@ -904,6 +889,9 @@ impl Session {
         inner: &[u8],
         now_ms: u64,
     ) -> io::Result<Vec<Vec<u8>>> {
+        if guid != self.human || self.service.session_team(guid).is_none() {
+            return Ok(Vec::new());
+        }
         let wire = wire_from_inner(inner)?;
         // L942: the client reports its own registration and non kick/pass states as it plays (the
         // live client did too). They are advisory: nothing changes and nothing is sent. Refusing
@@ -915,16 +903,14 @@ impl Session {
             Ok(ClientPacket::ReadOnly(SoccerPacket::UpdatePlayerState { player, state, .. }))
                 if player == guid && matches!(state, STEAL_TACKLE | SLIDE_TACKLE_START) =>
             {
-                let mut service = self.service.clone();
-                let events = service.player_tackle(guid)?;
-                self.service = service;
+                let events = Arc::make_mut(&mut self.service).player_tackle(guid)?;
                 return Ok(events.iter().map(ServiceEvent::inner).collect());
             }
             // L955: the Ctrl juke (4 Juke, 5 JukeWithBall, 6 Juke360WithBall) dodges tackles.
             Ok(ClientPacket::ReadOnly(SoccerPacket::UpdatePlayerState {
                 player, state, ..
             })) if player == guid && (4..=6).contains(&state) => {
-                let events = self.service.player_juke(guid);
+                let events = Arc::make_mut(&mut self.service).player_juke(guid);
                 return Ok(events.iter().map(ServiceEvent::inner).collect());
             }
             Ok(ClientPacket::ReadOnly(_)) => return Ok(Vec::new()),
@@ -934,15 +920,14 @@ impl Session {
             .sequence
             .checked_add(1)
             .ok_or_else(|| invalid("soccer input sequence exhausted"))?;
-        let mut service = self.service.clone();
         // L952: a refused input (a pose past the bounds, a stray packet around the whistle) leaves
         // the match as it was and is dropped. Refusing it ended the player's session (native
         // 2026-11-03), as the advisory states did before L942.
-        let Ok(events) = service.handle_client(guid, now_ms as f32 / 1000.0, &wire, sequence, None)
+        let Ok(events) = Arc::make_mut(&mut self.service)
+            .handle_client(guid, now_ms as f32 / 1000.0, &wire, sequence, None)
         else {
             return Ok(Vec::new());
         };
-        self.service = service;
         self.sequence = sequence;
         Ok(events.iter().map(ServiceEvent::inner).collect())
     }
@@ -954,69 +939,24 @@ impl Session {
     /// [`Self::settle`] so no entry snapshot can replace later changes.
     pub fn tick(&mut self, now_ms: u64) -> io::Result<TickResult> {
         let mut result = TickResult::default();
-        let mut service = self.service.clone();
-        if service.cancelled() {
+        if self.service.cancelled() || self.service.session_team(self.human).is_none() {
             return Ok(result);
         }
-        let mut last_tick_ms = self.last_tick_ms;
-        if service.phase() == MatchPhase::Running {
-            let previous = self.last_tick_ms.unwrap_or(now_ms);
-            let elapsed = now_ms.saturating_sub(previous).min(250);
-            last_tick_ms = Some(now_ms);
-            if elapsed > 0 {
-                let events = service.tick(elapsed as f32 / 1000.0)?;
-                result
-                    .replies
-                    .extend(events.iter().map(ServiceEvent::inner));
-                result.changed |= !events.is_empty();
-            }
+        if let Some(clock) = &mut self.clock {
+            result.replies = clock.advance(&mut self.service, now_ms)?;
+            result.changed = !result.replies.is_empty();
         }
-        // L946: a goal's celebration (3.1 s live, 17 to 18) and the half-time board (R) hold play.
-        let phase = service.phase();
-        let pause = match phase {
-            MatchPhase::Restart if service.celebrating() => GOAL_CELEBRATION_MS,
-            MatchPhase::HalfTime if service.has_setup() => HALF_TIME_MS,
-            _ => 0,
-        };
-        let due = matches!(phase, MatchPhase::Restart | MatchPhase::HalfTime)
-            && now_ms >= *self.resume_at_ms.get_or_insert(now_ms + pause);
-        if due {
-            self.resume_at_ms = None;
-        }
-        match phase {
-            MatchPhase::Restart if due => {
-                let events = service.start()?;
-                result
-                    .replies
-                    .extend(events.iter().map(ServiceEvent::inner));
-                result.replies.extend(self.script.take());
-                result.changed |= !events.is_empty();
-            }
-            MatchPhase::HalfTime if due => {
-                let events = service.second_half()?;
-                result
-                    .replies
-                    .extend(events.iter().map(ServiceEvent::inner));
-                result.changed |= !events.is_empty();
-            }
-            MatchPhase::Finished if !self.settled => {
-                result.settlement_due = true;
-            }
-            _ => {}
-        }
-        self.service = service;
-        self.last_tick_ms = last_tick_ms;
+        result.settlement_due = self.phase() == MatchPhase::Finished && !self.settled;
         Ok(result)
     }
 
-    /// Settle the terminal score on the caller's live inventory and profiles.
-    ///
-    /// The win grant is applied on top of those live values, never to a
-    /// snapshot captured at entry: a claim or trade made during the match stays
-    /// in place. A loss pays its share, a tie is a loss, and a duplicate call is inert.
+    /// Settle just this seat's terminal score against its own live inventory and profiles.
     pub fn settle(&mut self, guid: u64, live: &RewardState) -> io::Result<TickResult> {
         let mut result = TickResult::default();
-        let mut service = self.service.clone();
+        if guid != self.human || self.settled || self.service.session_team(guid).is_none() {
+            return Ok(result);
+        }
+        let service = Arc::make_mut(&mut self.service);
         let outcome = service.finish_minigame(guid, live)?;
         if outcome.accepted {
             let [home, away] = service.score();
@@ -1032,8 +972,310 @@ impl Session {
             result.changed = true;
             result.finished = true;
         }
-        self.service = service;
         Ok(result)
+    }
+}
+
+/// L940/L942: stow the held item, then create SoccerPlayerLocal (status bit
+/// 12, client 0x932d68) before any setup records. The status clears old rosters.
+fn activate_player(guid: u64, replies: &mut Vec<Vec<u8>>) {
+    let mut unarmed = [35u16.to_le_bytes(), 61u16.to_le_bytes()].concat();
+    unarmed.extend(guid.to_le_bytes());
+    unarmed.extend(0u32.to_le_bytes());
+    replies.push(unarmed);
+    replies.push(crate::kart_gateway::player_status(guid, SOCCER_STATUS));
+}
+
+fn kickoff_packets(started: &[ServiceEvent], roster: Vec<Vec<u8>>) -> Vec<Vec<u8>> {
+    let split = started.iter().position(|event| {
+        matches!(event, ServiceEvent::Setup(SoccerPacket::UpdateGameState { words }) if words[12] == 5)
+    }).unwrap_or(0);
+    let mut replies = Vec::with_capacity(started.len() + roster.len());
+    replies.extend(started[..split].iter().map(ServiceEvent::inner));
+    replies.extend(roster);
+    replies.extend(started[split..].iter().map(ServiceEvent::inner));
+    replies
+}
+
+#[derive(Clone, Default)]
+struct MatchClock {
+    last_tick_ms: Option<u64>,
+    resume_at_ms: Option<u64>,
+}
+
+impl MatchClock {
+    fn advance(&mut self, service: &mut Arc<SoccerService>, now_ms: u64) -> io::Result<Vec<Vec<u8>>> {
+        let mut replies = Vec::new();
+        let mut last_tick_ms = self.last_tick_ms;
+        if service.phase() == MatchPhase::Running {
+            let previous = self.last_tick_ms.unwrap_or(now_ms);
+            let elapsed = now_ms.saturating_sub(previous).min(250);
+            last_tick_ms = Some(previous.max(now_ms));
+            if elapsed > 0 {
+                let events = Arc::make_mut(service).tick(elapsed as f32 / 1000.0)?;
+                replies.extend(events.iter().map(ServiceEvent::inner));
+            }
+        }
+        // L946: a goal's celebration (3.1 s live, 17 to 18) and the half-time board (R) hold play.
+        let phase = service.phase();
+        let pause = match phase {
+            MatchPhase::Restart if service.celebrating() => GOAL_CELEBRATION_MS,
+            MatchPhase::HalfTime if service.has_setup() => HALF_TIME_MS,
+            _ => 0,
+        };
+        let due = matches!(phase, MatchPhase::Restart | MatchPhase::HalfTime)
+            && now_ms >= *self.resume_at_ms.get_or_insert(now_ms.saturating_add(pause));
+        if due {
+            // The hold belongs to neither period. Do not bill it on the next active tick.
+            last_tick_ms = Some(now_ms);
+            self.resume_at_ms = None;
+            let events = if phase == MatchPhase::Restart {
+                Arc::make_mut(service).start()?
+            } else {
+                Arc::make_mut(service).second_half()?
+            };
+            replies.extend(events.iter().map(ServiceEvent::inner));
+        }
+        self.last_tick_ms = last_tick_ms;
+        Ok(replies)
+    }
+}
+
+/// Captured 102/2 catalogue, `kart_lobby.json`: group 3, fixed Max Players
+/// display 3 ("6"), Field displays 30/31/32. These are selector keys, not
+/// their display texts 69/70/71. The seat order and minimum are server policy.
+pub const SOCCER_LOBBY: u32 = 3;
+
+struct LobbyPlan {
+    game: u32,
+    difficulty: u32,
+    limits: crate::game_room::Limits,
+}
+
+fn lobby_plan(options: &[(u32, u32)]) -> Result<LobbyPlan, ()> {
+    let mut game = 42;
+    let mut difficulty = 1;
+    let mut auto_start = false;
+    for (i, &(key, value)) in options.iter().enumerate() {
+        if options[..i].iter().any(|&(seen, _)| seen == key) {
+            return Err(());
+        }
+        match (key, value) {
+            (17, 30..=32) => game = 42 + (value - 30),
+            (13, 14 | 15) => auto_start = value == 14,
+            // Difficulty is the offer's display, not authority over AI stats or rewards.
+            (2, 4) => difficulty = 1,
+            (2, 26) => difficulty = 2,
+            (2, 5) => difficulty = 3,
+            (2, 27) => difficulty = 4,
+            (16, 3) => {}
+            _ => return Err(()),
+        }
+    }
+    Ok(LobbyPlan {
+        game,
+        difficulty,
+        limits: crate::game_room::Limits {
+            capacity: 2 * crate::soccer_bots::KEEPER_SLOT as usize,
+            min_seats: 2,
+            auto_start,
+        },
+    })
+}
+
+pub fn lobby_limits(options: &[(u32, u32)]) -> Result<crate::game_room::Limits, ()> {
+    lobby_plan(options).map(|plan| plan.limits)
+}
+
+/// The World owns the clock. Each transaction borrows a snapshot, publishing
+/// changes only on commit. A forfeiter keeps their end screen, not a controller.
+#[derive(Clone)]
+pub struct HostedSoccer {
+    room: u32,
+    game: Game,
+    scene: ZoneTransition,
+    service: Arc<SoccerService>,
+    seats: BTreeSet<u64>,
+    clock: MatchClock,
+    waiting_since: Option<u64>,
+    roster: Arc<[ServiceEvent]>,
+    bodies: BTreeMap<(u32, u32), (i32, i32)>,
+}
+
+impl std::fmt::Debug for HostedSoccer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HostedSoccer")
+            .field("room", &self.room)
+            .field("phase", &self.service.phase())
+            .field("seats", &self.seats)
+            .finish()
+    }
+}
+
+impl HostedSoccer {
+    pub fn new(content: &Content, room: u32, options: &[(u32, u32)], seats: &[u64]) -> io::Result<Self> {
+        let plan = lobby_plan(options).map_err(|_| invalid("invalid soccer lobby options"))?;
+        let mut game = content.game(plan.game).filter(|g| !g.quest_only && g.client_script.is_none())
+            .cloned().ok_or_else(|| invalid("soccer lobby field is unavailable"))?;
+        game.difficulty = plan.difficulty;
+        let pitch = content.for_game(&game)?;
+        let mut service = pitch.service(&game)?;
+        let roster = service.join_lobby(seats)?;
+        // World allocates a distinct private instance per room. Scene metadata
+        // is bounded, so do not register a fresh zone id for each match.
+        let scene = pitch.entry_scene()?;
+        Ok(Self {
+            room,
+            game,
+            scene,
+            service: Arc::new(service),
+            seats: seats.iter().copied().collect(),
+            clock: MatchClock::default(),
+            waiting_since: None,
+            roster: roster.into(),
+            bodies: pitch.bot_bodies(),
+        })
+    }
+
+    pub fn id(&self) -> u32 { self.room }
+
+    pub fn scene_id(&self) -> u32 { self.scene.id as u32 }
+
+    pub fn service(&self) -> &SoccerService { &self.service }
+
+    pub fn seated(&self, guid: u64) -> bool { self.seats.contains(&guid) }
+
+    pub fn release(&mut self, guid: u64) { self.seats.remove(&guid); }
+
+    pub fn all_settled(&self) -> bool { self.seats.is_empty() }
+
+    pub fn forfeit(&mut self, guid: u64) -> io::Result<()> {
+        if self.service.session_team(guid).is_some() {
+            Arc::make_mut(&mut self.service).disconnect(guid)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn seat(&self, character: &CharacterState) -> Option<Session> {
+        let guid = character.guid;
+        let [x, y, z] = self.service.player(guid)?.position?;
+        let mut scene = self.scene.clone();
+        scene.position = [x, y, z, 1.0];
+        self.seated(guid).then(|| Session {
+            human: guid,
+            service: self.service.clone(),
+            game: self.game.clone(),
+            scene,
+            clock: None,
+            sequence: 0,
+            pending: Vec::new(),
+            hold_roster: true,
+            offer: Vec::new(),
+            script: None,
+            settled: false,
+            return_zone: character.zone_id,
+            return_position: character.position,
+            return_rotation: character.rotation,
+        })
+    }
+
+    /// The shared world calls this once per frame, independently of seat count.
+    /// Bound the ready barrier by the same two-minute loading window as Derby (R).
+    pub fn watch(&mut self, now_ms: u64) -> io::Result<Vec<(u64, Vec<u8>)>> {
+        if self.service.cancelled() || self.service.phase() == MatchPhase::Finished {
+            return Ok(Vec::new());
+        }
+        if self.service.phase() == MatchPhase::Kickoff {
+            if !self.service.ready() {
+                let since = *self.waiting_since.get_or_insert(now_ms);
+                if now_ms.saturating_sub(since) < 120_000 {
+                    return Ok(Vec::new());
+                }
+                let late: Vec<_> = self.service.humans()
+                    .filter(|&id| self.service.run_state(id) != Some(RunState::Playing))
+                    .collect();
+                for guid in late {
+                    self.forfeit(guid)?;
+                    self.release(guid);
+                }
+                if self.service.cancelled() {
+                    return Ok(Vec::new());
+                }
+            }
+            let mut service = (*self.service).clone();
+            let started = service.start()?;
+            let mut messages = Vec::new();
+            for guid in service.humans() {
+                let roster = with_bot_bodies(&service, &self.bodies, guid, &self.roster)?;
+                messages.extend(kickoff_packets(&started, roster).into_iter().map(|p| (guid, p)));
+            }
+            self.service = Arc::new(service);
+            self.clock.last_tick_ms = Some(now_ms);
+            self.roster = Arc::default();
+            self.bodies.clear();
+            return Ok(messages);
+        }
+        let replies = self.clock.advance(&mut self.service, now_ms)?;
+        Ok(self.service.humans().flat_map(|id| replies.iter().cloned().map(move |p| (id, p))).collect())
+    }
+}
+
+impl Session {
+    pub(crate) fn offer_hosted(&mut self, content: &Content, xp: Option<u32>) -> io::Result<()> {
+        let grant = content.grant(&self.game, self.human, xp);
+        self.offer = Arc::make_mut(&mut self.service)
+            .offer_minigame(self.human, self.game.id as i32, self.game.encounter_id, grant)?.replies;
+        Ok(())
+    }
+
+    pub(crate) fn hosted_loaded(&mut self) -> io::Result<Vec<Vec<u8>>> {
+        if self.offer.is_empty() {
+            return Ok(Vec::new());
+        }
+        let started = Arc::make_mut(&mut self.service).loaded_in_lobby(self.human)?;
+        let mut replies = self.loaded_replies();
+        replies.extend(started);
+        // 39/17 fires the lobby's launch event before 101/7 destroys the list.
+        replies.push(crate::lobby_wire::close());
+        activate_player(self.human, &mut replies);
+        Ok(replies)
+    }
+
+    pub(crate) fn borrow_match(&mut self, table: &HostedSoccer) {
+        self.service = table.service.clone();
+    }
+
+    pub(crate) fn hosted(&self) -> bool {
+        self.clock.is_none()
+    }
+
+    pub(crate) fn publish_match(&self, table: &mut HostedSoccer) {
+        table.service = self.service.clone();
+    }
+
+    /// Only validated changes cross to peers. Never relay opaque client tails,
+    /// identity claims, generic lifecycle messages or a player's own rewards.
+    pub(crate) fn play_hosted(
+        &mut self,
+        inner: &[u8],
+        now_ms: u64,
+        relay: &mut Vec<(u64, Vec<u8>)>,
+    ) -> io::Result<Vec<Vec<u8>>> {
+        let before = self.sequence;
+        let replies = self.handle_client(self.human, inner, now_ms)?;
+        let mut pose = None;
+        if self.sequence != before && inner.starts_with(&[76, 0, 1, 0])
+            && let Some(position) = self.service.player(self.human).and_then(|s| s.position)
+        {
+            pose = Some(ServiceEvent::PlayerPos {
+                player: self.human, position, facing: [0.0; 2], speed: 0.0,
+                time: self.service.authority().server_time(), snap: false,
+            }.inner());
+        }
+        for id in self.service.humans().filter(|&id| id != self.human) {
+            relay.extend(replies.iter().chain(&pose).cloned().map(|packet| (id, packet)));
+        }
+        Ok(replies)
     }
 }
 
@@ -1109,6 +1351,94 @@ mod tests {
     fn shipped() -> Content {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/soccer.json");
         Content::load(&path).unwrap()
+    }
+
+    #[test]
+    fn hosted_soccer_drop_during_load_starts_the_others_without_reassigning_their_runs() {
+        let content = shipped();
+        let player = CharacterState {
+            guid: 9, zone_id: 8, position: [3.0, 2.0, 1.0], rotation: [1.0, 0.0, 0.0],
+        };
+        let mut table = HostedSoccer::new(&content, 17, &[(17, 32)], &[7, 9]).unwrap();
+        let mut seat = table.seat(&player).unwrap();
+        assert_eq!(seat.scene().scene, "bw_soccer");
+        seat.offer_hosted(&content, None).unwrap();
+        let instance = seat.service.instance_id(player.guid).unwrap();
+        let loaded = seat.hosted_loaded().unwrap();
+        let launch = loaded.iter().position(|p| p.starts_with(&[39, 0, 17])).unwrap();
+        let close = loaded.iter().position(|p| p == &[101, 0, 7]).unwrap();
+        assert!(launch < close);
+        assert!(seat.hosted_loaded().unwrap().is_empty());
+        assert!(table.watch(100).unwrap().is_empty(), "uncommitted readiness is private");
+        seat.publish_match(&mut table);
+        assert!(table.watch(200).unwrap().is_empty(), "waiting for the first seat");
+        table.forfeit(7).unwrap();
+        table.release(7);
+        let kickoff = table.watch(300).unwrap();
+        assert!(kickoff.iter().any(|(to, p)| *to == 9 && p.starts_with(&[76, 0, 23, 0])));
+        assert!(kickoff.iter().all(|(to, _)| *to == 9));
+        assert_eq!(table.service.bot_count(), 7);
+        assert_eq!(table.service.session_team(9), Some((1, 0)));
+        assert_eq!(table.service.instance_id(9), Some(instance));
+        assert_eq!(table.service.phase(), MatchPhase::Running);
+        let back = seat.return_character(&CharacterState { position: [0.0; 3], zone_id: table.scene_id(), ..player.clone() });
+        assert_eq!(back.zone_id, player.zone_id);
+        assert_eq!(back.position, player.position);
+        assert_eq!(back.rotation, player.rotation);
+    }
+
+    #[test]
+    fn soccer_room_uses_captured_selector_ids_and_never_a_campaign_row() {
+        let content = shipped();
+        let options = [(13, 14), (16, 3), (17, 31), (2, 26)];
+        let limits = lobby_limits(&options).unwrap();
+        assert_eq!((limits.min_seats, limits.capacity, limits.auto_start), (2, 6, true));
+        let home = HostedSoccer::new(&content, 10, &options, &[1, 2]).unwrap();
+        let other = HostedSoccer::new(&content, 11, &options, &[3, 4]).unwrap();
+        assert_eq!((home.game.id, home.game.difficulty), (43, 2));
+        assert_eq!(home.scene_id(), other.scene_id(), "a second room reuses the field metadata");
+        assert!(!home.seated(3) && !other.seated(1));
+        for bad in [&[(17, 70)][..], &[(17, 322)], &[(17, 30), (17, 31)], &[(16, 6)]] {
+            assert!(lobby_limits(bad).is_err());
+        }
+    }
+
+    #[test]
+    fn halftime_excludes_paused_time_and_cannot_resume_an_abandoned_solo_match() {
+        let mut content = shipped();
+        content.match_config.half_seconds = 0.25;
+        let human = CharacterState {
+            guid: 0x10,
+            zone_id: 0,
+            position: [0.0; 3],
+            rotation: [0.0, 0.0, 1.0],
+        };
+        let mut session = Session::begin(&content, content.games()[0].id, &human, None).unwrap();
+        let id = session.service.instance_id(human.guid).unwrap();
+        let request = |sub| {
+            let mut packet = vec![39, 0, sub];
+            packet.extend(id.to_le_bytes());
+            packet.extend([0xff; 8]);
+            packet
+        };
+        session.handle_lifecycle(human.guid, &request(5), 1000).unwrap();
+        session.tick(1250).unwrap();
+        assert_eq!(session.phase(), MatchPhase::HalfTime);
+        let resume = 1250 + HALF_TIME_MS;
+        let mut abandoned = session.clone();
+        abandoned.handle_lifecycle(human.guid, &request(6), 1300).unwrap();
+        assert!(abandoned.service.cancelled());
+        let after_quit = abandoned.tick(resume).unwrap();
+        assert!(after_quit.replies.is_empty());
+        assert!(!after_quit.settlement_due);
+        assert_eq!(abandoned.phase(), MatchPhase::HalfTime);
+
+        assert!(session.tick(resume - 1).unwrap().replies.is_empty());
+        session.tick(resume).unwrap();
+        assert_eq!(session.phase(), MatchPhase::Running);
+        assert!(!session.tick(resume + 125).unwrap().settlement_due);
+        assert_eq!(session.service.remaining(), 0.125);
+        assert!(session.tick(resume + 250).unwrap().settlement_due);
     }
 
     /// L932: the Soccer Star quest rows are loaded, sit outside the Games window and each ask for

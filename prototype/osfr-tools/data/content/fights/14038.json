@@ -8,11 +8,11 @@
   "difficulty": 1,
   "entry": {
     "starter": {
-      "definition": "forest_snake",
+      "definition": "amazing_asp",
       "at": [
-        -724.3,
+        -809.3,
         -50.0,
-        1763.64
+        1709.3
       ],
       "roam": 5
     }
@@ -32,7 +32,8 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
+    "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -45,24 +46,28 @@
     }
   },
   "kinds": {
-    "forest_snake": {
-      "definition_id": 950100,
-      "name": "Forest Snake",
-      "name_id": 15847,
+    "amazing_asp": {
+      "definition_id": 1403801,
+      "name": "Amazing Asp",
+      "name_id": 115500,
       "model_id": 180,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"move_speed": 9, "stance": {"move": "chase", "attack": "melee"}}
     },
-    "maze_viper": {
-      "definition_id": 950101,
-      "name": "Maze Viper",
-      "name_id": 4230,
+    "killer_cobra": {
+      "definition_id": 1403802,
+      "name": "Killer Cobra",
+      "name_id": 115514,
       "model_id": 180,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {"move_speed": 9, "stance": {"move": "chase", "attack": "cobra_deadly_poison"}}
     }
   },
   "actors": {},
   "points": {
-    "w1_forest_snake": [
+    "w1_amazing_asp": [
       [
         137.17,
         2.0,
@@ -79,7 +84,7 @@
         128.26
       ]
     ],
-    "w2_maze_viper": [
+    "w2_killer_cobra": [
       [
         147.7,
         -0.86,
@@ -91,14 +96,14 @@
         141.03
       ]
     ],
-    "w2_forest_snake": [
+    "w2_amazing_asp": [
       [
         149.88,
         -1.65,
         183.28
       ]
     ],
-    "w3_forest_snake": [
+    "w3_amazing_asp": [
       [
         156.35,
         0.4,
@@ -131,9 +136,9 @@
       },
       "spawn": [
         {
-          "definition": "forest_snake",
+          "definition": "amazing_asp",
           "count": 3,
-          "at": "w1_forest_snake"
+          "at": "w1_amazing_asp"
         }
       ]
     },
@@ -147,14 +152,14 @@
       },
       "spawn": [
         {
-          "definition": "maze_viper",
+          "definition": "killer_cobra",
           "count": 2,
-          "at": "w2_maze_viper"
+          "at": "w2_killer_cobra"
         },
         {
-          "definition": "forest_snake",
+          "definition": "amazing_asp",
           "count": 1,
-          "at": "w2_forest_snake"
+          "at": "w2_amazing_asp"
         }
       ]
     },
@@ -168,9 +173,9 @@
       },
       "spawn": [
         {
-          "definition": "forest_snake",
+          "definition": "amazing_asp",
           "count": 4,
-          "at": "w3_forest_snake"
+          "at": "w3_amazing_asp"
         }
       ]
     }
@@ -228,15 +233,15 @@
   "source": [
     {
       "kind": "client",
-      "evidence": "Global.Text 93264 'Snakes in a Maze!' (title), 115960 (card), objective 115954; icon 311."
+      "evidence": "Global.Text 93264 'Snakes in a Maze!' (title), 115960 (card), 115954 'Defeat all of the snakes!', 115500 Amazing Asp, 115514 Killer Cobra, 115834–35 Deadly Poison (Killer Cobra DoT). Models.txt 180 snake.adr; icon 311."
     },
     {
       "kind": "wiki",
-      "evidence": "data/content/dungeons/snakes_in_a_maze.json: difficulty 1, zone 'Briarwood (Thistlerow hedge maze)', enemies ['Amazing Asp', 'Killer Cobra']."
+      "evidence": "Snakes in a Maze! (FR Battle), 2013-03-03: Tier 1, click Amazing Asp in Thistlerow, defeat all snakes, don't get knocked out 5 times. FR_Quest:Contract: Hello Fernando (2013-09-18) and FR_Mob:Amazing Asp / Killer Cobra put both species in this battle."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-724.3, -50.0, 1763.64]: BJX fork Battles.lua:74 (Npcs.json Id 46247, snake.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
+      "kind": "reconstructed",
+      "evidence": "(R) Primary Thistlerow starter from the Wilds-side Amazing Asp marker cluster (sgHSx3v_YyM 00:10–22). entrances.json also places the Carlisle-side marker and retains the requested Bone Bog starter. BJX Battles.lua:74 instead used a location near Treeleaf."
     },
     {
       "kind": "reference",
@@ -244,7 +249,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1246 is the fork's; ours must be assigned and the scene bw_random_encounter_02 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
+      "evidence": "(R) No original interior run identified. Retain the fork's scene, points and wave sizes: assign the eight Forest Snake slots to Asps and the two Viper slots to Cobras, not from the quest quotas. First wave after 1.5 s; instance_pacing.json repeats earlier packs and sets spacing and gaps. Local kill IDs 1403801/2, normal rank, plates, shared base snake and prior 9 m/s run speed; species skins unverified."
     },
     {
       "kind": "reconstructed",
@@ -252,7 +257,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
+      "evidence": "(R) The main goal covers every paced wave. Interpret the wiki KO warning as five available knockouts with the standard lives counter, as in Forgotten Caves. Score, coins and XP retain local battle defaults."
     },
     {
       "kind": "reconstructed",

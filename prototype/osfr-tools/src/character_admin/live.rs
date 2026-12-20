@@ -86,6 +86,43 @@ impl Gameplay {
         Ok(out)
     }
 
+    /// A direct staff credit never rounds down at a wallet ceiling. Both preview and
+    /// commit run on a disposable copy, using the ordinary coin and earned SC writers.
+    pub fn admin_credit(
+        &mut self,
+        currency: crate::character_admin::Currency,
+        amount: u32,
+    ) -> Result<(Outcome, u32, u32), AdminError> {
+        use crate::character_admin::Currency;
+        if !(1..=crate::character_admin::MAX_COIN_STEP).contains(&amount) {
+            return Err(refused(format!(
+                "credit 1 to {} at a time", crate::character_admin::MAX_COIN_STEP
+            )));
+        }
+        if self.busy_outside_housing() {
+            return Err(AdminError::Conflict("the player is busy with an activity".into()));
+        }
+        let balance = |game: &Gameplay| match currency {
+            Currency::Coins => Ok((game.inventory.state().coins, i32::MAX as u32)),
+            Currency::StationCash => game.npc_coin_shop.as_ref()
+                .map(|shop| (shop.sc_wallet().balance, shop.sc_catalogue().config().max_balance))
+                .ok_or_else(|| refused("this realm has no Marketplace for Station Cash")),
+        };
+        let (before, limit) = balance(self)?;
+        let after = before.checked_add(amount).filter(|&n| n <= limit)
+            .ok_or_else(|| refused(format!("the balance cannot exceed {limit}")))?;
+        let mut out = Outcome::default();
+        match currency {
+            Currency::Coins => self.admin_coins(CoinOp::Give, amount, &mut out)?,
+            Currency::StationCash => self.grant_sc(amount, &mut out)?.map_err(refused)?,
+        }
+        if balance(self)?.0 != after {
+            return Err(refused("the full amount could not be credited"));
+        }
+        out.changed = true;
+        Ok((out, before, after))
+    }
+
     /// The bag (every stack) and the worn items, with names from the item tables.
     pub fn admin_inventory(&self) -> InventoryView {
         let state = self.inventory.state();

@@ -11,7 +11,7 @@ use crate::{
             encode_add_composite_effect, encode_remove_composite_effect, encode_remove_effect_tag,
         },
     },
-    inventory::{Inventory, InventoryState},
+    inventory::{Inventory, InventoryItem, InventoryState},
     startup_world, world,
     world_events::piece_052,
 };
@@ -36,6 +36,20 @@ const PET_FAMILY: u16 = 53;
 /// (R) Hard ceiling on a saved roster; the client can display a bounded list.
 const MAX_PETS: usize = 50;
 const PET_CONTENT: &str = include_str!("../data/content/pets.json");
+
+/// (Item, NameId, ImageSet) from Sanctuary-main@10f129e ClientItemDefinitions,
+/// matched to the PC ImageSets and pet models. 17516 is not the ghost variant.
+/// Shop definitions and the adopted roster must agree even when Legacy lacks art.
+pub(crate) const PC_PET_IMAGES: &[(i32, i32, i32)] = &[
+    (17514, 118942, 6924), // Ghostly Raven
+    (17515, 118943, 6923), // Ghostly Grave Elemental
+    (17520, 18245, 6925),  // Skeleton
+    (17521, 3956, 6984),   // Snowman
+    (17522, 118950, 6927), // Ghostly Toad
+    (17556, 118984, 6926), // Ghostly Snake
+    (17557, 118985, 6983), // Snow Hog (also captured)
+];
+
 /// (R) One active pet per owner, so an owner-derived actor id is unique while summoned.
 const PET_GUID_TAG: u64 = 0x4000_0000_0000_0000;
 /// T485: the pet subtypes `PetRequest::decode` accepts; the gateway's pet label reads this list.
@@ -43,7 +57,8 @@ const PET_GUID_TAG: u64 = 0x4000_0000_0000_0000;
 /// T489: 7 (perform trick), 8 (gesture result) and 14 (favourite trick) join them.
 /// T490: 26 (the tile-click can-go location) joins them.
 /// T530: 11 (the equip panel's item fit or clear) joins them.
-pub const DECODED_SUBTYPES: [u8; 14] = [4, 6, 7, 8, 11, 14, 16, 18, 19, 22, 24, 26, 28, 32];
+/// 33: begin targeting a toy or throw it at a location.
+pub const DECODED_SUBTYPES: [u8; 15] = [4, 6, 7, 8, 11, 14, 16, 18, 19, 22, 24, 26, 28, 32, 33];
 
 /// T490: a parsed 53/26 coordinate may not exceed this (m). It is a parser sanity bound, not a
 /// gameplay rule: the click is refused unless it is within `click_max_m` of the owner anyway.
@@ -56,6 +71,10 @@ const PET_KIT_TYPE: i32 = 4;
 /// T530: the item type of pet clothing (the catalogue's `pet_dog_*`/`pet_cat_*` wearables and
 /// toys, slots 1/3/5/6/7; OSFR's `ItemDefinitionHelper` type 3).
 const PET_WEARABLE_TYPE: i32 = 3;
+/// Both toy senders (`00b5fa50`, `00b5fbc0`) look up the inventory instance at pet
+/// +0xa4: utility array +0x98, index 3. The throwable type-3 items use slot 202;
+/// the pane's wearable slot 7 is a separate cosmetic and stays untouched.
+const THROW_TOY_SLOT: usize = 3;
 /// T485: 53/20 PetUtilityNotify kinds (`00b5ce60` switch): begin, end + unlock, unlock.
 const NOTIFY_BEGIN: u32 = 1;
 const NOTIFY_END: u32 = 2;
@@ -350,6 +369,14 @@ pub struct PetItem {
     #[serde(default)]
     pub members_only: bool,
     src: String,
+}
+
+impl PetItem {
+    pub(crate) fn requires_membership(&self) -> bool {
+        // Fandom: Jack-O-Lantern and Candy Corn are members-only Coin Shop
+        // Pet Pals despite the missing flag in their Legacy item definitions.
+        self.members_only || matches!(self.item_id, 10469 | 30589)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -868,6 +895,8 @@ pub struct PetDefinition {
 pub struct PetBusy {
     /// (R) Summoning is refused while a minigame run is active.
     pub minigame_active: bool,
+    /// The live account, never a property of the saved roster.
+    pub nonmember: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -1150,6 +1179,11 @@ pub enum PetRequest {
     CanGo {
         position: [f32; 4],
     },
+    /// 53/33 `PetPlayWithToy`: an empty Target opens the cursor; the second
+    /// request carries the clicked vector inside a TargetLocation.
+    PlayWithToy {
+        position: Option<[f32; 4]>,
+    },
 }
 
 impl PetRequest {
@@ -1169,6 +1203,18 @@ impl PetRequest {
             body.get(offset..offset + 4)
                 .and_then(|bytes| bytes.try_into().ok())
                 .map(u32::from_le_bytes)
+        };
+        let point = |offset: usize| -> io::Result<[f32; 4]> {
+            let mut position = [0.0; 4];
+            for (index, value) in position.iter_mut().enumerate() {
+                *value = f32::from_bits(
+                    word(offset + 4 * index).ok_or_else(|| invalid("short pet target"))?,
+                );
+                if !value.is_finite() || value.abs() > MAX_CLICK_COORD {
+                    return Err(invalid("invalid pet target position"));
+                }
+            }
+            Ok(position)
         };
         match subtype {
             4 => {
@@ -1327,19 +1373,22 @@ impl PetRequest {
                 if body[16] != 0 {
                     return Err(invalid("pet can-go request has an unknown flag"));
                 }
-                let mut position = [0.0f32; 4];
-                for (index, slot) in position.iter_mut().enumerate() {
-                    let at = index * 4;
-                    *slot =
-                        f32::from_le_bytes([body[at], body[at + 1], body[at + 2], body[at + 3]]);
-                }
-                if !position
-                    .iter()
-                    .all(|value| value.is_finite() && value.abs() <= MAX_CLICK_COORD)
-                {
-                    return Err(invalid("pet can-go request has an invalid position"));
-                }
-                Ok(Some(PetRequest::CanGo { position }))
+                Ok(Some(PetRequest::CanGo { position: point(0)? }))
+            }
+            33 => {
+                // 00b50b30, 00b5a4c0: zero word, then Target (0101c930).
+                // Kind 2 (0101c300) writes three Vector4s (0101ca50);
+                // 0101b250/0101b0b0 put the click in the middle one.
+                let position = match (word(0), word(4), body.len()) {
+                    (Some(0), Some(0), 8) => None,
+                    (Some(0), Some(2), 56) => {
+                        point(8)?;
+                        point(40)?;
+                        Some(point(24)?)
+                    }
+                    _ => return Err(invalid("invalid pet toy request")),
+                };
+                Ok(Some(PetRequest::PlayWithToy { position }))
             }
             // Other client-bound pet subtypes are not enabled without a recovered layout.
             _ => Ok(None),
@@ -1412,6 +1461,32 @@ impl ActivePet {
     /// Care, or (T533) a sniff or a dig: no other care action may start.
     fn interacting(&self) -> bool {
         self.caring() || self.treasure.working()
+    }
+
+    /// Check the actual destination as well as the cursor preview. The heightfield
+    /// supplies the pet's height; a client-supplied y never moves it.
+    fn can_reach(
+        &self,
+        follow: &crate::pet_follow::FollowConfig,
+        owner: [f32; 3],
+        target: [f32; 4],
+        ground: &impl Fn(f32, f32) -> Option<f32>,
+        obstacles: Option<(&crate::obstacles::Obstacles, u32)>,
+    ) -> bool {
+        let [x, y, z, _] = target;
+        let (dx, dz) = (x - self.position[0], z - self.position[2]);
+        follow.admits_click(owner, target)
+            && (dx * dx + dz * dz).sqrt() <= follow.click_max_m
+            && crate::pet_follow::walkable(
+                ground,
+                obstacles,
+                self.position,
+                [x, y, z],
+                follow.step_up_m,
+                follow.step_down_m,
+                follow.sample_m,
+                follow.body_height_m,
+            )
     }
 }
 
@@ -1535,6 +1610,12 @@ impl PetService {
 
     pub fn active_pet_id(&self) -> Option<u32> {
         self.active.map(|active| active.pet_id)
+    }
+
+    pub(crate) fn requires_membership(&self, pet_id: u32) -> bool {
+        self.pet(pet_id)
+            .and_then(|pet| self.adoption_item(pet))
+            .is_some_and(PetItem::requires_membership)
     }
 
     /// T488: whether a grooming session (a timed occupation) is running on the summoned pet.
@@ -1749,7 +1830,7 @@ impl PetService {
             .state()
             .items
             .iter()
-            .find(|item| item.id == item_instance_id)
+            .find(|item| item.id == item_instance_id && adoptable_units(item) > 0)
             .ok_or_else(|| invalid("pet adoption item is not owned"))?;
         if item.definition_id != item_definition_id {
             return Err(invalid("owned item is not this pet's adoption item"));
@@ -1763,13 +1844,9 @@ impl PetService {
             pet.tint = (item_tint != 0).then_some(item_tint);
         }
         validate_roster(&self.content, &next)?;
-        let mut next_inventory = inventory.clone();
-        let consumed = next_inventory.consume(item_instance_id, 1)?;
-        if !consumed.changed {
-            return Err(invalid("pet adoption item was not consumed"));
-        }
+        // Inventory stages its own consume. Nothing fallible follows the debit.
+        let consumed = inventory.consume(item_instance_id, 1)?;
         self.roster = next;
-        *inventory = next_inventory;
         Ok((id, consumed.replies))
     }
 
@@ -1812,11 +1889,13 @@ impl PetService {
             else {
                 continue;
             };
-            let item_definition = item.definition_id;
-            let Some(definition) = self.content.definition_for_item(item_definition) else {
+            let Some(definition) = self.content.definition_for_item(item.definition_id) else {
                 continue;
             };
-            for _ in 0..units.min(room as u32) {
+            // A stack may have shrunk since the grant. Never debit its stored
+            // units or fail partway through settling the units still available.
+            let available = units.min(adoptable_units(item)).min(room as u32);
+            for _ in 0..available {
                 let (_, adopted) =
                     self.adopt_with_replies(inventory, instance_id, &definition, now)?;
                 replies.extend(adopted);
@@ -1918,6 +1997,9 @@ impl PetService {
             let pet = self
                 .pet(pet_id)
                 .ok_or_else(|| invalid("pet is not owned"))?;
+            if busy.nonmember && self.adoption_item(pet).is_some_and(PetItem::requires_membership) {
+                return Err(invalid("members-only pet"));
+            }
             (
                 pet.species_id,
                 pet.model.clone(),
@@ -2054,7 +2136,7 @@ impl PetService {
         // Taken before the attempt: a pet the roster lost, or a summon the server cannot place
         // (an unusable owner pose), must not be retried on every tick.
         self.remembered = None;
-        if self.pet(pet_id).is_none() {
+        if self.pet(pet_id).is_none() || (busy.nonmember && self.requires_membership(pet_id)) {
             return Ok(None);
         }
         let transition = self.summon(
@@ -2209,6 +2291,7 @@ impl PetService {
             | PetRequest::Groom { .. }
             | PetRequest::Tactile { .. }
             | PetRequest::PerformTrick { .. }
+            | PetRequest::PlayWithToy { .. }
             | PetRequest::TrickResult { .. }
             | PetRequest::Favorite { .. } => Err(invalid("pet care requires the live inventory")),
             // T490: the can-go decision needs the live clock, the owner position and the terrain;
@@ -2381,6 +2464,14 @@ impl PetService {
                     now_ms,
                 )));
             }
+            PetRequest::PlayWithToy { position: None } => {
+                return Ok(Some(self.aim_toy(inventory, busy, now_ms, inner)));
+            }
+            PetRequest::PlayWithToy { position: Some(target) } => {
+                return Ok(Some(self.throw_toy(
+                    inventory, busy, now_ms, target, owner_position, ground, obstacles,
+                )));
+            }
             PetRequest::PerformTrick { trick_id } => {
                 return Ok(Some(self.perform_trick(trick_id, busy, now_ms)));
             }
@@ -2484,6 +2575,9 @@ impl PetService {
         let Some(follow) = self.content.follow.as_ref() else {
             return wire;
         };
+        let fetching = self.active.as_ref().is_some_and(|active| {
+            matches!(active.trick, tricks::TrickState::Fetching { .. })
+        });
         let (actor_guid, current, position) = if let Some(active) = self.active.as_mut() {
             if active.owner_guid != owner_guid {
                 return wire;
@@ -2509,7 +2603,8 @@ impl PetService {
             ground,
             obstacles,
             gridded,
-            self.ui_mode != 0,
+            // A throw starts from the trick panel, which normally pauses following.
+            self.ui_mode != 0 && !fetching,
         );
         *current = pose;
         *position = pose.position;
@@ -2535,7 +2630,8 @@ impl PetService {
     }
 
     /// T485: fit (53/16 action 0) or remove (action 1) a kit item in utility slot 1..=7. A fit
-    /// needs an owned pet that is not vanity (R) and an owned type-4 item whose definition slot
+    /// needs an owned pet that is not vanity (R) and an owned kit item (or type-3 throwable
+    /// in utility 3) whose definition slot
     /// is `slot + 199` and whose class the pet's model lists. A refusal of a slot in 1..=7 echoes
     /// 53/16 with the slot as it was (nothing changes). F778: a slot outside 1..=7 echoes nothing
     /// at all, because the client's 53/16 handler (`00b5ce60` case 16, write at `00b5ea69`)
@@ -2593,8 +2689,13 @@ impl PetService {
             .iter()
             .find(|owned| owned.id == item && owned.count > 0)?;
         let (item_type, slot, class) = inventory.item_facts(owned.definition_id)?;
+        let allowed_type = if index == THROW_TOY_SLOT {
+            item_type == PET_WEARABLE_TYPE && owned.spendable() > owned.consumed_count
+        } else {
+            item_type == PET_KIT_TYPE
+        };
         (!model.vanity
-            && item_type == PET_KIT_TYPE
+            && allowed_type
             && slot == index as i32 + UTILITY_SLOT_OFFSET
             && model.item_classes.iter().any(|known| known.id == class))
         .then_some(item)
@@ -2654,17 +2755,39 @@ impl PetService {
         // unsummoned pet has no actor to change; the next summon carries the rows in its AddNpc.
         if let Some(active) = self.active.filter(|active| active.pet_id == pet_id) {
             let attachment = next.and_then(|id| inventory.attachment(id, wire_slot));
-            let change = crate::inventory::equip_change_packet(
-                active.actor_guid,
-                next.unwrap_or(0),
-                attachment.as_ref(),
-                wire_slot,
-                world::content_spawn_template().active_profile,
-            );
-            wire.private.push(change.clone());
-            wire.shared.push(change);
+            wire.attachment_change(active.actor_guid, wire_slot, next, attachment.as_ref());
         }
         wire
+    }
+
+    /// Inventory removals outside care (for example, a sale) can leave a fitted
+    /// instance behind. Clear only that instance, never its pet. A banked stack
+    /// still exists and a matching definition on a different stack is not a fit.
+    fn reconcile_equipment(&mut self, inventory: &InventoryState, wire: &mut PetWire) {
+        let missing = |id| !inventory.items.iter().any(|item| item.id == id);
+        for pet in &mut self.roster.pets {
+            for (slot, pane) in WEARABLE_SLOTS {
+                if pet.equipment.worn(slot).is_some_and(missing) {
+                    pet.equipment.fit(slot, None);
+                    wire.changed = true;
+                    if let Some(active) = &self.active
+                        && active.pet_id == pet.id
+                    {
+                        wire.private.push(pet_equip_packet(true, pane as u32, 0));
+                        wire.attachment_change(active.actor_guid, pane, None, None);
+                    }
+                }
+            }
+            for (index, slot) in pet.equipment.utilities.iter_mut().enumerate() {
+                if slot.is_some_and(missing) {
+                    *slot = None;
+                    wire.changed = true;
+                    if index != 0 {
+                        wire.private.push(pet_utility_packet(true, pet.id, index as u32, 0));
+                    }
+                }
+            }
+        }
     }
 
     /// T530: the owned instance `item` when it may be fitted to the pet's pane slot `slot`.
@@ -2850,7 +2973,7 @@ impl PetService {
             self.groom_tick(groom, &mut wire, now_ms);
         }
         if let Some(trick) = care.trick.as_ref() {
-            self.trick_tick(trick, &mut wire, now_ms);
+            self.trick_tick(trick, inventory, &mut wire, now_ms);
         }
         if let Some(idle) = care.idle.as_ref() {
             self.idle_tick(idle, &mut wire, now_ms);
@@ -3049,9 +3172,9 @@ impl PetService {
         let Some(follow) = self.content.follow.as_ref() else {
             return reply(false);
         };
-        let spot = [target[0], target[1], target[2]];
-        let (px, pz) = (spot[0] - active.position[0], spot[2] - active.position[2]);
-        let from_pet = (px * px + pz * pz).sqrt();
+        if matches!(active.trick, tricks::TrickState::Fetching { .. }) {
+            return reply(false);
+        }
         let too_soon = active
             .last_click
             .is_some_and(|last| now_ms.saturating_sub(last.at_ms) < follow.min_click_interval_ms);
@@ -3060,35 +3183,23 @@ impl PetService {
             .is_some_and(|last| !follow.advances_click(last.position, target));
         // The cheap refusals run before the heightfield walk: a refused click costs one reply
         // and no sampling.
-        if too_soon
-            || too_near
-            || !follow.admits_click(owner_position, target)
-            || from_pet > follow.click_max_m
-        {
-            return reply(false);
+        let allowed = !too_soon
+            && !too_near
+            && active.can_reach(follow, owner_position, target, &ground, obstacles);
+        if allowed {
+            active.last_click = Some(Click {
+                position: target,
+                at_ms: now_ms,
+            });
         }
-        // T534: the walk check stands on the same surface the step will use, so a
-        // bridge deck is ground there and its edge is a real drop.
-        if !crate::pet_follow::walkable(
-            &ground,
-            obstacles,
-            active.position,
-            spot,
-            follow.step_up_m,
-            follow.step_down_m,
-            follow.sample_m,
-            follow.body_height_m,
-        ) {
-            return reply(false);
+        if let tricks::TrickState::Aiming { can_throw, .. } = &mut active.trick {
+            // While targeting, 53/26 is a cursor preview, not the throw (`00b60770`).
+            *can_throw = allowed;
+        } else if allowed {
+            let spot = [target[0], target[1], target[2]];
+            active.pose = crate::pet_follow::go_to(active.pose, spot, owner_position);
         }
-        active.last_click = Some(Click {
-            position: target,
-            at_ms: now_ms,
-        });
-        // The pet walks from where it is; the clicked y never becomes its height (the walk step
-        // reads the heightfield), so a client-supplied y cannot move the pet.
-        active.pose = crate::pet_follow::go_to(active.pose, spot, owner_position);
-        reply(true)
+        reply(allowed)
     }
 
     pub fn set_in_water(&mut self, in_water: bool) -> io::Result<()> {
@@ -3114,7 +3225,7 @@ impl PetService {
             now,
         )?;
         let pet = pet_mut(&mut next, pet_id)?;
-        if pet.equipment.toy.is_none() {
+        if pet.equipment.toy.is_none() && pet.equipment.utilities[THROW_TOY_SLOT].is_none() {
             return Err(invalid("play requires an equipped pet toy"));
         }
         add_need(
@@ -3245,14 +3356,19 @@ impl PetService {
         Ok(())
     }
 
-    /// Caller applies the reconstructed Pet Trainer job/level gate before unlocking a trick.
+    /// Record a learned trick without granting a Trainer profile or rank. Preserve the
+    /// model-less legacy roster path, but a resolved model must support the lesson.
     pub fn learn_trick(&mut self, pet_id: u32, trick_id: u32) -> io::Result<()> {
         if !self.content.has_trick(trick_id) {
             return Err(invalid("unknown pet trick id"));
         }
-        pet_mut(&mut self.roster, pet_id)?
-            .learned_tricks
-            .insert(trick_id);
+        let pet = pet_mut(&mut self.roster, pet_id)?;
+        if let Some(model) = self.content.model(self.content.model_id(&pet.model))
+            && (model.vanity || !model.tricks.iter().any(|row| row.id == trick_id))
+        {
+            return Err(invalid("pet model cannot learn this trick"));
+        }
+        pet.learned_tricks.insert(trick_id);
         Ok(())
     }
 
@@ -3266,9 +3382,10 @@ impl PetService {
             .filter(|slot| *slot < 4)
             .ok_or_else(|| invalid("invalid pet favorite slot"))?;
         let known = self.content.has_trick(trick_id)
-            && self
-                .pet(pet_id)
-                .is_some_and(|pet| self.trick_known(pet, trick_id));
+            && self.pet(pet_id).is_some_and(|pet| {
+                let model = self.content.model(self.content.model_id(&pet.model));
+                Self::trick_known(pet, model, trick_id)
+            });
         if !known {
             return Err(invalid("pet does not know favorite trick"));
         }
@@ -3278,6 +3395,26 @@ impl PetService {
         pet.learned_tricks.insert(trick_id);
         pet.favorite_tricks[slot] = Some(trick_id);
         Ok(pet_favorite_packet(pet_id, slot as u32, trick_id))
+    }
+}
+
+impl PetWire {
+    fn attachment_change(
+        &mut self,
+        actor: u64,
+        slot: i32,
+        item: Option<i32>,
+        attachment: Option<&startup_world::NpcAttachment>,
+    ) {
+        let change = crate::inventory::equip_change_packet(
+            actor,
+            item.unwrap_or(0),
+            attachment,
+            slot,
+            world::content_spawn_template().active_profile,
+        );
+        self.private.push(change.clone());
+        self.shared.push(change);
     }
 }
 
@@ -3461,6 +3598,15 @@ fn pet_mut(roster: &mut PetRoster, pet_id: u32) -> io::Result<&mut Pet> {
         .ok_or_else(|| invalid("pet is not owned"))
 }
 
+/// A rental is not a permanent adoption, and neither banked nor already
+/// applied units can be redeemed from the bag.
+fn adoptable_units(item: &InventoryItem) -> u32 {
+    if item.rental.is_some() {
+        return 0;
+    }
+    item.spendable().saturating_sub(item.consumed_count)
+}
+
 /// Resolve one owned inventory instance from the client `ItemRecord` pair.
 /// Returns `(instance id, definition id)`; a tint mismatch is not a fallback.
 fn owned_item_for_record(
@@ -3475,7 +3621,9 @@ fn owned_item_for_record(
     inventory
         .items
         .iter()
-        .find(|item| item.count > 0 && item.definition_id == definition_id && item.tint == tint)
+        .find(|item| {
+            item.definition_id == definition_id && item.tint == tint && adoptable_units(item) > 0
+        })
         .map(|item| (item.id, item.definition_id))
         .ok_or_else(|| invalid("pet adoption item is not owned"))
 }
@@ -3684,7 +3832,7 @@ fn append_pet_record(out: &mut Vec<u8>, pet: &Pet, content: &PetContent) {
     ] {
         put_f32(out, value);
     }
-    out.push(u8::from(item.is_some_and(|item| item.members_only)));
+    out.push(u8::from(item.is_some_and(PetItem::requires_membership)));
     // The model's trick list in the client's order, then any learned trick it lacks (old saves).
     let mut rows: Vec<(u32, bool)> = model.map_or_else(Vec::new, |model| {
         model
@@ -3752,7 +3900,13 @@ fn append_pet_record(out: &mut Vec<u8>, pet: &Pet, content: &PetContent) {
             .unwrap_or(""),
     );
     let image_set = item
-        .and_then(|item| item.image_set_id)
+        .and_then(|item| {
+            item.image_set_id.or_else(|| {
+                PC_PET_IMAGES.iter().find_map(|&(id, name, image)| {
+                    (item.item_id == id && item.name_id == name).then_some(image)
+                })
+            })
+        })
         .or_else(|| species_icon.map(|icon| icon.image_set_id))
         .unwrap_or(0);
     put_u32(out, image_set as u32);
@@ -3888,6 +4042,7 @@ fn pet_header(subtype: u8) -> Vec<u8> {
 fn refusal_text(error: &io::Error) -> &'static str {
     match error.to_string().as_str() {
         "pet is not owned" => "You do not own that pet.",
+        "members-only pet" => "This pet is for members only.",
         "pet adoption item is not owned" | "pet has no adoption item" => {
             "You do not own that pet item."
         }

@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/14037.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/14037.json goal 'main': defeat Ozymandias; no full clear or rescue requirement."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14037,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "VbNvSzewTdI 0s, 130–134s, 312–314s: rescue counter 0/4, 1/4 and 2/4."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14037.json (scripts/dungeon_fights.py); not mapped: Floren Budlings: the captive has no client name or model in the packs."
+                "evidence": "(R) Goals map onto fights/14037.json: Ozymandias is the main target. Four one-use Floren Budling mounds count separately toward the bonus."
               }
             ]
           }
@@ -348,7 +361,7 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Rescue the Floren Budlings!\" with 4 targets (wiki \"(4)\"). Client string: \"Rescue the Floren Budlings!\" (loc 48383081). The count of 4 is wiki only. A related line is \"Collect all of the Sprouting Budlings!\" (loc 75020374), a Sprouting Budling object (loc 896101975, 178477681). | [client] [wiki]",
+              "value": "Rescue the Floren Budlings! (0/4). Use the marked dirt mound to release a Floren Sprout. The Sprout thanks you and the count advances.",
               "reason": null,
               "source": [
                 {
@@ -358,6 +371,10 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Floren Forest.md > Goals > Bonus; cited [client] [wiki]"
+                },
+                {
+                  "kind": "video",
+                  "evidence": "VbNvSzewTdI 0s shows 0/4. At 312–314s the Floren Budling prompt gives way to the Floren Sprout and 2/4."
                 }
               ]
             },
@@ -393,13 +410,43 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
-          "source": [
+          "value": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Floren Forest.md does not define phase/wave ordering or triggers."
+              "label": "Bridge and fork",
+              "value": "Mixed Floren and serpent packs lead to a Snake Statue. Cross the bridge to a Vile Floren. The Great White Snake grove and the wooden walkways can be visited in either order.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "VbNvSzewTdI 0–148s visits the grove first. Slw-Evjfgds 46–142s visits the walkways first."}
+              ]
+            },
+            {
+              "label": "Walkways",
+              "value": "Snake Statues stand on the ramp, on the far deck and below the planks. A Treasure Chest sits on the raised bend.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "VbNvSzewTdI 162–248s and Slw-Evjfgds 60–110s."}
+              ]
+            },
+            {
+              "label": "Descent",
+              "value": "Another Vile Floren and a Budling mound are near the turn downhill. Pass the last mixed packs and statue to reach the idol.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "VbNvSzewTdI 266–342s; Slw-Evjfgds 146–206s."}
+              ]
+            },
+            {
+              "label": "Ozymandias",
+              "value": "Ozymandias orders the Evil Floren to attack. Hurt the Floren until the curse breaks and it turns on the idol. Defeating Ozymandias opens the exit even with rescues outstanding.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "VbNvSzewTdI 344–412s: order, reply, release, attacks on the idol, thanks and exit at 2/4; Slw-Evjfgds 210–246s."}
+              ]
             }
+          ],
+          "reason": null,
+          "source": [
+            {"kind": "reconstructed", "evidence": "(R) Route landmarks describe observed encounters, not a forced wave sequence. Exact thresholds and two of the four mound locations are inferred in fights/14037.json."}
           ]
         },
         "enemies": {
@@ -424,13 +471,11 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 39,
+                "reason": null,
                 "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Floren Forest.md does not map Boss to a model ID."
-                  }
+                  {"kind": "client", "evidence": "Models.txt 39: tikihead_m_ozymandias.adr; Global.Text 16066 Ozymandias."},
+                  {"kind": "video", "evidence": "VbNvSzewTdI 348–402s: carved head on the altar."}
                 ]
               },
               "stats": {
@@ -474,13 +519,11 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 180,
+                "reason": null,
                 "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Floren Forest.md does not map Mini-boss to a model ID."
-                  }
+                  {"kind": "client", "evidence": "Models.txt 180: snake.adr; Global.Text 45025 Great White Snake."},
+                  {"kind": "reconstructed", "evidence": "(R) The snake alias maps to the pale snake_02.dds, matched to VbNvSzewTdI 112–130s."}
                 ]
               },
               "stats": {
@@ -564,7 +607,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+              "evidence": "(R) The mixed enemy row spans several models. Individual Floren, serpent and statue variants are mapped in fights/14037.json."
             }
           ]
         },
@@ -590,13 +633,11 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 39,
+                "reason": null,
                 "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Floren Forest.md does not map Boss to a model ID."
-                  }
+                  {"kind": "client", "evidence": "Models.txt 39: tikihead_m_ozymandias.adr; Global.Text 16066 Ozymandias."},
+                  {"kind": "video", "evidence": "VbNvSzewTdI 348–402s: carved head on the altar."}
                 ]
               },
               "stats": {
@@ -640,13 +681,11 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
+                "value": 180,
+                "reason": null,
                 "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Floren Forest.md does not map Mini-boss to a model ID."
-                  }
+                  {"kind": "client", "evidence": "Models.txt 180: snake.adr; Global.Text 45025 Great White Snake."},
+                  {"kind": "reconstructed", "evidence": "(R) The snake alias maps to the pale snake_02.dds, matched to VbNvSzewTdI 112–130s."}
                 ]
               },
               "stats": {
@@ -2110,7 +2149,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No per-job wheel rows were provided."
+                "evidence": "(R) The six job lists include a shared Battle Item Mystery Pack. The Wizard legwear alternatives require a wearer-specific selection."
               }
             ]
           },
@@ -2133,12 +2172,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "The exit marker appears beside the altar after Ozymandias falls, even with only two of four Budlings rescued.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "VbNvSzewTdI 402–412s: main goal checked, 2/4 bonus and exit marker. Slw-Evjfgds 236–246s shows the exit after the boss."
               }
             ]
           },

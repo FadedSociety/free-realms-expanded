@@ -1,6 +1,6 @@
 use osfr_tools::{
     character_store::CharacterState,
-    encounter::{EncounterEngine, EncounterPhase},
+    encounter::{EncounterEngine, EncounterPhase, FightFact, kits::WeaponFacts},
     opening_abilities::{JobAbility, OpeningAbilities},
 };
 use serde_json::{Value, json};
@@ -13,6 +13,8 @@ use std::{
 
 #[path = "common/combat_scale.rs"]
 mod combat_scale;
+#[path = "common/kit_fixture.rs"]
+mod kit_fixture;
 
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
@@ -129,6 +131,75 @@ fn a_lethal_cast_that_wins_the_run_still_reports_its_target_kind() {
         vec![(lethal.definition_id, Some(401))],
         "the winning cast still reports the primary target's enemy definition"
     );
+    assert!(matches!(out.facts.first(), Some(FightFact::Used { on_kind: Some(401), .. })));
+    assert!(out.facts.iter().any(|fact| matches!(fact, FightFact::Won { .. })));
+}
+
+#[test]
+fn warrior_weapon_skills_credit_one_primary_even_for_three_hits_or_a_taunt() {
+    let f = kit_fixture::Fixture::new(50_000, 0, false);
+    f.patch("field_enemies.json", |doc| {
+        doc["enemies"][0]["definition_id"] = json!(401);
+    });
+    let player = 77_u64;
+    let click = [&[26, 0, 8, 0][..], &100_u64.to_le_bytes(), &[0]].concat();
+    for (item_id, skill) in [(4108, 62005), (30564, 62005), (75124, 62006), (75148, 62007)] {
+        let mut e = f.load(32, 20);
+        e.set_player_guid(player);
+        e.equip_weapon(32, WeaponFacts { item_id, ..Default::default() });
+        let forged = e.cast_slot(1, u64::MAX, [0.; 3], 32, 10).unwrap();
+        assert!(forged.facts.is_empty() && forged.abilities_used.is_empty());
+        // 101 is closer; the server remembers the click on 100 for a self-addressed 36/10.
+        e.handle(&click, player, [0.; 3], 32, 20).unwrap();
+        let out = e.cast_slot(1, player, [0.; 3], 32, 30).unwrap();
+        if skill == 62007 {
+            assert!(e.has_status(100, "taunt", 30));
+        } else {
+            assert!(kit_fixture::hits(&out).iter().any(|h| h.1 == 100 && h.2 > 0));
+        }
+        let uses: Vec<_> = out.facts.iter().filter_map(|fact| match fact {
+            FightFact::Used { ability, on_kind } if *ability == skill => Some(*on_kind),
+            _ => None,
+        }).collect();
+        assert_eq!(uses, [Some(401)], "one training use for weapon {item_id}");
+        let repeated = e.cast_slot(1, player, [0.; 3], 32, 31).unwrap();
+        assert!(repeated.abilities_used.is_empty() && repeated.facts.is_empty());
+    }
+    let mut e = f.load(32, 20);
+    e.set_player_guid(player);
+    e.equip_weapon(32, WeaponFacts { item_id: 75148, ..Default::default() });
+    let alone = e.cast_slot(1, player, [100.; 3], 32, 10).unwrap();
+    assert!(e.has_status(player, "damage_up", 10));
+    assert!(!alone.facts.iter().any(|fact| matches!(fact, FightFact::Used { ability: 62007, .. })));
+}
+
+#[test]
+fn the_four_legacy_warrior_moves_credit_landed_hits_but_not_a_stale_target() {
+    let f = Fixture::new(100_000, 0);
+    let mut e = f.load(32, 15);
+    e.set_player_guid(77);
+    let mut jobs = OpeningAbilities::load(&kit_fixture::shipped("")).unwrap();
+    jobs.load_job_abilities(&kit_fixture::shipped("job_abilities.json")).unwrap();
+    let learned = jobs.job_bar(32, 15);
+    let blade = jobs.job_bar(32, 5)[1]; // Shout upgrades this slot at 15.
+    let stale = e.job_ability(learned[0].unwrap(), 999, [0.; 3], 32, 100).unwrap();
+    assert_eq!(kit_fixture::refusal(&stale), Some(288));
+    assert!(stale.facts.is_empty() && hit_damages(&stale).is_empty());
+    for (i, skill) in [learned[0], blade, learned[2], learned[1]].into_iter().enumerate() {
+        let hit = e.job_ability(skill.unwrap(), 100, [0.; 3], 32, 100 + 1000 * i as u64).unwrap();
+        assert!(kit_fixture::hits(&hit).iter().any(|h| h.1 == 100 && h.2 > 0));
+        assert_eq!(hit.abilities_used, [(62004 + i as i32, Some(400))]);
+    }
+}
+
+#[test]
+fn an_ordinary_three_target_paddles_hit_is_not_docalocs_lesson() {
+    let f = kit_fixture::Fixture::new(50_000, 0, false);
+    let mut e = f.load(11, 15);
+    e.equip_weapon(11, WeaponFacts { item_id: 75071, ..Default::default() });
+    let hit = e.cast_slot(1, 101, [0.; 3], 11, 1000).unwrap();
+    assert_eq!(kit_fixture::hits(&hit).len(), 3);
+    assert_eq!(hit.abilities_used, [(62559, Some(400))]);
 }
 
 #[test]

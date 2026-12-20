@@ -3486,12 +3486,12 @@
       "effect": {
         "stat": {
           "stat_id": 24,
-          "value": 2,
+          "value": 35,
           "duration_ms": 1800000,
           "icon_id": 1000
         }
       },
-      "source": "C3 item_behaviour: item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +2 for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 456). Client item table: Id 21832 NameId 38670 DescriptionId 47445 ActivatableAbilityId 456 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+      "source": "C3 item_behaviour: item text 'Eating this food temporarily increases your talent as a Blacksmith, Chef, Miner, and Postman.'; stat 24 Talent +35 (ZAM Category:Chef_(FR_Job), Briarmelon Surprise, 2012-04-09); 30 minutes (R: BubbaJoeX fork ItemAbilities.json ability 456). Client item table: Id 21832 NameId 38670 DescriptionId 47445 ActivatableAbilityId 456 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
     },
     {
       "definition": 21833,
@@ -3797,6 +3797,22 @@
       "source": "C3 item_behaviour: item text 'Eating this food temporarily increases your timing as a blacksmith, chef, miner, and postman.'; stat 27 Timing +2 for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 485). Client item table: Id 31315 NameId 96721 DescriptionId 97374 ActivatableAbilityId 485 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
     },
     {
+      "definition": 38819,
+      "name_id": 33946,
+      "description_id": 33947,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 1519,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "C3 item_behaviour: PC 33947 turns the user into a Chrome Cactoid; Models 1519 cactaur_m_metal.adr (R: duration and poof like Sunstone juices 38822/38823). Client item table: Id 38819 NameId 33946 DescriptionId 33947 ActivatableAbilityId 650 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 38819. Recast 1800000 ms, the effect length (R)."
+    },
+    {
       "definition": 38822,
       "name_id": 33952,
       "description_id": 33953,
@@ -3827,6 +3843,35 @@
         }
       },
       "source": "C3 item_behaviour: item text 'Drink this bottle of juice to turn into a Road Runner.' (inventory.json row, ability 654); model 1516 birds_roadrunner.adr for 30 minutes (BubbaJoeX fork ItemAbilities.json ability 654). Client item table: Id 38823 NameId 33954 DescriptionId 33955 ActivatableAbilityId 654 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 1800000 ms, the effect length (R)."
+    },
+    {
+      "definition": 38824,
+      "name_id": 33956,
+      "description_id": 33957,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3986,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "C3 item_behaviour: PC 33957 turns the user into a Vulture; Models 3986 vulture_sunstone.adr (R: the Sunstone variant, timing like 38822/38823). Client item table: Id 38824 NameId 33956 DescriptionId 33957 ActivatableAbilityId 655 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 38824. Recast 1800000 ms, the effect length (R)."
+    },
+    {
+      "definition": 38825,
+      "name_id": 33958,
+      "description_id": 33959,
+      "cooldown_ms": 30000,
+      "single_use": true,
+      "effect": {
+        "placed_cake": {
+          "row": 38825
+        }
+      },
+      "source": "C3 item_behaviour: Fanbyte Cactus Firework: single use; Models 1526 mkt_fireworks_cactus_01.adr plays the green firework on loc_stand through fx_h1 at 25-29 s (R: one 30 s cycle). Client item table: Id 38825 NameId 33958 DescriptionId 33959 ActivatableAbilityId 656 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 38825. Recast 30000 ms (R)."
     },
     {
       "definition": 38827,

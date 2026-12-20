@@ -30,6 +30,10 @@
    "evidence": "(R) shapes' reach, radius, cone and caps; rider_defaults; super recast; slot of the third ability; trait parameters without client values; legacy_ids"
   },
   {
+   "kind": "reconstructed",
+   "evidence": "(R) The final-era Warrior bar has no Kick. Credit each Warrior basic as the old level-one Kick (62004) for Warrior Warm-up (3150002), as with Archer super credit."
+  },
+  {
    "kind": "wiki",
    "evidence": "All 21 New School rows use the scaling description 6749; item action art from original screenshots checked against the installed Images table. Old School uses the retired description and the recorded rank, not a shared name. Snow Days client items here are Power 1."
   },
@@ -111,6 +115,10 @@
   "front": {
    "cone_deg": 120,
    "targets": 5
+  },
+  "fan": {
+   "cone_deg": 120,
+   "targets": 6
   },
   "near": {
    "radius": 6.0,
@@ -429,7 +437,7 @@
    "kind": "basic",
    "job": 43,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "front",
    "range": 5.0,
    "power5": 2372,
    "icon_id": 14290,
@@ -437,6 +445,10 @@
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, brawler row 6: Wild Swing 2372 at Power 5, front"
+    },
+    {
+     "kind": "video",
+     "evidence": "NtXTmB-wPW0 00:04–00:07: multiple 776 numbers on the same swing without spending energy. The flame-fist second icon matches icon_abil_brawler_sucker_punch_64; the tier-three Wild Swing / Sucker Punch pair is item 75040. This is not evidence for cleave on other basics."
     },
     {
      "kind": "reconstructed",
@@ -752,6 +764,7 @@
    ],
    "heal": {
     "who": "self",
+    "after_taunt": true,
     "power5": 4750,
     "class": "super_standard"
    },
@@ -775,7 +788,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) Job motion 1015; WFX_dwarftech_weapon_aoe_hammer-fire-cone at the caster. No retail cast capture. Heal is immediate here, not delayed until survival."
+     "evidence": "(R) Job motion 1015; WFX_dwarftech_weapon_aoe_hammer-fire-cone at the caster. Survival uses the taunt window; exact duration lacks a retail cast capture."
     }
    ],
    "animation": 1015,
@@ -1375,7 +1388,11 @@
    "kind": "basic",
    "job": 35,
    "class": "basic_rider",
-   "shape": "single",
+   "shape": "fan",
+   "animation": 1102,
+   "wire": "5060",
+   "projectile_effect": 15479,
+   "impact_effect": 5415,
    "range": 15.0,
    "power5": 2372,
    "extra": {
@@ -1386,7 +1403,15 @@
    "source": [
     {
      "kind": "wiki",
-     "evidence": "evidence-abilities section 4, archer row 9: Ember Arrow 2372 at Power 5, single"
+     "evidence": "evidence-abilities section 4, archer row 9: Ember Arrow 2372 at Power 5, chance of extra damage"
+    },
+    {
+     "kind": "video",
+     "evidence": "TjpDl22Lwpk 136.53–137.47 s: six orange trails on one release into the blue flock, yellow bursts and simultaneous 2490 hits with the super meter still full. Also 187.3, 223.3 and 319.83 s."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Use six as the observed lower bound for the cap, standard frontal spread. Borrow the arrow_projectile.adr model and timing from 5060, not its skill ID or green effects. AnimationGroups 1102, PRJ_flaming_orange_arrow 15479 and fireball_explosion_small 5415 are visual matches to test."
     },
     {
      "kind": "reconstructed",
@@ -1404,12 +1429,27 @@
    "shape": "around",
    "range": 15.0,
    "power5": 2324,
+   "hits": 3,
+   "animation": 1051111,
    "effect": 16118,
+   "impact_effect": 15377,
    "icon_id": 22906,
    "source": [
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, archer row 9: Firebomb 2324 at Power 5, around"
+    },
+    {
+     "kind": "video",
+     "evidence": "TjpDl22Lwpk 289.2 s: three 3626 numbers on the summit target and rings around separate enemies. 322.95–324.3 s: three simultaneous 2440s per target, rings then delayed fireballs. Three hits on the boss account for the 84 to 68 percent step."
+    },
+    {
+     "kind": "client",
+     "evidence": "ActorCompositeEffectDefinitions.xml 16118: archer-firebomb-MIRV at root; 15377: explosive-arrow-land-5 at COG, FireRing and SmokeRing."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) One impact ring per enemy, not per damage number. Use the captured Volley raised-bow release 1051111 for the kneeling shot. The camera does not establish the composite or animation IDs."
     },
     {
      "kind": "client",
@@ -1793,8 +1833,13 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) Medic motion 1113 as on the other Medic supers."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Surgical Precision (3090008) requires Target Vitals under its job_abilities.json identity 62001. Both identities name Global.Text 3810."
     }
    ],
+   "legacy_ids": [62001],
    "animation": 1113
   },
   "assist": {
@@ -3185,6 +3230,7 @@
    ]
   },
   "sweeping_slash": {
+   "legacy_ids": [62004],
    "name": "Sweeping Slash",
    "name_id": 420252,
    "ability_id": 62600,
@@ -3219,7 +3265,12 @@
    "hits": 3,
    "effect": 5378,
    "icon_id": 23008,
+   "legacy_ids": [62005],
    "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Spinning Blade (3150020, Global.Text 94078) uses Warrior spin-attack trail 5378 and the same spinning_attack icon family in job_abilities.json (62005). Credit the weapon version once per cast."
+    },
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, warrior row 1: Spinning Attack 4732 at Power 5, near"
@@ -3239,6 +3290,7 @@
    ]
   },
   "fierce_edge": {
+   "legacy_ids": [62004],
    "name": "Fierce Edge",
    "name_id": 420521,
    "ability_id": 62602,
@@ -3288,6 +3340,7 @@
    ]
   },
   "power_slash": {
+   "legacy_ids": [62004],
    "name": "Power Slash",
    "name_id": 420987,
    "ability_id": 62604,
@@ -3334,10 +3387,16 @@
     {
      "kind": "reconstructed",
      "evidence": "(R) reach, radius and target cap of the shape; ability id in our own range"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) General Concerns (3150014) requires Quake under its job_abilities.json identity 62006. Both identities name Global.Text 24694."
     }
-   ]
+   ],
+   "legacy_ids": [62006]
   },
   "dual_strike": {
+   "legacy_ids": [62004],
    "name": "Dual Strike",
    "name_id": 421059,
    "ability_id": 62606,
@@ -3395,6 +3454,7 @@
    ]
   },
   "reckless_strike": {
+   "legacy_ids": [62004],
    "name": "Reckless Strike",
    "name_id": 421255,
    "ability_id": 62608,
@@ -3444,6 +3504,7 @@
    ]
   },
   "gale_axe": {
+   "legacy_ids": [62004],
    "name": "Gale Axe",
    "name_id": 421254,
    "ability_id": 62610,
@@ -3501,6 +3562,7 @@
    ]
   },
   "hack_n_slash": {
+   "legacy_ids": [62004],
    "name": "Hack 'n' Slash",
    "name_id": 35612,
    "ability_id": 62612,
@@ -3572,6 +3634,7 @@
    ]
   },
   "crushing_blow": {
+   "legacy_ids": [62004],
    "name": "Crushing Blow",
    "name_id": 421269,
    "ability_id": 62614,
@@ -3629,6 +3692,7 @@
    ]
   },
   "dizzying_blow": {
+   "legacy_ids": [62004],
    "name": "Dizzying Blow",
    "name_id": 421292,
    "ability_id": 62616,
@@ -3682,7 +3746,12 @@
    ],
    "effect": 15987,
    "icon_id": 11655,
+   "legacy_ids": [62007],
    "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Steele is Useful (3150020) requires Commanding Shout on Chillblaine. This weapon taunt and the training ability 62007 both name Global.Text 24706."
+    },
     {
      "kind": "wiki",
      "evidence": "evidence-abilities section 4, warrior row 9: Commanding Shout, near"
@@ -3698,6 +3767,7 @@
    ]
   },
   "rampage": {
+   "legacy_ids": [62004],
    "name": "Rampage",
    "name_id": 421293,
    "ability_id": 62618,
@@ -3754,6 +3824,7 @@
    ]
   },
   "wrathful_strike": {
+   "legacy_ids": [62004],
    "name": "Wrathful Strike",
    "name_id": 439522,
    "ability_id": 62620,
@@ -3843,6 +3914,7 @@
    "effect": 16922
   },
   "warrior_s_chop": {
+   "legacy_ids": [62004],
    "name": "Warrior's Chop",
    "name_id": 442452,
    "ability_id": 62622,
@@ -5409,6 +5481,7 @@
    ]
   },
   "angro_chop": {
+   "legacy_ids": [62004],
    "name": "Angro Chop",
    "name_id": 428955,
    "description_id": 428956,
@@ -5458,6 +5531,7 @@
    ]
   },
   "twilight_strike": {
+   "legacy_ids": [62004],
    "name": "Twilight Strike",
    "name_id": 428923,
    "description_id": 428924,
@@ -5512,6 +5586,7 @@
    ]
   },
   "ember_strike": {
+   "legacy_ids": [62004],
    "name": "Ember Strike",
    "name_id": 428921,
    "description_id": 428922,
@@ -5981,6 +6056,7 @@
    "impact_effect": 16515
   },
   "cake_cutter": {
+   "legacy_ids": [62004],
    "name": "Cake Cutter",
    "name_id": 428383,
    "description_id": 428384,
@@ -6386,6 +6462,7 @@
    ]
   },
   "deck_the_halls": {
+   "legacy_ids": [62004],
    "name": "Deck the Halls",
    "name_id": 426404,
    "description_id": 426405,
@@ -6545,6 +6622,7 @@
    ]
   },
   "love_struck": {
+   "legacy_ids": [62004],
    "name": "Love Struck",
    "name_id": 427013,
    "description_id": 427014,
@@ -6815,6 +6893,7 @@
    "impact_effect": 16186
   },
   "old_school_sweeping_slash": {
+   "legacy_ids": [62004],
    "name": "Sweeping Slash",
    "name_id": 420252,
    "ability_id": 62730,
@@ -6850,7 +6929,12 @@
    "hits": 3,
    "effect": 5378,
    "icon_id": 23008,
+   "legacy_ids": [62005],
    "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Old School Spinning Attack uses the same Warrior spin-attack trail 5378 and icon family as Spinning Blade (62005, quest 3150020)."
+    },
     {
      "kind": "wiki",
      "evidence": "Angro's Vanquisher, rev 47332, 47355, 47378. Old School rank 1 only. Distinct item values at full Power. Lower ranks use the same documented class curve as the corresponding regular skill."
@@ -9335,7 +9419,7 @@
     "id": "marksmanship",
     "name_id": 420935,
     "passive": {
-     "crit_damage": 0.25
+     "crit_damage": 0.5
     },
     "source": [
      {
@@ -9343,8 +9427,12 @@
       "evidence": "more crit damage"
      },
      {
+      "kind": "video",
+      "evidence": "TjpDl22Lwpk 136–137.5 and 223–228 s: level 16 Archer does 2490 normally and 4981 on a critical with the same basic attack."
+     },
+     {
       "kind": "reconstructed",
-      "evidence": "(R) every number of this trait; the wiki gives none"
+      "evidence": "(R) Assign the extra 0.5 above the captured 1.5 critical multiplier to Marksmanship. With Precision, truncate 2372 × 1.05 × 2 once at the end."
      }
     ]
    },

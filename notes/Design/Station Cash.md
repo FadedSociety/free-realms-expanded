@@ -64,7 +64,8 @@ The Marketplace item catalogue is the store-bundle family, not the Station Cash 
 - The T230 writer stopped after the `00b3fa00` tail and was 31 bytes short per bundle, so every
   bundle after the first misaligned and the client's reader-error flag was set. F324 appends the
   ten fields; the reader-derived byte test in `tests/station_cash.rs` walks the whole 66/5 packet,
-  asserts the exact packet size (36 + 185 bytes per bundle) and requires the exact last byte.
+  asserts the exact packet size (36 bytes plus 169 per bundle, 16 per entry and the image
+  string payloads) and requires the exact last byte.
 - The bundle entry list (`00b370d0` -> `00b2f390` -> `00b24610`) is a counted list of
   (quantity, game item id, marketing item id, tint-override string); the 66/5 writer follows that
   order, which also matches the community reference's `MarketingBundleDefinition.Entry`.
@@ -147,9 +148,14 @@ by `scripts/content_check.py`).
   enabled. A package with Station Cash off leaves a saved wallet untouched, so a content toggle
   cannot silently clamp or prune a currency it does not serve; the repair runs when it is enabled.
 - A ride row in `data/content/stores.json` carries `sc_price` (the original Station Cash value)
-  and may carry `earn_only: true`. The Marketplace lists every `sc_price` row except
-  `earn_only` at `round(sc_price * station_cash.sc_price_scale)`, with the scale, price bounds,
-  wallet ceiling, replay-window size, store/category ids and name ids in `station_cash`.
+  and may carry `earn_only: true`. Available non-reward stock lists at
+  `round(sc_price * station_cash.sc_price_scale)`, with the scale, price bounds, wallet ceiling,
+  replay-window size, store/category ids and name ids in `station_cash`.
+- `station_cash.pack_contents` maps a seasonal pack's tile ID to `[item ID, quantity]` pairs.
+  The pack costs one quoted price. All pieces go into the bag together; the box does not.
+  An empty list holds the offer off sale until all variants are identified. A package missing
+  any piece also omits the whole offer. The Team packs lack verified color and pet variants;
+  Spring Chicken lacks its chick and housing pieces. Do not substitute a ride.
 - A row with a Station Cash price cannot also have a coin purchase or sell price and must be
   `no_sale`. The two currencies never meet in one store row. Coins no longer buy rides: the
   Seaside and Mysterious Merchant ride stock was removed.
@@ -164,7 +170,7 @@ by `scripts/content_check.py`).
   - stages the inventory grant and only then commits the debit, the inventory, and a persisted
     replay record, all in one `place_order` call.
 - The replay record is keyed by the full order (tracking id, store, bundle, quantity, tint). A
-  duplicate returns its success without a second debit or grant. The persisted window is
+  duplicate is refused without a second debit or grant. The persisted window is
   `station_cash.order_history` (default 256, capped at 4096); a replay older than the window is
   outside this slice's proof. The client's tracking id is a process-global counter that starts
   at 1 each time the client runs (`00b28360`), so a restarted client can reuse an id for a new

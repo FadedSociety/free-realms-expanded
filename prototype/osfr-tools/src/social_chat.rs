@@ -75,7 +75,8 @@ impl ActionBudgets {
                 | (152, 4 | 5)
                 // T006: every family-129 guild request shares the account action budget.
                 | (129, _)
-        ) {
+        ) && !crate::guilds::is_guild_name_request(inner)
+        {
             return true;
         }
         self.buckets.allow(account_id, now)
@@ -273,23 +274,23 @@ impl<'a> Reader<'a> {
     }
 
     fn u16(&mut self) -> Result<u16, ChatError> {
-        Ok(u16::from_le_bytes(self.take(2)?.try_into().unwrap()))
+        crate::le::u16(self.take(2)?, 0).ok_or(ChatError::InvalidPacket)
     }
 
     fn i32(&mut self) -> Result<i32, ChatError> {
-        Ok(i32::from_le_bytes(self.take(4)?.try_into().unwrap()))
+        crate::le::i32(self.take(4)?, 0).ok_or(ChatError::InvalidPacket)
     }
 
     fn u32(&mut self) -> Result<u32, ChatError> {
-        Ok(u32::from_le_bytes(self.take(4)?.try_into().unwrap()))
+        crate::le::u32(self.take(4)?, 0).ok_or(ChatError::InvalidPacket)
     }
 
     fn u64(&mut self) -> Result<u64, ChatError> {
-        Ok(u64::from_le_bytes(self.take(8)?.try_into().unwrap()))
+        crate::le::u64(self.take(8)?, 0).ok_or(ChatError::InvalidPacket)
     }
 
     fn f32(&mut self) -> Result<f32, ChatError> {
-        Ok(f32::from_le_bytes(self.take(4)?.try_into().unwrap()))
+        crate::le::f32(self.take(4)?, 0).ok_or(ChatError::InvalidPacket)
     }
 
     fn string(&mut self, max: usize) -> Result<String, ChatError> {
@@ -452,6 +453,11 @@ impl QuickChatCatalog {
 
     pub fn contains(&self, phrase_id: i32) -> bool {
         self.0.contains_key(&phrase_id)
+    }
+
+    /// A quick-chat ID alone does not imply that the startup row plays an animation.
+    pub fn is_animated(&self, phrase_id: i32) -> bool {
+        self.0.get(&phrase_id).is_some_and(|animation| *animation > 0)
     }
 
     /// (R) Apply the recovered emote restrictions (`piece_093`) to one phrase.
@@ -1393,12 +1399,15 @@ mod action_budget_tests {
     fn one_burst_is_shared_by_chat_quick_tells_friends_and_groups() {
         let now = Instant::now();
         let mut budgets = ActionBudgets::default();
-        let actions: [&[u8]; 5] = [
+        let actions: [&[u8]; 8] = [
             TYPED,
             &[67, 0, 3, 0],
             &[67, 0, 2, 0],
             &[26, 0, 14, 0],
             &[40, 0, 1, 0],
+            &[192, 0, 1, 0, 3, 0, 0, 0],
+            &[192, 0, 3, 0, 3, 0, 0, 0],
+            &[192, 0, 5, 0, 3, 0, 0, 0],
         ];
         for action in actions.into_iter().cycle().take(ACTION_BURST as usize) {
             assert!(budgets.allow(7, action, now));

@@ -116,6 +116,8 @@ struct RawBonus {
 #[serde(deny_unknown_fields)]
 struct RawHeal {
     who: String,
+    #[serde(default)]
+    after_taunt: bool,
     power5: u32,
     class: String,
 }
@@ -206,6 +208,8 @@ struct RawAbility {
     tier_effects: Option<[i32; 5]>,
     #[serde(default)]
     caster_effect: i32,
+    #[serde(default)]
+    projectile_effect: i32,
     #[serde(default)]
     impact_effect: i32,
     #[serde(default)]
@@ -421,6 +425,7 @@ pub struct Ability {
     pub bonus: Option<(String, [u32; 5])>,
     /// (whole group, amount per tier).
     pub heal: Option<(bool, [u32; 5])>,
+    pub(super) survival_ms: Option<u32>,
     /// (status, whole group, ms).
     pub buffs: Vec<(String, bool, u32)>,
     pub dot: Option<Dot>,
@@ -431,6 +436,7 @@ pub struct Ability {
     pub effect: i32,
     pub(super) tier_effects: Option<[i32; 5]>,
     pub(super) caster_effect: i32,
+    pub(super) projectile_effect: i32,
     pub(super) impact_effect: i32,
     pub(super) crit_bonus: u32,
     pub(super) heal_pct: u32,
@@ -594,7 +600,7 @@ impl KitTable {
             let shape = match (a.shape.as_str(), row) {
                 ("self", _) => Shape::Own,
                 ("single", _) => Shape::Single,
-                ("front", Some(r)) => Shape::Front { cone_deg: r.cone_deg, targets: r.targets },
+                ("front" | "fan", Some(r)) => Shape::Front { cone_deg: r.cone_deg, targets: r.targets },
                 ("chain", Some(r)) => Shape::Chain { jumps: r.jumps, jump_range: r.jump_range },
                 ("at_target", Some(r)) => Shape::AtTarget { radius: r.radius, targets: r.targets },
                 (_, Some(r)) if r.radius > 0.0 => Shape::Circle { radius: r.radius, targets: r.targets },
@@ -641,6 +647,8 @@ impl KitTable {
                 || a.effect < 0
                 || a.tier_effects.is_some_and(|fx| fx.iter().any(|&id| id <= 0))
                 || a.caster_effect < 0
+                || a.projectile_effect < 0
+                || (a.projectile_effect > 0 && (a.wire.is_empty() || a.animation == 0 || a.impact_effect == 0))
                 || a.impact_effect < 0
                 || a.crit_bonus > 100
                 || a.heal_pct > 100
@@ -682,6 +690,15 @@ impl KitTable {
             let heal = match &a.heal {
                 Some(h) => Some((who(&h.who, &key)?, ladder(&class_of(&h.class, &key)?, h.power5))),
                 None => None,
+            };
+            let survival_ms = if a.heal.as_ref().is_some_and(|h| h.after_taunt) {
+                let taunt = riders.iter().find(|r| r.status == "taunt");
+                match (heal, taunt) {
+                    (Some((false, _)), Some(rider)) => Some(rider.ms),
+                    _ => return Err(bad(format!("weapon_kits.json: {key} requires a self-heal and taunt"))),
+                }
+            } else {
+                None
             };
             let dot = match &a.dot {
                 Some(d) => {
@@ -755,6 +772,7 @@ impl KitTable {
                     extra,
                     bonus,
                     heal,
+                    survival_ms,
                     buffs,
                     dot,
                     energy_gain,
@@ -763,6 +781,7 @@ impl KitTable {
                     effect: a.effect,
                     tier_effects: a.tier_effects,
                     caster_effect: a.caster_effect,
+                    projectile_effect: a.projectile_effect,
                     impact_effect: a.impact_effect,
                     crit_bonus: a.crit_bonus,
                     heal_pct: a.heal_pct,

@@ -80,7 +80,7 @@ pub(super) fn application(
     }
 }
 
-/// T538: one world tick's costume join. It runs from `tick`, before the event steps, against the
+/// T538: one world tick's costume join. It runs after expiry and the event steps, against the
 /// committed registry instance and pose (the same values the vote and cake routes validate), so a
 /// scene transfer cannot mix the old instance with a new position. The join is recorded in the
 /// run (in-memory) and the quest hook is queued on the player's live gameplay; the session's own
@@ -211,13 +211,12 @@ pub(super) fn schedule(world: &mut SharedWorld, options: &Options) {
 /// saw) and one log line; the runner owes it the removals it missed and shows it the live
 /// actors again later (`WorldEvents::refused`). Only that session is affected (worker rule 17).
 pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u64, unix_ms: u64) {
+    let packets = world
+        .world_events
+        .tick(now_ms, unix_ms, &world.players, &mut world.client_areas);
     participate(world, sessions, now_ms);
     let mut refused: BTreeMap<SessionId, Vec<Vec<u8>>> = BTreeMap::new();
-    let areas = &mut world.client_areas;
-    for (recipient, packet) in world
-        .world_events
-        .tick(now_ms, unix_ms, &world.players, areas)
-    {
+    for (recipient, packet) in packets {
         if let Some(undelivered) = refused.get_mut(&recipient) {
             undelivered.push(packet);
             continue;

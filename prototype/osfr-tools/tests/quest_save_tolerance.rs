@@ -70,6 +70,253 @@ fn state(id: u32, counts: Vec<u32>, status: QuestStatus) -> QuestState {
         selected_quest_id: None,
         auto_switch_selected: false,
         repeats: Default::default(),
+        rescues: Vec::new(),
+        provisioned: Default::default(),
+        treats: None,
+    }
+}
+
+#[test]
+fn snack_legacy_chef_keeps_progress_and_completed_rewards_stay_closed() {
+    let id = 3_953_323;
+    let mut quest = definition(id, 3);
+    for goal in &mut quest.objectives { goal.required = 1; }
+    for (status, old) in [
+        (QuestStatus::Active, vec![1, 0, 0, 0, 0, 0, 0, 0]),
+        (QuestStatus::Active, vec![1, 1, 1, 6, 6, 6, 1, 1]),
+        (QuestStatus::Completed, vec![1, 1, 1, 6, 6, 6, 1, 1]),
+    ] {
+        let mut saved = state(id, old.clone(), status.clone());
+        let pending = (status == QuestStatus::Active && old[7] == 1).then_some(id);
+        saved.pending_turnin = pending;
+        for _ in 0..2 {
+            saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+            assert_eq!(saved.quests[&id].counts, old[..3]);
+            assert_eq!(saved.quests[&id].status, status);
+            assert_eq!(saved.pending_turnin, pending);
+        }
+    }
+}
+
+#[test]
+fn house_call_preserves_greylis_pending_reward_and_legacy_rescues_stay_in_the_bat_cave() {
+    let id = 3_090_003;
+    let mut house = definition(id, 3);
+    for goal in &mut house.objectives { goal.required = 1; }
+    for (status, old, pending, expected) in [
+        (QuestStatus::Active, 0, false, [0, 0, 0]),
+        (QuestStatus::Active, 1, false, [1, 1, 0]),
+        (QuestStatus::Active, 1, true, [1, 1, 1]),
+        (QuestStatus::Completed, 1, false, [1, 1, 1]),
+    ] {
+        let mut saved = state(id, vec![old], status.clone());
+        saved.pending_turnin = pending.then_some(id);
+        let engine = QuestEngine::new(1, vec![house.clone()], eligibility(1), Some(saved)).unwrap();
+        assert_eq!(engine.state().quests[&id].counts, expected);
+        assert_eq!(engine.state().pending_turnin, pending.then_some(id));
+        assert_eq!(engine.state().quests[&id].status, status);
+    }
+    let mut old = serde_json::to_value(state(3_110_011, vec![1], QuestStatus::Active)).unwrap();
+    old["released_travelers"] = json!([0x4e4f_4403_0000_0001_u64]);
+    let saved: QuestState = serde_json::from_value(old).unwrap();
+    assert_eq!(saved.rescues, [(3_110_011, 0x4e4f_4403_0000_0001)]);
+}
+
+#[test]
+fn revised_referrals_keep_the_original_victory_or_rank_and_pending_handin() {
+    for (id, old, expected) in [
+        (3_030_004, [0, 0], vec![0]), (3_030_004, [1, 0], vec![1]),
+        (3_030_005, [0, 0], vec![0, 0, 0]), (3_030_005, [1, 0], vec![1, 1, 0]),
+        (3_030_005, [1, 1], vec![1, 1, 1]),
+        (3_160_024, [0, 0], vec![0, 0, 0]), (3_160_024, [1, 0], vec![0, 1, 0]),
+        (3_160_024, [1, 1], vec![1, 1, 1]),
+    ] {
+        let mut quest = definition(id, expected.len());
+        for goal in &mut quest.objectives { goal.required = 1; }
+        let mut saved = state(id, old.to_vec(), QuestStatus::Active);
+        let pending = (old == [1, 1]).then_some(id);
+        saved.pending_turnin = pending;
+        let engine = QuestEngine::new(1, vec![quest], eligibility(1), Some(saved)).unwrap();
+        assert_eq!(engine.state().quests[&id].counts, expected);
+        assert_eq!(engine.state().pending_turnin, pending);
+    }
+}
+
+#[test]
+fn one_win_survives_reload_without_revoking_an_earned_end_screen() {
+    for id in [3_080_012, 3_060_006] {
+        let mut quest = definition(id, 2);
+        quest.objectives[0].required = 3;
+        quest.objectives[1].required = 1;
+        for (old, expected, end) in [([1, 0], [1, 0], None), ([1, 1], [3, 1], Some(id))] {
+            let mut saved = state(id, old.to_vec(), QuestStatus::Active);
+            saved.pending_turnin = end;
+            let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap();
+            assert_eq!(engine.state().quests[&id].counts, expected);
+            assert_eq!(engine.state().pending_turnin, end);
+        }
+    }
+}
+
+#[test]
+fn easy_money_keeps_virgil_and_earned_returns_without_skipping_unpaid_workers() {
+    let id = 3_958_508;
+    let mut quest = definition(id, 8);
+    for goal in &mut quest.objectives { goal.required = 1; }
+    for (status, old, end, expected) in [
+        (QuestStatus::Active, [1, 1, 0, 0, 0, 0], None, [1, 1, 0, 0, 0, 0, 0, 0]),
+        (QuestStatus::Active, [1, 1, 1, 1, 1, 0], None, [1, 1, 1, 1, 0, 0, 1, 0]),
+        (QuestStatus::Active, [1; 6], Some(id), [1; 8]),
+        (QuestStatus::Completed, [1; 6], None, [1; 8]),
+    ] {
+        let mut saved = state(id, old.to_vec(), status.clone());
+        saved.pending_turnin = end;
+        saved.pending_turnin_actor = end.map(|_| 9_500_000_061);
+        for _ in 0..2 {
+            saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+            assert_eq!(saved.quests[&id].counts, expected);
+            assert_eq!(saved.quests[&id].status, status);
+            assert_eq!(saved.pending_turnin, end);
+            assert_eq!(saved.pending_turnin_actor, end.map(|_| 9_500_000_061));
+        }
+    }
+}
+
+#[test]
+fn stunt_double_keeps_the_finish_without_reopening_rewards() {
+    let id = 3_060_030;
+    let mut quest = definition(id, 3);
+    for goal in &mut quest.objectives { goal.required = 1; }
+    for (status, end, expected) in [
+        (QuestStatus::Active, None, [1, 0, 0]),
+        (QuestStatus::Active, Some(id), [1, 1, 1]),
+        (QuestStatus::Completed, None, [1, 1, 1]),
+    ] {
+        let mut saved = state(id, vec![1], status.clone());
+        saved.pending_turnin = end;
+        saved.pending_turnin_actor = end.map(|_| 9_000_000_357);
+        for _ in 0..2 {
+            saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+            assert_eq!(saved.quests[&id].counts, expected);
+            assert_eq!(saved.quests[&id].status, status);
+            assert_eq!(saved.pending_turnin, end);
+            assert_eq!(saved.pending_turnin_actor, end.map(|_| 9_000_000_357));
+        }
+    }
+}
+
+#[test]
+fn basin_keeps_the_handoff_and_end_screen_but_an_unidentified_fish_is_not_dynamite() {
+    let id = 3_070_038;
+    let mut quest = definition(id, 5);
+    for (goal, needed) in quest.objectives.iter_mut().zip([1, 6, 1, 6, 1]) {
+        goal.required = needed;
+    }
+    for (old, pending, expected) in [
+        (vec![1, 1, 0, 0], None, [1, 0, 0, 0, 0]),
+        (vec![1, 1, 1, 0], None, [1, 6, 1, 0, 0]),
+        (vec![1, 1, 1, 1], Some(id), [1, 6, 1, 6, 1]),
+        (vec![1, 6, 1, 3, 0], None, [1, 6, 1, 3, 0]),
+    ] {
+        let mut saved = state(id, old, QuestStatus::Active);
+        saved.pending_turnin = pending;
+        for _ in 0..2 {
+            saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+            assert_eq!(saved.quests[&id].counts, expected);
+            assert_eq!(saved.pending_turnin, pending);
+        }
+    }
+}
+
+#[test]
+fn pinkelug_keeps_a_previously_earned_finish_but_not_a_partial_new_batch() {
+    let id = 3_100_025;
+    let mut quest = definition(id, 2);
+    quest.objectives[0].required = 40;
+    quest.objectives[1].required = 1;
+    for (old, expected) in [(0, 0), (1, 40), (6, 6), (36, 36), (40, 40)] {
+        let mut saved = state(id, vec![old, 0], QuestStatus::Active);
+        for _ in 0..2 {
+            saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+            assert_eq!(saved.quests[&id].counts, [expected, 0]);
+        }
+    }
+}
+
+#[test]
+fn smelt_orders_keep_earned_progress_and_pending_handins_across_two_loads() {
+    for (id, old, expected, required) in [
+        (3_020_002, vec![1, 0, 0], vec![5, 0, 0], 10),
+        (3_020_002, vec![2, 1, 1], vec![10, 1, 1], 10),
+        (3_020_034, vec![1, 0], vec![5, 0], 5),
+        (3_100_022, vec![1, 0, 0], vec![5, 0, 0], 10),
+        (3_100_022, vec![1, 1, 1], vec![10, 1, 1], 10),
+    ] {
+        let mut quest = definition(id, old.len());
+        for goal in &mut quest.objectives {
+            goal.required = if goal.id == 1 { required } else { 1 };
+        }
+        let pending = (old.last() == Some(&1)).then_some(id);
+        let mut saved = state(id, old, QuestStatus::Active);
+        saved.pending_turnin = pending;
+        for _ in 0..2 {
+            let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap();
+            saved = engine.state().clone();
+            assert_eq!(saved.quests[&id].counts, expected);
+            assert_eq!(saved.pending_turnin, pending);
+        }
+    }
+}
+
+#[test]
+fn halloween_old_turnins_survive_but_a_lone_talk_is_not_ten_claims() {
+    let id = 3_957_217;
+    let mut quest = definition(id, 2);
+    quest.objectives[0].kind = ObjectiveKind::TrickOrTreat;
+    quest.objectives[0].required = 10;
+    quest.objectives[1].kind = ObjectiveKind::TalkToNpc { npc_id: 1 };
+    quest.objectives[1].required = 1;
+    for (status, pending, old, want) in [
+        (QuestStatus::Active, None, vec![1, 0], vec![0, 0]),
+        (QuestStatus::Active, Some(id), vec![1, 1], vec![10, 1]),
+        (QuestStatus::Completed, None, vec![1, 1], vec![10, 1]),
+    ] {
+        let mut saved = state(id, old, status);
+        saved.pending_turnin = pending;
+        for _ in 0..2 {
+            let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap();
+            saved = engine.state().clone();
+            assert_eq!(saved.quests[&id].counts, want);
+            assert_eq!(saved.pending_turnin, pending);
+            assert_eq!(saved.treats.is_some(), want[0] == 0);
+        }
+    }
+}
+
+#[test]
+fn artifact_orders_preserve_an_open_handin_without_promoting_new_partial_progress() {
+    use osfr_tools::content::ArtifactCount;
+    for (counter, target) in [
+        (ArtifactCount::Levels, 5),
+        (ArtifactCount::BestLevel, 3),
+        (ArtifactCount::Bowls, 10),
+    ] {
+        let mut quest = definition(1, 2);
+        quest.objectives[0].kind = ObjectiveKind::Artifact(counter);
+        quest.objectives[0].required = target;
+        quest.objectives[1].kind = ObjectiveKind::TalkToNpc { npc_id: 1 };
+        quest.objectives[1].required = 1;
+        for handin in [false, true] {
+            let talked = u32::from(handin);
+            let mut saved = state(1, vec![1, talked], QuestStatus::Active);
+            saved.pending_turnin = handin.then_some(1);
+            for _ in 0..2 {
+                let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap();
+                saved = engine.state().clone();
+                assert_eq!(saved.quests[&1].counts, [if handin { target } else { 1 }, talked]);
+                assert_eq!(saved.pending_turnin, handin.then_some(1));
+            }
+        }
     }
 }
 
@@ -440,6 +687,20 @@ fn invalid_authored_requirement_fields_fail_closed() {
                 .is_err(),
             "{fields}"
         );
+    }
+}
+
+#[test]
+fn split_acceptance_requires_named_fields_but_absence_or_null_is_no_grant() {
+    for (fields, accepted) in [
+        (json!({}), true),
+        (json!({"acceptance":null}), true),
+        (json!({"acceptance":{"recipe_ids":[33]}}), true),
+        (json!({"acceptance":[[33],[]]}), false),
+        (json!({"acceptance":{"items":[[2900, 2, [{"kind":"client","evidence":"test"}]]]}}), false),
+    ] {
+        let result = SplitFixture::new(fields.clone(), true).load(eligibility(20), None);
+        assert_eq!(result.is_ok(), accepted, "{fields}: {:?}", result.err());
     }
 }
 

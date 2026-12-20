@@ -2,7 +2,7 @@
 //! Presentation and inventory commits use the recovered chest protocol.
 use crate::{
     chat,
-    inventory::{Inventory, InventoryOutcome},
+    inventory::{BAG_STACKS, Inventory, InventoryOutcome},
     mystery_chest::{self, Request},
 };
 use serde::Deserialize;
@@ -88,15 +88,6 @@ impl Prize {
     }
 }
 
-/// The prizes of a chest this player may draw, in content order.
-fn eligible(prizes: &[Prize], member: bool, gender: i32) -> Vec<i32> {
-    prizes
-        .iter()
-        .filter(|prize| prize.fits(member, gender))
-        .map(|prize| prize.item())
-        .collect()
-}
-
 /// One prize drawn by weight among those this player may draw; `draw` picks.
 fn draw_prize(prizes: &[Prize], member: bool, gender: i32, draw: u64) -> Option<Prize> {
     let fits: Vec<Prize> = (prizes.iter().copied()).filter(|p| p.fits(member, gender)).collect();
@@ -140,6 +131,20 @@ struct Gift {
 pub struct MysteryChests {
     rewards: BTreeMap<i32, Vec<Prize>>,
     gifts: BTreeMap<i32, (String, Vec<Prize>)>,
+}
+
+/// Session-only: a Use can spend only the pair checked for this player. Both stack
+/// counts participate in the draw, so changing either needs a fresh confirmation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Confirmation {
+    player_guid: u64,
+    chest_id: i32,
+    chest_definition: i32,
+    chest_count: u32,
+    chest_tint: i32,
+    key_id: i32,
+    key_count: u32,
+    key_tint: i32,
 }
 
 fn invalid(message: &str) -> io::Error {
@@ -240,6 +245,10 @@ impl MysteryChests {
         Ok(Some(Self { rewards, gifts }))
     }
 
+    pub(crate) fn is_gift(&self, definition: i32) -> bool {
+        self.gifts.contains_key(&definition)
+    }
+
     /// QF: open every gift in `inventory`: each unit is consumed and replaced by one weighted
     /// draw of its prizes, with the chest's 50/1 reward window. `draw` gives the roll for an item
     /// instance and the opening's place in this call. Returns the client replies and one chat
@@ -255,7 +264,7 @@ impl MysteryChests {
     ) -> (Vec<Vec<u8>>, Vec<String>) {
         let (mut replies, mut lines) = (Vec::new(), Vec::new());
         let held: Vec<(i32, i32)> = (inventory.state().items.iter())
-            .filter(|item| item.rental.is_none() && self.gifts.contains_key(&item.definition_id))
+            .filter(|item| item.rental.is_none() && self.is_gift(item.definition_id))
             .flat_map(|item| {
                 let units = (item.count).saturating_sub(item.consumed_count.saturating_add(item.stored_count));
                 std::iter::repeat_n((item.id, item.definition_id), units as usize)
@@ -304,13 +313,14 @@ fn open_gift(
     if staged.state().bag_stacks() > room {
         return Ok(None);
     }
-    for (granted, _) in grant.granted {
+    for (granted, quantity) in grant.granted {
         let tint = (staged.state().items.iter()).find(|row| row.id == granted).map_or(0, |row| row.tint);
         outcome.replies.push(mystery_chest::item_reward(
             u64::try_from(instance).unwrap_or(0),
             player_guid,
             granted,
             reward,
+            quantity,
             tint,
             metadata.icon_tint,
             metadata.icon_id,
@@ -337,72 +347,68 @@ impl MysteryChests {
     pub fn handle(
         &self,
         inventory: &mut Inventory,
-        pending: &mut Option<i32>,
+        pending: &mut Option<Confirmation>,
         request: Request,
         player_guid: u64,
         member: bool,
         gender: i32,
     ) -> io::Result<InventoryOutcome> {
-        let id = match request {
-            Request::Check(id) | Request::Use(id) => id,
-        };
-        let chest = inventory
-            .state()
-            .items
-            .iter()
-            .find(|i| {
-                i.id == id
-                    && i.rental.is_none()
-                    && i.consumed_count == 0
-                    && self.rewards.contains_key(&i.definition_id)
-            })
-            .cloned();
-        let key = inventory
-            .state()
-            .items
-            .iter()
-            .find(|i| i.definition_id == KEY && i.rental.is_none() && i.consumed_count == 0)
-            .cloned();
-        if matches!(request, Request::Check(_)) {
-            let success = chest.is_some() && key.is_some();
-            *pending = if success { Some(id) } else { None };
-            return Ok(InventoryOutcome {
-                replies: vec![mystery_chest::check_reply(id, success)],
-                changed: false,
-                ..InventoryOutcome::default()
-            });
-        }
         // A Use for another instance must not cancel this chest's confirmation (W90).
-        let confirmed = *pending == Some(id);
-        if confirmed {
-            *pending = None;
-        }
+        let (id, confirmed) = match request {
+            Request::Check(id) => {
+                *pending = None;
+                (id, None)
+            }
+            Request::Use(id) => (id, pending.take_if(|checked| checked.chest_id == id)),
+        };
+        let mut held = inventory.state().items.iter().filter(|item| {
+            item.rental.is_none() && item.spendable() > item.consumed_count
+        });
+        let chest = held.clone().find(|item| {
+            item.id == id && self.rewards.contains_key(&item.definition_id)
+        });
+        let key = held.find(|item| {
+            item.definition_id == KEY && confirmed.is_none_or(|checked| checked.key_id == item.id)
+        });
         let (Some(chest), Some(key)) = (chest, key) else {
+            let reply = match request {
+                Request::Check(_) => mystery_chest::check_reply(id, false),
+                Request::Use(_) => {
+                    chat::system("Opening requires an owned Mystery Chest and Mystery Key.")
+                }
+            };
             return Ok(InventoryOutcome {
-                replies: vec![chat::system(
-                    "Opening requires an owned Mystery Chest and Mystery Key.",
-                )],
-                changed: false,
+                replies: vec![reply],
                 ..InventoryOutcome::default()
             });
         };
-        if !confirmed {
+        let pair = Confirmation {
+            player_guid,
+            chest_id: id,
+            chest_definition: chest.definition_id,
+            chest_count: chest.count,
+            chest_tint: chest.tint,
+            key_id: key.id,
+            key_count: key.count,
+            key_tint: key.tint,
+        };
+        if matches!(request, Request::Use(_)) && confirmed != Some(pair) {
             return Ok(InventoryOutcome {
                 replies: vec![chat::system("Confirm the Mystery Chest before opening it.")],
-                changed: false,
                 ..InventoryOutcome::default()
             });
         }
-        // The chest lookup above admits only bound definitions, so the binding is present.
-        let choices = self
-            .rewards
-            .get(&chest.definition_id)
-            .map(|prizes| eligible(prizes, member, gender))
-            .unwrap_or_default();
-        if choices.is_empty() {
+        let prizes = &self.rewards[&chest.definition_id];
+        if !prizes.iter().any(|prize| prize.fits(member, gender)) {
             return Ok(InventoryOutcome {
                 replies: vec![chat::system("Nothing in this Mystery Chest can be yours.")],
-                changed: false,
+                ..InventoryOutcome::default()
+            });
+        }
+        if matches!(request, Request::Check(_)) {
+            *pending = Some(pair);
+            return Ok(InventoryOutcome {
+                replies: vec![mystery_chest::check_reply(id, true)],
                 ..InventoryOutcome::default()
             });
         }
@@ -418,37 +424,34 @@ impl MysteryChests {
         let draw =
             crate::le::u64(&digest, 0).ok_or_else(|| invalid("chest draw digest is short"))?;
         // QF: by weight (equal odds when no prize names one, as before).
-        let prize = (self.rewards.get(&chest.definition_id))
-            .and_then(|prizes| draw_prize(prizes, member, gender, draw))
+        let prize = draw_prize(prizes, member, gender, draw)
             .ok_or_else(|| invalid("chest draw found no prize"))?;
         let reward = prize.item();
         let metadata = inventory.presentation(reward)?;
         let mut staged = inventory.clone();
         let mut outcome = staged.consume(chest.id, 1)?;
         outcome.replies.extend(staged.consume(key.id, 1)?.replies);
-        outcome.replies.extend(staged.grant(0, reward, prize.count())?.replies);
-        let item = staged
-            .state()
-            .items
-            .iter()
-            .find(|i| {
-                i.definition_id == reward
-                    && i.tint == 0
-                    && i.rental.is_none()
-                    && inventory
-                        .state()
-                        .items
-                        .iter()
-                        .find(|old| old.id == i.id)
-                        .is_none_or(|old| old.count != i.count)
-            })
-            .ok_or_else(|| invalid("chest grant missing from inventory"))?;
+        let grant = staged.grant(0, reward, prize.count())?;
+        // Only the final shown stacks matter: spending the last key or chest can
+        // make room, and a prize may merge into an existing stack.
+        if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
+            return Ok(InventoryOutcome {
+                replies: vec![chat::system("Make room in your bag to open your Mystery Chest.")],
+                ..InventoryOutcome::default()
+            });
+        }
+        let &[(item_id, _)] = grant.granted.as_slice() else {
+            return Err(invalid("chest grant missing from inventory"));
+        };
+        outcome.replies.extend(grant.replies);
+        outcome.granted = grant.granted;
         outcome.replies.push(mystery_chest::item_reward(
             chest.id as u64,
             player_guid,
-            item.id,
+            item_id,
             reward,
-            item.tint,
+            prize.count(),
+            0, // Inventory::grant grants the untinted item.
             metadata.icon_tint,
             metadata.icon_id,
             metadata.name_id,
@@ -469,13 +472,11 @@ mod tests {
             r#"[11, {"item": 12, "members": true}, {"item": 13, "gender": 1}, {"item": 14, "gender": 2, "members": true}]"#,
         )
         .unwrap();
-        assert_eq!(eligible(&prizes, false, 1), vec![11, 13]);
-        assert_eq!(eligible(&prizes, true, 1), vec![11, 12, 13]);
-        assert_eq!(eligible(&prizes, true, 2), vec![11, 12, 14]);
-        assert_eq!(
-            eligible(&prizes, false, 0),
-            vec![11],
-            "an unknown gender draws no gendered prize"
-        );
+        let draw = |member, gender, roll| draw_prize(&prizes, member, gender, roll).unwrap().item();
+        assert_eq!(draw(false, 1, 1), 13);
+        assert_eq!(draw(true, 1, 1), 12);
+        assert_eq!(draw(true, 1, 2), 13);
+        assert_eq!(draw(true, 2, 2), 14);
+        assert_eq!(draw(false, 0, 1), 11, "unknown gender draws no gendered prize");
     }
 }

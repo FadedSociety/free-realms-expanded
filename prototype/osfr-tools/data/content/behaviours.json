@@ -28,7 +28,9 @@
   },
   "attach": {},
   "by_definition": {
-    "930012": {"preset": "hooligan_archer"}
+    "3593": {"preset": "ice_troll_scout"},
+    "930012": {"preset": "hooligan_archer"},
+    "1300319": {"preset": "drone_fauzz"}
   },
   "presets": {
     "field_roamer": {
@@ -150,12 +152,109 @@
       ],
       "note": "Call for help by speech: helpers tagged hooligan_pack arrive two seconds after the shout."
     },
+    "ice_troll_scout": {
+      "use": "melee",
+      "rules": [
+        {
+          "id": "clap",
+          "when": {"every": {"ms": 1000}},
+          "if": [{"target_within": 5}, {"health_above": 0}],
+          "cooldown_ms": 10000,
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"telegraph": {"say": {"text_id": 92140, "how": "bubble"}, "ms": 2000, "attack": "scout_ice_clap"}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2500}}
+          ]
+        }
+      ],
+      "note": "Global.Text 92140: Ice Clap! (R) Stop through impact; leave time to back away, then resume pursuit."
+    },
+    "howling_ice_troll": {
+      "use": "melee",
+      "rules": [
+        {
+          "id": "clap",
+          "when": {"every": {"ms": 1000}},
+          "if": [{"target_within": 5}, {"health_above": 0}],
+          "cooldown_ms": 10000,
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"telegraph": {"say": {"text_id": 92140, "how": "bubble"}, "ms": 2000, "attack": "ice_clap"}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2500}}
+          ]
+        }
+      ],
+      "note": "Global.Text 116820, 92140. (R) Full-strength clap only in Howling Hills, not every fight that uses the same troll definition."
+    },
+    "howling_guard": {
+      "use": "melee",
+      "notice": 28,
+      "move_speed": 5.9,
+      "stance": {"move": "hold", "attack": "melee"},
+      "rules": [
+        {"id": "defend", "when": {"hit": {"count": 1}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee"}}]}
+      ],
+      "note": "(R) Wait for Snognosh's call unless attacked directly. kpRQm2dl3Ac 148-153; l9KGu6gpmC4 58-64."
+    },
+
+    "snognosh": {
+      "use": "melee",
+      "rules": [
+        {
+          "id": "rain",
+          "when": {"every": {"ms": 6000, "first_ms": 1000}},
+          "if": [{"phase": 0}, {"target_within": 15}, {"health_above": 0}],
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"say": {"text_id": 93112, "how": "bubble"}},
+            {"attack": {"id": "frost_rain"}},
+            {"phase": {"n": 1}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2000}}
+          ]
+        },
+        {
+          "id": "breath",
+          "when": {"every": {"ms": 6000, "first_ms": 1000}},
+          "if": [{"phase": 1}, {"target_within": 6}, {"health_above": 0}],
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"say": {"text_id": 93110, "how": "bubble"}},
+            {"attack": {"id": "chilling_breath"}},
+            {"phase": {"n": 2}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2000}}
+          ]
+        },
+        {
+          "id": "freeze",
+          "when": {"every": {"ms": 6000, "first_ms": 1000}},
+          "if": [{"phase": 2}, {"target_within": 4}, {"health_above": 0}],
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"say": {"text_id": 93108, "how": "bubble"}},
+            {"attack": {"id": "brain_freeze"}},
+            {"phase": {"n": 0}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2000}}
+          ]
+        }
+      ],
+      "note": "Global.Text 93108, 93110-12. (R) One special per turn. Lock the impact point when announcing, chase between casts and keep the next special if out of range."
+    },
     "drone_fauzz": {
       "use": "melee",
       "rules": [
-        {"id": "big", "when": {"every": {"ms": 25000, "first_ms": 12000}}, "do": [{"telegraph": {"say": {"text": "Drone Fauzz prepares for a big attack!", "how": "system"}, "ms": 3000, "attack": "big_slam"}}]}
+        {
+          "id": "big",
+          "when": {"every": {"ms": 1000}},
+          "if": [{"target_within": 6}, {"health_above": 0}],
+          "cooldown_ms": 13000,
+          "do": [
+            {"stance": {"move": "hold"}},
+            {"telegraph": {"say": {"text_id": 38640, "how": "bubble"}, "ms": 3000, "attack": "big_slam"}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 3500}}
+          ]
+        }
       ],
-      "note": "Announced special: a system line, three seconds, then a knock-down around it."
+      "note": "G_ae2dL1V2c at 70, 84 and 96 s: Drone Fauzz warns with Global.Text 38640, then knocks the player down. (R) Check range once a second, 13 s cooldown. Hold the warned spot through impact so the player can escape."
     },
     "necronomicus": {
       "use": "melee",
@@ -165,6 +264,43 @@
         {"id": "return", "when": {"tag_dead": {"tag": "portal", "left": 0}}, "do": [{"become": {"definition": "necronomicus_risen", "health_pct": 100}}], "once": true}
       ],
       "note": "Phase, intermission object, second form. (R) The intermission starts just before zero health, so the first form is never seen falling; the spoken line is ours."
+    },
+    "bone_bog_skeleton": {
+      "use": "melee",
+      "notice": 12,
+      "attack_ms": 2300,
+      "rules": [
+        {
+          "id": "spin", "when": {"player_within": {"m": 2.5}}, "once": true,
+          "do": [
+            {"stance": {"move": "hold", "wait_ms": 1700}},
+            {"attack": {"id": "skelly_spin"}},
+            {"stance": {"move": "chase", "attack": "melee", "wait_ms": 3100}}
+          ]
+        }
+      ],
+      "note": "TjpDl22Lwpk 107.87–110.87 s: the first skeleton leaves the doors as the Archer nears the grave; melee for 90, then a spin for 137. (R) Infer 12 m notice from the approach to the first skeleton; the other two use the same range. Schedule one spin from first melee contact, not from noticing the player. Hold through the special clip."
+    },
+    "mausoleum_guard": {
+      "use": "crypt_wraith",
+      "attack_ms": 2300,
+      "note": "(R) Use the recorded ordinary melee rhythm rather than the one-second default."
+    },
+    "paralysis_guard": {
+      "use": "mausoleum_guard",
+      "rules": [
+        {"id": "paralysis", "when": {"player_within": {"m": 2.5}}, "once": true,
+          "do": [{"attack": {"id": "wraith_paralysis", "wait_ms": 1400}}]}
+      ],
+      "note": "(R) Pair at the mausoleum. One cast about two seconds after contact, not an attack on every Wraith."
+    },
+    "crypt_wraith": {
+      "use": "melee",
+      "move_speed": 6,
+      "rules": [
+        {"id": "curse_of_undeath", "when": {"died": {}}, "once": true, "do": [{"revive": {"pct": 100, "after_ms": 8000}}]}
+      ],
+      "note": "Global.Text 414871–72: Curse of Undeath prevents death for the Wraiths that come back to life. TjpDl22Lwpk 87–100 s: staggered falls and returns. (R) One return after about eight seconds at full health."
     },
     "grave_elemental": {
       "use": "melee",

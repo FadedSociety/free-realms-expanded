@@ -78,7 +78,7 @@ const SPAWNS: &[(u64, i64, u32, &[u32])] = &[
     (FRESH_GUID + 5, 1639, 5, &[3010018, 3150012]),
     (FRESH_GUID + 6, 3491, 9, &[3150012]),
     (FRESH_GUID + 7, 1294, 5, &[3010008, 3010011, 3090007]),
-    (FRESH_GUID + 8, 1474, 9, &[3160006]),
+    (FRESH_GUID + 8, 1474, 9, &[3150007, 3160006]),
     (FRESH_GUID + 9, 2660, 5, &[3000040]),
     (FRESH_GUID + 10, 2872, 5, &[3010025]),
     (FRESH_GUID + 11, 2644, 7, &[3010025]),
@@ -86,13 +86,16 @@ const SPAWNS: &[(u64, i64, u32, &[u32])] = &[
     (FRESH_GUID + 13, 3115, 9, &[3030040]),
     (FRESH_GUID + 14, 3148, 13, &[3110025]),
     (FRESH_GUID + 15, 3135, 13, &[3110025]),
-    (FRESH_GUID + 16, 3592, 13, &[3150002]),
     (FRESH_GUID + 17, 4857, 13, &[3160031]),
 ];
 
-/// Catalogue rows that never spawn in the field (L1193: the Thugawug Thug stands as its
-/// battle's starter, not as a field enemy).
-const NO_FIELD_SPAWN: &[&str] = &["frostfang_growler", "willow_slamdash", "thugawug_thug"];
+/// The Thugawug Thug and Frostfang Snarler den are battle starters, not field enemies.
+const NO_FIELD_SPAWN: &[&str] = &[
+    "frostfang_growler",
+    "willow_slamdash",
+    "thugawug_thug",
+    "frostfang_snarler",
+];
 
 fn quest_ids() -> BTreeSet<u32> {
     SPAWNS
@@ -252,8 +255,11 @@ fn every_new_field_spawn_is_present_only_with_its_quest_and_live_in_the_field() 
             "{guid} drops a power-up"
         );
     }
-    // A row without a reference spawn, or a boss, stays catalogue-only.
-    let spawned_defs: BTreeSet<i64> = SPAWNS.iter().map(|(_, def, _, _)| *def).collect();
+    // Check the shipped rows, including quest-gated copies under a different GUID.
+    let spawned_defs: BTreeSet<i64> = rows
+        .iter()
+        .map(|row| row["definition_id"].as_i64().unwrap())
+        .collect();
     for (key, actor_kind, _, _, boss) in ROWS {
         assert_eq!(
             spawned_defs.contains(&actor_kind),

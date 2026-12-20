@@ -393,6 +393,16 @@ fn the_script_can_fail_win_and_set_goals_and_a_clock_can_run_out() {
 
 /// Ten knockouts are allowed in a battle and shared by the group; the eleventh loses it.
 #[test]
+fn bullseye_ends_the_duel_on_the_first_knockout() {
+    let duel = osfr_tools::encounter::director::load_dir(&content()).unwrap()
+        .into_iter().find(|f| f.id == 14119).unwrap();
+    let mut run = Replay::start(&duel, 1);
+    assert_eq!(duel.group_max(), 1);
+    assert_eq!(run.knock_out(), [DirectorAct::Lose]);
+    assert_eq!(run.run.outcome(), Some(false));
+}
+
+#[test]
 fn the_eleventh_knockout_loses_a_battle() {
     let battle = parse(&fight(
         620,
@@ -599,6 +609,15 @@ fn a_player_who_stands_up_takes_no_damage_for_the_fight_grace() {
     enter(&mut engine, 621, 1_000);
     engine.receive_arena_damage(u32::MAX, 2_000);
     assert_eq!(engine.player_health().0, 0, "knocked out");
+    let instance = engine.state().active.as_ref().unwrap().instance_id;
+    for (encounter, run) in [(620_u32, instance), (621, instance + 1)] {
+        let mut stale = stand_up();
+        stale[4..8].copy_from_slice(&encounter.to_le_bytes());
+        stale[8..12].copy_from_slice(&run.to_le_bytes());
+        let ignored = engine.handle(&stale, 1, [0.0; 3], BRAWLER, 2_400).unwrap();
+        assert!(!ignored.changed && ignored.replies.is_empty() && ignored.zoning.is_none());
+        assert_eq!(engine.player_health().0, 0, "a previous run cannot revive this one");
+    }
     engine
         .handle(&stand_up(), 1, [0.0; 3], BRAWLER, 2_500)
         .unwrap();

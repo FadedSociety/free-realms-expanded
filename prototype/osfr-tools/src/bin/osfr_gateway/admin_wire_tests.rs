@@ -238,6 +238,209 @@ fn admin_inventory_coins_and_undo_go_through_g3_with_audit_rows() {
 }
 
 #[test]
+fn admin_grants_are_recipient_bound_single_use_and_recheck_the_live_balance() {
+    let Some((files, mut rig)) = panel("direct-credit", SESSION_TTL, None) else { return };
+    let key = rig.join(PIP).unwrap();
+    let (ada, mo) = (sign_in(&mut rig, ADA_HANDLE), sign_in(&mut rig, MO_HANDLE));
+    let guid = guid(PIP);
+    let base = format!("/admin/api/players/{guid}");
+    let grants = format!("{base}/grants");
+    let preview = format!("{grants}/preview");
+    let body = json!({"kind":"credit","account":account(PIP),"currency":"coins","amount":7,"reason":"refund"});
+    let coins = |rig: &Rig| rig.server.sessions[&key].gateway.gameplay().unwrap().inventory_state().coins;
+    let before = coins(&rig);
+    assert_eq!(call(&mut rig, "POST", &preview, Some(body.clone()), None).status, 401);
+    assert_eq!(post(&mut rig, &preview, body.clone(), &mo).status, 403);
+    for (field, value, expected) in [
+        ("account", json!(account(ADA)), 409),
+        ("amount", json!(0), 422),
+        ("amount", json!(osfr_tools::character_admin::MAX_COIN_STEP + 1), 422),
+        ("reason", json!("  "), 422),
+    ] {
+        let mut invalid = body.clone();
+        invalid[field] = value;
+        assert_eq!(post(&mut rig, &preview, invalid, &ada).status, expected);
+    }
+    let ticket = ok(post(&mut rig, &preview, body.clone(), &ada));
+    assert_eq!(ticket["target"]["account_id"], account(PIP));
+    assert_eq!(ticket["before"], before);
+    assert_eq!(ticket["after"], before + 7);
+    assert_eq!(coins(&rig), before);
+    let confirm = json!({"confirmation":ticket["confirmation"]});
+    let another = sign_in(&mut rig, ADA_HANDLE);
+    assert_eq!(post(&mut rig, &grants, confirm.clone(), &another).status, 409);
+    let wrong = format!("/admin/api/players/{}/grants", super::guid(MO));
+    assert_eq!(post(&mut rig, &wrong, confirm.clone(), &ada).status, 409);
+    assert_eq!(ok(post(&mut rig, &grants, confirm.clone(), &ada))["online"], true);
+    assert_eq!(post(&mut rig, &grants, confirm, &ada).status, 409);
+    assert_eq!(coins(&rig), before + 7);
+    let rows = rows_of(&files, "coins");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].staff.account_id, account(ADA));
+    assert_eq!(rows[0].target.character_id, Some(guid));
+    assert_eq!(rows[0].reason.as_deref(), Some("refund"));
+    assert_eq!(rows[0].before["coins"], before);
+    assert_eq!(rows[0].after["coins"], before + 7);
+    let intent = &rows_of(&files, "credit_intent")[0];
+    assert_eq!(intent.after["currency"], "coins");
+    assert_eq!(intent.after["proposed"], before + 7);
+    assert!(intent.after["grant_id"].is_string());
+    assert_ne!(intent.after["grant_id"], ticket["confirmation"]);
+    assert_eq!(rows[0].after["grant_id"], intent.after["grant_id"]);
+
+    let stale = ok(post(&mut rig, &preview, body, &ada));
+    ok(post(&mut rig, &format!("{base}/coins"), json!({"op":"give","amount":1}), &ada));
+    assert_eq!(post(&mut rig, &grants, json!({"confirmation":stale["confirmation"]}), &ada).status, 409);
+    assert_eq!(coins(&rig), before + 8);
+    let refused = rows_of(&files, "credit_refused");
+    assert_eq!(refused.len(), 1);
+    assert_eq!(refused[0].after["grant_id"], rows_of(&files, "credit_intent")[0].after["grant_id"]);
+    assert_ne!(refused[0].after["grant_id"], intent.after["grant_id"]);
+    ok(post(&mut rig, &format!("{base}/coins"), json!({"op":"set","amount":i32::MAX}), &ada));
+    let overflow = json!({"kind":"credit","account":account(PIP),"currency":"coins","amount":1,"reason":"refund"});
+    assert_eq!(post(&mut rig, &preview, overflow, &ada).status, 422);
+    assert_eq!(coins(&rig), i32::MAX as u32);
+}
+
+#[test]
+fn admin_credit_requires_writable_history_before_changing_either_balance() {
+    let Some((files, mut rig)) = panel("credit-no-history", SESSION_TTL, None) else { return };
+    let key = rig.join(PIP).unwrap();
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let grants = format!("/admin/api/players/{}/grants", guid(PIP));
+    let preview = format!("{grants}/preview");
+    let blocked = audit::dir_for(&files.store()).join("999999.jsonl");
+    for currency in ["coins", "station_cash"] {
+        let body = json!({"kind":"credit","account":account(PIP),"currency":currency,"amount":7,"reason":"refund"});
+        let ticket = ok(post(&mut rig, &preview, body.clone(), &ada));
+        let confirm = json!({"confirmation":ticket["confirmation"]});
+        // A directory in place of the latest segment fails even for a privileged test runner.
+        fs::create_dir(&blocked).unwrap();
+        assert_eq!(post(&mut rig, &grants, confirm.clone(), &ada).status, 503);
+        fs::remove_dir(&blocked).unwrap();
+        assert_eq!(post(&mut rig, &grants, confirm, &ada).status, 409);
+        let fresh = ok(post(&mut rig, &preview, body, &ada));
+        assert_eq!(fresh["before"], ticket["before"], "{currency}");
+        assert!(rows_of(&files, currency).is_empty());
+        if currency == "coins" {
+            let session = rig.server.sessions.remove(&key).unwrap();
+            rig.server.end_session(key, session, "test_leave");
+        }
+    }
+    assert!(rows_of(&files, "credit_intent").is_empty());
+}
+
+#[test]
+fn admin_credit_interrupted_receipt_leaves_an_intent_and_cannot_be_replayed() {
+    let Some((files, mut rig)) = panel("credit-intent", SESSION_TTL, None) else { return };
+    rig.join(PIP).unwrap();
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let pip = guid(PIP);
+    let base = format!("/admin/api/players/{pip}");
+    let grants = format!("{base}/grants");
+    let body = json!({"kind":"credit","account":account(PIP),"currency":"coins","amount":7,"reason":"r".repeat(500)});
+    let ticket = ok(post(&mut rig, &format!("{grants}/preview"), body, &ada));
+    let confirm = json!({"confirmation":ticket["confirmation"]});
+    // The last possible segment has space for one row with this reason, but not two.
+    let last = audit::dir_for(&files.store()).join("999999.jsonl");
+    let mut padding = vec![b' '; audit::SEGMENT_BYTES - 1200];
+    *padding.last_mut().unwrap() = b'\n';
+    fs::write(last, padding).unwrap();
+    assert_eq!(post(&mut rig, &grants, confirm.clone(), &ada).status, 500);
+    assert_eq!(post(&mut rig, &grants, confirm, &ada).status, 409);
+    let inventory = ok(get(&mut rig, &format!("{base}/inventory"), Some(&ada)));
+    assert_eq!(inventory["coins"], ticket["after"]);
+    let history = ok(get(&mut rig, &format!("/admin/api/audit?player={pip}"), Some(&ada)));
+    assert_eq!(history["total"], 1);
+    let intent = &history["rows"][0];
+    assert_eq!(intent["action"], "credit_intent");
+    assert_eq!(intent["staff"]["account_id"], account(ADA));
+    assert_eq!(intent["target"]["account_id"], account(PIP));
+    assert_eq!(intent["before"]["expected"], ticket["before"]);
+    assert_eq!(intent["after"]["proposed"], ticket["after"]);
+    assert_eq!(intent["after"]["currency"], "coins");
+    assert!(intent["after"]["grant_id"].is_string());
+}
+
+#[test]
+fn admin_demotion_invalidates_grant_authority_before_confirm() {
+    let Some((files, mut rig)) = panel("credit-demotion", SESSION_TTL, None) else { return };
+    rig.join(PIP).unwrap();
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let grants = format!("/admin/api/players/{}/grants", guid(PIP));
+    let body = json!({"kind":"credit","account":account(PIP),"currency":"coins","amount":1,"reason":"test"});
+    let ticket = ok(post(&mut rig, &format!("{grants}/preview"), body, &ada));
+    let mut store = AccountStore::load(&files.store()).unwrap();
+    store.set_account_role(account(ADA), account(MO), AccountRole::Admin).unwrap();
+    store.set_account_role(account(MO), account(ADA), AccountRole::Moderator).unwrap();
+    store.save(&files.store()).unwrap();
+    assert_eq!(ok(get(&mut rig, "/admin/api/me", Some(&ada)))["role"], "moderator");
+    assert_eq!(post(&mut rig, &grants, json!({"confirmation":ticket["confirmation"]}), &ada).status, 403);
+    assert!(rows_of(&files, "coins").is_empty());
+    store.set_account_role(account(MO), account(ADA), AccountRole::Tester).unwrap();
+    store.save(&files.store()).unwrap();
+    assert_eq!(get(&mut rig, "/admin/api/me", Some(&ada)).status, 403);
+    assert_eq!(get(&mut rig, "/admin/api/me", Some(&ada)).status, 401);
+}
+
+#[test]
+fn admin_station_cash_commits_to_the_same_character_online_and_offline() {
+    let Some((files, mut rig)) = panel("direct-sc", SESSION_TTL, None) else { return };
+    let key = rig.join(PIP).unwrap();
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let grants = format!("/admin/api/players/{}/grants", guid(PIP));
+    let wallet = |rig: &Rig, key: SessionKey| rig.server.sessions[&key].gateway
+        .gameplay().unwrap().state().sc_wallet.map_or(0, |w| w.balance);
+    let before = wallet(&rig, key);
+    let credit = |rig: &mut Rig| {
+        let body = json!({"kind":"credit","account":account(PIP),"currency":"station_cash","amount":3,"reason":"prize"});
+        let ticket = ok(post(rig, &format!("{grants}/preview"), body, &ada));
+        ok(post(rig, &grants, json!({"confirmation":ticket["confirmation"]}), &ada))
+    };
+    assert_eq!(credit(&mut rig)["online"], true);
+    assert_eq!(wallet(&rig, key), before + 3);
+    assert!(said(&rig.drain(key), "You received 3 Station Cash."));
+    let session = rig.server.sessions.remove(&key).unwrap();
+    rig.server.end_session(key, session, "test_leave");
+    assert_eq!(credit(&mut rig)["online"], false);
+    let back = rig.join(PIP).unwrap();
+    assert_eq!(wallet(&rig, back), before + 6);
+    let rows = rows_of(&files, "station_cash");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].before["station_cash"], before + 3);
+    assert_eq!(rows[0].after["station_cash"], before + 6);
+    let intents = rows_of(&files, "credit_intent");
+    assert_eq!(intents.len(), 2);
+    assert_ne!(intents[0].after["grant_id"], intents[1].after["grant_id"]);
+    for (receipt, intent) in rows.iter().zip(&intents) {
+        assert_eq!(receipt.after["grant_id"], intent.after["grant_id"]);
+        assert_eq!(intent.after["currency"], "station_cash");
+        assert_eq!(receipt.after["station_cash"], intent.after["proposed"]);
+    }
+}
+
+#[test]
+fn admin_item_preview_checks_stack_and_does_not_touch_the_bag_until_confirmed() {
+    let Some((_files, mut rig)) = panel("preview-item", SESSION_TTL, None) else { return };
+    rig.join(PIP).unwrap();
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let base = format!("/admin/api/players/{}", guid(PIP));
+    let bag = |rig: &mut Rig| count(&ok(get(rig, &format!("{base}/inventory"), Some(&ada))), STACKING);
+    let before = bag(&mut rig);
+    let preview = format!("{base}/grants/preview");
+    let mut body = json!({"kind":"item","account":account(PIP),"item_id":STACKING,"count":u32::MAX});
+    assert_eq!(post(&mut rig, &preview, body.clone(), &ada).status, 422);
+    body["count"] = json!(2);
+    let ticket = ok(post(&mut rig, &preview, body, &ada));
+    assert_eq!(bag(&mut rig), before);
+    let confirm = json!({"confirmation":ticket["confirmation"]});
+    let grants = format!("{base}/grants");
+    ok(post(&mut rig, &grants, confirm.clone(), &ada));
+    assert_eq!(post(&mut rig, &grants, confirm, &ada).status, 409);
+    assert_eq!(bag(&mut rig), before + 2);
+}
+
+#[test]
 fn admin_items_and_names_answer_from_the_content() {
     let Some((_files, mut rig)) = panel("items", SESSION_TTL, None) else {
         return;
@@ -249,6 +452,15 @@ fn admin_items_and_names_answer_from_the_content() {
         Some(&mo),
     ));
     assert_eq!(hits[0]["item_id"], STACKING, "{hits}");
+    let browse = format!("/admin/api/items?browse=1&q={STACKING}");
+    let rich = ok(get(&mut rig, &browse, Some(&mo)));
+    let d = &rich["rows"][0]["details"];
+    let icon = d["icon"].as_i64().unwrap();
+    let exact = format!("{browse}&icon={icon}&class={}&type={}", d["class"], d["item_type"]);
+    assert_eq!(ok(get(&mut rig, &exact, Some(&mo)))["total"], 1);
+    let other = format!("{browse}&icon={}", icon ^ 1);
+    assert_eq!(ok(get(&mut rig, &other, Some(&mo)))["total"], 0);
+    assert_eq!(get(&mut rig, &format!("{browse}&class=bad"), Some(&mo)).status, 400);
     let page = ok(get(&mut rig, "/admin/api/items?q=", Some(&mo)));
     assert_eq!(
         page.as_array().map(Vec::len),
@@ -338,6 +550,11 @@ fn admin_mail_goes_through_g2_and_tells_online_players() {
         403
     );
     ok(post(&mut rig, "/admin/api/mail", gift, &ada));
+    let bad_stack = json!({"to":{"characters":[pip]},"subject":"Gift","body":"For you.",
+        "attachments":{"items":[{"item_id":STACKING,"count":u32::MAX}]}});
+    assert_eq!(post(&mut rig, "/admin/api/mail", bad_stack.clone(), &mo).status, 403);
+    assert_eq!(post(&mut rig, "/admin/api/mail", bad_stack, &ada).status, 422);
+    assert!(mail::admin::jobs(&files.dir().join("other-realm.json")).is_empty());
     assert_eq!(
         post(
             &mut rig,
@@ -469,9 +686,12 @@ fn admin_powers_use_the_staff_character_or_act_on_others_alone() {
     let frozen = ok(post(
         &mut rig,
         "/admin/api/powers",
-        json!({"op": "freeze", "target": pip}),
+        json!({"op": "freeze", "target": pip, "reason":"investigation"}),
         &ada,
     ));
+    assert_eq!(rows_of(&files, "freeze")[0].reason.as_deref(), Some("investigation"));
+    assert_eq!(post(&mut rig, &format!("/admin/api/players/{pip}/moderate"),
+        json!({"op":"jail","reason":"overlap"}), &ada).status, 409);
     assert_eq!(frozen["state"]["frozen"], json!([pip]));
     assert!(rig.server.world.gm.frozen.contains(&pip));
     assert!(said(&rig.drain(pip_key), "A GM has frozen you in place."));

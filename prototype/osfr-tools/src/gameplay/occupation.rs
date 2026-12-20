@@ -190,7 +190,7 @@ impl Gameplay {
             Occupation::Spot => (self.spot.as_deref()).is_some_and(crate::spot_game::SpotGame::is_active),
             Occupation::TowerDefense => (self.tower_defense.as_deref())
                 .is_some_and(crate::tower_defense::TowerDefense::is_active),
-            Occupation::Pirates => self.pirates.is_some(),
+            Occupation::Pirates => self.pirates_active(),
             Occupation::Garage => self.garage.is_some(),
             // Treasure War is a card game too, and closes the same gates.
             Occupation::CardGame => {
@@ -227,6 +227,16 @@ impl Gameplay {
             .find(|occupation| gate(occupation.gates()) && self.is_occupied(*occupation))
     }
 
+    /// Exploration coins are instant world pickups, not a second activity. Only
+    /// a running outdoor challenge permits them, never its modal start screen.
+    pub(super) fn blocks_exploration_coin(&self) -> bool {
+        Occupation::ALL.iter().any(|o| {
+            o.gates().start
+                && self.is_occupied(*o)
+                && (*o != Occupation::Challenge || !self.world_challenge.playing())
+        })
+    }
+
     /// True while a crafting, gathering or battle activity is running.
     pub(super) fn activity_busy(&self) -> bool {
         self.blocks(|gates| gates.start)
@@ -237,9 +247,11 @@ impl Gameplay {
     /// reachable from it; every other start-closing activity (a groom on the farm, a fight)
     /// still refuses, exactly as in the continent.
     pub(super) fn busy_outside_housing(&self) -> bool {
-        Occupation::ALL
-            .iter()
-            .any(|o| *o != Occupation::Housing && o.gates().start && self.is_occupied(*o))
+        self.busy_except(Occupation::Housing)
+    }
+
+    pub(super) fn busy_except(&self, allowed: Occupation) -> bool {
+        Occupation::ALL.iter().any(|o| *o != allowed && o.gates().start && self.is_occupied(*o))
     }
 }
 

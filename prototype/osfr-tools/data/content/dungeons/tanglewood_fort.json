@@ -11,26 +11,20 @@
           {
             "id": "main",
             "goals": [
-              {
-                "kind": "fight_goal",
-                "id": 1,
-                "fight_id": 14039,
-                "goal": "main",
-                "count": 1,
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14039.json goal 'main' (scripts/dungeon_fights.py)"
-                  }
-                ]
-              }
+              {"kind": "fight_goal", "id": 2, "fight_id": 14039, "goal": "briefing", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 0–4s; Global.Text 91690."}]},
+              {"kind": "fight_goal", "id": 3, "fight_id": 14039, "goal": "bonus", "count": 5, "source": [{"kind": "video", "evidence": "4yBJN2HL04o 30–118s: five check-ins with the first main talk still open. Global.Text 140991–2."}]},
+              {"kind": "fight_goal", "id": 4, "fight_id": 14039, "goal": "yard", "count": 7, "source": [{"kind": "video", "evidence": "CamTHGBENk4 4–94s; Global.Text 91692."}]},
+              {"kind": "fight_goal", "id": 5, "fight_id": 14039, "goal": "report", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 96s; Global.Text 91695 and 91719."}]},
+              {"kind": "fight_goal", "id": 6, "fight_id": 14039, "goal": "chef", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 112–114s; Global.Text 91697."}]},
+              {"kind": "fight_goal", "id": 7, "fight_id": 14039, "goal": "boars", "count": 6, "source": [{"kind": "video", "evidence": "CamTHGBENk4 116–124s; Global.Text 91702."}]},
+              {"kind": "fight_goal", "id": 8, "fight_id": 14039, "goal": "boar_report", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 130–132s; Global.Text 91704."}]},
+              {"kind": "fight_goal", "id": 9, "fight_id": 14039, "goal": "brix", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 192–236s; Global.Text 91707."}]},
+              {"kind": "fight_goal", "id": 1, "fight_id": 14039, "goal": "main", "count": 1, "source": [{"kind": "video", "evidence": "CamTHGBENk4 246–292s; Global.Text 91709."}]}
             ],
             "rewards": [],
             "source": [
-              {
-                "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14039.json (scripts/dungeon_fights.py); not mapped: main goal 'Speak with Commander Kluggenkrush!' is a talk step; the fight keeps its own goal text."
-              }
+              {"kind": "video", "evidence": "CamTHGBENk4 0–298s: two initial goals and nine by the final trial. 4yBJN2HL04o 30–118s: lookouts independent of all eight main steps."},
+              {"kind": "reconstructed", "evidence": "(R) Goals map onto fights/14039.json. Fight 14039 in bw_tanglewood_fort, instance zone 1227. Dungeon encounter keys are local, not quest IDs."}
             ]
           }
         ],
@@ -469,13 +463,48 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
-          "source": [
+          "value": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Tanglewood Fort.md does not define phase/wave ordering or triggers."
+              "label": "Training yard",
+              "value": "Speak to Commander Kluggenkrush just inside the gate. Defeat seven practicing Soldiers or Archers in any combination, then speak to him again. You can leave the other trainees standing.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "CamTHGBENk4 0–96s, especially 4/7 at 22s and the Commander at 96s."}, {"kind": "client", "evidence": "Global.Text 91717, 91719."}]
+            },
+            {
+              "label": "Kitchen and pens",
+              "value": "Follow the road to the cooking table beside Little Jimmy. Speak to Chef Truffenglug, fight the six escaped boars and return to the Chef. The boars count through combat, not by clicking a cage.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "CamTHGBENk4 104–132s: Chef, 0/6, damage and goal completion, second conversation."}, {"kind": "client", "evidence": "Global.Text 91721, 91723. The latter says Blix; the objective and nameplate say Brix."}]
+            },
+            {
+              "label": "Boulder hill and forge",
+              "value": "Dodge the rolling magenta boulders and watch for packs of Nettleseed Pests. At the bend, defeat Blacksmith Brix beside the forge. Clearing the entire hill is not a separate goal.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "CamTHGBENk4 138–190s: dust, stars and hearts, 192–236s: Brix. kzQwygvZGos 130–134s: several boulders even before the first conversation."}, {"kind": "client", "evidence": "Global.Text 91430–1, 91646, 91751–2, 422925–6; sh_blacksmith_01.adr in bw_tanglewood_fort_4_4.gcnk."}]
+            },
+            {
+              "label": "Final trial",
+              "value": "Continue past the smith to the tents and campfire. Kluggenkrush announces the final trial, charges and fights. He regains 1% health every three seconds out of combat. When he concedes, the exit opens at the far gate.",
+              "reason": null,
+              "source": [{"kind": "video", "evidence": "CamTHGBENk4 244–252s, 288–298s."}, {"kind": "client", "evidence": "Global.Text 91757, 91767, 91781, 91787; 426386–7 specifies regeneration for Kluggenkrush."}]
+            },
+            {
+              "label": "Optional: five battlement reports",
+              "value": "Use the ramps to speak to five different Chugawug Lookouts: one above the training yard, one over the kitchen cages, one beside the hill, and two on the walls around the final camp. You can do this before the first trial, along the way or before using the exit. Other guards do not count.",
+              "reason": null,
+              "source": [{"kind": "client", "evidence": "Global.Text 140991–2, 91421 and 103518."}, {"kind": "video", "evidence": "CamTHGBENk4 32–34s first report. 4yBJN2HL04o 30–36s, 48–54s, 72–84s, 90–118s; kzQwygvZGos 64–194s, bonus without starting the trials."}, {"kind": "wiki", "evidence": "Fanbyte Tanglewood Fort tips (7fbb1051): backtrack for the bonus before leaving."}]
+            },
+            {
+              "label": "Separate quest errands",
+              "value": "Old Corky asks for ten axes in I'm Chopping Mad. The Fifth Shard directs you to defeat Kluggenkrush and take his stash. Neither is a dungeon goal. (R) The axe source is unconfirmed. The closest chest to the Commander is by the tents, but no recorded pickup ties it to the stash.",
+              "reason": null,
+              "source": [{"kind": "client", "evidence": "Global.Text 45065–7, 46905–6, 45020, 419239–41, 419246–7 and 419251. bw_tanglewood_fort_4_4.gcnk has three sh_primitive_chest_01.adr placements in the upper camp, nearest at [415.78,-54.37,461.03]."}, {"kind": "wiki", "evidence": "Fanbyte I'm Chopping Mad (aeb94e), collect ten."}, {"kind": "reconstructed", "evidence": "(R) No axe locations or identified stash interaction in the owner placement table or the compared videos."}]
             }
+          ],
+          "reason": null,
+          "source": [
+            {"kind": "video", "evidence": "CamTHGBENk4 0–298s full trials; 4yBJN2HL04o 30–118s and kzQwygvZGos 64–222s optional route."},
+            {"kind": "reconstructed", "evidence": "(R) Dungeons_Battles Doc.pdf pp.26–28 provisional steps and pp.29–55 measured NPC anchors; room names follow the continuous road in zone 1227, not loading screens."}
           ]
         },
         "enemies": {
@@ -500,14 +529,9 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tanglewood Fort.md does not map Final boss to a model ID."
-                  }
-                ]
+                "value": 409,
+                "reason": null,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Models.txt 409 chugawug_captainchugug_m.adr matches the purple armor and spiked shoulders in CamTHGBENk4 0, 96 and 246s."}]
               },
               "stats": {
                 "value": null,
@@ -550,14 +574,9 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tanglewood Fort.md does not map Mini-boss to a model ID."
-                  }
-                ]
+                "value": 338,
+                "reason": null,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Models.txt 338 chugawug_m_sergeantcargug.adr matches the smith's blue armor and axe in CamTHGBENk4 192–236s."}]
               },
               "stats": {
                 "value": null,
@@ -638,7 +657,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Enemy names and roles follow source rows; model IDs remain unresolved."
+              "evidence": "(R) The combined enemy row has no single model. Models.txt and appearance in CamTHGBENk4 4–94, 116–124 and 138–190s suggest 65 Soldiers, 1016 Archers, 139 Warthogs and 160 Nettleseed Pests."
             }
           ]
         },
@@ -664,14 +683,9 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tanglewood Fort.md does not map Final boss to a model ID."
-                  }
-                ]
+                "value": 409,
+                "reason": null,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Models.txt 409 chugawug_captainchugug_m.adr matches the purple armor and spiked shoulders in CamTHGBENk4 0, 96 and 246s."}]
               },
               "stats": {
                 "value": null,
@@ -714,14 +728,9 @@
                 ]
               },
               "model_id": {
-                "value": null,
-                "reason": "Guide row has no client model-ID mapping.",
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) notes/Build Guides/Content/Dungeons/Tanglewood Fort.md does not map Mini-boss to a model ID."
-                  }
-                ]
+                "value": 338,
+                "reason": null,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Models.txt 338 chugawug_m_sergeantcargug.adr matches the smith's blue armor and axe in CamTHGBENk4 192–236s."}]
               },
               "stats": {
                 "value": null,
@@ -758,7 +767,7 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "Wiki: \"62 Stars\" (not the usual \"N or less\" wording). No video. | [wiki]",
+                "value": "62 Stars. The recorded run ends at the exit, before the results card. | [wiki]",
                 "reason": null,
                 "source": [
                   {
@@ -2424,12 +2433,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "After Kluggenkrush concedes, follow the road from the tents to the blue-outlined door at the far gate. Use it when finished with the lookouts.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "CamTHGBENk4 288–298s: Commander concedes, exit marker and blue-outlined door on the upper road."
               }
             ]
           },

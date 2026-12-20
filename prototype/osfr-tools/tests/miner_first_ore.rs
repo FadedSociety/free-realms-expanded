@@ -1,11 +1,8 @@
 //! T300/T334/T411: the Miner's first three playable records, "So, You Want To Be A Miner?"
 //! (3100002), its follow-up "All I Got" (3100003) and "Rush Order" (3100004).
 //!
-//! 3100003 is the Trixi gear referral: the record's own description 76088 ("Visit Trixi in
-//! the Singing Crystal Mines and find out if she has any better mining gear for you.") and
-//! its one Talk-to-Trixi objective are the authority; the guide's row-2 title match is
-//! reconstructed (R). Its job gate (14), prerequisite (3100002) and 5-coin / 75-Miner-XP (L926 wiki stars)
-//! reward mirror the first rung.
+//! All I Got starts at Therin. Trixi asks for five newly mined Copper Ore;
+//! the return to Trixi unlocks the hand-in. Ore from the tutorial is not progress.
 //!
 //! 3100004 is Trixi's "Rush Order": Talk to Smitty (the video tracker's first goal "Speak
 //! with Smitty"), mine six Copper Ore at a live copper vein, then return to Trixi
@@ -164,12 +161,37 @@ fn complete_the_first_ore(game: &mut Gameplay, character: &CharacterState, now: 
     at + 300
 }
 
-/// T411: complete 3100002 and then 3100003 (Therin offer, Trixi Talk, 49/14) through the
-/// production paths. Returns the timestamp after the 3100003 turn-in.
+/// Use the spent tutorial vein after each respawn so the next quest's vein stays free.
+fn mine_for_trixi(game: &mut Gameplay, character: &CharacterState, mut now: u64) -> u64 {
+    let trixi = character_at_for(character.guid, 0, trixi_position());
+    let first = talk(game, &trixi, TRIXI, now);
+    assert!(objective_complete(&first, ALL_I_GOT, 1));
+    assert_eq!(counts(game, ALL_I_GOT), [1, 0, 0]);
+    assert_eq!(pending_turnin(game), None);
+    let initial = copper_ore(game);
+    let (guid, position) = copper_nodes()[0];
+    for _ in 0..5 {
+        now += 61_000;
+        assert!(gather_copper(game, character, guid, position, &mut now).is_some());
+        let mined = (copper_ore(game) - initial).min(5);
+        assert_eq!(counts(game, ALL_I_GOT), [1, mined, 0]);
+        assert_eq!(pending_turnin(game), None);
+        if mined == 5 {
+            return now;
+        }
+        if mined == 4 {
+            talk(game, &trixi, TRIXI, now + 10);
+            assert_eq!(pending_turnin(game), None, "four ore cannot open the reward");
+        }
+    }
+    panic!("five copper wins did not fill the order");
+}
+
 fn complete_all_i_got(game: &mut Gameplay, character: &CharacterState, now: u64) -> u64 {
     let now = complete_the_first_ore(game, character, now);
     offer(game, character, THERIN, ALL_I_GOT, now);
     accept(game, character, ALL_I_GOT, now + 100);
+    let now = mine_for_trixi(game, character, now + 200);
     let at_trixi = character_at_for(character.guid, 0, trixi_position());
     open_end_screen(
         game,
@@ -1112,7 +1134,34 @@ fn the_reward_is_paid_once_and_grants_no_free_item() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// T334: "All I Got", the Trixi mining-gear referral (3100003).
+#[test]
+fn old_trixi_visit_preserves_earned_claims_without_granting_ore_or_repaying() {
+    let fixture = Fixture::new();
+    let mut game = fixture.game(MINER, &[ADVENTURER, MINER]);
+    let at = character_at(therin_position());
+    let now = complete_the_first_ore(&mut game, &at, 1_000);
+    offer(&mut game, &at, THERIN, ALL_I_GOT, now);
+    accept(&mut game, &at, ALL_I_GOT, now + 100);
+    let mut state = game.state();
+    let journal = state.npc_quests.as_mut().unwrap();
+    journal.quests.get_mut(&ALL_I_GOT).unwrap().counts = vec![0];
+    let fresh = fixture.game_with_state(state.clone());
+    assert_eq!(counts(&fresh, ALL_I_GOT), [0, 0, 0]);
+    let journal = state.npc_quests.as_mut().unwrap();
+    journal.quests.get_mut(&ALL_I_GOT).unwrap().counts = vec![1];
+    journal.pending_turnin = Some(ALL_I_GOT);
+    let mut held = fixture.game_with_state(state);
+    assert_eq!(counts(&held, ALL_I_GOT), [1, 5, 1]);
+    assert_eq!(copper_ore(&held), copper_ore(&game));
+    let trixi = character_at(trixi_position());
+    finish_quest(&mut held, &trixi, ALL_I_GOT, MINER, 5, 75, now + 300);
+    let mut paid = held.state();
+    paid.npc_quests.as_mut().unwrap().quests.get_mut(&ALL_I_GOT).unwrap().counts = vec![1];
+    let mut restored = fixture.game_with_state(paid);
+    assert_eq!(quest_status(&restored, ALL_I_GOT), QuestStatus::Completed);
+    assert_eq!(coins(&restored), coins(&held));
+    assert_packet_changes_nothing(&mut restored, &trixi, &quest_end_reply(ALL_I_GOT), now + 400, "legacy paid claim");
+}
 // ---------------------------------------------------------------------------------------------
 
 /// T334: after T300's practice test, the same Therin offers the record whose own client
@@ -1184,20 +1233,19 @@ fn all_i_got_is_offered_after_the_first_ore() {
     offer(&mut inactive, &character, THERIN, ALL_I_GOT, now + 400);
 }
 
-/// T334: the Talk to Trixi completes the one objective, opens the held 49/13 and the 49/14
-/// pays exactly 5 coins + 75 Miner XP and grants the wiki's two items (76147, 75701) once.
-/// Both replayed replies are inert.
+/// Trixi pays exactly once after the visit, five ore and return.
 #[test]
-fn talking_to_trixi_completes_and_pays_once() {
+fn returning_to_trixi_after_five_ore_pays_once() {
     let fixture = Fixture::new();
     let mut game = fixture.game(MINER, &[ADVENTURER, MINER]);
     let character = character_at(therin_position());
     let now = complete_the_first_ore(&mut game, &character, 1_000);
     offer(&mut game, &character, THERIN, ALL_I_GOT, now);
     accept(&mut game, &character, ALL_I_GOT, now + 100);
-    assert_eq!(counts(&game, ALL_I_GOT), [0]);
+    assert_eq!(counts(&game, ALL_I_GOT), [0, 0, 0]);
 
     let at_trixi = character_at(trixi_position());
+    let now = mine_for_trixi(&mut game, &character, now + 200);
     let items_before = item_ledger(&game);
     let coins_before = coins(&game);
     let xp_before = profile_xp(&game, MINER);
@@ -1210,7 +1258,7 @@ fn talking_to_trixi_completes_and_pays_once() {
         now + 200,
     );
     assert_eq!(end_screen_reward(&end), (5, 75), "49/13 reward bundle"); // L926: wiki stars
-    assert_eq!(counts(&game, ALL_I_GOT), [1], "the Talk completed the step");
+    assert_eq!(counts(&game, ALL_I_GOT), [1, 5, 1], "the Talk completed the step");
     assert_eq!(pending_turnin(&game), Some(ALL_I_GOT));
     assert_eq!(coins(&game), coins_before, "the end screen pays nothing");
 
@@ -1262,6 +1310,7 @@ fn the_reward_goes_to_profile_14_after_a_job_switch() {
     offer(&mut game, &character, THERIN, ALL_I_GOT, now);
     accept(&mut game, &character, ALL_I_GOT, now + 100);
 
+    let now = mine_for_trixi(&mut game, &character, now + 200);
     // Switch away before the Trixi Talk: the reward map names Miner.
     let switched = send(&mut game, &character, &select_job(BRAWLER), now + 200);
     assert!(switched.changed, "the Brawler outfit is selectable");
@@ -1333,7 +1382,7 @@ fn refusals_wrong_target_and_replay_change_nothing() {
     );
     assert_eq!(
         counts(&game, ALL_I_GOT),
-        [0],
+        [0, 0, 0],
         "Smitty advanced the Trixi step"
     );
 
@@ -1358,6 +1407,7 @@ fn refusals_wrong_target_and_replay_change_nothing() {
         "a replayed 49/2",
     );
 
+    let now = mine_for_trixi(&mut game, &character, now + 400);
     // The Trixi Talk holds the end screen; a 49/14 for another quest cannot settle it.
     let at_trixi = character_at(trixi_position());
     open_end_screen(
@@ -1422,11 +1472,13 @@ fn progress_survives_a_reload() {
     let xp_before = profile_xp(&game, MINER);
     let mut game = fixture.save_and_reload(&game, &character);
     assert_eq!(quest_status(&game, ALL_I_GOT), QuestStatus::Active);
-    assert_eq!(counts(&game, ALL_I_GOT), [0]);
+    assert_eq!(counts(&game, ALL_I_GOT), [0, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
     assert_eq!(coins(&game), coins_before, "the reload paid nothing");
     assert_eq!(profile_xp(&game, MINER), xp_before);
 
+    let now = mine_for_trixi(&mut game, &character, now + 200);
+    let xp_before = profile_xp(&game, MINER);
     // The Trixi Talk, then a reload: the counter and the held screen survive, and the relog
     // batch re-sends the 49/13 beside Trixi's AddNpc.
     let at_trixi = character_at(trixi_position());
@@ -1439,9 +1491,9 @@ fn progress_survives_a_reload() {
         now + 200,
     );
     assert_eq!(end_screen_reward(&end), (5, 75)); // L926: wiki stars
-    assert_eq!(counts(&game, ALL_I_GOT), [1]);
+    assert_eq!(counts(&game, ALL_I_GOT), [1, 5, 1]);
     let mut game = fixture.save_and_reload(&game, &at_trixi);
-    assert_eq!(counts(&game, ALL_I_GOT), [1], "the Talk counter survives");
+    assert_eq!(counts(&game, ALL_I_GOT), [1, 5, 1], "the Talk counter survives");
     assert_eq!(
         pending_turnin(&game),
         Some(ALL_I_GOT),
@@ -1511,9 +1563,10 @@ fn two_miners_progress_independently_on_all_i_got() {
     offer(&mut b, &second, THERIN, ALL_I_GOT, now + 200);
     accept(&mut a, &first, ALL_I_GOT, now + 300);
     accept(&mut b, &second, ALL_I_GOT, now + 300);
-    assert_eq!(counts(&a, ALL_I_GOT), [0]);
-    assert_eq!(counts(&b, ALL_I_GOT), [0]);
+    assert_eq!(counts(&a, ALL_I_GOT), [0, 0, 0]);
+    assert_eq!(counts(&b, ALL_I_GOT), [0, 0, 0]);
 
+    now = mine_for_trixi(&mut a, &first, now + 400);
     // A's Trixi Talk and held end screen are its own; B's step counter stays at zero.
     let at_trixi_a = character_at_for(FIRST, 0, trixi_position());
     let at_trixi_b = character_at_for(SECOND, 0, trixi_position());
@@ -1526,8 +1579,8 @@ fn two_miners_progress_independently_on_all_i_got() {
         now + 400,
     );
     assert_eq!(end_screen_reward(&end_a), (5, 75)); // L926: wiki stars
-    assert_eq!(counts(&a, ALL_I_GOT), [1]);
-    assert_eq!(counts(&b, ALL_I_GOT), [0], "A's Talk touched B's quest");
+    assert_eq!(counts(&a, ALL_I_GOT), [1, 5, 1]);
+    assert_eq!(counts(&b, ALL_I_GOT), [0, 0, 0], "A's Talk touched B's quest");
     assert_eq!(pending_turnin(&a), Some(ALL_I_GOT));
     assert_eq!(pending_turnin(&b), None);
 
@@ -1543,6 +1596,7 @@ fn two_miners_progress_independently_on_all_i_got() {
     );
     assert_eq!(saved(&b), b_progress);
 
+    now = mine_for_trixi(&mut b, &second, now + 700);
     // B's own Trixi Talk pays its own reward.
     let end_b = open_end_screen(
         &mut b,
@@ -1559,8 +1613,8 @@ fn two_miners_progress_independently_on_all_i_got() {
     // Each also finished T300's first Miner quest, so each wallet holds both 5-coin rungs.
     assert_eq!(coins(&a), 10);
     assert_eq!(coins(&b), 10);
-    assert_eq!(profile_xp(&a, MINER), MINING_XP_PER_WIN + 90); // L926: wiki stars (15 + 75)
-    assert_eq!(profile_xp(&b, MINER), MINING_XP_PER_WIN + 90); // L926: wiki stars (15 + 75)
+    assert_eq!(profile_xp(&a, MINER), 6 * MINING_XP_PER_WIN + 90); // L926: wiki stars (15 + 75)
+    assert_eq!(profile_xp(&b, MINER), 6 * MINING_XP_PER_WIN + 90); // L926: wiki stars (15 + 75)
 }
 
 /// T334: the record and both NPCs resolve through the production content parser and the
@@ -1579,10 +1633,11 @@ fn the_record_and_both_npcs_resolve() {
     assert_eq!(quest["intro_text_string_id"], json!(ALL_I_GOT_INTRO));
     assert_eq!(quest["end_text_string_id"], json!(ALL_I_GOT_END_TEXT));
     let objectives = quest["objectives"].as_array().unwrap();
-    assert_eq!(objectives.len(), 1, "one ordered Talk to Trixi");
-    assert_eq!(objectives[0]["kind"], json!("talk_to_npc"));
     assert_eq!(objectives[0]["npc_id"], json!(TRIXI));
     assert!(has_source(&objectives[0], "client"));
+    assert_eq!(objectives[1]["resource_id"], json!(COPPER_ORE));
+    assert_eq!(objectives[1]["quantity"], 5);
+    assert_eq!(objectives[2]["npc_id"], json!(TRIXI));
     let rewards = quest["rewards"].as_array().unwrap();
     assert_eq!(rewards.len(), 1);
     assert_eq!(rewards[0]["coins"], json!(5));
@@ -1688,6 +1743,7 @@ fn a_near_cap_coin_balance_refuses_the_turn_in_without_paying_xp_or_item() {
     offer(&mut game, &character, THERIN, ALL_I_GOT, now);
     accept(&mut game, &character, ALL_I_GOT, now + 100);
 
+    let now = mine_for_trixi(&mut game, &character, now + 200);
     let at_trixi = character_at(trixi_position());
     open_end_screen(
         &mut game,
@@ -2239,7 +2295,7 @@ fn two_miners_progress_independently_on_rush_order() {
     for game in [&a, &b] {
         assert_eq!(quest_status(game, RUSH_ORDER), QuestStatus::Completed);
         assert_eq!(coins(game), 15);
-        assert_eq!(profile_xp(game, MINER), 2 * MINING_XP_PER_WIN + 190); // L926: wiki stars (15 + 75 + 100)
+        assert_eq!(profile_xp(game, MINER), 3 * MINING_XP_PER_WIN + 190); // L926: wiki stars (15 + 75 + 100)
     }
 }
 

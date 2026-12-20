@@ -422,7 +422,7 @@ const BLANK_WITH_REASON: &[(u64, &str)] = &[
     ),
     (
         9000000230,
-        "Vicki (T671 talk target of Archer: Archer Departure 3010012): NPCs - Farnum Farmstead.md:70 quotes only third-person role text (3322747327 'practicing her aim', 837247663); her first-person lines 77652 and 77655 are the offer and end text of her own quest No Arrows, No Work (3010013), which stays disabled, and the Archer guide leaves them out of any greeting row, so no uncontested greeting line is recovered.",
+        "Vicki (T671 talk target of Archer: Archer Departure 3010012): NPCs - Farnum Farmstead.md:70 quotes only third-person role text (3322747327 'practicing her aim', 837247663); her first-person lines 77652 and 77655 are the offer and end text of her own quest No Arrows, No Work (3010013), and the Archer guide leaves them out of any greeting row, so no uncontested greeting line is recovered.",
     ),
     (
         9000000357,

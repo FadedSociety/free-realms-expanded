@@ -127,8 +127,12 @@ impl QuestEngine {
     /// The gates `offer_block` and `accept` share, after the quest's own status.
     pub(super) fn requirement_block(&self, definition: &QuestDefinition) -> Option<OfferBlock> {
         let status = |id: &u32| self.state.quests.get(id).map(|progress| &progress.status);
-        // Ever finished: a repeatable prerequisite on another run still counts.
-        let done = |id: &u32| self.state.is_done(*id);
+        // (R) Direct training retires the Jobs referral and opens its follow-ups.
+        // Do not fabricate a completion, pay its reward or cancel an accepted quest.
+        if self.learned_referral(definition.id) {
+            return Some(OfferBlock::Done);
+        }
+        let done = |id: &u32| self.state.is_done(*id) || self.learned_referral(*id);
         // T465: an excluded quest that is offered, active or completed closes this one, checked
         // before the prerequisite (Lxzxrus b84b467: two exclusive branches behind one
         // prerequisite were both offered). Abandoned reopens (R).
@@ -141,8 +145,17 @@ impl QuestEngine {
         if let Some(&by) = taken {
             return Some(OfferBlock::Excluded { by });
         }
+        // Trainers send players to Eddie, Fernando or Ree while leveling.
+        // An offer alone is not a referral. Completed milestones still qualify.
+        let missing_referral = |id: &&u32| {
+            let training = matches!((definition.id, **id),
+                (3_010_010, 3_010_009) | (3_010_031, 3_010_030)
+                | (3_030_022, 3_030_021) | (3_030_036, 3_030_035) | (3_030_042, 3_030_041)
+                | (3_110_014, 3_110_013) | (3_110_019, 3_110_018));
+            !(done(id) || training && status(id) == Some(&QuestStatus::Active))
+        };
         let mut missing: Vec<u32> = (definition.prerequisite_quest_ids.iter())
-            .filter(|id| !done(id))
+            .filter(missing_referral)
             .copied()
             .collect();
         if let Some(any) = self.any_prerequisites.get(&definition.id)
@@ -156,7 +169,15 @@ impl QuestEngine {
         if let Some((quest, need, done)) = self.completions_short(definition.id) {
             return Some(OfferBlock::Completions { quest, need, done });
         }
-        let have = self.eligibility.player_level;
+        // These Hollows and Vale errands ask for *a* level-15 combat job.
+        // A high crafting rank alone cannot qualify; switching away from a
+        // sufficiently trained fighter must not strand an outstanding offer.
+        let have = if matches!(definition.id, 3958570 | 3958590 | 3958593) {
+            ["archer", "brawler", "medic", "ninja", "warrior", "wizard"].into_iter()
+                .filter_map(|job| self.eligibility.job_levels.get(job).copied()).max().unwrap_or(0)
+        } else {
+            self.eligibility.player_level
+        };
         if let Some(need) = definition
             .requirements
             .player_level

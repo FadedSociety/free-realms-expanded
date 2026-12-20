@@ -65,15 +65,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) crafting.rs:721 raises CraftRecipe with quantity 1 per run, so two runs make the ten bars; bars bought from players are not counted"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "recipes.json recipe 4 Copper Bar yields 5 per run, so quantity 2 is ten bars; a miner's two smelts complete it"
+              "evidence": "(R) Credit the ten bars produced by two copper smelts. The alternate player trade route described by Fanbyte is not counted here."
             }
           ],
           "recipe_id": 4,
-          "quantity": 2
+          "quantity": 10
         },
         {
           "kind": "talk_to_npc",
@@ -204,48 +200,56 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "visit_position",
+          "kind": "collect_item",
           "id": 1,
-          "zone_id": 0,
-          "position": [
-            357.5478,
-            48.41536,
-            321.7513
-          ],
-          "radius": 8.0,
-          "text_string_id": 90123,
+          "text_string_id": 90125,
+          "item_id": 56,
+          "quantity": 4,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Blacksmith.md row 3: client 3250596704 'Speak to Bruno Battlerock to purchase Thorny Fasteners and Wooden Planks, then return to Smitty.'; sub-goals 1315833944, 3402659729 and 2238986354. Notes other columns place Bruno at the Snowhill forge supply stall."
+              "evidence": "Global.Text 90125: Obtain Thorny Fasteners. Bruno Battlerock sells item 56 at the Snowhill forge."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest:Blacksmith:_Smithy_Merchandise: Obtain Thorny Fasteners - 0/4."
             },
             {
               "kind": "video",
-              "evidence": "2fhn8kePbKQ/00636 and /00642 show the tracker on Bruno with 'Fasteners - 1/4' and the Wooden Planks goal complete; /00612 shows the 'Crafting Supplies' title."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T274: the guide's literal purchase is represented by a visit to Bruno's stall; when T274 shipped the 66/43 route set the inventory and returned without raising an inventory quest event. T794 now raises that event (tests/shop_sale_safety.rs buy_credits_the_collect_objective_exactly_once), so a later slice can replace the visit with a real collect objective; radius 8.0 covers the stall counter."
-            },
+              "evidence": "2fhn8kePbKQ 00636 and 00642: Wooden Planks complete with Thorny Fasteners at 1/4. Both goals are open together."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 90132,
+          "item_id": 55,
+          "quantity": 2,
+          "source": [
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 90123 'Speak to Bruno Battlerock to purchase Thorny Fasteners and Wooden Planks, then return to Smitty.': exact locale match for the quoted step text cited here (its cited hash 3250596704 resolves to 91135, a different line; 90123's hash is 3857116118)."
+              "evidence": "Global.Text 90132: Obtain Wooden Planks. Bruno Battlerock sells item 55 at the Snowhill forge."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest:Blacksmith:_Smithy_Merchandise: Obtain Wooden Planks - 0/2."
+            },
+            {
+              "kind": "video",
+              "evidence": "2fhn8kePbKQ 00636 and 00642: Wooden Planks complete with Thorny Fasteners at 1/4. Both goals are open together."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
-          "id": 2,
+          "id": 3,
           "npc_id": 9000000206,
           "text_string_id": 90134,
           "source": [
             {
               "kind": "client",
               "evidence": "notes/Build Guides/Content/Jobs/Blacksmith.md row 3: 'then return to Smitty' (client 3857116118); end text 90073."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T274: one ordered Talk to the giver 9000000206 completes the return step; objective id 2."
             },
             {
               "kind": "reconstructed",
@@ -303,26 +307,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T274: objectives are one visit_position at Bruno Battlerock's stall and one talk_to_npc back to Smitty; no collect_item, because when T274 shipped the 66/43 vendor route set the inventory and returned without raising an inventory quest event (src/gameplay/npc.rs). T794 now raises it once per purchase for both 165/4 and 66/43 (tests/shop_sale_safety.rs buy_credits_the_collect_objective_exactly_once)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T274: 3020002 (Basics of Blacksmithing, the job unlock) stays disabled, so it is dropped as the prerequisite and this is the playtest entry order."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T274: reward is 5 coins and 20 Blacksmith (profile 16) job XP; the guide and video give no reward and no item is granted."
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
@@ -357,10 +341,16 @@
           "quantity": 2
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30280,
+          "quantity": 2,
           "text_string_id": 90212,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 90212: Give Smitty the Spunky Scrapper Hammers. Hand over the preceding order of 2 x Spunky Scrapper Hammer (recipe 11, item 30280)."
+            },
             {
               "kind": "wiki",
               "evidence": "Give Smitty the Spunky Scrapper Hammers (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_hammer_training_197458)."
@@ -607,11 +597,17 @@
           ]
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30260,
+          "quantity": 1,
           "npc_id": 9000000033,
           "text_string_id": 91236,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 91236: Deliver The Cudgel. Hand over the preceding order of 1 x Valiant Guardian Cudgel (recipe 201, item 30260)."
+            },
             {
               "kind": "wiki",
               "evidence": "Blacksmith: Warrior Weapon (lab/references/quest-table-20261102/quests.merged.json)."
@@ -1039,10 +1035,16 @@
           "quantity": 2
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30340,
+          "quantity": 2,
           "text_string_id": 91688,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 91688: Give the Rowdy Rumbler Hammers to Derp. Hand over the preceding order of 2 x Rowdy Rumbler Hammer (recipe 16, item 30340)."
+            },
             {
               "kind": "wiki",
               "evidence": "Give the Rowdy Rumbler Hammers to Derp (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_dull_challenge_500db6)."
@@ -1152,6 +1154,7 @@
             }
           ],
           "minigame_id": 79,
+          "min_movie_score": 12000,
           "count": 1
         },
         {
@@ -1350,10 +1353,16 @@
           "quantity": 2
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30330,
+          "quantity": 2,
           "text_string_id": 94376,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 94376: Deliver the Field Support Scalpels to Supply Master Leo. Hand over the preceding order of 2 x Field Support Scalpel (recipe 177, item 30330)."
+            },
             {
               "kind": "wiki",
               "evidence": "Deliver the Field Support Scalpels to Supply Master Leo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_supply_delivery_211817)."
@@ -1556,10 +1565,16 @@
           "quantity": 3
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30370,
+          "quantity": 3,
           "text_string_id": 94443,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 94443: Give the Bows to Mili Ironcall. Hand over the preceding order of 3 x Focus Fire Bow (recipe 179, item 30370)."
+            },
             {
               "kind": "wiki",
               "evidence": "Give the Bows to Mili Ironcall (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_bolstering_the_bows_d59967)."
@@ -1567,10 +1582,6 @@
             {
               "kind": "wiki",
               "evidence": "client 94443 is this step; the recipient is the quest giver Mili Ironcall"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "hand-over modelled as a talk, as quest_wire's step() already does for 'Give X to Y'; deliver_item would need the forged item's id"
             }
           ],
           "npc_id": 9000000405
@@ -1690,10 +1701,16 @@
           "quantity": 1
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30380,
+          "quantity": 1,
           "text_string_id": 94476,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 94476: Give the Chivalrous Guardian Hammer to Mili Ironcall. Hand over the preceding order of 1 x Chivalrous Guardian Hammer (recipe 23, item 30380)."
+            },
             {
               "kind": "wiki",
               "evidence": "Give the Chivalrous Guardian Hammer to Mili Ironcall (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_chivalrous_carlos_ab99fb)."
@@ -1820,10 +1837,16 @@
           "quantity": 3
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30390,
+          "quantity": 3,
           "text_string_id": 94517,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 94517: Give the Bonesaws to Mili Ironcall. Hand over the preceding order of 3 x Anguish Aid Bonesaw (recipe 21, item 30390)."
+            },
             {
               "kind": "wiki",
               "evidence": "Give the Bonesaws to Mili Ironcall (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_local_bonesaw_shortage_67a718)."
@@ -1941,10 +1964,16 @@
           "quantity": 1
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
+          "item_id": 30340,
+          "quantity": 1,
           "text_string_id": 94605,
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Client 94605: Deliver the Hammer to Billie JoBob. Hand over the preceding order of 1 x Rowdy Rumbler Hammer (recipe 16, item 30340)."
+            },
             {
               "kind": "wiki",
               "evidence": "Deliver the hammer to Billie JoBob (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_breaking_bank_7c05e7)."
@@ -3514,7 +3543,7 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "gather_resource",
           "id": 1,
           "text_string_id": 439747,
           "source": [
@@ -3523,23 +3552,19 @@
               "evidence": "Collect Copper Ore - 0/10 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_grunt_work_b4ec39)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: model sg_mining_node_ore_briarwood_copper_01.agr is in Models.txt, seen by eye below"
+              "kind": "client",
+              "evidence": "439746, 439750, 439860: collect Copper Ore and Sunstones from Sunstone Copper Veins around Rumble Ridge."
             },
             {
-              "kind": "wiki",
-              "evidence": "seen: orange crystal ore cluster (sheets/h_harvest.png r2c0, tile of sg_mining_node_ore_briarwood_copper_01.agr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_blacksmith_grunt_work_b4ec39)."
+              "kind": "reconstructed",
+              "evidence": "(R) (R) Credit actual output from the normal or rare valley copper mining board, not a pickup or a Games-window copper run."
             }
           ],
-          "node_type": "quest-ore",
-          "quantity": 10
+          "quantity": 10,
+          "resource_id": 2739
         },
         {
-          "kind": "collect_node",
+          "kind": "gather_resource",
           "id": 2,
           "text_string_id": 439749,
           "source": [
@@ -3548,24 +3573,16 @@
               "evidence": "Collect Sunstones - 0/10 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_grunt_work_b4ec39)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client 439746: 'Collect Copper Ore and Sunstones from around Rumble Ridge.'; 439749 'Collect Sunstones'; 439750 'Collect Sunstones from Sunstone Copper Veins.'"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client POI 151 Rumble Ridge at (501, 70, 1775); mining.json has no sunstone output, so gather_resource cannot count them"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "objects.json: 4022 sg_mining_node_sunstonecopper_01 seen as an orange crystal ore cluster (sheets/h_harvest.png r2c1)"
+              "kind": "client",
+              "evidence": "439746, 439750, 439860: collect Copper Ore and Sunstones from Sunstone Copper Veins around Rumble Ridge."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) twelve spots 6-15 m around the POI, 7 m apart"
+              "evidence": "(R) (R) Credit actual output from the normal or rare valley copper mining board, not a pickup or a Games-window copper run."
             }
           ],
-          "node_type": "quest-sunstone",
-          "quantity": 10
+          "quantity": 10,
+          "resource_id": 910227
         }
       ],
       "rewards": [
@@ -3575,14 +3592,17 @@
           "job_xp": {
             "16": 75
           },
+          "recipe_ids": [
+            205
+          ],
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/blacksmith.json, record 3020033)"
+              "evidence": "Fanbyte Blacksmith: Grunt Work (wiki:fr_quest_blacksmith_grunt_work_b4ec39): 75 stars and Metal Cactoid Illusion Recipe."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) The wiki also lists Metal Cactoid Illusion Recipe, which matches no row of the item table; not granted."
+              "evidence": "(R) Teach the recipe at hand-in like Motorsmith Gloves. PC text 26635 names the recipe but no pattern item definition was recovered."
             }
           ]
         }
@@ -3606,19 +3626,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -3662,11 +3674,11 @@
             },
             {
               "kind": "wiki",
-              "evidence": "server: recipe 4 is in the default learned set (gameplay.rs:920)."
+              "evidence": "Breaking a Sweat tracker: Smelt Copper Bars - 0/5 (IHu-jEnCfKE 0:04 and Rvvmo_RX2F8 3:56)."
             }
           ],
           "recipe_id": 4,
-          "quantity": 1
+          "quantity": 5
         },
         {
           "kind": "craft_recipe",
@@ -3678,11 +3690,11 @@
               "evidence": "Forge the Chrome Cactoid Device. (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_blacksmith_breaking_a_sweat_027fd4)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) the client has no Chrome Cactoid Device item; recipes.json 171 Chrome Drakeling is the closest chrome device a Blacksmith forges"
+              "kind": "video",
+              "evidence": "IHu-jEnCfKE 0:04, Rvvmo_RX2F8 3:56 and DVH6j30M69w 2:10 show tracker 439754 Metal Cactoid Illusion and goal 439757 Chrome Cactoid Device together. PC MiniGameData 1047, text 1813."
             }
           ],
-          "recipe_id": 171,
+          "recipe_id": 205,
           "quantity": 1
         }
       ],

@@ -42008,6 +42008,37 @@
       "src": "Pets.json Id=1454; Models.txt 1454"
     },
     {
+      "model_id": 1515,
+      "adr": "cactaur_m_basic.adr",
+      "gender": 0,
+      "icon_id": 653,
+      "vanity": true,
+      "tricks": [],
+      "item_classes": [
+        {
+          "key": 73,
+          "id": 73,
+          "unknown": 3
+        },
+        {
+          "key": 144,
+          "id": 144,
+          "unknown": 0
+        },
+        {
+          "key": 145,
+          "id": 145,
+          "unknown": 0
+        },
+        {
+          "key": 146,
+          "id": 146,
+          "unknown": 0
+        }
+      ],
+      "src": "Models.txt 1515 Mini-Cactaur; Fanbyte fr_item_Cactoid_c07cabed: Pet Pal. (R) Pets.json lacks this model; roster icon and classes follow the other Pet Pals, including Road Runner 1516."
+    },
+    {
       "model_id": 1516,
       "adr": "birds_roadrunner.adr",
       "gender": 0,
@@ -47748,10 +47779,97 @@
     {
       "model_id": 4566,
       "adr": "bat_m_pinkeye.adr",
-      "src": "Models.txt 4566",
-      "unknown_reasons": {
-        "pet_row": "(R) Pets.json has no row for this model; a bound ADR or a Type-2 item needs it, so it keeps model_id and adr only"
-      }
+      "gender": 2,
+      "icon_id": 653,
+      "default_tint_id": null,
+      "default_tint_alias": null,
+      "vanity": false,
+      "tricks": [
+        {
+          "id": 3043,
+          "known": true
+        },
+        {
+          "id": 3044,
+          "known": true
+        },
+        {
+          "id": 3045,
+          "known": true
+        }
+      ],
+      "item_classes": [
+        {
+          "key": 73,
+          "id": 73,
+          "unknown": 3
+        },
+        {
+          "key": 144,
+          "id": 144,
+          "unknown": 0
+        },
+        {
+          "key": 145,
+          "id": 145,
+          "unknown": 0
+        },
+        {
+          "key": 146,
+          "id": 146,
+          "unknown": 0
+        }
+      ],
+      "trick_animations": [
+        {
+          "trick_id": 3043,
+          "animation_id": 5002,
+          "owner_animation_id": 5001,
+          "duration_ms": 9633,
+          "start_delay_ms": 3500,
+          "src": "Pets.json Id=3305 TrickAnimations 3043; AnimationTypes.xml 5002 pet_trick_01_level2, 5001 pet_trick_01_level1; ADR bat_m_pinkeye.adr declares pet_trick_01_level2"
+        },
+        {
+          "trick_id": 3044,
+          "animation_id": 5012,
+          "owner_animation_id": 5011,
+          "duration_ms": 6633,
+          "start_delay_ms": 3500,
+          "src": "Pets.json Id=3305 TrickAnimations 3044; AnimationTypes.xml 5012 pet_trick_02_level2, 5011 pet_trick_02_level1; ADR bat_m_pinkeye.adr declares pet_trick_02_level2"
+        },
+        {
+          "trick_id": 3045,
+          "animation_id": 5022,
+          "owner_animation_id": 5021,
+          "duration_ms": 4967,
+          "start_delay_ms": 3500,
+          "src": "Pets.json Id=3305 TrickAnimations 3045; AnimationTypes.xml 5022 pet_trick_03_level2, 5021 pet_trick_03_level1; ADR bat_m_pinkeye.adr declares pet_trick_03_level2"
+        }
+      ],
+      "idle": {
+        "animations": [
+          {
+            "animation_id": 201,
+            "duration_ms": 1067
+          },
+          {
+            "animation_id": 202,
+            "duration_ms": 2100
+          }
+        ],
+        "bathroom": [
+          {
+            "animation_id": 5511,
+            "duration_ms": 4267
+          },
+          {
+            "animation_id": 5514,
+            "duration_ms": 4267
+          }
+        ],
+        "src": "Pets.json Id=3305 IdleAnimations, BathroomAnimations, RestPostures; AnimationTypes.xml slot names; ADR bat_m_pinkeye.adr declares every slot"
+      },
+      "src": "Models.txt 4566; NDiMxzJ3n2A 0:46 Echo, Perch, Aerial; 0:54 female badge; 1:26 Echo; 1:58 same tricks as the shop bat. (R) Pets.json 3305 timings and item classes; both ADRs name the same bat clips."
     },
     {
       "model_id": 4567,
@@ -54152,6 +54270,18 @@
       "texture_alias": "fire",
       "members_only": false,
       "src": "ClientItemDefinitions.json Id=78070"
+    },
+    {
+      "item_id": 910228,
+      "model_id": 1515,
+      "name_id": 33880,
+      "name": "Cactoid",
+      "image_set_id": 7951,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": null,
+      "members_only": false,
+      "src": "Fanbyte fr_item_Cactoid_c07cabed: Rescue in the Ruins Pet Pal. (R) Local item 910228; PC text 33880, ImageSets 7951 item_vanitypet_cactaur_m_basic."
     },
     {
       "item_id": 911019,

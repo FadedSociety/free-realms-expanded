@@ -41,7 +41,7 @@ On entry the game shows "Your job has been switched because you are entering a c
 |---|---|---|
 | Main (normal) | **"Defeat the cemetery banshee!"** (`loc 407646356`). | [client] [video TjpDl22Lwpk/00152, 00326, 00344] [wiki] |
 | Main (event) | "Defeat the Pumpkin Prince" (`loc 202086571`). The first-goal line was unreadable in the early frames. The chat log later shows "The Pumpkin Prince Goal Complete: Defeat the Pumpkin Prince" followed by "New Goal: Speak to Lucinda". | [video 0LoQe5VZ0PY/00098, 00102] [client] |
-| Bonus | **"Bonus: Find and defeat the 3 Bone Bog Skeletons!"** with a counter 0/3 to 3/3. Client string `loc 3694930972`. | [client] [video TjpDl22Lwpk/00152 to 00344, 0LoQe5VZ0PY/00000] [wiki] |
+| Bonus | **"Bonus: Find and defeat the 3 Bone Bog Skeletons!"** (`loc 3694930972`). The counter moves from 0/3 to 1/3 by the northern mausoleum and stays at 1/3 through the exit. The normal recording does not show a 3/3 clear. | [client] [video TjpDl22Lwpk/00106–00114, 00346] |
 | Panel shows | "Goals (2)" | [video 0LoQe5VZ0PY/00000] |
 | Internal bonus group | "bone bog cemetery - bonus objective" (`loc 2504452980`) | [client] |
 
@@ -109,11 +109,17 @@ NPCs: [[Lucinda]], [[Lord William IV]], [[Greyli Dustywings]], [[Ghost Hunter]].
 2. **Cross Wind item slot.** For the same prize frame, the client-text match said "Cross Wind Archer Gloves" while the image read "Cross Wind Archer Boots". The wiki lists Boots. Boots is used.
 3. **Main goal in event version.** The recording's first-goal line is partly unreadable. "Defeat the Pumpkin Prince" is confirmed only from chat log lines, not the goal panel.
 
+## Which instance?
+
+The gate is in **Blackspore Swamp**. It leads to the separate **Bone Bog Cemetery** map (`bs_bone_bog_cemetery`), not the small Blackspore random arena. The [normal run](https://www.youtube.com/watch?v=TjpDl22Lwpk&t=62s) climbs past the Necromancer to the Banshee at the upper mausoleum. The [Pumpkin Prince recording](https://www.youtube.com/watch?v=0LoQe5VZ0PY&t=34s) matches the same map but fights at the central altar. The outdoor dance-off is separate.
+
+The cemetery has three distinct `bs_grave_01` props. The first is beside the recorded skeleton at X619 Z647. The other two, X534 Z823 and X456 Z637, are **inferred**, not filmed kills.
+
 ## Gaps
 
 - Group size and whether the event version swaps all enemy rosters.
 - Star payout in video; whether event-time rewards differ.
-- How many wraiths/skeletons spawn and where the 3 bonus skeletons are.
+- Confirm the two inferred skeleton sites, exact pack sizes and the five-wraith timing.
 - Banshee and Pumpkin Prince health, and what the "mini boss" is.
 - Whether level-gating applies to the normal dungeon during the event.
 - Which exact quest links the signet line to this battle (the wiki lists "The Pumpkin Prince from Lucinda").

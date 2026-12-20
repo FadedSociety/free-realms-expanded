@@ -23,13 +23,26 @@
                     "evidence": "(R) fights/14007.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14007,
+                "goal": "bonus",
+                "count": 6,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "NtXTmB-wPW0 00:28–02:23: six spirits; 01:21–01:26 shows 2/6 until the third spirit dies."
+                  }
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14007.json (scripts/dungeon_fights.py); not mapped: bonus 'Release the trapped spirits of the explorers lost within Cracked Claw Caverns!': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14007.json: defeat Cracked Claw and optionally defeat the six spirits summoned by touching their bones."
               }
             ]
           }
@@ -308,7 +321,7 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Release the trapped spirits of the explorers lost within Cracked Claw Caverns!\" with a counter shown as 0/5 in the recording, rising to 5/5. Client string: loc 2018071426. | [client] [video NtXTmB-wPW0/00028 to 00116]",
+              "value": "\"Bonus: Release the trapped spirits of the explorers lost within Cracked Claw Caverns!\" with a counter shown as 0/6 in the recording, rising to 5/6 and checked on the sixth defeat. Client string: loc 2018071426. | [client] [video NtXTmB-wPW0/00028 to 00144]",
               "reason": null,
               "source": [
                 {

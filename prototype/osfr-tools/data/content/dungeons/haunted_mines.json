@@ -10,12 +10,39 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 14072,
+                "goal": "main",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "sighiuPA0kY 60–100s: defeat Foreman Ironfist and leave without the queen."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14072,
+                "goal": "bonus",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "6uz1SKXbUtQ 0s/578s: separate Necrosis bonus remains unchecked at exit."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/14072.json. The queen is not required to open the exit."
               }
             ]
           }

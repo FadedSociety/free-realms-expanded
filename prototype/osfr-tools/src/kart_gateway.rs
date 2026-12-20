@@ -9,12 +9,13 @@
 //! a catalogue request and never starts a race. Every gate rule is reconstructed policy (R).
 use crate::{
     character_store::CharacterState,
+    inventory::{Inventory, InventoryItem},
     kart_entry::{EntryGate, EntryOutcome, KartEntryHandler, RaceEntryContent, RaceEntryContext},
     kart_rows::KartRows,
     kart_service::KartServiceContent,
     kart_tracks::{self, TrackPackage},
     le,
-    vehicle_parts::{self, GarageContent, Loadouts, Looks, Vehicles},
+    vehicle_parts::{self, GarageContent, Loadout, Loadouts, Looks, Vehicles},
     zone_transition,
 };
 use serde::{Deserialize, Serialize};
@@ -173,6 +174,22 @@ impl KartGatewayState {
                 (None, None) => false,
                 _ => true,
             }
+    }
+}
+
+// P1aMSRArMDw 0:18–34 and fGajjeV6eSE 0:12: 1/1 for the clock challenges,
+// unlike the Tour's 8/8. The qualifier is the row's own MiniGameData text.
+#[derive(Clone, Copy)]
+enum Trial {
+    Under,
+    AtMost,
+}
+
+fn trial(row: Option<u32>) -> Option<Trial> {
+    match row? {
+        631 | 632 | 639 => Some(Trial::Under), // 394507, 400926, 401086
+        638 | 645 | 646 | 652 | 653 => Some(Trial::AtMost), // 394925, 403408–14
+        _ => None,
     }
 }
 
@@ -344,6 +361,87 @@ pub struct GarageParts {
     pub scene: zone_transition::ZoneTransition,
 }
 
+/// Vehicle slots are inventory instance ids. A saved id is not proof of a usable unit.
+pub(crate) fn in_bag(item: &InventoryItem) -> bool {
+    item.rental.is_none() && item.spendable() > item.consumed_count
+}
+
+pub(crate) fn usable_car(inventory: &Inventory, table: &Vehicles, car: &Loadout) -> bool {
+    let Some(vehicle) = table.by_item(car.item) else {
+        return false;
+    };
+    let items = &inventory.state().items;
+    if car.id == 0
+        || !items.iter().any(|item| item.definition_id == car.item && in_bag(item))
+        || !matches!(inventory.item_facts(car.item), Some((11, _, _)))
+    {
+        return false;
+    }
+    // None is legal only on the optional cards. Some kits have no tires or springs.
+    for &part in &vehicle.kit {
+        let Some(slot) = inventory.definition_slot(part).and_then(|s| u32::try_from(s).ok()) else {
+            return false;
+        };
+        if !vehicle_parts::removable(slot)
+            && car.slots.get(slot as usize).is_none_or(|&id| id == 0)
+        {
+            return false;
+        }
+    }
+    car.slots.iter().enumerate().all(|(slot, &id)| {
+        if id == 0 {
+            return true;
+        }
+        let Some(item) = items.iter().find(|item| item.id as u32 == id && in_bag(item)) else {
+            return false;
+        };
+        let part = item.definition_id;
+        let Some((kind, actual, class)) = inventory.item_facts(part) else {
+            return false;
+        };
+        if kind as u32 != vehicle.filter || actual != slot as i32 {
+            return false;
+        }
+        if slot == 0 {
+            return part == vehicle.kit[0];
+        }
+        if !vehicle_parts::fits(vehicle, slot as u32, class) {
+            return false;
+        }
+        // Only engine and turbo use Param1 as a tier. The release table includes tier 5.
+        // It does not give a speed multiplier or a boost duration.
+        !matches!(slot, 1 | 2)
+            || inventory.definition_record(part).is_some_and(|bytes| {
+                crate::inventory::resell_value_offset(bytes)
+                    .and_then(|offset| le::u32(bytes, offset + 4))
+                    .is_some_and(|tier| tier <= 5)
+            })
+    })
+}
+
+/// Withhold inaccessible cars without deleting their saved selection or granting a second kit.
+pub(crate) fn available_cars<'a>(
+    inventory: &Inventory,
+    table: &Vehicles,
+    list: &'a Loadouts,
+) -> std::borrow::Cow<'a, Loadouts> {
+    let valid = |car: &Loadout| usable_car(inventory, table, car);
+    let mut visible = std::borrow::Cow::Borrowed(list);
+    if list.cars.iter().any(|car| !valid(car)) {
+        visible.to_mut().cars.retain(valid);
+    }
+    for (index, &id) in list.active.iter().enumerate() {
+        if id != 0
+            && !visible.cars.iter().any(|car| {
+                car.id == id && table.by_item(car.item).is_some_and(|v| v.filter == index as u32 + 9)
+            })
+        {
+            visible.to_mut().active[index] = 0;
+        }
+    }
+    visible
+}
+
 impl KartGateway {
     /// The race's parts for the garage; `load` keeps exactly one kart. The vehicle stops at
     /// `vehicle_guid_offset`: what follows is 33/11's (owner, positions, flags), not the definition,
@@ -394,13 +492,29 @@ impl KartGateway {
     /// knows its look; `None` keeps the race's or derby's default car.
     pub fn chosen_look(&self, kind: u32) -> Option<Vec<u8>> {
         let item = self.state.loadouts.chosen(kind)?.item;
+        if self.vehicles()?.by_item(item)?.filter != kind + 8 {
+            return None;
+        }
         self.looks.as_ref()?.definition(item).map(<[u8]>::to_vec)
     }
 
     /// The list and chosen ids the self packet carries.
-    pub fn login_vehicles(&self) -> Option<(Vec<u8>, [u32; 2])> {
+    pub fn login_vehicles(&self, inventory: &Inventory) -> Option<(Vec<u8>, [u32; 2])> {
         let table = self.vehicles.as_ref()?;
-        Some((self.state.loadouts.encode(table), self.state.loadouts.active))
+        let list = available_cars(inventory, table, &self.state.loadouts);
+        Some((list.encode(table), list.active))
+    }
+
+    pub(crate) fn owned_choice(&self, inventory: &Inventory, kind: u32) -> Option<&Loadout> {
+        let car = self.state.loadouts.chosen(kind)?;
+        let table = self.vehicles()?;
+        (table.by_item(car.item)?.filter == kind + 8 && usable_car(inventory, table, car))
+            .then_some(car)
+    }
+
+    pub(crate) fn owned_look(&self, inventory: &Inventory, kind: u32) -> Option<Vec<u8>> {
+        self.owned_choice(inventory, kind)?;
+        self.chosen_look(kind)
     }
 
     pub fn load(directory: &Path, saved: Option<KartGatewayState>) -> io::Result<Option<Self>> {
@@ -496,6 +610,17 @@ impl KartGateway {
             || !(48_000_001..=i32::MAX as u32).contains(&state.next_instance)
         {
             return Err(invalid("kart entry snapshot content differs"));
+        }
+        // An ambiguous id could validate one car and then select a different one.
+        let mut ids = BTreeSet::new();
+        let mut items = BTreeSet::new();
+        if matches!(state.loadouts.next, 0 | u32::MAX)
+            || state.loadouts.cars.iter().any(|car| {
+                car.id == 0 || car.id >= state.loadouts.next
+                    || !ids.insert(car.id) || !items.insert(car.item)
+            })
+        {
+            return Err(invalid("invalid vehicle loadout identity"));
         }
         let gates = load_gates(directory)?.map(Arc::new);
         // Every track pays the one registered price (the base package's, with the Kart Driver's
@@ -616,14 +741,24 @@ impl KartGateway {
                 {
                     return Err(invalid("kart race snapshot ownership differs"));
                 }
-                let row = state.active.as_ref().and_then(|a| a.row);
-                Some(
-                    crate::kart_service::KartService::restore(
-                        race_for(rows.as_deref(), &tracks, config, row)?,
-                        saved.clone(),
+                if let Some(active) = &state.active {
+                    Some(
+                        crate::kart_service::KartService::restore(
+                            race_for(rows.as_deref(), &tracks, config, active.row)?,
+                            saved.clone(),
+                        )
+                        .map_err(invalid)?,
                     )
-                    .map_err(invalid)?,
-                )
+                } else {
+                    // Older exits left a terminal snapshot without its track row. It cannot
+                    // resume or pay, and its pickups need not belong to the default track.
+                    use crate::kart_service::RacePhase;
+                    if !matches!(saved.phase, RacePhase::Finished | RacePhase::Aborted) {
+                        return Err(invalid("kart race snapshot has no active entry"));
+                    }
+                    state.race = None;
+                    None
+                }
             }
             (Some(config), None) => {
                 Some(crate::kart_service::KartService::new(config.clone()).map_err(invalid)?)
@@ -866,6 +1001,9 @@ impl KartGateway {
     }
     /// C6: the AI field row `row` races against on its track, when `kart_ai.json` names the track.
     fn ai_field(&self, row: Option<u32>) -> Option<crate::kart_ai::AiField> {
+        if trial(row).is_some() {
+            return None;
+        }
         let ai = self.ai.as_ref()?;
         let base = self.content.race.as_ref()?;
         let race = race_for(self.rows.as_deref(), &self.tracks, base, row).ok()?;
@@ -1198,6 +1336,7 @@ impl KartGateway {
         let mut staged = self.clone();
         let mut staged_inventory = inventory.clone();
         let mut staged_profiles = profiles.clone();
+        let minigame_id = staged.row();
         let Some(race) = staged.race.as_mut() else {
             return Ok(KartRewardClaim::default());
         };
@@ -1211,7 +1350,14 @@ impl KartGateway {
         // one-shot handover consumes the finish offer.
         let elapsed_seconds = race
             .session()
-            .and_then(crate::kart_racing::RaceSession::finish_elapsed_seconds)
+            .and_then(crate::kart_racing::RaceSession::finish_elapsed_ms)
+            // Goals compare inclusive whole seconds. "Under N" uses the last
+            // valid second N-1; "N or less" must reject even N seconds + 1 ms.
+            .map(|ms| match trial(minigame_id) {
+                Some(Trial::AtMost) => ms.div_ceil(1_000),
+                Some(Trial::Under) | None => ms / 1_000,
+            })
+            .and_then(|seconds| u32::try_from(seconds).ok())
             .filter(|seconds| *seconds <= crate::content::MAX_MINIGAME_ELAPSED_SECONDS);
         let (placement, beat_rival) = (race.placement(), race.beat_rival());
         let Some(finished) = race.take_finished_session() else {
@@ -1233,7 +1379,6 @@ impl KartGateway {
         };
         staged.state.last_paid_unix = Some(now_unix());
         staged.sync_race();
-        let minigame_id = staged.row();
         *self = staged;
         *inventory = staged_inventory;
         *profiles = staged_profiles;
@@ -1264,11 +1409,10 @@ impl KartGateway {
         self.state.active.as_ref().and_then(|a| a.previous_job)
     }
     pub fn exit(&mut self) -> Option<CharacterState> {
-        if let Some(race) = &mut self.race {
-            race.abort();
-        }
-        self.sync_race();
+        let active = self.state.active.take()?;
         self.entry = None;
-        self.state.active.take().map(|a| a.return_location)
+        self.race = None;
+        self.state.race = None;
+        Some(active.return_location)
     }
 }

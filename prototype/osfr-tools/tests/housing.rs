@@ -151,6 +151,100 @@ fn lot_guid_cannot_collide_with_a_property_zone_guid() {
 }
 
 #[test]
+fn lot_grants_are_unique_per_owner_after_restoring_legacy_guids() {
+    let mut housing = Housing::new();
+    owned(&mut housing, OWNER, 1, HOUSE);
+    owned(&mut housing, OTHER, 1, HOUSE_TWO);
+    housing.set_locked(OWNER, HOUSE, true).unwrap();
+    let saved = housing.snapshot_lots();
+    let mut restored = Housing::new();
+    restored.restore_lots(saved.clone()).unwrap();
+    owned(&mut restored, OWNER, 1, HOUSE);
+    for lot_guid in [0, HOUSE_TWO] {
+        assert_eq!(
+            restored.grant_property(PropertyGrant {
+                owner_guid: OWNER,
+                property: property(),
+                lot_guid,
+            }),
+            Err(HousingError::PropertyAlreadyOwned)
+        );
+    }
+    let mut duplicate = saved.clone();
+    duplicate[1].owner_guid = OWNER;
+    assert_eq!(
+        restored.restore_lots(duplicate),
+        Err(HousingError::CorruptSnapshot)
+    );
+    let mut reassigned = restored.saved_fixtures(HOUSE).unwrap();
+    reassigned.owner_guid = OTHER;
+    assert_eq!(
+        restored.replace_saved_fixtures(HOUSE, reassigned),
+        Err(HousingError::CorruptSnapshot)
+    );
+    assert_eq!(restored.snapshot_lots(), saved);
+}
+
+#[test]
+fn restored_lots_of_the_same_type_keep_each_owners_build_limits() {
+    let mut housing = Housing::new();
+    owned(&mut housing, OWNER, 1, HOUSE);
+    owned(&mut housing, OTHER, 1, HOUSE_TWO);
+    let mut saved = housing.snapshot_lots();
+    saved[1].max_fixtures = 1;
+    saved[1].build_areas = vec![[200.0, -100.0, 392.1, 260.0, 60.0, 477.8]];
+    housing.restore_lots(saved).unwrap();
+    let mut inventory = ledger();
+    let original = transform(400.0, 4.0, 410.0);
+    let moved = transform(250.0, 4.0, 410.0);
+    assert_eq!(
+        housing.place_fixture(OTHER, HOUSE_TWO, CHAIR, 1, original.clone(), &mut inventory),
+        Err(HousingError::OutsideBuildArea)
+    );
+    housing
+        .place_fixture(OTHER, HOUSE_TWO, CHAIR, 1, moved.clone(), &mut inventory)
+        .unwrap();
+    assert_eq!(
+        housing.place_fixture(OTHER, HOUSE_TWO, CHAIR, 2, moved, &mut inventory),
+        Err(HousingError::FixtureLimitReached)
+    );
+    housing
+        .place_fixture(OWNER, HOUSE, CHAIR, 2, original, &mut inventory)
+        .unwrap();
+}
+
+#[test]
+fn a_visitors_copy_cannot_replace_or_absorb_a_lot_grant() {
+    let mut host = Housing::new();
+    owned(&mut host, OWNER, 1, HOUSE);
+    let mut visitor = Housing::new();
+    let copy = host.saved_fixtures(HOUSE).unwrap();
+    visitor.admit_lot(copy.clone()).unwrap();
+    assert_eq!(
+        visitor.grant_property(PropertyGrant {
+            owner_guid: OTHER,
+            property: property(),
+            lot_guid: HOUSE,
+        }),
+        Err(HousingError::PropertyAlreadyOwned)
+    );
+    assert_eq!(visitor.saved_fixtures(HOUSE).unwrap(), copy);
+    let fixture = Fixture::new();
+    visitor.save_state(&fixture.save_path()).unwrap();
+    let mut restored = Housing::new();
+    restored.load_state(&fixture.save_path()).unwrap();
+    assert!(!restored.has_lot(HOUSE));
+    visitor.forget_lot(HOUSE);
+    owned(&mut visitor, OTHER, 1, HOUSE);
+    assert_eq!(
+        visitor.admit_lot(copy),
+        Err(HousingError::PropertyAlreadyOwned)
+    );
+    visitor.forget_lot(HOUSE);
+    assert_eq!(visitor.saved_fixtures(HOUSE).unwrap().owner_guid, OTHER);
+}
+
+#[test]
 fn placement_grants_ownership_and_reports_the_granted_limits() {
     let mut housing = Housing::new();
     let mut inventory = ledger();

@@ -881,10 +881,19 @@ impl Table {
         result.unwrap();
     }
 
-    /// Everything queued for session `index` as inner application bodies.
+    /// A request whose reply can span datagrams, for example a queue list.
+    pub fn exchange_complete(&mut self, index: usize, inner: &[u8], now: u64) -> Vec<Vec<u8>> {
+        self.dispatch(index, &wrap(inner), now);
+        self.collect_replies(index, now, true)
+    }
+
     pub fn drain(&mut self, index: usize, now: u64) -> Vec<Vec<u8>> {
+        self.collect_replies(index, now, false)
+    }
+
+    fn collect_replies(&mut self, index: usize, now: u64, reassemble: bool) -> Vec<Vec<u8>> {
         let session = self.server.sessions.get_mut(&self.keys[index]).unwrap();
-        let replies: Vec<_> = super::f120_fishing_hour_reconnect::drain_replies(session, now)
+        let replies: Vec<_> = super::f120_fishing_hour_reconnect::drain(session, now, reassemble)
             .into_iter()
             .filter(|message| message.starts_with(&[5, 0, 1]))
             .map(|message| message[7..].to_vec())

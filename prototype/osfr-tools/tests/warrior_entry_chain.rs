@@ -1,7 +1,6 @@
-//! T257: the first playable Warrior chapter, "Becoming a Warrior" (3150001) and
-//! "Warrior: One With Your Weapon" (3150004), plus the drawable Morninglory and
-//! Steele spawns that make the chapter reachable. T361 enables the level gate
-//! "Warrior: Achieve Level 5" (3150005), so this file also pins its record shape.
+//! Warrior entry: Becoming a Warrior -> Warrior Warm-up -> Warrior's Rites ->
+//! One With Your Weapon -> Achieve Level 5. The combat quests have separate
+//! fight coverage; here we check their offer gates and the handoff to Morninglory.
 //!
 //! The chapter is content-only; these tests drive the production in-world router
 //! (`Gameplay::handle_in_world` -> `gameplay/npc.rs` -> `QuestEngine`), the same path
@@ -34,6 +33,7 @@ mod npc_quest_chain;
 use npc_quest_chain::*;
 use osfr_tools::{
     character_store::CharacterState,
+    game_rules::{GameRuleSet, MembershipState},
     game_store,
     gameplay::{Gameplay, GameplayState},
     profiles::ProfileState,
@@ -63,18 +63,14 @@ const W3: u32 = 3_150_003;
 const W4: u32 = 3_150_004;
 const W5: u32 = 3_150_005;
 const W16: u32 = 3_150_016;
-/// T672: Warrior: Distracted, Tumbolina's Merry Vale quest (tests/zone_quests_merry_vale_round2.rs).
-const DISTRACTED: u32 = 3_150_008;
-/// T665 enabled "You Deserve Better" (job gate, two talks, Tumbolina hand-in); `tests/zone_quests_snowhill_dartmoor.rs` owns its shape.
+/// Terrence, three Initiates, then Tumbolina; `tests/zone_quests_snowhill_dartmoor.rs` owns its shape.
 const W7: u32 = 3_150_007;
-/// T675 enabled "Asking Old Folks" (three ordered talks, Steele hand-in); `tests/zone_quests_snowhill_round2.rs` owns its shape.
-const ASKING_OLD_FOLKS: u32 = 3_150_019;
+const W2_COMPLETED: &[u32] = &[3, 1];
 const W1_TITLE: u32 = 22_526;
 const W4_TITLE: u32 = 22_580;
 const W4_DESCRIPTION: u32 = 22_581;
 const W4_INTRO: u32 = 22_579;
-// A23 (L1190): W1 says the stock turn-in line 416261 (R); W4 the wiki's completion line 2140.
-const W1_END_TEXT: u32 = 416_261;
+const W1_END_TEXT: u32 = 91_273;
 const W4_END_TEXT: u32 = 2_140;
 const REWARD_COINS: u32 = 5;
 const REWARD_XP: u32 = 25;
@@ -204,7 +200,7 @@ fn assert_reward_bundle(end: &[u8], quest_id: u32, player: u64) {
     let (giver, title) = match quest_id {
         W1 => (DEWEY, W1_TITLE),
         W4 => (MORNINGLORY, W4_TITLE),
-        other => panic!("quest {other} has no reward in this chapter"),
+        other => panic!("no end-screen expectation for quest {other}"),
     };
     assert_eq!(end[26], 1, "the reward bundle success byte");
     assert_eq!(
@@ -234,19 +230,6 @@ fn assert_reward_bundle(end: &[u8], quest_id: u32, player: u64) {
     );
 }
 
-fn release_reward(
-    game: &mut Gameplay,
-    character: &CharacterState,
-    quest_id: u32,
-    expected_actor: u64,
-    end_text: u32,
-    now: u64,
-) -> Vec<u8> {
-    let end = release_end_screen(game, character, quest_id, expected_actor, end_text, now);
-    assert_reward_bundle(&end, quest_id, character.guid);
-    end
-}
-
 /// Offer, accept, hear the battle cry, release the end screen and turn in W1.
 fn complete_w1(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
     *now += 10;
@@ -256,15 +239,35 @@ fn complete_w1(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
     finish_w1(game, character, now);
 }
 
-/// The remaining W1 steps for a quest already active.
-fn finish_w1(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
+fn start_cry(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
     *now += 10;
-    let talked = talk(game, character, DEWEY, *now);
-    assert!(talked.changed, "the battle-cry talk must complete W1");
-    assert_eq!(counts(game, W1), vec![1]);
+    let question = talk(game, character, DEWEY, *now);
+    let (prompt, choices) = dialogue_line(&question.replies);
+    assert_eq!(prompt, 22_476);
+    assert_eq!(choices.iter().map(|row| row[2]).collect::<Vec<_>>(), [22_477, 22_478, 22_479]);
+    assert_eq!(counts(game, W1), [0]);
+    assert_eq!(pending_turnin(game), None);
+}
+
+fn answer_cry(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
+    *now += 10;
+    let praise = send(game, character, &dialogue_choice(3), *now);
+    assert_eq!(dialogue_body(&praise), 22_482);
+    assert_eq!(counts(game, W1), [0]);
+    *now += 10;
+    let finished = send(game, character, &dialogue_choice(1), *now);
+    assert_eq!(counts(game, W1), [1]);
     assert_eq!(pending_turnin(game), Some(W1));
-    *now += 10;
-    release_reward(game, character, W1, DEWEY, W1_END_TEXT, *now);
+    let end = finished.replies.iter().find(|p| has_family(p, 49, 13, Some(W1)))
+        .expect("finishing the battle cry must open Dewey's reward screen");
+    assert_eq!(end[6..14], DEWEY.to_le_bytes());
+    assert_eq!(end[18..22], W1_END_TEXT.to_le_bytes());
+    assert_reward_bundle(end, W1, character.guid);
+}
+
+fn finish_w1(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
+    start_cry(game, character, now);
+    answer_cry(game, character, now);
     *now += 10;
     finish_quest(game, character, W1, WARRIOR, REWARD_COINS, REWARD_XP, *now);
 }
@@ -351,7 +354,7 @@ fn dewey_offers_becoming_a_warrior_only_to_warriors() {
     assert_eq!(pending_offer(&ordinary), None);
 
     // rc-0136: an unlocked Warrior that is not the active job is offered W1 too (a learned job
-    // counts; accepting switches into it, wiki "Brawler: Restless Rumors"), and W4 still waits.
+    // counts; accepting switches into it, wiki "Brawler: Restless Rumors").
     let mut inactive = fixture.game(Some(complete_become_a(
         &fixture,
         CHARACTER,
@@ -359,7 +362,7 @@ fn dewey_offers_becoming_a_warrior_only_to_warriors() {
     )));
     now += 10;
     offer(&mut inactive, &dewey, DEWEY, W1, now);
-    assert!(!has_quest(&inactive, W4));
+    assert!(!has_quest(&inactive, W2));
 
     // The trainer menu still offers "Become a Warrior" once the rank gate is met (T201).
     let mut trainer = fixture.game(Some(complete_become_a(
@@ -396,8 +399,9 @@ fn dewey_offers_becoming_a_warrior_only_to_warriors() {
     assert_eq!(pending_offer(&game), Some(W1));
     assert_eq!(quest_status(&game, W1), QuestStatus::Offered);
     assert_eq!(counts(&game, W1), vec![0]);
-    assert!(!has_quest(&game, W4), "W4 waits for W1");
-    assert!(!has_quest(&game, W2) && !has_quest(&game, W3) && !has_quest(&game, W5));
+    for quest in [W2, W3, W4, W5] {
+        assert!(!has_quest(&game, quest), "premature offer of {quest}");
+    }
 
     // A second Talk while the offer is open starts no second offer and changes nothing.
     let before = saved(&game);
@@ -409,14 +413,12 @@ fn dewey_offers_becoming_a_warrior_only_to_warriors() {
     // asserted again as a delta in the battle-cry test below.
     now += 10;
     accept(&mut game, &dewey, W1, now);
-    now += 10;
-    assert!(talk(&mut game, &dewey, DEWEY, now).changed);
-    now += 10;
-    release_reward(&mut game, &dewey, W1, DEWEY, W1_END_TEXT, now);
+    start_cry(&mut game, &dewey, &mut now);
+    answer_cry(&mut game, &dewey, &mut now);
 }
 
 #[test]
-fn the_battle_cry_talk_completes_w1_and_pays_warrior_xp() {
+fn only_the_correct_battle_cry_completes_w1_and_pays_warrior_xp() {
     let fixture = Fixture::new();
     let character = avatar_at(DEWEY);
     let mut now = 2_000;
@@ -433,24 +435,24 @@ fn the_battle_cry_talk_completes_w1_and_pays_warrior_xp() {
     assert_eq!(coins(&game), coins_before, "accepting pays nothing");
 
     now += 10;
-    let talked = talk(&mut game, &character, DEWEY, now);
-    assert!(
-        talked.changed,
-        "the battle-cry talk must complete the objective"
-    );
-    assert_eq!(counts(&game, W1), vec![1]);
-    assert_eq!(pending_turnin(&game), Some(W1));
-    assert!(
-        !talked
-            .replies
-            .iter()
-            .any(|packet| packet.starts_with(&[49, 0, 13, 0])),
-        "the end screen is held for the 26/6 dialogue choice"
-    );
-    assert_eq!(coins(&game), coins_before, "no reward before the turn-in");
-
+    assert_packet_changes_nothing(&mut game, &character, &dialogue_choice(3), now, "before Talk");
+    start_cry(&mut game, &character, &mut now);
     now += 10;
-    release_reward(&mut game, &character, W1, DEWEY, W1_END_TEXT, now);
+    send(&mut game, &character, &dialogue_choice(QUEST_CHOICE), now);
+    assert_eq!(pending_turnin(&game), None, "a generic quest reply is not an answer");
+    start_cry(&mut game, &character, &mut now);
+    for (row, message) in [(1, 22_480), (2, 22_481)] {
+        now += 10;
+        let refused = send(&mut game, &character, &dialogue_choice(row), now);
+        assert_eq!(dialogue_body(&refused), message);
+        assert_eq!(counts(&game, W1), [0]);
+        assert_eq!(pending_turnin(&game), None);
+        now += 10;
+        let retry = send(&mut game, &character, &dialogue_choice(1), now);
+        assert_eq!(dialogue_body(&retry), 22_476);
+    }
+    answer_cry(&mut game, &character, &mut now);
+    assert_eq!(coins(&game), coins_before, "no reward before the turn-in");
 
     // Switch to another unlocked job before the turn-in: the explicit reward map,
     // not the active job, decides which profile gains the XP.
@@ -510,6 +512,53 @@ fn the_battle_cry_talk_completes_w1_and_pays_warrior_xp() {
 }
 
 #[test]
+fn dewey_requires_membership_and_warrior_for_warm_up_and_rites() {
+    let fixture = Fixture::new();
+    let dewey = avatar_at(DEWEY);
+    let morninglory = avatar_at(MORNINGLORY);
+    let mut now = 2_500;
+    let history: &[(u32, &[u32])] = &[
+        (BECOME_A_WARRIOR, &[1]),
+        (W1, &[1]),
+        (W2, W2_COMPLETED),
+    ];
+
+    for (quest, completed) in [(W2, &history[..2]), (W3, history)] {
+        let mut ordinary = zone_player_with_quests(&fixture, CHARACTER, ADVENTURER, &[], completed);
+        assert_no_offer(&mut ordinary, &dewey, DEWEY, &mut now, "Warrior not learned");
+
+        let mut game = zone_player_with_quests(&fixture, CHARACTER, WARRIOR, &[], completed);
+        assert_no_offer(
+            &mut game,
+            &morninglory,
+            MORNINGLORY,
+            &mut now,
+            "W4 before completing Warrior's Rites",
+        );
+        game.set_game_rules(GameRuleSet::new(
+            MembershipState::new(false, None),
+            Default::default(),
+        ));
+        assert_no_offer(&mut game, &dewey, DEWEY, &mut now, "nonmember Warrior");
+        now += 10;
+        assert_packet_changes_nothing(
+            &mut game,
+            &dewey,
+            &quest_reply(quest, true),
+            now,
+            "nonmember accept",
+        );
+
+        game.set_game_rules(GameRuleSet::new(
+            MembershipState::new(true, None),
+            Default::default(),
+        ));
+        now += 10;
+        offer(&mut game, &dewey, DEWEY, quest, now);
+    }
+}
+
+#[test]
 fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
     let fixture = Fixture::new();
     let dewey = avatar_at(DEWEY);
@@ -534,7 +583,20 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
     assert_eq!(coins(&game), coins_before + REWARD_COINS);
     assert_eq!(profile_xp(&game, WARRIOR), xp_before + REWARD_XP);
 
-    // Morninglory (the new drawable spawn) offers W4 now, and not W1 again.
+    assert_no_offer(
+        &mut game,
+        &morninglory,
+        MORNINGLORY,
+        &mut now,
+        "W1 alone must not unlock W4",
+    );
+    assert!(!has_quest(&game, W4));
+
+    // Resume with both combat reports complete. Only W1 and W4 pay in this test.
+    let mut state = game.state();
+    seed_quest(&mut state, W2, QuestStatus::Completed, W2_COMPLETED);
+    seed_quest(&mut state, W3, QuestStatus::Completed, &[1, 8, 1]);
+    game = fixture.game(Some(state));
     now += 10;
     let offered = offer(&mut game, &morninglory, MORNINGLORY, W4, now);
     assert!(
@@ -579,7 +641,8 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
     );
 
     now += 10;
-    release_reward(&mut game, &steele, W4, STEELE, W4_END_TEXT, now);
+    let end = release_end_screen(&mut game, &steele, W4, STEELE, W4_END_TEXT, now);
+    assert_reward_bundle(&end, W4, steele.guid);
     now += 10;
     finish_quest(
         &mut game,
@@ -593,13 +656,13 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
     assert_eq!(
         coins(&game),
         coins_before + 2 * REWARD_COINS,
-        "the two chapter rewards"
+        "the W1 and W4 turn-ins"
     );
     assert_eq!(profile_xp(&game, WARRIOR), xp_before + REWARD_XP + chapter_xp(W4)); // L926: wiki stars
     assert_eq!(quest_status(&game, W1), QuestStatus::Completed);
     assert_eq!(quest_status(&game, W4), QuestStatus::Completed);
 
-    // The completed chapter is not offered again.
+    // Morninglory cannot offer the completed W4 again.
     assert_no_offer(
         &mut game,
         &morninglory,
@@ -639,7 +702,7 @@ fn refusals_and_replay_change_nothing() {
         &morninglory,
         &quest_reply(W4, true),
         now + 1,
-        "forged W4 accept without W1",
+        "forged W4 accept without its prerequisites",
     );
     assert_packet_changes_nothing(
         &mut game,
@@ -672,6 +735,8 @@ fn refusals_and_replay_change_nothing() {
     for (label, packet) in [
         ("duplicate W1 turn-in", quest_end_reply(W1)),
         ("replayed W1 accept", quest_reply(W1, true)),
+        ("unoffered W2 accept", quest_reply(W2, true)),
+        ("premature W3 accept", quest_reply(W3, true)),
         ("forged W4 turn-in", quest_end_reply(W4)),
         ("forged W4 accept", quest_reply(W4, true)),
     ] {
@@ -844,7 +909,7 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         }
     }
 
-    // ---- both quest records load and their givers/targets resolve ----------
+    // ---- the entry chain and its givers load ------------------------------
     let engine = QuestEngine::from_split_content(
         &content_dir(),
         CHARACTER,
@@ -852,9 +917,12 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         None,
     )
     .expect("the split quest catalogue loads");
-    assert!(engine.is_enabled(W1));
-    assert!(engine.is_enabled(W4));
-    assert_eq!(engine.giver_npc_id(W1), Some(DEWEY));
+    for id in [W1, W2, W3, W4, W5, W7, W16] {
+        assert!(engine.is_enabled(id), "quest {id} must be playable");
+    }
+    for id in [W1, W2, W3] {
+        assert_eq!(engine.giver_npc_id(id), Some(DEWEY));
+    }
     assert_eq!(engine.turnin_npc_id(W1), Some(DEWEY));
     assert_eq!(engine.giver_npc_id(W4), Some(MORNINGLORY));
     assert_eq!(engine.turnin_npc_id(W4), Some(MORNINGLORY));
@@ -874,7 +942,7 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         );
     }
 
-    // ---- record table: W1, W4, the W5 level gate and (T665) W7 are enabled; the rest stay hollow --
+    // ---- entry records only; later chapters have their own objectives -----
     let document = read_json(&content_dir().join("quests/warrior.json"));
     let records = document["records"].as_array().unwrap();
     let ids: Vec<u64> = records
@@ -886,47 +954,15 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         ids.len(),
         "Warrior quest ids are unique"
     );
-    let enabled: Vec<&Value> = records
-        .iter()
-        .filter(|row| row["enabled"].as_bool().unwrap_or(false))
-        // T542 enables the ungated Become a Warrior (3150025): the Jobs-window record, not
-        // part of the W1/W4 dialogue-record shape below.
-        .filter(|row| row["id"].as_u64() != Some(u64::from(BECOME_A_WARRIOR)))
-        // T672 enables Tumbolina's Distracted, which has its own shape and suite.
-        .filter(|row| row["id"].as_u64() != Some(u64::from(DISTRACTED)))
-        // T675 enables Asking Old Folks, which has its own shape and suite.
-        .filter(|row| row["id"].as_u64() != Some(u64::from(ASKING_OLD_FOLKS)))
-        // L1057: the two quests after Distracted, wired from the wiki.
-        .filter(|row| ![3_150_009, 3_150_010].contains(&row["id"].as_u64().unwrap()))
-        // Combat quests wave 2: Knocking Some Sense In and Take Care of That Ankle
-        // (tests/zone_quests_sanctuary_r2.rs, tests/combat_quests_on.rs).
-        .filter(|row| ![3_150_012, 3_150_013].contains(&row["id"].as_u64().unwrap()))
-        // L1207: Legend of Fastville (the Weed Killing! table, game 353), which has its own
-        // shape (tests/zone_quests_snowhill_round2.rs).
-        .filter(|row| row["id"].as_u64() != Some(3_150_018))
-        // L1216: General Concerns (a Quake cast) and Finding Facts About Fastvi, wired from the
-        // wiki with their own steps.
-        .filter(|row| ![3_150_014, 3_150_015].contains(&row["id"].as_u64().unwrap()))
-        .collect();
-    assert_eq!(
-        enabled
+    let quest = |id: u32| {
+        records
             .iter()
-            .map(|row| row["id"].as_u64().unwrap())
-            .collect::<Vec<_>>(),
-        // T723 enables the level-15 gate W16 next to the W5 gate.
-        // T665 enables W7 (You Deserve Better).
-        vec![
-            u64::from(W1),
-            u64::from(W4),
-            u64::from(W5),
-            u64::from(W7),
-            u64::from(W16)
-        ]
-    );
-    for record in &enabled {
-        if [W5, W7, W16].contains(&(record["id"].as_u64().unwrap() as u32)) {
-            continue; // the level gates have their own shape (W16: tests/zone_quests_sanctuary_round3.rs; W7: tests/zone_quests_snowhill_dartmoor.rs)
-        }
+            .find(|row| row["id"].as_u64() == Some(u64::from(id)))
+            .unwrap_or_else(|| panic!("missing Warrior quest {id}"))
+    };
+
+    for id in [W1, W4] {
+        let record = quest(id);
         assert_eq!(record["job"].as_i64(), Some(i64::from(WARRIOR)));
         assert!(
             record["source"]
@@ -934,7 +970,7 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
                 .is_some_and(|value| !value.is_empty())
         );
         let objectives = record["objectives"].as_array().unwrap();
-        assert_eq!(objectives.len(), 1, "one talk goal per enabled record");
+        assert_eq!(objectives.len(), 1, "one talk goal for quest {id}");
         assert_eq!(objectives[0]["kind"], "talk_to_npc");
         assert!(
             objectives[0]["source"]
@@ -946,11 +982,11 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         assert_eq!(rewards[0]["coins"].as_u64(), Some(u64::from(REWARD_COINS)));
         assert_eq!(
             rewards[0]["job_xp"]["32"].as_u64(),
-            Some(u64::from(chapter_xp(record["id"].as_u64().unwrap() as u32))) // L926: wiki stars
+            Some(u64::from(chapter_xp(id)))
         );
         // W4 grants the wiki's reward cells (Amateur Warrior Tunic, Triangle Shard, Pauldrons);
         // W1 grants nothing.
-        let expected_items: Vec<(i64, u64)> = match record["id"].as_u64().unwrap() as u32 {
+        let expected_items: Vec<(i64, u64)> = match id {
             W4 => vec![(46_168, 1), (10_835, 1), (47_012, 1)],
             _ => vec![],
         };
@@ -990,25 +1026,23 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         }
     }
 
-    let w1 = records
-        .iter()
-        .find(|row| row["id"].as_u64() == Some(u64::from(W1)))
-        .unwrap();
+    let w1 = quest(W1);
     assert_eq!(w1["title_string_id"].as_u64(), Some(u64::from(W1_TITLE)));
     assert_eq!(w1["giver_npc_id"].as_u64(), Some(DEWEY));
     assert_eq!(w1["prerequisite_quest_ids"], serde_json::json!([]));
     assert_eq!(w1["objectives"][0]["npc_id"].as_u64(), Some(DEWEY));
-    assert!(w1.get("description_string_id").is_none());
-    // rc-0136: the quest table matched the wiki's offer line to Global.Text 24981.
     assert_eq!(w1["intro_text_string_id"].as_u64(), Some(24_981));
-    // A23 (L1190): every enabled quest has turn-in text; W1 has no closing line in the wiki or
-    // its client block, so it says the stock client line 416261 (R).
-    assert_eq!(w1["end_text_string_id"].as_u64(), Some(416_261));
 
-    let w4 = records
-        .iter()
-        .find(|row| row["id"].as_u64() == Some(u64::from(W4)))
-        .unwrap();
+    for (id, title, prerequisite) in [(W2, 77_223, W1), (W3, 70_893, W2)] {
+        let record = quest(id);
+        assert_eq!(record["title_string_id"], title);
+        assert_eq!(record["giver_npc_id"], DEWEY);
+        assert_eq!(record["prerequisite_quest_ids"], serde_json::json!([prerequisite]));
+        assert_eq!(record["job"], WARRIOR);
+        assert_eq!(record["members_only"], true);
+    }
+
+    let w4 = quest(W4);
     assert_eq!(w4["title_string_id"].as_u64(), Some(u64::from(W4_TITLE)));
     assert_eq!(
         w4["description_string_id"].as_u64(),
@@ -1019,20 +1053,15 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
         Some(u64::from(W4_INTRO))
     );
     assert_eq!(w4["giver_npc_id"].as_u64(), Some(MORNINGLORY));
-    assert_eq!(
-        w4["prerequisite_quest_ids"],
-        serde_json::json!([W1]),
-        "W4 is the explicit playtest entry after W1 (W2/W3 unbuilt)"
-    );
+    assert_eq!(w4["prerequisite_quest_ids"], serde_json::json!([W3]));
     assert_eq!(w4["objectives"][0]["npc_id"].as_u64(), Some(STEELE));
     // A23 (L1190): the wiki's completion dialog for One With Your Weapon is client id 2140.
     assert_eq!(w4["end_text_string_id"].as_u64(), Some(2_140));
 
-    let w5 = records
-        .iter()
-        .find(|row| row["id"].as_u64() == Some(u64::from(W5)))
-        .unwrap();
-    assert_eq!(w5["enabled"].as_bool(), Some(true));
+    let w5 = quest(W5);
+    assert_eq!(w5["title_string_id"], 387_433);
+    assert_eq!(w5["giver_npc_id"], STEELE);
+    assert_eq!(w5["prerequisite_quest_ids"], serde_json::json!([W4]));
     assert_eq!(w5["job"].as_i64(), Some(i64::from(WARRIOR)));
     assert_eq!(w5["objectives"][0]["kind"], "job_level");
     assert_eq!(
@@ -1044,96 +1073,6 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
     assert_eq!(w5["rewards"][0]["items"], serde_json::json!([]));
     assert_eq!(w5["rewards"][0]["job_xp"], serde_json::json!({}));
 
-    // Every other Warrior record stays disabled and hollow, with the fields the
-    // generated content already carried.
-    for record in records {
-        let id = record["id"].as_u64().unwrap();
-        if [
-            W1,
-            W4,
-            W5,
-            W7,
-            W16,
-            BECOME_A_WARRIOR,
-            DISTRACTED,
-            ASKING_OLD_FOLKS,
-            3_150_009,
-            3_150_010,
-            // Combat quests wave 2: Knocking Some Sense In (Thugawugs and the Thugamug
-            // battle) and Take Care of That Ankle (one talk) are live.
-            3_150_012,
-            3_150_013,
-            // L1207: Legend of Fastville (the Weed Killing! table) is live.
-            3_150_018,
-            // L1216: General Concerns (Quake on the Changeling Marauders) and Finding Facts
-            // About Fastvi are live.
-            3_150_014,
-            3_150_015,
-        ]
-        .contains(&(id as u32))
-        {
-            continue;
-        }
-        assert_eq!(record["enabled"].as_bool(), Some(false), "quest {id}");
-        assert_eq!(record["objectives"], serde_json::json!([]), "quest {id}");
-        // L926: wiki stars. A stub gains only its fanbyte star reward (Warrior XP, no coins or
-        // items); the three the wiki has no row for stay empty.
-        let wiki_xp = [
-            (3_150_002_u64, 47_u64),
-            (3_150_003, 47),
-            (3_150_006, 75),
-            (3_150_009, 100),
-            (3_150_011, 100),
-            (3_150_012, 163),
-            (3_150_013, 282),
-            (3_150_014, 282),
-            (3_150_015, 360),
-            (3_150_017, 375),
-            (3_150_018, 282),
-            (3_150_020, 360),
-            (3_150_021, 360),
-            (3_150_023, 350),
-        ]
-        .iter()
-        .find(|(stub, _)| *stub == id)
-        .map(|(_, xp)| *xp);
-        match wiki_xp {
-            Some(xp) => {
-                let rewards = record["rewards"].as_array().unwrap();
-                assert_eq!(rewards.len(), 1, "quest {id}");
-                assert_eq!(rewards[0]["coins"], serde_json::json!(0), "quest {id}");
-                assert_eq!(rewards[0]["items"], serde_json::json!([]), "quest {id}");
-                assert_eq!(
-                    rewards[0]["job_xp"],
-                    serde_json::json!({ "32": xp }),
-                    "quest {id}"
-                );
-            }
-            None => assert_eq!(record["rewards"], serde_json::json!([]), "quest {id}"),
-        }
-    }
-    for (id, title, giver, prerequisites) in [
-        // T898: the unresolved Dewey slot 9000000302 is Drill Sergeant Dewey's row.
-        (W2, 77_223_u64, 9_000_000_076_u64, vec![u64::from(W1)]),
-        (W3, 70_893, 9_000_000_076, vec![u64::from(W2)]),
-        (W5, 387_433, 9_000_000_208, vec![u64::from(W4)]),
-    ] {
-        let record = records
-            .iter()
-            .find(|record| record["id"].as_u64() == Some(u64::from(id)))
-            .unwrap();
-        assert_eq!(record["title_string_id"].as_u64(), Some(title));
-        assert_eq!(record["giver_npc_id"].as_u64(), Some(giver));
-        assert_eq!(
-            record["prerequisite_quest_ids"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter_map(Value::as_u64)
-                .collect::<Vec<_>>(),
-            prerequisites
-        );
-    }
 }
 
 #[test]
@@ -1148,9 +1087,11 @@ fn progress_survives_a_reload() {
     offer(&mut game, &character, DEWEY, W1, now);
     now += 10;
     accept(&mut game, &character, W1, now);
-    now += 10;
-    assert!(talk(&mut game, &character, DEWEY, now).changed);
-    assert_eq!(pending_turnin(&game), Some(W1));
+    start_cry(&mut game, &character, &mut now);
+    game = fixture.game(Some(game.state()));
+    assert_eq!(counts(&game, W1), [0], "reconnecting cannot answer the question");
+    start_cry(&mut game, &character, &mut now);
+    answer_cry(&mut game, &character, &mut now);
     assert_eq!(coins(&game), 0);
     assert_eq!(profile_xp(&game, WARRIOR), 0);
 
@@ -1213,20 +1154,19 @@ fn progress_survives_a_reload() {
     assert_eq!(coins(&game), REWARD_COINS);
     assert_eq!(profile_xp(&game, WARRIOR), REWARD_XP);
 
-    // W4 is still offered after the reload.
-    let morninglory = avatar_at(MORNINGLORY);
-    now += 10;
-    offer(&mut game, &morninglory, MORNINGLORY, W4, now);
-    assert_eq!(pending_offer(&game), Some(W4));
-    assert!(
-        game.state()
-            .npc_quests
-            .as_ref()
-            .unwrap()
-            .quests
-            .get(&W4)
-            .is_some_and(|progress| progress.status == QuestStatus::Offered)
+    // Reconnecting must not bypass either combat quest.
+    assert_no_offer(
+        &mut game,
+        &avatar_at(MORNINGLORY),
+        MORNINGLORY,
+        &mut now,
+        "W4 after reloading W1",
     );
+    now += 10;
+    offer(&mut game, &character, DEWEY, W2, now);
+    assert_eq!(pending_offer(&game), Some(W2));
+    assert_eq!(quest_status(&game, W2), QuestStatus::Offered);
+    assert!(!has_quest(&game, W3) && !has_quest(&game, W4));
 }
 
 #[test]
@@ -1297,7 +1237,7 @@ fn a_refused_turn_in_for_one_player_does_not_stop_the_other() {
         "the refused turn-in changed the save"
     );
 
-    // The other player completes the same chapter and is paid exactly once.
+    // The other player completes W1 and is paid exactly once.
     complete_w1(&mut second, &second_character, &mut now);
     assert_eq!(coins(&second), REWARD_COINS);
     assert_eq!(profile_xp(&second, WARRIOR), REWARD_XP);

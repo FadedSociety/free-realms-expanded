@@ -105,8 +105,8 @@ fn results_count_real_defeats_on_loss_restore_and_retry() {
             .iter()
             .find(|p| p.starts_with(&[39, 0, 47]))
             .unwrap();
-        // rc-0136: enemies, time, knockouts, goals and the total (was the fixed pair).
-        assert_eq!(i32::from_le_bytes(packet[15..19].try_into().unwrap()), 5);
+        // Enemies, time, knockouts and total. The client adds its own goal rows.
+        assert_eq!(i32::from_le_bytes(packet[15..19].try_into().unwrap()), 4);
         let name_len = i32::from_le_bytes(packet[19..23].try_into().unwrap()) as usize;
         assert_eq!(&packet[23..23 + name_len], b"scoreEnemiesDefeated");
         let count_at = 23 + name_len + 8;
@@ -297,6 +297,8 @@ fn terminal_results_wait_for_native_close_and_remove_ack_never_returns_to_world(
     assert_eq!(exit.zoning.as_ref().unwrap().position, location().position);
     assert!(results_lifecycle(&exit).is_empty()); // The same native state is removed only once.
     assert!(exit.rewards.is_empty() && !e.active());
+    assert!(!exit.replies.iter().any(|p| p.starts_with(&[41, 0, 121, 0])),
+        "closing the normal results is not an abandoned encounter");
     assert!(
         !e.handle(&close_packet(0, 1), 1, [0.0; 3], 43, 10003)
             .unwrap()
@@ -328,6 +330,10 @@ fn native_close_requires_exact_current_instance_and_malformed_requests_preserve_
     // without claiming dungeon completion or rewards.
     let quit = e.handle(&close_packet(0, 1), 1, [0.0; 3], 43, 1).unwrap();
     assert!(quit.zoning.is_some() && quit.completed.is_none() && quit.rewards.is_empty());
+    assert_eq!(results_lifecycle(&quit), [18, 19]);
+    let removed = quit.replies.iter().position(|p| p.starts_with(&[39, 0, 19])).unwrap();
+    let reset = quit.replies.iter().position(|p| p.starts_with(&[41, 0, 121, 0])).unwrap();
+    assert!(removed < reset, "the native combat menu reset must outlast state removal");
     e.begin(411, location(), 43).unwrap();
     e.on_zone_ready(43, 2).unwrap();
     assert!(
@@ -484,12 +490,8 @@ fn loading_gates_combat_and_ready_creates_native_state() {
         e.state().active.as_ref().unwrap().phase,
         EncounterPhase::Fighting
     );
-    assert!(
-        ready
-            .replies
-            .iter()
-            .any(|p| p.starts_with(&[41, 0, 114, 0]))
-    );
+    let card = ready.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+    assert_eq!(card[38], 1, "the opening cave retains its tutorial flag");
     assert!(
         ready
             .replies

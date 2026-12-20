@@ -2,8 +2,8 @@
 -- The harness writes one command object per line to <run>/lua-bridge-commands.jsonl;
 -- the client runs in <run>/client, so the paths are relative to its working directory.
 -- Answers are appended to <run>/lua-bridge-state.jsonl with the command's own id.
--- Commands: state, click (dialog/radial/housing), chat, interact. Anything else
--- answers an error line. Every command and hook is pcall'd: bad input must not
+-- Commands include state, click (dialog/radial/housing), chat, interact, minimap. Unknown commands
+-- return an error line. Every command and hook is pcall'd: bad input must not
 -- stop the client UI. See notes/Autopilot/T857.md for the client evidence.
 
 if rawget(_G, "__luaBridgeInstalled") then
@@ -441,6 +441,24 @@ local function buildState()
   local state = {}
   local ui = rawget(_G, "Ui")
   if type(ui) == "table" then
+    -- The Atlas can open from a stone even when the hotkey and toolbar are locked.
+    -- Read the same flags as MiniMap:Configure and HotKeyEvents:ToggleAtlas.
+    local nav = {
+      atlas = HotKeyEvents and HotKeyEvents.enableAtlas,
+      hotkeys = HotKeyEvents and HotKeyEvents.enableAll,
+      minigame = HUD and HUD.inMiniGame,
+      startingZone = HUD and HUD.isInStartingZone,
+      tutorial = Tutorial and Tutorial.inTutorial,
+      housing = Housing and Housing.isInInstance,
+      gameType = MiniGameStatusHandler and MiniGameStatusHandler.currentMiniGameType,
+    }
+    for _, name in ipairs({ "IsInInstance", "IsInCombat", "IsInOverworldCombat", "IsInHub", "IsInSnowballFight" }) do
+      if type(ui[name]) == "function" then
+        local ok, value = pcall(ui[name])
+        if ok then nav[name] = value end
+      end
+    end
+    if next(nav) then state.navigation = nav end
     if type(ui.GetAtlasName) == "function" then
       local ok, zone = pcall(ui.GetAtlasName)
       if ok and type(zone) == "string" and zone ~= "" then
@@ -686,6 +704,20 @@ local function runCommand(command)
     end
     ui.DoClosestInteraction()
     return { ok = true }
+  elseif name == "minimap" then
+    -- Match the movie's current view, not the user's saved preferences. The same
+    -- setCurrentZoom call is used by MiniMap:Configure when the HUD first opens.
+    local zoom = command.zoom
+    if type(zoom) ~= "number" or not (zoom >= 75 and zoom <= 300) then
+      error("minimap zoom must be 75 to 300", 0)
+    end
+    local movie = MiniMap and GfxCtrl.Find(MiniMap.miniMap)
+    if not movie then
+      error("minimap is unavailable", 0)
+    end
+    local previous = tonumber(Ui.GetUserOptionsValue("MinimapOptions", "Zoom", 300))
+    movie:Invoke("setCurrentZoom", zoom)
+    return { ok = true, previous = previous }
   elseif name == "exitbar" then
     -- The minigame title bar (the HUD X's Leave bar): where its window sits, and, with press, its
     -- Leave action (MinigameTitleBar:ExitGame, which ends in Ui.QuitMiniGame).
@@ -710,6 +742,43 @@ local function runCommand(command)
       end
       handler:QuitGame()
       result.handler_quit = true
+    end
+    return result
+  elseif name == "merchant" then
+    -- Read the same shelf as NpcMerchantV2:SetDataInSwfByIndex. The data source
+    -- can outlive the window or its Buy tab, so don't report cached stock then.
+    local window = rawget(_G, "NpcMerchantV2")
+    if not window or not window.visible or window.mode ~= "CoinStore" then
+      error("open the coin merchant's Buy tab first", 0)
+    end
+    local columns = MerchantSell_DS
+    local ds = columns:GetDS()
+    if not ds then
+      error("coin merchant inventory is unavailable", 0)
+    end
+    local first = command.offset or 0
+    local total = ds:GetRowCount()
+    if type(first) ~= "number" or first % 1 ~= 0 or first < 0 or first > total then
+      error("offset must be a row number from 0 to " .. total, 0)
+    end
+    local result = { ok = true, total = total, rows = {} }
+    local stop = math.min(first + 32, total)
+    for i = first, stop - 1 do
+      local description = ds:GetData(i, columns.Description)
+      result.rows[#result.rows + 1] = {
+        index = i,
+        item = tonumber(ds:GetData(i, columns.ItemID)),
+        icon = tonumber(ds:GetData(i, columns.IconID)),
+        name = tostring(ds:GetData(i, columns.Name)),
+        description = tostring(description),
+        descriptionType = type(description),
+        price = tonumber(ds:GetData(i, columns.Price)),
+        memberPrice = tonumber(ds:GetData(i, columns.MemberPurchasePrice)),
+        membersOnly = tonumber(ds:GetData(i, columns.MembersOnly)),
+      }
+    end
+    if stop < total then
+      result.nextOffset = stop
     end
     return result
   elseif name == "games" then

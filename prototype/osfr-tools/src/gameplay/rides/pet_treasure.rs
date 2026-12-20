@@ -60,10 +60,23 @@ impl Gameplay {
         if self.activity_busy() {
             return refuse(BUSY);
         }
-        let grant = match self
-            .pets
-            .open_treasure(guid, character.guid, character.position, now_ms)
-        {
+        // Only the Treasure Spring bonus prefers missing pieces. Ordinary tier and world
+        // drops still give their items on repeats, but never another entry or completion.
+        let missing = |id| {
+            let world = self.collections.as_deref()?;
+            let entry = world.catalogue().entry_for_item(id)?;
+            (!self.progression_extras.collections().is_collected(entry)
+                && self.inventory.has_definition(id)
+                && self.inventory.reward_fits_gender(id, self.gender))
+            .then_some((world, entry))
+        };
+        let grant = match self.pets.open_treasure(
+            guid,
+            character.guid,
+            character.position,
+            now_ms,
+            |id| self.collections.is_none() || missing(id).is_some(),
+        ) {
             Ok(grant) => grant,
             Err(refusal) => return refuse(refusal.message()),
         };
@@ -83,6 +96,15 @@ impl Gameplay {
         let mut out = Outcome::default();
         out.replies.extend(replies);
         staged.adopt_reward_state(next, &mut out)?;
+        if let Some((world, entry)) = grant.items.first().and_then(|item| missing(item.definition_id))
+            && let Err(error) = staged.record_collection_entry(world, entry, character.guid, &mut out)
+        {
+            return match error.get_ref().and_then(|e| e.downcast_ref::<GrantFailure>()) {
+                Some(GrantFailure::BagFull) => refuse(BAG_FULL),
+                Some(_) => refuse(CANNOT),
+                None => Err(error),
+            };
+        }
         staged.pets.earn_bump("pet_treasure", 1);
         out.replies.extend(staged.pets.clear_treasure());
         *self = staged;

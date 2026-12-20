@@ -64,11 +64,7 @@ fn id(g: &Smelting) -> i32 {
 }
 fn send(g: &mut Smelting, text: &str) -> smelting::SmeltingOutcome {
     let mut packet = payload_packet(id(g), text).unwrap();
-    // Existing synthetic paths send the initial data request before launch;
-    // native payloads use GameId=-1 once the movie is playing.
-    if g.state().active.as_ref().unwrap().phase != SmeltingPhase::Offered {
-        packet[11..15].copy_from_slice(&(-1_i32).to_le_bytes());
-    }
+    packet[11..15].copy_from_slice(&(-1_i32).to_le_bytes());
     g.handle(&packet).unwrap()
 }
 
@@ -123,12 +119,105 @@ fn shared_native_go_sentinel_is_bound_to_offered_smelting_instance() {
     assert!(game.handle(&native).unwrap().replies.is_empty());
     assert_eq!(game.state(), &next);
 }
+fn start_and_ready(g: &mut Smelting) -> smelting::SmeltingOutcome {
+    let mut start = vec![39, 0, 5];
+    for n in [id(g), -1, -1] {
+        start.extend(n.to_le_bytes());
+    }
+    g.handle(&start).unwrap();
+    send(g, "FRServer_ReadyForGameData")
+}
+
+fn round(g: &mut Smelting, stage: i32, seconds: u32) {
+    for (kind, value) in [0, 0, 1, seconds].into_iter().enumerate() {
+        send(g, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t{value}"));
+    }
+}
+
 fn rounds(g: &mut Smelting) {
     for stage in 101..=104 {
-        for stat in 0..=3 {
-            send(g, &format!("FRServer_StatUpdate\t{stage}\t{stat}\t1"));
-        }
+        round(g, stage, 1);
     }
+    send(g, "FRServer_StatUpdate\t-1\t8\t1)");
+}
+
+fn refuse(g: &mut Smelting, message: &str) {
+    let before = g.state().clone();
+    let packet = payload_packet(id(g), message).unwrap();
+    assert!(g.handle(&packet).is_err(), "{message}");
+    assert_eq!(g.state(), &before);
+}
+
+#[test]
+fn smelting_offer_cannot_skip_start_or_change_reported_rounds() {
+    let f = Fixture::new();
+    let mut g = f.load(None);
+    g.begin(14).unwrap();
+    let offered = g.state().clone();
+    let ready = payload_packet(id(&g), "FRServer_ReadyForGameData").unwrap();
+    assert!(g.handle(&ready).unwrap().replies.is_empty());
+    assert_eq!(g.state(), &offered);
+    refuse(&mut g, "FRServer_ScoreSet\t100");
+    start_and_ready(&mut g);
+    round(&mut g, 101, 1);
+    assert!(!send(&mut g, "FRServer_StatUpdate\t101\t3\t1)").changed);
+    refuse(&mut g, "FRServer_StatUpdate\t101\t3\t2)");
+    refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t1)");
+}
+
+#[test]
+fn smelting_mold_count_must_match_configured_score_increment_and_survive_reload() {
+    let mut f = Fixture::new();
+    f.content["phases"][3]["data"][1] = json!(750);
+    f.write();
+    let mut g = f.load(None);
+    g.begin(14).unwrap();
+    start_and_ready(&mut g);
+    for stage in 101..=103 {
+        round(&mut g, stage, 1);
+    }
+    send(&mut g, "FRServer_ScoreSet\t2500");
+    round(&mut g, 104, 1);
+    refuse(&mut g, "FRServer_ScoreSet\t2500");
+    refuse(&mut g, "FRServer_ScoreSet\t3251");
+    refuse(&mut g, "FRServer_ScoreSet\t7000");
+    send(&mut g, "FRServer_ScoreSet\t4000");
+    let mut g = f.load(Some(g.state().clone()));
+    refuse(&mut g, "FRServer_GameWon\t4000\t10");
+    for bars in ["0", "1.5", "3", "6", "10"] {
+        refuse(&mut g, &format!("FRServer_StatUpdate\t-1\t8\t{bars})"));
+    }
+    send(&mut g, "FRServer_StatUpdate\t-1\t8\t2)");
+    assert!(!send(&mut g, "FRServer_StatUpdate\t-1\t8\t2)").changed);
+    refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t1)");
+    refuse(&mut g, "FRServer_GameWon\t4000\t2");
+    refuse(&mut g, "FRServer_GameWon\t4001\t10");
+    let mut corrupt = g.state().clone();
+    corrupt.active.as_mut().unwrap().game_stats[4] = Some(3.0);
+    assert!(Smelting::load(&f.path, Some(corrupt)).is_err());
+    let win = send(&mut g, "FRServer_GameWon\t4000\t10");
+    let tx = win.transaction.unwrap();
+    assert_eq!(tx.consumes, [(2739, 5), (879, 3)]);
+    assert_eq!(tx.grants, [(21785, 5)]);
+    assert!(!send(&mut g, "FRServer_GameWon\t4000\t10").changed);
+}
+
+#[test]
+fn smelting_mold_is_bounded_by_the_offered_ore_even_without_score_updates() {
+    let mut f = Fixture::new();
+    f.content["phases"][0]["data"][1] = json!(3);
+    f.write();
+    let mut g = f.load(None);
+    g.begin(14).unwrap();
+    start_and_ready(&mut g);
+    for stage in 101..=104 {
+        round(&mut g, stage, 1);
+    }
+    refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t4");
+    refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t0");
+    send(&mut g, "FRServer_StatUpdate\t-1\t8\t3");
+    refuse(&mut g, "FRServer_GameWon\t1499\t10");
+    assert!(send(&mut g, "FRServer_GameWon\t3000\t10").completed);
 }
 
 #[test]
@@ -144,7 +233,7 @@ fn native_results_ack_never_closes_or_repeats_recipe() {
     assert!(!g.handle(&ack).unwrap().changed);
     assert_eq!(g.state(), &playing);
     rounds(&mut g);
-    let won = send(&mut g, "FRServer_GameWon\t900\t1");
+    let won = send(&mut g, "FRServer_GameWon\t900\t10");
     assert_eq!(
         won.replies.iter().map(|p| p[2]).collect::<Vec<_>>(),
         [14, 18, 47, 19]
@@ -300,7 +389,7 @@ fn four_round_win_is_single_server_recipe_intent_and_survives_restart() {
     g.begin(14).unwrap();
     assert!(g.begin(14).is_err());
     assert_eq!(g.requirements(), &[(2739, 5), (879, 3)]);
-    let data = send(&mut g, "FRServer_ReadyForGameData");
+    let data = start_and_ready(&mut g);
     assert_eq!(data.replies.len(), 6);
     for (i, b) in data.replies[1..5].iter().enumerate() {
         let s = std::str::from_utf8(&b[19..b.len() - 1]).unwrap();
@@ -317,7 +406,7 @@ fn four_round_win_is_single_server_recipe_intent_and_survives_restart() {
     }
     rounds(&mut g);
     // Client quantity is deliberately NOT the granted quantity.
-    let won = send(&mut g, "FRServer_GameWon\t900\t1");
+    let won = send(&mut g, "FRServer_GameWon\t900\t10");
     let transaction = won.transaction.unwrap();
     // Client tutorial locale 1772250646 says five Copper Bars, superseding the old local ten-bar value.
     assert_eq!(transaction.grants, vec![(21785, 5)]);
@@ -342,7 +431,7 @@ fn malformed_stale_and_early_victory_do_not_commit() {
     let f = Fixture::new();
     let mut g = f.load(None);
     g.begin(14).unwrap();
-    send(&mut g, "FRServer_ReadyForGameData");
+    start_and_ready(&mut g);
     let old = g.state().clone();
     for text in [
         "FRServer_GameWon\t1\t10",
@@ -382,7 +471,7 @@ fn cancelling_or_losing_never_grants_and_does_not_reuse_instance() {
     let mut g = f.load(None);
     g.begin(14).unwrap();
     let previous = id(&g);
-    send(&mut g, "FRServer_ReadyForGameData");
+    start_and_ready(&mut g);
     assert!(send(&mut g, "FRServer_GameLost\tundefined")
         .transaction
         .is_none());
@@ -404,7 +493,7 @@ fn staged_completion_can_roll_back_and_duplicate_data_does_not_reset_stopwatch()
     let f = Fixture::new();
     let mut committed = f.load(None);
     committed.begin(14).unwrap();
-    send(&mut committed, "FRServer_ReadyForGameData");
+    start_and_ready(&mut committed);
     // The original timer counts up; the row's nominal90 is not a deadline.
     send(&mut committed, "FRServer_StatUpdate\t101\t3\t120");
     let before = committed.state().clone();
@@ -415,8 +504,12 @@ fn staged_completion_can_roll_back_and_duplicate_data_does_not_reset_stopwatch()
 
     // Dropping a staged service models failed inventory/persistence commit.
     let mut staged = committed.clone();
-    rounds(&mut staged);
-    assert!(send(&mut staged, "FRServer_GameWon\t100\t10")
+    round(&mut staged, 101, 120);
+    for stage in 102..=104 {
+        round(&mut staged, stage, 1);
+    }
+    send(&mut staged, "FRServer_StatUpdate\t-1\t8\t5");
+    assert!(send(&mut staged, "FRServer_GameWon\t3100\t10")
         .transaction
         .is_some());
     assert_eq!(committed.state(), &before);
@@ -457,7 +550,7 @@ fn unsafe_content_and_corrupt_state_are_rejected_without_reset() {
     let mut s = g.state().clone();
     s.active.as_mut().unwrap().round_stats[0][0] = Some(f64::INFINITY);
     assert!(Smelting::validate_state(&s).is_err());
-    send(&mut g, "FRServer_ReadyForGameData");
+    start_and_ready(&mut g);
     for (kind, value) in [(0, 1.5), (3, 3601.0)] {
         let mut s = g.state().clone();
         s.active.as_mut().unwrap().round_stats[0][kind] = Some(value);
@@ -490,7 +583,7 @@ fn private_original_movie_metadata_and_recipe_load() {
         i32::from_le_bytes(init.replies[0][15..19].try_into().unwrap()),
         386068
     );
-    send(&mut g, "FRServer_ReadyForGameData");
+    start_and_ready(&mut g);
     rounds(&mut g);
     assert!(send(&mut g, "FRServer_GameWon\t1000\t10").completed);
 }
@@ -535,16 +628,34 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
             i32::from_le_bytes(data.replies[0][11..15].try_into().unwrap()),
             game_id
         );
+        let phase = |i: usize| {
+            osfr_tools::minigame::movie_text(&data.replies[i])
+                .unwrap()
+                .split('^')
+                .skip(8)
+                .take(4)
+                .map(|v| v.parse::<i32>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let (ore, large, medium, measure) = match game_id {
+            77 => (1, 1, 1, 65),
+            134 => (2, 1, 1, 70),
+            135 => (3, 2, 1, 75),
+            136 => (4, 2, 2, 80),
+            137 => (5, 3, 2, 85),
+            _ => panic!("unmapped metal {key}"),
+        };
+        assert_eq!(phase(1), [ore, 5, large, medium], "{key}");
+        assert_eq!(phase(2)[0], measure, "{key}");
         rounds(&mut game);
-        let won = send(&mut game, "FRServer_GameWon\t900\t1");
+        let won = send(&mut game, "FRServer_GameWon\t900\t10");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
         assert_eq!(
             transaction.grants,
-            vec![(
-                row["output"]["definition_id"].as_i64().unwrap() as i32,
-                row["output"]["count"].as_u64().unwrap() as u32,
-            )],
+            // The five original recipe pages all give five bars, even
+            // though this movie report claims just one.
+            vec![(row["output"]["definition_id"].as_i64().unwrap() as i32, 5)],
             "{key}"
         );
         assert_eq!(
@@ -553,7 +664,7 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
             "{key}"
         );
         assert!(
-            send(&mut game, "FRServer_GameWon\t900\t1")
+            send(&mut game, "FRServer_GameWon\t900\t10")
                 .transaction
                 .is_none(),
             "{key}"

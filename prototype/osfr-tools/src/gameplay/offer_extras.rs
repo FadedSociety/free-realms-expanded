@@ -63,7 +63,9 @@ impl Gameplay {
         wrap: fn(&[u8]) -> Vec<u8>,
         entered_world: bool,
     ) {
-        let before = self.offer_extras.boosts.pending_instance();
+        // Encounter cards and minigame offers have independent instance counters.
+        let key = |watch: &Watch| (watch.pending_instance(), watch.pending_battle());
+        let before = key(&self.offer_extras.boosts);
         let shop = self.npc_coin_shop.as_ref();
         self.offer_extras.boosts.dress(
             replies,
@@ -73,10 +75,10 @@ impl Gameplay {
             |bundle| shop.is_some_and(|shop| shop.lists_bundle(bundle)),
             || shop.map(|shop| shop.marketplace_packets()).unwrap_or_default(),
         );
-        let after = self.offer_extras.boosts.pending_instance();
+        let after = key(&self.offer_extras.boosts);
         if after != before {
             // A new offer belongs to the game that holds the start gate as it goes out.
-            self.offer_extras.offered_by = after.and(self.blocker(|gates| gates.start));
+            self.offer_extras.offered_by = after.0.and_then(|_| self.blocker(|gates| gates.start));
         }
     }
 
@@ -91,12 +93,17 @@ impl Gameplay {
             Some([66, 0, 3, 0]) => false,
             _ => return false,
         };
-        let Some(game) = self.offer_extras.offered_by else {
-            return false;
+        // A battle card allows switching jobs and does not take the start gate until Go.
+        // Require the live pending fight, rather than treating an idle player as an offer.
+        let held_by_the_game_alone = if let Some(id) = self.offer_extras.boosts.pending_battle() {
+            !self.activity_busy()
+                && self.encounter.as_ref().and_then(EncounterEngine::pending_battle_id) == Some(id)
+        } else if let Some(game) = self.offer_extras.offered_by {
+            self.is_occupied(game) && Occupation::ALL.iter()
+                .all(|other| *other == game || !other.gates().start || !self.is_occupied(*other))
+        } else {
+            false
         };
-        let held_by_the_game_alone = self.is_occupied(game)
-            && (Occupation::ALL.iter())
-                .all(|other| *other == game || !other.gates().start || !self.is_occupied(*other));
         held_by_the_game_alone
             && crate::station_cash::decode_order(inner, preview).is_ok_and(|order| {
                 (self.offer_extras.boosts).advertises(order.details.iter().map(|d| d.bundle_id))

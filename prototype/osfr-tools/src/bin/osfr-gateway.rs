@@ -33,10 +33,13 @@ use osfr_tools::soe::{
 use osfr_tools::soe_send::{ReliableSender, SendError, SenderConfig};
 use osfr_tools::studio;
 use osfr_tools::trade::{TradeMessage, TradeService, TradeSettlement};
-use osfr_tools::world::{NpcVisibility, World, WorldPose};
+use osfr_tools::world::{NpcVisibility, PassiveDraws, World, WorldPose};
 
 #[path = "osfr_gateway/admin_http.rs"]
 mod admin_http;
+#[cfg(test)]
+#[path = "osfr_gateway/test_access.rs"]
+mod test_access;
 #[path = "osfr_gateway/admin_move.rs"]
 mod admin_move;
 #[path = "osfr_gateway/ambient.rs"]
@@ -57,6 +60,8 @@ mod gm_powers_routing;
 mod group_arena;
 #[path = "osfr_gateway/house_visits.rs"]
 mod house_visits;
+#[path = "osfr_gateway/housing_directory.rs"]
+mod housing_directory;
 use delivery::{
     chat_error_delivery, field_packet, field_packets_for, field_recipient_matches, queue_delivery,
     refresh_public_look, refresh_trade_player, rider_event, trade_deliveries, wrap_application,
@@ -77,6 +82,8 @@ mod client_area_routing;
 mod moderation;
 #[path = "osfr_gateway/offer_routing.rs"]
 mod offer_routing;
+#[path = "osfr_gateway/quick_chat_routing.rs"]
+mod quick_chat_routing;
 #[path = "osfr_gateway/paths.rs"]
 mod paths;
 #[path = "osfr_gateway/player_menu_routing.rs"]
@@ -146,6 +153,35 @@ fn collect_json_files(root: &std::path::Path, dir: &std::path::Path, out: &mut V
 
 /// The Studio page (notes/Design/Studio Toolkit.md).
 const STUDIO_PAGE: &str = include_str!("../../studio/index.html");
+
+// The battlemap and raw editor must pass the same checks as the director before replacing
+// a playable fight. The optional revision protects a long edit from an intervening save.
+fn studio_check_fight(
+    dir: &std::path::Path,
+    name: &str,
+    bytes: &[u8],
+    base: &str,
+) -> Result<(), String> {
+    use osfr_tools::encounter::{director::{Catalogue, Fight, fight}, pacing::PacingTable};
+    use sha2::{Digest, Sha256};
+
+    if bytes.len() as u64 > fight::MAX_FILE_BYTES {
+        return Err(format!("{name}: file too large"));
+    }
+    if !base.is_empty() {
+        let old = fs::read(dir.join(name)).map_err(|e| e.to_string())?;
+        if format!("{:x}", Sha256::digest(&old)) != base {
+            return Err("Fight changed on disk. Export your draft, then reopen the fight.".into());
+        }
+    }
+    let catalogue = Catalogue::load(dir).map_err(|e| e.to_string())?;
+    let pacing = PacingTable::load(dir).map_err(|e| e.to_string())?;
+    let fight = Fight::parse_paced(bytes, &catalogue, name, &pacing).map_err(|e| e.to_string())?;
+    if name != format!("fights/{}.json", fight.id) {
+        return Err(format!("{name}: file name must match the fight ID"));
+    }
+    Ok(())
+}
 use serde_json::json;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -362,121 +398,8 @@ pub struct Options {
     pub guild_invite_ttl_ms: u64,
 }
 
-impl Options {
-    fn parse() -> Result<Self, Box<dyn std::error::Error>> {
-        let mut args = env::args().skip(1);
-        let bind: SocketAddr = args
-            .next()
-            .ok_or("usage: osfr-gateway 127.0.0.1:PORT --state FILE [--reference DIR] [--content DIR] [--identity FILE] [--account-store FILE] [--seconds N] [--trace FILE] [--tick-stats-seconds N] [--security-log FILE] [--group-invite-ttl-ms N] [--guild-invite-ttl-ms N] [--dev-tools] [--admin-port N | --admin-bind IP:PORT] [--admin-web DIR] [--admin-client DIR]")?
-            .parse()?;
-        let (mut reference, mut state, mut seconds, mut content, mut identity, mut account_store) =
-            (None, None, 0, None, None, None);
-        let (mut gateway_ticket, mut handoff_key_file) =
-            (login::DEFAULT_GATEWAY_TICKET.to_owned(), None);
-        let mut dev_tools = false;
-        let (mut allow_lan, mut allow_public) = (false, false);
-        let mut studio_port = 47_800;
-        let mut client_logs = None;
-        let mut terrain = None;
-        let mut resources = None;
-        let mut world = None;
-        let mut stock_text = None;
-        let mut security_log = None;
-        let mut group_invite_ttl_ms = osfr_tools::social_lists::DEFAULT_GROUP_INVITE_TTL_MS;
-        let mut guild_invite_ttl_ms = osfr_tools::guilds::DEFAULT_INVITE_WINDOW_MS;
-        while let Some(key) = args.next() {
-            if key == "--dev-tools" {
-                dev_tools = true;
-                continue;
-            }
-            if key == "--allow-lan" || key == "--allow-public" {
-                (allow_lan, allow_public) = (true, allow_public || key == "--allow-public");
-                continue;
-            }
-            let value = args.next().ok_or("missing option value")?;
-            match key.as_str() {
-                "--reference" => reference = Some(PathBuf::from(value)),
-                "--state" => state = Some(PathBuf::from(value)),
-                "--content" => content = Some(PathBuf::from(value)),
-                "--identity" => identity = Some(PathBuf::from(value)),
-                "--account-store" => account_store = Some(PathBuf::from(value)),
-                "--ticket" => gateway_ticket = value,
-                "--handoff-key-file" => handoff_key_file = Some(PathBuf::from(value)),
-                "--seconds" => seconds = value.parse()?,
-                "--studio-port" => studio_port = value.parse()?,
-                "--client-logs" => client_logs = Some(PathBuf::from(value)),
-                "--world" => world = Some(PathBuf::from(value)),
-                "--security-log" => security_log = Some(PathBuf::from(value)),
-                "--group-invite-ttl-ms" => group_invite_ttl_ms = value.parse()?,
-                "--guild-invite-ttl-ms" => guild_invite_ttl_ms = value.parse()?,
-                "--client-locale" => {
-                    let dat = Path::new(&value).join("en_us_data.dat");
-                    stock_text = Some(Arc::new(osfr_tools::world_text::stock_hashes(&dat)?));
-                    // L072: names for the referee panel's lists.
-                    osfr_tools::world_text::install_locale(osfr_tools::world_text::locale_rows(&dat)?);
-                }
-                "--terrain" => {
-                    terrain = Some(Arc::new(osfr_tools::terrain::Terrain::load(Path::new(
-                        &value,
-                    ))?))
-                }
-                "--resources" => {
-                    resources = Some(Arc::new(osfr_tools::style_cards::ClientTables::load(
-                        Path::new(&value),
-                    )?))
-                }
-                "--trace" | "--tick-stats-seconds" | "--admin-port" | "--admin-bind"
-                | "--admin-web" | "--admin-client" => {} // read in `run` (`admin_http`)
-                _ => return Err(format!("unknown option {key}").into()),
-            }
-        }
-        if !(1..=osfr_tools::guilds::MAX_INVITE_WINDOW_MS).contains(&guild_invite_ttl_ms) {
-            return Err("--guild-invite-ttl-ms must be 1..=600000".into());
-        }
-        // Security Model L1/L5: loopback by default; a private-network bind only
-        // with --allow-lan (L075: 0.0.0.0 with --allow-public), in account-store mode, no dev tools.
-        if !osfr_tools::net_policy::bind_allowed(bind.ip(), allow_lan, allow_public) {
-            return Err("gateway binds loopback, a private-network IP with --allow-lan, or 0.0.0.0 with --allow-public".into());
-        }
-        if !bind.ip().is_loopback() && (dev_tools || account_store.is_none()) {
-            return Err(
-                "a non-loopback gateway needs --account-store and refuses --dev-tools".into(),
-            );
-        }
-        if reference.is_none() && content.is_none() {
-            return Err("without --reference the startup messages come from --content".into());
-        }
-        let handoff_key = handoff_key_file
-            .map(fs::read)
-            .transpose()?
-            .unwrap_or_default();
-        if account_store.is_some() && handoff_key.len() < 16 {
-            return Err("--account-store requires a 16-byte --handoff-key-file".into());
-        }
-        Ok(Self {
-            bind,
-            reference: reference.unwrap_or_default(),
-            state: state.ok_or("--state is required")?,
-            content,
-            identity,
-            account_store,
-            gateway_ticket,
-            handoff_key,
-            seconds,
-            dev_tools,
-            studio_port,
-            client_logs,
-            terrain,
-            resources,
-            world,
-            stock_text,
-            allow_lan,
-            security_log,
-            group_invite_ttl_ms,
-            guild_invite_ttl_ms,
-        })
-    }
-}
+#[path = "osfr_gateway/launch.rs"]
+mod launch;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 struct SessionKey {
@@ -496,8 +419,10 @@ struct Session {
     sender: ReliableSender,
     gateway: Box<Gateway>, // boxed: sessions move by value (stack_room.rs)
     // (R) Directed shared-field view cache (W106): unchanged inputs retain the
-    // known set; one update site writes all five after a successful delivery.
+    // known set; publish the view only after a successful delivery.
     known_npcs: BTreeSet<u64>,
+    greetings: ambient::Greetings,
+    passive_draws: PassiveDraws,
     npc_visibility_revision: Option<u64>,
     /// T499: the quest revision this view last sent markers for (`Gameplay::quest_marker_revision`).
     quest_marker_revision: u64,
@@ -520,6 +445,7 @@ struct Session {
     radial: PlayerRadial,
     selected_character: bool,
     spam_gate: SpamGate,
+    last_housing_search_ms: Option<u64>,
     session_start: Instant,
     /// (R) Movement-only changes are saved at most every `POSITION_SAVE_MS`:
     /// time of this session's last save (None: none yet, so the next is written
@@ -550,6 +476,7 @@ struct Session {
 
 #[derive(Clone, Debug)]
 struct SharedWorld {
+    max_sessions: usize,
     players: PlayerRegistry,
     /// What a stranger may see of each joined character, keyed by character guid (W143).
     /// Filled at join and on profile/equipment change; empty means no Inspect entry (R).
@@ -560,6 +487,11 @@ struct SharedWorld {
     /// Settlements produced while staging. They are committed only after the staged world is
     /// installed (`settle_trades`), never inside the staging step (R).
     trade_settlements: Vec<TradeSettlement>,
+    /// A published trade whose two saves have not both completed. Neither owner may play.
+    trade_recovery: BTreeMap<u64, PathBuf>,
+    // Failed final writes retain a pose, never a copy of the owner's inventory.
+    pending_placements: BTreeMap<PathBuf, CharacterState>,
+    lost_placements: usize,
     /// W162: each mounted or ride-summoning character's ride, keyed by character guid.
     rides: BTreeMap<u64, RideView>,
     /// W177: each summoned pet, keyed by its owner's character guid.
@@ -592,6 +524,7 @@ struct SharedWorld {
     tables: BTreeMap<u32, osfr_tools::hosted_table::HostedTable>,
     /// When each running game last moved, for the idle limit.
     table_moved: BTreeMap<u32, u64>,
+    pirate_queue: osfr_tools::ship_combat::Queue,
     /// T461: the boxes pressed from the item bar; session-only.
     boomboxes: osfr_tools::boombox::Boomboxes,
     /// T557: the placed cakes; session-only.
@@ -621,11 +554,17 @@ struct Security {
 
 impl Default for Security {
     fn default() -> Self {
+        Self::with_limit(MAX_SESSIONS)
+    }
+}
+
+impl Security {
+    fn with_limit(max_sessions: usize) -> Self {
         Self {
             budgets: social_chat::ActionBudgets::default(),
             // (R) Shared, nonrefundable account budget, 10/s burst 20; bounded keys.
-            combat: KeyedBuckets::new(10., 20., MAX_SESSIONS),
-            jump_relays: KeyedBuckets::new(RELAY_RATE_PER_SECOND, RELAY_BURST, MAX_SESSIONS),
+            combat: KeyedBuckets::new(10., 20., max_sessions),
+            jump_relays: KeyedBuckets::new(RELAY_RATE_PER_SECOND, RELAY_BURST, max_sessions),
             log: None,
         }
     }
@@ -657,10 +596,18 @@ impl Security {
 
 impl SharedWorld {
     fn new() -> Self {
+        Self::with_limit(MAX_SESSIONS)
+    }
+
+    fn with_limit(max_sessions: usize) -> Self {
         // (R) Local runner defaults; native visibility radius and group cap are unknown.
         Self {
+            max_sessions,
             trades: TradeService::new(),
             trade_settlements: Vec::new(),
+            trade_recovery: BTreeMap::new(),
+            pending_placements: BTreeMap::new(),
+            lost_placements: 0,
             players: PlayerRegistry::new(InterestPolicy::new(100.0, 64).unwrap()),
             public_looks: BTreeMap::new(),
             rides: BTreeMap::new(),
@@ -678,16 +625,27 @@ impl SharedWorld {
             chat_settings: social_chat::ChatSettingsBook::default(),
             guilds: Default::default(),
             client_areas: Default::default(),
-            security: Arc::default(),
+            security: Arc::new(Mutex::new(Security::with_limit(max_sessions))),
             world_events: Default::default(),
             rooms: Default::default(),
             tables: BTreeMap::new(),
             table_moved: BTreeMap::new(),
+            pirate_queue: Default::default(),
             boomboxes: Default::default(),
             cakes: Default::default(),
             portraits: None,
             gm: Default::default(),
         }
+    }
+
+    // A login retries only its own pending write, before loading a new owner.
+    // A failed retry leaves the pose pending and refuses the handoff.
+    fn recover_placement(&mut self, path: &Path) -> io::Result<()> {
+        if let Some(pose) = self.pending_placements.get(path) {
+            retry_placement(path, pose)?;
+            self.pending_placements.remove(path);
+        }
+        Ok(())
     }
 
     fn social_profile(&mut self, identity: &SocialIdentity, path: &Path) -> io::Result<bool> {
@@ -892,27 +850,6 @@ impl SharedWorld {
             .collect())
     }
 
-    /// (R) Where each joined character stands, read from the authenticated player registry.
-    /// `in_battle` stays false until the world tracks it; battles run in their own instance.
-    fn map_spots(&self) -> BTreeMap<u64, MapSpot> {
-        self.active_sessions
-            .iter()
-            .filter_map(|(guid, session)| {
-                let player = self.players.get(*session)?;
-                Some((
-                    *guid,
-                    MapSpot {
-                        zone_id: player.zone.zone_id,
-                        instance_id: player.zone.instance_id,
-                        in_battle: false,
-                        x: player.position[0],
-                        z: player.position[2],
-                    },
-                ))
-            })
-            .collect()
-    }
-
     /// Client PacketChat reader 0x00b140c0 -> 0x00b11600 consumes channel, sender/target
     /// identity, message and position; the live player record owns the spatial fields.
     fn chat_session(&self, session_id: SessionId) -> Option<ChatSession> {
@@ -1104,9 +1041,14 @@ impl Session {
         gateway.set_trace_enabled(trace.is_some());
         let mut social_identity = None;
         let mut account_guid = gateway.state().guid;
-        let mut is_member = false;
         let selected_character = options.account_store.is_none();
-        if options.account_store.is_none() {
+        let mut is_member = false;
+        if selected_character {
+            // Solo loopback skips account binding. Apply the same local rules the client
+            // sees to the shop as well, rather than charging the unbound regular price.
+            let rules = GameRuleSet::default();
+            is_member = rules.membership.is_member;
+            gateway.set_game_rules(rules);
             if let Some(path) = &options.identity {
                 let identity = osfr_tools::identity::load(path)?
                     .ok_or("create a character before entering the gateway")?;
@@ -1120,7 +1062,6 @@ impl Session {
                     name: SocialName::new(identity.first_name.clone(), identity.last_name.clone())
                         .map_err(invalid_io)?,
                 });
-                is_member = false;
             }
         }
         let quick_chat = gateway.quick_chat_catalog();
@@ -1151,6 +1092,8 @@ impl Session {
             recent: std::collections::VecDeque::new(),
             recent_on: options.dev_tools,
             known_npcs: BTreeSet::new(),
+            greetings: ambient::Greetings::default(),
+            passive_draws: PassiveDraws::default(),
             npc_visibility_revision: None,
             quest_marker_revision: 0,
             npc_view_position: None,
@@ -1169,6 +1112,7 @@ impl Session {
             radial: PlayerRadial::default(),
             selected_character,
             spam_gate: SpamGate::default(),
+            last_housing_search_ms: None,
             session_start: Instant::now(),
             position_saved_ms: None,
             position_dirty: false,
@@ -1192,7 +1136,7 @@ impl Session {
         options: &Options,
         message: &[u8],
         sessions: &SessionMap,
-        security: &Mutex<Security>,
+        world: &mut SharedWorld,
     ) -> Result<(), Box<dyn std::error::Error>> {
         if self.selected_character || options.account_store.is_none() {
             return Ok(());
@@ -1214,7 +1158,7 @@ impl Session {
         if !login::verify_gateway_binding_ticket(&options.handoff_key, account, guid, &ticket)
             || !login::claim_gateway_ticket(guid, &ticket)
         {
-            let mut security = security.lock().unwrap_or_else(|e| e.into_inner());
+            let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
             security.record(EventKind::AuthFailure, Some(account.id), Some(self.id.0));
             return Err("gateway character binding ticket is invalid".into());
         }
@@ -1227,6 +1171,21 @@ impl Session {
         if owning_session(sessions, account.id, guid).is_some() {
             return Err("account or character already has a selected session".into());
         }
+        if let Some(journal) = world.trade_recovery.get(&guid) {
+            let entries = read_trade_journal(journal)?;
+            if entries.iter().any(|entry| {
+                let owner = entry.snapshot.character.guid;
+                world.trade_recovery.get(&owner) != Some(journal)
+                    || world.active_sessions.contains_key(&owner)
+            }) {
+                return Err("trade recovery is still pending".into());
+            }
+            finish_trade_journal(journal, &entries)?;
+            for entry in entries {
+                world.trade_recovery.remove(&entry.snapshot.character.guid);
+                world.pending_placements.remove(&entry.path);
+            }
+        }
         let mut identity = record.identity.clone();
         identity.guid = guid;
         let mut initial = record
@@ -1235,20 +1194,10 @@ impl Session {
             .unwrap_or(startup_source::initial_state(options)?);
         initial.guid = guid;
         let path = character_state_path(&options.state, guid);
-        if !path.exists() && options.state.is_file() {
-            // (R) Preserve the full legacy gameplay snapshot when adopting the
-            // first character; AccountStore's migration stores CharacterState only.
-            let legacy = load_or_create(&options.state, initial.clone())?;
-            if legacy.character.guid == guid {
-                if let Some(parent) = path
-                    .parent()
-                    .filter(|parent| !parent.as_os_str().is_empty())
-                {
-                    fs::create_dir_all(parent)?;
-                }
-                fs::copy(&options.state, &path)?;
-                initial = legacy.character;
-            }
+        world.recover_placement(&path)?;
+        // AccountStore's migration stores CharacterState only, not gameplay.
+        if let Some(legacy) = osfr_tools::game_store::adopt_legacy(&options.state, &path, guid)? {
+            initial = legacy;
         }
         self.gateway = Box::new(load_gateway_from(options, &path, initial)?);
         self.gateway.bind_account_role(
@@ -1641,8 +1590,7 @@ impl Session {
             }
             return Err("account character selection is required before gateway use".into());
         }
-        if let Err(error) =
-            self.select_character_from_login(options, message, sessions, &world.security)
+        if let Err(error) = self.select_character_from_login(options, message, sessions, world)
         {
             if let Some(trace) = &self.trace {
                 trace_gateway_rejected(
@@ -1711,6 +1659,18 @@ impl Session {
                 return Ok(());
             }
         }
+        // Combat bundles have been split above, so the current binding and view are authoritative.
+        if combat
+            && let Some(inner) = children[0].get(7..)
+            && cake_routing::refuse_unseen_target(self, inner, world, now_ms)
+        {
+            return Ok(());
+        }
+        if let [child] = children.as_slice()
+            && housing_directory::route(self, child, options, world, sessions, now_ms)?
+        {
+            return Ok(());
+        }
         if party_routing::route(self, message, now_ms, world, membership, sessions)
             || gm_powers_routing::chat(self, message, options, now_ms, world, membership, sessions)?
         {
@@ -1721,8 +1681,8 @@ impl Session {
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
         room_routing::lend(&mut staged_gateway, world);
-        house_visits::admit(&mut staged_gateway, sessions, world, message);
-        travel_routing::lend(&mut staged_gateway, sessions, world, message);
+        house_visits::admit(&mut staged_gateway, sessions, world, message, options);
+        travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
         let mut outcome = match staged_gateway.handle_at(message, now_ms) {
             Ok(outcome) => outcome,
             Err(error) => {
@@ -1747,6 +1707,7 @@ impl Session {
         held.leave(&mut staged_gateway, &outcome, combat);
         let chess_table = staged_gateway.reclaim_table();
         house_visits::settle(&mut staged_gateway);
+        housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
         if let Some(trace) = &self.trace {
             for detail in &outcome.trace {
                 trace_gateway_message(trace, self.id.0, self.peer, transport, detail)?;
@@ -1759,7 +1720,8 @@ impl Session {
         let world_event = outcome.world_event.take();
         let lobby = outcome.open_lobby.take();
         let boombox = outcome.boombox.take();
-        let cake = cake_routing::stage(self, &mut staged_gateway, &mut outcome, world, now_ms);
+        let Ok(cake) = cake_routing::stage(self, &mut staged_gateway, &mut outcome, world, now_ms)
+        else { return Ok(()) };
         let house_broadcast = outcome.house_broadcast.take();
         let staged = std::mem::take(&mut outcome.moderation);
         // T008: the jump body is built from this request's final pose; fan it out
@@ -1782,19 +1744,15 @@ impl Session {
             if let Some(definition) = boombox {
                 boombox_routing::place(self, sessions, world, now_ms, definition);
             }
-            if let Some(action) = cake {
-                cake_routing::apply(self, sessions, world, now_ms, action);
-            }
-            house_visits::fan_out(sessions, self.character_guid, house_broadcast);
+            cake_routing::apply(self, sessions, world, now_ms, cake);
+            house_visits::fan_out(sessions, self.character_guid, house_broadcast, world, options);
             if let Some(request) = admin_move {
                 admin_move::run(self, options, sessions, world, membership, now_ms, request)?;
             }
             if let Some(command) = world_event {
                 world_event_routing::apply(self, world, now_ms, command)?;
             }
-            if let Some(lobby_type) = lobby {
-                room_routing::open(self, world, lobby_type);
-            }
+            room_routing::commit_requests(self, world, lobby, now_ms);
             moderation::run_staged(self, sessions, world, options, staged)?;
             gm_menu_routing::run(self, options, sessions, world, membership, now_ms, message)?;
             encounter_invites::run(self, sessions, world, membership, now_ms, invites)?;
@@ -1877,7 +1835,11 @@ impl Session {
                 let target = pending
                     .map(ZoneInstance::world_instance_id)
                     .transpose()?
-                    .or_else(|| (!transfer).then_some(old_instance).flatten());
+                    .or_else(|| if transfer {
+                        room_routing::soccer_instance(&staged_gateway, world, membership, current.zone_id)
+                    } else {
+                        old_instance
+                    });
                 let [x, y, z] = current.position;
                 let [rx, ry, rz] = current.rotation;
                 let pose = WorldPose {
@@ -2020,11 +1982,48 @@ impl Session {
                     {
                         continue; // Gameplay's developer command path ran first.
                     }
-                    deliveries.extend(self.route_application(
+                    if matches!(application.as_slice(), [67, 0, 2 | 3, 0, ..]) {
+                        let (chat, action) = self.route_quick_chat(application, &staged_world);
+                        deliveries.extend(chat);
+                        if let Some(phrase) = action
+                            && owns_character && !transfer && pending.is_none()
+                            && staged_gateway.is_world_loaded() && staged_gateway.visiting_house().is_none()
+                            && let Some(game) = staged_gateway.gameplay_mut()
+                        {
+                            let result = game.on_local_emote(&current, phrase)?;
+                            outcome.state_changed |= result.changed;
+                            outcome.gameplay_changed |= result.changed;
+                            let start = outcome.replies.len();
+                            outcome.replies.extend(result.replies.iter().map(|p| wrap_application(p)));
+                            self.bundle_budget.stage(&outcome.replies[start..])?;
+                        }
+                        continue;
+                    }
+                    // Atlas queries need committed membership as well as the staged registry.
+                    // Never use the previous scene's permissions during a transfer.
+                    if let Some(replies) = friends_routing::route_location(
+                        self,
                         application,
                         &mut staged_world,
-                        now_ms,
-                    ));
+                        membership,
+                        sessions,
+                        || {
+                            (owns_character
+                                && !transfer
+                                && pending.is_none()
+                                && staged_gateway.is_world_loaded()
+                                && staged_gateway.visiting_house().is_none())
+                            .then_some(instance)
+                        },
+                    ) {
+                        deliveries.extend(replies);
+                    } else {
+                        deliveries.extend(self.route_application(
+                            application,
+                            &mut staged_world,
+                            now_ms,
+                        ));
+                    }
                 }
             }
             // W163: a trade ends when a player walks out of reach, changes zone instance (a
@@ -2040,12 +2039,14 @@ impl Session {
             // accepted pose would be thousands of file writes a second at 1,000 players.
             let deferred = outcome.state_changed
                 && !outcome.gameplay_changed
+                && !outcome.entered_world
                 && !transfer
                 && !bound
                 && self
                     .position_saved_ms
                     .is_some_and(|saved| now_ms < saved.saturating_add(POSITION_SAVE_MS));
-            if outcome.state_changed && !deferred {
+            let gift = staged_gateway.gameplay_mut().and_then(|game| game.take_gift_settlement());
+            if outcome.state_changed && !deferred && gift.is_none() {
                 // S17: the snapshot carries the pet roster, so an adoption's spent item and its
                 // new pet land in this ONE atomic write or not at all.
                 save(&self.state_path, &staged_gateway.snapshot())?;
@@ -2055,6 +2056,10 @@ impl Session {
                 .chat_settings
                 .save_changed(&world.chat_settings)?;
             staged_world.guilds.save_changed()?;
+            // No later pre-commit failure may abandon a character whose claim was debited.
+            if let Some(settlement) = gift {
+                settlement.commit(&self.state_path, &staged_gateway.snapshot())?;
+            }
             let deliveries = staged_world.with_rides(deliveries);
             let deliveries = staged_world.with_pets(deliveries);
             Ok((staged_world, deliveries, change, deferred))
@@ -2075,6 +2080,8 @@ impl Session {
         }
         if transfer {
             self.known_npcs.clear();
+            self.greetings = ambient::Greetings::default();
+            self.passive_draws = PassiveDraws::default();
             self.npc_visibility_revision = None;
             self.npc_view_position = None;
             self.npc_view_fields.clear();
@@ -2189,7 +2196,8 @@ impl Session {
         // T519: 156/2 is answered from the target's live presentation; 115 is checked and
         // dropped. A refusal sends nothing and stores nothing.
         // L1177 (security): the 115's CRC arms this session's next portrait upload.
-        if let &[_, _, a, b, c, d] = inner
+        if world.portraits.is_some() && self.selected_character
+            && let &[_, _, a, b, c, d] = inner
             && fotomat::is_upload(inner)
         {
             self.portrait_crc = Some(u32::from_le_bytes([a, b, c, d]));
@@ -2224,17 +2232,11 @@ impl Session {
         if let Some(refusal) = moderation::muted_chat(self, inner) {
             return refusal;
         }
-        if inner.starts_with(&[129, 0]) {
+        if inner.starts_with(&[129, 0]) || osfr_tools::guilds::is_guild_name_request(inner) {
             return self.route_guild(inner, world, now_ms);
         }
         if inner.starts_with(&[15, 0, 1, 0]) {
             return self.route_typed_chat(inner, world);
-        }
-        if inner.starts_with(&[67, 0, 2, 0]) || inner.starts_with(&[67, 0, 3, 0]) {
-            return self.route_quick_chat(inner, world);
-        }
-        if let Some(request) = parse_location_request(inner) {
-            return self.route_location(request, world);
         }
         if let Some(deliveries) = friends_routing::route(self, inner, world) {
             return deliveries;
@@ -2256,32 +2258,6 @@ impl Session {
             SocialRequest::GroupKick(guid) => {
                 world.social.kick_from_group(self.character_guid, guid)
             }
-        };
-        messages
-            .unwrap_or_default()
-            .into_iter()
-            .filter_map(|message| world.social_delivery(message))
-            .collect()
-    }
-
-    /// 26/21, 40/14 and 40/16. The actor is `self.character_guid`; the body never names anyone.
-    fn route_location(
-        &mut self,
-        request: LocationRequest,
-        world: &mut SharedWorld,
-    ) -> Vec<Delivery> {
-        let spots = world.map_spots();
-        let spot_of = |guid| spots.get(&guid).copied();
-        let guid = self.character_guid;
-        let messages = match request {
-            LocationRequest::FriendPositions => world
-                .social
-                .friend_positions(guid, spot_of)
-                .map(|reply| reply.into_iter().collect()),
-            LocationRequest::ChangingJob(changing) => {
-                world.social.group_changing_job(guid, changing)
-            }
-            LocationRequest::MapPing { x, z } => world.social.group_map_ping(guid, x, z, spot_of),
         };
         messages
             .unwrap_or_default()
@@ -2333,79 +2309,6 @@ impl Session {
         world
             .chat_history
             .record(&sender, ChatLine::new([0; 2], request.message));
-        recipients
-            .into_iter()
-            .map(|id| Delivery {
-                recipient: SessionId(id),
-                bytes: wrap_application(&bytes),
-            })
-            .collect()
-    }
-
-    fn route_quick_chat(&mut self, inner: &[u8], world: &mut SharedWorld) -> Vec<Delivery> {
-        let request = match social_chat::decode_quick_chat_request(inner, &self.quick_chat) {
-            Ok(request) => request,
-            Err(error) => return chat_error_delivery(error, self.id),
-        };
-        let phrase_id = match &request {
-            QuickChatRequest::Channel { phrase_id, .. }
-            | QuickChatRequest::Tell { phrase_id, .. } => *phrase_id,
-        };
-        // (R) Animated phrases follow the recovered emote restrictions; a refusal
-        // is a silent drop, like the client's disabled emotes button.
-        if self
-            .quick_chat
-            .authorize_emote(phrase_id, self.emote)
-            .is_err()
-        {
-            return Vec::new();
-        }
-        let channel = match &request {
-            QuickChatRequest::Channel { channel, .. } => *channel,
-            QuickChatRequest::Tell { .. } => social_chat::ChatChannel::Tell,
-        };
-        let sessions = world.chat_candidates(self.id, channel);
-        let ignores = world.social.chat_ignore_lists();
-        let recipients = match social_chat::resolve_quick_chat_recipients(
-            &request, self.id.0, &sessions, &ignores,
-        ) {
-            Ok(recipients) => recipients,
-            Err(error) => return chat_error_delivery(error, self.id),
-        };
-        // W173: drop listeners that switched this channel off (never the sender's echo).
-        let recipients = world
-            .chat_settings
-            .listeners(channel, self.id.0, &sessions, recipients);
-        let Some(sender) = world.chat_session(self.id) else {
-            return Vec::new();
-        };
-        let encoded = match &request {
-            QuickChatRequest::Tell {
-                phrase_id,
-                target_name,
-            } => social_chat::encode_quick_chat_tell(
-                &self.quick_chat,
-                *phrase_id,
-                sender.character_guid,
-                &sender.name,
-                target_name,
-            ),
-            QuickChatRequest::Channel {
-                phrase_id,
-                channel,
-                guild_guid,
-            } => social_chat::encode_quick_chat_channel(
-                &self.quick_chat,
-                *phrase_id,
-                *channel,
-                sender.character_guid,
-                &sender.name,
-                *guild_guid,
-            ),
-        };
-        let Ok(bytes) = encoded else {
-            return Vec::new();
-        };
         recipients
             .into_iter()
             .map(|id| Delivery {
@@ -2486,6 +2389,16 @@ impl Session {
 /// (R) Longest a pose-only change waits before it is written (crash loss bound).
 const POSITION_SAVE_MS: u64 = 5_000;
 
+/// Use the current document, not the disconnecting session's old gameplay.
+fn retry_placement(path: &Path, pose: &CharacterState) -> io::Result<()> {
+    let mut current = osfr_tools::game_store::read_snapshot(path)?;
+    if current.character.guid != pose.guid || current.character.zone_id != pose.zone_id {
+        return Err(invalid_io("pending placement does not match the saved character or zone"));
+    }
+    current.character = pose.clone();
+    save(path, &current)
+}
+
 /// One side of a trade journal: a character save path and the complete snapshot to write.
 #[derive(serde::Serialize, serde::Deserialize)]
 struct TradeJournalEntry {
@@ -2494,6 +2407,9 @@ struct TradeJournalEntry {
 }
 
 const TRADE_JOURNAL_EXTENSION: &str = "trade-journal";
+
+// None cancels before publication. After publication only full replay may release the pair.
+type TradeCommit = Result<Option<Vec<Delivery>>, (PathBuf, io::Error)>;
 
 /// The live session playing `guid`: the session being dispatched, or one taken out of the map.
 fn trade_party<'a>(
@@ -2519,15 +2435,19 @@ fn trade_party<'a>(
 /// 3. A journal holding both complete snapshots is written to a temporary file, synced and
 ///    renamed into place, so it is either whole or absent.
 /// 4. Both character saves are written, then the journal is removed. A crash or write error in
-///    between leaves the journal, and the next start writes both saves from it
-///    (`recover_trade_journals`), so nobody keeps both sides or loses both.
+///    between leaves the journal. Startup or either owner's next login finishes both saves.
 /// 5. Both live sessions adopt their staged gateways and are sent their inventory updates.
 fn commit_trade(
     settlement: &TradeSettlement,
     me: &mut Session,
     sessions: &mut SessionMap,
     world: &SharedWorld,
-) -> Result<Option<Vec<Delivery>>, Box<dyn std::error::Error>> {
+) -> TradeCommit {
+    if !settlement.sides.iter().any(|side| side.guid == me.character_guid)
+        || world.active_sessions.get(&me.character_guid) != Some(&me.id)
+    {
+        return Ok(None);
+    }
     let mut taken: Vec<(SessionKey, Session)> = Vec::new();
     for side in &settlement.sides {
         if side.guid == me.character_guid {
@@ -2555,7 +2475,7 @@ fn commit_trade_parties(
     settlement: &TradeSettlement,
     me: &mut Session,
     taken: &mut [(SessionKey, Session)],
-) -> Result<Option<Vec<Delivery>>, Box<dyn std::error::Error>> {
+) -> TradeCommit {
     let [first, second] = &settlement.sides;
     if first.guid == second.guid {
         return Ok(None);
@@ -2566,7 +2486,14 @@ fn commit_trade_parties(
         let Some(party) = trade_party(side.guid, me, taken) else {
             return Ok(None);
         };
-        if !party.selected_character || party.gateway.inventory_state() != Some(&side.before) {
+        if !party.selected_character
+            || party.gateway.state().guid != side.guid
+            || party.gateway.inventory_state() != Some(&side.before)
+            || (!side.gave.is_empty()
+                && party.gateway.trade_inventory().is_none_or(|live| {
+                    side.gave.iter().any(|offer| !live.permits(offer))
+                }))
+        {
             return Ok(None);
         }
         let mut gateway = party.gateway.clone();
@@ -2582,35 +2509,29 @@ fn commit_trade_parties(
         ));
     }
     // 3. The journal: whole or absent.
-    let entries: Vec<TradeJournalEntry> = staged
-        .iter()
-        .map(|(_, _, path, gateway, _)| TradeJournalEntry {
-            path: path.clone(),
-            snapshot: gateway.snapshot(),
-        })
-        .collect();
-    let directory = staged[0]
-        .2
-        .parent()
-        .ok_or("character save has no directory")?
-        .to_path_buf();
-    let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+    let Some(directory) = staged[0].2.parent() else {
+        return Ok(None);
+    };
     let journal = directory.join(format!(
-        "trade-{}-{stamp}.{TRADE_JOURNAL_EXTENSION}",
-        settlement.session_id
+        "trade-{}-{}-{}.{TRADE_JOURNAL_EXTENSION}",
+        settlement.session_id, first.guid, second.guid
     ));
-    let pending = journal.with_extension("tmp");
+    let entries: Vec<_> = staged.iter().map(|(_, _, path, gateway, _)| TradeJournalEntry {
+        path: path.clone(),
+        snapshot: gateway.snapshot(),
+    }).collect();
+    if !trade_paths_match(&journal, &entries) {
+        return Ok(None);
+    }
+    if let Err(error) = serde_json::to_vec(&entries)
+        .map_err(io::Error::from)
+        .and_then(|bytes| osfr_tools::character_store::replace_bytes(&journal, &bytes))
     {
-        let mut file = fs::File::create(&pending)?;
-        std::io::Write::write_all(&mut file, &serde_json::to_vec(&entries)?)?;
-        file.sync_all()?;
+        event(json!({"event":"trade_journal_refused","kind":format!("{:?}", error.kind())}));
+        return Ok(None);
     }
-    fs::rename(&pending, &journal)?;
-    // 4. Both saves, then the journal goes.
-    for entry in &entries {
-        save(&entry.path, &entry.snapshot)?;
-    }
-    fs::remove_file(&journal)?;
+    // 4. This journal is now the authority, even if only one save can be replaced.
+    finish_trade_journal(&journal, &entries).map_err(|error| (journal, error))?;
     // 5. Install and tell each player.
     let mut deliveries = Vec::new();
     for (guid, id, _, gateway, replies) in staged {
@@ -2625,10 +2546,39 @@ fn commit_trade_parties(
     Ok(Some(deliveries))
 }
 
+fn trade_paths_match(journal: &Path, entries: &[TradeJournalEntry]) -> bool {
+    entries.len() == 2 && entries[0].path != entries[1].path && entries.iter().all(|entry| {
+        let guid = entry.snapshot.character.guid;
+        entry.path == journal.with_file_name(format!("{guid}.json"))
+    })
+}
+
+fn read_trade_journal(path: &Path) -> io::Result<Vec<TradeJournalEntry>> {
+    let entries: Vec<_> = serde_json::from_slice(&fs::read(path)?).map_err(invalid_io)?;
+    if !trade_paths_match(path, &entries) {
+        return Err(invalid_io("trade journal does not name two distinct character saves"));
+    }
+    Ok(entries)
+}
+
+fn finish_trade_journal(journal: &Path, entries: &[TradeJournalEntry]) -> io::Result<()> {
+    for entry in entries {
+        save(&entry.path, &entry.snapshot)?;
+        // The normal last-good copy predates this exchange. A later single-save restore
+        // must not resurrect an item or balance which now belongs to the partner.
+        let backup = entry.path.with_extension("json.last-good");
+        osfr_tools::character_store::replace_bytes(&backup, &fs::read(&entry.path)?)?;
+    }
+    fs::remove_file(journal)
+}
+
 /// Finish any trade a crash interrupted: write every save a complete journal names, then
 /// remove the journal. Rewriting a save that already holds the same snapshot is harmless.
 /// A `.tmp` journal was never completed, so that trade never started writing: delete it.
-fn recover_trade_journals(directory: &Path) -> Result<usize, Box<dyn std::error::Error>> {
+fn recover_trade_journals(
+    directory: &Path,
+    pending: &mut BTreeMap<u64, PathBuf>,
+) -> Result<usize, Box<dyn std::error::Error>> {
     let entries = match fs::read_dir(directory) {
         Ok(entries) => entries,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(0),
@@ -2647,11 +2597,14 @@ fn recover_trade_journals(directory: &Path) -> Result<usize, Box<dyn std::error:
         match path.extension().and_then(|extension| extension.to_str()) {
             Some("tmp") => fs::remove_file(&path)?,
             Some(TRADE_JOURNAL_EXTENSION) => {
-                let journal: Vec<TradeJournalEntry> = serde_json::from_slice(&fs::read(&path)?)?;
-                for side in &journal {
-                    save(&side.path, &side.snapshot)?;
+                let journal = read_trade_journal(&path)?;
+                if let Err(error) = finish_trade_journal(&path, &journal) {
+                    for side in &journal {
+                        pending.insert(side.snapshot.character.guid, path.clone());
+                    }
+                    event(json!({"event":"trade_recovery_pending","kind":format!("{:?}", error.kind())}));
+                    continue;
                 }
-                fs::remove_file(&path)?;
                 event(json!({"event":"trade_journal_recovered","sides":journal.len()}));
                 recovered += 1;
             }
@@ -2670,7 +2623,19 @@ fn settle_trades(
 ) -> Result<Vec<Delivery>, Box<dyn std::error::Error>> {
     let mut deliveries = Vec::new();
     for settlement in std::mem::take(&mut world.trade_settlements) {
-        let committed = commit_trade(&settlement, me, sessions, world)?;
+        let committed = match commit_trade(&settlement, me, sessions, world) {
+            Ok(result) => result,
+            Err((journal, error)) => {
+                // Suppress both completion and cancellation packets. Disconnect both stale
+                // sessions without saving; the published exchange will finish on reconnect.
+                for side in &settlement.sides {
+                    world.trade_recovery.insert(side.guid, journal.clone());
+                }
+                let _ = world.trades.settled(settlement.session_id, false);
+                event(json!({"event":"trade_recovery_pending","kind":format!("{:?}", error.kind())}));
+                return Err("trade recovery pending".into());
+            }
+        };
         let ok = committed.is_some();
         deliveries.extend(committed.unwrap_or_default());
         deliveries.extend(trade_deliveries(
@@ -2858,8 +2823,47 @@ const DIRECT_BUDGET: (f64, f64) = PACKET_BUDGET;
 const SHIP_REPORT: [u8; 4] = [94, 0, 16, 0];
 const BYTE_BUDGET: (f64, f64) = (256.0 * 1024.0, 1024.0 * 1024.0);
 
+/// A realm owns its whole character directory, including trade/claim recovery.
+/// Solo hosts may share a directory, but not a save or a realm's character
+/// directory. Keep locks off the atomically replaced files: stale sidecars
+/// confer no ownership after the OS closes a crashed gateway's handles.
+fn save_leases(options: &Options) -> Result<[fs::File; 2], Box<dyn std::error::Error>> {
+    let realm = options.account_store.is_some();
+    let directory_lock = if realm {
+        character_state_path(&options.state, 0).with_file_name(".osfr-gateway.lock")
+    } else {
+        options.state.with_file_name(".osfr-gateway.lock")
+    };
+    if let Some(parent) = directory_lock
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+    {
+        fs::create_dir_all(parent)?;
+    }
+    let open = |path: &Path| {
+        fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)
+    };
+    let directory = open(&directory_lock)?;
+    if realm {
+        directory.try_lock()?;
+    } else {
+        directory.try_lock_shared()?;
+    }
+    let mut name = options.state.as_os_str().to_owned();
+    name.push(".gateway.lock");
+    let state = open(Path::new(&name))?;
+    state.try_lock()?;
+    Ok([directory, state])
+}
+
 pub struct Server {
     options: Options,
+    _save_leases: [fs::File; 2],
     /// Account-store mode: the pre-login gateway each handshake clones (S05).
     template: Option<Box<Gateway>>,
     handshakes: IpLimiter,
@@ -3045,14 +3049,17 @@ impl Server {
                     .map(|(_, damage)| *damage)
                     .fold(0_u32, u32::saturating_add);
                 let engaged = field.enemies_targeting(player.guid);
-                let out = staged
-                    .get_mut(key)
-                    .unwrap()
-                    .receive_field_damage(damage, now_ms, engaged)?;
-                if out.changed {
+                let gateway = staged.get_mut(key).unwrap();
+                let damage = gateway.receive_field_damage(damage, now_ms, engaged)?;
+                // Evaluate the personal escort against this frame's canonical enemies,
+                // after the owner has taken damage. Neither actor nor progress is shared.
+                let escort = gateway.tick_harley_shared(&field, now_ms)?;
+                if damage.changed || escort.changed {
                     changed.insert(*key);
                 }
-                private.entry(*key).or_default().extend(out.replies);
+                let replies = private.entry(*key).or_default();
+                replies.extend(damage.replies);
+                replies.extend(escort.replies);
             }
         }
         // NPC/resource changes and packets publish only after affected saves.
@@ -3174,49 +3181,35 @@ impl Server {
             // original 35/3 path (client dispatcher 0x00930714, reader 0x008d69f0).
             // Sessions in another instance keep their own view and are reconciled
             // by that instance.
-            let (wanted, packets) = if valid {
-                session
-                    .gateway
-                    .gameplay()
-                    .map(|game| {
-                        let mut known = session.known_npcs.clone();
-                        let mut refreshed = Vec::new();
-                        if session
-                            .npc_visibility_revision
-                            .is_some_and(|old| old != revision)
-                        {
-                            // ponytail: admin placement edits resend at most 64
-                            // passive actors; no second per-actor revision cache.
-                            known.retain(|guid| {
-                                if field.position(*guid).is_some() {
-                                    return true;
-                                }
-                                refreshed
-                                    .push(osfr_tools::encounter::SharedFieldState::removal(*guid));
-                                false
-                            });
-                        }
-                        let (wanted, packets) =
-                            game.shared_npc_view(session.gateway.state(), &fields, &known)?;
-                        refreshed.extend(packets);
-                        if session.quest_marker_revision != quest_revision {
-                            let kept = known.intersection(&wanted).copied().collect();
-                            refreshed.extend(game.quest_marker_packets(&kept));
-                        }
-                        Ok::<_, io::Error>((wanted, refreshed))
-                    })
-                    .transpose()?
-                    .unwrap_or_default()
-            } else {
-                NpcVisibility::hidden_view(&session.known_npcs)
+            let game = session.gateway.gameplay().filter(|_| valid);
+            let state = session.gateway.state();
+            let zone_id = state.zone_id;
+            let (known, mut outgoing) = match game.and_then(Gameplay::npc_table) {
+                Some(table) if session.npc_visibility_revision != Some(revision) => {
+                    session
+                        .passive_draws
+                        .reconcile(table, zone_id, &session.known_npcs)
+                }
+                _ => (std::borrow::Cow::Borrowed(&session.known_npcs), Vec::new()),
             };
-            let mut outgoing = packets;
-            for guid in wanted
-                .difference(&session.known_npcs)
-                .copied()
-                .collect::<Vec<_>>()
-            {
-                outgoing.extend(field.initialization(guid)?);
+            let wanted = if let Some(game) = game {
+                let (wanted, packets) = game.shared_npc_view(state, &fields, &known)?;
+                outgoing.extend(packets);
+                if session.quest_marker_revision != quest_revision {
+                    let kept = known.intersection(&wanted).copied().collect();
+                    outgoing.extend(game.quest_marker_packets(&kept));
+                }
+                wanted
+            } else {
+                let (wanted, packets) = NpcVisibility::hidden_view(&known);
+                outgoing.extend(packets);
+                wanted
+            };
+            let added: Vec<_> = wanted.difference(&known).copied().collect();
+            for &guid in &added {
+                if !session.known_npcs.contains(&guid) {
+                    outgoing.extend(field.initialization(guid)?);
+                }
             }
             if let Err(error) = outgoing
                 .iter()
@@ -3224,6 +3217,10 @@ impl Server {
             {
                 Self::refuse_field_delivery(session, error);
                 continue;
+            }
+            if !added.is_empty() || wanted.len() != session.known_npcs.len() {
+                let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
+                session.passive_draws.commit(table, zone_id, &wanted, &added);
             }
             session.npc_visibility_revision = Some(revision);
             session.quest_marker_revision = quest_revision;
@@ -3235,32 +3232,33 @@ impl Server {
     }
 
     pub fn new(options: Options) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::with_limit(options, MAX_SESSIONS)
+    }
+
+    fn with_limit(options: Options, max_sessions: usize) -> Result<Self, Box<dyn std::error::Error>> {
         if !osfr_tools::net_policy::bind_allowed(options.bind.ip(), options.allow_lan, true) {
             return Err("gateway binds loopback, or a private-network IP with --allow-lan".into());
         }
-        if let Some(parent) = options
-            .state
-            .parent()
-            .filter(|path| !path.as_os_str().is_empty())
-        {
-            fs::create_dir_all(parent)?;
-        }
+        let leases =
+            save_leases(&options).map_err(|error| format!("gateway save lease: {error}"))?;
         if let Some(account_store) = &options.account_store {
             // On first use the login server creates the store by migrating the
             // legacy save; sessions load it after login, so it may not exist yet.
             if account_store.exists() {
                 AccountStore::load(account_store)?;
             }
+            osfr_tools::gifts::claim::recover(account_store, |guid| character_state_path(&options.state, guid))?;
             load_gateway_template(&options)?;
         } else {
             let checked = load_gateway(&options)?;
             save(&options.state, &checked.snapshot())?;
         }
+        let mut world = SharedWorld::with_limit(max_sessions);
         if options.account_store.is_some() {
             // Finish any trade a crash interrupted before a player can load either save.
             let saves = character_state_path(&options.state, 0);
             if let Some(directory) = saves.parent() {
-                recover_trade_journals(directory)?;
+                recover_trade_journals(directory, &mut world.trade_recovery)?;
             }
         }
         let socket = UdpSocket::bind(options.bind)?;
@@ -3271,7 +3269,6 @@ impl Server {
             .then(|| admin_http::bind_logged(studio_at, "studio", true))
             .flatten();
         let card = card_listener::open(&options)?;
-        let mut world = SharedWorld::new();
         world
             .social
             .set_group_invite_ttl(options.group_invite_ttl_ms)?;
@@ -3298,11 +3295,10 @@ impl Server {
             membership.install_field_seed(0, fields);
         }
         let template = options.account_store.is_some().then(|| Box::new(seed));
-        let portraits = portrait_http::open(&options, socket.local_addr()?);
-        world.portraits = portraits.as_ref().map(portrait_http::PortraitHttp::root);
         Ok(Self {
             template,
             options,
+            _save_leases: leases,
             socket,
             sessions: BTreeMap::new(),
             next_tick_ms: 0,
@@ -3315,7 +3311,7 @@ impl Server {
             tick_stats: tick_stats::TickStats::new(Duration::ZERO),
             studio,
             card,
-            portraits,
+            portraits: None,
             admin: None,
             studio_assets: BTreeMap::new(),
             faulted_fields: BTreeSet::new(),
@@ -3335,6 +3331,9 @@ impl Server {
     /// Count refused traffic and log a summary at most every 10 s, so a flood cannot grow the log.
     fn refuse(&mut self, reason: &'static str) {
         self.refused += 1;
+        if let Some(totals) = &mut self.tick_stats.sessions {
+            totals.refused += 1;
+        }
         self.world
             .security
             .lock()
@@ -3366,202 +3365,6 @@ impl Server {
         self.sessions.len()
     }
 
-    #[cfg(test)]
-    pub fn test_queues_idle(&self) -> bool {
-        self.sessions.values().all(|s| s.sender.is_idle())
-    }
-    #[cfg(test)]
-    pub fn test_field_health(&self, guid: u64) -> Option<u32> {
-        self.test_field_health_in(0, guid)
-    }
-    #[cfg(test)]
-    pub fn test_field_health_in(&self, instance: i32, guid: u64) -> Option<u32> {
-        self.membership.field(instance)?.health(guid)
-    }
-    #[cfg(test)]
-    pub fn test_field_instances(&self) -> Vec<i32> {
-        self.membership.field_instances()
-    }
-    #[cfg(test)]
-    pub fn test_known_npcs(&self, guid: u64) -> BTreeSet<u64> {
-        let id = self.world.active_sessions[&guid];
-        self.sessions[&self.world.session_keys[&id]]
-            .known_npcs
-            .clone()
-    }
-    #[cfg(test)]
-    pub fn test_pickup_count(&self, guid: u64) -> Option<usize> {
-        let id = self.world.active_sessions.get(&guid)?;
-        Some(
-            self.sessions
-                .get(self.world.session_keys.get(id)?)?
-                .gateway
-                .gameplay()?
-                .pickup_count(),
-        )
-    }
-    #[cfg(test)]
-    pub fn test_field_clock(&self, guid: u64) -> (u64, Option<u64>) {
-        self.test_field_clock_in(0, guid)
-    }
-    #[cfg(test)]
-    pub fn test_field_clock_in(&self, instance: i32, guid: u64) -> (u64, Option<u64>) {
-        (
-            self.start.elapsed().as_millis() as u64,
-            self.membership
-                .field(instance)
-                .and_then(|f| f.respawn_at(guid)),
-        )
-    }
-    #[cfg(test)]
-    pub fn test_pc_interest_limit(&mut self, limit: usize) {
-        assert!(self.sessions.is_empty());
-        self.world.players = PlayerRegistry::new(InterestPolicy::new(100.0, limit).unwrap());
-    }
-    /// Test setup only: use the existing authorized teleport/commit path.
-    #[cfg(test)]
-    pub fn test_observer_position(&mut self, guid: u64, position: [f32; 3]) {
-        assert!(position.iter().all(|v| v.is_finite()));
-        let id = self.world.active_sessions[&guid];
-        let key = self.world.session_keys[&id];
-        let mut session = self.sessions.remove(&key).unwrap();
-        let mut staged = session.gateway.clone();
-        let role = staged.role();
-        let path = self.options.account_store.as_ref().unwrap();
-        let mut accounts = AccountStore::load(path).unwrap();
-        accounts
-            .set_account_role_offline(
-                session.account_guid,
-                osfr_tools::account_store::AccountRole::Builder,
-            )
-            .unwrap();
-        accounts.save(path).unwrap();
-        staged.set_dev_tools(true);
-        staged.set_role(osfr_tools::account_store::AccountRole::Builder);
-        let request = osfr_tools::chat::local_request(&format!(
-            "realm goto {} {} {}",
-            position[0], position[1], position[2]
-        ));
-        let now = self.start.elapsed().as_millis() as u64;
-        let result = staged.handle_at(&wrap_application(&request), now);
-        accounts
-            .set_account_role_offline(session.account_guid, role)
-            .unwrap();
-        accounts.save(path).unwrap();
-        let outcome = result.unwrap();
-        staged.set_role(role);
-        staged.set_dev_tools(self.options.dev_tools);
-        let previous = session.gateway.state().clone();
-        assert!(
-            session
-                .commit_outcome(
-                    staged,
-                    previous,
-                    outcome,
-                    &mut self.world,
-                    &mut self.membership,
-                    &mut self.sessions,
-                    now
-                )
-                .unwrap()
-        );
-        assert_eq!(session.gateway.state().position, position);
-        self.sessions.insert(key, session);
-    }
-    // (R) Socket-test setup is host-only and absent from the shipped binary.
-    #[cfg(test)]
-    pub fn test_child(&mut self) -> i32 {
-        self.membership
-            .register_runtime_zone(osfr_tools::content::Zone {
-                id: 9600,
-                name: 9600.to_string(),
-                geometry_id: Some(9600),
-                zone_type: Some(2),
-                tutorial: Some(false),
-                sky: Some(String::new()),
-                source: Vec::new(),
-            })
-            .unwrap();
-        self.membership
-            .create_child_instance(
-                0,
-                9600,
-                osfr_tools::world::InstanceKind::Encounter { encounter_id: 0 },
-                self.start.elapsed().as_millis() as u64,
-            )
-            .unwrap()
-    }
-
-    #[cfg(test)]
-    pub fn test_location(&self, guid: u64) -> Option<(CharacterState, i32, bool, BTreeSet<u64>)> {
-        let session_id = self.world.active_sessions.get(&guid)?;
-        let key = self.world.session_keys.get(session_id)?;
-        let session = self.sessions.get(key)?;
-        let location = self.membership.player_location(guid)?;
-        Some((
-            session.gateway.state().clone(),
-            location.instance_id,
-            location.ready,
-            self.membership
-                .instance(location.instance_id)?
-                .members
-                .clone(),
-        ))
-    }
-
-    #[cfg(test)]
-    pub fn test_transfer(&mut self, guid: u64, target: i32, fail_save: bool) -> Result<(), String> {
-        let zone = self
-            .membership
-            .instance(target)
-            .ok_or("unknown instance")?
-            .zone_id;
-        let id = self.world.active_sessions.get(&guid).ok_or("not joined")?;
-        let key = *self.world.session_keys.get(id).ok_or("missing session")?;
-        let mut session = self.sessions.remove(&key).ok_or("missing session")?;
-        let original_path = session.state_path.clone();
-        if fail_save {
-            session.state_path = original_path.parent().unwrap().to_owned();
-        }
-        let result = (|| -> Result<(), Box<dyn std::error::Error>> {
-            let mut staged = session.gateway.clone();
-            let outcome = staged.stage_instance_transfer(
-                ZoneInstance::from_world(zone, target)?,
-                osfr_tools::encounter::ZoneTransition {
-                    zone_id: zone,
-                    name: zone.to_string(),
-                    sky: String::new(),
-                    geometry_id: zone as i32,
-                    position: [1.0, 0.0, 0.0],
-                    rotation: [0.0, 0.0, 1.0],
-                    tutorial: false,
-                },
-                self.start.elapsed().as_millis() as u64,
-            )?;
-            let previous = session.gateway.state().clone();
-            session
-                .commit_outcome(
-                    staged,
-                    previous,
-                    outcome,
-                    &mut self.world,
-                    &mut self.membership,
-                    &mut self.sessions,
-                    self.start.elapsed().as_millis() as u64,
-                )
-                .and_then(|committed| {
-                    if committed {
-                        Ok(())
-                    } else {
-                        Err("transfer refused before commit".into())
-                    }
-                })
-        })();
-        session.state_path = original_path;
-        self.sessions.insert(key, session);
-        result.map_err(|error| error.to_string())
-    }
-
     /// Close sessions through the same persistence path as disconnects.
     pub fn shutdown(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
@@ -3571,6 +3374,17 @@ impl Server {
             }
         }
         self.flush_security();
+        if let Some(totals) = self.tick_stats.sessions.take() {
+            event(totals.report());
+        }
+        // One last attempt for every owner, even if another path is still blocked.
+        self.world
+            .pending_placements
+            .retain(|path, pose| retry_placement(path, pose).is_err());
+        let failed = self.world.pending_placements.len() + self.world.lost_placements;
+        if failed != 0 {
+            return Err(format!("{failed} character placements could not be saved").into());
+        }
         Ok(())
     }
 
@@ -3943,10 +3757,13 @@ impl Server {
                     let session = self.sessions.remove(&key).unwrap();
                     self.end_session(key, session, "studio_savestate_load");
                     return match fs::copy(&source, &state_path) {
-                        Ok(_) => json_reply(
-                            200,
-                            json!({"ok": true, "loaded": name, "note": "log in again to enter the saved state"}),
-                        ),
+                        Ok(_) => {
+                            self.world.pending_placements.remove(&state_path);
+                            json_reply(
+                                200,
+                                json!({"ok": true, "loaded": name, "note": "log in again to enter the saved state"}),
+                            )
+                        }
                         Err(error) => json_reply(400, json!({"error": error.to_string()})),
                     };
                 }
@@ -4017,7 +3834,16 @@ impl Server {
                         Err(error) => json_reply(404, json!({"error": error.to_string()})),
                     };
                 }
-                if serde_json::from_slice::<serde_json::Value>(&request.body).is_err() {
+                if relative.starts_with("fights/") {
+                    if let Err(error) = studio_check_fight(
+                        &self.studio_content_dir(), &relative, &request.body, &param("base"),
+                    ) {
+                        return json_reply(400, json!({"error": error}));
+                    }
+                    if param("validate") == "1" {
+                        return json_reply(200, json!({"ok": true, "validated": relative}));
+                    }
+                } else if serde_json::from_slice::<serde_json::Value>(&request.body).is_err() {
                     return json_reply(400, json!({"error": "not valid JSON; nothing written"}));
                 }
                 if let Err(error) = osfr_tools::character_store::replace_bytes(&path, &request.body)
@@ -4163,6 +3989,12 @@ impl Server {
                 "text/html; charset=utf-8",
                 STUDIO_PAGE.as_bytes().to_vec(),
             ),
+            ("GET", "/templates.js") => (
+                200, "text/javascript; charset=utf-8", include_bytes!("../../studio/templates.js").to_vec(),
+            ),
+            ("GET", "/dungeon.js") => (
+                200, "text/javascript; charset=utf-8", include_bytes!("../../studio/dungeon.js").to_vec(),
+            ),
             ("GET", "/api/state") => {
                 let Some(key) = self.studio_session() else {
                     return json_reply(409, json!({"error": "no character in the world"}));
@@ -4209,6 +4041,21 @@ impl Server {
                 let Some(key) = self.studio_session() else {
                     return json_reply(409, json!({"error": "no character in the world"}));
                 };
+                if text == "exit" && body_json()["rehearsal_only"] == true
+                    && !self.sessions[&key].gateway.gameplay().is_some_and(|g| g.in_rehearsal())
+                {
+                    return json_reply(409, json!({"error": "No rehearsal is active."}));
+                }
+                let rehearsal = text.split_whitespace().next().is_some_and(|s| s.eq_ignore_ascii_case("rehearsal"));
+                let before = if rehearsal {
+                    let session = &self.sessions[&key];
+                    if self.world.social.group_of(session.character_guid).is_some() {
+                        return json_reply(409, json!({"error": "Leave the group before rehearsing."}));
+                    }
+                    session.gateway.gameplay().map(|g| g.rehearsal_generation())
+                } else {
+                    None
+                };
                 // Run it exactly as if typed in chat: the reply shows in the client.
                 let inner = osfr_tools::chat::local_request(&format!("realm {text}"));
                 let mut message = vec![5, 0, 1];
@@ -4224,8 +4071,12 @@ impl Server {
                     &mut self.sessions,
                     None,
                 );
+                let refused = before.is_some_and(|old| {
+                    !current.gateway.gameplay().is_some_and(|g| g.rehearsal_generation() != old)
+                });
                 self.sessions.insert(key, current);
                 match result {
+                    Ok(()) if refused => json_reply(409, json!({"error": "Rehearsal refused. Check game chat for details."})),
                     Ok(()) => {
                         json_reply(200, json!({"ok": true, "command": format!("realm {text}")}))
                     }
@@ -4270,7 +4121,7 @@ impl Server {
             .keys()
             .filter(|k| k.peer.ip() == peer.ip())
             .count();
-        if self.sessions.len() >= MAX_SESSIONS
+        if self.sessions.len() >= self.world.max_sessions
             || (!peer.ip().is_loopback() && same_ip >= MAX_SESSIONS_PER_IP)
         {
             self.refuse("session_cap");
@@ -4289,6 +4140,12 @@ impl Server {
             );
             return Ok(());
         }
+        if self.options.account_store.is_none()
+            && self.world.recover_placement(&self.options.state).is_err()
+        {
+            self.refuse("placement_recovery_pending");
+            return Ok(());
+        }
         self.generation = self.generation.wrapping_add(1);
         let seed = CRC_SEED ^ self.generation;
         let id = SessionId(u64::from(self.generation));
@@ -4302,7 +4159,6 @@ impl Server {
             self.template.as_deref(),
         ) {
             Ok(mut session) => {
-                self.world.session_keys.insert(id, key);
                 if let Some(trace) = &session.trace {
                     trace.record(json!({
                         "event":"session_started","session":session.id.0,"peer":peer.to_string(),
@@ -4310,12 +4166,15 @@ impl Server {
                         "buffer_size":request.buffer_size,"outcome":"accepted"
                     }))?;
                 }
-                event(
-                    json!({"event":"session_started","peer":peer.to_string(),"crc_length":request.crc_length,"buffer_size":request.buffer_size}),
-                );
                 let response = session.response.clone();
                 session.send(&self.socket, &response)?;
+                self.world.session_keys.insert(id, key);
                 self.sessions.insert(key, session);
+                if let Some(totals) = &mut self.tick_stats.sessions {
+                    totals.started += 1;
+                    totals.peak = totals.peak.max(self.sessions.len());
+                }
+                event(json!({"event":"session_started","crc_length":request.crc_length,"buffer_size":request.buffer_size}));
             }
             Err(error) => {
                 if let Some(trace) = &self.trace {
@@ -4324,7 +4183,7 @@ impl Server {
                         "outcome":"rejected","reason":error.to_string()
                     }))?;
                 }
-                event(json!({"event":"session_rejected","reason":error.to_string()}));
+                self.refuse("session_rejected");
             }
         }
         Ok(())
@@ -4333,13 +4192,19 @@ impl Server {
     /// Never fails: a stage that errors is logged and the rest still run, so a failed save
     /// cannot leave a ghost player in the world or stop the server.
     fn end_session(&mut self, key: SessionKey, mut session: Session, reason: &str) {
-        let fault = |stage: &str, error: String| {
-            event(
-                json!({"event":"session_end_fault","peer":key.peer.to_string(),"stage":stage,"reason":error}),
-            );
+        if let Some(totals) = &mut self.tick_stats.sessions {
+            totals.ended += 1;
+            totals.sent += session.sent;
+            totals.received += session.received;
+        }
+        let mut fault = |stage: &str| {
+            if let Some(totals) = &mut self.tick_stats.sessions {
+                totals.faults += 1;
+            }
+            event(json!({"event":"session_end_fault","stage":stage}));
         };
         if reason == "login_deadline" {
-            if self.retired_handshakes.len() >= MAX_SESSIONS * 4 {
+            if self.retired_handshakes.len() >= self.world.max_sessions * 4 {
                 if let Some(oldest) = self
                     .retired_handshakes
                     .iter()
@@ -4360,10 +4225,31 @@ impl Server {
             .get(&session.character_guid)
             .is_some_and(|owner| *owner != session.id);
         gm_powers_routing::end(&mut self.world, &mut session);
-        if session.selected_character && !another_owns {
-            let saved = contain(|| Ok(save(&session.state_path, &session.gateway.snapshot())?));
-            if let Err(error) = saved {
-                fault("save", error.to_string());
+        if session.selected_character && !another_owns
+            && !self.world.trade_recovery.contains_key(&session.character_guid)
+        {
+            let mut failed_pose = None;
+            let saved = contain(|| {
+                let snapshot = session.gateway.snapshot();
+                if let Err(error) = save(&session.state_path, &snapshot) {
+                    failed_pose = Some(snapshot.character);
+                    return Err(error.into());
+                }
+                Ok(())
+            });
+            if saved.is_err() {
+                fault("save");
+                // A broken disk must not grow a retry queue without bound or
+                // strand other owners in the world. Report any overflow at shutdown.
+                if let Some(pose) = failed_pose
+                    && self.world.pending_placements.len() < self.world.max_sessions
+                {
+                    self.world
+                        .pending_placements
+                        .insert(session.state_path.clone(), pose);
+                } else {
+                    self.world.lost_placements += 1;
+                }
             }
         }
         let mut deliveries = self.world.leave_player(session.id);
@@ -4376,7 +4262,7 @@ impl Server {
         if owns_active && self.world.social.profile(session.character_guid).is_some() {
             match self.world.social_disconnect(session.character_guid) {
                 Ok(more) => deliveries.extend(more),
-                Err(error) => fault("social", error.to_string()),
+                Err(_) => fault("social"),
             }
         }
         if owns_active {
@@ -4391,20 +4277,32 @@ impl Server {
         self.world.session_keys.remove(&session.id);
         for delivery in deliveries {
             if delivery.recipient != session.id
-                && let Err(error) =
-                    queue_delivery(&mut session, &mut self.sessions, &self.world, delivery)
+                && queue_delivery(&mut session, &mut self.sessions, &self.world, delivery).is_err()
             {
-                fault("delivery", error.to_string());
+                fault("delivery");
             }
         }
-        event(json!({"event":"session_ended","peer":key.peer.to_string(),"reason":reason}));
+        event(json!({"event":"session_ended","reason":reason}));
         if let Some(trace) = &session.trace
-            && let Err(error) = trace.record(json!({
+            && trace.record(json!({
                 "event":"session_ended","session":session.id.0,"peer":key.peer.to_string(),
                 "direction":"local","outcome":"closed","reason":reason
-            }))
+            })).is_err()
         {
-            fault("trace", error.to_string());
+            fault("trace");
+        }
+        // Close the partner synchronously, before another packet or tick can spend stale value.
+        if owns_active
+            && let Some(journal) = self.world.trade_recovery.get(&session.character_guid)
+            && let Some(key) = self.world.trade_recovery.iter().find_map(|(guid, pending)| {
+                if pending != journal {
+                    return None;
+                }
+                self.world.session_keys.get(self.world.active_sessions.get(guid)?).copied()
+            })
+            && let Some(partner) = self.sessions.remove(&key)
+        {
+            self.end_session(key, partner, "trade recovery pending");
         }
     }
 }
@@ -4423,13 +4321,16 @@ fn contain<T>(
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let trace_path = trace_path_from_args();
     let tick_window = tick_stats::TickStats::window_from_args(env::args().skip(1))?;
-    let options = Options::parse()?;
-    let mut server = Server::new(options)?;
+    let launch = launch::Launch::parse(env::args().skip(1))?;
+    let mut server = Server::with_limit(launch.options, launch.max_sessions)?;
+    if launch.portrait_uploads {
+        server.enable_portraits()?;
+    }
     server.trace = trace_path.as_deref().map(trace::Trace::open).transpose()?;
     server.tick_stats = tick_stats::TickStats::new(tick_window);
     server.admin = admin_http::open_from_args(&server.options)?;
     event(
-        json!({"event":"listening","address":server.local_addr()?.to_string(),"reference":server.options.reference_dir(),"dev_tools":server.options.dev_tools}),
+        json!({"event":"listening","address":server.local_addr()?.to_string(),"max_sessions":server.world.max_sessions,"dev_tools":server.options.dev_tools}),
     );
     while server.options.seconds == 0
         || server.start.elapsed() < Duration::from_secs(server.options.seconds)

@@ -23,6 +23,7 @@ const NAMES: [&str; 3] = ["Alpha", "Beta", "Gamma"];
 const PRIVATE: i32 = 0x5000_0001;
 const FRIENDS: i32 = 0x5000_0002;
 const JOIN: i32 = 0x5000_0003;
+const VISIT: i32 = 0x5000_0006;
 /// The boss cake's four transforms (`placed_cakes.json` row 7974; B1 added Cakenstein, 22).
 const BOSSES: [i32; 4] = [2055, 1944, 1702, 22];
 const HOUR_MS: u64 = 3_600_000;
@@ -44,20 +45,21 @@ fn player(content: &Path, guid: u64, at: [f32; 3]) -> (CharacterState, GameplayS
 /// Three clients beside Preston, named and online as the world entry leaves them (the rig's
 /// login stops short of `join_player`, as t889's derby test notes).
 fn table(tag: &str) -> Option<Table> {
+    table_at(tag, std::array::from_fn(|index| {
+        [PRESTON_AT[0] + 1.0 + index as f32, PRESTON_AT[1], PRESTON_AT[2]]
+    }))
+}
+
+fn table_at(tag: &str, positions: [[f32; 3]; 3]) -> Option<Table> {
     if !test_support::bin_test_target("pb3") {
         return None;
     }
     let scratch = Scratch::new(tag);
     let content = test_support::repo_and_runtime_content(&scratch, &round70_content::source());
-    let players: Vec<_> = (0..3)
-        .map(|index| {
-            let at = [
-                PRESTON_AT[0] + 1.0 + index as f32,
-                PRESTON_AT[1],
-                PRESTON_AT[2],
-            ];
-            player(&content, guid(index), at)
-        })
+    let players: Vec<_> = positions
+        .into_iter()
+        .enumerate()
+        .map(|(index, at)| player(&content, guid(index), at))
         .collect();
     let mut table = Table::new(scratch, &content, &round70_content::reference(), &players)?;
     for index in 0..3 {
@@ -196,8 +198,8 @@ fn pb3_a_planner_click_offers_booking_and_a_far_click_is_silent() {
     let labels: Vec<u32> = rows.iter().map(|(_, label)| *label).collect();
     assert_eq!(
         labels,
-        [422_707, 3_482, 8_075],
-        "private ticket, Friends, Goodbye"
+        [422_707, 3_482, 422_691, 8_075],
+        "private ticket, Friends, member trip, Goodbye"
     );
     // Goodbye closes the window and books nothing.
     let bye = table.send(HOST, &row(300), 2_100);
@@ -206,7 +208,8 @@ fn pb3_a_planner_click_offers_booking_and_a_far_click_is_silent() {
     // A row with no prompt open is not the party's (gameplay answers it as before).
     table.send(HOST, &row(PRIVATE), 2_200);
     assert!(table.server.membership.parties().iter().next().is_none());
-    // From 30 m away the click opens nothing.
+    // Walking out of reach invalidates a previously offered trip, too.
+    assert!(dialog(&table.send(STRANGER, &click(PRESTON), 2_250)).is_some());
     let id = table.server.sessions[&table.keys[STRANGER]].id;
     let far = [PRESTON_AT[0] + 30.0, PRESTON_AT[1], PRESTON_AT[2]];
     let zone = table.server.world.players.get(id).unwrap().zone;
@@ -216,7 +219,87 @@ fn pb3_a_planner_click_offers_booking_and_a_far_click_is_silent() {
         .players
         .update_pose_with_state(id, zone, far, 0.0, 0, 0)
         .unwrap();
+    assert!(!zoned(&table.send(STRANGER, &row(VISIT), 2_270)));
     assert!(dialog(&table.send(STRANGER, &click(PRESTON), 2_300)).is_none());
+
+    // Closing the dialog and waiting it out both invalidate an otherwise valid trip
+    // even when no world tick has run and the member is still beside the planner.
+    table.send(HOST, &click(PRESTON), 2_400);
+    table.send(HOST, &[26, 0, 4, 0], 2_500);
+    assert!(!zoned(&table.send(HOST, &row(VISIT), 2_600)));
+    table.send(HOST, &click(PRESTON), 3_000);
+    assert!(!zoned(&table.send(HOST, &row(VISIT), 63_000)));
+    assert_eq!(state(&table, HOST).position[0], PRESTON_AT[0] + 1.0);
+}
+
+#[test]
+fn pb3_member_trips_reach_all_three_public_venues_without_booking() {
+    let venues = Venues::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content")).unwrap();
+    let planners = [PRESTON, 100_000_003_084, 9_500_000_172];
+    let positions = planners.map(|id| venues.by_planner(id).unwrap().planner_at);
+    let Some(mut table) = table_at("pb3-public", positions) else {
+        return;
+    };
+    for (index, planner) in planners.into_iter().enumerate() {
+        let venue = venues.by_planner(planner).unwrap();
+        let (_, rows) = dialog(&table.send(index, &click(planner), 2_000)).unwrap();
+        assert!(rows.contains(&(VISIT, 422_691)));
+        assert!(zoned(&table.send(index, &row(VISIT), 2_100)));
+        assert_eq!(instance(&table, index), Some(0));
+        let [x, y, z, heading] = venue.spots[0];
+        let arrived = state(&table, index);
+        assert_eq!(arrived.position, [x, y, z]);
+        assert_eq!(arrived.rotation, osfr_tools::party_planner::facing(heading));
+        load(&mut table, index, 2_200);
+        assert!(!zoned(&table.send(index, &row(VISIT), 2_300)));
+    }
+    tick(&mut table, 2_400);
+    assert!(table.server.membership.parties().iter().next().is_none());
+}
+
+#[test]
+fn pb3_public_trips_recheck_membership_and_never_join_a_private_booking() {
+    let Some(mut table) = table("pb3-public-access") else {
+        return;
+    };
+    book(&mut table, PRIVATE, 2_000);
+    let (party, venue) = the_party(&table);
+    load(&mut table, HOST, 2_050);
+    let (_, rows) = dialog(&table.send(GUEST, &click(PRESTON), 2_100)).unwrap();
+    assert!(rows.contains(&(VISIT, 422_691)));
+    table.server.sessions.get_mut(&table.keys[GUEST]).unwrap().is_member = false;
+    assert!(!zoned(&table.send(GUEST, &row(VISIT), 2_150)));
+    let (_, rows) = dialog(&table.send(GUEST, &click(PRESTON), 2_200)).unwrap();
+    assert!(!rows.iter().any(|(response, _)| *response == VISIT));
+    assert!(!zoned(&table.send(GUEST, &row(VISIT), 2_250)));
+    assert_eq!(instance(&table, GUEST), Some(0));
+
+    // A member's direct trip goes to the public copy even during a private booking.
+    table.send(STRANGER, &click(PRESTON), 2_300);
+    assert!(zoned(&table.send(STRANGER, &row(VISIT), 2_350)));
+    load(&mut table, STRANGER, 2_400);
+    let public_spot = state(&table, STRANGER).position;
+    assert_eq!(instance(&table, STRANGER), Some(0));
+    let booked = table.server.membership.parties().get(party).unwrap();
+    assert!(!booked.has_guest(guid(STRANGER)));
+
+    // An invitation still admits the nonmember. Only the private guest returns on host exit.
+    let invite = chat::local_request("realm party invite Beta Tester");
+    table.send(HOST, &invite, 2_500);
+    let origin = state(&table, GUEST);
+    assert!(zoned(&table.send(GUEST, &housing(19, party), 2_600)));
+    assert_eq!(instance(&table, GUEST), Some(venue));
+    table.send(HOST, &chat::local_request("realm party end"), 2_700);
+    tick(&mut table, 2_800);
+    assert!(table.server.membership.parties().get(party).is_none());
+    assert_eq!(instance(&table, GUEST), Some(venue), "still loading");
+    load(&mut table, GUEST, 2_900);
+    tick(&mut table, 3_000);
+    assert!(zoned(&table.drain(GUEST, 3_000)));
+    assert_eq!(instance(&table, GUEST), Some(0));
+    assert_eq!(state(&table, GUEST).position, origin.position);
+    assert_eq!(state(&table, GUEST).rotation, origin.rotation);
+    assert_eq!(state(&table, STRANGER).position, public_spot);
 }
 
 #[test]
@@ -375,6 +458,55 @@ fn pb3_an_invited_guest_lands_in_the_same_instance_and_a_stranger_cannot_enter()
     let joined = table.send(STRANGER, &row(JOIN), 3_600);
     assert!(!zoned(&joined));
     assert_eq!(instance(&table, STRANGER), Some(0));
+}
+
+#[test]
+fn pb3_ignore_revokes_party_join_and_suppresses_stale_accepts_and_declines() {
+    let Some(mut table) = table("pb3-ignore") else {
+        return;
+    };
+    book(&mut table, PRIVATE, 2_000);
+    let (party, _) = the_party(&table);
+    load(&mut table, HOST, 2_500);
+    let invite = chat::local_request("realm party invite Beta Tester");
+    let other = chat::local_request("realm party invite Gamma Tester");
+    assert!(said(&table.send(HOST, &invite, 3_000), "Invited Beta"));
+    assert!(said(&table.send(HOST, &other, 3_100), "Invited Gamma"));
+
+    // A committed 26/30 must also hide the planner's Join row, not just reject 127/19.
+    let mut ignore = vec![26, 0, 30, 0];
+    ignore.extend([0; 12]);
+    for value in [NAMES[HOST], "Tester"] {
+        ignore.extend((value.len() as u32).to_le_bytes());
+        ignore.extend(value.as_bytes());
+    }
+    ignore.push(1);
+    let added = table.send(GUEST, &ignore, 3_200);
+    assert!(added.iter().any(|p| p.starts_with(&[112, 0, 2])));
+    let live = table.server.membership.parties().get(party).unwrap();
+    assert!(!live.is_invited(guid(GUEST)));
+    assert!(live.is_invited(guid(STRANGER)));
+    let (_, rows) = dialog(&table.send(GUEST, &click(PRESTON), 3_300)).unwrap();
+    assert!(!rows.iter().any(|(response, _)| *response == JOIN));
+    *ignore.last_mut().unwrap() = 0;
+    table.send(GUEST, &ignore, 3_400);
+    assert!(!zoned(&table.send(GUEST, &housing(19, party), 3_500)));
+    assert_eq!(instance(&table, GUEST), Some(0));
+
+    // Recheck the live host list even if an invitation survives until a reply arrives.
+    assert!(said(&table.send(HOST, &invite, 3_600), "Invited Beta"));
+    let world = &mut table.server.world;
+    for guest in [guid(GUEST), guid(STRANGER)] {
+        let name = world.identities[&guest].name.clone();
+        world.social.profile_mut(guid(HOST)).unwrap().ignored.insert(guest, name);
+    }
+    assert!(!zoned(&table.send(GUEST, &housing(19, party), 3_700)));
+    assert_eq!(instance(&table, GUEST), Some(0));
+    table.send(STRANGER, &housing(16, party), 3_800);
+    assert!(!said(&table.drain(HOST, 3_800), "declined your party invitation"));
+    let live = table.server.membership.parties().get(party).unwrap();
+    assert!(!live.is_invited(guid(GUEST)));
+    assert!(!live.is_invited(guid(STRANGER)));
 }
 
 #[test]

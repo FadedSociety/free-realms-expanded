@@ -468,11 +468,11 @@ fn dewey_learns_warrior_through_the_npc_menu() {
         Value::from(WARRIOR)
     );
 
-    // The same choice again is refused with a line and changes nothing.
+    // The inactive job is learned: a fresh menu drops the option, a stale choice is inert.
     let learned_state = save_bytes(&gateway);
-    click(&mut gateway, DEWEY, 3_000);
-    let again = choose(&mut gateway, DEWEY, choice, 3_100).unwrap();
-    assert!(said(&bodies(&again), "already know"));
+    let menu = click(&mut gateway, DEWEY, 3_000);
+    assert!(option_with_label(&menu, BECOME_A_WARRIOR).is_none());
+    let _ = choose(&mut gateway, DEWEY, choice, 3_100);
     assert_eq!(save_bytes(&gateway), learned_state);
 
     // A second player under rank is refused and does not disturb the first player.
@@ -639,12 +639,11 @@ fn warrior_unlock_survives_reload() {
         "the unlock and starter grant live in the save"
     );
 
-    // Selecting Learn again after reload is AlreadyKnown and grants nothing new.
+    // Reload does not restore the lesson or grant anything new.
     let before = save_bytes(&reloaded);
     let menu = click(&mut reloaded, DEWEY, 3_000);
-    let choice = option_with_label(&menu, BECOME_A_WARRIOR).expect("the trainer still offers it");
-    let again = choose(&mut reloaded, DEWEY, choice, 3_100).unwrap();
-    assert!(said(&bodies(&again), "already know"));
+    assert!(option_with_label(&menu, BECOME_A_WARRIOR).is_none());
+    let _ = choose(&mut reloaded, DEWEY, choice, 3_100);
     assert_eq!(save_bytes(&reloaded), before);
     if starter.is_empty() {
         assert_eq!(equipped(&reloaded, WARRIOR), 0);

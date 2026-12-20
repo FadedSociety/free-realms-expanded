@@ -5185,9 +5185,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        3.81,
-        40.745,
-        1110.71
+        4.56,
+        40.973,
+        1112.01
       ],
       "position_w": null,
       "rotation": [
@@ -5212,7 +5212,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) By the Shrouded Glade Warpstone (spawn 100000002163 at (4.1, 42.0, 1117.7)), where the wiki puts him ('in front of the Warpstone in Shrouded Glade', Quest:Trapped and Alone); 3 m from it on the terrain, clear of the people drawn around it. Not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 4.0 m west from [3.81, 41.28, 1114.71] to [3.81, 40.745, 1110.71], world editor /api/probe: stand.y 40.745 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) By the Shrouded Glade Warpstone (spawn 100000002163 at (4.1, 42.0, 1117.7)), where the wiki puts him ('in front of the Warpstone in Shrouded Glade', Quest:Trapped and Alone); 3 m from it on the terrain, clear of the people drawn around it. Not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 4.0 m west from [3.81, 41.28, 1114.71] to [3.81, 40.745, 1110.71], world editor /api/probe: stand.y 40.745 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 1.5 m from [3.81, 40.745, 1110.71] to [4.56, 40.973, 1112.01] to clear node:388 (rabbit). Studio /api/probe terrain, 6.4 deg, 8/8 directions open. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -5782,6 +5782,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3958570,
+          "title": "Hidden in Mugwort's Hollow",
+          "title_string_id": 90572,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_hidden_in_mugwort_s_hollow_273ef2.html: Ceard Bauchlog after Feel Better Flowers; member with a combat job at level 15. Two Druid Stones each in the frog, snake and warthog areas."
+            }
+          ]
+        },
+        {
           "quest_id": 3955824,
           "title": "Foreign Lumber",
           "title_string_id": 91044,
@@ -5800,7 +5812,8 @@
       ],
       "quest_ids_given": [
         3000062,
-        3955824
+        3955824,
+        3958570
       ],
       "quests_given_text": [
         "The potion and flower chain (see #Quest index): Potions for the Arch Druid (\"Ceard wants you to get a potion from Perci in Shrouded Glade.\" 1497227789; \"Acquire a potion from Perci in Shrouded Glade for Ceard Bauchlog.\" 1704034030; \"Deliver the potion to Ceard Bauchlog\" 866291283); receives Edvard's rare flower (\"Deliver the rare flower to Elder Ceard Bauchlog in Shrouded Glade.\" 1367967653); Power stones from Mugwort's Hollow (\"Retrieve power stones from Mugwort's Hollow for Ceard Bauchlog.\" 1454045340; \"The power stones can be found within Mugwort's Hollow to the west of Shrouded Glade.\" 4097395734; dungeon Mugwort's Hollow); Lumber scouting (2239618292; scouts the area west of the Blackspore warpstone and near Farmer Brambleback's farm in Briarwood); Clear the Misty Mountain path (\"Some nasty critters are blocking the path through Misty Mountain that the druids of Shrouded Glade use to perform their rites.\" 3536529370; dungeon Misty Mountain). A recommendation line: \"Ceard Bauchlog recognizes your potential, and recommends that you offer your services to Queen Valerian.\" (4208462784)."
@@ -6273,6 +6286,18 @@
           ]
         },
         {
+          "quest_id": 3953324,
+          "title": "Something to Snack On",
+          "title_string_id": 389648,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Something to Snack On (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_something_to_snack_on_465966)."
+            }
+          ]
+        },
+        {
           "quest_id": 3953315,
           "title": "Snow Place Like Home",
           "title_string_id": 389883,
@@ -6288,6 +6313,7 @@
       "quest_ids_given": [
         3950348,
         3953323,
+        3953324,
         3953315
       ],
       "quests_given_text": [
@@ -9249,7 +9275,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The client does not name the town here, and a tournament line puts \"Dalar vs. Kimmy - Snowhill - Luca's Lounge\" (798405251). Video: nameplate with the title \"Checkers & Chess\" and the Shrouded Glade Warpstone prompt (O2CxtPU7yb0/00024, 3zu01m-iE8k/00010). One weak source for the place; see Conflicts 12."
+        "The tournament line \"Dalar vs. Kimmy - Snowhill - Luca's Lounge\" (798405251) is not his ordinary location. 3zu01m-iE8k/00010 shows the Shrouded Glade Warpstone prompt and two separate 9 m markers: Dalar (green) and Checkers & Chess (purple). Their overlapping labels in O2CxtPU7yb0/00024 are not a subtitle."
       ],
       "quests_given": [],
       "quest_ids_given": [
@@ -12420,9 +12446,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -3.79,
-        40.151,
-        1112.06
+        -10.86,
+        40.195,
+        1119.13
       ],
       "position_w": null,
       "rotation": [
@@ -12442,7 +12468,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.4 m north-west from [-4.78733, 41.038, 1113.059406] to [-3.79, 40.151, 1112.06], world editor /api/probe: stand.y 40.151 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.4 m north-west from [-4.78733, 41.038, 1113.059406] to [-3.79, 40.151, 1112.06], world editor /api/probe: stand.y 40.151 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 10 m from [-3.79, 40.151, 1112.06] to [-10.86, 40.195, 1119.13] to clear node:389 (rabbit). Studio /api/probe terrain, 8.5 deg, 8/8 directions open. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -17020,10 +17046,25 @@
       "location_evidence": [
         "\"Erid Torridwick can be found collecting samples near the Academy in Shrouded Glade.\" (2583123864). Video: nameplate beside Suni (T1Gie2A5nEE/00034) and Liza Lemongrass and Dalar (O2CxtPU7yb0/00016)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958571,
+          "title": "Science Experiment",
+          "title_string_id": 90474,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_science_experiment_824fba.html: Erid Torridwick; members at any combat job level. Collect eight Rare Flowers beyond the toad area; no boss victory required."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958571
+      ],
       "quests_given_text": [
-        "A delivery stop (\"Deliver to Erid Torridwick\" 3480949357; \"Return to Erid in Shrouded Glade\" 460271406). Quest not matched."
+        "Science Experiment: collect plant specimens in Mugwort’s Hollow and return to Erid (90566–70)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -17256,28 +17297,20 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 67; source cell: [client] [video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 67; source cell: [client] [video]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_science_experiment_824fba.html: Erid Torridwick; members at any combat job level. Collect eight Rare Flowers beyond the toad area; no boss victory required."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local quest key 3958571 for Global.Text 90474."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 67; source cell: [client] [video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 67; source cell: [client] [video]"
+            "evidence": "Global.Text Science Experiment: collect plant specimens in Mugwort’s Hollow and return to Erid (90566–70)."
           }
         ],
         "quests_accepted": [
@@ -17399,11 +17432,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:189; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1422 (ModelId=468, ModelFileName=fairy_druid_m.adr, NameId=45405)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 91725 asks about outstanding samples; the offer and hand-in are 90473 and 90476. No separate idle greeting identified."
+          }
         ]
       },
       "heading": 2.095556,
       "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_file_name": "fairy_druid_m.adr",
+      "greeting_reason": "91725 asks about outstanding samples; the offer and hand-in are 90473 and 90476. No separate idle greeting identified."
     },
     {
       "npc_id": 9500000682,
@@ -26108,6 +26148,7 @@
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": "Power Punch Brawler set (shoulderpads, pants, helmet, gloves, boots, jacket); Flair Shard of Prosperity; Power Shard and Necklace of Vitality V; Ring of Regeneration V; Atlas Hammers of Rage, Dirt Kick, Cheapshot, Rumbling and Sweeps.",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
         "Power Punch Brawler set (shoulderpads, pants, helmet, gloves, boots, jacket); Flair Shard of Prosperity; Power Shard and Necklace of Vitality V; Ring of Regeneration V; Atlas Hammers of Rage, Dirt Kick, Cheapshot, Rumbling and Sweeps."
@@ -26382,6 +26423,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part E. Gear merchants, row 108; source cell: [client name] [wiki McMann, Merchants]"
+          }
+        ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 4:06-4:50: McMann merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
           }
         ],
         "vendor_stock_reason": [
@@ -30817,6 +30868,18 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3958592,
+          "title": "A Hound Ate My Homework!",
+          "title_string_id": 92531,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: A Hound Ate My Homework! (df5be1c4): retrieve 15 homework pages from Corrupted Hounds in Vale of the Ancients. Return to Sera Bella in Shrouded Glade for 24 coins."
+            }
+          ]
+        },
+        {
           "quest_id": 3956066,
           "title": "In the Name of Science",
           "title_string_id": 389643,
@@ -30838,7 +30901,8 @@
         }
       ],
       "quest_ids_given": [
-        3956066
+        3956066,
+        3958592
       ],
       "quests_given_text": [
         "Rescue Shelby (needs fish oil from Robgoblin Creek, duck feathers and jars: \"Take the jars of fish oil to Sera Bella in Shrouded Glade.\" 3839857954; \"pluck some feathers from a few unsuspecting ducks. They waddle around Shrouded Glade, usually away from the academy.\" 2735039072; \"Take the duck feathers back to Sera Bella in Shrouded Glade.\" 1014469575); A Hound Ate My Homework! (title ucdt 2321938079 / ugdt 36332524; \"Sera was attacked by some hounds while collecting samples for a science project ... venture into the Vale of the Ancients and retrieve her homework.\" 2924794630; \"Take the homework back to Sera Bella in Shrouded Glade.\" 1436517312)."

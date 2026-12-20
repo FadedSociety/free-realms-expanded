@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 141040,
   "description_id": 141113,
-  "icon_id": 311,
+  "icon_id": 681,
   "difficulty": 2,
   "entry": {
     "min_combat_level": 3,
@@ -19,18 +19,14 @@
     }
   },
   "place": {
-    "zone": 1246,
-    "arena": "bw_random_encounter_02",
-    "arrive": [
-      138.48,
-      1.35,
-      138.04
-    ],
-    "exit_door": [
-      151.89,
-      0.26,
-      144.61
-    ]
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [163, 0.53, 153],
+    "heading": [-0.565, 0, -0.825],
+    "exit_door": [134, -0.93, 173],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 3,
@@ -47,915 +43,99 @@
   },
   "kinds": {
     "b5_corrupted_floren": {
-      "definition_id": 1408201,
-      "name": "Corrupted Floren",
-      "name_id": 141109,
-      "model_id": 134,
-      "rank": "normal"
-    },
-    "floren_leafling": {
-      "definition_id": 1300701,
-      "name": "Floren Leafling",
-      "name_id": 442606,
-      "model_id": 134,
-      "rank": "normal"
+      "definition_id": 1408201, "name": "Corrupted Floren", "name_id": 141109,
+      "model_id": 134, "texture_alias": "Default3", "nameplate": "normal",
+      "rank": "normal", "max_health": 2900,
+      "behaviour": {
+        "notice": 18, "move_speed": 5,
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {"id": "notice", "when": {"player_within": {"m": 18}}, "do": [
+            {"stance": {"move": "chase", "attack": "melee"}},
+            {"attack": {"id": "floren_bolt"}}
+          ]},
+          {"id": "cast", "when": {"every": {"ms": 8000}}, "if": [{"target_beyond": 4}, {"target_within": 18}], "do": [{"attack": {"id": "floren_bolt"}}]}
+        ]
+      }
     },
     "natures_essence": {
-      "definition_id": 1408211,
-      "name": "Nature's Essence",
-      "name_id": 141110,
-      "model_id": 271,
-      "rank": "object",
-      "side": "ally"
+      "definition_id": 1408211, "name": "Nature's Essence", "name_id": 141110,
+      "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden",
+      "interact": {"goal": "nature", "cursor": 17, "single_use": true},
+      "death_effect_id": 195
     },
     "natures_flower": {
-      "definition_id": 1408212,
-      "name": "Flower",
-      "name_id": 10468,
-      "model_id": 245,
-      "rank": "object",
-      "side": "ally"
+      "definition_id": 1408212, "name": "Flower", "name_id": 10468,
+      "model_id": 245, "rank": "object", "side": "ally", "nameplate": "hidden"
     }
   },
   "actors": {
-    "essence_1": {
-      "definition": "natures_essence",
-      "at": [
-        139.17,
-        2.0,
-        118.9
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_1"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_1": {
-      "definition": "natures_flower",
-      "at": [
-        140.17,
-        2.0,
-        118.9
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_1"
-      ]
-    },
-    "essence_2": {
-      "definition": "natures_essence",
-      "at": [
-        118.34,
-        2.29,
-        123.92
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_2"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_2": {
-      "definition": "natures_flower",
-      "at": [
-        119.34,
-        2.29,
-        123.92
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_2"
-      ]
-    },
-    "essence_3": {
-      "definition": "natures_essence",
-      "at": [
-        124.33,
-        2.84,
-        128.26
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_3"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_3": {
-      "definition": "natures_flower",
-      "at": [
-        125.33,
-        2.84,
-        128.26
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_3"
-      ]
-    },
-    "essence_4": {
-      "definition": "natures_essence",
-      "at": [
-        149.7,
-        -0.86,
-        176.8
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_4"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_4": {
-      "definition": "natures_flower",
-      "at": [
-        150.7,
-        -0.86,
-        176.8
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_4"
-      ]
-    },
-    "essence_5": {
-      "definition": "natures_essence",
-      "at": [
-        121.71,
-        1.2,
-        141.03
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_5"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_5": {
-      "definition": "natures_flower",
-      "at": [
-        122.71,
-        1.2,
-        141.03
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_5"
-      ]
-    },
-    "essence_6": {
-      "definition": "natures_essence",
-      "at": [
-        151.88,
-        -1.65,
-        183.28
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_6"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_6": {
-      "definition": "natures_flower",
-      "at": [
-        152.88,
-        -1.65,
-        183.28
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_6"
-      ]
-    },
-    "essence_7": {
-      "definition": "natures_essence",
-      "at": [
-        145.95,
-        -0.19,
-        168.66
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_7"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_7": {
-      "definition": "natures_flower",
-      "at": [
-        146.95,
-        -0.19,
-        168.66
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_7"
-      ]
-    },
-    "essence_8": {
-      "definition": "natures_essence",
-      "at": [
-        158.35,
-        0.4,
-        146.09
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_8"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_8": {
-      "definition": "natures_flower",
-      "at": [
-        159.35,
-        0.4,
-        146.09
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_8"
-      ]
-    },
-    "essence_9": {
-      "definition": "natures_essence",
-      "at": [
-        181.96,
-        1.49,
-        156.01
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_9"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_9": {
-      "definition": "natures_flower",
-      "at": [
-        182.96,
-        1.49,
-        156.01
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_9"
-      ]
-    },
-    "essence_10": {
-      "definition": "natures_essence",
-      "at": [
-        162.14,
-        1.18,
-        157.96
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_10"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_10": {
-      "definition": "natures_flower",
-      "at": [
-        163.14,
-        1.18,
-        157.96
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_10"
-      ]
-    },
-    "essence_11": {
-      "definition": "natures_essence",
-      "at": [
-        159.45,
-        0.45,
-        149.48
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_11"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_11": {
-      "definition": "natures_flower",
-      "at": [
-        160.45,
-        0.45,
-        149.48
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_11"
-      ]
-    },
-    "essence_12": {
-      "definition": "natures_essence",
-      "at": [
-        146.48,
-        1.35,
-        148.04
-      ],
-      "dormant": true,
-      "tags": [
-        "essence",
-        "essence_12"
-      ],
-      "pose": {
-        "animation": 1,
-        "effect": 5671
-      }
-    },
-    "flower_12": {
-      "definition": "natures_flower",
-      "at": [
-        147.48,
-        1.35,
-        148.04
-      ],
-      "dormant": true,
-      "tags": [
-        "flower_12"
-      ]
-    }
+    "floren_01": {"definition": "b5_corrupted_floren", "at": [150, 0.54, 134]},
+    "floren_02": {"definition": "b5_corrupted_floren", "at": [133, 0.78, 126]},
+    "floren_03": {"definition": "b5_corrupted_floren", "at": [112, 1.21, 138]},
+    "floren_04": {"definition": "b5_corrupted_floren", "at": [131, -0.51, 161]},
+    "floren_05": {"definition": "b5_corrupted_floren", "at": [103, 0.93, 162]},
+    "floren_06": {"definition": "b5_corrupted_floren", "at": [119, -0.46, 179]},
+    "floren_07": {"definition": "b5_corrupted_floren", "at": [122, 0.42, 202]},
+    "floren_08": {"definition": "b5_corrupted_floren", "at": [146, -0.4, 203]},
+    "floren_09": {"definition": "b5_corrupted_floren", "at": [148, -0.09, 176]},
+    "floren_10": {"definition": "b5_corrupted_floren", "at": [171, 0.82, 176]},
+    "essence_1": {"definition": "natures_essence", "at": [154, 1.21, 136], "dormant": true, "pose": {"effect": 5671}},
+    "essence_2": {"definition": "natures_essence", "at": [133, 0.62, 129], "dormant": true, "pose": {"effect": 5671}},
+    "essence_3": {"definition": "natures_essence", "at": [114, 1.56, 130], "dormant": true, "pose": {"effect": 5671}},
+    "essence_4": {"definition": "natures_essence", "at": [119, -0.12, 177], "dormant": true, "pose": {"effect": 5671}},
+    "essence_5": {"definition": "natures_essence", "at": [123, 0.36, 197], "dormant": true, "pose": {"effect": 5671}},
+    "essence_6": {"definition": "natures_essence", "at": [149, -0.14, 199], "dormant": true, "pose": {"effect": 5671}},
+    "essence_7": {"definition": "natures_essence", "at": [147, -0.4, 173], "dormant": true, "pose": {"effect": 5671}},
+    "essence_8": {"definition": "natures_essence", "at": [131, -0.55, 164], "dormant": true, "pose": {"effect": 5671}},
+    "essence_9": {"definition": "natures_essence", "at": [170, 0.93, 174], "dormant": true, "pose": {"effect": 5671}},
+    "essence_10": {"definition": "natures_essence", "at": [104, 1.1, 158], "dormant": true, "pose": {"effect": 5671}},
+    "essence_11": {"definition": "natures_essence", "at": [115, -0.34, 167], "dormant": true, "pose": {"effect": 5671}},
+    "essence_12": {"definition": "natures_essence", "at": [148, -0.23, 151], "dormant": true, "pose": {"effect": 5671}},
+    "flower_1": {"definition": "natures_flower", "at": [155, 1.26, 136], "dormant": true},
+    "flower_2": {"definition": "natures_flower", "at": [134, 0.64, 129], "dormant": true},
+    "flower_3": {"definition": "natures_flower", "at": [115, 1.62, 130], "dormant": true},
+    "flower_4": {"definition": "natures_flower", "at": [120, -0.11, 177], "dormant": true},
+    "flower_5": {"definition": "natures_flower", "at": [124, 0.42, 197], "dormant": true},
+    "flower_6": {"definition": "natures_flower", "at": [150, -0.16, 199], "dormant": true},
+    "flower_7": {"definition": "natures_flower", "at": [148, -0.47, 173], "dormant": true},
+    "flower_8": {"definition": "natures_flower", "at": [132, -0.54, 164], "dormant": true},
+    "flower_9": {"definition": "natures_flower", "at": [171, 0.88, 174], "dormant": true},
+    "flower_10": {"definition": "natures_flower", "at": [105, 1, 158], "dormant": true},
+    "flower_11": {"definition": "natures_flower", "at": [116, -0.34, 167], "dormant": true},
+    "flower_12": {"definition": "natures_flower", "at": [149, -0.2, 151], "dormant": true}
   },
-  "points": {
-    "w1_b5_corrupted_floren": [
-      [
-        137.17,
-        2.0,
-        118.9
-      ],
-      [
-        116.34,
-        2.29,
-        123.92
-      ],
-      [
-        122.33,
-        2.84,
-        128.26
-      ]
-    ],
-    "w2_b5_corrupted_floren": [
-      [
-        147.7,
-        -0.86,
-        176.8
-      ],
-      [
-        119.71,
-        1.2,
-        141.03
-      ]
-    ],
-    "w2_floren_leafling": [
-      [
-        149.88,
-        -1.65,
-        183.28
-      ],
-      [
-        143.95,
-        -0.19,
-        168.66
-      ]
-    ],
-    "w3_b5_corrupted_floren": [
-      [
-        156.35,
-        0.4,
-        146.09
-      ],
-      [
-        179.96,
-        1.49,
-        156.01
-      ],
-      [
-        160.14,
-        1.18,
-        157.96
-      ],
-      [
-        157.45,
-        0.45,
-        149.48
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_corrupted_floren",
-          "count": 3,
-          "at": "w1_b5_corrupted_floren"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_corrupted_floren",
-          "count": 2,
-          "at": "w2_b5_corrupted_floren"
-        },
-        {
-          "definition": "floren_leafling",
-          "count": 2,
-          "at": "w2_floren_leafling"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "b5_corrupted_floren",
-          "count": 4,
-          "at": "w3_b5_corrupted_floren"
-        }
-      ]
-    }
-  ],
+  "points": {},
+  "waves": [],
   "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 141115,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "nature",
-      "kind": "free",
-      "text_id": 141120,
-      "target": {
-        "tag": "essence"
-      },
-      "count": 10,
-      "bonus": true
-    }
+    {"id": "waves", "kind": "defeat", "text_id": 141115, "target": {"definition": "b5_corrupted_floren"}, "primary": true},
+    {"id": "nature", "kind": "destroy", "text_id": 141120, "target": {"definition": "natures_essence"}, "count": 10, "bonus": true}
   ],
   "script": [
-    {
-      "id": "essence_1",
-      "when": {
-        "clock": {
-          "ms": 6000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_1",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_1"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_2",
-      "when": {
-        "clock": {
-          "ms": 15000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_2",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_2"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_3",
-      "when": {
-        "clock": {
-          "ms": 24000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_3"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_3",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_3"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_3"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_4",
-      "when": {
-        "clock": {
-          "ms": 33000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_4"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_4",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_4"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_4"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_5",
-      "when": {
-        "clock": {
-          "ms": 42000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_5"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_5",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_5"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_5"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_6",
-      "when": {
-        "clock": {
-          "ms": 51000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_6"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_6",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_6"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_6"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_7",
-      "when": {
-        "clock": {
-          "ms": 60000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_7"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_7",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_7"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_7"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_8",
-      "when": {
-        "clock": {
-          "ms": 69000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_8"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_8",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_8"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_8"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_9",
-      "when": {
-        "clock": {
-          "ms": 78000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_9"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_9",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_9"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_9"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_10",
-      "when": {
-        "clock": {
-          "ms": 87000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_10"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_10",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_10"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_10"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_11",
-      "when": {
-        "clock": {
-          "ms": 96000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_11"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_11",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_11"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_11"
-          }
-        }
-      ]
-    },
-    {
-      "id": "essence_12",
-      "when": {
-        "clock": {
-          "ms": 105000
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "essence_12"
-          }
-        }
-      ]
-    },
-    {
-      "id": "bloom_12",
-      "when": {
-        "tag_dead": {
-          "tag": "essence_12"
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "flower_12"
-          }
-        }
-      ]
-    }
+    {"id": "essence_1", "when": {"clock": {"ms": 4000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_1"}}]},
+    {"id": "essence_2", "when": {"clock": {"ms": 14000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_2"}}]},
+    {"id": "essence_3", "when": {"clock": {"ms": 26000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_3"}}]},
+    {"id": "essence_4", "when": {"clock": {"ms": 40000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_4"}}]},
+    {"id": "essence_5", "when": {"clock": {"ms": 54000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_5"}}]},
+    {"id": "essence_6", "when": {"clock": {"ms": 68000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_6"}}]},
+    {"id": "essence_7", "when": {"clock": {"ms": 82000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_7"}}]},
+    {"id": "essence_8", "when": {"clock": {"ms": 96000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_8"}}]},
+    {"id": "essence_9", "when": {"clock": {"ms": 110000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_9"}}]},
+    {"id": "essence_10", "when": {"clock": {"ms": 122000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_10"}}]},
+    {"id": "essence_11", "when": {"clock": {"ms": 138000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_11"}}]},
+    {"id": "essence_12", "when": {"clock": {"ms": 148000}}, "once": true, "do": [{"wake": {"tag": "actor:essence_12"}}]},
+    {"id": "bloom_1", "when": {"tag_dead": {"tag": "actor:essence_1"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_1"}}]},
+    {"id": "bloom_2", "when": {"tag_dead": {"tag": "actor:essence_2"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_2"}}]},
+    {"id": "bloom_3", "when": {"tag_dead": {"tag": "actor:essence_3"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_3"}}]},
+    {"id": "bloom_4", "when": {"tag_dead": {"tag": "actor:essence_4"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_4"}}]},
+    {"id": "bloom_5", "when": {"tag_dead": {"tag": "actor:essence_5"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_5"}}]},
+    {"id": "bloom_6", "when": {"tag_dead": {"tag": "actor:essence_6"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_6"}}]},
+    {"id": "bloom_7", "when": {"tag_dead": {"tag": "actor:essence_7"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_7"}}]},
+    {"id": "bloom_8", "when": {"tag_dead": {"tag": "actor:essence_8"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_8"}}]},
+    {"id": "bloom_9", "when": {"tag_dead": {"tag": "actor:essence_9"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_9"}}]},
+    {"id": "bloom_10", "when": {"tag_dead": {"tag": "actor:essence_10"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_10"}}]},
+    {"id": "bloom_11", "when": {"tag_dead": {"tag": "actor:essence_11"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_11"}}]},
+    {"id": "bloom_12", "when": {"tag_dead": {"tag": "actor:essence_12"}}, "once": true, "do": [{"wake": {"tag": "actor:flower_12"}}]}
   ],
   "rewards": {
     "coins": 25,
@@ -1151,45 +331,14 @@
     "wheel_coins": 8
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 141040 'Feisty Floren!' (title), 141113 (card), objective 141115; icon 311."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Starter at [-611.09, -2.75, -689.03]: BJX fork Battles.lua:87 (BJX fork Npcs.json Id 46260, floren.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 95: scene bw_random_encounter_02, entry, exit, 3 waves, 11 spawns ({'Corrupted Floren': 9, 'Floren Leafling': 2})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 95 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1246 is the entrances table's row for bw_random_encounter_02. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) b5_corrupted_floren: kill-credit id 1408201; body and name from the BJX fork's Npcs.json Id 46162 (floren.adr, name id 141109), the fork's choice, not a captured one."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own, from our guide record data/content/dungeons/feisty_floren.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "Feisty Floren! (FR Battle), fanbyte: goals 'Defeat the Floren!', 'Bonus: Restore Nature!', 'Don't get knocked out 3 times!'; tip: 'For the bonus of restoring nature, you must click the various green floating globes you find throughout the battle instance. They spawn periodically throughout the fight in random locations, and will continue to spawn after all mobs have been defeated. Clicking on the green globes will result in the bonus counter being advanced, and a beautiful flower appears nearby.'"
-    },
-    {
-      "kind": "video",
-      "evidence": "Yoxys3l0-vg (lab/video-archive/out): the Goals panel reads 'Defeat the Floren!' and 'Bonus: Restore Nature! - 3/10', then 8/10, then both done; small glowing green globes float over the clearing, a green burst where one is clicked, and blue-petalled flowers."
-    },
-    {
-      "kind": "client",
-      "evidence": "Global.Text 141110 'Nature's Essence' (the globe), 141120 'Restore Nature!' (the bonus), 141118 'Destroy the Nature's Essence bubbles to restore the land.', 10468 'Flower'. ActorCompositeEffectDefinitions.xml 5671 PFX_globe_green_fairy-cast_loop."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) A75, 2026-11-30: twelve Nature's Essence globes (an invisible cube wearing the green fairy-cast globe, 5671) appear one every 9 s from 6 s on, at the fork's own spawn spots 2 m aside (walkable), whatever the fight is doing; a click frees one (the bonus, 10 of them) and wakes a flower (sg_fairy_flora_01_flower01.adr) a metre away. The spots, the rhythm and the flower's body are ours."
-    }
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds), shared by encounter family; original binding unconfirmed."},
+    {"kind": "client", "evidence": "2014 Global.Text 141040 Feisty Floren!, 141113 card, 141109 Corrupted Floren, 141115 Defeat the Floren!, 141120 Restore Nature!, 141110 Nature's Essence, 141118 Destroy the Nature's Essence bubbles to restore the land., 10468 Flower. Icon 311."},
+    {"kind": "reference", "evidence": "BJX Battles.lua:87 and Npcs.json 46260 locate the overworld starter; entrances.json carries its floor height. Battles.json 95's Briarwood scene and 9 Corrupted Floren + 2 Leaflings in three waves conflict with the filmed clearing."},
+    {"kind": "video", "evidence": "Yoxys3l0-vg 0-4s: ten simultaneous red contacts. Eight remain at 18s, five at 52s, three at 76s, two at 98s and one at 110s. Corrupted Floren labels and pink-purple faces with dark leaves throughout. 6-8s and 66s: green cast; 22/34/50s: green hit ring without bonus progress."},
+    {"kind": "reconstructed", "evidence": "(R) Registered the opening minimap against sg_random_encounter_clearing tiles (+X north, +Z east, about 0.54 video pixels/m); arrival, exit and actor XZ are estimates, Y from the clearing terrain. Model 134 floren.adr Default3 (floren_briarwood.dds) is the visual match. The notice radius, solo HP and spell cadence are tuned, not captured. 1408201 is the Corrupted Floren kill credit."},
+    {"kind": "wiki", "evidence": "Feisty Floren! (FR Battle), Fanbyte, 2010-01-15: avoid three knockouts. Restore Nature by clicking green floating globes. They appear periodically in random locations even after the enemies die; each click advances the counter and produces a flower."},
+    {"kind": "video", "evidence": "Yoxys3l0-vg: first globe visible at 4s, bonus at 3/10 by 42s and 9/10 by 124s. Last Floren falls at 134s; exit visible at 136s. Globe at 144s, green burst and bonus completion at 146s, another globe at 148s; exit taken at 152-154s."},
+    {"kind": "reconstructed", "evidence": "(R) Twelve independent clock slots approximate the filmed route, not the original random generator. Each single-use bubble carries 5671 PFX_globe_green_fairy-cast_loop; destroying it plays 195 PFX_glow-leaves_green_explode and reveals a nearby sg_fairy_flora_01_flower01.adr. Visual matches, not a captured effect or model assignment."},
+    {"kind": "wiki", "evidence": "data/content/dungeons/feisty_floren.json: later class-specific prize wheels and 8-coin slot retained. The guide lists 119 stars; the 2009 film at 162s shows a different result (74 stars, 99 coins). Neither replaces the local battle's base XP, coins or score settings."}
   ]
 }

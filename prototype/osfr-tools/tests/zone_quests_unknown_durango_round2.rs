@@ -1,10 +1,8 @@
 //! T677: zone quests round 2 for the rows with no settled zone and for Durango Zoo
-//! (`lab/references/quest-lines/wiring/zone-quests-matched/{unknown,durango-zoo}.json`). One of
-//! the 15 `wireable_by_match` rows runs end to end on this tip and is enabled: Silverray's
-//! `Miner: Minor Mix-Up` (3100021, quest-lines/quests.json q3100021), which sends the player to
-//! Ramberry twice and back to Silverray. The other fourteen need a mechanic or an NPC the server
-//! lacks (the Brawler pair by the lead's decision); `the_other_rows_stay_off` pins them so a row
-//! that gains objectives has to be re-checked (reasons in `notes/Autopilot/T677.md`).
+//! (`lab/references/quest-lines/wiring/zone-quests-matched/{unknown,durango-zoo}.json`).
+//! Silverray's Minor Mix-Up sends the player to Ramberry twice and back.
+//! Other routes, including the zoo investigation, have their own chain tests.
+//! Re-check each remaining blocker when its producer becomes available.
 //!
 //! Every packet goes through the production router (`Gameplay::handle_in_world`) via the shared
 //! walkers in `tests/support/npc_quest_chain.rs`: 26/8 -> 26/10 -> 26/6 offer (49/1, decoded with
@@ -169,19 +167,15 @@ fn the_wrong_job_and_a_missing_errand_change_nothing() {
     }
 }
 
-/// The rows of the two matched files that stay disabled, each with the reason it cannot run on
-/// this tip (`notes/Autopilot/T677.md`): Brawler by the lead's decision; the rest need a mechanic
-/// or NPC row the server lacks. A row that gains objectives has to be re-checked.
+/// The remaining errands need a mechanic or NPC the server lacks.
 #[test]
 fn the_other_rows_stay_off() {
     for id in [
-        3_030_022, 3_030_036, // Brawler contracts (lead decision)
         // 3_060_007 Demo Derby: Routine Maintenance went live in the round-4 batch (derby 606).
         3_070_023, 3_070_045, // Fisherman: no disguise or treasure catch
-        3_090_024, // Medic: rescue targets
         // Ninja: Real Ultimate Power (the hermit's book) went live in L1223 through Misty Mountain.
         3_140_027, 3_140_030, // Soccer Star: no mechanic, no game 328
-        3_010_022, 3_010_023, // Archer, Durango Zoo: smuggler trigger, Chef-only harvest
+
     ] {
         let quest = shipped_quest(id);
         assert!(!quest.enabled, "quest {id} is enabled, not blocked");

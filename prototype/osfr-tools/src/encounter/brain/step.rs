@@ -47,14 +47,23 @@ pub struct Memory {
     pub flags: Flags,
     /// An attack ordered by a rule or the fight, used at the enemy's next move.
     pub ordered: Option<String>,
+    /// Which way along the pre-combat patrol the actor is walking.
+    pub(crate) patrol_leg: Option<usize>,
+    pub(crate) returning_home: bool,
     /// Position and heading last sent for an in-reach fighter. Runtime only, like its stance.
     pub(crate) combat_pose: Option<([f32; 3], [f32; 3])>,
+    /// Arena victim and end of the current attack cycle, for combat-locked interactions.
+    pub(crate) attacking: Option<(u64, u64)>,
+    /// Next waypoint on this actor's current patrol loop.
+    pub(in crate::encounter) route_leg: Option<usize>,
     /// The last `target` rule.
     pub target_rule: Option<TargetRule>,
     /// It gave up (`yield`): it stands as an NPC and decides nothing more.
     pub yielded: bool,
     /// `revive`: it lies down until then, deciding nothing and taking no damage.
     pub down_until: u64,
+    /// Only a delayed revival needs to restore its standing pose.
+    pub(crate) prone: bool,
     /// It came in mid-fight (a wave, a woken sleeper) or was hit, so it goes for the player
     /// anywhere inside its chase limit, not only inside its notice radius.
     pub alert: bool,
@@ -128,7 +137,14 @@ impl Memory {
         self.stance.as_ref().unwrap_or(&program.stance)
     }
 
+    pub(in crate::encounter) fn has_stance_override(&self) -> bool {
+        self.stance.is_some()
+    }
+
     pub fn set_stance(&mut self, stance: Stance) {
+        if self.stance.as_ref().is_none_or(|old| old.movement != stance.movement) {
+            self.route_leg = None;
+        }
         self.stance = Some(stance);
     }
 
@@ -161,7 +177,7 @@ impl Memory {
 /// and its attack after the wait.
 fn emit(m: &mut Memory, act: Act, now: u64, out: &mut Vec<Act>) {
     match &act {
-        Act::Stance(stance) => m.stance = Some(stance.clone()),
+        Act::Stance(stance) => m.set_stance(stance.clone()),
         Act::Phase(n) => m.phase = *n,
         Act::Telegraph { say, ms, attack } => {
             out.push(Act::Say(say.clone()));
@@ -225,10 +241,13 @@ fn triggered(rule: &Rule, memory: &mut RuleMemory, e: &Events, v: &View) -> bool
             let due = *memory
                 .due
                 .get_or_insert(start.saturating_add(first_ms.unwrap_or(*ms)));
-            if now >= due {
-                memory.due = Some(now.saturating_add(*ms));
+            if now < due {
+                return false;
             }
-            now >= due
+            memory.due = Some(now.saturating_add(*ms));
+            // A lethal strike also runs the brain. Spend a coincident release
+            // without spawning another batch; explicit `died` summons still run.
+            !e.died || !rule.acts.iter().any(|(_, act)| matches!(act, Act::Summon { .. }))
         }
         Trigger::PlayerWithin { m } => {
             rising(memory, v.nearest_player.is_some_and(|d| d <= *m), false)

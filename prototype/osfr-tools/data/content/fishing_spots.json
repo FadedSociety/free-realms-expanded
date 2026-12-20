@@ -39,7 +39,7 @@
       "game_id": 599,
       "name_id": 408591,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "sg_fishing_stream",
         "zone_id": 562,
@@ -67,7 +67,7 @@
       "game_id": 598,
       "name_id": 93710,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "sg_fishing_medpond",
         "zone_id": 563,
@@ -95,7 +95,7 @@
       "game_id": 596,
       "name_id": 408604,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "bw_fishing_medpond",
         "zone_id": 560,
@@ -123,7 +123,7 @@
       "game_id": 597,
       "name_id": 408599,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "bw_fishing_stream",
         "zone_id": 561,
@@ -151,7 +151,7 @@
       "game_id": 600,
       "name_id": 408622,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "sh_fishing_medpond",
         "zone_id": 564,
@@ -179,7 +179,7 @@
       "game_id": 601,
       "name_id": 408640,
       "description_id": 5235,
-      "icon_id": 9870,
+      "icon_id": 20993,
       "scene": {
         "name": "sh_fishing_stream",
         "zone_id": 565,
@@ -467,6 +467,8 @@
       68106,
       68106
     ],
+    "soggy_stick_of_dynamite": [68002, 68002, 68002, 68002],
+    "stick_of_dynamite": [68003, 68003, 68003, 68003],
     "clump_of_fungus": [
       68000,
       68000,

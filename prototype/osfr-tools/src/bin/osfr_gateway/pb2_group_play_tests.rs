@@ -101,6 +101,7 @@ fn pb2_a_members_job_shows_on_the_group_rows() {
     let look = PublicLook {
         profiles: vec![(11, 7)],
         active_profile: 11,
+        active_title: 0,
         items: Vec::new(),
     };
     server.world.public_looks.insert(b, look);

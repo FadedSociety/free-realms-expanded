@@ -1046,47 +1046,19 @@
       "quests_given": [
         {
           "quest_id": 3010023,
-          "title": "Archer: Prevention First (wiki: \"from Mr. Miles\")",
+          "title": "Archer: Prevention First",
           "title_string_id": 78404,
-          "relation": "gives",
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
+              "evidence": "Global.Text 78403 Miles asks for three kinds of feed, 78404 title, 90294 synopsis (not 78405), 115693 helper, 78406 Bilter closes."
             },
             {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3010023 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 20; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 1188062760 to Global.Text id 78404 (content_check text_raw_hash, 2026-10-15)"
+              "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:11-20: Miles gives this after Animal Investigation, followed by Achieve Level 15."
             }
-          ]
+          ],
+          "relation": "gives"
         },
         {
           "quest_id": null,
@@ -1128,8 +1100,24 @@
       "quests_given_text": [
         "Archer: Animal Investigation (the player goes to him; \"Speak with Mr. Miles at the Durango Zoo\", 479926652); Archer: Prevention First (he asks for food bundles, \"Mr. Miles wants you to gather some food for the animals to eat. Once you turn in the bundles to Mr. Miles, return to Bowman Bilter.\", 572827109); Bears on the Loose! (client title 4241189458; \"Assist Mr. Miles in wrangling up the loose bears.\", 1808830298; thanks \"Thanks a bunch! I'm glad those bears didn't get into any trouble!\", 3394952785, 4223572578). See #Town and area quests."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3010022,
+          "title": "Archer: Animal Investigation",
+          "title_string_id": 77827,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77846 Return to Mr. Miles; 77829 his response to the theft."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15: return to Miles, not Bilter."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -1432,69 +1420,21 @@
           },
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
+            "evidence": "Global.Text 78403 Miles asks for three kinds of feed, 78404 title, 90294 synopsis (not 78405), 115693 helper, 78406 Bilter closes."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
+            "evidence": "fr_quest_Archer_Prevention_First_fc52d1c2.html:11-20: Miles gives this after Animal Investigation, followed by Achieve Level 15."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3010023 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 20; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "kind": "wiki",
+            "evidence": "Bears on the Loose! (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bears_on_the_loose_a75c7e)."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Archer.md: Quest line > Band 3: level 10 to 15 (Eddie, Bullseye, Bowman Bilter, Mr. Miles), row 21; name 'Archer: Prevention First (wiki: \"from Mr. Miles\")'; title id cell ucdt 1188062760 / ugdt 2084685443"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) quest id 3010023 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 20; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "(R) Archer 3010023 maps to 78404; Bears on the Loose! 3951129 maps to 116258. Both start with Miles."
           }
         ],
         "quests_given_text": [
@@ -1513,14 +1453,18 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 77846 Return to Mr. Miles; 77829 his response to the theft."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15: return to Miles, not Bilter."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15: the last goal is Return to Mr. Miles."
           }
         ],
         "vendor_stock": [
@@ -1650,6 +1594,413 @@
       "model_id": 784,
       "model_file_name": "human_m_farmhand_02.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9500002005,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Vicki",
+      "name_reason": null,
+      "name_string_id": 77630,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 77630
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Durango Zoo",
+      "zone_id": 4,
+      "zone_reason": null,
+      "region_pages": [
+        "Durango Zoo"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Smuggler at the frog pond"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations.",
+        "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:98 places green toad 1318 on the lily pads at [-569.371,-4.767591,611.6528].",
+        "FabledRealms_8_-12.gcnk; fr-spatial-20261029/prop_placements_2014.tsv:37637,37753,37833: lily pads, bench and corral. Terrain zone_0.hgt at X -580 Z 610 gives -3.3."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Conversation step only. Mr. Miles closes Animal Investigation.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock identified.",
+      "services": [],
+      "services_reason": "No service identified.",
+      "position": [
+        -580,
+        -3.3,
+        610
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) South bank on the visitor side of the rail, about 10.8 m from the green toad. The green cluster is nearer the lake bounce pads than the brown toad. Dry terrain outside the corral collision at X -578, Z 610. Exact point, side of rail and facing unknown.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 77630 Vicki."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 77844 catch the smuggler, 77852 and 77854 the confession, 77846 return to Miles."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_8_-12.gcnk; fr-spatial-20261029/prop_placements_2014.tsv:37637,37753,37833: lily pads, bench and corral. Terrain zone_0.hgt at X -580 Z 610 gives -3.3."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:98 places green toad 1318 on the lily pads at [-569.371,-4.767591,611.6528]."
+        },
+        {
+          "kind": "video",
+          "evidence": "t7P1Ifo6RSg 194s shows the pond, rail, bench and lake beyond. No zoo Vicki identified."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) South bank on the visitor side of the rail, about 10.8 m from the green toad. The green cluster is nearer the lake bounce pads than the brown toad. Dry terrain outside the corral collision at X -578, Z 610. Exact point, side of rail and facing unknown."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:14759-63 Id 3775, NameId 77630, ModelId 551 human_f_freestyle_10.agr (Models.txt:552). FabledRealms.lua:2454 is the farm only."
+        },
+        {
+          "kind": "client",
+          "evidence": "Resources/Models.txt:552 model 551 human_f_freestyle_10.agr; Assets_manifest.txt:15801 CRC 2757107728."
+        },
+        {
+          "kind": "video",
+          "evidence": "EY5_dpCkJVo 664s: Vicki at the farm wears a plaid vest and white trousers with light hair. This is not a zoo sighting."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Reuse the farm appearance for this zoo encounter; no zoo-specific costume established."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Show only for Animal Investigation objective 2, after speaking with Miles and until the confession ends. No observed spawn or despawn timing."
+        }
+      ],
+      "heading": 0.0,
+      "model_id": 551,
+      "model_file_name": "human_f_freestyle_10.agr",
+      "greeting_reason": "(R) Only the confession (77852/77854) is used here; no separate ambient greeting identified.",
+      "quest_gate": {
+        "quest": 3010022,
+        "objectives": [
+          2
+        ]
+      },
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate regional key for this encounter; neither farm nor Bristlewood Vicki is the zoo conversation."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate regional key for this encounter; neither farm nor Bristlewood Vicki is the zoo conversation."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate regional key for this encounter; neither farm nor Bristlewood Vicki is the zoo conversation."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77630 Vicki."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77630 Vicki."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77630 Vicki."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77630 Vicki."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77630 Vicki."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Durango Zoo regional key 4 from zones.json."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Show only for Animal Investigation objective 2, after speaking with Miles and until the confession ends. No observed spawn or despawn timing."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_8_-12.gcnk; fr-spatial-20261029/prop_placements_2014.tsv:37637,37753,37833: lily pads, bench and corral. Terrain zone_0.hgt at X -580 Z 610 gives -3.3."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:98 places green toad 1318 on the lily pads at [-569.371,-4.767591,611.6528]."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Conversation only; Bilter gives the quest and Miles receives the report. No combat, shop or service indicated."
+          }
+        ],
+        "position": [
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_8_-12.gcnk; fr-spatial-20261029/prop_placements_2014.tsv:37637,37753,37833: lily pads, bench and corral. Terrain zone_0.hgt at X -580 Z 610 gives -3.3."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) South bank on the visitor side of the rail, about 10.8 m from the green toad. The green cluster is nearer the lake bounce pads than the brown toad. Dry terrain outside the corral collision at X -578, Z 610. Exact point, side of rail and facing unknown."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Neutral heading and matching unit quaternion; no observed facing."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No direct Vicki spawn or marker recovered here. Low-confidence reconstruction from the frog pond landmarks."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_8_-12.gcnk; fr-spatial-20261029/prop_placements_2014.tsv:37637,37753,37833: lily pads, bench and corral. Terrain zone_0.hgt at X -580 Z 610 gives -3.3."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) South bank on the visitor side of the rail, about 10.8 m from the green toad. The green cluster is nearer the lake bounce pads than the brown toad. Dry terrain outside the corral collision at X -578, Z 610. Exact point, side of rail and facing unknown."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Neutral heading and matching unit quaternion; no observed facing."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:14759-63 Id 3775, NameId 77630, ModelId 551 human_f_freestyle_10.agr (Models.txt:552). FabledRealms.lua:2454 is the farm only."
+          },
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt:552 model 551 human_f_freestyle_10.agr; Assets_manifest.txt:15801 CRC 2757107728."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Reuse the farm appearance for this zoo encounter; no zoo-specific costume established."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json:14759-63 Id 3775, NameId 77630, ModelId 551 human_f_freestyle_10.agr (Models.txt:552). FabledRealms.lua:2454 is the farm only."
+          },
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt:552 model 551 human_f_freestyle_10.agr; Assets_manifest.txt:15801 CRC 2757107728."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Reuse the farm appearance for this zoo encounter; no zoo-specific costume established."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 77844 catch the smuggler, 77852 and 77854 the confession, 77846 return to Miles."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate ambient greeting identified for the zoo."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Archer_Animal_Investigation_9807b52f.html:15-16 locates Vicki by the frogs on lily pads near the launch pads; fr_mob_Vicki_14c3a570.html:4,22 links her to this quest and other locations."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Show only for Animal Investigation objective 2, after speaking with Miles and until the confession ends. No observed spawn or despawn timing."
+          }
+        ]
+      }
     },
     {
       "npc_id": 9500000260,

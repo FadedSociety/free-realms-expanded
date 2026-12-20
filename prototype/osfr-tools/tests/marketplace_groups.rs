@@ -17,6 +17,14 @@ use osfr_tools::{
 };
 use std::path::PathBuf;
 
+#[path = "common/gateway_packets.rs"]
+mod gateway_packets;
+#[path = "support/marketplace_groups.rs"]
+mod marketplace_groups;
+#[path = "support/scratch.rs"]
+mod scratch;
+use marketplace_groups::{bundle_groups, group};
+
 fn inventory_content() -> PathBuf {
     std::env::var_os("OSFR_STATION_CASH_CONTENT")
         .map(PathBuf::from)
@@ -33,42 +41,6 @@ fn shipped_shop() -> CoinShop {
     let catalogue = StoreCatalogue::load(&stores).expect("store catalogue loads");
     CoinShop::new(&directory, inventory, catalogue, usize::MAX, None, Wallet::default())
         .expect("shop loads")
-}
-
-fn u32_at(bytes: &[u8], at: usize) -> u32 {
-    u32::from_le_bytes(bytes[at..at + 4].try_into().expect("four bytes"))
-}
-
-/// The 66/9 groups as (id, name id, bundle ids), read the way `00b45560` -> `00b3d770` does.
-fn bundle_groups(packet: &[u8]) -> Vec<(u32, u32, Vec<u32>)> {
-    assert_eq!(&packet[..4], &[66, 0, 9, 0], "66/9 header");
-    let mut at = 4;
-    let count = u32_at(packet, at) as usize;
-    at += 4;
-    let mut groups = Vec::with_capacity(count);
-    for _ in 0..count {
-        let key = u32_at(packet, at);
-        let id = u32_at(packet, at + 4);
-        let name_id = u32_at(packet, at + 8);
-        assert_eq!(key, id, "group map key is its id");
-        at += 16;
-        for _ in 0..2 {
-            let length = u32_at(packet, at) as usize;
-            at += 4 + length;
-        }
-        at += 1 + 4;
-        let entries = u32_at(packet, at) as usize;
-        at += 4;
-        let mut bundles = Vec::with_capacity(entries);
-        for _ in 0..entries {
-            assert_eq!(u32_at(packet, at), u32_at(packet, at + 4), "entry key is its bundle id");
-            bundles.push(u32_at(packet, at));
-            at += 12;
-        }
-        groups.push((id, name_id, bundles));
-    }
-    assert_eq!(at, packet.len(), "66/9 trailing bytes");
-    groups
 }
 
 #[test]
@@ -121,6 +93,50 @@ fn popular_items_stay_filled_when_no_event_is_running() {
     for bundle in bundles {
         assert!(shop.sc_catalogue().listing(*bundle).is_some(), "{bundle} is listed");
     }
+}
+
+#[test]
+fn sold_out_owned_and_out_of_season_offers_leave_promotions_not_the_catalogue() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data");
+    let release = dir.join("release");
+    let mut shop = CoinShop::new(
+        &release,
+        Inventory::load(&release, None).unwrap(),
+        StoreCatalogue::load(&dir.join("content/stores.json")).unwrap(),
+        usize::MAX,
+        None,
+        Wallet { balance: 2_000, ..Wallet::default() },
+    ).unwrap();
+    let scratch = scratch::Scratch::new("promotions");
+    let path = scratch.path().join("shop-stock.json");
+    shop.set_stock_file(path.clone());
+    shop.set_buyer(7);
+    shop.follow_events(|key| (key == "halloween").then_some(1));
+    let top = |shop: &mut CoinShop| group(&shop.handle(&[66, 0, 10, 0]).unwrap().replies, 6);
+    let offer = group(&shop.marketplace_packets(), 4);
+    let featured = shop.sc_catalogue().listing(offer[0]).unwrap();
+    assert!(featured.price != 0 && featured.icon_id != 0 && !featured.ride && !featured.deed);
+    assert_eq!(shop.inventory().presentation(featured.item_id).unwrap().item_type, 1);
+
+    let ride = 76_855;
+    assert!(top(&mut shop).contains(&ride));
+    for (tracking, item) in [(1, 78), (2, ride), (3, 69_193), (4, 69_193)] {
+        assert!(shop.handle(&gateway_packets::marketplace_order(tracking, item, 1, "0")).unwrap().changed);
+    }
+    assert_eq!(top(&mut shop), [69_193, 78], "owned ride is view-only");
+    assert!(shop.sc_catalogue().listing(ride).is_some());
+    let mut ledger = osfr_tools::shop_stock::Ledger::load(&path).unwrap();
+    ledger.counters.get_mut("limited_edition_werewolf_outfit").unwrap().sold = 200;
+    ledger.save(&path).unwrap();
+    assert_eq!(top(&mut shop), [78], "another buyer exhausted the shared outfit");
+    assert!(shop.sc_catalogue().listing(69_193).is_some(), "sales projection did not delist stock");
+    shop.follow_events(|key| (key == "halloween").then_some(2));
+    assert_eq!(top(&mut shop), [69_193, 78], "new run, fresh stock");
+    std::fs::write(&path, b"broken").unwrap();
+    assert_eq!(top(&mut shop), [78], "unreadable stock affects only limited offers");
+    std::fs::remove_file(&path).unwrap();
+    shop.follow_events(|_| None);
+    assert_eq!(top(&mut shop), [78], "closed season");
 }
 
 #[test]

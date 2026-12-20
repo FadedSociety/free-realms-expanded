@@ -20,6 +20,8 @@ use std::{
 mod gateway_reference;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 #[path = "support/terrain.rs"]
 mod terrain;
 
@@ -37,6 +39,10 @@ const REFERRAL_TO_JONES: u32 = 3_030_006;
 const HOOLIGAN_FIGHT: u32 = 3_030_007;
 const SEARCH_BLACKSPORE: u32 = 3_030_008;
 const GIVEN_TO_GUARD: u32 = 3_030_009;
+const HEWEYS_ESCAPE: u32 = 3_030_010;
+const MERIGOLD: u64 = 9_000_000_402;
+const ARCHY: u64 = 9_000_000_015;
+const HAROLD: u64 = 9_000_000_102;
 const HOOLIGAN_DEFINITION: u32 = 4_154; // L1192: the Hooligan Delinquent (930050 is the Alpha Wolf)
 const CHAPTER_COINS: u32 = 6 + 15 + 15; // C3, C4 and C5
 const QUEST_REWARD_JOB_XP: u32 = 32; // L926: wiki stars (quest 3030009)
@@ -75,7 +81,7 @@ fn gameplay_dir() -> PathBuf {
             let _ = fs::remove_dir_all(&path);
             npc_quest_chain::copy_tree(npc_quest_chain::reference_with_reward_items(), &path);
             npc_quest_chain::copy_tree(&content_dir().join("fights"), &path.join("fights"));
-            for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json"] {
+            for file in ["enemies.json", "instance_pacing.json", "behaviours.json", "attacks.json", "status_effects.json"] {
                 fs::copy(content_dir().join(file), path.join(file)).unwrap();
             }
             path
@@ -222,10 +228,7 @@ fn eligibility() -> CharacterEligibility {
     }
 }
 
-/// The first spawned field enemy whose defeat definition is not C4's `930050`.
-/// An empty `quest_ids` list is production's "always present" field rule
-/// (`EncounterEngine` load), so this actor is live without starting a quest. L1191: not an
-/// `instance_enemy`, whose click opens its battle's card instead of the Attack menu.
+/// An always-present, low-level selector whose battle has no Delinquents.
 fn ungated_enemy_other_than_hooligans() -> (u64, [f32; 3], u32) {
     let document: Value =
         serde_json::from_slice(&fs::read(content_dir().join("field_enemies.json")).unwrap())
@@ -239,6 +242,8 @@ fn ungated_enemy_other_than_hooligans() -> (u64, [f32; 3], u32) {
                 .as_array()
                 .is_some_and(|ids| ids.is_empty())
                 && enemy["definition_id"].as_u64() != Some(u64::from(HOOLIGAN_DEFINITION))
+                && enemy["level"] == 1
+                && enemy["attacks_in_overworld"] == false
                 && enemy["instance_enemy"] != true
         })
         .expect("content has an always-present non-Hooligan field enemy");
@@ -415,42 +420,6 @@ fn choose_quest_row(
 ) -> osfr_tools::gameplay::Outcome {
     game.handle_in_world(&dialogue_choice(QUEST_CHOICE), character, now)
         .expect("quest dialogue choice is valid")
-}
-
-/// T252 enabled C1 (`3030004`, Brawler-gated); QF moved its offer to Samantha, the wiki's giver
-/// (her offer line sends the player to Carlos). This T101 chapter keeps its own C3-C5 flow by
-/// accepting C1 from Samantha and completing only its Talk step at Carlos: Carlos then offers C3
-/// exactly as before, and C1 stays on its Mongo step without touching any reward or combat
-/// assertion below.
-fn open_carlos_line(game: &mut Gameplay, character: &CharacterState, now: &mut u64) {
-    const FIRST: u32 = 3_030_004;
-    let mut at = character.clone();
-    at.position = npc_position("cobblestone_village.json", SAMANTHA);
-    *now += 100;
-    talk(game, &at, SAMANTHA, *now);
-    *now += 100;
-    let offered = choose_quest_row(game, &at, *now);
-    assert!(
-        offered
-            .replies
-            .iter()
-            .any(|packet| has_family(packet, 49, 1, Some(FIRST))),
-        "T252's C1 must be Samantha's first offer to a Brawler"
-    );
-    *now += 100;
-    let accepted = game
-        .handle_in_world(&quest_reply(FIRST, true), &at, *now)
-        .expect("C1 accept is valid");
-    at.position = npc_position("cobblestone_village.json", CARLOS);
-    assert!(
-        accepted
-            .replies
-            .iter()
-            .any(|packet| has_family(packet, 49, 3, None))
-    );
-    *now += 100;
-    // The follow-up Talk completes C1's Talk step and opens its Mongo step.
-    talk(game, &at, CARLOS, *now);
 }
 
 fn accept_quest(
@@ -635,122 +604,40 @@ fn assert_pending_screen_recovery(
     *game = reconnected;
 }
 
-/// L1192: a Hooligan Delinquent is a battle starter (wiki FR_Mob Hooligan Delinquent, "Battles:
-/// Hooligan Brawling Club!"). Its click opens fight 14017's card; every Delinquent defeated inside
-/// counts for C4. One win holds every Delinquent of its waves (3 + 2 + 3; the Brawlers and the
-/// Scrapper are other kinds), cycled to the fight's paced wave count (`instance_pacing.json`),
-/// so two wins reach the wiki's 15 and the second run's extra kills must not raise it. Returns
-/// the coins the two wins paid, so the chapter's own quest rewards stay countable.
+/// Use the field selector and collect the 15 artifacts in one visit, not by
+/// cycling manufactured rounds. Leave the hand-in for Jones.
 fn kill_hooligans(game: &mut Gameplay, character: &CharacterState, now: &mut u64) -> u32 {
-    const ARRIVE: [f32; 3] = [239.42, 3.31, 186.49];
     let wallet = game.state().inventory.coins;
-    let mut character = character.clone();
-    let home = character.position;
-    let read = |file: &str| -> serde_json::Value {
-        serde_json::from_slice(&fs::read(content_dir().join(file)).unwrap()).unwrap()
-    };
-    let (fight, pacing) = (read("fights/14017.json"), read("instance_pacing.json"));
-    let waves = fight["waves"].as_array().unwrap();
-    let delinquents = |wave: &serde_json::Value| -> u32 {
-        (wave["spawn"].as_array().unwrap().iter())
-            .filter(|s| s["definition"].as_str().is_some_and(|d| d.starts_with("hooligan_delinquent")))
-            .map(|s| s["count"].as_u64().unwrap() as u32)
-            .sum()
-    };
-    let paced = (pacing["fights"]["14017"]["waves"].as_u64()).map_or(0, |n| n as usize);
-    let per_win: u32 = (0..paced.max(waves.len())).map(|i| delinquents(&waves[i % waves.len()])).sum();
-    assert!((1..15).contains(&per_win), "one win does not finish C4 alone ({per_win})");
-    for (run, expected) in [(0, per_win), (1, (2 * per_win).min(15))] {
-        // A far-away location lets the production tick publish quest-gated spawns.
-        character.zone_id = 0;
-        character.position = [10_000.0, 0.0, 10_000.0];
-        *now += 100;
-        game.tick(&character, *now).expect("field quests synchronize");
-        let (guid, position) = field_hooligans()[0];
-        character.position = position;
-        *now += 100;
-        let card = game
-            .handle_in_world(&npc_interact(guid), &character, *now)
-            .expect("the Delinquent's click is valid");
-        let details = card
-            .replies
-            .iter()
-            .find(|packet| packet.starts_with(&[41, 0, 114, 0]))
-            .cloned()
-            .unwrap_or_else(|| panic!("Delinquent {guid} did not open the Brawling Club card"));
-        let mut go = vec![41, 0, 108, 0];
-        go.extend(&details[4..12]);
-        go.extend(0_u64.to_le_bytes());
-        *now += 100;
-        let went = game.handle_in_world(&go, &character, *now).expect("Go is valid");
-        let heads: Vec<_> = went.replies.iter().map(|p| p[..p.len().min(4)].to_vec()).collect();
-        let zone = went.zoning.clone().unwrap_or_else(|| {
-            let text: Vec<_> = went.replies.iter().map(|p| String::from_utf8_lossy(p).into_owned()).collect();
-            panic!("Go zones into the Brawling Club: replies {heads:?} {text:?}")
-        });
-        character.zone_id = zone.zone_id;
-        character.position = ARRIVE;
-        *now += 100;
-        game.initialize_world(&character, *now).expect("the arena loads");
-
-        // A fight file does not end by itself: after the last wave and the Scrapper its exit
-        // opens, and the win waits for the player's leave (41/109), as in the Snarlers' den.
-        // A paced fight pauses between its waves (`instance_pacing.json`): the arena must stay
-        // quiet longer than that before the win is taken for over.
-        let pacing: serde_json::Value =
-            serde_json::from_slice(&fs::read(content_dir().join("instance_pacing.json")).unwrap()).unwrap();
-        let calm = 12 + pacing["fights"]["14017"]["wave_gap_ms"].as_u64().unwrap_or(0) / 700;
-        let (mut target, mut quiet, mut killed) = (None, 0, None);
-        for _ in 0..3_000 {
-            let Some(active) = game.state().encounter.and_then(|state| state.active) else {
-                break;
-            };
-            assert_eq!(active.phase, EncounterPhase::Fighting, "run {run}: the Brawling Club is lost");
-            *now += 700;
-            let living = active.enemies.iter().find(|enemy| enemy.health > 0 && !enemy.dormant);
-            if let Some(enemy) = living {
-                quiet = 0;
-                character.position = enemy.position;
-                if target != Some(enemy.guid) {
-                    target = Some(enemy.guid);
-                    let _ = game.handle_in_world(&npc_interact(enemy.guid), &character, *now);
-                }
-                let _ = game.handle_in_world(&npc_select(enemy.guid, ATTACK_CHOICE), &character, *now);
-                killed = Some(enemy.guid);
-            } else {
-                quiet += 1;
-                if quiet >= calm {
-                    break;
-                }
-            }
-            game.tick(&character, *now).expect("the arena ticks");
-        }
-        assert_eq!(
-            quest_count(game, HOOLIGAN_FIGHT),
-            expected,
-            "run {run}: each Delinquent defeated inside counts once, up to the wiki's 15"
-        );
-        // A replayed attack on a defeated enemy must not credit again or touch the save.
-        if let Some(dead) = killed {
-            let before = saved(game);
-            *now += 700;
-            let replayed = game
-                .handle_in_world(&npc_select(dead, ATTACK_CHOICE), &character, *now)
-                .expect("a replayed attack is a clean refusal");
-            assert!(!replayed.changed, "a replayed attack changed gameplay");
-            assert_eq!(saved(game), before, "a replayed attack changed the saved state");
-        }
-        let mut leave = vec![41, 0, 109, 0];
-        leave.extend(0_i32.to_le_bytes());
-        leave.extend(&details[8..12]);
-        *now += 100;
-        let left = game.handle_in_world(&leave, &character, *now).expect("the leave is valid");
-        assert!(left.zoning.is_some(), "run {run}: the leave returns to the world");
-        character.zone_id = 0;
-        character.position = home;
-        *now += 100;
-        game.initialize_world(&character, *now).expect("world return");
+    let mut at = character.clone();
+    at.position = [10_000.0, 0.0, 10_000.0];
+    *now += 100;
+    game.tick(&at, *now).expect("field quests synchronize");
+    let (guid, position) = field_hooligans()[0];
+    at.position = position;
+    let mut arena = quest_battle::enter(game, &at, guid, HOOLIGAN_FIGHT, now);
+    assert_eq!(arena.zone_id, 9600);
+    let mut last = None;
+    // Approach the next pack instead of bouncing between the fire and the
+    // cages in alphabetical actor order. Stop when the report becomes due.
+    while quest_count(game, HOOLIGAN_FIGHT) < 15 {
+        let active = game.state().encounter.unwrap().active.unwrap();
+        assert_eq!(active.phase, EncounterPhase::Fighting);
+        let distance = |at: [f32; 3]| (at[0] - arena.position[0]).hypot(at[2] - arena.position[2]);
+        let enemy = active.enemies.iter().filter(|e| e.health > 0 && !e.dormant)
+            .min_by(|a, b| distance(a.position).total_cmp(&distance(b.position)))
+            .expect("the Club contains enough Delinquents for Jones");
+        quest_battle::kill_target(game, &mut arena, now, enemy);
+        last = Some(enemy.guid);
     }
+    assert_eq!(npc_quest_chain::counts(game, HOOLIGAN_FIGHT), [15, 0]);
+    let before = saved(game);
+    *now += 700;
+    let replay = game.handle_in_world(&npc_select(last.unwrap(), ATTACK_CHOICE), &arena, *now).unwrap();
+    assert!(!replay.changed);
+    assert_eq!(saved(game), before, "a replayed attack changed the save");
+    quest_battle::leave(game, &arena, now);
+    *now += 100;
+    game.initialize_world(character, *now).expect("the world reloads");
     game.state().inventory.coins - wallet
 }
 
@@ -818,7 +705,7 @@ fn complete_chapter(game: &mut Gameplay, character: &CharacterState, now: &mut u
     let mut at = character.clone();
 
     at.position = carlos;
-    open_carlos_line(game, character, now);
+    // C3 has its own entry at Carlos; Samantha's C1 referral is not required.
     accept_quest(game, &at, CARLOS, carlos, REFERRAL_TO_JONES, now);
     at.position = jones;
     let _ = open_end_screen(game, &at, JONES, REFERRAL_TO_JONES, now);
@@ -834,7 +721,7 @@ fn complete_chapter(game: &mut Gameplay, character: &CharacterState, now: &mut u
     at.position = sabastian;
     let _ = open_end_screen(game, &at, SABASTIAN, SEARCH_BLACKSPORE, now);
     finish_turnin(game, &at, SEARCH_BLACKSPORE, now);
-    // The two Brawling Club wins pay their own coins: count them with the starting wallet.
+    // Count the arena rewards separately from the chapter payouts.
     initial + battle_coins
 }
 
@@ -869,7 +756,6 @@ fn chapter_drives_npc_and_combat_paths_and_restores_pending_turnin() {
         carlos_adds[0].name_string_id, 20_671,
         "Carlos keeps the recovered locale name id"
     );
-    open_carlos_line(&mut game, &character, &mut now);
     accept_quest(
         &mut game,
         &character,
@@ -938,7 +824,7 @@ fn chapter_drives_npc_and_combat_paths_and_restores_pending_turnin() {
         HOOLIGAN_FIGHT,
         &mut now,
     );
-    // The two Brawling Club wins pay their own coins; the chapter checks below count only quests.
+    // Separate the Brawling Club rewards from the items and coins Jones pays.
     let battle_coins = kill_hooligans(&mut game, &character, &mut now);
 
     character.position = jones;
@@ -1214,13 +1100,23 @@ fn disabled_starting_quests_refuse_without_changing_state() {
     // the server does not run (F135 review finding 4). T252 enabled C1/C2, so C1 now offers and
     // C2 is gated on C1's completion instead. T331 enabled C6, so it left this list: without C5
     // the engine refuses it on the prerequisite, and the wrong NPC is a wrong giver.
-    for quest_id in [3_030_001, 3_030_002, 3_030_003, 3_030_010] {
+    for quest_id in [3_030_001, 3_030_002, 3_030_003] {
         let refused = engine.offer(quest_id, CARLOS);
         assert_eq!(refused.denial, Some(QuestDenial::Unavailable));
         assert!(!refused.changed);
         assert!(refused.outbound.is_empty());
         assert_eq!(engine.state(), &before);
     }
+    // The Highroad introduction is independent of Cobblestone. Its two interview
+    // subjects are not alternative givers or the final reward contact.
+    for npc in [ARCHY, HAROLD] {
+        let refused = engine.offer(HEWEYS_ESCAPE, npc);
+        assert_eq!(refused.denial, Some(QuestDenial::WrongGiver));
+        assert!(!refused.changed && refused.outbound.is_empty());
+        assert_eq!(engine.state(), &before);
+    }
+    assert!(engine.can_offer(HEWEYS_ESCAPE, MERIGOLD));
+    assert_eq!(engine.turnin_npc_id(HEWEYS_ESCAPE), Some(MERIGOLD));
     let early = engine.offer(GIVEN_TO_GUARD, SABASTIAN);
     assert_eq!(early.denial, Some(QuestDenial::Prerequisite));
     assert!(!early.changed);
@@ -1253,6 +1149,174 @@ fn disabled_starting_quests_refuse_without_changing_state() {
 }
 
 #[test]
+fn prey_on_the_cray_requires_one_petra_referral_and_twelve_cave_kills() {
+    use osfr_tools::{
+        encounter::{EncounterEngine, KillFact},
+        inventory::Inventory,
+        profiles::ProfileState,
+        quest_engine::{OfferBlock, QuestEvent},
+        rewards::RewardState,
+    };
+
+    const CEMETERY_SECURITY: u32 = 3_030_019;
+    const VIRGIL: u64 = 9_000_000_505;
+    const PREY: u32 = 3_030_020;
+    const LEVEL_FIVE: u32 = 3_030_021;
+    const HELLO_FERNANDO: u32 = 3_030_022;
+    const FERNANDO: u64 = 9_500_000_785;
+    const CAVE: u32 = 14_007;
+    let petra = || QuestEvent::TalkToNpc { npc_id: PETRA };
+    let fixture = npc_quest_chain::Fixture::new().with_bulk_quests();
+    let catalogue = fixture.quest_catalogue();
+    let fresh = QuestEngine::from_split_content(&catalogue, CHARACTER, eligibility(), None).unwrap();
+    assert!(!fresh.can_offer(PREY, PETRA));
+    assert!(!fresh.can_offer(LEVEL_FIVE, PETRA));
+
+    // Both training lines reached their last giver. Hewey alone isn't the Highroad referral.
+    let mut history = fresh.state().clone();
+    for (id, steps) in [(SEARCH_BLACKSPORE, 1), (3_030_018, 1), (HEWEYS_ESCAPE, 4)] {
+        history.quests.insert(id, QuestProgress {
+            status: QuestStatus::Completed,
+            counts: vec![1; steps],
+        });
+    }
+    let trained = QuestEngine::from_split_content(&catalogue, CHARACTER, eligibility(), Some(history)).unwrap();
+    assert!(!trained.can_offer(PREY, PETRA));
+    assert!(trained.can_offer(3_030_011, MERIGOLD));
+    assert!(!trained.can_offer(3_030_014, 9_000_000_215), "Tevin needs Gerold's report");
+
+    let inventory = Inventory::load(npc_quest_chain::reference_with_reward_items(), None).unwrap();
+    let bag = RewardState::new(inventory, ProfileState {
+        version: 1,
+        active: BRAWLER,
+        unlocked: BTreeSet::from([BRAWLER]),
+        experience: BTreeMap::new(),
+    }, 1000);
+    let branches = [
+        (GIVEN_TO_GUARD, SABASTIAN, CEMETERY_SECURITY, VIRGIL),
+        (CEMETERY_SECURITY, VIRGIL, GIVEN_TO_GUARD, SABASTIAN),
+    ];
+    let mut players = branches.map(|(referral, giver, other, alternate)| {
+        let mut q = trained.clone();
+        assert!(q.can_offer(other, alternate));
+        assert!(q.offer(referral, giver).changed);
+        assert!(q.accept(referral).changed);
+        let blocked = Some(OfferBlock::Excluded { by: referral });
+        assert_eq!(q.offer_block(other, alternate), blocked);
+        assert!(!q.can_offer(PREY, PETRA));
+        assert!(q.on_event(petra()).unwrap().changed);
+        assert_eq!(q.state().pending_turnin, Some(referral));
+        assert!(!q.can_offer(PREY, PETRA));
+        let (delivery, paid) = q.finish_turnin(referral, &bag).unwrap();
+        assert!(delivery.changed);
+        assert_eq!(q.offer_block(other, alternate), blocked);
+        assert!(q.progress(other).is_none());
+        assert!(!q.can_offer(LEVEL_FIVE, PETRA));
+        let mut untrained = eligibility();
+        untrained.job_levels.clear();
+        q.set_eligibility(untrained);
+        assert_eq!(q.offer(PREY, PETRA).denial, Some(QuestDenial::Job));
+        q.set_eligibility(eligibility());
+        assert!(q.offer(PREY, PETRA).changed);
+        assert!(q.accept(PREY).changed);
+        assert!(!q.offer(PREY, PETRA).changed);
+        assert!(!q.on_event(QuestEvent::CompleteDungeon { encounter_id: CAVE }).unwrap().changed);
+        assert_eq!(q.progress(PREY).unwrap().counts, [0, 0]);
+        (q, paid)
+    });
+
+    // Replay one actual encounter's lethal blows against both independent journals.
+    let mut cave = EncounterEngine::load(content_dir(), None).unwrap();
+    cave.load_field_battles(&content_dir().join("field_battles.json")).unwrap();
+    cave.set_player_guid(CHARACTER);
+    cave.set_player_job(BRAWLER, 20);
+    cave.begin(CAVE, character_at([0.; 3]), BRAWLER).unwrap();
+    cave.on_zone_ready(BRAWLER, 1000).unwrap();
+    cave.toggle_god();
+    let mut now = 1000;
+    let mut defeat = |key: &str| {
+        let fight = cave.fight_run().unwrap().definition();
+        let slot = fight.roster.iter().position(|s| s.key == key).unwrap();
+        let guid = fight.guid(Some(slot));
+        let at = fight.roster[slot].spot;
+        for _ in 0..40 {
+            now += 700;
+            let hit = cave.attack(guid, at, BRAWLER, 0, now).unwrap();
+            if let Some(kill) = hit.kills.into_iter().find(|kill| kill.guid == guid) {
+                return kill;
+            }
+        }
+        panic!("no kill credit for {key}");
+    };
+    let toad = defeat("entry_1");
+    assert_eq!(toad.kind, 930_059);
+    for (q, _) in &mut players {
+        assert!(!q.on_event(QuestEvent::Kill { fact: toad.clone() }).unwrap().changed);
+    }
+    for (index, key) in [
+        "pool_1", "pool_2", "pool_3", "pool_4", "pool_5", "pool_6", "pool_7", "pool_8",
+        "pool_9", "pool_10", "narrows_1", "narrows_2", "narrows_3",
+    ].into_iter().enumerate() {
+        let kill = defeat(key);
+        let expected = match key {
+            "pool_1" | "pool_2" | "pool_6" | "pool_8" | "pool_9" => 1_400_706,
+            "narrows_1" => 930_078,
+            _ => 930_075,
+        };
+        assert_eq!((kill.kind, kill.fight), (expected, Some(CAVE)), "{key}");
+        for (q, _) in &mut players {
+            if index == 0 {
+                for fact in [
+                    KillFact { job: 2, ..kill.clone() },
+                    KillFact { fight: Some(14_016), ..kill.clone() },
+                ] {
+                    assert!(!q.on_event(QuestEvent::Kill { fact }).unwrap().changed);
+                }
+                for kind in [1_400_702, 1_400_703, 1_400_704, 1_400_705, 950_016] {
+                    let fact = KillFact { kind, ..kill.clone() };
+                    assert!(!q.on_event(QuestEvent::Kill { fact }).unwrap().changed);
+                }
+            }
+            let step = q.on_event(QuestEvent::Kill { fact: kill.clone() }).unwrap();
+            assert_eq!(step.activated_step(), index == 11);
+            assert_eq!(q.progress(PREY).unwrap().counts, [((index + 1) as u32).min(12), 0]);
+            if index == 10 {
+                assert!(!q.on_event(petra()).unwrap().changed, "11 gems are not enough");
+            }
+        }
+    }
+
+    for (mut q, before) in players {
+        assert_eq!(q.state().pending_turnin, None);
+        assert!(!q.finish_turnin(PREY, &before).unwrap().0.changed);
+        assert!(q.on_event(petra()).unwrap().changed);
+        assert_eq!(q.state().pending_turnin, Some(PREY));
+        assert!(!q.can_offer(LEVEL_FIVE, PETRA));
+        let (result, paid) = q.finish_turnin(PREY, &before).unwrap();
+        assert_eq!(result.rewards[0].items, [(75_032, 1), (75_862, 1), (75_859, 1)]);
+        assert_eq!(paid.inventory.state().coins, before.inventory.state().coins);
+        assert_eq!(paid.profiles.experience[&BRAWLER], before.profiles.experience[&BRAWLER] + 63);
+        assert!(!q.finish_turnin(PREY, &paid).unwrap().0.changed);
+        assert!(!q.can_offer(PREY, PETRA));
+        assert!(q.can_offer(LEVEL_FIVE, PETRA));
+
+        // (R) Both referrals open Fernando's contract at rank four only once
+        // the player accepts Petra's training, not merely for finishing Prey.
+        let mut trainee = eligibility();
+        trainee.job_levels.insert("brawler".into(), 4);
+        q.set_eligibility(trainee);
+        assert!(!q.can_offer(HELLO_FERNANDO, FERNANDO));
+        assert!(q.offer(LEVEL_FIVE, PETRA).changed);
+        assert!(q.accept(LEVEL_FIVE).changed);
+        assert!(q.can_offer(HELLO_FERNANDO, FERNANDO));
+        assert!(q.on_event(QuestEvent::TalkToNpc { npc_id: FERNANDO }).unwrap().changed);
+        assert_eq!(q.progress(LEVEL_FIVE).unwrap().counts, [0, 1, 0]);
+        assert!(!q.on_event(petra()).unwrap().changed);
+        assert_eq!(q.state().pending_turnin, None);
+    }
+}
+
+#[test]
 fn carlos_to_jones_to_blackspore_completes_in_order() {
     let (mut game, character) = fresh_game();
     let mut now = 5_000;
@@ -1276,9 +1340,7 @@ fn carlos_to_jones_to_blackspore_completes_in_order() {
 
 #[test]
 fn wrong_npc_and_wrong_enemy_do_not_advance() {
-    // Carlos gave C3 but is not its Jones turn-in step. C1 is on its Mongo step (T252) and C2
-    // waits on C1's completion, so Carlos has nothing left to offer: this is a genuine refusal
-    // rather than another NPC's legitimate quest choice.
+    // Carlos gave C3 but Jones is its target. Without Samantha's referral, Carlos cannot offer C2.
     let (mut game, character) = fresh_game();
     let mut now = 6_000;
     let carlos = npc_position("cobblestone_village.json", CARLOS);
@@ -1286,7 +1348,6 @@ fn wrong_npc_and_wrong_enemy_do_not_advance() {
     let mut at = character.clone();
 
     at.position = carlos;
-    open_carlos_line(&mut game, &at, &mut now);
     accept_quest(&mut game, &at, CARLOS, carlos, REFERRAL_TO_JONES, &mut now);
 
     // The wrong NPC's menu, Talk and dialogue row must leave the whole saved state
@@ -1333,50 +1394,32 @@ fn wrong_npc_and_wrong_enemy_do_not_advance() {
     );
     assert_eq!(quests.pending_turnin, None);
 
-    // Complete C3 and accept C4 so the four-kill step is active.
+    // Complete C3 and accept C4 so the Delinquent step is active.
     at.position = jones;
     let _ = open_end_screen(&mut game, &at, JONES, REFERRAL_TO_JONES, &mut now);
     finish_turnin(&mut game, &at, REFERRAL_TO_JONES, &mut now);
     accept_quest(&mut game, &at, JONES, jones, HOOLIGAN_FIGHT, &mut now);
 
-    // A spawned enemy with another defeat definition dies through the same production
-    // menu/attack/defeat-forwarding path. Its kill must not advance C4, and the whole
-    // saved state must stay byte-identical.
+    // An unrelated encounter changes its own save, not the player's quest ledger.
     let (wrong, position, definition) = ungated_enemy_other_than_hooligans();
     at.position = position;
-    let before_wrong_enemy = saved(&game);
-    now += 100;
-    interact_npc(&mut game, &at, wrong, now);
-    let mut defeated = false;
-    for _ in 0..5 {
-        now += 700;
-        let killed = game
-            .handle_in_world(&npc_select(wrong, ATTACK_CHOICE), &at, now)
-            .expect("field basic attack is valid");
-        if killed.replies.iter().any(|packet| {
-            packet.starts_with(&[35, 0, 3, 0]) && packet[6..14] == wrong.to_le_bytes()
-        }) {
-            defeated = true;
-            break;
-        }
-    }
-    assert!(
-        defeated,
-        "the wrong enemy did not die, so no defeat reached the quest engine"
-    );
+    let before_wrong_enemy = game.state().npc_quests;
+    let mut arena = quest_battle::enter(&mut game, &at, wrong, HOOLIGAN_FIGHT, &mut now);
+    quest_battle::kill(&mut game, &mut arena, &mut now);
+    quest_battle::leave(&mut game, &arena, &mut now);
     assert_eq!(
         quest_count(&game, HOOLIGAN_FIGHT),
         0,
-        "a {definition} kill advanced the 930050 objective"
+        "a {definition} kill advanced the Delinquent objective"
     );
     let state = game.state();
     let quests = state.npc_quests.as_ref().unwrap();
     assert_eq!(quests.quests[&HOOLIGAN_FIGHT].status, QuestStatus::Active);
     assert_eq!(quests.pending_turnin, None);
     assert_eq!(
-        saved(&game),
+        state.npc_quests,
         before_wrong_enemy,
-        "killing another enemy changed the saved state"
+        "killing another enemy changed the saved quests"
     );
 }
 
@@ -1430,7 +1473,7 @@ fn offer_gates_and_save_reload_survive() {
         );
     }
 
-    // The disabled C1/C2 rows must stay unofferable through the real Carlos menu:
+    // C1 starts at Samantha and C2 still requires C1, even after finishing C3-C5.
     // Talk plus the dialogue row is the production path that would emit 49/1.
     let carlos = npc_position("cobblestone_village.json", CARLOS);
     let mut at = character.clone();
@@ -1453,7 +1496,7 @@ fn offer_gates_and_save_reload_survive() {
                 .replies
                 .iter()
                 .any(|packet| has_family(packet, 49, 1, Some(quest_id))),
-            "disabled quest {quest_id} was offered through Carlos's menu"
+            "quest {quest_id} was offered through Carlos's menu without the referral"
         );
     }
     assert_eq!(

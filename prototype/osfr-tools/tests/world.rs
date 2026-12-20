@@ -493,6 +493,77 @@ fn add_npc_of(dir: &Path, guid: u64) -> startup_world::NpcSpawn {
 }
 
 #[test]
+fn quest_speakers_reject_ambiguous_or_reserved_bodies() {
+    use serde_json::json;
+    let speaker = extra_row(11, json!({"content_key": 1}));
+    for (tag, other) in [
+        ("two-speakers", extra_row(12, json!({"content_key": 1}))),
+        ("two-keys", extra_row(11, json!({"content_key": 2}))),
+        ("scenery", extra_row(11, json!({}))),
+        ("shadow-key", extra_row(1, json!({}))),
+        ("preview", extra_row(12, json!({"content_key": 2, "dungeon_preview": true}))),
+        ("box", extra_row(12, json!({"content_key": 2, "boombox_item_id": 7}))),
+    ] {
+        let dir = extras_content(tag, json!([other, speaker]));
+        let error = world::NpcVisibility::load(&dir).err().expect(tag);
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData, "{tag}");
+    }
+}
+
+#[test]
+fn only_a_drawn_extra_replaces_a_reconstructed_quest_speaker() {
+    use serde_json::json;
+    let speaker = extra_row(11, json!({"content_key": 1}));
+    let captured = extra_row(12, json!({"content_key": 1, "capture_match": {}}));
+    for (tag, placement, rows, expected) in [
+        ("captured", "poi_anchor", json!([captured]), Some(1)),
+        ("replacement", "poi_anchor", json!([captured, speaker]), Some(11)),
+        ("legacy-conflict", "legacy_data", json!([speaker]), None),
+    ] {
+        let dir = extras_content(tag, rows);
+        let anchor = json!({"records": [{
+            "npc_id": 1, "placement": placement, "name_string_id": 77,
+            "model_id": 32, "position": [0.0, 0.0, 0.0]
+        }]});
+        std::fs::write(dir.join("npcs/anchor.json"), anchor.to_string()).unwrap();
+        let loaded = world::NpcVisibility::load(&dir);
+        let Some(actor) = expected else {
+            assert_eq!(loaded.err().unwrap().kind(), std::io::ErrorKind::InvalidData);
+            continue;
+        };
+        let mut view = loaded.unwrap();
+        let packets = view.update(0, [0.0; 3]).unwrap();
+        let mut bodies = packets.iter().filter_map(|p| startup_world::parse_add_npc(p).ok());
+        assert_eq!(bodies.next().unwrap().actor_id, actor);
+        assert!(bodies.next().is_none());
+        assert_eq!(view.content_key(actor), Some(1));
+    }
+}
+
+#[test]
+fn regional_tint_reaches_add_npc_and_rejects_invalid_aliases() {
+    use serde_json::json;
+    let dir = extras_content("regional-tint", json!([]));
+    let write = |tint: &str| {
+        let rows = json!({"records": [{
+            "npc_id": 1, "placement": "poi_anchor", "name_string_id": 77,
+            "model_id": 41, "position": [0.0, 0.0, 0.0],
+            "texture_alias": "01", "tint_alias": tint
+        }]});
+        std::fs::write(dir.join("npcs/anchor.json"), rows.to_string()).unwrap();
+    };
+    write("mahogany");
+    let shown = add_npc_of(&dir, 1);
+    assert_eq!(shown.texture_alias, "01");
+    assert_eq!(shown.tint_alias, "mahogany");
+    for tint in ["bad\u{7}tint", &"a".repeat(121)] {
+        write(tint);
+        let error = world::NpcVisibility::load(&dir).err().unwrap();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+    }
+}
+
+#[test]
 fn extra_spawn_display_fields_reach_add_npc_and_plain_rows_keep_the_template() {
     use serde_json::json;
     let dir = extras_content(
@@ -537,6 +608,7 @@ fn extra_spawn_display_fields_out_of_bounds_refuse_the_load() {
         json!({"scale": 0.05}),
         json!({"scale": 10.5}),
         json!({"sub_text_name_string_id": 0}),
+        json!({"composite_effect_id": -1}),
         json!({"sub_text_name_string_id": -3}),
         json!({"notifications": [{"image_id": 0, "name_id": 1}]}),
         json!({"notifications": [{"image_id": 3, "name_id": 1, "kind": 999}]}),
@@ -563,10 +635,29 @@ fn extra_spawn_display_fields_out_of_bounds_refuse_the_load() {
 }
 
 #[test]
+fn the_sealed_vault_has_one_gold_chest_and_non_interactive_mist() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let cave = [-1317.82, -38.8358, 309.27];
+    let chest = add_npc_at(&dir, 9_500_001_012, cave);
+    assert_eq!((chest.model_id, chest.name_string_id), (151, 5091));
+    assert_eq!(chest.texture_alias, "Default3");
+    assert_eq!(chest.is_interactable, 1);
+    let mist = add_npc_at(&dir, 100_000_033_331, cave);
+    assert_eq!((mist.model_id, mist.composite_effect_id), (271, 16564));
+    assert_eq!((mist.hide_nameplate, mist.is_interactable, mist.interact_range), (1, 0, 0));
+}
+
+#[test]
 fn shipped_extra_spawns_carry_legacy_skins_and_sanctuary_subtitles() {
     let content_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let extras = json::read(&content_dir.join("npc_spawns_extra.json"));
     let rows = extras["records"].as_array().unwrap();
+    // The book is a single tinted body. Loading its empty equipment group fails on PC.
+    let book = add_npc_at(&content_dir, 100_000_021_880, [-1378.988, -23.968, 398.86]);
+    assert_eq!(book.model_id, 797);
+    assert_eq!(book.texture_alias, "Default0");
+    assert_eq!(book.tint_alias, "brown");
+
     // (spawn guid, texture alias, sub text id): a Legacy skullz thug (Npcs.json Id 3738),
     // Bezzle the banker and Felipe the postman (Sanctuary-main Ids 33349, 33390).
     for (guid, alias, sub_text) in [

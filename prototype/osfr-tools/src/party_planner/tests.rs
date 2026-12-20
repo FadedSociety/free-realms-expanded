@@ -226,10 +226,14 @@ fn the_invite_is_the_client_house_invite_keyed_by_the_party() {
 fn the_booking_dialog_speaks_the_planners_line_and_its_rows_answer_back() {
     let venues = shipped();
     let venue = venues.by_planner(PRESTON).unwrap();
-    let packets = wire::dialog(
-        venue,
-        &[Choice::Private, Choice::FriendsAndGroup, Choice::Goodbye],
-    );
+    let choices = [
+        Choice::Private,
+        Choice::FriendsAndGroup,
+        Choice::Join,
+        Choice::Visit,
+        Choice::Goodbye,
+    ];
+    let packets = wire::dialog(venue, &choices);
     assert_eq!(packets[0], [26, 0, 4, 0]);
     let dialog = &packets[1];
     let dword = |at: usize| u32::from_le_bytes(dialog[at..at + 4].try_into().unwrap());
@@ -238,21 +242,20 @@ fn the_booking_dialog_speaks_the_planners_line_and_its_rows_answer_back() {
     assert_eq!(u64::from(dword(12)) | u64::from(dword(16)) << 32, PRESTON);
     // After the four dwords, a flag byte and a float, the row count, then five dwords a row.
     let rows_at = 4 + 16 + 1 + 4;
-    assert_eq!(dword(rows_at), 3);
+    assert_eq!(dword(rows_at), 5);
     let row = |n: usize| {
         let at = rows_at + 4 + n * 20;
         (dword(at) as i32, dword(at + 8))
     };
     assert_eq!(row(0).1, 422_707, "Pixiewood Private Party Ticket");
     assert_eq!(row(1).1, wire::FRIENDS_LABEL_ID);
-    assert_eq!(row(2).1, 8_075, "Goodbye");
-    for (n, choice) in [Choice::Private, Choice::FriendsAndGroup, Choice::Goodbye]
-        .iter()
-        .enumerate()
-    {
+    assert_eq!(row(2).1, wire::JOIN_LABEL_ID);
+    assert_eq!(row(3).1, 422_691, "direct member trip");
+    assert_eq!(row(4).1, 8_075, "Goodbye");
+    for (n, choice) in choices.iter().enumerate() {
         assert_eq!(Choice::from_response(row(n).0), Some(*choice));
     }
-    for other in [0, 1, 5, 301, 310, 0x4D00_0001, 0x5000_0000, 0x5000_0006] {
+    for other in [0, 1, 5, 301, 310, 0x4D00_0001, 0x5000_0000, 0x5000_0007] {
         assert_eq!(Choice::from_response(other), None, "{other:#x}");
     }
 }

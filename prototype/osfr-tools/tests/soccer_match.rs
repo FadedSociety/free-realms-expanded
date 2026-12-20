@@ -562,6 +562,43 @@ fn pass_progresses_to_the_target_and_transfers_possession() {
 }
 
 #[test]
+fn a_live_pass_goes_to_the_first_player_in_reach_not_the_nearest_centre() {
+    let mut game = authority();
+    game.place_server_player(0x10, [0.0; 3]).unwrap();
+    game.place_server_player(0x11, [5.0, 0.0, 0.0]).unwrap();
+    game.advance(0.05).unwrap();
+    send(&mut game, 0x10, pass(0x10, 1, 0x11, 30.0)).unwrap();
+    // At 7.5 m per tick the ball passes both players. A defender directly in the
+    // lane can cut it out; a glancing reach at the same x comes after the receiver.
+    for (z, expected) in [(0.0, 0x20), (1.98, 0x11)] {
+        let mut play = game.snapshot();
+        play.place_server_player(0x20, [4.0, 0.0, z]).unwrap();
+        play.advance(0.25).unwrap();
+        assert_eq!(play.possession(), Some(expected));
+        assert_eq!(play.live_pass(), None);
+        assert_eq!(play.ball_velocity(), [0.0; 3]);
+    }
+}
+
+#[test]
+fn a_keeper_dive_does_not_extend_reach_across_halftime() {
+    let mut settings = config();
+    settings.half_seconds = 0.25;
+    let mut game = Authority::new(settings).unwrap();
+    game.register(0x20, 1, 3).unwrap();
+    game.place_server_player(0x20, [3.0, 0.0, 0.0]).unwrap();
+    game.kickoff().unwrap();
+    game.extend_reach(0x20, 3.5, 0.5);
+    game.advance(0.25).unwrap();
+    game.start_second_half().unwrap();
+    game.advance(0.05).unwrap();
+    assert_eq!(game.possession(), None);
+    game.place_server_player(0x20, [1.0, 0.0, 0.0]).unwrap();
+    game.advance(0.05).unwrap();
+    assert_eq!(game.possession(), Some(0x20));
+}
+
+#[test]
 fn pass_requires_a_registered_teammate_in_range() {
     let mut game = authority();
     send(&mut game, 0x10, position(0x10, 1, pos(0.0, 0.5))).unwrap();

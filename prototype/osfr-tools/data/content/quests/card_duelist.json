@@ -5807,7 +5807,7 @@
               "evidence": "Find Baron von Darkcheat (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_confronting_the_baron_04c4fe)."
             }
           ],
-          "npc_id": 9500000556
+          "npc_id": 9000000020
         }
       ],
       "rewards": [
@@ -5869,15 +5869,15 @@
           "evidence": "(R) 2026-11-08: a Card Duelist quest (its reward is job 120 XP), so only a Card Duelist is offered it, like the rest of this file."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "782 and 2585 send the player north in Snowhill. 2591 matches the Baron's closing dialogue in Fanbyte Confronting The Baron."
         }
       ],
       "enabled": true,
       "description_string_id": 782,
       "intro_text_string_id": 2585,
       "job": 120,
-      "end_text_string_id": 416261
+      "end_text_string_id": 2591
     },
     {
       "id": 3040052,
@@ -5947,9 +5947,13 @@
             {
               "kind": "wiki",
               "evidence": "Return to Darkcheat (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_baron_von_darkcheat_6d17da)."
+            },
+            {
+              "kind": "client",
+              "evidence": "436555 specifies Snowhill; video 77z7zTFo62A 0:00-0:10 shows the confrontation in snow. Seaside is the later Meet the Boss encounter (7961)."
             }
           ],
-          "npc_id": 9500000556
+          "npc_id": 9000000020
         }
       ],
       "rewards": [
@@ -6216,13 +6220,13 @@
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "7949 opens the assignment; 7950 follows the victory. Both match Madam Zelda’s dialogue in fr_quest_Card_Duelist_Heart_of_Darkness_6b924ddd."
         }
       ],
       "description_string_id": 7948,
-      "intro_text_string_id": 7946,
-      "end_text_string_id": 7949,
+      "intro_text_string_id": 7949,
+      "end_text_string_id": 7950,
       "enabled": true,
       "job": 120
     },
@@ -6358,13 +6362,13 @@
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "7953 opens the assignment; 7954 follows the victory. Both match Madam Zelda’s dialogue in fr_quest_Card_Duelist_Slow_and_Steady_65abfabe."
         }
       ],
       "description_string_id": 7952,
-      "intro_text_string_id": 7950,
-      "end_text_string_id": 7953,
+      "intro_text_string_id": 7953,
+      "end_text_string_id": 7954,
       "enabled": true,
       "job": 120
     },
@@ -6516,13 +6520,13 @@
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "7957 opens the assignment; 7958 follows the victory. Both match Madam Zelda’s dialogue in fr_quest_Card_Duelist_Stinky_Feet_6570278f."
         }
       ],
       "description_string_id": 7956,
-      "intro_text_string_id": 7954,
-      "end_text_string_id": 7957,
+      "intro_text_string_id": 7957,
+      "end_text_string_id": 7958,
       "enabled": true,
       "job": 120
     },
@@ -6681,13 +6685,13 @@
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "7961 opens the assignment; 7962 follows the victory. Both match Madam Zelda’s dialogue in fr_quest_Card_Duelist_Meet_the_Boss_e00ab983."
         }
       ],
       "description_string_id": 7960,
-      "intro_text_string_id": 7958,
-      "end_text_string_id": 7961,
+      "intro_text_string_id": 7961,
+      "end_text_string_id": 7962,
       "enabled": true,
       "job": 120
     },
@@ -6772,7 +6776,7 @@
     {
       "id": 3040059,
       "title_string_id": 5100183,
-      "giver_npc_id": 9000000370,
+      "giver_npc_id": 9000000186,
       "prerequisite_quest_ids": [
         3040060
       ],
@@ -6936,7 +6940,7 @@
     {
       "id": 3040060,
       "title_string_id": 5100179,
-      "giver_npc_id": 9000000408,
+      "giver_npc_id": 9000000186,
       "prerequisite_quest_ids": [
         3040058
       ],
@@ -6951,7 +6955,7 @@
               "evidence": "Talk to Milo E. Lizardo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_milo_e_lizardo_b3b932)."
             }
           ],
-          "npc_id": 9500000756
+          "npc_id": 9000000408
         },
         {
           "kind": "finish_minigame",
@@ -7015,7 +7019,7 @@
               "evidence": "Talk to Milo E. Lizardo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_milo_e_lizardo_b3b932)."
             }
           ],
-          "npc_id": 9500000756
+          "npc_id": 9000000408
         },
         {
           "kind": "talk_to_npc",
@@ -7100,7 +7104,7 @@
     {
       "id": 3040061,
       "title_string_id": 5100187,
-      "giver_npc_id": 9000000176,
+      "giver_npc_id": 9000000186,
       "prerequisite_quest_ids": [
         3040059
       ],
@@ -7264,7 +7268,7 @@
     {
       "id": 3040062,
       "title_string_id": 5100191,
-      "giver_npc_id": 9000000109,
+      "giver_npc_id": 9000000186,
       "prerequisite_quest_ids": [
         3040061
       ],

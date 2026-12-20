@@ -5,8 +5,8 @@
 //! player, a figure says its line. Range and busy follow the gathering nodes; a refusal or a
 //! spent plant answers one chat line and changes nothing.
 //!
-//! C10: an Archaeology Node (a dig-site prop with no content NPC row, `dig_sites.json`) starts
-//! its hunt on click through the Games window row's own gates (`begin_portal_game`).
+//! A dig spawn opens its ordinary hunt through the Games window gates. Its bound NPC
+//! still owns quest dialogue and the named board when that objective is actually open.
 use super::*;
 use crate::{
     activity_portal::Kind,
@@ -26,19 +26,29 @@ impl Gameplay {
         let (true, Some(target)) = (inner.starts_with(&[26, 0, 8, 0]), le::u64(inner, 4)) else {
             return Ok(None);
         };
-        if self.content_npc_key(target).is_some() {
-            return Ok(None);
-        }
+        let key = self.content_npc_key(target);
         let in_reach = |at: [f32; 3]| {
             let reach = (at.iter().zip(character.position))
                 .map(|(a, b)| (a - b).powi(2))
                 .sum::<f32>();
-            reach <= REACH_M * REACH_M
+            character.zone_id == 0 && reach <= REACH_M * REACH_M
         };
-        let dig = (self.npc_interaction.as_ref())
-            .and_then(|table| table.dig_site_game(target))
-            .zip(self.npc_visibility.as_ref().and_then(|world| world.actor_position(target)));
-        if let Some((game, at)) = dig {
+        if let Some(game) = self.npc_interaction.as_ref().and_then(|table| table.dig_site_game(target)) {
+            if let Some(key) = key {
+                // A standalone NPC dig is menu-only. A bound prop has a second, distinct
+                // row keyed by its runtime GUID for clicks outside the quest steps.
+                if key == target || self.npc_quests.as_ref().is_some_and(|quests| {
+                    crate::quest_markers::marker_for(quests, key).is_some()
+                        || self.npc_interaction.as_ref()
+                            .and_then(|table| table.dig_site_game(key))
+                            .is_some_and(|named| quests.wants_minigame(named))
+                }) {
+                    return Ok(None);
+                }
+            }
+            let Some(at) = self.npc_visibility.as_ref().and_then(|world| world.actor_position(target)) else {
+                return Ok(None);
+            };
             npc_interaction::decode_npc_interact_26_8(inner)
                 .map_err(|_| invalid("invalid NPC interaction request"))?;
             if !in_reach(at) {
@@ -51,6 +61,9 @@ impl Gameplay {
                 gather: Gather::Artifact,
             };
             return self.begin_portal_game(game, hunt, character, now_ms).map(Some);
+        }
+        if key.is_some() {
+            return Ok(None);
         }
         let Some((click, position, name, picked_until)) = self
             .npc_visibility
@@ -71,6 +84,9 @@ impl Gameplay {
             out.replies.push(chat::system(&Denied::Busy.message()));
             return Ok(Some(out));
         }
+        if let Some((id @ (422872 | 420986), _)) = self.npc_table().and_then(|v| v.actor_name_at(target)) {
+            return self.snowball_click(character.guid, target, id, position, now_ms).map(Some);
+        }
         let name = name.as_deref().unwrap_or("plant");
         if let Some(line) = click.say_string_id {
             out.replies.push(chat::string_say(target, line));
@@ -88,6 +104,12 @@ impl Gameplay {
         if now_ms < picked_until {
             out.replies.push(chat::system(&Denied::Gone.message()));
             return Ok(Some(out));
+        }
+        if self.opening_twins.contains(&target)
+            && self.opening.as_ref().is_some_and(|o| o.wants_actor(target))
+        {
+            // One body, one payout route: the tutorial's menu and job check own this step.
+            return Ok(None);
         }
         let grant = [(item, 1)];
         if !self.inventory.has_definition(item) || !self.inventory.accepts_reward_bundle(&grant) {
@@ -107,10 +129,7 @@ impl Gameplay {
                 ..Outcome::default()
             }));
         }
-        let regrow_ms = u64::from(click.regrow_seconds).saturating_mul(1000);
-        if let Some(visibility) = staged.npc_visibility.as_mut() {
-            visibility.pick(target, now_ms.saturating_add(regrow_ms));
-        }
+        staged.plant_picked(character.guid, target, now_ms, Some(click.regrow_seconds), &mut out)?;
         out.replies
             .push(chat::system(&format!("You gathered from the {name}.")));
         npc_event(serde_json::json!({
@@ -118,5 +137,26 @@ impl Gameplay {
         }));
         *self = staged;
         Ok(Some(out))
+    }
+
+    /// A tutorial step may need several bundles from the same plant. Animate each
+    /// credited pick, but start the ordinary cooldown only on the last bundle.
+    pub(in crate::gameplay) fn plant_picked(
+        &mut self,
+        player: u64,
+        target: u64,
+        now_ms: u64,
+        regrow_seconds: Option<u32>,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        // Resources/AnimationTypes.xml: farm_pick, a one-shot, not a base pose.
+        let motion = crate::encounter::animation(player, 3_900_011, false);
+        out.nearby.push(motion.clone());
+        out.replies.push(motion);
+        if let (Some(seconds), Some(view)) = (regrow_seconds, self.npc_visibility.as_mut()) {
+            view.harvest_plant(target, now_ms, seconds);
+            out.replies.extend(view.refresh()?);
+        }
+        Ok(())
     }
 }

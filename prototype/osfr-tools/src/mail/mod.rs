@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     fmt, fs, io,
     path::{Path, PathBuf},
-    sync::{LazyLock, Mutex},
+    sync::LazyLock,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -187,6 +187,17 @@ impl Mailbox {
     fn get_mut(&mut self, id: u32) -> Option<&mut Message> {
         self.messages.iter_mut().find(|message| message.id == id)
     }
+
+    /// Only mark the in-memory copy. The host settles it with the character save.
+    pub(crate) fn mark_claimed(&mut self, id: u32) -> Result<&mut Message, MailError> {
+        let message = self.get_mut(id).ok_or_else(|| refused("that message is gone"))?;
+        if !message.unclaimed() {
+            return Err(refused("that message has nothing to claim"));
+        }
+        message.claimed = true;
+        message.read = true;
+        Ok(message)
+    }
 }
 
 /// A refusal sentence (no trailing stop), or a storage failure.
@@ -232,10 +243,6 @@ pub fn mailbox_path(account_store: &Path, guid: u64) -> PathBuf {
     mail_dir(account_store).join(format!("{guid}.json"))
 }
 
-// ponytail: one process-wide lock, because only the gateway process writes mail; a file lock
-// like `AccountStoreLock` if a second process ever does.
-static LOCK: Mutex<()> = Mutex::new(());
-
 /// A mailbox as stored; a missing file is an empty mailbox.
 pub fn load(path: &Path) -> io::Result<Mailbox> {
     let bytes = match fs::metadata(path) {
@@ -271,7 +278,12 @@ pub fn update<T>(
     path: &Path,
     change: impl FnOnce(&mut Mailbox) -> Result<T, MailError>,
 ) -> Result<T, MailError> {
-    let _guard = LOCK.lock().unwrap_or_else(|error| error.into_inner());
+    let _guard = crate::gifts::guard();
+    if let Some(dir) = path.parent() {
+        // The mail and gifts directories are siblings. An interrupted claim must
+        // be resolved before a delivery, read or delete can change its debit.
+        crate::gifts::claim::ensure_clear(dir)?;
+    }
     let mut mailbox = load(path)?;
     let result = change(&mut mailbox)?;
     if let Some(dir) = path.parent() {
@@ -365,21 +377,6 @@ pub fn mark_read(path: &Path, id: u32) -> Result<(), MailError> {
             .ok_or_else(|| refused("that message is gone"))?;
         message.read = true;
         Ok(())
-    })
-}
-
-/// Mark message `id`'s attachments claimed, once; the caller grants them.
-pub fn mark_claimed(path: &Path, id: u32) -> Result<Attachments, MailError> {
-    update(path, |mailbox| {
-        let message = mailbox
-            .get_mut(id)
-            .ok_or_else(|| refused("that message is gone"))?;
-        if !message.unclaimed() {
-            return Err(refused("that message has nothing to claim"));
-        }
-        message.claimed = true;
-        message.read = true;
-        Ok(message.attachments.clone())
     })
 }
 
@@ -511,8 +508,9 @@ mod tests {
         };
         deliver(&path, &gift, &LIMITS).unwrap();
         assert!(delete(&path, 1).is_err(), "unclaimed attachments are kept");
-        assert_eq!(mark_claimed(&path, 1).unwrap(), gift.attachments);
-        assert!(mark_claimed(&path, 1).is_err(), "a second claim is refused");
+        let claim = || update(&path, |mailbox| Ok(mailbox.mark_claimed(1)?.attachments.clone()));
+        assert_eq!(claim().unwrap(), gift.attachments);
+        assert!(claim().is_err(), "a second claim is refused");
         delete(&path, 1).unwrap();
         assert!(load(&path).unwrap().messages.is_empty());
         let _ = fs::remove_dir_all(mail_dir(&store));

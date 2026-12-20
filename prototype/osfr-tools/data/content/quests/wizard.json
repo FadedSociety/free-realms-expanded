@@ -87,28 +87,23 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "visit_position",
+          "kind": "defeat",
           "id": 1,
-          "zone_id": 0,
-          "position": [
-            -491.1717,
-            9.964384,
-            778.1584
-          ],
-          "radius": 5.0,
-          "text_string_id": 20862,
+          "model_id": 950154,
+          "count": 1,
+          "text_string_id": 22206,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 1 (Fizzlesticks, Robgoblin Camp), row 1; description 20860; step 20862 ('Search the wilds near the Robgoblin Camp for the thieving Robgoblin Adept!' resolved from raw 3029826073 in lab/reports/locale-id-map.json) and step 22207 ('The spell book thief was last seen heading northwest out of the Robgoblin Camp.')."
+              "evidence": "Global.Text 22206 'Defeat the Robgoblin Adept', 41955 enemy name; 24947 identifies the thief."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_wizard_how_to_be_a_wizard_8d58eb: defeat the Adept before returning to Fizzlesticks. FR_Mob:Robgoblin_Adept lists this quest, Fishy Business and Wands a Blazin' under Robgoblin Adept Trouble!"
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T242: the thieving Robgoblin Adept is not a resolved field actor and no spell-book item definition is proven, so the search is a server-verified camp position rather than a fabricated kill target (model_id) or item id (collect_item). The point is the ground under the drawable Robgoblin Camp NPC Squee (9500000949, legacy_data, Wilds), which is proven standable camp ground; the client's 'northwest' bearing is not resolvable in this server's world axes, so no compass claim is made. Radius 5 m keeps the point outside the 12 m NPC talk ring, so accepting at Fizzlesticks cannot complete it without moving."
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 20862 'Search the wilds near the Robgoblin Camp for the thieving Robgoblin Adept!': the id this objective's evidence cites as its step text."
+              "evidence": "(R) Bind to the same enemy definition as 3957391 and 3957612: 950154, the sole Adept in fight 14061 (BJX Battles.json Id 43). The camp location of an additional starter is not confirmed."
             }
           ]
         },
@@ -168,10 +163,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T242: no prerequisite. The guide's row 1 is the start of the line and records no predecessor; the Wizard job gate is the only offer gate."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T242: the two objectives are a server-verified camp search position and the Fizzlesticks hand-in. No item is fabricated for the spell book and no other Wizard record is enabled by this slice."
         },
         {
           "kind": "reconstructed",
@@ -1244,11 +1235,125 @@
       "prerequisite_quest_ids": [
         3160010
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74865,
+          "npc_id": 9000000154,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74865: Talk to Morgulg in Snowhill. Response 103487."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 103487
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 103495,
+          "node_type": "quest-yaren-ice-q3160012",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_An_Icy_Mistake_baff7b5b.html Tips and Walkthrough: second cavern to the right in Hot Springs Haven, cast Fireball once and speak to the rescued teacher."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103495, 116182: melt the magic frost with Fireball. 35492, 35493 identify the spell. 103497, 130652 confirm a separate conversation with Yaren."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Personal ice target for the rank-five spell in 14013. Flame Orb in older 74858/74860 is not a second item requirement."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 103497,
+          "node_type": "quest-yaren-rescued-q3160012",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103495, 116182: melt the magic frost with Fireball. 35492, 35493 identify the spell. 103497, 130652 confirm a separate conversation with Yaren."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Show the rescued teacher on the ice site; this is a conversation, not a drop."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 103503,
+          "npc_id": 9000000154,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103503: Return to Morgulg in Snowhill. Response 103520."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 103520
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 103505,
+          "npc_id": 9000000234,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103505: Talk to Yaren Sunstare in Snowhill."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 1687,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_item_Pro_Wizard_Shoes_cda31cbf.html: Pro Wizard Shoes."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item name 5747, Wizard job. Body fit selects one member of 1687 / 1642."
+                }
+              ]
+            },
+            {
+              "definition_id": 1642,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_item_Pro_Wizard_Shoes_cda31cbf.html: Pro Wizard Shoes."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item name 5747, Wizard job. Body fit selects one member of 1687 / 1642."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 157
           },
@@ -1262,46 +1367,20 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 10; name 'Wizard: An Icy Mistake'; title id cell ucdt 62347282 / ugdt 842351510"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 10; name 'Wizard: An Icy Mistake'; title id cell ucdt 62347282 / ugdt 842351510"
+          "evidence": "fr_quest_Wizard_An_Icy_Mistake_baff7b5b.html: member Wizard from Fizzlesticks after Reach Level 5; ask Morgulg, free Yaren, speak to both, finish with Yaren in Snowhill. 157 stars and Pro Wizard Shoes."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160012 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 8; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Second visit to Morgulg is at the same Crystal Barrier site. No requirement to kill Umari or clear Hot Springs Haven."
         }
       ],
       "description_string_id": 74860,
       "intro_text_string_id": 74858,
       "end_text_string_id": 74861,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160013,
@@ -1310,7 +1389,20 @@
       "prerequisite_quest_ids": [
         3160012
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74899,
+          "npc_id": 9500000427,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74899: Speak with Talespinner Yvelle."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
@@ -1328,46 +1420,20 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 11; name 'Wizard: Merry Magical Story'; title id cell ucdt 3357280436 / ugdt 3306818962"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 11; name 'Wizard: Merry Magical Story'; title id cell ucdt 3357280436 / ugdt 3306818962"
+          "evidence": "fr_quest_Wizard_Merry_Magical_Story_09b78e3f.html: member Wizard after An Icy Mistake. Ask Talespinner Yvelle in Merry Vale about the Spellstruck Halls. 157 stars."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160013 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 10; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) 103761 is the subject of her answer 74892, not a second return trip."
         }
       ],
       "description_string_id": 74891,
       "intro_text_string_id": 74889,
       "end_text_string_id": 74892,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160014,
@@ -1376,50 +1442,201 @@
       "prerequisite_quest_ids": [
         3160013
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 141680,
+          "npc_id": 9000000044,
+          "lines": [
+            {
+              "text_id": 116612
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141680: Find Chef Jarvie. In 116612 he is out of soup and sends the player northwest for mushrooms."
+            },
+            {
+              "kind": "video",
+              "evidence": "5kJgid-XlGM 224s: Chef Jarvie by the Cooking Table in Merry Vale, distinct from Nadia."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 2,
+          "text_string_id": 141714,
+          "zone_id": 0,
+          "position": [
+            -582,
+            -0.6,
+            -741
+          ],
+          "radius": 12.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141714: Find the mushrooms. 116612 gives the bearing but no distance."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Discover the site within 12 m of the Wilds road fork 305 selector northwest of Jarvie. L1612 zone_0.hgt and .obs support the approach, not a retail coordinate or trigger radius."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 417401,
+          "model_id": 950187,
+          "count": 1,
+          "in_fight": 14118,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html links the Wizard step to Robgoblin Geomancer! (FR Battle); fr_mob_Robgoblin_Geomancer_847fe078.html links back to this quest."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Global.Text 417401, Defeat the Robgoblin Geomancer, in place of the stale adept in 141716–141717. Only the boss in the northwest encounter 14118 counts, not the remote 14078 or Adept Trouble!"
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 141718,
+          "node_type": "quest-jarvie-mushrooms-q3160014",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141718: Collect the mushrooms. 141672: Pick the mushrooms."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Pick one personal patch after returning to the world. Neither a mushroom count nor the side of the zone transition is documented."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 141674,
+          "npc_id": 9000000044,
+          "lines": [
+            {
+              "text_id": 141726
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141674, 141726: give the mushrooms to Chef Jarvie, who makes the soup for Yvelle."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 141722,
+          "npc_id": 9500000427,
+          "lines": [
+            {
+              "text_id": 141728
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141722, 141728: give the soup to Talespinner Yvelle and hear the rest of her story."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Keep the client spelling 'Spellstuck' in 141728; the offer 141684 and wiki quotation identify the same Spellstruck Halls."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
+          "text_string_id": 141724,
+          "npc_id": 9000000234,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141724: Return to Yaren in Snowhill. Yaren closes with 141687 about the story and Morgulg."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 12442,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html lists Pro Wizard Skirt; fr_item_Pro_Wizard_Skirt_94853cde.html identifies it as girls only."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "item-table.json 12442, name 26338: female caster skirt, wizard-redprint-L3."
+                }
+              ]
+            },
+            {
+              "definition_id": 12735,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "item-table.json 12735, name 26628: Pro Wizard Slacks, male caster legs with the same class, slot, rating and wizard-redprint-L3 tint as 12442."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Male counterpart by the fitted skirt/slacks reward in 3160007. The quest page shows only the skirt; pay one wearable piece, not both."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html: clothing only, no coins or stars listed."
+            }
+          ]
+        }
+      ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 12; name 'Wizard: Feeding the Storyteller'; title id cell ucdt 1585275978 / ugdt 993321699"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 12; name 'Wizard: Feeding the Storyteller'; title id cell ucdt 1585275978 / ugdt 993321699"
+          "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html: member Wizard after Merry Magical Story. Seven steps from Yvelle's request through the return to Yaren, before Lost Student."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 141684–141687: Yvelle's offer, title, description and Yaren's closing. 116614 is Yvelle's reminder about Jarvie."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160014 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 11; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Ordered handoffs track the mushrooms, soup and story as quest progress; no Chef recipe or generic inventory items."
         }
       ],
       "description_string_id": 141686,
       "intro_text_string_id": 141684,
       "end_text_string_id": 141687,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160015,
@@ -1428,64 +1645,133 @@
       "prerequisite_quest_ids": [
         3160014
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74924,
+          "npc_id": 9600000315,
+          "lines": [
+            {
+              "text_id": 103851
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74924, 103865: look for Morgulg near the Snowhill Warpstone. In 103851 he describes dropping his wand while fleeing a snake."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use the warpstone phase of Morgulg (name 37306), not his usual Crystal Barrier home. fr_mob_Morgulg_bf6e79b8.html notes that he moves with Wizard progress."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 103845,
+          "node_type": "quest-morgulg-wand-q3160015",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103845: As a wizard, find Morgulg's wand in Floren Forest. 103846 and 103863 locate the forest near Pixie Nursery."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Lost_Student_c3a9a187.html: cross the bridge, go straight, defeat the Great White Snake and open the chest. The player may leave without finishing the dungeon."
+            },
+            {
+              "kind": "video",
+              "evidence": "VbNvSzewTdI 116s shows the Great White Snake in Floren Forest on a Warrior run, not a Wizard wand pickup."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One personal Wizard chest interaction in 14037 after the snake, not kill credit, the ordinary deck chest, or a full clear."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 103847,
+          "npc_id": 9600000315,
+          "lines": [
+            {
+              "text_id": 103861
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103847: Return the wand to Morgulg in Snowhill. 103861 is his thanks."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Keep Morgulg at the warpstone for the handoff; the return specifies only Snowhill. His lost wand is quest progress, not the reward weapon."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 103849,
+          "npc_id": 9000000234,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103849: Speak with Yaren Sunstare in Snowhill. Closing 74920 is Yaren's remark about sound effects."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75152,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Wizard_Lost_Student_c3a9a187.html (2013-05-11): Wizard's Wand of Shock replaced the Pro Wizard Wand."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "item-table.json 75152: name 132036, icon 3157, wand_ar_ag_weapon_bolt.adr."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 100
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 100 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/wizard.json, record 3160015)"
+              "evidence": "fr_quest_Wizard_Lost_Student_c3a9a187.html: Wizard's Wand of Shock and 100 stars."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 13; name 'Wizard: Lost Student'; title id cell ucdt 1851665471 / ugdt 1431712393"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 13; name 'Wizard: Lost Student'; title id cell ucdt 1851665471 / ugdt 1431712393"
+          "evidence": "fr_quest_Wizard_Lost_Student_c3a9a187.html: member Wizard after Feeding the Storyteller. Yaren sends the player to Morgulg, then receives the final report before Osgood as it Gets."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160015 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 12; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Keep the original Global.Text 74917–74920 block. 'Morglug' in description 74919 is a typo for Morgulg in the offer and objectives, not another student."
         }
       ],
       "description_string_id": 74919,
       "intro_text_string_id": 74917,
       "end_text_string_id": 74920,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160016,
@@ -1494,7 +1780,20 @@
       "prerequisite_quest_ids": [
         3160015
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74949,
+          "npc_id": 9000000164,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74949: Speak with Osgood. 104033 and 104035 specify Sanctuary. Osgood's reply 74940 closes the quest."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
@@ -1513,52 +1812,28 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 14; name 'Wizard: Osgood as it Gets (wiki: \"Osgood as it gets\")'; title id cell ucdt 1784018683 / ugdt 2885105121"
+          "evidence": "Global.Text 74937–74940: Yaren's referral, title, description and Osgood's reply."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 2: level 5 to 10 (Natali, Fizzlesticks, Yaren, Yvelle), row 14; name 'Wizard: Osgood as it Gets (wiki: \"Osgood as it gets\")'; title id cell ucdt 1784018683 / ugdt 2885105121"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3160016 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "fr_quest_Wizard_Osgood_as_it_Gets_df0b9e79.html: member Wizard after Lost Student. Speak to Osgood in Sanctuary for 157 stars; Reach Level 10 follows."
         }
       ],
       "description_string_id": 74939,
       "intro_text_string_id": 74937,
       "end_text_string_id": 74940,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160017,
       "job": 12,
       "title_string_id": 387663,
       "giver_npc_id": 9000000164,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3160016
+      ],
       "objectives": [
         {
           "kind": "job_level",
@@ -1633,8 +1908,8 @@
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_Reach_Level_10_b3fd5dd1.html lists Wizard: Osgood as it Gets (3160016) as the previous quest."
         },
         {
           "kind": "reconstructed",
@@ -1646,7 +1921,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T723: enabled on the round-3 spec: job_level profile 12 (Wizard) level 10, then the return Talk to Osgood 9000000164 (a drawn reference_data row at the FabledRealms.lua:3670 spawn). No prerequisite: the answer's previous quest (3160016) is disabled and the record keeps its empty list."
+          "evidence": "(R) T723: enabled on the round-3 spec: job_level profile 12 (Wizard) level 10, then the return Talk to Osgood 9000000164 (a drawn reference_data row at the FabledRealms.lua:3670 spawn)."
         }
       ],
       "description_string_id": 387664,
@@ -1661,10 +1936,86 @@
       "prerequisite_quest_ids": [
         3160017
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388305,
+          "model_id": 1404403,
+          "in_fight": 14044,
+          "count": 10,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Contract: Robgoblin Magic — ten Elder Deep Bats, three per Bat Cave run."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388305: Defeat Elder Deep Bats."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388372,
+          "model_id": 1404402,
+          "in_fight": 14044,
+          "count": 30,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Contract: Robgoblin Magic — thirty Swarming Shriekers in the Bat Cave."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388372: Defeat Swarming Shriekers."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388374,
+          "model_id": 1404503,
+          "in_fight": 14045,
+          "count": 4,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Contract: Robgoblin Magic — four Robgoblin Wizards in the Deep Mines."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388374: Defeat Robgoblin Wizards."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 388848,
+          "npc_id": 9500000360,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388848: Return to Natali."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 45,
           "items": [],
           "job_xp": {
             "12": 275
@@ -1673,62 +2024,43 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 275 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/wizard.json, record 3160018)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Contract: Robgoblin Magic, 2013-05-13: 45 coins, 275 stars."
             }
           ]
         }
       ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_contract_robgoblin_magic_9c260f (archived Fanbyte, 2013-05-13): Defeat Elder Deep Bats - 0/10; Defeat Swarming Shriekers - 0/30; Defeat Robgoblin Wizards - 0/4; Return to Natali."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 16; name 'Contract: Robgoblin Magic (repeatable)'; title id cell ucdt 468806840 / ugdt 3964440904"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 16; name 'Contract: Robgoblin Magic (repeatable)'; title id cell ucdt 468806840 / ugdt 3964440904"
+          "evidence": "Global.Text 388287, 388288, 388289, 388290."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160018 is a stable batch key; the guide does not provide a numeric server quest id"
+          "evidence": "(R) Local quest key 3160018."
+        },
+        {
+          "kind": "video",
+          "evidence": "NxCRMj7CYrM 832–998s and tgiJzqGr7LI 282–506s show independent hunt goals and a gated return in other contracts, not this quest."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest:Contract:_Robgoblin_Magic)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Wizard 12 only in each named fight; the three hunts can progress concurrently, then return to Natali. Cooldown 24 h inferred, not printed. No extra staff roll."
         }
       ],
       "description_string_id": 388289,
       "intro_text_string_id": 388287,
       "end_text_string_id": 388290,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 12
     },
     {
       "id": 3160019,
@@ -1830,11 +2162,56 @@
       "prerequisite_quest_ids": [
         3160019
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 24736,
+          "model_id": 1301901,
+          "in_fight": 13019,
+          "count": 3,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Wizard: Searching for the Past — three Changeling Arcanus in Forgotten Caves; Global.Text 24737 and 104068 tie crystals to those defeats."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 24736: Defeat Changeling Arcanus."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 35675,
+          "npc_id": 9000000190,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 35675: Return to Sandbur in Sanctuary."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 12120,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte Wizard: Searching for the Past: Pro Wizard Fez. Historical prize; later replacement not established."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 225
           },
@@ -1848,48 +2225,27 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 18; name 'Wizard: Searching for the Past (wiki: \"Searching in the Past\")'; title id cell ucdt 179010565 / ugdt 3934172150"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 18; name 'Wizard: Searching for the Past (wiki: \"Searching in the Past\")'; title id cell ucdt 179010565 / ugdt 3934172150"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3160020 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 17; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "wiki:fr_quest_wizard_searching_for_the_past_6ed0c3 (archived Fanbyte, 2009-11-13): Defeat Changeling Arcanus - 0/3; Return to Sandbur in Sanctuary."
         },
         {
           "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 24871 (lab/reports/locale-id-to-text.json)."
+          "evidence": "Global.Text 24871, 22364, 22365."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key 3160020."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sandbur’s Global.Text 115701 thanks Osgood and mentions perfecting the gift with Iliya; the only other turn-in is after her opals (115699)."
         }
       ],
       "description_string_id": 22365,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true,
+      "end_text_string_id": 115701
     },
     {
       "id": 3160021,
@@ -1898,11 +2254,35 @@
       "prerequisite_quest_ids": [
         3160020
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 74973,
+          "npc_id": 9000000108,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74973: Take the transfiguring crystals to Iliya in Blackspore."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10842,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte Wizard: Crystal Clear Delivery: Pro Wizard Triangle Shard. Historical prize; later replacement not established."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 225
           },
@@ -1916,46 +2296,24 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 19; name 'Wizard: Crystal Clear Delivery'; title id cell ucdt 2300783413 / ugdt 2707260649"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 19; name 'Wizard: Crystal Clear Delivery'; title id cell ucdt 2300783413 / ugdt 2707260649"
+          "evidence": "wiki:fr_quest_wizard_crystal_clear_delivery_3ac184 (archived Fanbyte, 2009-11-13): Take the Transfiguring Crystals to Iliya in Blackspore.."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74971, 74972, 74973, 74974."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160021 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 18; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local quest key 3160021."
         }
       ],
       "description_string_id": 74973,
       "intro_text_string_id": 74971,
       "end_text_string_id": 74974,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160022,
@@ -1964,11 +2322,56 @@
       "prerequisite_quest_ids": [
         3160021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 115613,
+          "model_id": 930044,
+          "in_fight": 14025,
+          "count": 6,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte Wizard: Things Left Unfinished — six Tormented Spirits in Blackspore; Global.Text 74988 names this source of opals."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115613: Defeat tormented spirits."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 115615,
+          "npc_id": 9000000108,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115615: Return to Iliya in Mire's Edge."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 11976,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte Wizard: Things Left Unfinished: Pro Wizard Long Cloak. Historical prize; later replacement not established."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 225
           },
@@ -1982,46 +2385,24 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 20; name 'Wizard: Things Left Unfinished'; title id cell ucdt 3650510733 / ugdt 523048267"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 20; name 'Wizard: Things Left Unfinished'; title id cell ucdt 3650510733 / ugdt 523048267"
+          "evidence": "wiki:fr_quest_wizard_things_left_unfinished_f683b8 (archived Fanbyte, 2009-11-13): Defeat Tormented Spirits! - 0/6; Return to Iliya in Mire's Edge."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74983, 74984, 74985, 74986."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160022 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 19; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local quest key 3160022."
         }
       ],
       "description_string_id": 74985,
       "intro_text_string_id": 74983,
       "end_text_string_id": 74986,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160023,
@@ -2030,11 +2411,52 @@
       "prerequisite_quest_ids": [
         3160022
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 75008,
+          "npc_id": 9000000190,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 75008: Return to Sandbur. Response 115699."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 115699
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 115695,
+          "npc_id": 9000000164,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115695: Return to Osgood in Sanctuary."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10845,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte Wizard: Filling in the Gaps: Pro Wizard Square Shard. Historical prize; later replacement not established."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "12": 225
           },
@@ -2048,46 +2470,24 @@
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 21; name 'Wizard: Filling in the Gaps'; title id cell ucdt 3668281995 / ugdt 2620648860"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 3: level 10 to 15 (Osgood, Sandbur, Iliya, Sanctuary and Blackspore), row 21; name 'Wizard: Filling in the Gaps'; title id cell ucdt 3668281995 / ugdt 2620648860"
+          "evidence": "wiki:fr_quest_wizard_filling_in_the_gaps_3a2d34 (archived Fanbyte, 2009-11-13): Return to Sandbur; Return to Osgood in Sanctuary."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74995, 74996, 74997, 74998."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160023 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 20; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local quest key 3160023."
         }
       ],
       "description_string_id": 74997,
       "intro_text_string_id": 74995,
       "end_text_string_id": 74998,
-      "enabled": false
+      "enabled": true,
+      "job": 12,
+      "members_only": true
     },
     {
       "id": 3160024,
@@ -2095,39 +2495,55 @@
       "title_string_id": 387667,
       "giver_npc_id": 9000000164,
       "prerequisite_quest_ids": [
-        3160019
+        3160023
       ],
       "objectives": [
         {
-          "kind": "job_level",
+          "kind": "talk_to_npc",
           "id": 1,
-          "profile_id": 12,
-          "level": 15,
-          "text_string_id": 387693,
+          "npc_id": 9500000360,
+          "text_string_id": 387678,
           "source": [
             {
-              "kind": "client",
-              "evidence": "Global.Text 387693 (lab/reports/locale-id-to-text.json) is the level-gate objective text for Wizard level 15; lab/references/quest-lines/wiring/round3/sanctuary.json gives job_level profile 12 level 15 (objcheck, critic-passed)."
+              "kind": "video",
+              "evidence": "yB0wCGs6l1A 0–4s: Meet Natali checked, wizard rank 15 pending."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T723: one authoritative job_level objective at profile 12, level 15, completed from the server's own Profiles::rank curve (T361), never from a Talk or a client claim; job_level is objective #0 as quest_engine requires for an ordered quest."
+              "kind": "client",
+              "evidence": "Global.Text 387678."
+            }
+          ]
+        },
+        {
+          "kind": "job_level",
+          "id": 2,
+          "profile_id": 12,
+          "level": 15,
+          "text_string_id": 387694,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "yB0wCGs6l1A 0–4s: Reach level 15 as a wizard."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387694."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
-          "id": 2,
+          "id": 3,
           "npc_id": 9000000164,
-          "text_string_id": 387691,
+          "text_string_id": 388868,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 387691 (lab/reports/locale-id-to-text.json): 'Reach level 15 as a wizard, then return to Osgood.' (the return to Osgood, npc 9000000164, who is the giver)"
+              "evidence": "Global.Text 387668, 387691, 388868 and 387669 require return to Osgood."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T723: talk target npc 9000000164 is a drawn row (placement legacy_data, or a reference_data row drawn by its npc_spawns_extra.json body), so the Talk can run; the final Talk to a named objective target opens the 49/13 end screen at that NPC."
+              "evidence": "(R) Return after the first two goals; terminal talk represents the existing turn-in, not another conversation afterwards."
             }
           ]
         }
@@ -2163,46 +2579,112 @@
           "evidence": "(R) quest id 3160024 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "client",
           "evidence": "Global.Text 387666 (a progress line, not an offer: lab/references/quest-lines/dialogs.json q3160024 offer is null; used as the 49/1 intro: come back at level 15), 387667 title, 387668 wait text, 387669 a followup line (dialogs q3160024 complete is null; used as the 49/13 end text) 'Great, you're back!' (lab/reports/locale-id-to-text.json; quest-lines/quests.json q3160024)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T723: enabled on the round-3 spec: job_level profile 12 (Wizard) level 15, then the return Talk to Osgood. The answer states no predecessor on purpose (the guide's row 21, 'Filling in the Gaps', precedes it by table order only and is disabled). Prerequisite 3160019 (Helping a Friend, guide row 17) is ours: without one Osgood offers this level-15 gate in the same breath as the level-10 gate to a rank-1 Wizard, and the guide puts rows 15 and 17 first."
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_Reach_Level_15_d1ddc1c9.html: members, 6 coins, after Filling in the Gaps."
+        },
+        {
+          "kind": "video",
+          "evidence": "yB0wCGs6l1A 0–4s: Meet Natali checked, Reach level 15 as a wizard pending."
         }
       ],
       "description_string_id": 387668,
       "intro_text_string_id": 387666,
       "end_text_string_id": 387669,
-      "enabled": true
+      "enabled": true,
+      "members_only": true
     },
     {
       "id": 3160025,
       "title_string_id": 388292,
+      "intro_text_string_id": 388291,
+      "description_string_id": 388293,
+      "end_text_string_id": 388294,
       "giver_npc_id": 9500000360,
       "prerequisite_quest_ids": [
         3160024
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388309,
+          "model_id": 1410602,
+          "in_fight": 14106,
+          "count": 30,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388308–10: as a wizard; Defeat Poisondart Polliwogs. 383215 is the exact singular name."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_mob_Poisondart_Polliwog_50319b11.html places this Secret Magic monster inside Venomous Frogs!, not Cracked Claw Caverns."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local kill definition 1410602 in 14106 only, not the starter, shared toad model, Toxic Toad or Poisonous Polliwog."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 140901,
+          "kinds": [
+            1404701,
+            1404702
+          ],
+          "in_fight": 14047,
+          "count": 30,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388291, 140901 and 103636: Misty Mountain, Defeat Elemental Guardians, Elemental Guardian."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_mob_Elemental_Guardian_d50c79d3.html: Misty Mountain upper slopes, Secret Magic."
+            },
+            {
+              "kind": "video",
+              "evidence": "UgBonM1p0Z0 146, 174, 314 s: guardian dialogue and icy enemies on the climb and at Snowface."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 14047 floren (36) and guardian (10) are both named 103636 and use ice model 134. Exclude Snowface and all other creatures."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388848,
+          "npc_id": 9500000360,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388848 Return to Natali; 388849 Lakeshore. Global.Text 388294 is her closing line."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Contract_Secret_Magic_416bd140.html (2012-10-23; wiki:fr_quest_contract_secret_magic_f8804d): Return to Natali."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 45,
           "items": [],
           "job_xp": {
             "12": 425
@@ -2210,61 +2692,28 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 425 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/wizard.json, record 3160025)"
+              "evidence": "Fanbyte fr_quest_Contract_Secret_Magic_416bd140.html (2012-10-23; wiki:fr_quest_contract_secret_magic_f8804d): Goals cell 45 coins and 425 Wizard stars. Confirmed lab/kg/dossiers/jobs/wizard.json record 3160025; no later amount established."
             }
           ]
         }
       ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_Contract_Secret_Magic_416bd140.html (2012-10-23; wiki:fr_quest_contract_secret_magic_f8804d): repeatable member Wizard contract from Natali after Wizard: Reach Level 15. Goals: 30 Poisondart Polliwogs, 30 Elemental Guardians, Return to Natali. Tips name Venomous Frogs! and Misty Mountain."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 4: level 15 to 20 (Osgood, Sven, Briarwood), row 23; name 'Contract: Secret Magic (repeatable)'; title id cell ucdt 3761114130 / ugdt 885207881"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 4: level 15 to 20 (Osgood, Sven, Briarwood), row 23; name 'Contract: Secret Magic (repeatable)'; title id cell ucdt 3761114130 / ugdt 885207881"
+          "evidence": "Global.Text 388291–94 and 388308–10: Blackspore, then Shrouded Glade and Misty Mountain. The Snowhill contract is 388289 / 388304, not this contract."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160025 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AContract%3A_Secret_Magic)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Local key 3160025, definition IDs, ordered defeat counters and 24-hour repeat interval. Keep 3160024 as the sole prerequisite; this optional contract does not gate 3160026."
         }
       ],
-      "description_string_id": 388293,
-      "intro_text_string_id": 388291,
-      "end_text_string_id": 388294,
-      "enabled": false,
+      "enabled": true,
+      "job": 12,
+      "members_only": true,
       "repeatable": true,
       "repeat_hours": 24
     },
@@ -2583,20 +3032,27 @@
       ],
       "objectives": [
         {
-          "kind": "complete_dungeon",
+          "kind": "defeat",
           "id": 1,
           "text_string_id": 22357,
+          "model_id": 1406723,
+          "in_fight": 14067,
+          "with": {"job": 12},
+          "count": 1,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Defeat Treeleaf Hedge (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_wizard_a_twig_from_treeleaf_98fdef)."
+              "evidence": "Defeat Treeleaf Hedge as a Wizard (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_wizard_a_twig_from_treeleaf_98fdef)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: 'Treeleaf Hedge' is the boss of fight 14067; winning the fight is the step"
+              "kind": "client",
+              "evidence": "Global.Text 115828, 22357 and 116390: a Wizard takes the twig by defeating Treeleaf, not on exiting the dungeon."
+            },
+            {
+              "kind": "video",
+              "evidence": "fU5DUPYeUGk 518 s: Treeleaf falls and the dungeon goal checks off before the 524 s exit."
             }
-          ],
-          "encounter_id": 14067
+          ]
         }
       ],
       "rewards": [
@@ -2657,32 +3113,8 @@
           "evidence": "(R) quest id 3160028 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 25; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_A_Twig_From_Treeleaf_20295e2d.html: members only, after Sven's Job Offer. The sole goal is defeating Treeleaf Hedge."
         },
         {
           "kind": "client",
@@ -2691,6 +3123,7 @@
       ],
       "description_string_id": 22354,
       "enabled": true,
+      "members_only": true,
       "job": 12,
       "intro_text_string_id": 24977,
       "end_text_string_id": 22329
@@ -2899,14 +3332,100 @@
     {
       "id": 3160031,
       "title_string_id": 388296,
+      "intro_text_string_id": 388295,
+      "description_string_id": 388297,
+      "end_text_string_id": 388298,
       "giver_npc_id": 9500000360,
       "prerequisite_quest_ids": [
         3160030
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388313,
+          "model_id": 950100,
+          "in_fight": 14023,
+          "count": 40,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Repeatable member contract after Wizard: Reach Level 20. As a Wizard defeat 40 Forest Snakes, 15 Battle Warthogs and two Grave Elementals."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388313–14; forest_snake in Mugwort’s Hollow."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388393,
+          "model_id": 4857,
+          "in_fight": 14023,
+          "count": 15,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Repeatable member contract after Wizard: Reach Level 20. As a Wizard defeat 40 Forest Snakes, 15 Battle Warthogs and two Grave Elementals."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388393–94; battle_warthog in Mugwort’s Hollow."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 418774,
+          "model_id": 930011,
+          "count": 2,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Repeatable member contract after Wizard: Reach Level 20. As a Wizard defeat 40 Forest Snakes, 15 Battle Warthogs and two Grave Elementals."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 418774: Defeat Grave Elementals."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The Grave Elemental in Blackspore uses definition 930011 (Bone Bog Cemetery, 13072); neither Lesser nor Ghostly Grave Elementals count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 388848,
+          "npc_id": 9500000360,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388848–49: Return to Natali in Lakeshore."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The closing line 388298 is Natali examining the samples, as in her Troll Magic contract."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 30,
           "items": [],
           "job_xp": {
             "12": 600
@@ -2914,219 +3433,418 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 600 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/wizard.json, record 3160031)"
+              "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Goals cell: Coins 30, Stars 600 for Wizard."
             }
           ]
         }
       ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_contract_life_and_death_magic_c0741e.html: Repeatable member contract after Wizard: Reach Level 20. As a Wizard defeat 40 Forest Snakes, 15 Battle Warthogs and two Grave Elementals."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 4: level 15 to 20 (Osgood, Sven, Briarwood), row 29; name 'Contract: Life and Death Magic (repeatable)'; title id cell ucdt 3931297330 / ugdt 855865041"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 4: level 15 to 20 (Osgood, Sven, Briarwood), row 29; name 'Contract: Life and Death Magic (repeatable)'; title id cell ucdt 3931297330 / ugdt 855865041"
+          "evidence": "Global.Text 388295–98 and 388312: Natali asks for life magic at Mugwort’s Hollow and Grave Elemental bones from Blackspore."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160031 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 28; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AContract%3A_Life_and_Death_Magic)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Local key 3160031. The wiki does not specify the repeat period; retain the daily interval used for Natali’s other repeatable contracts."
         }
       ],
-      "description_string_id": 388297,
-      "intro_text_string_id": 388295,
-      "end_text_string_id": 388298,
-      "enabled": false,
+      "enabled": true,
+      "job": 12,
+      "members_only": true,
       "repeatable": true,
       "repeat_hours": 24
     },
     {
       "id": 3160032,
+      "job": 12,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 76331,
+      "intro_text_string_id": 76330,
+      "description_string_id": 76332,
+      "end_text_string_id": 76333,
       "giver_npc_id": 9000000209,
       "prerequisite_quest_ids": [
         3160030
       ],
-      "objectives": [],
-      "rewards": [],
-      "source": [
+      "objectives": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 30; name 'Wizard: Two Gems Are Better Than One'; title id cell ucdt 393214709 / ugdt 3696130347"
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 76349,
+          "model_id": 1495,
+          "count": 1,
+          "in_fight": 14072,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76349, 116240, 116392 and 117072: defeat Foreman Ironfist as a Wizard for the gem."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Only boss definition 1495 in fight 14072. No extra gem pickup or kill of the optional queen."
+            }
+          ]
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 30; name 'Wizard: Two Gems Are Better Than One'; title id cell ucdt 393214709 / ugdt 3696130347"
+          "kind": "visit_position",
+          "id": 2,
+          "text_string_id": 76351,
+          "zone_id": 0,
+          "position": [
+            -411.470589,
+            -56.4187,
+            2095.890262
+          ],
+          "radius": 8.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 76351: return to Sven’s location near the Briar Patch. 116243: he is absent."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) World zone 0 at the existing Briarwood Sven 9000000209; 8 m proximity to the site, not a Talk with Sven."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3160032 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 28; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 116243,
+          "npc_id": 9000000126,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116243 sends the player to Karin Spellweaver in Sanctuary. 76333 is her reply that Sven has not returned."
+            }
+          ]
         }
       ],
-      "description_string_id": 76332,
-      "intro_text_string_id": 76330,
-      "end_text_string_id": 76333,
-      "enabled": false
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 11937,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Wizard_Two_Gems_Are_Better_Than_One_bd5a6f08.html (2009-07-29): member Wizard after Reach Level 20, Ironfist, empty Sven site, Karin. Reward cell and fr_item_All_Star_Wizard_Robe_247e88b5.html (2010-02-09): All-Star Wizard Robe."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 25841: All-Star Wizard Robe. Release item-table.json definition 11937."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Two_Gems_Are_Better_Than_One_bd5a6f08.html (2009-07-29): member Wizard after Reach Level 20, Ironfist, empty Sven site, Karin. Reward cell and fr_item_All_Star_Wizard_Robe_247e88b5.html (2010-02-09): All-Star Wizard Robe."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coin or star value printed; do not infer currency or XP from the dungeon result."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_Two_Gems_Are_Better_Than_One_bd5a6f08.html (2009-07-29): member Wizard after Reach Level 20, Ironfist, empty Sven site, Karin. Reward cell and fr_item_All_Star_Wizard_Robe_247e88b5.html (2010-02-09): All-Star Wizard Robe."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 76330–76333, 116247: Sven departs for Briarheart; the player goes to Blackspore. 22278 Sven and 115847 Sven Fardreamer."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the existing 3160030 speaker 9000000209 for the offer, not a second Fardreamer. Wizard 12, level 20; preserve 3160030, not Contract: Life and Death Magic. The last Talk is Karin, not the giver."
+        }
+      ],
+      "enabled": true
     },
     {
       "id": 3160033,
+      "job": 12,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 76439,
+      "intro_text_string_id": 76438,
+      "description_string_id": 76440,
+      "end_text_string_id": 76441,
       "giver_npc_id": 9000000126,
       "prerequisite_quest_ids": [
         3160032
       ],
-      "objectives": [],
-      "rewards": [],
-      "source": [
+      "objectives": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 31; name 'Wizard: Rescue Mission'; title id cell ucdt 2193190725 / ugdt 2160185878"
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 115334,
+          "zone_id": 1215,
+          "position": [
+            -204.5,
+            18.161,
+            -165
+          ],
+          "radius": 7.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115334: Find Sven. 76440 and 76446: inside Briarheart Caverns as a Wizard."
+            },
+            {
+              "kind": "video",
+              "evidence": "YJF00ORul9I 244–252s and _n1ZmxV-KNQ 348–360s: bridge before the final Geomancer. Neither run establishes Sven’s position."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) YJF00ORul9I 244–252, 298–304s and _n1ZmxV-KNQ 348–360s: crossing, not a sighting of Sven. Upper deck zone_1215.obs Y 18.1609, beside the rear formation, clear of the exit and lower deck. Find within 7 m."
+            }
+          ]
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 31; name 'Wizard: Rescue Mission'; title id cell ucdt 2193190725 / ugdt 2160185878"
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 115336,
+          "model_id": 950011,
+          "count": 1,
+          "in_fight": 14003,
+          "with": {
+            "job": 12
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115336, 16000, 16044, 76446: defeat the Geomancer as a Wizard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Only fight 14003 final boss 950011. Earlier Hailstorms 1400302 and 1400303 share the name and mesh but are not the boss."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3160033 is a stable batch key; the guide does not provide a numeric server quest id"
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 115338,
+          "node_type": "quest-sven-q3160033",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115338: Talk to Sven. 116354: he hands over his wand parts and asks the player to tell his teacher; 117078 confirms the rescue."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Personal talk-cursor actor, like Joey in 3958560. No physical loot, automatic victory credit or recovered cinematic."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 30; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 115340,
+          "npc_id": 9000000126,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115340, 76441: return to Karin Spellweaver in Sanctuary for her response."
+            }
+          ]
         }
       ],
-      "description_string_id": 76440,
-      "intro_text_string_id": 76438,
-      "end_text_string_id": 76441,
-      "enabled": false
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 10846,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Wizard_Rescue_Mission_bbc925f9.html (2009-07-29): member Wizard after Two Gems. Find Sven, defeat Geomancer Hailstorm, talk to Sven, return to Karin. Reward cell and fr_item_All_Star_Wizard_Square_Shard_e1704beb.html (2010-02-09): All-Star Wizard Square Shard."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 69585: All-Star Wizard Square Shard. Release item-table.json definition 10846."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Rescue_Mission_bbc925f9.html (2009-07-29): member Wizard after Two Gems. Find Sven, defeat Geomancer Hailstorm, talk to Sven, return to Karin. Reward cell and fr_item_All_Star_Wizard_Square_Shard_e1704beb.html (2010-02-09): All-Star Wizard Square Shard."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No coin or star value printed; do not infer currency or XP from the dungeon result."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_Rescue_Mission_bbc925f9.html (2009-07-29): member Wizard after Two Gems. Find Sven, defeat Geomancer Hailstorm, talk to Sven, return to Karin. Reward cell and fr_item_All_Star_Wizard_Square_Shard_e1704beb.html (2010-02-09): All-Star Wizard Square Shard."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 76438–76441, 76446 and 115334–115340 establish Karin’s request and four separate goals."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Preserve 3160032, Wizard 12 at 20. No extra enemies, bonus clear, exit or Osgood transaction. The wand itself belongs to a later quest."
+        }
+      ],
+      "enabled": true
     },
     {
       "id": 3160034,
+      "job": 12,
+      "min_level": 20,
+      "members_only": true,
       "title_string_id": 103656,
-      "giver_npc_id": 9000000164,
+      "intro_text_string_id": 103655,
+      "description_string_id": 103657,
+      "end_text_string_id": 103658,
+      "giver_npc_id": 9000000126,
       "prerequisite_quest_ids": [
         3160033
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 116373,
+          "npc_id": 9000000164,
+          "dialogue_string_id": 116591,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 116591
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116373: Take the parts to Osgood. 116591: buy the orb from Lavarius Sparksizzle; Osgood will make the wand for free."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Acknowledge the briefing before the merchant window can offer the quest item, as in 3030043."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 384721,
+          "item_id": 49605,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384721–384723, 116591. Release item 49605 uses DescriptionId 384722 which names this exact quest."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No separate short Buy string recovered. Use the exact orb name for inventory progress, not a fabricated buy line; 116591 names the seller and 116375 is the following hand-in."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 116375,
+          "npc_id": 9000000164,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116375: Give Osgood an Orb of Spectral Fire. 103658 is his closing line."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Take one 49605 at this turn-in, not another payment. No further return to Karin."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 48319,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html: direct reward cell td.fr-recessed links FR_Item:Wand_of_Spectral_Fire. fr_item_Wand_of_Spectral_Fire_5751590a.html (2010-02-09) lists this quest and Wizard level 20."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 382830 and 116363; data/release/item-table.json 48319. The wand, not Orb 49605, is the award."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html: direct reward cell td.fr-recessed links FR_Item:Wand_of_Spectral_Fire. fr_item_Wand_of_Spectral_Fire_5751590a.html (2010-02-09) lists this quest and Wizard level 20."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 382830 and 116363; data/release/item-table.json 48319. The wand, not Orb 49605, is the award."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Only the wand is printed; no coin or star amount established. 12000 is the purchase price, not a payout."
+            }
+          ]
+        }
+      ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "fr_quest_Wizard_Parts_and_Labor_5d49e219.html (2009-07-29): speak to Karin Spellweaver after Wizard: Rescue Mission. Membership required. Take parts to Osgood, buy an Orb of Spectral Fire from Lavarius Sparksizzle for 12000 coins, speak to Osgood."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
+          "evidence": "Global.Text 103655–103658. Karin sends the player to Osgood; his 116591 requires a purchase. 116375 names the hand-in. 384722 explicitly requires Wizard: Parts and Labor."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 5: level 20 (the wand finale), row 32; name 'Wizard: Parts and Labor'; title id cell ucdt 2154900495 / ugdt 3795875037"
+          "evidence": "fr_mob_Karin_Spellweaver_155ef454.html lists Parts and Labor. fr_mob_Osgood_61af846d.html starts only the four earlier Wizard quests. wiki:fr_quest_wizard_parts_and_labor_d1c3fe resolves only 9000000126 as giver."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3160034 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 31; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) 3160034 is the local key. Preserve level 20 from 3160030 and the two intervening quests 3160032 and 3160033. Treat Sven’s parts as earned story state, not a new item."
         }
       ],
-      "description_string_id": 103657,
-      "intro_text_string_id": 103655,
-      "end_text_string_id": 103658,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3160035,

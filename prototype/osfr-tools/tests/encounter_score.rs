@@ -211,7 +211,6 @@ fn won_total_row_carries_the_local_objective_award() {
             "scoreEnemiesDefeated",
             "scoreTimeBonus",
             "scorePlayerKnockouts",
-            "scoreObjectives",
             "scoreTotalScore"
         ]
     );
@@ -221,8 +220,7 @@ fn won_total_row_carries_the_local_objective_award() {
     let bonus = 100_000 - 500 * (seconds - 1).max(0);
     assert_eq!(rows[1].1, [-1, 2, seconds, -1, bonus], "time row: a clock");
     assert_eq!(rows[2].1, [-1, 1, 1, 1, 25_000], "the knockout left, count / max");
-    assert_eq!(rows[3].1, [-1, 3, 1, 1, 5_000], "the goal");
-    assert_eq!(rows[4].1, [-1, 4, -1, -1, 1_200 + bonus + 25_000 + 5_000]);
+    assert_eq!(rows[3].1, [-1, 4, -1, -1, 1_200 + bonus + 25_000 + 5_000]);
 }
 
 #[test]
@@ -247,7 +245,7 @@ fn loss_total_row_stays_zero_and_keeps_the_real_defeat_count() {
     assert_eq!(rows[0].1, [-1, 0, 3, -1, 900], "three real defeats");
     assert_eq!(rows[1].1[4], 0, "a loss earns no time bonus");
     assert_eq!(rows[2].1, [-1, 1, 0, 1, 0], "nor the knockout one");
-    assert_eq!(rows[4].1, [-1, 4, -1, -1, 900], "a loss keeps its kills only");
+    assert_eq!(rows[3].1, [-1, 4, -1, -1, 900], "a loss keeps its kills only");
 }
 
 #[test]

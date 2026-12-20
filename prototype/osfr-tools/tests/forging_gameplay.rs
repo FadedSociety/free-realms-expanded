@@ -1,6 +1,8 @@
 //! Private native-packet integration; no native client or user save is touched.
 #[path = "common/forging_movie.rs"]
 mod movie;
+#[path = "common/field_battle_fixture.rs"]
+mod battle;
 use movie::{send, wrap};
 use osfr_tools::{
     forging::{ForgingPhase, payload_packet},
@@ -391,13 +393,17 @@ fn private_repeat_step_supplies_are_once_only_and_enable_smelting_before_forging
 #[ignore = "requires private versioned actor repair campaign; no native launch"]
 fn private_fire_extinguishing_is_ordered_nearby_persistent_and_not_reinteractive() {
     let (mut g, content, reference, giver, _) = fixture(910003);
-    let engine = OpeningEngine::load(&content, None).unwrap();
+    let mut engine = OpeningEngine::load(&content, g.snapshot().gameplay.unwrap().opening).unwrap();
+    let npcs = osfr_tools::content::npc_content(&content);
+    let world = osfr_tools::world::NpcVisibility::load(&npcs).unwrap();
+    osfr_tools::opening_world::share_world_npcs(&mut engine, &world);
     let marker: Value =
         serde_json::from_slice(&fs::read(content.join("forging-campaign.json")).unwrap()).unwrap();
     let fires: Vec<_> = marker["disappear_after_interaction"]
         .as_array()
         .unwrap()
         .iter()
+        .filter(|binding| binding["stage_id"] == 910003)
         .map(|b| {
             engine
                 .actors()
@@ -426,10 +432,11 @@ fn private_fire_extinguishing_is_ordered_nearby_persistent_and_not_reinteractive
         b
     };
     // Unaccepted/reordered/remote requests cannot remove a visible fire.
-    position(&mut g, fires[0].position);
+    let mut now = 1000;
+    battle::walk(&mut g, 1, fires[0].position, &mut now);
     let before = g.snapshot();
     assert!(
-        !send(&mut g, &click(fires[0].guid), 1000)
+        !send(&mut g, &click(fires[0].guid), now)
             .replies
             .contains(&removal(fires[0].guid))
     );
@@ -440,30 +447,30 @@ fn private_fire_extinguishing_is_ordered_nearby_persistent_and_not_reinteractive
         .find(|a| a.guid == giver)
         .unwrap()
         .position;
-    position(&mut g, giver_position);
+    battle::walk(&mut g, 1, giver_position, &mut now);
     interact(&mut g, giver);
-    position(&mut g, fires[0].position);
+    battle::walk(&mut g, 1, fires[0].position, &mut now);
     let before = g.snapshot();
-    let out = send(&mut g, &click(fires[0].guid), 1000);
+    let out = send(&mut g, &click(fires[0].guid), now);
     assert!(!out.replies.contains(&removal(fires[0].guid)));
     assert_eq!(g.snapshot(), before);
-    position(&mut g, well.position);
+    battle::walk(&mut g, 1, well.position, &mut now);
     interact(&mut g, well.guid);
-    position(&mut g, [0.0; 3]);
+    battle::walk(&mut g, 1, [well.position[0] + 25.0, well.position[1], well.position[2]], &mut now);
     let before = g.snapshot();
-    let out = send(&mut g, &click(fires[0].guid), 1000);
+    let out = send(&mut g, &click(fires[0].guid), now);
     assert!(!out.replies.contains(&removal(fires[0].guid)));
     assert_eq!(g.snapshot(), before);
-    position(&mut g, fires[0].position);
+    battle::walk(&mut g, 1, fires[0].position, &mut now);
     let before = g.snapshot();
     let mut bundle = vec![0, 25];
     for child in [wrap(&click(fires[0].guid)), wrap(&[26, 0, 10, 0])] {
         bundle.push(child.len() as u8);
         bundle.extend(child);
     }
-    assert!(g.handle_at(&bundle, 1000).is_err());
+    assert!(g.handle_at(&bundle, now).is_err());
     assert_eq!(g.snapshot(), before);
-    let out = send(&mut g, &click(fires[0].guid), 1000);
+    let out = send(&mut g, &click(fires[0].guid), now);
     assert_eq!(
         out.replies
             .iter()
@@ -487,8 +494,8 @@ fn private_fire_extinguishing_is_ordered_nearby_persistent_and_not_reinteractive
     let mut menu = vec![26, 0, 8, 0];
     menu.extend(fires[0].guid.to_le_bytes());
     menu.push(0);
-    assert!(send(&mut g, &menu, 1000).replies.is_empty());
-    assert!(send(&mut g, &click(fires[0].guid), 1000).replies.is_empty());
+    assert!(send(&mut g, &menu, now).replies.is_empty());
+    assert!(send(&mut g, &click(fires[0].guid), now).replies.is_empty());
     assert_eq!(g.snapshot(), after);
     let serialized = serde_json::to_vec(&after).unwrap();
     let restored: game_store::Snapshot = serde_json::from_slice(&serialized).unwrap();
@@ -502,17 +509,17 @@ fn private_fire_extinguishing_is_ordered_nearby_persistent_and_not_reinteractive
         .collect();
     assert!(!spawns.contains(&fires[0].guid));
     assert!(spawns.contains(&fires[1].guid));
-    assert!(spawns.contains(&fires[2].guid));
+    assert!(!spawns.contains(&fires[2].guid), "still on the second fire");
     assert!(spawns.contains(&well.guid));
     let mut well_menu = vec![26, 0, 8, 0];
     well_menu.extend(well.guid.to_le_bytes());
     well_menu.push(0);
-    position(&mut g, well.position);
-    assert!(!send(&mut g, &well_menu, 1000).replies.is_empty());
+    battle::walk(&mut g, 1, well.position, &mut now);
+    assert!(!send(&mut g, &well_menu, now).replies.is_empty());
     for fire in &fires[1..] {
-        position(&mut g, fire.position);
+        battle::walk(&mut g, 1, fire.position, &mut now);
         assert!(
-            send(&mut g, &click(fire.guid), 1000)
+            send(&mut g, &click(fire.guid), now)
                 .replies
                 .contains(&removal(fire.guid))
         );

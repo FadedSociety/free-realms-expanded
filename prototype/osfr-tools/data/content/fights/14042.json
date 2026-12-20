@@ -6,38 +6,14 @@
   "description_id": 100827,
   "icon_id": 900,
   "difficulty": 3,
-  "entry": {
-    "min_combat_level": 5,
-    "interact": {
-      "npc_guid": 100000046188
-    }
-  },
-  "place": {
-    "zone": 1217,
-    "arena": "bw_snarling_hedges",
-    "arrive": [
-      631.0,
-      -28.72,
-      207.2
-    ],
-    "exit_door": [
-      625.01,
-      0.08,
-      794.33
-    ]
-  },
+  "entry": {"min_combat_level": 5, "interact": {"npc_guid": 100003000071}},
+  "place": {"zone": 1217, "arena": "bw_snarling_hedges", "arrive": [666, 0.0, 948], "exit_door": [661, -24.55, 168], "heading": [0, 0, -1]},
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
     "hedge_guardian": {
@@ -45,389 +21,263 @@
       "name": "Hedge Guardian",
       "name_id": 4084,
       "model_id": 74,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "prominent",
+      "power_up_table": "hedge_keeper",
+      "behaviour": {"mode": "melee", "notice": 12, "leash": 13, "chase_limit": 13}
     },
     "hedge_knight": {
       "definition_id": 950112,
       "name": "Hedge Knight",
       "name_id": 4215,
       "model_id": 74,
-      "rank": "boss",
-      "boss": true
+      "rank": "tough",
+      "nameplate": "prominent",
+      "power_up_table": "hedge_keeper",
+      "behaviour": {"mode": "melee", "notice": 8, "leash": 13, "chase_limit": 13}
     },
     "maze_viper": {
       "definition_id": 950101,
       "name": "Maze Viper",
       "name_id": 4230,
       "model_id": 180,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "hidden",
+      "behaviour": {"mode": "melee", "notice": 8, "leash": 13, "chase_limit": 13}
     },
-    "nogg_the_cruel": {
-      "definition_id": 950113,
-      "name": "Nogg the Cruel",
-      "name_id": 4093,
-      "model_id": 1682,
-      "rank": "dungeon_boss",
-      "boss": true
+    "nogg_the_cruel": {"definition_id": 950113, "name": "Nogg the Cruel", "name_id": 4093, "model_id": 75, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "prominent"},
+    "cursed_bear": {
+      "definition_id": 1404201,
+      "name": "Cursed Bear",
+      "name_id": 3744,
+      "model_id": 62,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "behaviour": {"mode": "melee", "notice": 8, "leash": 13, "chase_limit": 13}
+    },
+    "snake_statue": {
+      "definition_id": 1404202,
+      "name": "Snake Statue",
+      "name_id": 419555,
+      "model_id": 1937,
+      "rank": "object",
+      "death_effect_id": 16366,
+      "target_radius": 2.5,
+      "nameplate": "normal"
     }
   },
   "actors": {
-    "a1": {
-      "definition": "maze_viper",
-      "at": [
-        654.02,
-        -29.71,
-        233.53
-      ],
-      "heading": -1.715,
-      "tags": [
-        "guards"
-      ]
+    "cursed_bear_1": {"definition": "cursed_bear", "at": [713, 0.0, 896]},
+    "cursed_bear_2": {"definition": "cursed_bear", "at": [725, 0.0, 895]},
+    "cursed_bear_3": {"definition": "cursed_bear", "at": [730, 0.0, 867]},
+    "cursed_bear_4": {"definition": "cursed_bear", "at": [718, 0.0, 820]},
+    "cursed_bear_5": {"definition": "cursed_bear", "at": [713, 0.0, 811]},
+    "cursed_bear_6": {"definition": "cursed_bear", "at": [685, 0.0, 792]},
+    "cursed_bear_7": {"definition": "cursed_bear", "at": [684, 0.0, 786]},
+    "cursed_bear_8": {"definition": "cursed_bear", "at": [683, 0.0, 776]},
+    "cursed_bear_9": {"definition": "cursed_bear", "at": [682, 0.0, 769]},
+    "cursed_bear_10": {"definition": "cursed_bear", "at": [646, 0.48, 709]},
+    "cursed_bear_11": {"definition": "cursed_bear", "at": [686, -1.71, 654]},
+    "cursed_bear_12": {"definition": "cursed_bear", "at": [654, -0.0, 620]},
+    "cursed_bear_13": {"definition": "cursed_bear", "at": [660, -0.14, 614]},
+    "cursed_bear_14": {"definition": "cursed_bear", "at": [653, -1.75, 595]},
+    "cursed_bear_15": {"definition": "cursed_bear", "at": [649, -3.2, 585]},
+    "cursed_bear_16": {"definition": "cursed_bear", "at": [498, 7.07, 598]},
+    "cursed_bear_17": {"definition": "cursed_bear", "at": [495, 7.07, 593]},
+    "cursed_bear_18": {"definition": "cursed_bear", "at": [493, 7.07, 601]},
+    "cursed_bear_19": {"definition": "cursed_bear", "at": [486, 7.07, 611]},
+    "cursed_bear_20": {"definition": "cursed_bear", "at": [483, 7.07, 583]},
+    "cursed_bear_21": {"definition": "cursed_bear", "at": [650, -3.76, 566]},
+    "cursed_bear_22": {"definition": "cursed_bear", "at": [658, -1.51, 555]},
+    "cursed_bear_23": {"definition": "cursed_bear", "at": [667, -0.17, 546]},
+    "cursed_bear_24": {"definition": "cursed_bear", "at": [668, -0.69, 537]},
+    "cursed_bear_25": {"definition": "cursed_bear", "at": [677, -1.07, 527]},
+    "cursed_bear_26": {"definition": "cursed_bear", "at": [670, -2.0, 454]},
+    "cursed_bear_27": {"definition": "cursed_bear", "at": [670.6, -30.0, 266.6]},
+    "cursed_bear_28": {"definition": "cursed_bear", "at": [655, -30.0, 259]},
+    "cursed_bear_29": {"definition": "cursed_bear", "at": [661, -30.0, 263.5]},
+    "cursed_bear_30": {"definition": "cursed_bear", "at": [637, -30.0, 256]},
+    "cursed_bear_31": {"definition": "cursed_bear", "at": [654.5, -30.0, 248]},
+    "cursed_bear_32": {"definition": "cursed_bear", "at": [636, -30.0, 246]},
+    "cursed_bear_33": {"definition": "cursed_bear", "at": [681, 0.04, 760]},
+    "cursed_bear_34": {"definition": "cursed_bear", "at": [667, 0.06, 713]},
+    "cursed_bear_35": {"definition": "cursed_bear", "at": [642, 0.11, 732]},
+    "cursed_bear_36": {"definition": "cursed_bear", "at": [672, 0.18, 723]},
+    "cursed_bear_37": {"definition": "cursed_bear", "at": [672, 0.31, 704]},
+    "cursed_bear_38": {"definition": "cursed_bear", "at": [659.8, -30.0, 330], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_39": {"definition": "cursed_bear", "at": [669.7, -30.0, 331.4], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_40": {"definition": "cursed_bear", "at": [664, -30.0, 323.9], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_41": {"definition": "cursed_bear", "at": [672.2, -30.0, 324.9], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_42": {"definition": "cursed_bear", "at": [661.6, -30.0, 315.2], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_43": {"definition": "cursed_bear", "at": [675, -30.0, 318.8], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_44": {"definition": "cursed_bear", "at": [644, -30.0, 262.8]},
+    "cursed_bear_45": {"definition": "cursed_bear", "at": [672, -30.0, 257]},
+    "cursed_bear_46": {"definition": "cursed_bear", "at": [666, -30.0, 263.5]},
+    "cursed_bear_47": {"definition": "cursed_bear", "at": [656.5, -30.0, 329.9], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_48": {"definition": "cursed_bear", "at": [657, -30.0, 312.4], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "cursed_bear_49": {"definition": "cursed_bear", "at": [667.4, -30.0, 316.8], "behaviour": {"notice": 16, "chase_limit": 32}},
+    "hedge_guardian_1": {"definition": "hedge_guardian", "at": [678, 0.19, 741]},
+    "hedge_guardian_2": {"definition": "hedge_guardian", "at": [671, 0.14, 693]},
+    "hedge_guardian_3": {"definition": "hedge_guardian", "at": [658, -1.21, 546]},
+    "hedge_guardian_4": {"definition": "hedge_guardian", "at": [670, -1.99, 443]},
+    "hedge_knight_1": {"definition": "hedge_knight", "at": [456, 7.07, 583], "heading": 1.571, "scale": 1.25},
+    "hedge_knight_2": {"definition": "hedge_knight", "at": [458, 7.07, 609], "heading": 1.571, "scale": 1.25},
+    "hedge_knight_3": {"definition": "hedge_knight", "at": [450, 7.07, 615], "heading": 1.571, "scale": 1.25},
+    "statue_1": {
+      "definition": "snake_statue",
+      "at": [730, 0.0, 894],
+      "heading": -1.57,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 1500}},
+            "if": [{"target_within": 60}, {"tag_alive": {"tag": "brood_1", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_1", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 60, "chase_limit": 60
+      }
     },
-    "a2": {
-      "definition": "hedge_guardian",
-      "at": [
-        652.19,
-        -29.4,
-        230.7
-      ],
-      "heading": -1.532,
-      "tags": [
-        "guards"
-      ]
+    "viper_1_1": {"definition": "maze_viper", "at": [730, 0.0, 894], "dormant": true, "tags": ["brood", "brood_1"]},
+    "viper_1_2": {"definition": "maze_viper", "at": [730, 0.0, 894], "dormant": true, "tags": ["brood", "brood_1"]},
+    "viper_1_3": {"definition": "maze_viper", "at": [730, 0.0, 894], "dormant": true, "tags": ["brood", "brood_1"]},
+    "viper_1_4": {"definition": "maze_viper", "at": [730, 0.0, 894], "dormant": true, "tags": ["brood", "brood_1"]},
+    "statue_2": {
+      "definition": "snake_statue",
+      "at": [729, 0.0, 850],
+      "heading": 0,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 2200}},
+            "if": [{"target_within": 47}, {"tag_alive": {"tag": "brood_2", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_2", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 47, "chase_limit": 47
+      }
     },
-    "a3": {
-      "definition": "hedge_knight",
-      "at": [
-        655.02,
-        -29.83,
-        236.18
-      ],
-      "heading": -1.858,
-      "tags": [
-        "guards"
-      ]
+    "viper_2_1": {"definition": "maze_viper", "at": [729, 0.0, 850], "dormant": true, "tags": ["brood", "brood_2"]},
+    "viper_2_2": {"definition": "maze_viper", "at": [729, 0.0, 850], "dormant": true, "tags": ["brood", "brood_2"]},
+    "viper_2_3": {"definition": "maze_viper", "at": [729, 0.0, 850], "dormant": true, "tags": ["brood", "brood_2"]},
+    "viper_2_4": {"definition": "maze_viper", "at": [729, 0.0, 850], "dormant": true, "tags": ["brood", "brood_2"]},
+    "statue_3": {
+      "definition": "snake_statue",
+      "at": [682, 0.12, 749],
+      "heading": 0,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 400}},
+            "if": [{"target_within": 39}, {"tag_alive": {"tag": "brood_3", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_3", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 39, "chase_limit": 39
+      }
     },
-    "a4": {
-      "definition": "hedge_guardian",
-      "at": [
-        670.32,
-        -30.0,
-        323.92
-      ],
-      "heading": 1.49,
-      "tags": [
-        "guards"
-      ]
+    "viper_3_1": {"definition": "maze_viper", "at": [682, 0.12, 749], "dormant": true, "tags": ["brood", "brood_3"]},
+    "viper_3_2": {"definition": "maze_viper", "at": [682, 0.12, 749], "dormant": true, "tags": ["brood", "brood_3"]},
+    "viper_3_3": {"definition": "maze_viper", "at": [682, 0.12, 749], "dormant": true, "tags": ["brood", "brood_3"]},
+    "viper_3_4": {"definition": "maze_viper", "at": [682, 0.12, 749], "dormant": true, "tags": ["brood", "brood_3"]},
+    "statue_4": {
+      "definition": "snake_statue",
+      "at": [654, -0.14, 690],
+      "heading": 0.22,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 800}},
+            "if": [{"target_within": 39}, {"tag_alive": {"tag": "brood_4", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_4", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 39, "chase_limit": 39
+      }
     },
-    "a5": {
-      "definition": "hedge_knight",
-      "at": [
-        671.81,
-        -30.0,
-        321.06
-      ],
-      "heading": -0.178,
-      "tags": [
-        "guards"
-      ]
+    "viper_4_1": {"definition": "maze_viper", "at": [654, -0.14, 690], "dormant": true, "tags": ["brood", "brood_4"]},
+    "viper_4_2": {"definition": "maze_viper", "at": [654, -0.14, 690], "dormant": true, "tags": ["brood", "brood_4"]},
+    "viper_4_3": {"definition": "maze_viper", "at": [654, -0.14, 690], "dormant": true, "tags": ["brood", "brood_4"]},
+    "viper_4_4": {"definition": "maze_viper", "at": [654, -0.14, 690], "dormant": true, "tags": ["brood", "brood_4"]},
+    "statue_5": {
+      "definition": "snake_statue",
+      "at": [665, -30.0, 299],
+      "heading": 0,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 400}},
+            "if": [{"target_within": 38}, {"tag_alive": {"tag": "brood_5", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_5", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 38, "chase_limit": 38
+      }
     },
-    "a6": {
-      "definition": "maze_viper",
-      "at": [
-        670.68,
-        -30.0,
-        328.09
-      ],
-      "heading": 2.996,
-      "tags": [
-        "guards"
-      ]
+    "viper_5_1": {"definition": "maze_viper", "at": [665, -30.0, 299], "dormant": true, "tags": ["brood", "brood_5"]},
+    "viper_5_2": {"definition": "maze_viper", "at": [665, -30.0, 299], "dormant": true, "tags": ["brood", "brood_5"]},
+    "viper_5_3": {"definition": "maze_viper", "at": [665, -30.0, 299], "dormant": true, "tags": ["brood", "brood_5"]},
+    "viper_5_4": {"definition": "maze_viper", "at": [665, -30.0, 299], "dormant": true, "tags": ["brood", "brood_5"]},
+    "statue_6": {
+      "definition": "snake_statue",
+      "at": [677, -30.0, 300],
+      "heading": 0,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {"move": "hold", "attack": null},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 400}},
+            "if": [{"target_within": 38}, {"tag_alive": {"tag": "brood_6", "max": 1}}],
+            "do": [{"summon": {"kind": "brood_6", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ],
+        "summon_outlet": {"animation": 2001, "effect": 16367, "forward_m": 1.8},
+        "notice": 38, "chase_limit": 38
+      }
     },
-    "a7": {
-      "definition": "hedge_knight",
-      "at": [
-        685.77,
-        -3.15,
-        411.12
-      ],
-      "heading": -0.367,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a8": {
-      "definition": "maze_viper",
-      "at": [
-        682.26,
-        -2.54,
-        411.65
-      ],
-      "heading": 1.257,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "hedge_guardian",
-      "at": [
-        686.29,
-        -2.31,
-        414.46
-      ],
-      "heading": -2.611,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "maze_viper",
-      "at": [
-        678.51,
-        -2.58,
-        517.95
-      ],
-      "heading": 1.718,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "hedge_guardian",
-      "at": [
-        681.0,
-        -2.45,
-        518.79
-      ],
-      "heading": -2.15,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "hedge_knight",
-      "at": [
-        681.3,
-        -2.61,
-        515.56
-      ],
-      "heading": -0.677,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "hedge_guardian",
-      "at": [
-        662.4,
-        -0.0,
-        623.8
-      ],
-      "heading": -2.935,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "hedge_knight",
-      "at": [
-        662.41,
-        -0.02,
-        620.73
-      ],
-      "heading": -2.892,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "maze_viper",
-      "at": [
-        658.35,
-        -0.0,
-        623.21
-      ],
-      "heading": 3.115,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "hedge_knight",
-      "at": [
-        652.98,
-        0.2,
-        713.73
-      ],
-      "heading": 2.881,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "maze_viper",
-      "at": [
-        656.71,
-        -0.07,
-        716.04
-      ],
-      "heading": -3.121,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "hedge_guardian",
-      "at": [
-        653.45,
-        0.12,
-        717.48
-      ],
-      "heading": 2.966,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "maze_viper",
-      "at": [
-        637.53,
-        0.19,
-        769.0
-      ],
-      "heading": 1.644,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "hedge_guardian",
-      "at": [
-        635.58,
-        0.13,
-        773.22
-      ],
-      "heading": 2.134,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "hedge_knight",
-      "at": [
-        638.77,
-        0.09,
-        771.55
-      ],
-      "heading": 2.19,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "nogg_the_cruel",
-      "at": [
-        627.2,
-        0.12,
-        796.68
-      ],
-      "heading": -3.038,
-      "boss": true,
-      "scale": 1.5,
-      "dormant": true
-    }
+    "viper_6_1": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
+    "viper_6_2": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
+    "viper_6_3": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
+    "viper_6_4": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
+    "boss": {"definition": "nogg_the_cruel", "at": [661, -25.35, 175], "boss": true, "dormant": true}
   },
-  "points": {
-    "w1_hedge_knight": [
-      [
-        630.47,
-        0.08,
-        798.2
-      ]
-    ],
-    "w1_maze_viper": [
-      [
-        630.25,
-        0.16,
-        794.0
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "objective_done": {
-          "id": "guards"
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hedge_knight",
-          "count": 1,
-          "at": "w1_hedge_knight"
-        },
-        {
-          "definition": "maze_viper",
-          "count": 1,
-          "at": "w1_maze_viper"
-        }
-      ]
-    }
-  ],
+  "points": {"clearing": [[661, -25.35, 175]]},
   "objectives": [
-    {
-      "id": "guards",
-      "kind": "defeat",
-      "text_id": 21202,
-      "target": {
-        "tag": "guards"
-      },
-      "primary": true
-    },
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "waves": [
-          "w1"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 4788, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 430643, "target": {"definition": "hedge_knight"}, "count": 3, "bonus": true}
   ],
   "script": [
     {
       "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
+      "when": {"player_within": {"point": "clearing", "m": 29}},
+      "do": [{"wake": {"tag": "actor:boss"}}, {"say": {"text_id": 21376, "how": "red"}, "on": "actor:boss", "wait_ms": 1200}],
       "once": true
     }
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "job_xp": 245,
     "wheel": [
       {"item_id": 75097, "name_id": 131981, "icon_id": 3217, "job": 2},
       {"item_id": 75410, "name_id": 131154, "icon_id": 3717, "job": 2},
@@ -454,34 +304,53 @@
       {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43},
       {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3}
     ],
-    "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 162,
+    "bonus_by_job": {
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425]
+    }
   },
   "source": [
     {
       "kind": "client",
-      "evidence": "Global.Text 21188 'The Snarling Hedges' (title), 100827 (card), objective 21202; icon 900."
+      "evidence": "Global.Text 21188 / 100827, 4788, 430643, 21376 and 18088. Models.txt 62 bear_vinegolem, 74 treesoldier, 75 forestgiantboss, 180 snake and 1937 sg_spawner_snake_01. ActorCompositeEffectDefinitions.xml 16366 snake-despawn / 16367 snake-spawn."
+    },
+    {
+      "kind": "video",
+      "evidence": "8COnkBTNgfw: 0:00–0:08 entrance; 0:08–0:38 two heads, yellow snakes and bears; 1:06–1:54 two more heads, guardian, 18 coins, guardian. Bridge to side island 2:24–3:10. Guardians around 3:24 and 3:54. Nine bears at 4:24.44, two statue collapses 4:34 and 4:42. No boss bar on approach. Red Nogg line at 334.75 s, bar on hit at 335 s and visible empty through 352 s; goal completes at 5:44 with Knights 0/3. xQoj_iOmvLY 1:06–1:20 confirms the pink spiked head, teal and dark costume and rear exit."
+    },
+    {
+      "kind": "video",
+      "evidence": "8COnkBTNgfw 264.44: four back, two middle, three nearest. 280–283 minimap and 286.8–312 turns: overlapping bears at the T, none atop hedges. (R) Fit on installed tiles and wall collision, -30 floor. Clearing front pair turn at 264.2 about 16 m away; longer pursuit there, not through maze hedges. Bears and vipers have no visible plates even on hit, unlike guardians."
+    },
+    {
+      "kind": "video",
+      "evidence": "8COnkBTNgfw: mouth releases at 11/16/21, 27/32/37, 62/67, 87/92 and paired heads from 265.6/265.8. sg_spawner_snake_01.adr amb_oneshot_01 = com_spawn. (R) Per-approach radii and lead from minimap distance, 1.8 m outlet, 16367 on statue. Purple flash and exact snake emergence still need native comparison."
     },
     {
       "kind": "wiki",
-      "evidence": "data/content/dungeons/the_snarling_hedges.json: difficulty 3, zone 'Briarwood (Thistlerow)', enemies ['Nogg the Cruel', 'Hedge Knight', 'Vine Bears', 'Ghost Snakes', 'Snake Statues', 'Hedge Guardians', 'Hedge Knights', 'Nogg the Cruel', 'Hedge Knight']."
+      "evidence": "FR_Place_The_Snarling_Hedges: five knockouts, four Guardians and three Knights worth 18 each, total 126 and 245 stars. The dungeon guide lists a 162-coin prize slot and the same clothing sets as Bone Bog. FR mob:Cursed Bear belongs here."
     },
     {
       "kind": "reference",
       "evidence": "Door at [-901.38, -49.96, 1835.92]: BJX fork Battles.lua:9 (Npcs.json Id 46188, bw_hedge_door_01.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
     },
     {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 18: scene bw_snarling_hedges, entry, exit, 8 waves, 24 spawns ({'Maze Viper': 8, 'Hedge Guardian': 7, 'Hedge Knight': 8, 'Nogg the Cruel': 1})."
+      "kind": "reconstructed",
+      "evidence": "(R) Manual scripts/dungeon_fights.py mapping. 151/160 minimaps registered to bw_snarling_hedges. Replaces the reversed fork layout. Use forestgiantbosscolor and HOST_SERVED model 75 rather than the fork’s bucket-wearing Robgoblin. Model, scale and exact facing still need a native comparison. This scene needs one native load."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1217 is the fork's; ours must be assigned and the scene bw_snarling_hedges has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 45 coins / 180 stars."
+      "evidence": "(R) Marker clusters, not an authoritative roster: estimated overlapping bears, six visible snake heads, three static island markers behind the bear pack. Knight placement and awakening, statue pool, Nogg radius and taunt delay, exit offset and rewards need comparison. Y sampled on local collision; avoid the below-island plane. Do not treat the older curse goal as another required wave."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046188: reference Npcs.json Id 46188, model 267, name 21188, at [-901.38, -49.96, 1835.92]."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:The Snarling Hedges' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_The_Snarling_Hedges.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) Not in the client's item table, so left out: 's Ring of Regeneration III. It replaces every earlier note in this record about the prize wheel or its prizes."}
-  ]
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:The Snarling Hedges' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_The_Snarling_Hedges.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) Not in the client's item table, so left out: 's Ring of Regeneration III. It replaces every earlier note in this record about the prize wheel or its prizes."
+    }
+  ],
+  "waves": []
 }

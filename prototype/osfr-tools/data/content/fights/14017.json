@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 74374,
   "description_id": 75440,
-  "icon_id": 310,
+  "icon_id": 674,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -18,21 +18,16 @@
     }
   },
   "place": {
-    "zone": 1239,
-    "arena": "sg_random_encounter_01",
-    "arrive": [
-      239.42,
-      3.31,
-      186.49
-    ],
-    "exit_door": [
-      242.37,
-      1.09,
-      195.02
-    ]
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [141.64, 0.791, 126.79],
+    "heading": [0.574, 0, 0.819],
+    "exit_door": [131, -1.207, 170]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -45,430 +40,77 @@
     }
   },
   "kinds": {
-    "hooligan_delinquent": {
-      "definition_id": 4154,
-      "name": "Hooligan",
-      "name_id": 5100401,
-      "model_id": 203,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "hooligan_delinquent_f": {
-      "definition_id": 4154,
-      "name": "Hooligan",
-      "name_id": 5100401,
-      "model_id": 518,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "hooligan_brawler": {
-      "definition_id": 1404301,
-      "name": "Hooligan Brawler",
-      "name_id": 6686,
-      "model_id": 203,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37156,
-                    37157,
-                    37158,
-                    37159,
-                    37160,
-                    37164
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
-    "hooligan_scrapper": {
-      "definition_id": 950040,
-      "name": "Hooligan Scrapper",
-      "name_id": 37614,
-      "model_id": 489,
-      "rank": "boss",
-      "boss": true,
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37162,
-                    37163,
-                    37165,
-                    37166
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    37162,
-                    37163,
-                    37165,
-                    37166
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    }
+    "hooligan_delinquent": {"definition_id": 4154, "name": "Hooligan", "name_id": 5100401, "model_id": 203, "rank": "minion", "nameplate": "hidden", "tags": ["hooligans"], "behaviour": {"notice": 11, "move_speed": 4.6}},
+    "hooligan_delinquent_f": {"definition_id": 4154, "name": "Hooligan", "name_id": 5100401, "model_id": 518, "rank": "minion", "nameplate": "hidden", "tags": ["hooligans"], "behaviour": {"notice": 11, "move_speed": 4.6}},
+    "hooligan_delinquent_tan": {"definition_id": 4154, "name": "Hooligan", "name_id": 5100401, "model_id": 489, "rank": "minion", "nameplate": "hidden", "tags": ["hooligans"], "behaviour": {"notice": 11, "move_speed": 4.6}},
+    "hooligan_pixie": {"definition_id": 1401701, "name": "Hooligan", "name_id": 5100401, "model_id": 517, "rank": "minion", "nameplate": "hidden", "tags": ["hooligans"], "behaviour": {"notice": 11, "move_speed": 4.6}},
+    "hooligan_brawler": {"definition_id": 1404301, "name": "Hooligan Brawler", "name_id": 6686, "model_id": 519, "rank": "tough", "nameplate": "prominent", "tags": ["hooligans"], "behaviour": {"notice": 11, "move_speed": 4.6}},
+    "bonfire": {"definition_id": 1401702, "name": "Bonfire", "name_id": 6570, "model_id": 206, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "cage": {"definition_id": 1401703, "name": "Cage", "name_id": 18901, "model_id": 367, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true}},
+    "open_cage": {"definition_id": 1401703, "name": "Cage", "name_id": 18901, "model_id": 367, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "traveler_m": {"definition_id": 1401704, "name": "Captured Traveler", "name_id": 74384, "model_id": 311, "rank": "normal", "side": "ally", "nameplate": "hidden"},
+    "traveler_f": {"definition_id": 1401704, "name": "Captured Traveler", "name_id": 74384, "model_id": 181, "rank": "normal", "side": "ally", "nameplate": "hidden"},
+    "traveler_pixie": {"definition_id": 1401704, "name": "Captured Traveler", "name_id": 74384, "model_id": 356, "rank": "normal", "side": "ally", "nameplate": "hidden"}
   },
   "actors": {
-    "boss": {
-      "definition": "hooligan_scrapper",
-      "at": [
-        230.79,
-        1.21,
-        230.72
-      ],
-      "heading": 2.949,
-      "boss": true,
-      "scale": 1,
-      "dormant": true
-    }
+    "north_01": {"definition": "hooligan_pixie", "at": [171.45, 0.471, 159.3], "heading": -2.19, "tags": ["north"]},
+    "north_02": {"definition": "hooligan_delinquent_f", "at": [172.9, 0.641, 160.25], "heading": -2.16, "tags": ["north"]},
+    "north_03": {"definition": "hooligan_delinquent_tan", "at": [174.4, 1.067, 162.5], "heading": -1.82, "tags": ["north"]},
+    "north_04": {"definition": "hooligan_pixie", "at": [173.1, 1.094, 166.1], "heading": -2.33, "tags": ["north"]},
+    "north_05": {"definition": "hooligan_delinquent_tan", "at": [178.4, 0.979, 168.6], "heading": -2.02, "tags": ["north"]},
+    "north_06": {"definition": "hooligan_pixie", "at": [175.9, 0.867, 171.8], "heading": -1.93, "tags": ["north"]},
+    "north_07": {"definition": "hooligan_delinquent_tan", "at": [170.9, 0.722, 170.4], "heading": -2.63, "tags": ["north"]},
+    "north_08": {"definition": "hooligan_pixie", "at": [168.5, 0.528, 168.4], "heading": -2.55, "tags": ["north"]},
+    "north_09": {"definition": "hooligan_delinquent_tan", "at": [177.7, 0.515, 180.7], "heading": -2.38, "tags": ["north"]},
+    "north_10": {"definition": "hooligan_delinquent_f", "at": [172.4, 0.818, 177.1], "heading": -2.61, "tags": ["north"]},
+    "north_11": {"definition": "hooligan_delinquent_tan", "at": [171.6, 0.813, 172.9], "heading": -2.40, "tags": ["north"]},
+    "path_01": {"definition": "hooligan_delinquent", "at": [150.9, -1.208, 181.2], "heading": 1.81, "tags": ["path"]},
+    "path_02": {"definition": "hooligan_delinquent_f", "at": [150.6, -1.557, 183.9], "heading": 1.91, "tags": ["path"]},
+    "path_03": {"definition": "hooligan_delinquent_tan", "at": [147.7, -1.672, 184.1], "heading": 2.08, "tags": ["path"]},
+    "path_04": {"definition": "hooligan_delinquent_tan", "at": [146.3, -0.246, 178.6], "heading": 1.38, "tags": ["path"]},
+    "path_05": {"definition": "hooligan_delinquent_f", "at": [143.1, -1.159, 180], "heading": 1.67, "tags": ["path"]},
+    "path_06": {"definition": "hooligan_delinquent_f", "at": [142.7, -0.086, 175.4], "heading": 1.33, "tags": ["path"]},
+    "path_07": {"definition": "hooligan_pixie", "at": [139.5, -0.018, 172.5], "heading": 1.24, "tags": ["path"]},
+    "path_08": {"definition": "hooligan_delinquent_f", "at": [137.7, -0.817, 175.7], "heading": 1.48, "tags": ["path"]},
+    "path_09": {"definition": "hooligan_pixie", "at": [141.2, -0.564, 176.7], "heading": 1.30, "tags": ["path"]},
+    "fire_01": {"definition": "hooligan_pixie", "at": [139.1, -0.445, 193.9], "heading": 2.54, "tags": ["fire"]},
+    "fire_02": {"definition": "hooligan_delinquent_f", "at": [136.6, -0.049, 197.9], "heading": 2.62, "tags": ["fire"]},
+    "fire_03": {"definition": "hooligan_delinquent_tan", "at": [134.9, -0.446, 194.1], "heading": 2.29, "tags": ["fire"]},
+    "fire_04": {"definition": "hooligan_pixie", "at": [133.1, -0.251, 198.6], "heading": 2.34, "tags": ["fire"]},
+    "fire_05": {"definition": "hooligan_brawler", "at": [139.1, 0.121, 200], "heading": 2.89, "tags": ["fire"]},
+    "bonfire": {"definition": "bonfire", "at": [134, 0.501, 204]},
+    "cage_1": {"definition": "cage", "at": "cell_1", "heading": -0.88},
+    "cage_2": {"definition": "cage", "at": "cell_2", "heading": -1.89},
+    "cage_3": {"definition": "cage", "at": "cell_3", "heading": -1.76},
+    "cage_4": {"definition": "cage", "at": "cell_4", "heading": -2.56},
+    "open_1": {"definition": "open_cage", "at": "cell_1", "heading": -0.88, "dormant": true, "pose": {"animation": 1152}},
+    "open_2": {"definition": "open_cage", "at": "cell_2", "heading": -1.89, "dormant": true, "pose": {"animation": 1152}},
+    "open_3": {"definition": "open_cage", "at": "cell_3", "heading": -1.76, "dormant": true, "pose": {"animation": 1152}},
+    "open_4": {"definition": "open_cage", "at": "cell_4", "heading": -2.56, "dormant": true, "pose": {"animation": 1152}},
+    "traveler_1": {"definition": "traveler_m", "at": "cell_1", "heading": -0.88},
+    "traveler_2": {"definition": "traveler_f", "at": "cell_2", "heading": -1.89},
+    "traveler_3": {"definition": "traveler_pixie", "at": "cell_3", "heading": -1.76},
+    "traveler_4": {"definition": "traveler_pixie", "at": "cell_4", "heading": -2.56}
   },
   "points": {
-    "w1_hooligan": [
-      [
-        207.54,
-        2.92,
-        160.0
-      ],
-      [
-        226.54,
-        4.28,
-        153.76
-      ],
-      [
-        201.23,
-        1.49,
-        177.44
-      ]
-    ],
-    "w2_hooligan": [
-      [
-        224.89,
-        1.11,
-        221.9
-      ],
-      [
-        205.99,
-        1.96,
-        200.68
-      ]
-    ],
-    "w2_brawler": [
-      [
-        229.46,
-        1.63,
-        217.72
-      ],
-      [
-        209.78,
-        0.22,
-        191.97
-      ]
-    ],
-    "w3_hooligan": [
-      [
-        206.23,
-        1.93,
-        215.5
-      ],
-      [
-        222.69,
-        0.73,
-        224.27
-      ],
-      [
-        257.78,
-        0.16,
-        212.41
-      ]
-    ]
+    "cell_1": [[177, 0.595, 159.7]],
+    "cell_2": [[182.1, 0.763, 164.2]],
+    "cell_3": [[184, 0.325, 170.4]],
+    "cell_4": [[182.5, 0.503, 176.5]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hooligan_delinquent",
-          "count": 3,
-          "at": "w1_hooligan"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hooligan_delinquent_f",
-          "count": 2,
-          "at": "w2_hooligan"
-        },
-        {
-          "definition": "hooligan_brawler",
-          "count": 2,
-          "at": "w2_brawler"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "hooligan_delinquent",
-          "count": 3,
-          "at": "w3_hooligan"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 75441,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "main", "kind": "defeat", "text_id": 75441, "target": {"all": true}, "primary": true}
   ],
   "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+    {"id": "open_cell_1", "when": {"talked": {"tag": "actor:cage_1"}}, "once": true, "do": [{"on": "actor:cage_1", "leave": {}}, {"wake": {"tag": "actor:open_1"}}]},
+    {"id": "open_cell_2", "when": {"talked": {"tag": "actor:cage_2"}}, "once": true, "do": [{"on": "actor:cage_2", "leave": {}}, {"wake": {"tag": "actor:open_2"}}]},
+    {"id": "open_cell_3", "when": {"talked": {"tag": "actor:cage_3"}}, "once": true, "do": [{"on": "actor:cage_3", "leave": {}}, {"wake": {"tag": "actor:open_3"}}]},
+    {"id": "open_cell_4", "when": {"talked": {"tag": "actor:cage_4"}}, "once": true, "do": [{"on": "actor:cage_4", "leave": {}}, {"wake": {"tag": "actor:open_4"}}]}
   ],
   "rewards": {
-    "coins": 15,
-    "job_xp": 50,
+    "coins": 12,
+    "job_xp": 58,
     "wheel": [
       {"item_id": 75380, "name_id": 131124, "icon_id": 1209, "job": 2},
       {"item_id": 75408, "name_id": 131152, "icon_id": 3717, "job": 2},
@@ -482,8 +124,9 @@
       {"item_id": 75445, "name_id": 131189, "icon_id": 1209, "job": 32},
       {"item_id": 75473, "name_id": 131217, "icon_id": 3717, "job": 32},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 75185, "name_id": 130929, "icon_id": 1209, "job": 35},
       {"item_id": 75213, "name_id": 130957, "icon_id": 3717, "job": 35},
+      {"item_id": 75185, "name_id": 130929, "icon_id": 1209, "job": 35},
+      {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
       {"item_id": 75031, "name_id": 131915, "icon_id": 3131, "job": 43},
       {"item_id": 75250, "name_id": 130994, "icon_id": 1209, "job": 43},
@@ -496,26 +139,14 @@
     "drops": []
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 74374 'Hooligan Brawling Club!' (title), 75440 'Hooligans are running a brawling club and kidnapping travelers! Head in and shut this club down!' (card), 75441 'Defeat all the hooligans.' (goal); icon 310; 5100401 'Hooligan'."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 49: starter Npc 4156, scene sg_random_encounter_01 (zone 1239), the same entry and exit as Id 58 (our 14021), difficulty 1, 15 coins. Waves: 3x Npc 4154 Hooligan; 2x 4160 Hooligan (female body, model 518) and 2x 46002 Hooligan Brawler; the 46079 Hooligan Scrapper boss and 3x 4154. Every spot here is the fork's."
-    },
-    {
-      "kind": "legacy-data",
-      "evidence": "FreeRealms-Legacy FabledRealms.lua:2818-2822 spawns 4152 Billie JoBob, 4153 Billie's Trunk, 4154 and 4155 Hooligans, and 4156 'Hooligan Brawling Club!' (Npcs.json, sg_spawner_human_01.adr) together near Jones's camp."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "FR_Mob Hooligan Delinquent: 'Battle Starter, Monster, Quest'; Battles: 'Hooligan Brawling Club!'; Related Quests: 'Brawler: Delinquent Dilemma', 'Contract: All Around Win'; found in the wilds surrounding Crossroads."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) L1192: Npc 4154 is definition 4154 (hooligan_delinquent), and Npc 4160 (same name, female body) shares it, so every Delinquent defeated here counts for 3030007. Npc 46002 is the Tavern Cellar's hooligan_brawler (1404301) and 46079 the Hooligan Scrapper (950040), the boss woken when wave 3 starts, as in 14021. Rules, the L1189 hooligan barks and the prize wheel copy Hooligan Bullies! (14021), the same family and scene: the wiki gives this battle no wheel of its own. Not proven in the client yet: this scene needs one native load."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Hooligan Brawling Club! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Hooligan_Brawling_Club_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
+    {"kind": "video", "evidence": "NxCRMj7CYrM 528–536s: Hooligan Delinquent starter, Hooligan Brawling Club! card with Archer shard, necklace and Bow of Blizzards. Five knockouts, one goal. 540–546s: humans and smaller winged hooligans already in front of the cages; 2/15 Delinquents. 548–556s: player follows the four cages, X prompts and open doors behind the player. No second HUD objective."},
+    {"kind": "video", "evidence": "NxCRMj7CYrM 558–564s: two groups visible together, the nearer on grass and the farther at the fire. 566s: four contacts at 14/15. 572s: contract goal complete but red-capped Hooligan Brawler still fighting and battle unchecked. 576–580s: clear, door and approach; wallet 11332 to 11344. 582–594s: win and Archer wheel, shard prize; Exit prompt at 596s."},
+    {"kind": "client", "evidence": "Global.Text 74374 title, 75440 description, 75441 Defeat all the hooligans., 5100401 Hooligan, 6686 Hooligan Brawler, 18901 Cage, 74384 Captured Traveler, 6570 Bonfire. 75443 Free the captured travelers. is followed by 75444 zone flag value should be 4 if this is reactivated. Models.txt 367 sg_animated_cage01.adr has open idle at com_death_static_01 (1152); 206 bw_bonfireon_01.adr has the fire loop. 519 wears a red cap and hoodie with army shorts."},
+    {"kind": "legacy-data", "evidence": "FreeRealms-Legacy FabledRealms.lua:2818-2822 places Hooligans 4154 and 4155 and the 4156 club marker near Billie JoBob and her trunk. Preserve the existing outdoor starter and 4154 kill identity."},
+    {"kind": "reference", "evidence": "BJX Resources/Battles.json 49 reuses the sg_random_encounter_01 layout of 58. The filmed clearing, simultaneous packs and solitary goal supersede those waves, Scrapper assignment and separate boss objective."},
+    {"kind": "wiki", "evidence": "Fanbyte FR Mob: Hooligan Delinquent associates the starter and monster with this battle and Delinquent Dilemma. fanbyte-battles-20261112/Hooligan_Brawling_Club_FR_Battle.html: tier 1, five knockouts, one defeat goal, 58 Stars and class-specific rewards plus general prizes. Add the Archer bow shown on the 530s card (75001, text 131885)."},
+    {"kind": "reconstructed", "evidence": "(R) 536/552s minimaps register to sg_random_encounter_clearing DDS (correlation 0.90/0.89, versus 0.43/0.56 for _01). Zone 9600, west approach facing northeast. Positions from minimap contacts, bodies, prompts, fallen tree and flowers; heights from the supplied clearing GCNK. Headings, cage and fire offsets and the door spot are approximate."},
+    {"kind": "reconstructed", "evidence": "(R) Overlapping contacts and silhouettes suggest 11 north, 9 on the path and 5 at the fire. Human models 203/518/489 share 4154; winged 517 uses local 1401701, and only the prominent red 519 uses 1404301. Exact identities are unreadable for most bodies; 15 is a quest threshold, not a spawn count. Ranks, sight radii, movement and traveler appearances are estimates. Cage use swaps to open idle; no unobserved bonus, rescues or scripted win. 12 coins models the pre-wheel change; the final kill's share is unknown."}
   ]
 }

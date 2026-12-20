@@ -506,8 +506,23 @@ fn a_ticket_whose_start_never_came_stays_expired() {
         .unwrap();
     assert_eq!(
         launches.redeem(&ticket, &character, 1_000 + TTL + 7_000),
-        Some(Err("expired"))
+        None,
+        "leaving discards even an expired offer"
     );
+}
+
+#[test]
+fn an_unspent_ticket_cannot_open_a_later_challenge() {
+    let (mut launches, instance, ticket, character) = ticketed(60_000);
+    launches.route(&client(6, instance), CHARACTER, 1_100).unwrap();
+    let cards = with_launch(60_000).unwrap();
+    let next = launches.begin(cards.row(499).unwrap()).unwrap();
+    assert_eq!(launches.scenario(), Some(8));
+    assert_eq!(launches.redeem(&ticket, &character, 1_200), None);
+    let second = i32_at(&next.replies[0], 3);
+    let reply = launches.route(&client(37, second), CHARACTER, 1_300).unwrap();
+    let fresh = ticket_of(&reply.replies[0]).to_string();
+    assert_eq!(launches.redeem(&fresh, "", 1_400), Some(Ok(CHARACTER)));
 }
 
 /// T866: renewal only ever moves an unspent ticket's expiry. A card login that redeemed the

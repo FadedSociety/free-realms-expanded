@@ -310,7 +310,8 @@ fn minigame_busy_rule_rejects_summon_without_mutation() {
                 33,
                 [0.0; 3],
                 PetBusy {
-                    minigame_active: true
+                    minigame_active: true,
+                    ..PetBusy::default()
                 },
                 0,
                 Vec::new()

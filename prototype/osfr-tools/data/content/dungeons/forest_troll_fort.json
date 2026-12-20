@@ -23,13 +23,24 @@
                     "evidence": "(R) fights/14008.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14008,
+                "goal": "bonus",
+                "count": 4,
+                "source": [
+                  {"kind": "client", "evidence": "Global.Text 130802: Find and defeat all the Elite Sneak Scouts!"},
+                  {"kind": "video", "evidence": "FiWCkh0St38 0s, 468s: optional 0/4 even after Verda falls. -bXM3-p0eCk 306–342s: reveal, fight and complete four."}
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14008.json (scripts/dungeon_fights.py); not mapped: bonus 'Find and defeat all the Elite Sneak Scouts!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14008.json (scripts/dungeon_fights.py): defeat Verda and optionally find and defeat four Elite Sneak Scouts. The three captains control access, not another HUD row."
               }
             ]
           }
@@ -338,13 +349,11 @@
           ]
         },
         "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
+          "value": "sg_troll_fort",
+          "reason": null,
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Forest Troll Fort.md has no exact instance scene-name field."
-            }
+            {"kind": "client", "evidence": "sg_troll_fort.gzne and sg_troll_fort terrain chunks: gate facade, troll huts, campfires and summit watchtower."},
+            {"kind": "reference", "evidence": "BJX Resources/Battles.json 26 names sg_troll_fort; Forest Troll Fort entrance 100003000018 leads to zone 1225."}
           ]
         },
         "goals": {
@@ -408,13 +417,39 @@
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
-          "source": [
+          "value": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Forest Troll Fort.md does not define phase/wave ordering or triggers."
+              "label": "The three captains",
+              "value": "Follow the lower road under the bridge to Videez, climb the ridge and cross the bridge to Blutin's campfire. Pass the two skull huts and reach Pogush on the upper ledge. Verda challenges the party after her captains fall.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "FiWCkh0St38 0–56s, 148–208s and 240–266s; -bXM3-p0eCk 106s, 188–198s and 350–376s."},
+                {"kind": "reconstructed", "evidence": "(R) The route is observed, not a forced captain order. All three defeats release the Queen's party; no ordinary pack-clear condition."}
+              ]
+            },
+            {
+              "label": "Optional encounters",
+              "value": "Use the hiding scouts and defeat them for the bonus. The Troll Cauldron and Forest Troll Ritualists are separate quest targets, not prerequisites for Verda.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "-bXM3-p0eCk 22–32s, 144–148s, 306–320s and 328–342s; PaDvZkcGn_Y 10–142s shows other possible locations."},
+                {"kind": "client", "evidence": "Global.Text 130802, 20992, 71517 and 94106."},
+                {"kind": "reconstructed", "evidence": "(R) Uses four fixed hiding spots. The ritual below the summit is placed separately from the shamans by the scout hut; exact ritual positions unknown."}
+              ]
+            },
+            {
+              "label": "Queen Verda",
+              "value": "Climb past the Queen's Guards. Two Guardian Seerdoctors protect Verda. She calls in Roughguards and falls at 66% and 33% health. Defeat her to open the exit.",
+              "reason": null,
+              "source": [
+                {"kind": "video", "evidence": "-bXM3-p0eCk 380–406s, 410–414s, 432s and 472–484s."},
+                {"kind": "client", "evidence": "Global.Text 36244, 36234, 36202, 36132 and 36199."}
+              ]
             }
+          ],
+          "reason": null,
+          "source": [
+            {"kind": "video", "evidence": "FiWCkh0St38 0–468s and -bXM3-p0eCk 0–484s: route and visible objectives."}
           ]
         },
         "enemies": {
@@ -2528,13 +2563,10 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "Use the exit door on the summit after Verda falls. Unfinished scout credit does not block leaving.",
             "reason": null,
             "source": [
-              {
-                "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
-              }
+              {"kind": "video", "evidence": "Dlkzx7Jbd30 416s shows the Exit use prompt with an unfinished bonus. -bXM3-p0eCk 474–486s shows the marker, approach and results."}
             ]
           },
           "destination_zone_id": {

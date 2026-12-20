@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "id": 13078,
+  "kind": "dungeon",
+  "title_id": 410306,
+  "description_id": 410324,
+  "icon_id": 39979,
+  "difficulty": 1,
+  "entry": {"interact": {"npc_guid": 100003000070}},
+  "place": {"zone": 256670, "arena": "gw_rumbledome", "arrive": [144.5, 71.8, 322.7], "exit_door": [168.4, 71.5, 308.6], "heading": [0.82, 0, -0.57], "fall_below": 65},
+  "rules": {"knockouts": 3, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
+  "kinds": {
+    "bronzeknuckles": {
+      "definition_id": 1307801,
+      "name": "Bronzeknuckles",
+      "name_id": 410341,
+      "model_id": 4011,
+      "texture_alias": "skullz_mohawkthug",
+      "rank": "boss",
+      "boss": true,
+      "behaviour": {
+        "preset": "melee",
+        "move_speed": 4.5,
+        "rules": [
+          {
+            "id": "signature",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "telegraph": {
+                  "say": {
+                    "text_id": 410418,
+                    "how": "bubble"
+                  },
+                  "ms": 900,
+                  "attack": "bronzeknuckle_punch"
+                }
+              }
+            ],
+            "if": [
+              {
+                "target_within": 3.8
+              }
+            ]
+          }
+        ]
+      },
+      "power_up_table": "dome_bronze"
+    },
+    "silverfist": {
+      "definition_id": 1307802,
+      "name": "Silverfist",
+      "name_id": 410342,
+      "model_id": 4011,
+      "texture_alias": "skullz_mohawkthug",
+      "rank": "boss",
+      "boss": true,
+      "behaviour": {
+        "preset": "melee",
+        "move_speed": 4.5,
+        "rules": [
+          {
+            "id": "signature",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "cooldown_ms": 9000,
+            "do": [
+              {
+                "attack": {
+                  "id": "silverfist_stun"
+                }
+              }
+            ],
+            "if": [
+              {
+                "target_within": 3.8
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "goldcrusher": {
+      "definition_id": 1307803,
+      "name": "Goldcrusher",
+      "name_id": 410353,
+      "model_id": 4011,
+      "texture_alias": "skullz_skullthug",
+      "rank": "dungeon_boss",
+      "boss": true,
+      "behaviour": {
+        "preset": "melee",
+        "move_speed": 4.5,
+        "rules": [
+          {
+            "id": "signature",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "cooldown_ms": 8000,
+            "do": [
+              {
+                "attack": {
+                  "id": "rumble_stomp"
+                }
+              },
+              {
+                "attack": {
+                  "id": "big_slam",
+                  "wait_ms": 1400
+                }
+              }
+            ],
+            "if": [
+              {
+                "target_within": 3.8
+              }
+            ]
+          }
+        ]
+      },
+      "power_up_table": "dome_gold"
+    },
+    "gladiator": {"definition_id": 1307804, "name": "Rumbledome Gladiator", "name_id": 412569, "model_id": 4011, "texture_alias": "skullz_mohawkthug", "rank": "normal", "behaviour": {"preset": "melee", "move_speed": 4.5}},
+    "announcer": {"definition_id": 1307805, "name": "Announcer", "name_id": 410356, "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "grate": {"definition_id": 1307806, "name": "Rumbledome Fire Trap", "name_id": 410447, "model_id": 1635, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "pad": {"definition_id": 1307807, "name": "Rumbledome Shock Trap", "name_id": 410455, "model_id": 1637, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "edge": {"definition_id": 1307808, "name": "Gloam Fire Trap", "name_id": 0, "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden"}
+  },
+  "actors": {
+    "speaker": {"definition": "announcer", "at": [154.4, 71.8, 343.4]},
+    "bronze": {"definition": "bronzeknuckles", "dormant": true, "tint_alias": "navy"},
+    "silver": {"definition": "silverfist", "dormant": true, "tint_alias": "blizzard"},
+    "boss": {"definition": "goldcrusher", "dormant": true, "tint_alias": "army"},
+    "grate_0": {"definition": "grate", "at": [154.4, 71.8, 322.57], "heading": -0.785},
+    "grate_1": {"definition": "grate", "at": [157.9, 71.8, 310.67], "heading": -0.785},
+    "grate_2": {"definition": "grate", "at": [166.3, 71.7, 319.07], "heading": -0.785},
+    "grate_3": {"definition": "grate", "at": [150.9, 71.8, 334.47], "heading": -0.785},
+    "grate_4": {"definition": "grate", "at": [142.5, 71.8, 326.07], "heading": -0.785},
+    "pad_0": {"definition": "pad", "at": [167.2, 71.8, 335.37], "heading": 0.785},
+    "pad_1": {"definition": "pad", "at": [141.6, 71.8, 309.77], "heading": 0.785},
+    "pad_2": {"definition": "pad", "at": [141.6, 71.8, 335.37], "heading": -0.785},
+    "pad_3": {"definition": "pad", "at": [167.2, 71.5, 309.77], "heading": -0.785},
+    "rim_0": {"definition": "edge", "at": [171.31, 71.8, 329.57]},
+    "rim_1": {"definition": "edge", "at": [161.4, 71.8, 339.48]},
+    "rim_2": {"definition": "edge", "at": [147.4, 71.8, 339.48]},
+    "rim_3": {"definition": "edge", "at": [137.49, 71.8, 329.57]},
+    "rim_4": {"definition": "edge", "at": [137.49, 71.8, 315.57]},
+    "rim_5": {"definition": "edge", "at": [147.4, 71.8, 305.66]},
+    "rim_6": {"definition": "edge", "at": [161.4, 71.5, 305.66]},
+    "rim_7": {"definition": "edge", "at": [171.31, 71.6, 315.57]}
+  },
+  "waves": [
+    {"id": "opener", "spawn": [{"actor": "bronze", "at": [166.5, 71.5, 310.4]}]},
+    {"id": "pair", "spawn": [{"definition": "gladiator", "at": [165.4, 71.6, 309.6]}, {"definition": "gladiator", "at": [167.4, 71.6, 311.6]}]},
+    {"id": "challenger", "spawn": [{"actor": "silver", "at": [166.5, 71.5, 310.4]}]},
+    {"id": "trio", "spawn": [{"definition": "gladiator", "at": [165.1, 71.5, 309.1]}, {"definition": "gladiator", "at": [166.5, 71.5, 310.4]}, {"definition": "gladiator", "at": [167.8, 71.6, 311.8]}]},
+    {"id": "champion", "spawn": [{"actor": "boss", "at": [166.5, 71.5, 310.4]}]}
+  ],
+  "objectives": [
+    {"id": "main", "kind": "defeat", "text_id": 410433, "target": {"actor": "boss"}, "primary": true}
+  ],
+  "script": [
+    {"id": "intro", "when": {"fight_started": {"after_ms": 4000}}, "once": true, "do": [{"say": {"text_id": 438818, "how": "green"}, "on": "actor:speaker"}, {"say": {"text_id": 438819, "how": "green"}, "on": "actor:speaker", "wait_ms": 14000}, {"spawn_wave": {"id": "opener"}, "wait_ms": 2000}]},
+    {"id": "after_opener", "when": {"wave_left": {"wave": "opener"}}, "once": true, "do": [{"say": {"text_id": 438820, "how": "green"}, "on": "actor:speaker"}, {"phase": {"n": 1}}, {"spawn_wave": {"id": "pair"}, "wait_ms": 9000}]},
+    {"id": "after_pair", "when": {"wave_left": {"wave": "pair"}}, "once": true, "do": [{"say": {"text_id": 438821, "how": "green"}, "on": "actor:speaker"}, {"spawn_wave": {"id": "challenger"}, "wait_ms": 3000}]},
+    {"id": "after_challenger", "when": {"wave_left": {"wave": "challenger"}}, "once": true, "do": [{"say": {"text_id": 438822, "how": "green"}, "on": "actor:speaker"}, {"phase": {"n": 2}}, {"spawn_wave": {"id": "trio"}, "wait_ms": 8000}]},
+    {"id": "after_trio", "when": {"wave_left": {"wave": "trio"}}, "once": true, "do": [{"say": {"text_id": 438823, "how": "green"}, "on": "actor:speaker"}, {"say": {"text_id": 438824, "how": "green"}, "on": "actor:speaker", "wait_ms": 6000}, {"phase": {"n": 3}}, {"spawn_wave": {"id": "champion"}, "wait_ms": 2000}]},
+    {"id": "after_champion", "when": {"wave_left": {"wave": "champion"}}, "once": true, "do": [{"phase": {"n": 4}}, {"say": {"text_id": 438826, "how": "green"}, "on": "actor:speaker"}]},
+    {"id": "farewell", "when": {"signal": {"name": "exit"}}, "once": true, "do": [{"say": {"text_id": 438828, "how": "green"}, "on": "actor:speaker"}]},
+    {"id": "flame_1", "when": {"every": {"ms": 8000, "first_ms": 1000}}, "if": [{"phase": 1}], "do": [{"on": "kind:grate", "attack": {"id": "dome_flame"}}]},
+    {"id": "flame_2", "when": {"every": {"ms": 8000, "first_ms": 1000}}, "if": [{"phase": 2}], "do": [{"on": "kind:grate", "attack": {"id": "dome_flame"}}]},
+    {"id": "shock_2", "when": {"every": {"ms": 8000, "first_ms": 5000}}, "if": [{"phase": 2}], "do": [{"on": "kind:pad", "attack": {"id": "dome_shock"}}]},
+    {"id": "flame_3", "when": {"every": {"ms": 8000, "first_ms": 1000}}, "if": [{"phase": 3}], "do": [{"on": "kind:grate", "attack": {"id": "dome_flame"}}]},
+    {"id": "shock_3", "when": {"every": {"ms": 8000, "first_ms": 5000}}, "if": [{"phase": 3}], "do": [{"on": "kind:pad", "attack": {"id": "dome_shock"}}]},
+    {"id": "purple_rim", "when": {"every": {"ms": 3000}}, "if": [{"phase": 3}], "do": [{"on": "kind:edge", "attack": {"id": "dome_gloam"}}]}
+  ],
+  "source": [
+    {"kind": "video", "evidence": "MGbXhwbWFV4 4–196 s: Go, centre grate, green introductions, Bronzeknuckles (punch), two Gladiators, Silverfist (stun), three Gladiators, Goldcrusher (root then slam), single champion goal. Fire after Bronze, shock after Silver, purple rim at Gold. Warrior 14 s and Medic 18 s: knockout badge reads 3."},
+    {"kind": "video", "evidence": "PQwyCEP7uWM 40/46/58–72 s: discharge, trio, green helmet and 22 coins. olPW8aULhW0 98–106 s: group, shirt, exit and win. The shirt name alone does not identify a grantable item."},
+    {"kind": "client", "evidence": "Models.txt 4011 and dwarf_m_bikerthug_skullz aliases; 1635/1637 floor traps. ActorCompositeEffectDefinitions 16893–6, 16981. Global.Text 410306/324/341/342/353/356/418/433, 412569, 438818–824/826/828; Images 39979."},
+    {"kind": "reconstructed", "evidence": "(R) L1408. Arena and objectives mapped by hand for scripts/dungeon_fights.py. See entrances.json for registration. Gate spawns, trap centres and cycles, timings across cuts, Skullz variants, attack tuning, interpretation of the badge as recoveries, party cap and score are reconstructions. The intro timer approximates the run to centre. No extra TCG, duel or Kraig and Krissy wave. The scene gw_rumbledome needs one native load with this roster."}
+  ]
+}

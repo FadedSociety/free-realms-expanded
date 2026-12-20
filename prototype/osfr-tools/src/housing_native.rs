@@ -835,6 +835,39 @@ impl InstanceList {
     }
 }
 
+/// Apply viewer-specific directory fields to the two replies sharing the `00aafe10` record.
+/// Never replace a packet when none of its rows changed.
+pub fn project_directory(
+    inner: &[u8],
+    mut update: impl FnMut(&mut PlayerHousingInstanceInfo) -> bool,
+) -> io::Result<Option<Vec<u8>>> {
+    let Some([127, 0, sub @ (39 | 45), 0]) = inner.get(..4) else {
+        return Ok(None);
+    };
+    let payload = &inner[2..];
+    let encoded = if *sub == 39 {
+        let mut list = InstanceList::decode(payload)?;
+        let mut changed = false;
+        for row in &mut list.records {
+            changed |= update(row);
+        }
+        if !changed {
+            return Ok(None);
+        }
+        list.encode()?
+    } else {
+        let mut zone = ZoneData::decode(payload)?;
+        if !update(&mut zone.instance) {
+            return Ok(None);
+        }
+        zone.encode()?
+    };
+    let mut packet = Vec::with_capacity(encoded.len() + 2);
+    packet.extend_from_slice(&inner[..2]);
+    packet.extend(encoded);
+    Ok(Some(packet))
+}
+
 /// One keyed permission record in 127/28. `key`, pair words and level are encoded as read by
 /// `00ab8d10` -> `00ab3950`; interpreting them as permissions is a Legacy-shaped reconstructed
 /// projection (R).

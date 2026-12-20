@@ -108,21 +108,24 @@ impl Gameplay {
         let Some(td) = self.tower_defense.as_deref_mut() else {
             return Ok(None);
         };
-        let Some(run) = td.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
+        let Some(mut run) = td.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
             return Ok(None);
         };
         let mut out = Outcome {
             changed: run.changed,
-            replies: run.replies.clone(),
             ..Outcome::default()
         };
+        // Only a validated win stages a grant. Credit the settled map (including Medium
+        // Hive) through the existing quest objectives, never a movie report or a loss.
         if let Some(next) = run.reward_state {
             self.adopt_reward_state(next, &mut out)?;
+            out.replies.extend(run.reward_packets);
+            if let Some(result) = run.replies.iter().find(|p| p.starts_with(&[39, 0, 18])) {
+                self.npc_movie_win(std::slice::from_ref(result), &mut out)?;
+            }
         }
-        out.replies.extend(run.reward_packets);
-        if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win_id_only(&run.replies, &mut out)?;
-        }
+        run.replies.append(&mut out.replies);
+        out.replies = run.replies;
         Ok(Some(out))
     }
 }

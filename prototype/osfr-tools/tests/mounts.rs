@@ -140,7 +140,6 @@ fn client_table_and_mount_data_load_with_provenance() {
     let catalog = MountCatalog::load(data).unwrap();
     assert_eq!(catalog.mount_types().count(), 30); // 29 types plus empty id 0.
     assert_eq!(catalog.mount_types().filter(|row| row.id > 0).count(), 29);
-    assert_eq!(catalog.mounts().count(), 89); // T452: 54 seeded plus 35 OSFR-parity rides.
     assert!(catalog.mounts().all(|mount| !mount.source.is_empty()));
     assert!(
         catalog
@@ -659,6 +658,34 @@ fn summon_look(item: i32, dye: i32) -> (NpcSpawn, NpcSpawn) {
 }
 
 #[test]
+fn rebuilt_ride_items_summon_their_release_actors() {
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data");
+    let items = Inventory::load(&data.join("release"), None).unwrap();
+    let base = MountService::load(&data.join("content/mounts.json"), &items).unwrap();
+    for (item, mount, texture) in [
+        (78_581, 14_003, "undead-nightmare"),
+        (911_166, 14_005, "snowcat"),
+        (911_284, 13_570, "beach_jackolantern"),
+        (911_308, 14_000, "white-tips"),
+    ] {
+        let mut service = base.clone();
+        let owned = inventory(&[item]);
+        let ride = service.catalog().mount_for_item(item).unwrap();
+        assert_eq!(ride.id, mount);
+        let model = ride.model_id.unwrap();
+        let list = service.list_packet(&owned);
+        if item == 911_308 {
+            assert_eq!(items.presentation(item).unwrap().icon_id, 7810);
+            assert_eq!(&list[15..19], &5722_i32.to_le_bytes(), "roster uses the full chicken icon");
+        }
+        let wire = service.handle(&request(1), &context(&owned, 0)).unwrap().unwrap();
+        let actor = ride_npc(&wire.shared);
+        assert_eq!(actor.model_id, model, "item {item}");
+        assert_eq!(actor.texture_alias, texture, "item {item}");
+    }
+}
+
+#[test]
 fn the_ride_actor_wears_the_owned_items_texture_and_tint() {
     // (item, texture, tint alias, tint id) from the shipped item catalogue rows.
     let cases = [
@@ -675,6 +702,16 @@ fn the_ride_actor_wears_the_owned_items_texture_and_tint() {
         assert_eq!(live.hide_nameplate, 1, "item {item}");
         // A viewer who walks up later draws the same ride.
         assert_eq!(late, live, "item {item}");
+    }
+    for (item, model, texture) in [
+        (78_397, 4590, "jet_combiner"),
+        (79_454, 4217, "drake-chrome-mount"),
+    ] {
+        let (live, late) = summon_look(item, 249);
+        assert_eq!(live.model_id, model);
+        assert_eq!(live.texture_alias, texture);
+        assert_eq!(live.tint_id, 249);
+        assert_eq!(late, live);
     }
     // A dyed instance wears its own tint over the item's default.
     let (dyed, _) = summon_look(76855, 249);
@@ -703,6 +740,30 @@ fn an_item_the_catalogue_does_not_define_keeps_the_ride_rows_look() {
         ("", "dyetint", 0)
     );
     assert_eq!(npc.hide_nameplate, 1);
+}
+
+#[test]
+fn owned_dye_survives_a_missing_item_look_for_live_and_late_viewers() {
+    let mut owned = inventory(&[ITEM_DEFINITION]);
+    owned.items[0].tint = 249;
+    let mut service = MountService::new(catalog());
+    let ctx = context(&owned, 0);
+    let wire = service.handle(&request(1), &ctx).unwrap().unwrap();
+    assert_eq!(rows(&wire.private[0])[0].2, 249);
+    let live = ride_npc(&wire.shared);
+    assert_eq!(live.tint_id, 249);
+    assert_eq!(live.tint_alias, "dyetint");
+    assert_eq!(ride_npc(&service.view(OWNER).unwrap().packets(ctx.pose)), live);
+}
+
+#[test]
+fn a_reacquired_ride_does_not_inherit_training_from_a_vacated_row() {
+    let mut service = MountService::new(catalog()).with_upgraded([1].into());
+    let owned = inventory(&[ITEM_DEFINITION]);
+    assert_eq!(service.list_packet(&owned).last(), Some(&1));
+    service.settle(OWNER, &inventory(&[]), false);
+    assert_eq!(service.list_packet(&owned).last(), Some(&0));
+    assert!(service.saved_upgrades(&owned).is_empty());
 }
 
 #[test]

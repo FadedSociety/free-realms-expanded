@@ -424,6 +424,10 @@ impl CheckersTable {
         Some(self.rewards.game(game_id)?.wheel.clone()).filter(crate::minigame::Wheel::shows)
     }
 
+    pub(crate) fn reseed(&mut self, seed: u64) {
+        self.rng = Rng::seeded(seed);
+    }
+
     /// A table with its own random stream for the computer's choices.
     pub fn fresh() -> io::Result<Self> {
         Self::new(Rng::from_entropy()?)

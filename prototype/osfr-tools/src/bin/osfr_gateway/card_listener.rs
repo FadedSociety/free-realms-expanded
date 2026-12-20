@@ -24,7 +24,7 @@
 //! `card_command_unhandled` and `card_closed` with its reason. A ticket or session id is never in
 //! an event.
 use super::*;
-use osfr_tools::card_service;
+use osfr_tools::card_service::{self, CardWindow};
 use serde_json::Value;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream};
@@ -32,9 +32,9 @@ use std::net::{IpAddr, SocketAddr, TcpStream};
 /// What a card login's ticket names: its character, that row's client scenario, the cards the
 /// character has earned, the decks it has built and its photo booth headshot (empty for none);
 /// or a refusal.
-type Redeemed = Result<
+type Redeemed<Window = CardWindow> = Result<
     (
-        u64,
+        Window,
         Option<i32>,
         Vec<osfr_tools::card_game::StarterCard>,
         Vec<osfr_tools::card_game::BuiltDeck>,
@@ -45,8 +45,8 @@ type Redeemed = Result<
 
 /// What a connection hands back to `Server::poll_card`: single-player records and deck changes.
 type Outbox<'a> = (
-    &'a mut Vec<(u64, card_service::SinglePlayerRecord)>,
-    &'a mut Vec<(u64, osfr_tools::card_game::DeckChange)>,
+    &'a mut Vec<(CardWindow, card_service::SinglePlayerRecord)>,
+    &'a mut Vec<(CardWindow, osfr_tools::card_game::DeckChange)>,
 );
 /// How much of a deck save that could not be read is logged.
 const DECK_LOG_BYTES: usize = 160;
@@ -77,9 +77,9 @@ pub(super) struct CardListener {
     events: Vec<Value>,
     /// L935: the single-player records of logged-in connections since the last drain, with the
     /// character each connection logged in as (`Server::poll_card` settles them).
-    records: Vec<(u64, card_service::SinglePlayerRecord)>,
+    records: Vec<(CardWindow, card_service::SinglePlayerRecord)>,
     /// The decks logged-in connections saved or removed since the last drain.
-    decks: Vec<(u64, osfr_tools::card_game::DeckChange)>,
+    decks: Vec<(CardWindow, osfr_tools::card_game::DeckChange)>,
     /// T813: the lobby a login enters, from the launch block (none: the login stops there).
     lobby: Option<osfr_tools::card_game::Lobby>,
 }
@@ -99,7 +99,7 @@ struct Connection {
     peer: SocketAddr,
     inbox: Vec<u8>,
     opened_ms: u64,
-    character: Option<u64>,
+    window: Option<CardWindow>,
     /// When the client last sent anything.
     heard_ms: u64,
     /// The 411's name, for the lobbies joined later.
@@ -231,7 +231,7 @@ impl CardListener {
                     peer,
                     inbox: Vec::new(),
                     opened_ms: now_ms,
-                    character: None,
+                    window: None,
                     heard_ms: 0,
                     name: String::new(),
                     sync: SyncStep::Off,
@@ -256,7 +256,7 @@ impl CardListener {
                 return true;
             };
             events.push(json!({
-                "event":"card_closed","peer":c.peer.to_string(),"reason":reason,"character":c.character
+                "event":"card_closed","peer":c.peer.to_string(),"reason":reason,"character":c.character()
             }));
             false
         });
@@ -264,6 +264,10 @@ impl CardListener {
 }
 
 impl Connection {
+    fn character(&self) -> Option<u64> {
+        self.window.map(|window| window.character)
+    }
+
     /// Read what arrived and answer each whole frame; `Some(reason)` closes the connection.
     fn serve(
         &mut self,
@@ -275,7 +279,7 @@ impl Connection {
         events: &mut Vec<Value>,
         (records, decks): Outbox<'_>,
     ) -> Option<&'static str> {
-        if self.character.is_none() && now_ms.saturating_sub(self.opened_ms) > LOGIN_DEADLINE_MS {
+        if self.window.is_none() && now_ms.saturating_sub(self.opened_ms) > LOGIN_DEADLINE_MS {
             return Some("deadline");
         }
         if now_ms.saturating_sub(self.heard_ms.max(self.opened_ms)) > IDLE_DEADLINE_MS {
@@ -315,12 +319,13 @@ impl Connection {
             }
             let (mut login, mut name, mut scenario, mut earned, mut built, mut headshot) =
                 (None, String::new(), None, Vec::new(), Vec::new(), Vec::new());
-            let logged_in = self.character.is_some();
+            let logged_in = self.window.is_some();
             let reply = card_service::reply(&body, host, port, logged_in, |l| {
                 let redeemed = redeem(&l.ticket, &l.character_id);
-                let redeemed = redeemed.map(|(character, for_row, cards, decks, face)| {
+                let redeemed = redeemed.map(|(window, for_row, cards, decks, face)| {
                     (scenario, earned, built, headshot) = (for_row, cards, decks, face);
-                    character
+                    self.window = Some(window);
+                    window.character
                 });
                 // T805: the 411's shape for its event: lengths only, never a value.
                 let lengths = json!({
@@ -348,14 +353,18 @@ impl Connection {
                         // (R) Closing after a refusal is server policy (one ticket guess per
                         // connection), not a recovered client fact.
                         Some(Err(_)) => return Some("login_refused"),
-                        Some(Ok(character)) if self.character.is_none() => {
-                            self.character = Some(character);
+                        Some(Ok(character)) => {
                             self.headshot = std::mem::take(&mut headshot);
                             if let Some(lobby) = lobby {
                                 self.cards = osfr_tools::card_game::collection_with(
                                     &lobby.collection,
                                     &earned,
                                 );
+                                // A deck saved before a collection change is not proof of ownership.
+                                // Check the same merged collection this login is about to sync.
+                                if scenario.is_some() {
+                                    built.retain(|deck| deck.playable() && deck.storable(&self.cards));
+                                }
                                 if !self.enter_lobby(character, scenario, &built, lobby, &name, events)
                                 {
                                     return Some("write_failed");
@@ -370,7 +379,7 @@ impl Connection {
                     if self.unhandled <= LOGGED_PER_KIND {
                         let class = card_service::class_id(&body).ok();
                         events.push(json!({
-                            "event":"card_command_unhandled","class":class,"character":self.character
+                            "event":"card_command_unhandled","class":class,"character":self.character()
                         }));
                     }
                 }
@@ -445,7 +454,8 @@ impl Connection {
         events: &mut Vec<Value>,
         (records, decks): Outbox<'_>,
     ) -> Option<io::Result<Vec<u8>>> {
-        let character = self.character?;
+        let window = self.window?;
+        let character = window.character;
         let account = card_service::account_id(character);
         let reply = match card_service::class_id(body).ok()? {
             card_service::CHANGE_STATUS => card_service::change_status(account, body),
@@ -488,7 +498,7 @@ impl Connection {
                 let record = card_service::SinglePlayerRecord::decode(body).ok()?;
                 self.log_answer(body, None, "", 0, events);
                 if record.account == account && records.len() < MAX_RECORDS_PER_POLL {
-                    records.push((character, record));
+                    records.push((window, record));
                 }
                 Ok(Vec::new())
             }
@@ -511,7 +521,7 @@ impl Connection {
                     }));
                 }
                 if kept && allowed && decks.len() < MAX_RECORDS_PER_POLL {
-                    decks.push((character, osfr_tools::card_game::DeckChange::Save(deck)));
+                    decks.push((window, osfr_tools::card_game::DeckChange::Save(deck)));
                 }
                 Ok(Vec::new())
             }
@@ -538,7 +548,7 @@ impl Connection {
                     && self.deck_commands <= MAX_DECK_COMMANDS
                     && decks.len() < MAX_RECORDS_PER_POLL
                 {
-                    decks.push((character, osfr_tools::card_game::DeckChange::Delete(id)));
+                    decks.push((window, osfr_tools::card_game::DeckChange::Delete(id)));
                 }
                 Ok(Vec::new())
             }
@@ -562,7 +572,7 @@ impl Connection {
         events: &mut Vec<Value>,
     ) {
         events.push(json!({
-            "event":"card_sync","peer":self.peer.to_string(),"character":self.character,
+            "event":"card_sync","peer":self.peer.to_string(),"character":self.character(),
             "collection":how,"archetypes":self.cards.len(),
             "instances":self.cards.iter().map(|card| card.copies).sum::<i32>()
         }));
@@ -609,7 +619,7 @@ impl Connection {
                 })
             }
             AnsweredKind::Ping => {
-                json!({"event":"card_ping","peer":peer,"character":self.character})
+                json!({"event":"card_ping","peer":peer,"character":self.character()})
             }
             AnsweredKind::JoinRequest => {
                 let Ok((group, role)) = card_service::join_request(body) else {
@@ -622,7 +632,7 @@ impl Connection {
                     return;
                 };
                 json!({
-                    "event":"card_single_player","peer":peer,"character":self.character,
+                    "event":"card_single_player","peer":peer,"character":self.character(),
                     "phase":record.phase,"type":record.game_type,"result":record.result
                 })
             }
@@ -643,26 +653,30 @@ impl Server {
         for event in card.events.drain(..) {
             println!("{event}");
         }
-        let records: Vec<_> = card.records.drain(..).collect();
-        let decks: Vec<_> = card.decks.drain(..).collect();
+        // Check at dispatch: a replacement login can arrive in the same poll as an
+        // old socket's final commands. Neither its result nor its edits may carry over.
+        for (window, record) in card.records.drain(..) {
+            self.settle_card_record(window, &record, now_ms);
+        }
+        for (window, change) in card.decks.drain(..) {
+            self.change_card_deck(window, change);
+        }
         self.card = Some(card);
-        for (character, record) in records {
-            self.settle_card_record(character, &record, now_ms);
-        }
-        for (character, change) in decks {
-            self.change_card_deck(character, change);
-        }
+    }
+
+    /// Match the particular login, not just a character (or an unbound template guid).
+    fn card_session(&mut self, window: CardWindow) -> Option<&mut Session> {
+        let local = self.options.account_store.is_none();
+        self.sessions.values_mut().find(|session| {
+            session.plays(window.character, local)
+                && session.gateway.gameplay().and_then(|game| game.card_window()) == Some(window)
+        })
     }
 
     /// Saves a deck the card window built or removed, staged like a single-player record.
-    fn change_card_deck(&mut self, character: u64, change: osfr_tools::card_game::DeckChange) {
-        // L1177: never an unbound handshake that only carries the template's guid.
-        let local = self.options.account_store.is_none();
-        let Some(session) = self
-            .sessions
-            .values_mut()
-            .find(|session| session.plays(character, local))
-        else {
+    fn change_card_deck(&mut self, window: CardWindow, change: osfr_tools::card_game::DeckChange) {
+        let character = window.character;
+        let Some(session) = self.card_session(window) else {
             return;
         };
         use osfr_tools::card_game::{DeckChange, MAX_BUILT_DECKS, MIN_DECK_CARDS};
@@ -673,7 +687,7 @@ impl Server {
         // The client saves any deck without comment, so the player hears it here.
         let notice = match &change {
             DeckChange::Save(deck) if !game.can_keep_deck(deck) => Some(format!(
-                "Your deck was not saved: you already have {MAX_BUILT_DECKS} decks. Delete one first."
+                "Your deck was not saved. Check for conflicting deck names or the {MAX_BUILT_DECKS}-deck limit."
             )),
             DeckChange::Save(deck) if !deck.playable() => Some(format!(
                 "Your deck is saved with {} of {MIN_DECK_CARDS} cards. It needs {MIN_DECK_CARDS} before you can duel with it.",
@@ -700,16 +714,12 @@ impl Server {
     /// only moves the session's tracker. A record for a character with no session is dropped.
     fn settle_card_record(
         &mut self,
-        character: u64,
+        window: CardWindow,
         record: &card_service::SinglePlayerRecord,
         now_ms: u64,
     ) {
-        let local = self.options.account_store.is_none();
-        let Some(session) = self
-            .sessions
-            .values_mut()
-            .find(|session| session.plays(character, local))
-        else {
+        let character = window.character;
+        let Some(session) = self.card_session(window) else {
             return;
         };
         let mut staged = session.gateway.clone();
@@ -776,12 +786,12 @@ impl Server {
                 continue;
             };
             if let Some(redeemed) = game.redeem_card_ticket(ticket, character, now_ms) {
-                return redeemed.map(|guid| {
-                    let face = portraits.as_deref().map_or_else(Vec::new, |root| {
-                        osfr_tools::portrait_upload::image(root, guid, "Headshot")
-                    });
-                    (guid, game.card_scenario(), game.earned_cards(), game.built_decks(), face)
+                let guid = redeemed?;
+                let window = game.card_window().ok_or(card_service::UNKNOWN_TICKET)?;
+                let face = portraits.as_deref().map_or_else(Vec::new, |root| {
+                    osfr_tools::portrait_upload::image(root, guid, "Headshot")
                 });
+                return Ok((window, game.card_scenario(), game.earned_cards(), game.built_decks(), face));
             }
         }
         Err(card_service::UNKNOWN_TICKET)
@@ -909,8 +919,14 @@ pub(super) mod tests {
         client: &mut TcpStream,
         character_id: &str,
         ticket: &str,
-        accept: Redeemed,
+        accept: Redeemed<u64>,
     ) -> (bool, i32, i32, Vec<(String, String)>) {
+        let accept = accept.map(|(guid, scenario, cards, decks, face)| {
+            let mut tickets = card_service::LaunchTickets::new(60_000);
+            let value = tickets.mint(guid, 0).unwrap();
+            assert_eq!(tickets.redeem(&value.to_string(), "", 1), Some(Ok(guid)));
+            (tickets.window().unwrap(), scenario, cards, decks, face)
+        });
         client
             .write_all(&frame(Some(ROUTING), &session_login(character_id, ticket)))
             .unwrap();
@@ -963,7 +979,30 @@ pub(super) mod tests {
         assert_eq!((ok, code), (true, 0));
         assert_ne!(account, 0, "account id 0 crashes the client");
         assert_eq!(account, card_service::account_id(guid));
-        assert_eq!(card.connections[0].character, Some(guid));
+        assert_eq!(card.connections[0].character(), Some(guid));
+    }
+
+    #[test]
+    fn an_authenticated_socket_cannot_consume_another_login_or_report_after_idle() {
+        if !test_support::bin_test_target("card") {
+            return;
+        }
+        let mut card = listener();
+        let mut player = client(&card);
+        assert!(log_in(&mut card, &mut player, "", "78", Ok(5041)).0);
+        player.write_all(&frame(Some(ROUTING), &session_login("", "79"))).unwrap();
+        player.write_all(&frame(Some(ROUTING), &ping(1))).unwrap();
+        let echoed = answer_with(
+            || card.poll(3, |_, _| panic!("second login spent a ticket")),
+            &mut player,
+        );
+        assert_eq!(echoed, ping(1));
+        assert_eq!(count(&card, "card_login"), 1);
+        let late = single_player_record(5041, (1, 3, 0), 1_793_000_000);
+        player.write_all(&frame(Some(ROUTING), &late)).unwrap();
+        card.poll(4 + IDLE_DEADLINE_MS, refuse);
+        assert_eq!(closed(&card), ["idle"]);
+        assert!(card.records.is_empty());
     }
 
     #[test]
@@ -1137,6 +1176,60 @@ pub(super) mod tests {
         assert_eq!(pushed[3], card_service::online_decks(std::slice::from_ref(&starter), &[built]), "starter, built deck");
         assert_eq!(pushed[4], card_service::sync_start(account, &[starter, earned]), "earned cards sync");
         assert!(card.events.iter().any(|e| e["event"] == "card_lobby" && e["scenario"] == 6));
+    }
+
+    #[test]
+    fn deck_offers_use_each_logged_in_characters_current_collection() {
+        if !test_support::bin_test_target("card") {
+            return;
+        }
+        use osfr_tools::card_game::{BuiltDeck, Lobby, StarterCard};
+        let mut card = listener();
+        let starter: Vec<_> = (1..=14)
+            .map(|archetype_id| StarterCard { archetype_id, copies: 3 })
+            .collect();
+        card.lobby = Some(Lobby {
+            group_id: 1,
+            lobby_type: 1,
+            role: 1,
+            collection: starter.clone(),
+        });
+        // Both saved the same list; only the first still owns its fortieth card.
+        let deck = BuiltDeck {
+            id: "d".into(),
+            name: "My deck".into(),
+            cards: (1..=13).flat_map(|id| [id; 3]).chain([15]).collect(),
+        };
+        let earned = StarterCard { archetype_id: 15, copies: 1 };
+        let mut first = client(&card);
+        let mut second = client(&card);
+        for (window, guid, cards, expected) in [
+            (&mut first, 7, vec![earned], 2),
+            (&mut second, 8, vec![], 1),
+        ] {
+            let mut owned = starter.clone();
+            owned.extend_from_slice(&cards);
+            let login = (guid, Some(6), cards, vec![deck.clone()], Vec::new());
+            assert!(log_in_to(&mut card, window, "", &guid.to_string(), Ok(login)).0);
+            for id in [94, 486, 92] {
+                assert_eq!(card_service::class_id(&answer(&mut card, window, 3)).unwrap(), id);
+            }
+            let body = answer(&mut card, window, 3);
+            let mut reader = card_service::Reader::new(&body);
+            reader.headers(card_service::POPULATE_ONLINE_DECKS).unwrap();
+            assert_eq!(reader.int().unwrap(), expected);
+            assert_eq!(
+                answer(&mut card, window, 3),
+                card_service::sync_start(card_service::account_id(guid), &owned)
+            );
+        }
+
+        // Naming the other account cannot direct a status update to its window.
+        let mut status = headers(&[0x29, 0x08], 1);
+        status.extend([8, 7]);
+        first.write_all(&frame(Some(ROUTING), &status)).unwrap();
+        assert_eq!(answer(&mut card, &mut first, 3), card_service::change_status(7, &status).unwrap());
+        assert!(!waiting(&second));
     }
 
     /// T825: the client side of one command, routed like the client's (`101921e0`).
@@ -1769,13 +1862,14 @@ pub(super) mod tests {
         }
         let record = |phase, result| {
             (
-                guid,
+                card.connections[0].window.unwrap(),
                 card_service::SinglePlayerRecord {
                     account,
                     phase,
                     game_type: 3,
                     result,
                     started,
+                    scenario: None,
                 },
             )
         };
@@ -1824,7 +1918,11 @@ pub(super) mod tests {
         for value in [osfr_tools::card_game::FIRST_INSTANCE_ID, -1, -1] {
             ask.extend(value.to_le_bytes());
         }
-        let ticket = ticket_in(&scene.exchange(options, &ask, 1_200));
+        let previous = ticket_in(&scene.exchange(options, &ask, 1_200));
+        let game = scene.session.gateway.gameplay_mut().unwrap();
+        assert!(matches!(game.redeem_card_ticket(&previous.to_string(), "", 1_300), Some(Ok(_))));
+        let stale = game.card_window().unwrap();
+        let ticket = ticket_in(&scene.exchange(options, &ask, 1_400));
         let key = SessionKey {
             peer: scene.session.peer,
             connection_id: scene.session.request.id,
@@ -1862,6 +1960,21 @@ pub(super) mod tests {
         };
         let before = coins(&server);
         let started = 1_793_000_000;
+        // Commands already queued by the preceding login belong to the same character
+        // and run. Only the redeemed window distinguishes them.
+        let stale_record = |fields| {
+            card_service::SinglePlayerRecord::decode(&single_player_record(account, fields, started)).unwrap()
+        };
+        server.settle_card_record(stale, &stale_record((1, 3, 0)), 3_000);
+        server.settle_card_record(stale, &stale_record((2, 3, 1)), 63_000);
+        assert_eq!(coins(&server), before, "the superseded socket cannot pay a win");
+        let draft = osfr_tools::card_game::BuiltDeck {
+            id: "old".into(),
+            name: "Old".into(),
+            cards: vec![cards["launch"]["lobby"]["collection"][0]["archetype_id"].as_i64().unwrap() as i32],
+        };
+        server.change_card_deck(stale, osfr_tools::card_game::DeckChange::Save(draft));
+        assert!(server.sessions[&key].gateway.gameplay().unwrap().built_decks().is_empty());
         let mut report = |server: &mut Server, record: Vec<u8>, now: u64| {
             window.write_all(&frame(Some(ROUTING), &record)).unwrap();
             for _ in 0..40 {

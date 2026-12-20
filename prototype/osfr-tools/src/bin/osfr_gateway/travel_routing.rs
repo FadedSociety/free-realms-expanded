@@ -7,7 +7,8 @@
 //! its own rules (zone, cooldown, what the requester is doing) and moves the character.
 //!
 //! (R) Who may be joined: a mutual friend, a member of the same group or of the same guild, when
-//! neither ignores the other. Where: in the open world and free by `Gameplay::travel_presence`.
+//! neither ignores the other. Both must be in the public open world, with the destination
+//! visible on the Atlas (not necessarily nearby) and free by `Gameplay::travel_presence`.
 //! Anything else is refused with the client's own wording, 74/8 code 4 (in combat), 11 (playing
 //! a minigame) or 10 (cannot teleport to that player: offline, unknown, in a house, not a
 //! friend), so a probing client learns no more than the friends list already shows.
@@ -22,6 +23,7 @@ pub(super) fn lend(
     staged: &mut Gateway,
     sessions: &SessionMap,
     world: &SharedWorld,
+    membership: &World,
     message: &[u8],
 ) {
     // A lend never outlives the message it was made for.
@@ -43,14 +45,7 @@ pub(super) fn lend(
         let Ok(guid) = <[u8; 8]>::try_from(guid).map(u64::from_le_bytes) else {
             continue;
         };
-        // L1177: prefer the session that selected `guid`; an unbound handshake carries guid 1.
-        let target = (sessions.values())
-            .filter(|session| session.character_guid == guid)
-            .max_by_key(|session| session.selected_character)
-            .map(|session| {
-                let presence = (session.gateway.gameplay()).map(|g| g.travel_presence());
-                (session.gateway.state().clone(), presence)
-            });
+        let target = destination(world, membership, sessions, requester, guid);
         let lend = resolve(requester, guid, related(world, requester, guid), target);
         let lend = match lend {
             Ok(position) => FriendLend::Go { guid, position },
@@ -63,6 +58,24 @@ pub(super) fn lend(
             gameplay.lend_friend(Some(lend));
         }
     }
+}
+
+/// Op 58 moves within the requester's instance; it cannot join a private visit. Use the
+/// Atlas's live session binding, not a saved guid or a pose staged during a scene change.
+fn destination<'a>(
+    world: &'a SharedWorld,
+    membership: &World,
+    sessions: &'a SessionMap,
+    requester: u64,
+    guid: u64,
+) -> Option<(&'a CharacterState, Presence)> {
+    let viewer = friends_routing::public_player(world, membership, requester)?;
+    let (_, session) =
+        friends_routing::public_session(world, membership, sessions, viewer.zone, guid)?;
+    Some((
+        session.gateway.state(),
+        session.gateway.gameplay()?.travel_presence(),
+    ))
 }
 
 fn related(world: &SharedWorld, a: u64, b: u64) -> bool {
@@ -81,16 +94,16 @@ fn resolve(
     requester: u64,
     guid: u64,
     related: bool,
-    target: Option<(CharacterState, Option<Presence>)>,
+    target: Option<(&CharacterState, Presence)>,
 ) -> Result<[f32; 3], FriendResultCode> {
     let refused = FriendResultCode::CannotTeleportPlayer;
     let (state, presence) = target
         .filter(|_| related && requester != guid)
         .ok_or(refused)?;
     match presence {
-        Some(Presence::Combat) => Err(FriendResultCode::CannotTeleportCombat),
-        Some(Presence::Minigame) => Err(FriendResultCode::CannotTeleportMiniGame),
-        Some(Presence::Free) if state.zone_id == OPEN_WORLD_ZONE => Ok(state.position),
+        Presence::Combat => Err(FriendResultCode::CannotTeleportCombat),
+        Presence::Minigame => Err(FriendResultCode::CannotTeleportMiniGame),
+        Presence::Free if state.zone_id == OPEN_WORLD_ZONE => Ok(state.position),
         _ => Err(refused),
     }
 }
@@ -109,36 +122,110 @@ mod tests {
     }
 
     #[test]
+    fn atlas_friend_is_unavailable_until_world_entry() {
+        use super::super::tests::test_support::{self, Scene, Scratch};
+        if !test_support::bin_test_target("atlas_friend") {
+            return;
+        }
+        let scratch = Scratch::new("atlas-friend");
+        let options = test_support::options(scratch.state());
+        if !test_support::fixtures_present(&options) {
+            eprintln!("skip atlas-friend: the private lab fixtures are absent");
+            return;
+        }
+        let mut scene = Scene::new(&options, 1);
+        let guid = scene.session.character_guid;
+        let id = scene.session.id;
+        let key = SessionKey {
+            peer: scene.session.peer,
+            connection_id: scene.session.request.id,
+        };
+        scene.world.session_keys.insert(id, key);
+        // A distant viewer at the open-world Royal Palace visit in opening.json.
+        let viewer = 88;
+        let public = ZoneInstance::from_world(0, 0).unwrap();
+        let palace = [-1054.135, 4.629629, 305.7209];
+        scene
+            .world
+            .players
+            .join(SessionId(viewer), 188, viewer, public, palace, 0.0)
+            .unwrap();
+        scene.world.active_sessions.insert(viewer, SessionId(viewer));
+        scene.world.joined.insert(SessionId(viewer));
+        let pose = WorldPose {
+            position: [palace[0], palace[1], palace[2], 1.0],
+            ..WorldPose::ORIGIN
+        };
+        let joined = scene
+            .membership
+            .prepare_membership(viewer, 0, None, pose, true, 0)
+            .unwrap();
+        scene.membership.commit_membership(joined);
+        let visit = |world: &SharedWorld, membership: &World, sessions: &SessionMap| {
+            let target = destination(world, membership, sessions, viewer, guid);
+            resolve(viewer, guid, true, target)
+        };
+        let refused = Err(FriendResultCode::CannotTeleportPlayer);
+        scene.sessions.insert(key, scene.session);
+        assert_eq!(visit(&scene.world, &scene.membership, &scene.sessions), refused);
+        scene.session = scene.sessions.remove(&key).unwrap();
+        test_support::enter_world(&mut scene, &options);
+        let position = scene.session.gateway.state().position;
+        scene.sessions.insert(key, scene.session);
+        let (world, membership, sessions) =
+            (&mut scene.world, &mut scene.membership, &mut scene.sessions);
+        assert_eq!(visit(world, membership, sessions), Ok(position));
+        world.players.set_hidden(guid, true);
+        assert_eq!(visit(world, membership, sessions), refused);
+        world.players.set_hidden(guid, false);
+        sessions.get_mut(&key).unwrap().selected_character = false;
+        assert_eq!(visit(world, membership, sessions), refused);
+        sessions.get_mut(&key).unwrap().selected_character = true;
+
+        // A private venue shares zone 0, but neither guest nor host can use a friend dot
+        // to bypass its doors. A return is not public until the client has loaded it.
+        let target_pose = membership.player_location(guid).unwrap().pose;
+        let party = osfr_tools::world::InstanceKind::Party { party_guid: 7 };
+        let private = membership.create_child_instance(0, 0, party, 1).unwrap();
+        for (instance, ready, expected) in [
+            (private, true, refused),
+            (0, false, refused),
+            (0, true, Ok(position)),
+        ] {
+            let change = membership
+                .prepare_membership(guid, 0, Some(instance), target_pose, ready, 2)
+                .unwrap();
+            membership.commit_membership(change);
+            let zone = ZoneInstance::from_world(0, instance).unwrap();
+            world.players.update_pose(id, zone, position, 0.0).unwrap();
+            assert_eq!(visit(world, membership, sessions), expected);
+        }
+        world.active_sessions.remove(&guid);
+        assert_eq!(visit(world, membership, sessions), refused);
+    }
+
+    #[test]
     fn only_a_related_free_player_in_the_open_world_can_be_joined() {
-        let free = Some(Presence::Free);
-        assert_eq!(
-            resolve(1, 2, true, Some((at(0), free))),
-            Ok([10.0, 5.0, -3.0])
-        );
+        let here = at(0);
+        let free = Some((&here, Presence::Free));
+        assert_eq!(resolve(1, 2, true, free), Ok(here.position));
         let player = Err(FriendResultCode::CannotTeleportPlayer);
         // A stranger, yourself, someone offline, in another scene or in a house.
-        assert_eq!(resolve(1, 2, false, Some((at(0), free))), player);
-        assert_eq!(resolve(2, 2, true, Some((at(0), free))), player);
+        assert_eq!(resolve(1, 2, false, free), player);
+        assert_eq!(resolve(2, 2, true, free), player);
         assert_eq!(resolve(1, 2, true, None), player);
-        assert_eq!(resolve(1, 2, true, Some((at(7), free))), player);
-        assert_eq!(
-            resolve(1, 2, true, Some((at(0), Some(Presence::Away)))),
-            player
-        );
-        assert_eq!(resolve(1, 2, true, Some((at(0), None))), player);
+        assert_eq!(resolve(1, 2, true, Some((&at(7), Presence::Free))), player);
+        assert_eq!(resolve(1, 2, true, Some((&here, Presence::Away))), player);
         // The client words these two itself.
         assert_eq!(
-            resolve(1, 2, true, Some((at(0), Some(Presence::Minigame)))),
-            Err(FriendResultCode::CannotTeleportMiniGame)
-        );
-        assert_eq!(
-            resolve(1, 2, true, Some((at(9), Some(Presence::Combat)))),
+            resolve(1, 2, true, Some((&here, Presence::Combat))),
             Err(FriendResultCode::CannotTeleportCombat)
         );
-        // A stranger in a minigame still reads as "cannot teleport to that player".
         assert_eq!(
-            resolve(1, 2, false, Some((at(0), Some(Presence::Minigame)))),
-            player
+            resolve(1, 2, true, Some((&here, Presence::Minigame))),
+            Err(FriendResultCode::CannotTeleportMiniGame)
         );
+        // A stranger in a minigame still reads as "cannot teleport to that player".
+        assert_eq!(resolve(1, 2, false, Some((&here, Presence::Minigame))), player);
     }
 }

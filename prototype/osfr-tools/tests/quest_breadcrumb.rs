@@ -381,12 +381,12 @@ fn a_listed_original_id_offers_its_regional_quest_once() {
     assert_eq!(engine.state().pending_offer, Some(10));
     assert_eq!(engine.progress(10).unwrap().status, QuestStatus::Offered);
 
-    // The window closed and the button was pressed again: shown again, nothing new made.
     let before = engine.state().clone();
     let again = start(&mut engine, &crosswalk, 1807).unwrap();
-    assert!(!again.changed);
-    assert_eq!(offered(&again), Some(10));
+    assert!(!again.changed && again.outbound.is_empty() && again.denial.is_none());
     assert_eq!(engine.state(), &before);
+    assert!(engine.decline(10).changed);
+    assert_eq!(offered(&start(&mut engine, &crosswalk, 1807).unwrap()), Some(10));
 
     // A burst of presses still leaves one record, and accepting it is the player's choice.
     for _ in 0..50 {

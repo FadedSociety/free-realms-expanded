@@ -16,11 +16,24 @@
                 "id": 1,
                 "fight_id": 14045,
                 "goal": "main",
+                "count": 2,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "ntfl7iPCKT8 0s, 194s, 364s: Taraz and Tuga, two leaders."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14045,
+                "goal": "bonus",
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14045.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "client",
+                    "evidence": "Global.Text 7034: Find and defeat the Robgoblin Pyromancer!"
                   }
                 ]
               }
@@ -28,8 +41,8 @@
             "rewards": [],
             "source": [
               {
-                "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14045.json (scripts/dungeon_fights.py); not mapped: bonus 'Find and defeat the Robgoblin Pyromancer!' is not a free-the-captives goal the mapping places."
+                "kind": "video",
+                "evidence": "Goals map onto fights/14045.json: defeat both Taraz and Tuga; the Pyromancer is optional. ntfl7iPCKT8 0s, 194s and 244s: escorting the miner opens the passage without adding a third HUD goal."
               }
             ]
           }

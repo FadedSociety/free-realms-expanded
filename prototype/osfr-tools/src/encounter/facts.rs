@@ -61,6 +61,11 @@ pub enum FightFact {
         done: u32,
         of: u32,
     },
+    /// Primary objectives finished, before the exit. Unlike Won, this names the
+    /// authored dungeon, not the older battle its entrance credits for quests.
+    Cleared {
+        fight: u32,
+    },
     Won {
         fight: u32,
     },

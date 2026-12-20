@@ -4,8 +4,11 @@
 //!
 //! Every 250 ms decision goes through `brain::step`. The tick moves and swings by the stance
 //! the brain holds; everything else the brain decides is applied by `acts.rs`.
-use super::brain::{Act, Attack, AttackKind, Memory, Move, TargetRule, View, Who};
+use super::brain::{Act, Attack, AttackKind, Memory, Move, Rider, TargetRule, View};
 use super::*;
+
+// Separate from the actor's persistent overhead marker and director casts.
+const WINDUP_TAG: i32 = 6;
 
 /// (R) The one arena-simulation value. The engine owns exactly one `ArenaSim`;
 /// a group's shared run (`SharedArena`) copies its own into the acting member's
@@ -20,14 +23,19 @@ use super::*;
 /// actor GUID that another set already uses (`arena_and_field_guids_are_disjoint`).
 #[derive(Clone, Default)]
 pub(super) struct ArenaSim {
+    /// Most recently revealed retained boss, shared with late arrivals.
+    pub(super) lead_boss: Option<u64>,
     /// Enemy GUID to its last attack time.
     pub(super) attacks: BTreeMap<u64, u64>,
-    /// Positive hits in this simulation step (victim, attacker, actual HP lost).
-    pub(super) incoming: Vec<(u64, u64, u32)>,
+    /// Hits awaiting each victim's own engine, not the party's simulation driver.
+    pub(super) incoming: Vec<IncomingHit>,
+    /// Positions of rescued pets in this arena, with at most one pending damage total per owner.
+    pub(super) rescued: Vec<director::grexan::Exposure>,
     /// Per victim, when each occupied attack slot is available again.
     pub(super) swing_slots: BTreeMap<u64, Vec<u64>>,
     /// Enemy GUIDs whose walk animation is active.
     pub(super) moving: BTreeSet<u64>,
+    pub(super) jumps: BTreeMap<u64, RailJump>,
     /// Fleeing actors: running or resting, until a time.
     pub(super) kiting: BTreeMap<u64, Kite>,
     /// Shared runs only: enemy GUID to the member who last damaged it (its target).
@@ -44,6 +52,12 @@ pub(super) struct ArenaSim {
     pub(super) raised: Vec<String>,
     /// Attacks with a wind-up or a flight, not landed yet.
     pub(super) landings: Vec<Landing>,
+    /// Floor traps have no aggro target. Resolve their occupants at impact, not at warning.
+    pub(super) floor: Vec<FloorBurst>,
+    /// For moving hazards, remember each victim only until the next descent.
+    pub(super) rolling_hits: BTreeMap<u64, BTreeSet<u64>>,
+    /// Recovery starts after three uninterrupted seconds outside combat.
+    pub(super) recovery_due: BTreeMap<u64, u64>,
     /// Tags a `summon` gave to the helpers it raised.
     pub(super) tagged: BTreeMap<u64, Vec<String>>,
     /// What the `died` rules running right now decided for their enemy (`acts::Death`).
@@ -60,33 +74,246 @@ pub(super) struct ArenaSim {
     pub(super) pace: super::pacing::PaceRun,
 }
 
+/// A committed jump keeps its landing even if the target turns around. Only the
+/// client pose rises: hit tests, loot and the saved position stay on the floor.
+#[derive(Clone)]
+pub(super) struct RailJump {
+    from: [f32; 3],
+    to: [f32; 3],
+    heading: [f32; 3],
+    start: u64,
+    duration: u64,
+    height: f32,
+}
+
+fn rail_entry(run: &director::Run, guid: u64) -> Option<[f32; 3]> {
+    let def = run.definition();
+    let (wave, _) = def.roster[run.slot_of(guid)?].wave?;
+    def.waves[wave].rail_entry
+}
+
+fn patrol_route<'a>(run: Option<&'a director::Run>, b: &Behaviour) -> Option<&'a [[f32; 3]]> {
+    let Move::Route(name) = &b.brain.program.stance.movement else { return None };
+    let path = run?.definition().points.get(name)?;
+    (path.len() >= 2).then_some(path)
+}
+
+// An authored patrol can start halfway down a tunnel. Start on the nearest leg, not
+// at the first point across the bend. The same rule resumes from a saved position.
+fn patrol_step(memory: &mut Memory, path: &[[f32; 3]], at: &mut [f32; 3], mut step: f32) -> ([f32; 3], f32) {
+    let last = path.len() - 1;
+    let mut i = memory.patrol_leg.filter(|&i| i <= last).unwrap_or_else(|| {
+        (0..=last).min_by(|&a, &b| distance(*at, path[a]).total_cmp(&distance(*at, path[b]))).unwrap()
+    });
+    // Carry unspent distance through a bend, emitting only the final movement packet.
+    // Bound the work even on a loop made entirely of repeated points.
+    for _ in 0..2 * last {
+        let gap = distance(*at, path[i]);
+        if gap >= step { break; }
+        step -= gap;
+        *at = path[i];
+        // An explicitly closed circuit keeps its direction; a trail retraces its steps.
+        if i == last && path[0] == path[last] {
+            i = 1;
+        } else {
+            if i == 0 || i == last { memory.returning_home = i == last; }
+            if memory.returning_home { i -= 1; } else { i += 1; }
+        }
+    }
+    memory.patrol_leg = Some(i);
+    (path[i], step)
+}
+
+// Chase only on authored floors. Never extend the limit from a moving enemy's height.
+fn on_chase_floor(run: Option<&director::Run>, actor: &Actor, route: Option<&[[f32; 3]]>, y: f32) -> bool {
+    (actor.position[1] - y).abs() <= MAX_SNAP
+        || run.and_then(|r| rail_entry(r, actor.guid)).is_some_and(|p| (p[1] - y).abs() <= MAX_SNAP)
+        || route.is_some_and(|path| path.iter().any(|p| (p[1] - y).abs() <= MAX_SNAP))
+}
+
+impl director::fight::JumpRail {
+    fn side(&self, p: [f32; 3]) -> f32 {
+        (p[2] - self.from[2]) * (self.to[0] - self.from[0])
+            - (p[0] - self.from[0]) * (self.to[2] - self.from[2])
+    }
+
+    // A melee slot across the rail sends a wolf straight back over after landing.
+    // Keep space for its muzzle as well as the post when the target hugs the fence.
+    fn allows_slot(&self, target: [f32; 3], slot: [f32; 3]) -> bool {
+        let (rx, rz) = (self.to[0] - self.from[0], self.to[2] - self.from[2]);
+        let (x, z) = (slot[0] - self.from[0], slot[2] - self.from[2]);
+        let length_sq = rx * rx + rz * rz;
+        let along = (target[0] - self.from[0]) * rx + (target[2] - self.from[2]) * rz;
+        if !(0.0..=length_sq).contains(&along) && !(0.0..=length_sq).contains(&(x * rx + z * rz)) {
+            return true;
+        }
+        let side = z * rx - x * rz;
+        let player = self.side(target);
+        side * player >= 0. && side * side >= length_sq * (self.span * 0.25).powi(2)
+    }
+}
+
+impl RailJump {
+    fn crossing(
+        rail: &director::fight::JumpRail,
+        from: [f32; 3],
+        goal: [f32; 3],
+        step: f32,
+        speed: f32,
+        now: u64,
+    ) -> Option<Self> {
+        let [dx, _, dz] = facing(from, goal)?;
+        let (rx, rz) = (rail.to[0] - rail.from[0], rail.to[2] - rail.from[2]);
+        let (x, z) = (rail.from[0] - from[0], rail.from[2] - from[2]);
+        let det = dx * rz - dz * rx;
+        if det.abs() < 0.001 || speed < 0.1 {
+            return None;
+        }
+        // Intersect the chase ray and the finite rail. Do not jump beside an
+        // endpoint or when chasing someone on the same side of the fence.
+        let along = (x * dz - z * dx) / det;
+        let ahead = (x * rz - z * rx) / det;
+        let half = rail.span * 0.5;
+        if !(0.0..=1.0).contains(&along) || ahead <= 0.0 || horizontal_distance(from, goal) <= ahead {
+            return None;
+        }
+        // A glancing chase can cross the rail with the wolf's paws still on it.
+        // Turn into the jump (at most 30° off the normal), not along the rail.
+        let length = rx.hypot(rz);
+        let normal = det.abs() / length;
+        const COS_30: f32 = 0.866_025_4;
+        let (dx, dz, ahead) = if normal < COS_30 {
+            let n = COS_30 * det.signum();
+            let tangent = 0.5 * (dx * rx + dz * rz).signum();
+            ((n * rz + tangent * rx) / length, (tangent * rz - n * rx) / length,
+                ahead * normal / n.abs())
+        } else {
+            (dx, dz, ahead)
+        };
+        if ahead > half + step { return None; }
+        // Clip the last approach step to the launch line. Waiting for the next
+        // tick can eat 1.675 m of run-up at 6.7 m/s before the wolf even lifts.
+        let approach = (ahead - half).max(0.);
+        let travel = ahead + half;
+        let floor = rail.from[1] + along * (rail.to[1] - rail.from[1]);
+        if (from[1] - floor).abs() > 2. {
+            return None;
+        }
+        Some(Self {
+            from: [from[0] + dx * approach, from[1], from[2] + dz * approach],
+            to: [from[0] + dx * travel, floor, from[2] + dz * travel],
+            heading: [dx, 0., dz],
+            start: now,
+            duration: (1000. * (travel - approach) / speed).clamp(250., 1500.) as u64,
+            height: rail.height,
+        })
+    }
+
+    fn pose(&self, ground: [f32; 3], t: f32) -> [f32; 3] {
+        [ground[0], ground[1] + 4. * self.height * t * (1. - t), ground[2]]
+    }
+
+    // The rail is solid at walking height. Sweep the run-up on foot, then the
+    // actual jump arc. Eight chords underestimate lift by at most height / 64.
+    fn clear(&self, ground: &Ground, approach: [f32; 3]) -> bool {
+        let Some((terrain, zone)) = &ground.0 else { return true };
+        if !clear_segment(ground, approach, self.from) { return false; }
+        let mut prev = self.from;
+        for i in 1..=8 {
+            let t = i as f32 / 8.;
+            let next = self.pose(self.baseline(t), t);
+            if terrain.obstacles().segment_blocked(*zone, prev, next, 0.05, 1.8 + self.height / 64.) {
+                return false;
+            }
+            prev = next;
+        }
+        true
+    }
+
+    fn baseline(&self, t: f32) -> [f32; 3] {
+        std::array::from_fn(|j| self.from[j] + t * (self.to[j] - self.from[j]))
+    }
+
+    fn launch(&self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
+        // Native 0096d370 applies each positive queue entry as a new lift.
+        // Supply the initial derivative once; subsequent poses must not relaunch it.
+        let rise = self.to[1] - self.from[1] + 4. * self.height;
+        state.position = self.from;
+        out.replies.push(animation(state.guid, 103, false)); // loc_jump
+        out.replies.push(crate::jump_relay::relay(
+            state.guid,
+            &crate::movement::MovementState::new(zone, self.from, self.heading),
+            crate::jump_relay::JumpImpulse {
+                state: 4,
+                unknown: 0,
+                vertical_velocity: rise * 1000. / self.duration as f32,
+            },
+        ));
+        out.changed = true;
+    }
+
+    fn advance(&self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
+        let t = (now.saturating_sub(self.start) as f32 / self.duration as f32).min(1.);
+        state.position = self.baseline(t);
+        let at = self.pose(state.position, t);
+        // 0090de90 treats bit 0 as zero speed. Keep the launch moving until
+        // touchdown; 0092e860 sets bit 1 when vertical velocity turns negative.
+        let vertical = self.to[1] - self.from[1] + 4. * self.height * (1. - 2. * t);
+        let motion = if t >= 1. { 1 } else if vertical < 0. { 2 } else { 0 };
+        out.replies.push(wire::movement_state(state.guid, at, self.heading, motion));
+        out.changed = true;
+        t >= 1.
+    }
+}
+
+#[derive(Clone)]
+pub(super) struct IncomingHit {
+    pub(super) victim: u64,
+    pub(super) attacker: u64,
+    pub(super) damage: u32,
+    pub(super) riders: Vec<Rider>,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Kite {
     Run(u64),
     Rest(u64),
 }
 
+#[derive(Clone)]
+pub(super) struct FloorBurst {
+    due: u64,
+    expires: Option<u64>,
+    guid: u64,
+    point: [f32; 3],
+    attack: Attack,
+    base: u32,
+}
+
 /// An attack on its way: it lands at `due` on `target` if that player is then in its area.
 #[derive(Clone, Debug)]
 pub(super) struct Landing {
-    due: u64,
-    guid: u64,
-    target: u64,
-    point: [f32; 3],
-    attack: Attack,
+    pub(super) due: u64,
+    pub(super) guid: u64,
+    pub(super) target: u64,
+    pub(super) point: [f32; 3],
+    pub(super) attack: Attack,
     /// The attacker's normal hit.
-    base: u32,
+    pub(super) base: u32,
 }
 
 /// What one arena tick reads from the engine; the sim itself is `&mut`.
 pub(super) struct ArenaTick<'a> {
+    run: Option<&'a director::Run>,
     pub(super) position: [f32; 3],
     /// The character these enemies fight, including in a solo instance.
     pub(super) target: u64,
+    /// Standing members for proximity rules; empty in a solo instance.
+    party: &'a [FieldParticipant],
     pub(super) ground: &'a Ground,
     pub(super) behaviours: &'a BTreeMap<u64, Behaviour>,
     pub(super) skills: &'a SkillEffects,
-    pub(super) hit_effects: &'a wire::HitEffects,
+    pub(super) wire: &'a wire::WireData,
     pub(super) mitigation: f32,
     pub(super) absorb: u32,
     pub(super) dodge: u32,
@@ -147,11 +374,118 @@ pub(super) fn tags_alive(
 }
 
 impl ArenaSim {
+    pub(super) fn warn_floor(
+        &mut self,
+        guid: u64,
+        point: [f32; 3],
+        base: u32,
+        attack: &Attack,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        if attack.kind != AttackKind::Burst || attack.at_target() || self.floor.len() >= 256 {
+            return;
+        }
+        // Kills and clicks also advance the director, without sampling current occupants.
+        // Never apply missed instant pulses to someone who just walked into the area.
+        if attack.windup_ms == 0 && attack.travel_ms == 0
+            && self.floor.iter().any(|b| b.guid == guid && b.attack == *attack)
+        {
+            return;
+        }
+        if attack.projectile_effect != 0 {
+            out.replies.push(composite_effect(guid, attack.projectile_effect, point));
+        }
+        self.floor.push(FloorBurst {
+            expires: None,
+            due: now_ms.saturating_add(attack.windup_ms + attack.travel_ms),
+            guid, point, base, attack: attack.clone(),
+        });
+    }
+
+    pub(super) fn remove_floor_source(&mut self, guid: u64) {
+        self.floor.retain(|b| b.guid != guid);
+        self.rolling_hits.remove(&guid);
+    }
+
+    pub(super) fn stop_floor(&mut self) {
+        self.floor.clear();
+        self.rolling_hits.clear();
+    }
+
+    fn fire_floor(
+        &mut self,
+        players: impl Iterator<Item = (u64, [f32; 3])> + Clone,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        self.floor.retain_mut(|burst| {
+            if now_ms < burst.due {
+                return true;
+            }
+            if burst.expires.is_some_and(|end| now_ms >= end) {
+                return false;
+            }
+            let FloorBurst { guid, attack, point, base, .. } = burst;
+            // One effect for the room. Use normal hit, guard, mitigation and rider
+            // handling for each member still standing in the burst.
+            let mut rolling = self.rolling_hits.get_mut(guid);
+            if rolling.is_none() && attack.land_effect != 0 {
+                out.replies.push(composite_effect(*guid, attack.land_effect, *point));
+                attack.land_effect = 0;
+            }
+            for (target, at) in players.clone() {
+                if distance(at, *point) <= attack.radius
+                    && rolling.as_deref_mut().is_none_or(|hits| hits.insert(target))
+                {
+                    self.landings.push(Landing {
+                        due: now_ms, guid: *guid, target, point: *point,
+                        attack: attack.clone(), base: *base,
+                    });
+                }
+            }
+            // No catch-up damage for time before the current occupants arrived.
+            burst.due = now_ms.saturating_add(1000);
+            burst.expires.is_some_and(|end| burst.due < end)
+        });
+    }
+
+    fn cancel_landings(&mut self, cancel: impl Fn(&Landing) -> bool, out: &mut EncounterOutcome) {
+        self.landings.retain(|l| {
+            if !cancel(l) {
+                return true;
+            }
+            if l.attack.windup_effect.is_some() {
+                out.replies.push(wire::detach(l.guid, WINDUP_TAG));
+            }
+            false
+        });
+    }
+
+    pub(super) fn interrupt_windups(&mut self, cancel: impl Fn(&Landing) -> bool, out: &mut EncounterOutcome) {
+        self.cancel_landings(|l| l.attack.windup_effect.is_some() && cancel(l), out);
+    }
+
+    /// A knockout or departure ends this member's retaliation and pending hits.
+    /// Leave room hazards, enemy cooldowns and other members' attacks intact.
+    pub(super) fn forget_targets(&mut self, gone: impl Fn(u64) -> bool, out: &mut EncounterOutcome) {
+        self.last_hit.retain(|_, member| !gone(*member));
+        self.seen.retain(|member, _| !gone(*member));
+        self.incoming.retain(|hit| !gone(hit.victim));
+        self.cancel_landings(|l| gone(l.target), out);
+    }
+
     /// A defeated enemy leaves the walk-away, target and brain books.
     pub(super) fn forget(&mut self, guid: u64) {
+        if self.lead_boss == Some(guid) {
+            self.lead_boss = None;
+        }
         self.kiting.remove(&guid);
         self.last_hit.remove(&guid);
         self.brains.remove(&guid);
+        self.jumps.remove(&guid);
+        // A fallen actor cannot finish a swing or slam. Already thrown projectiles fly on.
+        self.landings.retain(|l| l.guid != guid || l.attack.kind == AttackKind::Lob);
     }
 
     /// 0 to 1, the same generator as the combat crit rolls.
@@ -175,6 +509,7 @@ impl ArenaSim {
         actors: Vec<Actor>,
         states: &mut [EnemyState],
         t: &ArenaTick,
+        bites: &mut Vec<(u64, usize, u32)>,
         out: &mut EncounterOutcome,
     ) -> u32 {
         let (position, now_ms, elapsed) = (t.position, t.now_ms, t.elapsed);
@@ -187,6 +522,9 @@ impl ArenaSim {
         self.landings = flying;
         let mut impacts = 0;
         for l in landed {
+            if l.attack.windup_effect.is_some() {
+                out.replies.push(wire::detach(l.guid, WINDUP_TAG));
+            }
             let from = states.iter().find(|s| s.guid == l.guid).map(|s| s.position);
             let within = match l.attack.kind {
                 // (R) One metre of grace: the swing was already on its way.
@@ -202,33 +540,92 @@ impl ArenaSim {
             }
             if within && !t.guarded && total_damage < t.player_health {
                 impacts += 1;
-                let dealt = self.land(l.guid, &l.attack, l.base, t, total_damage, out);
+                let centre = if l.attack.kind == AttackKind::Melee { from.unwrap_or(l.point) } else { l.point };
+                let dealt = self.land(l.guid, centre, l.attack, l.base, t, total_damage, out);
                 total_damage = total_damage.saturating_add(dealt);
             }
         }
         let mut pack = Vec::new();
+        let mut hunters = BTreeMap::<usize, Vec<_>>::new();
         let mut turns = Vec::with_capacity(actors.len());
+        let rail = t.run.and_then(|r| {
+            let place = &r.definition().place;
+            Some((place.jump_rail.as_ref()?, place.zone))
+        });
         let plain = Behaviour::default();
         for actor in actors {
             let guid = actor.guid;
             let Some(i) = states.iter().position(|s| s.guid == guid) else {
                 continue;
             };
-            if states[i].health == 0 || states[i].dormant {
+            if states[i].health == 0 || states[i].dormant || t.run.is_some_and(|r| r.held_back(guid)) {
+                continue;
+            }
+            // Finish a launch even if the target turns or a stun arrives mid-flight.
+            if let Some(jump) = self.jumps.get(&guid) {
+                if self.moving.contains(&guid) {
+                    if jump.advance(&mut states[i], now_ms, out) {
+                        out.replies.push(animation(guid, 105, false)); // loc_land
+                        self.jumps.remove(&guid);
+                    }
+                    continue;
+                }
+                // A forced move replaced the chase; never pull it back to the old rail.
+                self.jumps.remove(&guid);
+            }
+            // Global.Text 426386–7: Kluggenkrush recovers 1% every three
+            // seconds out of combat. Never multiply it by party size or heal a KO.
+            if actor.definition_id == 950105 && states[i].health < actor.max_health {
+                if distance(position, states[i].position) <= t.behaviours.get(&guid).unwrap_or(&plain).chase_limit {
+                    self.recovery_due.remove(&guid);
+                } else {
+                    let due = self.recovery_due.entry(guid).or_insert(now_ms.saturating_add(3000));
+                    if now_ms >= *due {
+                        *due = now_ms.saturating_add(3000);
+                        let hp = &mut states[i].health;
+                        *hp = hp.saturating_add(actor.max_health.div_ceil(100)).min(actor.max_health);
+                        out.replies.extend(enemy_health(guid, *hp, actor.max_health));
+                    }
+                }
+            }
+            let b = t.behaviours.get(&guid).unwrap_or(&plain);
+            let route = patrol_route(t.run, b);
+            if t.dungeon && !on_chase_floor(t.run, &actor, route, position[1]) {
+                self.stop(guid, out);
                 continue;
             }
             if t.skills.stunned(guid, now_ms) {
                 continue;
             }
-            let b = t.behaviours.get(&guid).unwrap_or(&plain);
-            // L092: a scared enemy runs straight away from its scarer and strikes nobody.
+            // Don't turn or chase the player out of a committed swing.
+            if self.landings.iter().any(|l| l.guid == guid && l.attack.windup_effect.is_some()) {
+                continue;
+            }
+            // Recover before any movement (including fear) can replace the prone pose.
+            let memory = self.brains.entry(guid).or_insert_with(|| Memory::seeded(guid));
+            if memory.yielded || now_ms < memory.down_until {
+                continue;
+            }
+            if std::mem::take(&mut memory.prone) {
+                out.replies.push(animation(guid, 1, true));
+                out.replies.push(animation(guid, 1403, false)); // com_get_up
+                continue;
+            }
+            let rooted = t.skills.rooted(guid, now_ms);
+            // Fear still prevents attacks while a separate root prevents fleeing.
             if let Some(from) = t.skills.fleeing_from(guid, now_ms) {
+                if rooted {
+                    continue;
+                }
                 let s = &mut states[i];
                 let step = b.move_speed * t.skills.kit.book.speed(guid) * elapsed.min(250) as f32 / 1000.0;
                 let unit = super::battle_items::away_from(s.position, from, 1.0);
                 let away = [unit[0] - s.position[0], 0.0, unit[2] - s.position[2]];
-                let mut next = super::battle_items::away_from(s.position, from, step);
-                t.ground.snap(&mut next);
+                let raw = super::battle_items::away_from(s.position, from, step);
+                let Some(next) = walk_step(t.ground, s.position, raw) else {
+                    self.stop(guid, out);
+                    continue;
+                };
                 s.position = next;
                 out.replies.push(movement(guid, next, away));
                 if self.moving.insert(guid) {
@@ -240,14 +637,6 @@ impl ArenaSim {
             // The decision.
             let program = b.brain.program.clone();
             let delta = distance(position, states[i].position);
-            let memory = self
-                .brains
-                .entry(guid)
-                .or_insert_with(|| Memory::seeded(guid));
-            // Given up, or knocked down and waiting to stand up again.
-            if memory.yielded || now_ms < memory.down_until {
-                continue;
-            }
             memory.spawned(now_ms);
             // An enemy engages only once its target is inside its chase limit, as the engine
             // before the brain did: a far party leaves it idle, and its `every` rules do not
@@ -255,18 +644,38 @@ impl ArenaSim {
             // every member of a shared run with packets). A dungeon's guards standing there
             // from the start wait for the closer `notice` (A26: they charged the arrival).
             let chase_limit = if t.battle { f32::INFINITY } else { b.chase_limit };
-            let notice = if t.dungeon && !t.battle && !memory.alert {
-                b.notice.min(chase_limit)
-            } else {
-                chase_limit
-            };
-            if delta > notice && !memory.is_engaged() {
-                if self.moving.remove(&guid) {
-                    out.replies.push(animation(guid, 1, true));
+            let watching = t.dungeon && !t.battle && !memory.alert;
+            let notice = if watching { b.notice.min(chase_limit) } else { chase_limit };
+            // A trail can pass within notice distance of a guard on the other side of
+            // a cave wall. Check sight only on first contact, not after a hit or summon.
+            // Unlike the walking sweep, the sight band looks over low corral rails.
+            if !memory.is_engaged() && (delta > notice || watching && b.mode == Mode::Melee
+                && t.ground.0.as_ref().is_some_and(|(terrain, zone)| terrain.obstacles()
+                    .segment_blocked(*zone, states[i].position, position, 1.4, 1.65)))
+            {
+                let line = b.patrol_to.map(|end| [actor.position, end]);
+                if let Some(path) = route.or_else(|| line.as_ref().map(|p| p.as_slice()))
+                    && watching && !rooted
+                {
+                    let pace = b.move_speed * elapsed.min(250) as f32 / 1000.;
+                    let (goal, step) = patrol_step(memory, path, &mut states[i].position, pace);
+                    self.walk_to(guid, &mut states[i], goal, step, t, out);
+                } else {
+                    self.stop(guid, out);
                 }
                 continue;
             }
             memory.engaged(now_ms);
+            // `player_within` watches the party, not just the member holding aggro.
+            let nearest = if program.rules.is_empty() {
+                delta
+            } else {
+                t.party.iter()
+                    .filter(|p| p.guid != t.target && p.health > 0 && now_ms >= p.grace_until)
+                    .filter(|p| !t.dungeon || on_chase_floor(t.run, &actor, route, p.position[1]))
+                    .map(|p| distance(p.position, states[i].position))
+                    .fold(delta, f32::min)
+            };
             let view = View {
                 now_ms,
                 health_pct: health_pct(states[i].health, actor.max_health),
@@ -274,7 +683,7 @@ impl ArenaSim {
                 home: actor.position,
                 target: Some(t.target),
                 target_distance: Some(delta),
-                nearest_player: Some(delta),
+                nearest_player: Some(nearest),
                 tags_alive: t.tags_alive,
                 signals: &self.signals,
                 phase: memory.phase(),
@@ -289,7 +698,13 @@ impl ArenaSim {
                     other => self.decided.push((guid, other)),
                 }
             }
-            let stance = memory.stance(&program).clone();
+            // A dungeon's idle patrol breaks on contact. A scripted route holds until replaced.
+            let stance = memory.stance(&program);
+            let stance = if t.dungeon && route.is_some() && !memory.has_stance_override() {
+                brain::Stance { movement: Move::Chase, attack: stance.attack.clone(), leash: stance.leash }
+            } else {
+                stance.clone()
+            };
             let ordered = memory.ordered.take();
             let speed = memory.flags.speed.unwrap_or(b.move_speed) * t.skills.kit.book.speed(guid);
             let attack = ordered
@@ -301,7 +716,9 @@ impl ArenaSim {
             // Fleeing: run, rest, run again, striking nobody.
             if let Move::Flee { ms, speed } = stance.movement {
                 memory.combat_pose = None;
-                self.kite_turn(&actor, &mut states[i], t, b, u64::from(ms), speed, out);
+                if !rooted {
+                    self.kite_turn(&actor, &mut states[i], t, b, u64::from(ms), speed, out);
+                }
                 continue;
             }
             self.kiting.remove(&guid);
@@ -312,37 +729,102 @@ impl ArenaSim {
                 continue;
             }
             let pace = speed * elapsed.min(250) as f32 / 1000.0;
-            let rooted = t.skills.rooted(guid, now_ms);
             let melee = attack.as_ref().is_some_and(|a| a.kind == AttackKind::Melee);
+            // Stay on the authored approach to the rail. Inside, a player can
+            // intercept the hunter by closing to melee, hitting it or taunting.
+            let prey = b.flock_hit.and_then(|hit| {
+                if !melee || stance.movement != Move::Chase || ordered.is_some()
+                    || delta <= reach || states[i].health < actor.max_health
+                    || t.skills.kit.book.taunter(guid, now_ms).is_some()
+                {
+                    return None;
+                }
+                let from = states[i].position;
+                let (slot, at) = t.run?.nearest_stray(from)?;
+                if rail.is_some_and(|(r, _)| r.side(from) * r.side(at) < 0.) {
+                    return None;
+                }
+                Some((slot, at, hit))
+            });
+            let delta = prey.map_or(delta, |(_, at, _)| distance(states[i].position, at));
             if melee && !rooted && stance.movement == Move::Chase && b.spacing > 0.
                 && delta <= reach + b.spacing
             {
-                pack.push((guid, states[i].position));
+                let group = match prey {
+                    Some((slot, ..)) => hunters.entry(slot).or_default(),
+                    None => &mut pack,
+                };
+                group.push((guid, states[i].position));
             }
             if delta > reach {
                 memory.combat_pose = None;
             }
-            turns.push((actor, i, b, stance, ordered, attack, reach, delta, pace, rooted, melee));
+            turns.push((actor, i, b, stance, ordered, attack, reach, delta, speed, pace, rooted, melee, prey));
         }
-        pack.sort_unstable_by_key(|&(guid, _)| guid);
+        for group in std::iter::once(&mut pack).chain(hunters.values_mut()) {
+            group.sort_unstable_by_key(|&(guid, _)| guid);
+        }
         let mut ready = Vec::new();
-        for (actor, i, b, stance, ordered, attack, reach, delta, pace, rooted, melee) in turns {
+        for (actor, i, b, stance, ordered, attack, reach, delta, speed, pace, rooted, melee, prey) in turns {
+            let (position, pack) = match prey {
+                Some((slot, at, _)) => (at, hunters.get(&slot).map_or(&[][..], Vec::as_slice)),
+                None => (position, pack.as_slice()),
+            };
             let guid = actor.guid;
             let mut stands = true;
             match &stance.movement {
                 Move::Chase if !rooted => {
                     let from = states[i].position;
-                    let ring = melee.then(|| ring_place(guid, &pack, position, reach, t.ground, |_| true)).flatten();
+                    // The file runs to its own section of fence even if the player
+                    // moves to the other end. Once across, use ordinary pursuit.
+                    let entry = rail.and_then(|(r, _)| {
+                        let p = rail_entry(t.run?, guid)?;
+                        let side = r.side(from);
+                        (side * r.side(position) < 0. && side * r.side(p) < 0.).then_some(p)
+                    });
+                    let ring = entry.or_else(|| {
+                        if !melee { return None; }
+                        ring_place(guid, pack, position, reach, t.ground,
+                            |slot| rail.is_none_or(|(r, _)| r.allows_slot(position, slot)),
+                        )
+                    });
                     let (goal, step) = match ring {
                         Some(goal) => (goal, pace.min(distance(from, goal))),
                         None if delta > reach => (position, pace.min(delta - (reach - 0.1))),
                         None => (from, 0.),
                     };
                     if step > 0. && (ring.is_none() || distance(from, goal) > 0.02) {
+                        if let Some((rail, zone)) = rail
+                            && let Some(mut jump) = RailJump::crossing(rail, from, goal, step, speed, now_ms)
+                        {
+                            // The file overlaps in flight, but never launches as a clump
+                            // (1195.0–1195.8). Hold followers outside the rail for their turn.
+                            t.ground.snap(&mut jump.from);
+                            t.ground.snap(&mut jump.to);
+                            if self.jumps.values().any(|j| now_ms.saturating_sub(j.start) < 200)
+                                || !jump.clear(t.ground, from)
+                            {
+                                self.stop(guid, out);
+                                continue;
+                            }
+                            if self.moving.insert(guid) {
+                                out.replies.push(animation(guid, 3, true));
+                            }
+                            jump.launch(&mut states[i], zone, out);
+                            self.jumps.insert(guid, jump);
+                            continue;
+                        }
                         let left = distance(from, goal);
-                        let raw = std::array::from_fn(|j| from[j] + (goal[j] - from[j]) * (step / left));
-                        let next = if melee { melee_ground(t.ground, raw) } else { Some(t.ground.snapped(raw)) };
-                        if let Some(next) = next.filter(|&p| !melee || clear_segment(t.ground, from, p)) {
+                        let mut raw = std::array::from_fn(|j| from[j] + (goal[j] - from[j]) * (step / left));
+                        if let Some((r, _)) = rail && entry.is_some() {
+                            // Without a baked grid, reach pen height at the fence, not
+                            // at the aim point beyond it. Otherwise high starts can
+                            // still be above the launch band when they need to lift.
+                            let side = r.side(from);
+                            let to_rail = left * side / (side - r.side(goal));
+                            raw[1] = from[1] + (goal[1] - from[1]) * (step / to_rail.max(step));
+                        }
+                        if let Some(next) = walk_step(t.ground, from, raw) {
                             let face = (melee && distance(next, position) <= reach)
                                 .then(|| facing(next, position)).flatten();
                             if let Some(memory) = self.brains.get_mut(&guid) {
@@ -363,9 +845,7 @@ impl ArenaSim {
                 Move::KeepAway { min, max } if !rooted => {
                     stands = false;
                     if delta < *min {
-                        if !self.run_from(&actor, &mut states[i], t, b.leash, pace, out) {
-                            self.stop(guid, out);
-                        }
+                        self.run_from(&actor, &mut states[i], t, b.leash, pace, out);
                     } else if delta > *max {
                         let step = pace.min(delta - (max - 0.1));
                         self.walk_to(guid, &mut states[i], position, step, t, out);
@@ -399,6 +879,29 @@ impl ArenaSim {
                         _ => self.stop(guid, out),
                     }
                 }
+                Move::Route(id) => {
+                    stands = false;
+                    if !rooted && let Some(points) = t.run.and_then(|r| r.def.points.get(id))
+                        && let Some(memory) = self.brains.get_mut(&guid)
+                    {
+                        let from = states[i].position;
+                        let leg = memory.route_leg.get_or_insert_with(|| {
+                            // Join locally so actors starting around a loop stay spread out.
+                            let gap = |p: &&[f32; 3]| horizontal_distance(from, **p);
+                            points.iter().enumerate()
+                                .min_by(|(_, a), (_, b)| gap(a).total_cmp(&gap(b)))
+                                .map_or(0, |(i, _)| i)
+                        });
+                        // Ground snapping can leave a height gap at the exact authored X/Z.
+                        if horizontal_distance(from, points[*leg]) < 0.1 {
+                            *leg = (*leg + 1) % points.len();
+                        }
+                        let goal = points[*leg];
+                        self.walk_to(guid, &mut states[i], goal, pace, t, out);
+                    } else {
+                        self.stop(guid, out);
+                    }
+                }
                 Move::Home if !rooted => {
                     stands = false;
                     if distance(states[i].position, actor.position) > 0.5 {
@@ -410,6 +913,9 @@ impl ArenaSim {
                 _ => {}
             }
             let Some(attack) = attack else {
+                if stance.movement == Move::Hold {
+                    self.stop(guid, out);
+                }
                 continue;
             };
             // An ordered burst around the enemy goes off wherever the player stands.
@@ -430,7 +936,7 @@ impl ArenaSim {
             if stands {
                 self.stop(guid, out);
             }
-            if t.guarded || melee && !clear_segment(t.ground, states[i].position, position) {
+            if (t.guarded && prey.is_none()) || melee && !clear_segment(t.ground, states[i].position, position) {
                 continue;
             }
             if ordered.is_none()
@@ -441,6 +947,12 @@ impl ArenaSim {
                         now_ms.saturating_sub(*last) < attack.interval_ms.max(t.attack_ms)
                     })
             {
+                continue;
+            }
+            if let Some((slot, _, hit)) = prey {
+                self.attacks.insert(guid, now_ms);
+                out.replies.push(animation(guid, attack.animation, false));
+                bites.push((guid, slot, hit));
                 continue;
             }
             ready.push((guid, i, actor.damage, attack));
@@ -469,22 +981,54 @@ impl ArenaSim {
                 break;
             }
             self.attacks.insert(guid, now_ms);
-            out.replies.push(animation(guid, attack.animation, false));
-            let wait = attack.windup_ms.saturating_add(attack.travel_ms);
-            if wait == 0 {
-                let dealt = self.land(guid, &attack, damage, t, total_damage, out);
-                total_damage = total_damage.saturating_add(dealt);
-                continue;
+            if let Some(memory) = self.brains.get_mut(&guid) {
+                let duration = attack.interval_ms.max(t.attack_ms)
+                    .max(attack.windup_ms.saturating_add(attack.travel_ms));
+                memory.attacking = Some((t.target, now_ms.saturating_add(duration)));
             }
+            // LaunchAndLand drives the animation and moving trail itself. A second
+            // SetAnimation restarts the draw; a loose 35/16 has no projectile to follow.
+            if let Some((ability, launch)) = attack.wire.as_deref()
+                .and_then(|key| t.wire.projectile(
+                    // 32/7 plays the impact on a confirmed hit. A 36/4 impact also
+                    // fires on a sidestep and repeats the blast mid-knockback.
+                    key, guid, std::iter::once(t.target), attack.animation, attack.projectile_effect, 0,
+                ))
+            {
+                out.replies.push(wire::cast(guid, t.target, ability));
+                out.replies.push(launch);
+            } else {
+                out.replies.push(animation(guid, attack.animation, false));
+            }
+            let wait = attack.windup_ms.saturating_add(attack.travel_ms);
             let point = match attack.kind {
                 AttackKind::Burst if !attack.at_target() => states[i].position,
                 _ => position,
             };
-            if attack.projectile_effect != 0 {
+            if wait == 0 {
+                let centre = if attack.kind == AttackKind::Melee { states[i].position } else { point };
+                let dealt = self.land(guid, centre, attack, damage, t, total_damage, out);
+                total_damage = total_damage.saturating_add(dealt);
+                continue;
+            }
+            if attack.wire.is_none() && attack.projectile_effect != 0 {
                 out.replies
                     .push(composite_effect(guid, attack.projectile_effect, point));
             }
+            if attack.ground_ms > 0 {
+                let due = now_ms.saturating_add(wait);
+                if self.floor.len() < 256 {
+                    self.floor.push(FloorBurst {
+                        due, expires: Some(due.saturating_add(attack.ground_ms)),
+                        guid, point, base: damage, attack,
+                    });
+                }
+                continue;
+            }
             if self.landings.len() < 256 {
+                if let Some(effect) = attack.windup_effect {
+                    out.replies.push(wire::attach(guid, WINDUP_TAG, effect, 0));
+                }
                 self.landings.push(Landing {
                     due: now_ms.saturating_add(wait),
                     guid,
@@ -498,12 +1042,12 @@ impl ArenaSim {
         total_damage
     }
 
-    /// An attack lands on the tick's player: the hit packet, and its riders left for
-    /// `apply_act`. Returns the damage before the player's remaining health caps it.
+    /// Send hit feedback now; the victim resolves riders after applying the tick's damage.
     fn land(
         &mut self,
         guid: u64,
-        attack: &Attack,
+        centre: [f32; 3],
+        attack: Attack,
         base: u32,
         t: &ArenaTick,
         taken: u32,
@@ -521,8 +1065,23 @@ impl ArenaSim {
         let attack_damage = raw.saturating_sub(t.absorb);
         let left = t.player_health.saturating_sub(taken);
         let damage = attack_damage.min(left);
-        if damage > 0 && t.skills.kit.table.is_some() {
-            self.incoming.push((t.target, guid, damage));
+        if damage > 0 && !self.rescued.is_empty()
+            && t.run.is_some_and(|r| r.definition().id == director::grexan::CAMP)
+            && let Some(pet) = self.rescued.iter_mut().find(|p| p.owner == t.target)
+        {
+            pet.hit(centre, &attack, damage, t.ground);
+        }
+        // A scripted control spell can have no damage component. A damaging blow
+        // fully absorbed by a shield must still leave no riders.
+        if damage < left && ((damage > 0 && t.skills.kit.table.is_some())
+            || (!attack.riders.is_empty() && (hit == 0.0 || damage > 0)))
+        {
+            self.incoming.push(IncomingHit {
+                victim: t.target,
+                attacker: guid,
+                damage,
+                riders: attack.riders,
+            });
         }
         out.replies.push(wire::enemy_hit(&wire::EnemyHit {
             attacker: guid,
@@ -530,20 +1089,10 @@ impl ArenaSim {
             damage,
             target_max: t.max_health,
             target_current: left.saturating_sub(damage),
-            effect: t.hit_effects.impact(special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left),
+            effect: t.wire.hit_effects.impact(special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left),
             special: special.is_some(),
             knockout: damage > 0 && damage == left,
         }));
-        for rider in &attack.riders {
-            self.decided.push((
-                guid,
-                Act::Status {
-                    id: rider.status.clone(),
-                    to: Who::Target,
-                    ms: rider.ms,
-                },
-            ));
-        }
         attack_damage
     }
 
@@ -565,19 +1114,17 @@ impl ArenaSim {
         out: &mut EncounterOutcome,
     ) {
         let left = distance(s.position, goal);
-        if left <= 0.001 || step <= 0.0 {
+        let Some(heading) = facing(s.position, goal) else {
+            self.stop(guid, out);
             return;
-        }
-        let heading = [
-            (goal[0] - s.position[0]) / left,
-            0.0,
-            (goal[2] - s.position[2]) / left,
-        ];
-        let step = step.min(left);
-        for (coord, to) in s.position.iter_mut().zip(goal) {
-            *coord += (to - *coord) / left * step;
-        }
-        t.ground.snap(&mut s.position);
+        };
+        let fraction = step.min(left) / left;
+        let raw = std::array::from_fn(|i| s.position[i] + (goal[i] - s.position[i]) * fraction);
+        let Some(next) = walk_step(t.ground, s.position, raw) else {
+            self.stop(guid, out);
+            return;
+        };
+        s.position = next;
         out.replies.push(movement(guid, s.position, heading));
         if self.moving.insert(guid) {
             out.replies.push(animation(guid, 3, true));
@@ -585,8 +1132,7 @@ impl ArenaSim {
         out.changed = true;
     }
 
-    /// One step straight away from the player, or along the leash edge (either tangent)
-    /// when cornered. `false` when there is nowhere to go.
+    /// Back away on the actor's floor. Try either tangent at a wall, ledge or leash.
     fn run_from(
         &mut self,
         actor: &Actor,
@@ -595,26 +1141,20 @@ impl ArenaSim {
         leash: f32,
         step: f32,
         out: &mut EncounterOutcome,
-    ) -> bool {
-        let player = t.position;
-        let delta = distance(player, s.position).max(0.01);
-        let away = [
-            (s.position[0] - player[0]) / delta,
-            0.0,
-            (s.position[2] - player[2]) / delta,
-        ];
+    ) {
+        let away = facing(t.position, s.position).unwrap_or([1., 0., 0.]);
         let directions = [away, [away[2], 0.0, -away[0]], [-away[2], 0.0, away[0]]];
-        let next = directions.iter().find_map(|d| {
-            let next = t.ground.snapped([
-                s.position[0] + d[0] * step,
-                player[1],
-                s.position[2] + d[2] * step,
-            ]);
-            let flat = [next[0], actor.position[1], next[2]];
-            (distance(flat, actor.position) <= leash).then_some((next, *d))
+        let next = directions.into_iter().find_map(|d| {
+            let [x, y, z] = s.position;
+            let raw = [x + d[0] * step, y, z + d[2] * step];
+            if horizontal_distance(raw, actor.position) > leash {
+                return None;
+            }
+            walk_step(t.ground, s.position, raw).map(|p| (p, d))
         });
         let Some((next, heading)) = next else {
-            return false;
+            self.stop(actor.guid, out);
+            return;
         };
         s.position = next;
         out.replies.push(movement(actor.guid, s.position, heading));
@@ -622,7 +1162,6 @@ impl ArenaSim {
             out.replies.push(animation(actor.guid, 3, true));
         }
         out.changed = true;
-        true
     }
 
     /// One tick of a fleeing actor: run from the player for `run_ms` at `run_speed`, then
@@ -713,7 +1252,7 @@ pub(super) fn ring_place(
         let (sin, cos) = angle.sin_cos();
         for scale in [1., 0.8, 0.6] {
             let raw = [target[0] + radius * scale * cos, from[1], target[2] + radius * scale * sin];
-            if let Some(p) = melee_ground(ground, raw)
+            if let Some(p) = supported_position(ground, from, raw)
                 && distance(p, target) <= reach && allowed(p)
                 && clear_segment(ground, from, p) && clear_segment(ground, p, target)
             {
@@ -724,13 +1263,35 @@ pub(super) fn ring_place(
     None
 }
 
-/// Some instance scenes have no baked grid: retain their authored vertical coordinates.
-fn melee_ground(ground: &Ground, p: [f32; 3]) -> Option<[f32; 3]> {
-    if ground.0.as_ref().is_some_and(|(terrain, zone)| terrain.grid(*zone).is_some()) {
-        ground.field_position(p)
+/// Retain authored height only when neither terrain nor room models are available.
+fn supported_position(ground: &Ground, from: [f32; 3], p: [f32; 3]) -> Option<[f32; 3]> {
+    if ground.has_floor_data() {
+        ground.grounded_position(p, Some(from))
     } else {
         Some(p)
     }
+}
+
+fn walk_step(ground: &Ground, from: [f32; 3], raw: [f32; 3]) -> Option<[f32; 3]> {
+    if raw[0] == from[0] && raw[2] == from[2] {
+        return None;
+    }
+    supported_position(ground, from, raw).filter(|&to| clear_walk(ground, from, to))
+}
+
+/// On a descending step off a deck, sweep to the edge before dropping.
+/// A diagonal sweep alone can hit the very floor supporting the back foot.
+/// Keep the straight sweep for attacks, walls and unsupported drops.
+fn clear_walk(ground: &Ground, from: [f32; 3], to: [f32; 3]) -> bool {
+    if clear_segment(ground, from, to) { return true; }
+    let Some((terrain, zone)) = &ground.0 else { return false };
+    let lift = crate::terrain::FLOOR_STEP_UP_M;
+    (0.5..=1.25).contains(&(from[1] - to[1]))
+        && terrain.obstacles().dry_surface_below(
+            *zone, from[0], from[2], from[1] + lift, 2. * lift,
+        ).is_some()
+        && terrain.height_at(*zone, to[0], to[2]).is_some_and(|y| (y - to[1]).abs() <= lift)
+        && clear_segment(ground, from, [to[0], from[1], to[2]])
 }
 
 /// Reconstructed body band, matching the outdoor walk's prop clearance and body height.
@@ -742,6 +1303,34 @@ pub(super) fn clear_segment(ground: &Ground, from: [f32; 3], to: [f32; 3]) -> bo
 pub(super) fn facing(from: [f32; 3], to: [f32; 3]) -> Option<[f32; 3]> {
     let d = horizontal_distance(from, to);
     (d > 0.001).then(|| [(to[0] - from[0]) / d, 0., (to[2] - from[2]) / d])
+}
+
+pub(super) struct Knockback {
+    pub attacker: u64,
+    pub position: [f32; 3],
+    pub metres: f32,
+}
+
+impl Knockback {
+    /// The client launches in a straight line. Stop at the last supported point
+    /// before a wall, a gap or another deck, never route around the obstruction.
+    pub(super) fn packet(&self, engine: &EncounterEngine, victim: u64, anim: i32) -> Option<Vec<u8>> {
+        let from = self.position;
+        let face = facing(from, engine.enemy(self.attacker)?.1.position)?;
+        let ground = engine.ground();
+        let mut end = from;
+        let steps = (self.metres / 0.5).ceil() as u32;
+        for step in 1..=steps {
+            let d = (step as f32 * 0.5).min(self.metres);
+            let p = [from[0] - face[0] * d, end[1], from[2] - face[2] * d];
+            let Some(next) = supported_position(&ground, end, p) else { break };
+            if (next[1] - end[1]).abs() > 0.5 || !clear_segment(&ground, from, next) {
+                break;
+            }
+            end = next;
+        }
+        (horizontal_distance(from, end) > 0.001).then(|| wire::knockback(victim, anim, end, face))
+    }
 }
 
 pub(super) fn face_target(memory: &mut Memory, guid: u64, at: [f32; 3], target: [f32; 3], out: &mut EncounterOutcome) {
@@ -762,33 +1351,27 @@ pub(super) fn target_of(
     at: [f32; 3],
     players: &[FieldParticipant],
 ) -> Option<u64> {
-    target_by(last_hit, None, guid, at, players)
+    target_by(last_hit, None, guid, at, players.iter())
 }
 
 /// `target_of`, unless a `target` rule of `nearest` or `lowest_health` picks that way instead.
-pub(super) fn target_by(
+fn target_by<'a>(
     last_hit: &BTreeMap<u64, u64>,
     rule: Option<TargetRule>,
     guid: u64,
     at: [f32; 3],
-    players: &[FieldParticipant],
+    players: impl Iterator<Item = &'a FieldParticipant> + Clone,
 ) -> Option<u64> {
-    let nearest = || {
-        players
-            .iter()
-            .min_by(|a, b| distance(a.position, at).total_cmp(&distance(b.position, at)))
-            .map(|p| p.guid)
-    };
+    let nearest = || players.clone()
+        .min_by(|a, b| distance(a.position, at).total_cmp(&distance(b.position, at)))
+        .map(|p| p.guid);
     match rule {
         Some(TargetRule::Nearest) => nearest(),
         Some(TargetRule::LowestHealth) => players
-            .iter()
             .min_by_key(|p| (p.health, p.guid))
             .map(|p| p.guid),
-        // No active taunt: fall back to the last attacker.
-        _ => last_hit
-            .get(&guid)
-            .filter(|hitter| players.iter().any(|p| p.guid == **hitter))
+        _ => last_hit.get(&guid)
+            .filter(|hitter| players.clone().any(|p| p.guid == **hitter))
             .copied()
             .or_else(nearest),
     }
@@ -814,8 +1397,11 @@ impl EncounterEngine {
             return Vec::new();
         };
         self.arena.incoming.clear();
+        self.arena.rescued.retain(|pet| players.iter().any(|p| p.guid == pet.owner));
         let mut upkeep = EncounterOutcome::default();
         self.arena_upkeep(now_ms, &mut upkeep);
+        self.arena.forget_targets(|guid| !players.iter().any(|p| p.guid == guid && p.health > 0), &mut upkeep);
+        self.arena.fire_floor(players.iter().map(|p| (p.guid, p.position)), now_ms, &mut upkeep);
         let ground = self.ground();
         let (max_attackers, attack_ms) = (self.max_attackers(), self.paced_attack_ms());
         let battle = self.pacing().is_some();
@@ -833,27 +1419,48 @@ impl EncounterEngine {
                     return None;
                 }
                 let rule = self.arena.brains.get(&a.guid).and_then(|m| m.target_rule);
+                let run = self.run.run.as_ref();
+                let behaviour = self.behaviour_of.get(&a.guid);
+                let route = behaviour.and_then(|b| patrol_route(run, b));
+                let standing = players.iter().filter(|p| {
+                    p.health > 0 && (!dungeon || on_chase_floor(run, a, route, p.position[1]))
+                });
+                // An attacker beyond pursuit range or under revive protection must
+                // not pin the enemy while another party member can be fought.
+                let chase_limit = (!battle).then(|| {
+                    behaviour.map_or_else(|| Behaviour::default().chase_limit, |b| b.chase_limit)
+                });
+                let reachable = standing.clone().filter(|p| {
+                    now_ms >= p.grace_until
+                        && chase_limit.is_none_or(|limit| distance(p.position, s.position) <= limit)
+                });
                 let target = self.skills.kit.book.taunter(a.guid, now_ms)
-                    .filter(|guid| players.iter().any(|p| p.guid == *guid))
-                    .or_else(|| target_by(&self.arena.last_hit, rule, a.guid, s.position, players))?;
+                    .filter(|guid| reachable.clone().any(|p| p.guid == *guid))
+                    .or_else(|| target_by(&self.arena.last_hit, rule, a.guid, s.position, reachable))
+                    // Still advance committed movement and stop walks when nobody is in reach.
+                    .or_else(|| target_by(&self.arena.last_hit, Some(TargetRule::Nearest), a.guid, s.position, standing))?;
                 Some((a.guid, target))
             })
             .collect();
         let mut hits = Vec::new();
+        let mut bites = Vec::new();
         for p in players {
             let mine: Vec<Actor> = actors
                 .iter()
                 .filter(|a| targets.get(&a.guid) == Some(&p.guid))
                 .cloned()
                 .collect();
-            if mine.is_empty() {
+            // Aggro can change during wind-up; still resolve the original victim's landing.
+            if mine.is_empty() && !self.arena.landings.iter().any(|l| l.target == p.guid && l.due <= now_ms) {
                 continue;
             }
             let tick = ArenaTick {
+                run: self.run.run.as_ref(),
                 position: p.position,
                 target: p.guid,
+                party: players,
                 ground: &ground,
-                hit_effects: &self.wire_state.data.hit_effects,
+                wire: &self.wire_state.data,
                 behaviours: &self.behaviour_of,
                 skills: &self.skills,
                 mitigation: p.mitigation,
@@ -871,9 +1478,10 @@ impl EncounterEngine {
                 guarded: now_ms < p.grace_until,
             };
             let mut out = EncounterOutcome::default();
-            let damage = self.arena.tick_enemies(mine, states, &tick, &mut out);
+            let damage = self.arena.tick_enemies(mine, states, &tick, &mut bites, &mut out);
             hits.push((p.guid, damage, out.replies));
         }
+        self.hit_flock(bites, now_ms, &mut upkeep);
         // What the brains decided besides moving and swinging; every member sees it.
         self.apply_decided(now_ms, &mut upkeep);
         if !upkeep.replies.is_empty() {
@@ -899,8 +1507,8 @@ impl EncounterEngine {
         elapsed: u64,
         out: &mut EncounterOutcome,
     ) -> u32 {
-        // A shared run's enemies tick once per instance in the driver (`tick_arena_enemies`).
-        if self.arena.acting.is_some() {
+        // A shared run ticks in the driver. Opening starters have no overworld combat AI.
+        if self.arena.acting.is_some() || (!self.active() && !self.content.opening_starters.is_empty()) {
             return 0;
         }
         self.arena_upkeep(now_ms, out);
@@ -920,6 +1528,7 @@ impl EncounterEngine {
                 .collect()
         };
         let target = self.solo_guid();
+        self.arena.fire_floor(std::iter::once((target, position)), now_ms, out);
         let states = if let Some(a) = &mut self.state.active {
             &mut a.enemies
         } else {
@@ -927,10 +1536,12 @@ impl EncounterEngine {
         };
         let alive = tags_alive(states, &self.behaviour_of, &self.arena.tagged);
         let tick = ArenaTick {
+            run: self.run.run.as_ref(),
             position,
             target,
+            party: &[],
             ground: &ground,
-            hit_effects: &self.wire_state.data.hit_effects,
+            wire: &self.wire_state.data,
             behaviours: &self.behaviour_of,
             skills: &self.skills,
             mitigation,
@@ -947,7 +1558,9 @@ impl EncounterEngine {
             dungeon,
             guarded: now_ms < self.fight_state.guarded_until,
         };
-        let damage = self.arena.tick_enemies(actors, states, &tick, out);
+        let mut bites = Vec::new();
+        let damage = self.arena.tick_enemies(actors, states, &tick, &mut bites, out);
+        self.hit_flock(bites, now_ms, out);
         self.apply_decided(now_ms, out);
         damage
     }
@@ -956,6 +1569,21 @@ impl EncounterEngine {
     /// or an actor with its shield tag stands (the old summoner behind its minions; The
     /// owner: "you kill those, then keep attacking the summoner") (R).
     pub(super) fn shielded(&self, guid: u64) -> bool {
+        if let Some(run) = self.fight_run() {
+            if run.held_back(guid) {
+                return true;
+            }
+            // A summoned guardian can wake or fall between director ticks.
+            if let Some(link) = run.protection(guid).filter(|link| link.damage_percent == 0)
+                && let Some(active) = &self.state.active
+                && active.enemies.iter().any(|s| {
+                    s.health > 0 && !s.dormant
+                        && run.slot_of(s.guid).is_some_and(|i| run.def.roster[i].tags.contains(&link.tag))
+                })
+            {
+                return true;
+            }
+        }
         let memory = self
             .arena
             .brains

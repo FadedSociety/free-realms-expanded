@@ -5,12 +5,16 @@
 //! (out of range, busy, hidden, forged ids, wrong job, full bag) change no state. The board is
 //! the synthetic W140 one, the node content is the repository's `data/content`.
 
+#[path = "common/content_copy.rs"]
+mod content_copy;
 #[path = "support/json.rs"]
 mod json;
 #[path = "support/pickup_packets.rs"]
 mod pickup_packets;
 #[path = "support/quest_marker_packets.rs"]
 mod quest_marker_packets;
+#[path = "support/npc_visibility.rs"]
+mod npc_visibility;
 #[path = "support/node_content.rs"]
 mod node_content;
 
@@ -32,7 +36,8 @@ use osfr_tools::{
         self, MINER_PROFILE_ID, MINING_GAME_ID, Type8BoardSpec, Type8Goal, Type8Kind,
         Type8Output, Type8Phase, Type8Run, lifecycle::RECONSTRUCTED_MINER_XP_PER_WIN,
     },
-    npc_interaction::NpcInteractRequest,
+    npc_interaction::{NpcInteractRequest, NpcInteraction},
+    quest_engine::{QuestProgress, QuestStatus},
     startup_world::parse_add_npc,
 };
 use serde_json::{Value, json};
@@ -174,19 +179,6 @@ fn manifest_path(relative: &str, variable: &str) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative))
 }
 
-fn copy_dir(source: &Path, destination: &Path) {
-    fs::create_dir_all(destination).unwrap();
-    for entry in fs::read_dir(source).unwrap() {
-        let entry = entry.unwrap();
-        let target = destination.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_dir(&entry.path(), &target);
-        } else {
-            fs::copy(entry.path(), &target).unwrap();
-        }
-    }
-}
-
 struct Fixture {
     game: Game,
     directory: PathBuf,
@@ -203,7 +195,7 @@ impl Fixture {
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
-        copy_dir(
+        content_copy::copy_tree(
             &manifest_path(
                 "../../../lab/references/opening-journal-text-v2/content",
                 "OSFR_TYPE8_CONTENT",
@@ -1004,6 +996,10 @@ fn an_ordinary_player_gathers_from_a_node_is_paid_once_and_the_node_grows_back()
         assert!(!removed(&waiting, guid), "{}", game.node);
         send(&mut gateway, &CLOSE, 3_100);
         assert!(active(&gateway, game).is_none());
+        // A queued client click can beat the first idle tick that hides the node.
+        let replay = click(&mut gateway, guid, 3_101);
+        assert!(said(&replay, "already been gathered"), "{}", game.node);
+        assert!(active(&gateway, game).is_none());
         let gone = tick(&mut gateway, 3_200);
         assert!(removed(&gone, guid), "{} hides", game.node);
 
@@ -1484,6 +1480,7 @@ fn a_plant_click_opens_nothing_and_changes_nothing() {
     // trailing byte).
     let spot = NodeActor {
         guid,
+        zone_id: 0,
         name: String::new(),
         model_id: 0,
         position: at,
@@ -1513,6 +1510,305 @@ fn a_plant_click_opens_nothing_and_changes_nothing() {
     assert!(active(&gateway, HARVEST).is_none());
 }
 
+#[test]
+fn tutorial_copper_belongs_only_to_the_current_gather_step() {
+    use osfr_tools::opening::{OpeningEngine, OpeningTrigger};
+    use pickup_packets::{added, removed};
+
+    let (dir, mut base) = shipped_world();
+    let script = OpeningEngine::load(&dir, None).unwrap();
+    let ore = script.actors().iter().find(|a| {
+        matches!(a.action, Some(OpeningTrigger::Gather { resource_id: 1003 }))
+    }).unwrap();
+    let who = CharacterState {
+        guid: 1, zone_id: ore.zone_id, position: ore.position, rotation: [1.0, 0.0, 0.0],
+    };
+    let mut select = vec![26, 0, 10, 0];
+    select.extend(ore.guid.to_le_bytes());
+    select.extend(1_i32.to_le_bytes());
+    assert!(!added(&base.initialize_world(&who, 1_000).unwrap().replies, ore.guid));
+    assert!(!base.handle_in_world(&select, &who, 1_001).unwrap().changed);
+
+    for id in [910005, 910014] {
+        let mut save = base.state();
+        let profiles = save.profiles.as_mut().unwrap();
+        profiles.unlocked.insert(MINER_PROFILE_ID);
+        profiles.active = MINER_PROFILE_ID;
+        let stages = &mut save.opening.as_mut().unwrap().stages;
+        for earlier in script.stages().iter().take_while(|s| s.id != id) {
+            let p = stages.get_mut(&earlier.id).unwrap();
+            p.accepted = true;
+            p.completed = true;
+            p.rewarded = true;
+            p.counts = earlier.objectives.iter().map(|o| o.required).collect();
+        }
+        let stage = script.stages().iter().find(|s| s.id == id).unwrap();
+        let index = stage.objectives.iter().position(|o| {
+            matches!(o.trigger, OpeningTrigger::Gather { resource_id: 1003 })
+        }).unwrap();
+        let required = stage.objectives[index].required;
+        let p = stages.get_mut(&id).unwrap();
+        p.accepted = true;
+        for (count, goal) in p.counts.iter_mut().zip(&stage.objectives).take(index) {
+            *count = goal.required;
+        }
+        p.counts[index] = required - 2;
+        let mut game = Gameplay::load(&dir, Some(save)).unwrap();
+        assert!(added(&game.initialize_world(&who, 2_000).unwrap().replies, ore.guid));
+        let first = game.handle_in_world(&select, &who, 3_000).unwrap();
+        assert!(!removed(&first.replies, ore.guid));
+        let last = game.handle_in_world(&select, &who, 4_000).unwrap();
+        assert!(removed(&last.replies, ore.guid));
+        assert_eq!(game.state().opening.unwrap().stages[&id].counts[index], required);
+        assert!(!game.handle_in_world(&select, &who, 5_000).unwrap().changed);
+        let mut resumed = Gameplay::load(&dir, Some(game.state())).unwrap();
+        assert!(!added(&resumed.initialize_world(&who, 6_000).unwrap().replies, ore.guid));
+    }
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn pull_the_plug_reveals_only_the_next_artifact_and_rejects_stale_clicks() {
+    use osfr_tools::opening::{OpeningEngine, OpeningTrigger};
+    use osfr_tools::opening_world::share_world_npcs;
+    use pickup_packets::{added, removed, said};
+
+    let (dir, base) = shipped_world();
+    let mut script = OpeningEngine::load(&dir, None).unwrap();
+    share_world_npcs(&mut script, base.npc_table().unwrap());
+    let stage = script.stages().iter().find(|s| s.id == 910010).unwrap();
+    let actor = |guid| script.actors().iter().find(|a| a.guid == guid).unwrap();
+    let giver = actor(stage.giver_guid);
+    let artifacts: Vec<_> = stage.objectives.iter().map(|goal| {
+        let OpeningTrigger::Interact { actor_guid } = goal.trigger else {
+            panic!("expected an artifact");
+        };
+        actor(actor_guid)
+    }).collect();
+    let select = |guid: u64| {
+        let mut bytes = vec![26, 0, 10, 0];
+        bytes.extend(guid.to_le_bytes());
+        bytes.extend(1_i32.to_le_bytes());
+        bytes
+    };
+    let mut save = base.state();
+    for earlier in script.stages().iter().take_while(|s| s.id != stage.id) {
+        let p = save.opening.as_mut().unwrap().stages.get_mut(&earlier.id).unwrap();
+        p.accepted = true;
+        p.completed = true;
+        p.rewarded = true;
+        p.counts = earlier.objectives.iter().map(|goal| goal.required).collect();
+    }
+    let mut game = Gameplay::load(&dir, Some(save)).unwrap();
+    let mut who = CharacterState {
+        guid: 1, zone_id: giver.zone_id, position: giver.position, rotation: [1.0, 0.0, 0.0],
+    };
+    let login = game.initialize_world(&who, 1_000).unwrap();
+    assert!(artifacts.iter().all(|a| !added(&login.replies, a.guid)));
+    let accepted = game.handle_in_world(&select(giver.guid), &who, 1_001).unwrap();
+    assert!(added(&accepted.replies, artifacts[0].guid));
+    assert!(artifacts[1..].iter().all(|a| !added(&accepted.replies, a.guid)));
+    for (i, artifact) in artifacts.iter().enumerate() {
+        let now = 2_000 + 100 * i as u64;
+        game = Gameplay::load(&dir, Some(game.state())).unwrap();
+        who.position = artifact.position;
+        who.position[0] += artifact.interaction_radius + 0.25;
+        let login = game.initialize_world(&who, now).unwrap();
+        for other in &artifacts {
+            assert_eq!(added(&login.replies, other.guid), other.guid == artifact.guid);
+        }
+        let select = select(artifact.guid);
+        let far = game.handle_in_world(&select, &who, now + 1).unwrap();
+        assert!(said(&far.replies, "Move closer"));
+        assert!(!removed(&far.replies, artifact.guid));
+        who.position[0] -= 0.5;
+        game.on_location(&who, now + 2).unwrap();
+        let clicked = game.handle_in_world(&select, &who, now + 3).unwrap();
+        assert!(removed(&clicked.replies, artifact.guid));
+        if let Some(next) = artifacts.get(i + 1) {
+            assert!(added(&clicked.replies, next.guid));
+            assert!(quest_marker_packets::cursors(&clicked.replies).iter()
+                .any(|(id, cursor, _)| *id == next.guid && cursor.is_some()));
+        }
+        let progress = game.state().opening.unwrap();
+        assert_eq!(progress.stages[&stage.id].counts[i], 1);
+        let stale = game.handle_in_world(&select, &who, now + 4).unwrap();
+        assert!(!stale.changed);
+    }
+    let revisit = game.initialize_world(&who, 4_000).unwrap();
+    assert!(artifacts.iter().all(|a| !added(&revisit.replies, a.guid)));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
+    let (dir, mut game) = shipped_world();
+    let plant = 100_000_002_546;
+    let who = CharacterState {
+        guid: 1,
+        zone_id: 0,
+        position: game.npc_table().unwrap().actor_position(plant).unwrap(),
+        rotation: [1.0, 0.0, 0.0],
+    };
+    let login = game.initialize_world(&who, 1_000).unwrap();
+    assert!(!pickup_packets::added(&login.replies, 5_715_144_128_442_925_069));
+    let drawn = game.update_npc_visibility(&who).unwrap();
+    assert!(pickup_packets::added(&drawn, plant));
+    let other = game.clone();
+    let request = NpcInteractRequest { target: plant, trailing_flag: false }.encode();
+    let picked = game.handle_in_world(&request, &who, 2_000).unwrap();
+    assert!(pickup_packets::removed(&picked.replies, plant));
+    assert!(game.npc_model(plant).is_none());
+    assert!(game.npc_model(plant + 1).is_some(), "neighbor stays");
+    assert!(other.npc_model(plant).is_some());
+    let motion = osfr_tools::encounter::animation(who.guid, 3_900_011, false);
+    assert!(picked.replies.contains(&motion) && picked.nearby.contains(&motion));
+    let again = game.handle_in_world(&request, &who, 2_001).unwrap();
+    assert!(pickup_packets::said(&again.replies, "grow back soon"));
+    assert!(!again.changed && !again.replies.contains(&motion));
+    let early = game.tick(&who, 301_999).unwrap();
+    assert!(!pickup_packets::added(&early.replies, plant));
+    let due = game.tick(&who, 302_000).unwrap();
+    assert!(pickup_packets::added(&due.replies, plant));
+    assert!(quest_marker_packets::cursors(&due.replies).iter()
+        .any(|(id, cursor, _)| *id == plant && cursor.is_some()));
+    assert!(!pickup_packets::added(&game.tick(&who, 302_001).unwrap().replies, plant));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn gummyfruit_relog_keeps_individual_deadlines_without_repaying_or_restarting() {
+    const NOW: u64 = 1_798_200_000_000;
+    let (dir, mut game) = shipped_world();
+    let first = 100_000_002_546;
+    let second = first + 1;
+    let who = CharacterState {
+        guid: 1,
+        zone_id: 0,
+        position: game.npc_table().unwrap().actor_position(first).unwrap(),
+        rotation: [1.0, 0.0, 0.0],
+    };
+    let click = |target| NpcInteractRequest { target, trailing_flag: false }.encode();
+    let bundles = |game: &Gameplay| game.inventory_state().items.iter()
+        .filter(|row| row.definition_id == 2875).map(|row| row.spendable()).sum::<u32>();
+    let before = bundles(&game);
+    game.set_event_clock(Some(NOW));
+    game.initialize_world(&who, 7_000).unwrap();
+    game.handle_in_world(&click(first), &who, 7_000).unwrap();
+    game.set_event_clock(Some(NOW + 30_000));
+    game.handle_in_world(&click(second), &who, 37_000).unwrap();
+    assert_eq!(bundles(&game), before + 2);
+
+    let json = serde_json::to_vec(&game.state()).unwrap();
+    let saved = serde_json::from_slice(&json).unwrap();
+    let rejoin = Gameplay::load(&dir, Some(saved)).unwrap();
+    let mut online = rejoin.clone();
+    online.set_event_clock(Some(NOW + 290_000));
+    let login = online.initialize_world(&who, 900_000).unwrap();
+    let draw = online.update_npc_visibility(&who).unwrap();
+    for guid in [first, second] {
+        assert!(!pickup_packets::added(&login.replies, guid));
+        assert!(!pickup_packets::added(&draw, guid));
+        let stale = online.handle_in_world(&click(guid), &who, 909_999).unwrap();
+        assert!(!stale.changed);
+    }
+    assert_eq!(bundles(&online), before + 2);
+    let due = online.tick(&who, 910_000).unwrap();
+    assert!(pickup_packets::added(&due.replies, first));
+    assert!(!pickup_packets::added(&due.replies, second));
+    online.set_event_clock(Some(NOW + 300_000));
+    online.handle_in_world(&click(first), &who, 910_001).unwrap();
+    online.handle_in_world(&click(first), &who, 910_002).unwrap();
+    assert_eq!(bundles(&online), before + 3);
+
+    // A second connection after the first expiry must not restart either timer.
+    let mut later = rejoin;
+    later.set_event_clock(Some(NOW + 300_000));
+    later.initialize_world(&who, 10).unwrap();
+    let draw = later.update_npc_visibility(&who).unwrap();
+    assert!(pickup_packets::added(&draw, first));
+    assert!(!pickup_packets::added(&draw, second));
+    assert!(pickup_packets::added(&later.tick(&who, 30_010).unwrap().replies, second));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn gummyfruit_relog_bounds_a_future_deadline_and_leaves_unserved_plants_visible() {
+    let (dir, base) = shipped_world();
+    let plant = 100_000_002_546;
+    let briarapple = 100_000_002_601;
+    let who = CharacterState {
+        guid: 1,
+        zone_id: 0,
+        position: base.npc_table().unwrap().actor_position(plant).unwrap(),
+        rotation: [1.0, 0.0, 0.0],
+    };
+    let mut saved = base.state();
+    saved.plant_regrowth_ms.extend([(plant, u64::MAX), (briarapple, u64::MAX)]);
+    let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
+    game.set_event_clock(Some(1_798_200_000_000));
+    game.initialize_world(&who, 100).unwrap();
+    assert!(game.npc_model(briarapple).is_some());
+    assert!(game.npc_model(plant).is_none());
+    game.tick(&who, 300_099).unwrap();
+    assert!(game.npc_model(plant).is_none());
+    game.tick(&who, 300_100).unwrap();
+    assert!(game.npc_model(plant).is_some());
+    let _ = fs::remove_dir_all(dir);
+}
+
+// One saved world per pickup ordinal: a single ordered quest cannot have all its
+// sites active at once. Reuse those worlds across the individual clicks below.
+fn pickup_worlds(
+    dir: &Path,
+    base: &Gameplay,
+) -> (std::collections::HashMap<String, Option<usize>>, Vec<Gameplay>) {
+    let mut states = Vec::new();
+    let mut steps = std::collections::HashMap::new();
+    for entry in fs::read_dir(dir.join("quests")).unwrap() {
+        let file = json::read(&entry.unwrap().path());
+        for quest in file["records"].as_array().unwrap() {
+            let goals = quest["objectives"].as_array().unwrap();
+            let mut counts = vec![0; goals.len()];
+            let mut step = 0;
+            for (i, goal) in goals.iter().enumerate() {
+                if goal["kind"] == "collect_node" {
+                    let key = goal["node_type"].as_str().unwrap().to_owned();
+                    if quest["enabled"] == false {
+                        steps.insert(key, None);
+                    } else {
+                        if step == states.len() {
+                            states.push(base.state());
+                        }
+                        let journal = states[step].npc_quests.as_mut().unwrap();
+                        journal.quests.insert(quest["id"].as_u64().unwrap() as u32, QuestProgress {
+                            status: QuestStatus::Active,
+                            counts: counts.clone(),
+                        });
+                        steps.insert(key, Some(step));
+                        step += 1;
+                    }
+                }
+                // A delivery consumes a batch but credits one handoff. An oversized
+                // counter resets the journal on reload and hides the next pickup.
+                counts[i] = if goal["kind"] == "deliver_item" {
+                    1
+                } else {
+                    goal["quantity"].as_u64().or_else(|| goal["count"].as_u64()).unwrap_or(1) as u32
+                };
+            }
+        }
+    }
+    let worlds = states.into_iter()
+        .map(|state| {
+            let mut game = Gameplay::load(dir, Some(state)).unwrap();
+            game.bind_npc_quest_catalogue(dir, 1).unwrap();
+            game
+        })
+        .collect();
+    (steps, worlds)
+}
+
 /// rc-0136 F4 gather 2 (owner, build 3a3280a3: "there are flowers in front of the dog house and
 /// it still wont let me gather them", the Pile of Flowers at the Frostfang Snarler den). Every
 /// placed gathering node and every wild plant, in every zone, on the shipped content: drawn with
@@ -1540,10 +1836,10 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
     };
     let left_out = nodes.actors().filter(|actor| is_seasonal(actor.position)).count();
     assert_eq!(left_out, seasonal.len(), "every event spawn is a placed node");
-    let mut rows: Vec<(u64, [f32; 3], String, bool)> = nodes
+    let mut rows: Vec<_> = nodes
         .actors()
         .filter(|actor| !is_seasonal(actor.position))
-        .map(|actor| (actor.guid, actor.position, actor.name.clone(), false))
+        .map(|actor| (actor.guid, actor.position, actor.name.clone(), false, actor.zone_id))
         .collect();
     let extras = json::read(&data.join("content/npc_spawns_extra.json"));
     for row in extras["records"].as_array().unwrap() {
@@ -1556,24 +1852,49 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
                 serde_json::from_value(row["position"].clone()).unwrap(),
                 row["name"].as_str().unwrap_or("an unnamed plant").to_owned(),
                 true,
+                0,
             ));
         }
     }
     assert!(rows.iter().any(|row| row.3) && rows.iter().any(|row| !row.3));
+    let mut base = base;
+    base.bind_npc_quest_catalogue(&dir, 1).unwrap();
+    let (steps, worlds) = pickup_worlds(&dir, &base);
     let mut faults = Vec::new();
-    for (guid, at, name, wild) in &rows {
-        let mut game = base.clone();
+    for (guid, at, name, wild, zone) in &rows {
+        let step = nodes.pickup_kind(*guid).map(|key| steps[key]);
+        let mut game = step.flatten().map_or(&base, |i| &worlds[i]).clone();
         let who = CharacterState {
             guid: 1,
-            zone_id: 0,
+            zone_id: *zone,
             position: *at,
             rotation: [1.0, 0.0, 0.0],
         };
         let drawn = game.update_npc_visibility(&who).unwrap();
+        if step == Some(None) {
+            assert!(quest_marker_packets::spawn_index(&drawn, *guid).is_none(), "disabled {name}");
+            continue;
+        }
         let Some(spawned) = quest_marker_packets::spawn_index(&drawn, *guid) else {
             faults.push(format!("{guid} {name}: not drawn"));
             continue;
         };
+        if nodes.pickup_kind(*guid) == Some("quest-quagmire-mining-tools") {
+            let tool = parse_add_npc(&drawn[spawned]).unwrap();
+            let model = match tool.terrain_object_id {
+                1254776849 | 1254776860..=1254776862 | 1254776919 | 1254776943 => 196,
+                1254776850 | 1254776851 | 1254776918 | 1254777062 => 197,
+                id => panic!("not a mining camp tool: {id}"),
+            };
+            assert_eq!((tool.name_string_id, tool.model_id), (90652, model));
+            assert_eq!(tool.replace_terrain_object, 0, "do not replace a static tool");
+        }
+        if nodes.pickup_kind(*guid) == Some("quest-corrupted-bixie-honey") {
+            let vat = parse_add_npc(&drawn[spawned]).unwrap();
+            assert_eq!((vat.name_string_id, vat.model_id), (18266, 265));
+            assert_ne!(vat.terrain_object_id, 0);
+            assert_eq!(vat.replace_terrain_object, 0, "never redraw a vat or remove scenery");
+        }
         // The cursor entry follows the actor's own 35/2 in the batch that draws it.
         let cursor = drawn.iter().position(|packet| {
             (quest_marker_packets::cursors(std::slice::from_ref(packet)).iter())
@@ -1594,6 +1915,17 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
         let said = |needle: &str| pickup_packets::said(&replies, needle);
         if replies.is_empty() {
             faults.push(format!("{guid} {name}: the click is not answered"));
+        } else if *zone != 0 {
+            // The matching live run is exercised in enabled_quest_menu_offers.
+            // Merely occupying the right coordinates cannot grant credit.
+            assert!(!pickup_packets::removed(&replies, *guid));
+            assert!(!replies.iter().any(|p| p.starts_with(&[49, 0, 9, 0])));
+        } else if step.is_some() {
+            if !pickup_packets::removed(&replies, *guid)
+                || !replies.iter().any(|p| p.starts_with(&[49, 0, 9, 0, 0, 0]))
+            {
+                faults.push(format!("{guid} {name}: the pickup did not retire and credit its goal"));
+            }
         } else if said("Your bag is full") || said("You cannot gather that right now") {
             faults.push(format!("{guid} {name}: an empty bag is refused"));
         } else if *wild && said("You gathered from the") {
@@ -1612,14 +1944,12 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
 /// its fresh gameplay, as a release loads it: the opening campaign stays, since the Type8 games
 /// (mining, harvesting, the hunt) load only beside it. The caller removes the folder.
 fn shipped_world() -> (PathBuf, Gameplay) {
-    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
     let dir = std::env::temp_dir().join(format!(
         "osfr-shipped-world-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
-    copy_dir(&data.join("content"), &dir);
-    copy_dir(&data.join("release"), &dir);
+    content_copy::copy_release(&dir);
     let game = Gameplay::load(&dir, None).unwrap();
     (dir, game)
 }
@@ -1659,14 +1989,47 @@ fn c10_the_new_farm_bushels_start_their_own_games_and_refuse_a_player_without_th
     }
 }
 
-/// C10: the Legacy dig-site props start the hunts Sanctuary's `Stations.json` gives them, through
-/// the Games window row's gates (`begin_portal_game`): Ramirez's Dig Site in Blackspore starts
-/// Artifacts Schmartifacts! (57), Tyrone's its own dig (682). A busy player and one out of reach
-/// are refused, and a refusal starts nothing.
+#[test]
+fn dig_sites_resolve_menu_keys_and_direct_props_but_not_unrelated_or_missing_actors() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut world = osfr_tools::world::NpcVisibility::load(&dir).unwrap();
+    let mut menu = NpcInteraction::load(&dir.join("npcs"), &dir.join("stores.json")).unwrap();
+    let mut sites = artifact_hunt::load_dig_sites(&dir).unwrap();
+    sites.reverse(); // Direct props can precede their regional quest keys.
+    let unknown = menu.set_dig_sites(&sites, Some(&world));
+    assert!(unknown.is_empty(), "unresolved dig sites: {unknown:?}");
+    for site in &sites {
+        assert_eq!(menu.dig_site_game(site.npc_id), Some(site.game_id));
+        if site.game_id == 57 {
+            let position = world.actor_position(site.npc_id).unwrap();
+            let packets = world.update(0, position).unwrap();
+            assert!(
+                quest_marker_packets::cursors(&packets).contains(&(site.npc_id, Some(17), false)),
+                "dig prop {} has no use prompt", site.npc_id
+            );
+        }
+    }
+
+    let ramirez = 100_000_001_469;
+    let bunsen_body = 100_000_003_006;
+    assert!(world.content_key(bunsen_body).is_some());
+    world.exclude_actor_guids([ramirez]);
+    let invalid = [ramirez, bunsen_body, u64::MAX];
+    let rows = invalid.map(|npc_id| artifact_hunt::DigSite { npc_id, game_id: 57, name_id: 35604 });
+    assert_eq!(menu.set_dig_sites(&rows, Some(&world)), invalid);
+    for target in invalid {
+        assert_eq!(menu.dig_site_game(target), None);
+    }
+}
+
+/// Outside a named quest step all four visible tripods offer the ordinary hunt. The
+/// content keys stay available for quests but never draw a second copy of the prop.
 #[test]
 fn c10_a_dig_site_prop_starts_its_hunt_through_the_games_window_gates() {
     const RAMIREZ: u64 = 100_000_001_469;
     const TYRONE: u64 = 100_000_001_588;
+    const WELLINGTON: u64 = 100_000_002_732;
+    const AMBROSE: u64 = 100_000_003_495;
     let (dir, fresh) = shipped_world();
     let mut state = fresh.state();
     let profiles = state.profiles.as_mut().unwrap();
@@ -1692,13 +2055,14 @@ fn c10_a_dig_site_prop_starts_its_hunt_through_the_games_window_gates() {
         }
         .encode()
     };
-    let hunting = |game: &Gameplay| {
-        serde_json::to_value(game.state()).unwrap()["artifact_hunt"]["active"]["instance_id"]
-            .is_i64()
-    };
-    for (prop, hunt) in [(RAMIREZ, 57), (TYRONE, 682)] {
-        let mut game = base.clone();
+    let hunting = |game: &Gameplay| game.state().artifact_hunt.and_then(|hunt| hunt.active).is_some();
+    let world = osfr_tools::world::NpcVisibility::load(&dir).unwrap();
+    for prop in [RAMIREZ, TYRONE, WELLINGTON, AMBROSE] {
         let who = standing(at(prop));
+        let actors = npc_visibility::seen_from(&world, who.position);
+        let tripods = actors.iter().filter(|a| a.model_id == 310).map(|a| a.actor_id);
+        assert!(tripods.eq([prop]), "expected only tripod {prop}");
+        let mut game = base.clone();
         let started = game.handle_in_world(&request(prop), &who, 10_000).unwrap();
         let packets: Vec<&[u8]> = started.replies.iter().map(Vec::as_slice).collect();
         assert!(
@@ -1706,7 +2070,7 @@ fn c10_a_dig_site_prop_starts_its_hunt_through_the_games_window_gates() {
             "{prop} answered {:?}",
             packets.iter().map(|p| String::from_utf8_lossy(p)).collect::<Vec<_>>()
         );
-        assert_eq!(started_game_in(&packets).0, hunt, "{prop} starts game {hunt}");
+        assert_eq!(started_game_in(&packets).0, 57, "ordinary dig at {prop}");
         assert!(hunting(&game), "{prop}: the hunt is offered");
         let busy = game.handle_in_world(&request(prop), &who, 11_000).unwrap().replies;
         assert!(
@@ -1715,10 +2079,21 @@ fn c10_a_dig_site_prop_starts_its_hunt_through_the_games_window_gates() {
         );
         assert!(!busy.iter().any(|packet| packet.starts_with(&[39, 0, 16])));
     }
-    let mut game = base.clone();
-    let [x, y, z] = at(RAMIREZ);
+    let mut locked = base.state();
+    let jobs = locked.profiles.as_mut().unwrap();
+    jobs.unlocked.remove(&artifact_hunt::ADVENTURER_PROFILE_ID);
+    jobs.experience.remove(&artifact_hunt::ADVENTURER_PROFILE_ID);
+    jobs.unlocked.insert(CHEF_PROFILE_ID);
+    jobs.active = CHEF_PROFILE_ID;
+    let mut locked = Gameplay::load(&dir, Some(locked)).unwrap();
+    let denied = locked.handle_in_world(&request(AMBROSE), &standing(at(AMBROSE)), 10_000).unwrap();
+    assert!(denied.replies.contains(&join_error(MISSING_JOB_TEXT)));
+    assert!(!hunting(&locked));
+
+    let mut game = base;
+    let [x, y, z] = at(AMBROSE);
     let far = game
-        .handle_in_world(&request(RAMIREZ), &standing([x + 30.0, y, z]), 10_000)
+        .handle_in_world(&request(AMBROSE), &standing([x + 30.0, y, z]), 10_000)
         .unwrap()
         .replies;
     assert!(pickup_packets::said(&far, "Move closer"), "30 m away is out of reach");
@@ -1987,29 +2362,58 @@ fn games_window_play_sorts_mail_for_the_postman() {
     assert_eq!(started_game(&switched), (376, 102030, 35611));
     assert!(active(&idle, mail).is_some(), "the mail run is offered");
 
-    let mut gateway = fixture.gateway_at(state(true), &fixture.node, 60.0);
-    tick(&mut gateway, 1_500);
-    let started = play(&mut gateway, 414, 2_000);
-    assert_eq!(started_game(&started), (376, 102030, 35611));
-    let id = active(&gateway, mail).expect("the mail run is offered") as i32;
-    let (xp, items) = (
-        profile_xp(&gateway, POSTMAN),
-        gameplay_json(&gateway)["inventory"].clone(),
-    );
-    win(&mut gateway, mail, id, 2_100);
-    let paid = mail_sorting::RECONSTRUCTED_POSTMAN_XP_PER_WIN;
-    assert_eq!(profile_xp(&gateway, POSTMAN), xp + u64::from(paid));
-    assert_eq!(
-        gameplay_json(&gateway)["inventory"],
-        items,
-        "no item is paid"
-    );
-    send(&mut gateway, &payload(id, "OnNextLevelMsg"), 3_000);
-    assert_eq!(
-        profile_xp(&gateway, POSTMAN),
-        xp + u64::from(paid),
-        "paid once"
-    );
+    use osfr_tools::mail::chat::{Action, response};
+    let mut postbox = vec![26, 0, 6, 0];
+    postbox.extend(response(Action::Sort, 376).to_le_bytes());
+    let mut at = fixture.node.clone();
+    at.position = osfr_tools::mail::LIMITS.mailboxes.iter()
+        .find(|postbox| postbox.game == 376).unwrap().position;
+    for field in [false, true] {
+        let start = |gateway: &mut Gateway, now| {
+            let started = if field { send(gateway, &postbox, now) } else { play(gateway, 414, now) };
+            assert_eq!(started_game(&started), (376, 102030, 35611));
+            active(gateway, mail).expect("the mail run is offered") as i32
+        };
+        let mut gateway = fixture.gateway_at(state(true), &at, 0.0);
+        tick(&mut gateway, 1_500);
+        let xp = profile_xp(&gateway, POSTMAN);
+        let items = gameplay_json(&gateway)["inventory"].clone();
+        let cancelled = start(&mut gateway, 2_000);
+        send(&mut gateway, &frame(6, cancelled, -1), 2_100);
+        assert!(active(&gateway, mail).is_none());
+        let lost = start(&mut gateway, 3_000);
+        send(&mut gateway, &frame(5, lost, -1), 3_100);
+        for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
+            send(&mut gateway, &payload(lost, msg), 3_200);
+        }
+        // Three accepted falls. The fourth reaches the deadline before the next tick.
+        for slot in 0..mail.goals {
+            let text = format!("OnLevelEventMsg\t50\t{}\t{}", LEFT + slot, BOTTOM);
+            let now = if slot == 3 { 183_200 } else { 3_300 };
+            send(&mut gateway, &payload(lost, &text), now);
+        }
+        let result = send(&mut gateway, &payload(lost, "FRServer_GameOver"), 183_300);
+        let over = inners(&result).into_iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        assert_eq!(over[15], 0);
+        assert_eq!(over[24..28], 1_500_u32.to_le_bytes());
+        send(&mut gateway, &CLOSE, 183_400);
+        assert_eq!(profile_xp(&gateway, POSTMAN), xp, "no award for quit or loss");
+
+        let id = start(&mut gateway, 184_000);
+        send(&mut gateway, &payload(lost, "OnNextLevelMsg"), 184_010);
+        win(&mut gateway, mail, id, 184_100);
+        let paid = xp + u64::from(mail_sorting::RECONSTRUCTED_POSTMAN_XP_PER_WIN);
+        assert_eq!(profile_xp(&gateway, POSTMAN), paid);
+        for msg in ["OnNextLevelMsg", "FRServer_GameOver", "FRServer_GameOver"] {
+            send(&mut gateway, &payload(id, msg), 185_000);
+        }
+        assert_eq!(profile_xp(&gateway, POSTMAN), paid, "paid once");
+        assert_eq!(gameplay_json(&gateway)["inventory"], items, "no item is paid");
+        let saved = gateway.snapshot().gameplay.unwrap();
+        let restored = fixture.gateway_at(saved, &at, 0.0);
+        assert_eq!(profile_xp(&restored, POSTMAN), paid, "saved on the Postman");
+        assert!(active(&restored, mail).is_none());
+    }
 }
 
 /// L927: with the release `job_xp_curve.json` in the content, a won run pays the job's `activity_xp`
@@ -2334,6 +2738,46 @@ fn a_dock_book_stand_sails_a_pirates_match() {
     pirates_arena(&content, &entered);
 }
 
+#[test]
+fn pirates_atlas_arrival_reaches_the_existing_book_beside_jolly_roger() {
+    let fixture = Fixture::new(PLOT);
+    // Use the shipped dock destination and its actor presentation, not the opening defaults.
+    let content_dir = node_content::content_dir();
+    for file in ["travel.json", "npc_presentation.json"] {
+        fs::copy(content_dir.join(file), fixture.directory.join(file)).unwrap();
+    }
+    let mut gateway = fixture.near(fixture.state(false, true));
+    let travel = send(&mut gateway, &[90, 0, 132, 0, 0, 0], 6_000);
+    let mut books = inners(&travel).into_iter()
+        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .filter_map(|p| parse_add_npc(p).ok())
+        .filter(|npc| npc.terrain_object_id == 1266445326);
+    let book = books.next().expect("Atlas 132 delivers the registration book at the fence");
+    assert_eq!(book.replace_terrain_object, 0);
+    assert!(books.next().is_none(), "do not stack two actors on the book");
+    // A direct click works even without the use cursor required for the X prompt.
+    let presentation: Vec<_> = inners(&travel).into_iter()
+        .filter(|p| matches!(p, [35, 0, 10 | 12, 0, ..]))
+        .map(<[u8]>::to_vec)
+        .collect();
+    assert!(quest_marker_packets::cursors(&presentation).contains(&(book.actor_id, Some(17), false)));
+    assert!(quest_marker_packets::markers(&presentation).0.iter().any(|m| {
+        m.guid == book.actor_id && m.image == 250 && m.name == book.name_string_id
+    }), "the dock book needs the gold-winged ship, not the plain ship");
+    let distant = click(&mut gateway, 100_000_001_910, 6_500);
+    assert!(!inners(&distant).iter().any(|p| p.starts_with(&[26, 0, 9, 0])));
+    let menu = click(&mut gateway, book.actor_id, 7_000);
+    assert!(inners(&menu).iter().any(|p| {
+        p.starts_with(&[26, 0, 9, 0]) && p.windows(4).any(|w| w == 427834_i32.to_le_bytes())
+    }));
+    let mut choose = vec![26, 0, 10, 0];
+    choose.extend(book.actor_id.to_le_bytes());
+    choose.extend(1_i32.to_le_bytes());
+    let entered = send(&mut gateway, &choose, 7_100);
+    let content = osfr_tools::ship_combat::Content::load(&content_dir).unwrap().unwrap();
+    pirates_arena(&content, &entered);
+}
+
 /// A game table lists chess and checkers, and each choice offers that game.
 #[test]
 fn a_game_table_offers_chess_and_checkers() {
@@ -2341,7 +2785,8 @@ fn a_game_table_offers_chess_and_checkers() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/board_tables.json");
     let file: serde_json::Value = serde_json::from_slice(&std::fs::read(data).unwrap()).unwrap();
     let tables = file["tables"].as_array().unwrap();
-    assert_eq!(tables.len(), 18);
+    assert!(tables.iter().any(|t| t["npc"] == 100_000_002_349_u64));
+    assert!(!tables.iter().any(|t| t["npc"] == 100_000_002_344_u64));
     let table = tables.iter().find(|table| table["npc"] == TABLE).unwrap();
     let fixture = Fixture::new(PLOT);
     let mut at = fixture.node.clone();
@@ -2446,7 +2891,7 @@ fn a_telescope_offers_spot_the_difference() {
 }
 
 /// Two levels: clearing the first offers the second with no win; clearing the last wins once. A
-/// run that clears level 1 and then runs out of time, or leaves, has won too (R).
+/// normal timeout on level 2 keeps the first-level primary goal; quitting is not a win.
 #[test]
 fn a_two_level_hunt_wins_after_its_last_level_or_on_time_after_the_first() {
     let hunt = Game {
@@ -2499,18 +2944,21 @@ fn a_two_level_hunt_wins_after_its_last_level_or_on_time_after_the_first() {
     assert!(said(&ended, "OnGameWonMsg"), "level 1 was cleared");
     assert_eq!(completed(&gateway), 1);
 
-    // Leaving on level 2: a win too, and the run is gone.
+    // Leaving on level 2 cancels, even after the first level was cleared.
     let mut gateway = fixture.gateway_at(fixture.state(false, false), &fixture.node, 60.0);
     tick(&mut gateway, 1_500);
     play(&mut gateway, 413, 2_000);
     let id = active(&gateway, hunt).expect("the hunt is offered") as i32;
     win(&mut gateway, hunt, id, 2_100);
     send(&mut gateway, &payload(id, "OnStartLevelMsg"), 4_000);
+    let profile = gateway.gameplay().unwrap().active_profile().unwrap();
+    let before = profile_xp(&gateway, profile);
     send(&mut gateway, &frame(6, id, -1), 4_100);
-    assert_eq!(completed(&gateway), 1, "level 1 was cleared");
+    assert_eq!(completed(&gateway), 0);
+    assert_eq!(profile_xp(&gateway, profile), before);
     assert!(active(&gateway, hunt).is_none(), "and the player is free");
 
-    // Leaving in the pause after level 1, before the next level is asked for: a win too.
+    // Leaving before the next level is requested also cancels.
     let mut gateway = fixture.gateway_at(fixture.state(false, false), &fixture.node, 60.0);
     tick(&mut gateway, 1_500);
     play(&mut gateway, 413, 2_000);
@@ -2526,7 +2974,8 @@ fn a_two_level_hunt_wins_after_its_last_level_or_on_time_after_the_first() {
         send(&mut gateway, &payload(id, &text), 2_700 + slot as u64);
     }
     send(&mut gateway, &frame(6, id, -1), 2_800);
-    assert_eq!(completed(&gateway), 1, "level 1 was cleared");
+    assert_eq!(completed(&gateway), 0);
+    assert!(active(&gateway, hunt).is_none());
 }
 
 /// A Practice Dummy has one menu row, and it offers Hack 'n' Slash.
@@ -2605,6 +3054,9 @@ fn the_caves_window_swaps_the_ship() {
     assert!(!inners(&again).iter().any(|p| p.starts_with(window)), "once a visit");
     let swap = send(&mut gateway, &select, later + 200);
     assert!(swapped(&swap), "the swap");
+    assert!(inners(&swap).iter().any(|p| {
+        p.starts_with(&[94, 0, 8, 0]) && p.ends_with(&0xffd7_7373_u32.to_le_bytes())
+    }), "the replacement ship retains the red player's flag tint");
     assert!(!swapped(&send(&mut gateway, &select, later + 300)), "the window closed");
     // The new ship is held until the client has built it, then let go.
     let state: &[u8] = &[94, 0, 17, 0];
@@ -2767,6 +3219,14 @@ fn quitting_a_pirates_match_zones_back_unpaid() {
     let mut quit = vec![39, 0, 6];
     quit.extend(&offer[3..7]);
     quit.extend([255; 8]);
+    let mut ack = quit.clone();
+    ack[2] = 7;
+    let mut wrong_group = quit.clone();
+    wrong_group[7..11].copy_from_slice(&0_i32.to_le_bytes());
+    for (i, packet) in [&ack[..], &quit[..7], &wrong_group[..]].into_iter().enumerate() {
+        let ignored = send(&mut gateway, packet, 2_200 + i as u64);
+        assert!(!inners(&ignored).iter().any(|p| p.starts_with(&[39, 0, 19]) || *p == [94, 0, 2, 0, 13, 0, 0, 0]));
+    }
     let left = send(&mut gateway, &quit, 3_000);
     assert!(inners(&left).iter().any(|p| p.starts_with(&[39, 0, 19])), "the run closed");
     assert!(inners(&left).iter().any(|p| *p == [94, 0, 2, 0, 13, 0, 0, 0]), "Exiting");
@@ -2775,6 +3235,20 @@ fn quitting_a_pirates_match_zones_back_unpaid() {
     send(&mut gateway, &[26, 0, 42, 0], 6_000);
     assert!(tick(&mut gateway, 6_500).began_zoning, "the zone back");
     assert_eq!(coins(&gateway), before, "a quit pays nothing");
+
+    // Return to the world and play again on the same connection. A delayed quit
+    // from the first visit must leave the new offer and its ship usable.
+    for op in [13_u16, 10] {
+        send(&mut gateway, &op.to_le_bytes(), 6_600);
+    }
+    assert!(play(&mut gateway, 1059, 7_000).began_zoning);
+    let loaded = [13_u16, 10].map(|op| send(&mut gateway, &op.to_le_bytes(), 7_100));
+    let next = loaded.iter().flat_map(inners).find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+    assert_ne!(next[3..7], offer[3..7]);
+    send(&mut gateway, &quit, 7_125);
+    let go = press_go(&mut gateway, &loaded, 7_150);
+    assert!(inners(&go).iter().any(|p| p.starts_with(&[94, 0, 9, 0])));
+    assert_eq!(coins(&gateway), before, "no payout carried over");
 }
 
 /// L963: Play on the Pirate's Plunder row (1059) zones into one of the maps; once it loads the start
@@ -3183,7 +3657,7 @@ fn games_window_play_opens_a_tower_defense_map() {
     let before = coins(&gateway);
     for stage in 0..=10 {
         let text = format!("FRServer_CompletedStage	{stage}");
-        send(&mut gateway, &payload(id, &text), 3_000 + stage);
+        send(&mut gateway, &payload(id, &text), 3_000 + stage * 1_000);
     }
     let won = send(&mut gateway, &payload(id, "FRServer_GameWon	4321"), 90_000);
     let result = |out: &GatewayOutcome| {

@@ -1386,11 +1386,9 @@ fn forged_requests_and_gated_refusals_change_nothing() {
     );
 }
 
-// ---- T666: "Demo Derby: Stunt Double" (3060030), Jace Wildwheel's first Wildwood quest ----
-//
-// One `finish_minigame` goal on the derby package (game 39), the same server-observed finish
-// 3060005 uses, and a Talk hand-in at the giver. The reward, text ids and end text are read from
-// `data/content/quests/demo_derby_driver.json`, so retuning the record keeps these tests.
+// Stunt Double: after The Odd Audition, win row 618 and visit Jace before Dani.
+const DANI: u64 = 9_500_000_467;
+const ODD_AUDITION: u32 = 3_060_037;
 
 /// Jace Wildwheel, a Wilds `legacy_data` row that lists 3060030 in `quest_ids_given`.
 const JACE: u64 = 9_000_000_357;
@@ -1400,7 +1398,7 @@ const STUNT_DOUBLE: u32 = 3_060_030;
 /// lives in `stillwater_crossing.json`.
 const MAP: ZoneQuests = ZoneQuests {
     default_file: "wilds.json",
-    files: &[(KANAN, "stillwater_crossing.json")],
+    files: &[(KANAN, "stillwater_crossing.json"), (DANI, "sanctuary.json")],
     runtime: &[],
 };
 
@@ -1409,7 +1407,7 @@ fn stunt_double() -> ZoneQuest {
     ZoneQuest::from_record(
         shipped_quest(STUNT_DOUBLE),
         JACE,
-        JACE,
+        DANI,
         DEMO_DERBY_DRIVER_PROFILE,
     )
 }
@@ -1417,9 +1415,14 @@ fn stunt_double() -> ZoneQuest {
 /// Learn the job, then take Jace's offer and accept it. Returns Jace's position.
 fn accept_stunt_double(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) -> CharacterState {
     learn_and_activate(fixture, game, now);
+    let jace = MAP.at(CHARACTER, JACE);
+    assert_no_offer(game, &jace, JACE, now, "before The Odd Audition");
+    let mut state = game.state();
+    seed_quest(&mut state, ODD_AUDITION, QuestStatus::Completed, &[1, 1]);
+    *game = fixture.game_from(state);
     *now += 10;
     MAP.accept(game, CHARACTER, &stunt_double(), now);
-    assert_eq!(counts(game, STUNT_DOUBLE), vec![0]);
+    assert_eq!(counts(game, STUNT_DOUBLE), vec![0, 0, 0]);
     MAP.at(CHARACTER, JACE)
 }
 
@@ -1457,7 +1460,7 @@ fn stunt_double_is_credited_by_a_finished_derby_and_paid_from_data() {
 
     // One finished match credits the goal once; it opens no end screen by itself.
     let finished = play_to_results(&fixture, &mut game, MAD_JACK, &mut now);
-    assert_eq!(counts(&game, STUNT_DOUBLE), vec![1]);
+    assert_eq!(counts(&game, STUNT_DOUBLE), vec![1, 0, 0]);
     assert!(objective_update(&finished.results, STUNT_DOUBLE, 1, 1));
     assert!(objective_complete(&finished.results, STUNT_DOUBLE, 1));
     assert_eq!(pending_turnin(&game), None);
@@ -1474,10 +1477,14 @@ fn stunt_double_is_credited_by_a_finished_derby_and_paid_from_data() {
     // The finished goal survives a save and reload; the hand-in then pays exactly the record.
     let mut game = save_and_reload(&fixture, &game);
     assert_eq!(quest_status(&game, STUNT_DOUBLE), QuestStatus::Active);
-    assert_eq!(counts(&game, STUNT_DOUBLE), vec![1]);
+    assert_eq!(counts(&game, STUNT_DOUBLE), vec![1, 0, 0]);
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, DEMO_DERBY_DRIVER_PROFILE));
     now += 100;
     MAP.talk(&mut game, CHARACTER, JACE, now);
+    assert_eq!(counts(&game, STUNT_DOUBLE), vec![1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    now += 10;
+    MAP.talk(&mut game, CHARACTER, DANI, now);
     now += 10;
     MAP.pay_held_turnin(
         &mut game,
@@ -1548,7 +1555,7 @@ fn a_cancelled_match_does_not_credit_stunt_double() {
     );
     assert!(quit.changed);
     close_forfeit(&mut game, &fixture.character(MAD_JACK), instance, &mut now);
-    assert_eq!(counts(&game, STUNT_DOUBLE), vec![0]);
+    assert_eq!(counts(&game, STUNT_DOUBLE), vec![0, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
     assert_eq!(coins(&game), coins_before, "cancelling pays nothing");
     assert_eq!(profile_xp(&game, DEMO_DERBY_DRIVER_PROFILE), xp_before);

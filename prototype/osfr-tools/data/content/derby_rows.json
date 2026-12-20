@@ -1338,20 +1338,12 @@
           "evidence": "Resources/MiniGameData.txt row 603 is TYPE 11, NAME_ID 393292, DESCRIPTION_ID 394458."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
-        },
-        {
-          "kind": "wiki",
-          "evidence": "fanbyte 'Taking the Wheel': Place in the top 3."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) The goal is server-owned (DerbyGoal): the finished match credits the quest only when every bound is met; the match pays its completion either way and the player may replay it."
+          "kind": "client",
+          "evidence": "394458, 394056 and 395031 say top four, also the quest guide, despite the minigame page saying top three."
         }
       ],
       "goal": {
-        "max_placement": 3
+        "max_placement": 4
       }
     },
     {
@@ -1550,16 +1542,12 @@
           "evidence": "Resources/MiniGameData.txt row 610 is TYPE 11, NAME_ID 393303, DESCRIPTION_ID 394465."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
-        },
-        {
-          "kind": "wiki",
-          "evidence": "fanbyte 'Arena Revenge': knock out Nash Wright, Miss Purple, Mr. Green, Mr. Yellow, Lillian Rush (client locale 395064, 400119, 400121, 400123, 400127); Billy Doe and the mystery crew member have no client name row, so they are not required. (R) The row fields that crew with Tucker Thunderjolt and Mikko Ragerunner filling slots 6-7; models for the crew other than Nash Wright (Legacy Npcs.json 1325) reuse Wildwood bodies."
+          "kind": "client",
+          "evidence": "394465 and 400131: knock out every rival. Billy Dee (400125, 394515) and the mystery crew member (400117) join Nash, Miss Purple, Mr. Green, Mr. Yellow and Lillian Rush. Tucker identifies the missing teammate in the ring in 393423: Samuel L. Bunker (393422, 394511)."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) The goal is server-owned (DerbyGoal): the finished match credits the quest only when every bound is met; the match pays its completion either way and the player may replay it."
+          "evidence": "(R) Retain Wildwood bodies for the six rivals without verified models; the slot order is not filmed."
         }
       ],
       "npc_drivers": [
@@ -1584,11 +1572,11 @@
           "model_id": 1297
         },
         {
-          "name_string_id": 19365,
+          "name_string_id": 394515,
           "model_id": 1331
         },
         {
-          "name_string_id": 19367,
+          "name_string_id": 394511,
           "model_id": 870
         }
       ],
@@ -1598,7 +1586,9 @@
           "394512": 1,
           "394513": 1,
           "394514": 1,
-          "394516": 1
+          "394516": 1,
+          "394515": 1,
+          "394511": 1
         }
       }
     },

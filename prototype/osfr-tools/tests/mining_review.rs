@@ -391,8 +391,10 @@ fn native_client_chain_idle_and_verify_wire_text_is_accepted() {
             id,
             &format!("OnVerifyMsg\t{},{},999,", LEFT, TOP + 5),
         ))
-        .expect_err("a checked value that cannot match the board must still fail");
-    assert!(mismatch.to_string().contains("verification"));
+        .unwrap();
+    assert!(has_text(&mismatch, "OnGameStoppedMsg"));
+    assert!(mismatch.transaction.is_none() && !mismatch.completed);
+    assert!(!engine.active());
 }
 
 #[test]

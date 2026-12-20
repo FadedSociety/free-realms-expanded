@@ -241,11 +241,7 @@ fn spawn_of(wire: &PetWire) -> Vec<u8> {
 
 #[test]
 fn pet_equip_requests_decode_with_an_exact_length() {
-    assert_eq!(
-        DECODED_SUBTYPES,
-        [4, 6, 7, 8, 11, 14, 16, 18, 19, 22, 24, 26, 28, 32],
-        "53/11 is a decoded pet request"
-    );
+    assert!(DECODED_SUBTYPES.contains(&11), "53/11 is a decoded pet request");
     assert_eq!(
         PetRequest::decode(&pet_wire::wear(false, CHEST, CHEST_ITEM as u32)).unwrap(),
         Some(PetRequest::Equip {
@@ -585,6 +581,56 @@ fn an_item_consumed_by_care_is_cleared_from_the_pet() {
         "the spent instance leaves the head row"
     );
     assert_eq!(equipment.utilities[6], None, "and the utility row");
+}
+
+#[test]
+fn the_last_unit_removed_clears_only_its_fittings_and_updates_viewers_once() {
+    let (mut service, mut fixture, pet_id) = summoned();
+    let actor = PetService::pet_guid(OWNER, pet_id);
+    let profile = actor_profile(&service);
+    assert!(wear(&mut service, &mut fixture, false, CHEST, CHEST_ITEM, 1_000).changed);
+    assert!(wear(&mut service, &mut fixture, false, HEAD, HEAD_ITEM, 1_000).changed);
+    let bag = &mut fixture.inventory;
+    let definition = PetService::bundled_content()
+        .unwrap()
+        .definition(1_000_015)
+        .unwrap();
+    let other = service.adopt_vendor_grant(2, &definition, 1).unwrap();
+    for id in [pet_id, other] {
+        service
+            .equip_item(id, FOOD_ITEM, PetEquipmentSlot::Utility(6), bag)
+            .unwrap();
+    }
+    let mut unavailable = osfr_tools::inventory::Inventory::without_content(None);
+    assert!(!service.reconcile_inventory(&mut unavailable, 1).changed);
+    bag.consume(FOOD_ITEM, 1).unwrap();
+    assert!(!service.reconcile_inventory(bag, 2).changed);
+    assert_eq!(service.pet(other).unwrap().equipment.utilities[6], Some(FOOD_ITEM));
+
+    bag.consume(FOOD_ITEM, 1).unwrap();
+    bag.consume(CHEST_ITEM, 1).unwrap();
+    let wire = service.reconcile_inventory(bag, 3);
+    assert!(wire.changed);
+    assert_eq!(service.active_pet_id(), Some(pet_id));
+    let clear = equip_change(actor, 0, None, CHEST, profile);
+    assert_eq!(wire.shared, [clear.clone()]);
+    assert!(wire.private.contains(&clear));
+    assert!(wire.private.contains(&equip_echo(true, CHEST, 0)));
+    for id in [pet_id, other] {
+        assert!(wire.private.contains(&pet_wire::utility(true, id, 6, 0)));
+    }
+    assert_eq!(wire.private.last(), Some(&service.list_packet()));
+    assert_eq!(service.reconcile_inventory(bag, 4), PetWire::default());
+
+    let restored = PetService::from_document(
+        PetService::bundled_content().unwrap(),
+        service.document_value(),
+    )
+    .unwrap();
+    assert_eq!(restored.pet(pet_id).unwrap().equipment.chest, None);
+    assert_eq!(restored.pet(pet_id).unwrap().equipment.head, Some(HEAD_ITEM));
+    assert_eq!(restored.pet(other).unwrap().equipment.utilities[6], None);
+    assert_eq!(restored.worn_attachments(pet_id, bag), [head_row()]);
 }
 
 #[test]

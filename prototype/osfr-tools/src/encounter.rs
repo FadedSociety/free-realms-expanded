@@ -33,7 +33,9 @@ mod combat_scale;
 pub mod director;
 pub mod facts;
 mod field;
+mod load;
 mod field_marker;
+mod skirmish;
 pub mod field_rewards;
 pub mod kits;
 pub mod pacing;
@@ -45,6 +47,7 @@ pub mod scale;
 mod shared;
 pub mod sim;
 mod skills;
+mod strikes;
 mod threat;
 pub mod wire;
 pub use self::arena::{MAX_MEMBERS, SharedArena};
@@ -53,6 +56,7 @@ pub use self::behaviour::{Behaviour, Mode};
 use self::combat_rules::CombatRules;
 use self::combat_scale::CombatScale;
 pub use self::facts::{FightFact, KillFact, Rank};
+pub(crate) use self::pickups::QuestPickup;
 pub(crate) use self::field::level_refusal;
 pub use self::card::MAX_PRIZE_QUANTITY;
 use self::card::{Prize, details_packet, prize_bundle, wheel_rows};
@@ -89,10 +93,10 @@ const BATTLE_JOB_XP: u32 = 50;
 /// Job type of combat jobs in the profile definitions (field 3).
 const COMBAT_PROFILE_TYPE: i32 = 2;
 pub const GUIDE_GUID: u64 = 0x4f50_454e_0000_f001;
-/// Power-up pickup actors get `"PWUP"` plus a per-player serial (R). They are
+/// Personal pickup actors get `"PWUP"` plus a per-player serial (R). They are
 /// personal to the killer, so the serial only has to be unique per engine.
 const PICKUP_GUID_BASE: u64 = 0x5057_5550_0000_0000;
-/// True for a power-up pickup actor guid; those live in one engine only (never fanned out).
+/// Personal pickup actors live in one engine only (never fanned out).
 pub fn is_pickup_guid(guid: u64) -> bool {
     guid & 0xFFFF_FFFF_0000_0000 == PICKUP_GUID_BASE
 }
@@ -104,7 +108,7 @@ const ONE_POWER_UP_TEXT: &str = "You can have one power up active at a time.";
 /// (R) The points a finished goal is worth (its 45/3 award), the `per_objective` default of
 /// a fight's score; the results card adds it to kills, time and knockouts left
 /// (`director::bind::results_card`).
-const OBJECTIVE_AWARD_SCORE: i32 = 5000;
+const OBJECTIVE_AWARD_SCORE: u32 = 5000;
 const EXIT: i32 = 101;
 const RETRY: i32 = 102;
 const ATTACK: i32 = 103;
@@ -172,6 +176,9 @@ pub struct ActiveEncounter {
     pub phase: EncounterPhase,
     pub return_location: CharacterState,
     pub enemies: Vec<EnemyState>,
+    /// Personal collection crates spent in this instance, not the group's shared run.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub material_nodes: BTreeSet<u64>,
     /// The director's saved run, so a relog resumes the fight (`director::RunSave`, P5's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub run_save: Option<Box<director::RunSave>>,
@@ -200,7 +207,12 @@ struct Actor {
     name_id: i32,
     name: String,
     texture_alias: String,
+    #[serde(default)]
+    tint_alias: String,
+    nameplate: Option<director::fight::EnemyPlate>,
     position: [f32; 3],
+    /// Initial facing in radians; actors without a heading keep the spawn template's rotation.
+    heading: Option<f32>,
     max_health: u32,
     damage: u32,
     /// Server-side content band, never sent to the client. The field and
@@ -210,6 +222,10 @@ struct Actor {
     #[serde(default = "one")]
     level: u32,
     boss: bool,
+    #[serde(default)]
+    boss_bar_on_hit: bool,
+    #[serde(default)]
+    boss_bar_hit_to_results: bool,
     #[serde(default)]
     stages: Vec<u32>,
     /// Summoned minion: absent until the encounter's summoner drops below this percentage of its
@@ -250,12 +266,20 @@ struct Actor {
     dormant: bool,
 }
 
+impl Actor {
+    fn shows_boss_bar(&self, health: u32) -> bool {
+        self.boss && (health < self.max_health || !(self.boss_bar_on_hit || self.boss_bar_hit_to_results))
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 struct Dungeon {
     id: u32,
     title_id: i32,
     description_id: i32,
     objective_id: i32,
+    #[serde(skip)]
+    completion_only: bool,
     /// Start-screen picture: MiniGameInfo.IconId (41/114; -1 = default).
     #[serde(default = "no_icon")]
     icon_id: i32,
@@ -283,10 +307,12 @@ struct Content {
     dungeons: Vec<Dungeon>,
     #[serde(skip)]
     template: Vec<u8>,
-    /// (definition, guid, home) per field enemy row: the quest pin's lookup, which must
+    /// (definition, guid, home, linked starter) per field enemy row: the quest pin's lookup, which must
     /// outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
-    field_sites: Vec<(i32, u64, [f32; 3])>,
+    field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    #[serde(skip)]
+    opening_starters: BTreeMap<u64, u32>,
     /// Owner 2026-11-12: an `interactable` world object's guid -> (its position, the starter or
     /// entrance guid its click opens), from `npc_spawns_extra.json` and `npcs/*.json`.
     #[serde(skip)]
@@ -416,8 +442,9 @@ struct FieldEnemy {
     threat: threat::Threat,
     /// Owner 2026-11-12: the starter or entrance its click opens (`instance_enemy` rows only).
     instance: Option<u64>,
-    /// Owner 2026-11-12: whether it notices players in the overworld.
+    /// Aggression in open combat. An instance starter never fights outside.
     attacks: bool,
+    starter: Option<u32>,
 }
 
 /// Overworld battle started from a spawner (red crossed swords): clicking it
@@ -426,10 +453,16 @@ struct FieldEnemy {
 /// client locale ids (e.g. Encounter 96 "Troll Summoner Madness!" 42056/42059/42071).
 #[derive(Clone, Debug, Deserialize)]
 struct FieldBattle {
+    /// A field body already draws the clickable actor; never draw a second marker.
+    #[serde(skip)]
+    field_only: bool,
     id: u32,
     title_id: i32,
     description_id: i32,
     objective_id: i32,
+    /// One check at victory, not a per-round kill counter. Never changes the win rule.
+    #[serde(default)]
+    completion_only: bool,
     /// Start-screen difficulty 1..5; 3/4/5 show "Requires a level 5/9/13
     /// combat job" (locale 4199-4201).
     difficulty: i32,
@@ -485,6 +518,8 @@ fn default_battle_icon() -> i32 {
 #[serde(deny_unknown_fields)]
 struct FieldBattleFile {
     schema_version: u32,
+    #[serde(default)]
+    skirmishes: Option<skirmish::Rules>,
     /// T879 (R): the shared battle marker row; absent sends none.
     #[serde(default)]
     combat_marker: Option<Notification>,
@@ -494,6 +529,10 @@ struct FieldBattleFile {
 #[derive(Clone, Debug, Default)]
 pub struct EncounterReward {
     pub coins: u32,
+    /// Only a victory carries a results card. The wheel displays this part of `coins` itself.
+    pub victory_wheel_coins: Option<u32>,
+    /// (Pile, collector) for the private coin notification after a successful grant.
+    pub coin_pickup: Option<(u64, u64)>,
     pub items: Vec<(i32, u32)>,
     /// Chance drops: granted only if the bag has room; a full bag loses the drop silently and never the rest. The developer `realm win` (debug_win) clears them, so the dev route never grants one.
     pub bonus_items: Vec<(i32, u32)>,
@@ -506,6 +545,8 @@ pub struct EncounterReward {
 #[derive(Debug, Default)]
 pub struct EncounterOutcome {
     pub replies: Vec<Vec<u8>>,
+    /// Speaker and body for the clicker's own 26/3. Only the trial progress is shared.
+    pub dialogue: Option<(u64, u32)>,
     pub changed: bool,
     pub zoning: Option<ZoneTransition>,
     pub rewards: Vec<EncounterReward>,
@@ -613,6 +654,7 @@ pub struct EncounterEngine {
     /// Coins a paid revive costs (`field_enemies.json` `paid_revive`).
     paid_revive_cost: u32,
     battles: Vec<FieldBattle>,
+    skirmishes: Option<Arc<skirmish::Policy>>,
     /// Start screen shown for (battle id, instance id); Go (41/108) starts it.
     /// Session-local: cleared by a successful `begin`, by a close/leave
     /// packet, and by Go once the player has left the marker; never saved.
@@ -628,7 +670,7 @@ pub struct EncounterEngine {
     // the held kind is not a bag item, so it cannot be traded or duplicated).
     power_ups: Option<Arc<PowerUps>>,
     power_up_rng: Option<Rng>,
-    pickups: Vec<PowerUpDrop>,
+    pickups: Vec<pickups::GroundDrop>,
     next_pickup: u64,
     /// The single stored power-up (kind id in `power_ups.json`). Slice 3 shows
     /// it in the key-3 slot and takes it on use; nothing else reads it.
@@ -641,20 +683,6 @@ pub struct EncounterEngine {
     /// A begin-zoning reload (opcode 31) drops the ground pickups even into the
     /// same instance; the held power-up stays (player state).
     pickup_instance: Option<i32>,
-}
-
-/// A pickup actor on the ground, owned by the player whose kill dropped it.
-#[derive(Clone)]
-struct PowerUpDrop {
-    guid: u64,
-    kind: String,
-    kill: (u64, u64),
-    position: [f32; 3],
-    expires_ms: u64,
-    /// Until landing, a coin pile owns the tagged burst on its client actor.
-    burst_until_ms: Option<u64>,
-    /// The one-at-a-time refusal was already shown for this pickup.
-    told: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -690,15 +718,67 @@ impl Ground {
         self.snap(&mut p);
         p
     }
+    fn has_floor_data(&self) -> bool {
+        self.0.as_ref().is_some_and(|(terrain, zone)| {
+            terrain.grid(*zone).is_some() || terrain.obstacles().has(*zone)
+        })
+    }
+
     /// Field motion must not cross missing terrain or snap over a ledge (R); where it may, the
     /// step stands on the one ground rule. Without a terrain grid, retain the authored height.
     fn field_position(&self, p: [f32; 3]) -> Option<[f32; 3]> {
-        let Some((terrain, zone)) = &self.0 else {
-            return Some(p);
+        self.grounded_position(p, None)
+    }
+
+    /// A moving body can already be on a sloping bridge. The ground grid under
+    /// the deck is the ravine, not a reason to refuse the step. Keep the tighter
+    /// placement rule for props unless the previous footfall was on a dry top.
+    fn grounded_position(&self, p: [f32; 3], from: Option<[f32; 3]>) -> Option<[f32; 3]> {
+        let Some((terrain, zone)) = &self.0 else { return Some(p) };
+        let mesh = terrain.obstacles();
+        let Some(grid) = terrain.grid(*zone) else {
+            // Room meshes are the floor. Never let the target's Y pull a chase
+            // to a different deck, or interpolate into empty space past a ledge.
+            let reference = [p[0], from.unwrap_or(p)[1], p[2]];
+            let floor = mesh.room_floor(*zone, reference, 1.)?;
+            return Some([p[0], floor, p[2]]);
         };
-        let height = terrain.height_at(*zone, p[0], p[2])?;
+        let height = grid.height_at(p[0], p[2])?;
+        // The snow grid over a tunnel is its roof, not an impassable cliff.
+        // Stay on nearby collision support; never climb to the surface above.
+        if height > p[1] + MAX_SNAP && let Some(from) = from {
+            let floor = mesh.room_floor(*zone, [p[0], from[1], p[2]], 1.)?;
+            return Some([p[0], floor, p[2]]);
+        }
+        let lift = crate::terrain::FLOOR_STEP_UP_M;
+        if let Some(from) = from
+            && height < from[1] - 0.5
+            && let Some(deck) = mesh.dry_surface_below(*zone, p[0], p[2], from[1] + 0.5, 1.5)
+            && deck > height
+            && (deck <= p[1] + lift || mesh.dry_surface_below(
+                *zone, from[0], from[2], from[1] + lift, 2. * lift,
+            ).is_some())
+        {
+            return Some([p[0], deck, p[2]]);
+        }
         ((height - p[1]).abs() <= MAX_SNAP).then(|| terrain.snapped(*zone, p))
     }
+}
+
+/// Go echoes the card's encounter and instance (native 00938f00); the trailing
+/// session word pair is absent in short requests. Leave may omit the encounter
+/// by writing zero (008A31A0), but must still identify the instance.
+pub(crate) fn matches_battle_request(inner: &[u8], battle: u32, instance: i32) -> bool {
+    let matches_id = match inner {
+        [41, 0, 108, 0, ..] if matches!(inner.len(), 12 | 20) => {
+            crate::le::u32(inner, 4) == Some(battle)
+        }
+        [41, 0, 109, 0, ..] if inner.len() == 12 => {
+            crate::le::u32(inner, 4).is_some_and(|id| id == 0 || id == battle)
+        }
+        _ => false,
+    };
+    matches_id && crate::le::i32(inner, 8) == Some(instance)
 }
 
 impl EncounterEngine {
@@ -770,6 +850,7 @@ impl EncounterEngine {
                 .push(player_hp(self.state.player_health, self.max_health));
             if self.state.player_health == 0 {
                 // (R) Hold the knockout; 41/122 chooses the way back up.
+                self.skills.kit.survival_heal = None;
                 out.replies.extend(self.respawn_window());
             }
         }
@@ -793,219 +874,18 @@ impl EncounterEngine {
         Ground(self.terrain.clone().map(|t| (t, zone)))
     }
 
-    pub fn load(directory: impl AsRef<Path>, state: Option<EncounterState>) -> io::Result<Self> {
-        let directory = directory.as_ref();
-        let scale = CombatScale::load(directory)?;
-        let rules = CombatRules::load(directory)?;
-        let bytes = fs::read(directory.join("encounters.json"))?;
-        if bytes.len() > 128 * 1024 {
-            return Err(invalid("encounter content too large"));
-        }
-        let mut content: Content =
-            serde_json::from_slice(&bytes).map_err(|e| invalid(&e.to_string()))?;
-        // The same local-filename rule the other template descriptors use.
-        content.template =
-            crate::startup_snapshot::embedded_bytes(directory, &content.template_file, "", 4096)?;
-        let t = &content.template;
-        if t.len() != 334
-            || t[..4] != [35, 0, 2, 0]
-            || hash(t) != content.template_sha256
-            || [73, 81, 85, 106, 163]
-                .iter()
-                .any(|&o| t[o..o + 4] != [0; 4])
-            || t[224] != 1
-            || t[133..137] != 100_i32.to_le_bytes()
-        {
-            return Err(invalid("unsupported encounter NPC template"));
-        }
-        if content.schema_version != 1
-            || content.dungeons.is_empty()
-            || content.dungeons.len() > 4
-            || content.world_enemies.len() > 32
-        {
-            return Err(invalid("invalid encounter content bounds"));
-        }
-        validate_zone(&content.world)?;
-        let mut ids = BTreeSet::new();
-        let mut guids = BTreeSet::new();
-        for a in &content.world_enemies {
-            validate_actor(a)?;
-            if !guids.insert(a.guid) {
-                return Err(invalid("duplicate actor GUID"));
-            }
-        }
-        for d in &content.dungeons {
-            if d.id == 0
-                || !ids.insert(d.id)
-                || d.title_id <= 0
-                || d.description_id <= 0
-                || d.objective_id <= 0
-                || d.enemies.is_empty()
-                || d.enemies.len() > 32
-                || d.reward_coins > 1_000_000
-                || d.reward_items.len() > 16
-                || d.reward_items
-                    .iter()
-                    .any(|(id, n)| *id <= 0 || *n == 0 || *n > 10000)
-            {
-                return Err(invalid("invalid dungeon content"));
-            }
-            validate_zone(&d.zone)?;
-            if let Some(guide) = &d.guide {
-                validate_actor(guide)?;
-                if !guids.insert(guide.guid) {
-                    return Err(invalid("duplicate actor GUID"));
-                }
-            }
-            for a in &d.enemies {
-                validate_actor(a)?;
-                if !guids.insert(a.guid) {
-                    return Err(invalid("duplicate actor GUID"));
-                }
-            }
-        }
-        let content_hash = hash(&bytes);
-        for a in (content.world_enemies.iter_mut())
-            .chain(content.dungeons.iter_mut().flat_map(|d| &mut d.enemies))
-        {
-            scale.scale_world_enemy(a);
-        }
-        let mut state = state;
-        if let Some(state) = state.as_mut() {
-            // Saves from before battles were kept out of `rewarded` can hold
-            // an overworld battle id (field_battles.json loads later). The
-            // content hash below still pins the opening content, so an unknown
-            // id here can only be such a battle: drop it rather than refuse
-            // the login.
-            state.rewarded.retain(|id| ids.contains(id));
-        }
-        let mut state = state.unwrap_or_else(|| EncounterState {
-            version: 1,
-            content_sha256: content_hash.clone(),
-            active: None,
-            world_stage: 0,
-            world_enemies: content.world_enemies.iter().map(enemy_state).collect(),
-            player_health: scale.player_base_health(),
-            rewarded: BTreeSet::new(),
-            next_instance_id: 1,
-        });
-        // (R) A world knockout is held in memory and saved as zero health; the
-        // respawn window is not persisted, so a reload wakes the character.
-        if state.active.is_none() && state.player_health == 0 {
-            state.player_health = scale.player_base_health();
-        }
-        if state.version != 1
-            || state.content_sha256 != content_hash
-            || state.player_health > PLAYER_HEALTH_CAP
-            || state.next_instance_id <= 0
-            || state.rewarded.iter().any(|id| !ids.contains(id))
-        {
-            return Err(invalid("incompatible encounter state"));
-        }
-        restore_enemies(&mut state.world_enemies, &content.world_enemies)?;
-        let mut state = state;
-        let mut dropped_return = None;
-        if state
-            .active
-            .as_ref()
-            .is_some_and(|a| !content.dungeons.iter().any(|d| d.id == a.encounter_id))
-        {
-            // The character is saved in the battle arena: send it back to
-            // where the battle started (see take_dropped_return).
-            dropped_return = state.active.as_ref().map(|a| a.return_location.clone());
-            // Overworld battles are not in encounters.json (they come from
-            // field_battles.json after load). A save taken mid-battle returns
-            // the player to the world at full health instead of failing.
-            state.active = None;
-            state.player_health = scale.player_base_health();
-        }
-        if let Some(a) = &mut state.active {
-            let d = content
-                .dungeons
-                .iter()
-                .find(|d| d.id == a.encounter_id)
-                .ok_or_else(|| invalid("unknown saved encounter"))?;
-            a.return_location.validate()?;
-            if a.return_location.zone_id != content.world.zone_id
-                || a.instance_id <= 0
-                || a.instance_id >= state.next_instance_id
-            {
-                return Err(invalid("invalid encounter return/instance"));
-            }
-            restore_enemies(&mut a.enemies, &d.enemies)?;
-            let cleared = a.enemies.iter().all(|e| e.health == 0);
-            if (a.phase == EncounterPhase::Won
-                && (!cleared || !state.rewarded.contains(&d.id) || state.player_health == 0))
-                || (a.phase == EncounterPhase::Lost && state.player_health != 0)
-                || (matches!(a.phase, EncounterPhase::Fighting | EncounterPhase::Loading)
-                    && (cleared || state.player_health == 0))
-            {
-                return Err(invalid("inconsistent encounter phase"));
-            }
-        }
-        let mut engine = Self {
-            content: Arc::new(content),
-            state,
-            last_attack: None,
-            last_tick: None,
-            field_sim: FieldSim::default(),
-            arena: ArenaSim::default(),
-            dropped_return,
-            energy: rules.energy.max,
-            rules,
-            run: director::RunSlot::default(),
-            wire_state: Box::default(),
-            kit_state: Box::default(),
-            brain_state: Box::default(),
-            fight_state: Box::default(),
-            energy_regen_at: 0,
-            heal_over_time: None,
-            max_health: scale.player_base_health(),
-            scale,
-            damage_scale: 1.0,
-            crit_percent: 0,
-            crit_seed: 0x5eed_c417_0000_0001,
-            god: false,
-            fight_log: Vec::new(),
-            ability_ready: BTreeMap::new(),
-            last_weapon_refusal: None,
-            skills: SkillEffects::default(),
-            player_profile: 0,
-            job_level: 1,
-            armed: false,
-            results_presented: false,
-            shared_fields: None,
-            shared_sender: None,
-            field_combat: false,
-            field_grace_until: 0,
-            knocked_out_at: None,
-            paid_revive_cost: revive::RETAIL_REVIVE_COST,
-            battles: Vec::new(),
-            pending_battle: None,
-            terrain: None,
-            behaviour_presets: BTreeMap::new(),
-            behaviour_of: Arc::default(),
-            power_ups: None,
-            power_up_rng: None,
-            pickups: Vec::new(),
-            next_pickup: 0,
-            held_power_up: None,
-            field_rewards: Arc::new(field_rewards::FieldKillRewards::load(directory)?),
-            pickup_zone: None,
-            pickup_instance: None,
-        };
-        engine.load_wire(directory)?;
-        engine.load_scale(directory)?;
-        engine.load_kits(directory)?;
-        engine.load_fights(directory)?;
-        engine.load_brains(directory)?;
-        Ok(engine)
-    }
-
     /// Load `power_ups.json` (also a hot reload). A bad file is an `Err` and
     /// the previous tables stay in force.
     pub fn load_power_ups(&mut self, path: &Path) -> io::Result<()> {
         let power_ups = PowerUps::load(path)?;
+        let statuses = &self.skills.kit.statuses;
+        if statuses.ids().next().is_some() {
+            for id in power_ups.kinds.values().filter_map(|kind| kind.status.as_deref()) {
+                if statuses.row(id).is_none() {
+                    return Err(invalid(&format!("unknown power-up status {id}")));
+                }
+            }
+        }
         if self.power_up_rng.is_none() {
             self.power_up_rng = Some(Rng::from_entropy()?);
         }
@@ -1168,7 +1048,12 @@ impl EncounterEngine {
                 continue;
             }
             standing.sort_by_key(|(_, _, shielded)| *shielded);
-            let (guid, position, _) = standing[0];
+            let (guid, position, shielded) = standing[0];
+            // Debug victory runs without arena ticks. Skip only the revival wait, not shields.
+            if shielded && let Some(memory) = self.arena.brains.get_mut(&guid) {
+                memory.down_until = 0;
+                memory.prone = false;
+            }
             self.last_attack = None;
             let out = self.strike(guid, position, f32::MAX, u32::MAX / 4, now_ms)?;
             skills::merge_skill_outcome(&mut total, out);
@@ -1182,7 +1067,7 @@ impl EncounterEngine {
     }
 
     fn world_stage_fighting(&self) -> bool {
-        self.content
+        self.content.opening_starters.is_empty() && self.content
             .world_enemies
             .iter()
             .zip(&self.state.world_enemies)
@@ -1191,6 +1076,9 @@ impl EncounterEngine {
 
     pub fn state(&self) -> &EncounterState {
         &self.state
+    }
+    pub(crate) fn take_material_node(&mut self, guid: u64) -> bool {
+        self.state.active.as_mut().is_some_and(|run| run.material_nodes.insert(guid))
     }
     pub fn world(&self) -> &ZoneTransition {
         &self.content.world
@@ -1208,10 +1096,34 @@ impl EncounterEngine {
                     .dungeon()
                     .map_or(self.content.world.zone_id, |d| d.zone.zone_id)
     }
+    pub(crate) fn pending_battle_matches(&self, inner: &[u8]) -> bool {
+        self.pending_battle
+            .is_some_and(|(battle, instance)| matches_battle_request(inner, battle, instance))
+    }
+
+    fn next_battle_instance(&self) -> i32 {
+        self.state.next_instance_id.max(self.fight_state.card_instance_floor)
+    }
+
+    fn retire_battle_instance(&mut self, instance: i32) {
+        // Never wrap to an old Go. At MAX, begin's checked increment refuses the run.
+        self.fight_state.card_instance_floor = instance.saturating_add(1);
+    }
+
+    pub(crate) fn cancel_battle_card(&mut self) {
+        if let Some((_, instance)) = self.pending_battle.take() {
+            self.retire_battle_instance(instance);
+            self.fight_state.dismissed_battle = None;
+        }
+        self.fight_state.card_from = None;
+    }
+
     pub fn reset_session(&mut self) {
+        self.cancel_battle_card();
         self.skills.clear();
         self.armed = false;
         self.results_presented = false;
+        self.fight_state.dismissed_battle = None;
         self.last_attack = None;
         self.last_tick = None;
         self.field_sim.attacks.clear();
@@ -1222,12 +1134,14 @@ impl EncounterEngine {
         self.pickups.clear();
     }
     fn dungeon(&self) -> Option<&Dungeon> {
-        self.state.active.as_ref().and_then(|a| {
-            self.content
-                .dungeons
-                .iter()
-                .find(|d| d.id == a.encounter_id)
-        })
+        self.dungeon_for(self.state.active.as_ref()?.encounter_id)
+    }
+
+    fn dungeon_for(&self, id: u32) -> Option<&Dungeon> {
+        self.fight_state.rehearsal.as_ref()
+            .map(|r| r.dungeon.as_ref())
+            .filter(|d| d.id == id)
+            .or_else(|| self.content.dungeons.iter().find(|d| d.id == id))
     }
 
     pub fn begin(
@@ -1246,33 +1160,26 @@ impl EncounterEngine {
         if return_location.zone_id != self.content.world.zone_id {
             return Err(invalid("encounter return must be the local world"));
         }
-        let d = self
-            .content
-            .dungeons
-            .iter()
-            .find(|d| d.id == id)
-            .ok_or_else(|| invalid("unknown encounter"))?;
+        let d = self.dungeon_for(id).ok_or_else(|| invalid("unknown encounter"))?;
         self.admit_battle(id)?;
-        let next = self
-            .state
-            .next_instance_id
+        let instance_id = self.next_battle_instance();
+        let next = instance_id
             .checked_add(1)
             .ok_or_else(|| invalid("encounter instance exhausted"))?;
-        // Every start (portal, quest, Go or simulator) consumes the open
-        // start screen; a later Go must not replay it.
         let enemies = self.fresh_enemies(d);
-        self.pending_battle = None;
+        let (zone, guided) = (d.zone.clone(), d.guide.is_some());
         self.state.active = Some(ActiveEncounter {
             encounter_id: id,
-            instance_id: self.state.next_instance_id,
+            instance_id,
             phase: EncounterPhase::Loading,
             return_location,
             enemies,
+            material_nodes: BTreeSet::new(),
             run_save: None,
         });
-        let (zone, guided) = (d.zone.clone(), d.guide.is_some());
         self.state.next_instance_id = next;
         self.state.player_health = self.max_health;
+        // All starts, including portal Play, retire any open preview.
         self.reset_session();
         self.fight_log.clear();
         let feedback = if guided {
@@ -1292,12 +1199,7 @@ impl EncounterEngine {
         if self.active() {
             return Vec::new();
         }
-        let fighting = self
-            .content
-            .world_enemies
-            .iter()
-            .zip(&self.state.world_enemies)
-            .any(|(a, s)| a.stages.contains(&self.state.world_stage) && s.health > 0);
+        let fighting = self.world_stage_fighting();
         let mut packets = vec![
             rules(fighting),
             combat_flag(132, 0, 0, fighting),
@@ -1312,8 +1214,12 @@ impl EncounterEngine {
             .zip(&self.state.world_enemies)
         {
             if a.stages.contains(&self.state.world_stage) && s.health > 0 {
-                packets.push(self.spawn(a, s.position, 0));
-                packets.extend(enemy_health(a.guid, s.health, a.max_health));
+                if self.content.opening_starters.contains_key(&a.guid) {
+                    packets.push(wire::spawn_starter(&self.content.template, a, s.position));
+                } else {
+                    packets.push(self.spawn(a, s.position, 0));
+                    packets.extend(enemy_health(a.guid, s.health, a.max_health));
+                }
                 active.push(a.guid);
             }
         }
@@ -1324,13 +1230,11 @@ impl EncounterEngine {
     }
 
     pub fn set_world_stage(&mut self, stage: u32) -> EncounterOutcome {
+        let stage = self.fight_state.doors.world_stage(stage);
         if self.state.world_stage == stage {
             return EncounterOutcome::default();
         }
-        let mut outcome = EncounterOutcome {
-            changed: true,
-            ..Default::default()
-        };
+        let mut outcome = EncounterOutcome { changed: true, ..Default::default() };
         if !self.active() {
             for a in &self.content.world_enemies {
                 if a.stages.contains(&self.state.world_stage) && !a.stages.contains(&stage) {
@@ -1345,6 +1249,7 @@ impl EncounterEngine {
 
     pub fn on_zone_ready(&mut self, _profile_id: i32, now_ms: u64) -> io::Result<EncounterOutcome> {
         let Some(active) = self.state.active.as_mut() else {
+            self.cancel_battle_card();
             let mut replies = self.world_initialization();
             replies.extend(self.field_initialization());
             if self.state.player_health == 0 {
@@ -1397,26 +1302,47 @@ impl EncounterEngine {
             out.replies.push(self.spawn(guide, guide.position, 2));
             guids.push(guide.guid);
         }
+        let mut deferred_bars = false;
         for (a, s) in d.enemies.iter().zip(&active.enemies) {
             if s.health > 0 && !s.dormant {
                 out.replies.push(self.spawn(a, s.position, 0));
                 out.replies.extend(enemy_health(a.guid, s.health, a.max_health));
                 guids.push(a.guid);
-                if a.boss {
+                if a.shows_boss_bar(s.health) {
+                    if a.boss_bar_hit_to_results && self.arena.lead_boss.is_some_and(|lead| lead != a.guid) {
+                        deferred_bars = true;
+                    } else {
+                        out.replies.push(boss_display(a.guid, true));
+                    }
+                }
+            }
+        }
+        if deferred_bars {
+            for (a, s) in d.enemies.iter().zip(&active.enemies) {
+                if a.boss_bar_hit_to_results && Some(a.guid) != self.arena.lead_boss
+                    && !s.dormant && s.health > 0 && a.shows_boss_bar(s.health)
+                {
                     out.replies.push(boss_display(a.guid, true));
                 }
             }
         }
         // L1213: the talk cursor only when a guide leads the list; without one, the first enemy
         // took the talk cursor.
-        out.replies.push(instance_relevance(&guids, d.guide.is_some()));
-        if !self.run_goals(&mut out) {
-            let (count, goal) = goal_progress(d, active);
+        out.replies.extend(instance_relevance(&guids, d.guide.is_some()));
+        let directed = self.run_goals(&mut out);
+        if !directed {
+            let (count, goal) = if d.completion_only {
+                (i32::from(active.phase == EncounterPhase::Won), 1)
+            } else {
+                goal_progress(d, active)
+            };
             out.replies.extend(card::goal_opened(&card::goal_row(d.objective_id, false, goal)));
             out.replies.extend(card::goal_counted(d.objective_id, count));
         }
         if active.phase == EncounterPhase::Won {
-            out.replies.extend(card::goal_met(d.objective_id));
+            if !directed {
+                out.replies.extend(card::goal_met(d.objective_id, OBJECTIVE_AWARD_SCORE));
+            }
             out.replies.push(game_over(true, active.instance_id, d.id));
         } else if active.phase == EncounterPhase::Lost {
             out.replies.push(game_over(false, active.instance_id, d.id));
@@ -1463,6 +1389,21 @@ impl EncounterEngine {
             if inner.len() < 3 {
                 return Err(invalid("truncated minigame request"));
             }
+            // 41/121 calls HUD:showMain while IsInHub is still true. Only after
+            // removal can MiniMap:Configure enable Atlas. The ack names the encounter,
+            // not the instance; don't disturb results or a newly opened card.
+            if inner[2] == 7 && inner.len() == 15 && inner[7..] == [0xff; 8]
+                && let Some(battle) = self.fight_state.dismissed_battle
+                && crate::le::u32(inner, 3) == Some(battle)
+            {
+                self.fight_state.dismissed_battle = None;
+                if self.pending_battle.is_none() && !self.active() {
+                    return Ok(EncounterOutcome {
+                        replies: vec![crate::base_ui::execute_script("MiniMap.Configure", &[])?],
+                        ..Default::default()
+                    });
+                }
+            }
             // Game-start ack, end-screen/exit: only our exact active state is accepted.
             if inner[2] == 5 {
                 if inner.len() != 15 {
@@ -1493,7 +1434,7 @@ impl EncounterEngine {
                     self.exit()
                 } else {
                     // Closing the start screen releases its pending Go.
-                    self.pending_battle = None;
+                    self.cancel_battle_card();
                     Ok(EncounterOutcome::default())
                 }
             }
@@ -1505,19 +1446,11 @@ impl EncounterEngine {
                 }
 
                 if let Some(a) = &self.state.active {
-                    // Ui.LeaveMiniGameOrEncounter and Ui.QuitMiniGame leave
-                    // the first header int zero and send the launch instance
-                    // in the second (native 008A31A0 / 009BD240).
-                    let encounter = crate::le::u32(inner, 4);
-                    if (encounter == Some(0) || encounter == Some(a.encounter_id))
-                        && crate::le::i32(inner, 8) == Some(a.instance_id)
-                    {
+                    if matches_battle_request(inner, a.encounter_id, a.instance_id) {
                         return self.leave(now_ms);
                     }
-                }
-                if self.state.active.is_none() {
-                    // Leaving the start screen releases its pending Go.
-                    self.pending_battle = None;
+                } else if self.pending_battle_matches(inner) {
+                    self.cancel_battle_card();
                 }
                 Ok(EncounterOutcome::default())
             }
@@ -1651,7 +1584,7 @@ impl EncounterEngine {
                 .field_sim
                 .enemies
                 .iter()
-                .find(|f| f.present && f.actor.guid == guid && f.motion != FieldMotion::Returning)
+                .find(|f| f.present && f.actor.guid == guid && !f.is_starter() && f.motion != FieldMotion::Returning)
                 .map(|f| (&f.actor, &f.state));
         }
         if let Some(active) = &self.state.active {
@@ -1668,12 +1601,13 @@ impl EncounterEngine {
                 .world_enemies
                 .iter()
                 .zip(&self.state.world_enemies)
-                .find(|(a, _)| a.guid == guid && a.stages.contains(&self.state.world_stage))
+                .find(|(a, _)| a.guid == guid && a.stages.contains(&self.state.world_stage)
+                    && !self.content.opening_starters.contains_key(&guid))
                 .or_else(|| {
                     self.field_sim
                         .enemies
                         .iter()
-                        .find(|f| f.present && f.actor.guid == guid)
+                        .find(|f| f.present && f.actor.guid == guid && !f.is_starter())
                         .map(|f| (&f.actor, &f.state))
                 })
         }
@@ -1694,228 +1628,6 @@ impl EncounterEngine {
             return Ok(EncounterOutcome::default());
         }
         self.basic_strike(guid, position, profile_id, slot, now_ms)
-    }
-
-    /// One hit on `guid` within `range` for `damage`: the basic attack and the
-    /// job abilities share it (summon, shield, defeat and win handling).
-    fn strike(
-        &mut self,
-        guid: u64,
-        position: [f32; 3],
-        range: f32,
-        damage: u32,
-        now_ms: u64,
-    ) -> io::Result<EncounterOutcome> {
-        self.strike_damage(guid, position, range, damage, now_ms, true)
-    }
-
-    fn strike_damage(
-        &mut self,
-        guid: u64,
-        position: [f32; 3],
-        range: f32,
-        damage: u32,
-        now_ms: u64,
-        swing: bool,
-    ) -> io::Result<EncounterOutcome> {
-        self.strike_landed(guid, position, range, damage, now_ms, swing).map(|(out, _)| out)
-    }
-
-    fn strike_landed(
-        &mut self,
-        guid: u64,
-        position: [f32; 3],
-        range: f32,
-        damage: u32,
-        now_ms: u64,
-        swing: bool,
-    ) -> io::Result<(EncounterOutcome, bool)> {
-        self.skills.expire(now_ms);
-        if self.state.player_health == 0 {
-            return Ok((EncounterOutcome::default(), false));
-        }
-        // (R) Evading field actors cannot be damaged or re-aggroed by attacks
-        // (including an old DoT); return-home healing must finish first.
-        if self
-            .field_sim
-            .enemies
-            .iter()
-            .any(|f| f.actor.guid == guid && f.motion == FieldMotion::Returning)
-        {
-            return Ok((EncounterOutcome::default(), false));
-        }
-        let Some((a, s)) = self.enemy(guid) else {
-            return Ok((EncounterOutcome::default(), false));
-        };
-        if s.health == 0
-            || distance(position, s.position) > range
-            || swing
-                && self
-                    .last_attack
-                    .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
-        {
-            return Ok((EncounterOutcome::default(), false));
-        }
-        let (definition, max_health, boss) = (a.definition_id, a.max_health, a.boss);
-        let level = a.level;
-        let target_name = a.name.clone();
-        let drop_table = a.power_up_table.clone();
-        let health = s.health;
-        let killed_at = s.position;
-        // A summoner is shielded while its minions stand: clear them first.
-        let damage = if self.shielded(guid) {
-            0
-        } else {
-            self.skills.damage(guid, damage)
-        };
-        let critical = damage > 0 && self.roll_crit();
-        let damage = if critical {
-            (f64::from(damage)
-                * (self.rules.crit_multiplier() + f64::from(self.skills.crit_damage_bonus())))
-                as u32
-        } else {
-            damage
-        };
-        let dealt = damage.min(health);
-        let hp = health - dealt;
-        if let (Some(member), true) = (self.arena.acting, dealt > 0) {
-            self.arena.last_hit.insert(guid, member);
-        }
-        self.add_threat(guid, dealt);
-        self.skills.wake(guid, dealt);
-        if let (Some(sender), true) = (self.shared_sender, dealt > 0) {
-            self.field_sim
-                .kills
-                .hits
-                .entry(guid)
-                .or_default()
-                .insert(sender, now_ms);
-        }
-        if self.active() {
-            if !self.armed {
-                self.last_tick = Some(now_ms);
-            }
-            self.armed = true;
-        }
-        if swing {
-            self.last_attack = Some(now_ms);
-        }
-        let field_index = if self.state.active.is_none() {
-            self.field_sim
-                .enemies
-                .iter()
-                .position(|f| f.present && f.actor.guid == guid)
-        } else {
-            None
-        };
-        if let Some(i) = field_index {
-            self.field_sim.enemies[i].state.health = hp;
-            self.field_sim.enemies[i].motion = FieldMotion::Chasing;
-        } else {
-            let states = if let Some(active) = &mut self.state.active {
-                &mut active.enemies
-            } else {
-                &mut self.state.world_enemies
-            };
-            let Some(target) = states.iter_mut().find(|s| s.guid == guid) else {
-                return Err(invalid("unknown encounter enemy"));
-            };
-            target.health = hp;
-        }
-        self.log_fight(
-            now_ms,
-            if critical { "crit" } else { "hit" },
-            "you",
-            &target_name,
-            i64::from(dealt),
-        );
-        if hp == 0 {
-            self.log_fight(now_ms, "defeat", "you", &target_name, 0);
-        }
-        let mut out = EncounterOutcome {
-            changed: true,
-            replies: self.player_hit_packets(wire::PlayerHit {
-                attacker: self.me(),
-                target: guid,
-                dealt,
-                health: hp,
-                max_health,
-                critical,
-                swing,
-                ..Default::default()
-            }),
-            ..Default::default()
-        };
-        self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
-        // The brain may keep an enemy at zero health alive (`acts::Death`); then nothing below runs.
-        let death = if hp == 0 {
-            self.enemy_died(guid, now_ms, &mut out)
-        } else {
-            acts::Death::Survive
-        };
-        if death != acts::Death::Survive {
-            self.skills.forget_target(guid);
-            if self.shared_sender.is_none() && death == acts::Death::Die {
-                let delay = self.rules.death_delay(field_index.is_some());
-                out.replies.push(self.enemy_death_packet(guid, delay));
-            }
-            if boss {
-                out.replies.push(boss_display(guid, false));
-            }
-            // T256: the shared field also credits the killer's own quests.
-            self.record_kill(definition, guid, boss, false, &mut out);
-            self.arena.forget(guid);
-            // A director run owns its goals and its win; without one the single legacy goal runs.
-            let directed = self.run_kill(guid, now_ms, &mut out);
-            if let Some(i) = field_index {
-                self.field_sim.moving.remove(&guid);
-                self.field_sim.attacks.remove(&guid);
-                let f = &mut self.field_sim.enemies[i];
-                f.respawn_at = Some(now_ms.saturating_add(f.respawn_ms));
-            } else if let (Some(active), Some(d)) = (&self.state.active, self.dungeon()) {
-                let (count, goal) = goal_progress(d, active);
-                if !directed {
-                    out.replies.extend(card::goal_counted(d.objective_id, count));
-                }
-                if !directed && count >= goal && !self.next_round(now_ms) {
-                    self.win_run(now_ms, &mut out);
-                }
-            } else if !self.world_stage_fighting() && !self.field_combat {
-                out.replies.extend([
-                    rules(false),
-                    combat_flag(132, 0, 0, false),
-                    combat_flag(133, 0, 0, false),
-                ]);
-            }
-        }
-        if death != acts::Death::Survive {
-            let hitters = self.field_sim.kills.hits.remove(&guid).unwrap_or_default();
-            // A won encounter is over: its zone is about to close, nothing to pick up.
-            if self
-                .state
-                .active
-                .as_ref()
-                .is_none_or(|a| a.phase == EncounterPhase::Fighting)
-            {
-                let reward =
-                    field_index.and_then(|_| self.field_rewards.reward_for(definition, level));
-                let engaged = field_index.and_then(|i| self.field_sim.enemies[i].target);
-                self.pace_heal_drop(guid, killed_at, now_ms, &mut out);
-                self.credit_field_kill(
-                    drop_table.as_deref(),
-                    reward,
-                    definition,
-                    guid,
-                    killed_at,
-                    now_ms,
-                    hitters,
-                    engaged,
-                    &mut out,
-                );
-            }
-        }
-        self.present_results(now_ms, &mut out);
-        Ok((out, dealt > 0))
     }
 
     pub fn tick(
@@ -2001,6 +1713,8 @@ impl EncounterEngine {
                 &mut out,
             );
         }
+        // Enemy swings can be shared, but each member owns their poison and its clock.
+        total_damage = total_damage.saturating_add(self.skills.kit.book.poison_damage(now_ms));
         self.take_enemy_damage(total_damage, now_ms, &mut out);
         if self.arena.acting.is_none() {
             self.react_to_arena_hits(now_ms, &mut out)?;
@@ -2038,7 +1752,22 @@ impl EncounterEngine {
         }
     }
 
+    fn close_fight_bars(&self, active: &ActiveEncounter, replies: &mut Vec<Vec<u8>>) {
+        let Some(d) = self.dungeon_for(active.encounter_id) else { return };
+        for (actor, state) in d.enemies.iter().zip(&active.enemies) {
+            if !state.dormant && actor.shows_boss_bar(state.health)
+                && (actor.boss_bar_hit_to_results || (active.phase == EncounterPhase::Lost && state.health > 0))
+            {
+                replies.push(boss_display(actor.guid, false));
+            }
+        }
+    }
+
     pub fn exit(&mut self) -> io::Result<EncounterOutcome> {
+        self.exit_to_world(false)
+    }
+
+    fn exit_to_world(&mut self, native_quit: bool) -> io::Result<EncounterOutcome> {
         let Some(a) = self.state.active.take() else {
             return Ok(EncounterOutcome::default());
         };
@@ -2047,7 +1776,6 @@ impl EncounterEngine {
         zone.zone_id = a.return_location.zone_id;
         zone.position = a.return_location.position;
         zone.rotation = a.return_location.rotation;
-        let remove_state = left_unfinished(a.instance_id, a.encounter_id);
         let results_presented = self.results_presented;
         let mut replies = vec![
             rules(false),
@@ -2055,23 +1783,44 @@ impl EncounterEngine {
             combat_flag(133, a.encounter_id, a.instance_id, false),
         ];
         if !results_presented {
-            replies.extend(remove_state);
+            self.close_fight_bars(&a, &mut replies);
+            // A guide or server exit lacks QuitMiniGame's no-score flag; unlink
+            // first there so 39/19 cannot open a results screen during zoning.
+            if !native_quit {
+                replies.push(wire::terminate(a.encounter_id, a.instance_id));
+            }
+            replies.extend(left_unfinished(a.instance_id, a.encounter_id));
         }
-        replies.push(player_hp(self.max_health, self.max_health));
-        if self.state.player_health == 0 {
+        if native_quit {
+            // 39/19 enters leave state 5 even without a row (009bf190). Finish
+            // with 41/121: reset the manager (009bef50) and unlink the combat
+            // row MyStuffBrowser reads via GetMinigameType (00c468c0, column 4).
+            replies.push(wire::terminate(a.encounter_id, a.instance_id));
+        }
+        self.release_player_statuses(&mut replies);
+        let was_down = self.state.player_health == 0;
+        let rehearsal = self.in_rehearsal();
+        if rehearsal {
+            self.end_rehearsal();
+            replies.push(crate::abilities::build_energy(self.energy, self.energy_max()));
+        } else {
+            self.state.player_health = self.max_health;
+        }
+        replies.push(player_hp(self.state.player_health, self.max_health));
+        if was_down {
             // A lost run left the player knocked out: they leave standing (L1236).
             replies.push(self.knockout_state(false));
         }
         self.remove_pickups(&mut replies);
         // A73: the Goals panel keeps a left battle's rows unless told to clear.
         replies.extend(crate::minigame::goal_panel_clear_packets());
-        self.state.player_health = self.max_health;
         self.reset_session();
         self.run_closed();
+        let completed = a.phase == EncounterPhase::Won && !rehearsal;
         Ok(EncounterOutcome {
             changed: true,
             zoning: Some(zone),
-            completed: (a.phase == EncounterPhase::Won).then_some(a.encounter_id),
+            completed: completed.then_some(a.encounter_id),
             replies,
             ..Default::default()
         })
@@ -2090,8 +1839,10 @@ impl EncounterEngine {
         a.enemies = enemies;
         a.phase = EncounterPhase::Loading;
         self.fight_state.lost_since = None;
+        let mut replies = Vec::new();
+        self.release_player_statuses(&mut replies);
         let stood_up = (self.state.player_health == 0).then(|| self.knockout_state(false));
-        let mut replies: Vec<Vec<u8>> = stood_up.into_iter().collect();
+        replies.extend(stood_up);
         self.remove_pickups(&mut replies);
         // A73: the retry's 47/1 rows would be skipped as known ids, keeping the old counts.
         replies.extend(crate::minigame::goal_panel_clear_packets());

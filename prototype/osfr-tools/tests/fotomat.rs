@@ -263,6 +263,9 @@ fn login_time_request_is_handled_or_dropped_cleanly() {
     assert_eq!(fresh.snapshot(), before);
 }
 
+#[path = "common/portrait_png.rs"]
+mod portrait_png;
+
 /// L071: an uploaded portrait is the image of the 156/3, for whoever may see the character and
 /// nobody else; a provider with no upload still answers an empty image.
 #[test]
@@ -271,7 +274,7 @@ fn an_uploaded_portrait_is_the_image_of_the_reply() {
     let root = std::env::temp_dir().join(format!("osfr-fotomat-portraits-{}", std::process::id()));
     let folder = root.join(VISIBLE_GUID.to_string());
     std::fs::create_dir_all(&folder).unwrap();
-    let image = b"rebuilt portrait bytes".to_vec();
+    let image = portrait_png::png((180, 330), 6, 0, &[]);
     std::fs::write(folder.join("portrait.png"), &image).unwrap();
     let body = fotomat::request_body(VISIBLE_GUID, "Portrait");
     assert_eq!(body, request(VISIBLE_GUID, "Portrait"));

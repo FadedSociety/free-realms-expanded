@@ -16,9 +16,8 @@
 //! Reconstructed (R): the level tables were the live server's and never shipped; `tower_defense.json` resolves
 //! Sanctuary's authored tables (BubbaJoeX fork, AGPL-3.0, credited) per game. A win needs every stage reported
 //! in order and lives left, else the server settles a loss; the score is the client's (quest credit stays
-//! id-only); a win also needs `min_stage_ms` per stage since the data went out (the next-wave button re-arms
-//! only once a wave is cleared, `TD_Game.as` 1002-1015, so a real game cannot be faster); a win pays the
-//! content's `win_coins`.
+//! id-only). The `min_stage_ms` floor runs from stage 0 to the last stage, not through the time spent
+//! waiting to start or submit a result. A win pays the content's `win_coins`.
 use crate::{
     minigame::{
         self, Activity, ActivityFinish, Goal, MinigameRuns, RunMode, RunOutcome, RunSpec, RunState,
@@ -285,13 +284,62 @@ struct Level {
 struct Play {
     game_id: i32,
     started_ms: u64,
-    /// When the level rows went out (`FRServer_ReadyForGameData` answered).
-    data_sent_ms: Option<u64>,
-    /// The last stage the movie moved past (`FRServer_CompletedStage`); `None` before the first wave.
-    stage: Option<u32>,
+    data_sent: bool,
+    waves: Waves,
     lives: u32,
     /// The last accepted running total.
     score: f64,
+}
+
+/// `TD_Game.nextLevel` reports 0 on launch and the map's stage count immediately before
+/// `GameWon`. Repeating the current report is harmless, but a gap or rewind cannot be
+/// repaired by replaying the missing reports before asking for a payout.
+#[derive(Clone, Copy, Debug)]
+enum Waves {
+    Waiting,
+    Running { stage: u32, started_ms: u64 },
+    Cleared,
+    Invalid(&'static str),
+}
+
+impl Waves {
+    fn report(
+        &mut self,
+        next: Option<u32>,
+        stages: u32,
+        min_stage_ms: u32,
+        now_ms: u64,
+    ) -> TdOutcome {
+        *self = match (*self, next) {
+            (Self::Waiting, Some(0)) => Self::Running {
+                stage: 0,
+                started_ms: now_ms,
+            },
+            (Self::Running { stage, .. }, Some(n)) if n == stage => return TdOutcome::ack(),
+            (Self::Running { stage, started_ms }, Some(n)) if n == stage + 1 => {
+                // Check the whole interval: neighbouring reports may arrive in one network batch.
+                if n < stages {
+                    Self::Running {
+                        stage: n,
+                        started_ms,
+                    }
+                } else if now_ms.saturating_sub(started_ms)
+                    < u64::from(stages) * u64::from(min_stage_ms)
+                {
+                    Self::Invalid("a win faster than its stages allow")
+                } else {
+                    Self::Cleared
+                }
+            }
+            (Self::Cleared, Some(n)) if n == stages => return TdOutcome::ack(),
+            (Self::Invalid(reason), _) => return TdOutcome::refused(reason),
+            _ => Self::Invalid("a stage out of order"),
+        };
+        match *self {
+            Self::Invalid(reason) => TdOutcome::refused(reason),
+            _ => TdOutcome::ack(),
+        }
+    }
 }
 
 /// What the open game's goals have counted, and which are settled.
@@ -370,7 +418,7 @@ pub struct TdOutcome {
     pub accepted: bool,
     pub changed: bool,
     pub replies: Vec<Vec<u8>>,
-    /// Why a client report was refused (nothing changed) or a reported win was overruled.
+    /// Why a client report was refused or a reported win was overruled.
     pub refused: Option<&'static str>,
     /// A won game's payout, to adopt before sending `reward_packets`, as for checkers.
     pub reward_packets: Vec<Vec<u8>>,
@@ -488,8 +536,8 @@ impl TowerDefense {
         self.play = Some(Play {
             game_id,
             started_ms: 0,
-            data_sent_ms: None,
-            stage: None,
+            data_sent: false,
+            waves: Waves::Waiting,
             lives,
             score: 0.0,
         });
@@ -497,8 +545,8 @@ impl TowerDefense {
     }
 
     /// One client packet while a run is open, where a won game pays the content's coins to `payer` (player
-    /// guid and reward state); `None` for a packet that is not this run's. A refused or stale packet changes
-    /// nothing; a malformed one is an error.
+    /// guid and reward state); `None` for a packet that is not this run's. Invalid wave order disqualifies
+    /// only the matching run. A malformed packet is an error.
     pub fn route_with(
         &mut self,
         packet: &[u8],
@@ -577,7 +625,7 @@ impl TowerDefense {
                 "the tower defense game is not being played",
             ));
         }
-        let Some(sent_ms) = play.data_sent_ms else {
+        if !play.data_sent {
             if fields.as_slice() != ["FRServer_ReadyForGameData"] {
                 return Ok(TdOutcome::refused("a report before the game's data"));
             }
@@ -585,32 +633,27 @@ impl TowerDefense {
             let replies = (level.texts.iter())
                 .map(|text| minigame::payload_packet(instance, play.game_id, text))
                 .collect::<io::Result<_>>()?;
-            play.data_sent_ms = Some(now_ms);
+            play.data_sent = true;
             self.play = Some(play);
             return Ok(TdOutcome {
                 accepted: true,
                 replies,
                 ..TdOutcome::default()
             });
-        };
-        let floor_ms = u64::from(stages) * u64::from(self.min_stage_ms);
+        }
         let number = |text: &str| text.parse::<u32>().ok();
         let mut out = match fields.as_slice() {
             ["FRServer_ReadyForGameData"] => TdOutcome::refused("the game's data was already sent"),
-            ["FRServer_CompletedStage", stage] => match (number(stage), play.stage) {
-                (Some(0), None) => {
-                    play.stage = Some(0);
-                    TdOutcome::ack()
-                }
-                (Some(next), Some(last))
-                    if (next == last || next == last + 1) && next <= stages =>
-                {
-                    play.stage = Some(next);
-                    TdOutcome::ack()
-                }
-                _ => TdOutcome::refused("a stage out of order"),
-            },
+            ["FRServer_CompletedStage", args @ ..] => {
+                let stage = match args {
+                    [stage] => number(stage),
+                    _ => None,
+                };
+                play.waves.report(stage, stages, self.min_stage_ms, now_ms)
+            }
             ["FRServer_LivesCount", left] => match number(left) {
+                // Both TD_Game and TD_SnowGame end on zero. A delayed count cannot revive that run.
+                Some(1..) if play.lives == 0 => TdOutcome::refused("no lives remain"),
                 Some(left) if left <= lives => {
                     play.lives = left;
                     TdOutcome::ack()
@@ -647,19 +690,16 @@ impl TowerDefense {
             | ["FRServer_MoneyEarned", _]
             | ["FRServer_PowerUpCollected" | "FRServer_PowerUpUsed"] => TdOutcome::ack(),
             ["FRServer_GameWon", total] => {
-                let verdict = checked_total(total, &play).and_then(|total| {
-                    let cleared = play.stage == Some(stages) && play.lives > 0;
-                    match (cleared, now_ms.saturating_sub(sent_ms) >= floor_ms) {
-                        (true, true) => Ok(total),
-                        (false, _) => Err("a win before every stage, or with no lives"),
-                        (true, false) => Err("a win faster than its stages allow"),
-                    }
-                });
+                let verdict = match play.waves {
+                    Waves::Cleared if play.lives > 0 => checked_total(total, &play),
+                    Waves::Invalid(reason) => Err(reason),
+                    _ => Err("a win before every stage, or with no lives"),
+                };
                 match verdict {
                     Ok(total) => {
+                        let mut won = self.settle(instance, &play, true, total, now_ms, payer)?;
                         // Bounded by `checked_total`; `as` floors a finite total.
                         let ticks = goal_ticks(&level.row.progress, &mut self.tally, total as u32, true);
-                        let mut won = self.settle(instance, &play, true, total, now_ms, payer)?;
                         won.replies.splice(0..0, ticks);
                         won
                     }
@@ -675,8 +715,9 @@ impl TowerDefense {
             }
             _ => TdOutcome::refused("not a Tower Defense message"),
         };
+        // Keep an invalid wave sequence even when this particular report was refused.
+        self.play = Some(play);
         if out.accepted {
-            self.play = Some(play);
             let ticks = goal_ticks(&level.row.progress, &mut self.tally, play.score as u32, false);
             out.replies.extend(ticks);
         }
@@ -884,12 +925,13 @@ mod tests {
 
     /// Reports every stage of a map, 0 to its last, as `TD_Game.nextLevel` does.
     fn clear_stages(td: &mut TowerDefense, instance: i32, stages: u32) {
+        let step_ms = u64::from(td.min_stage_ms);
         for stage in 0..=stages {
             let out = say(
                 td,
                 instance,
                 &format!("FRServer_CompletedStage\t{stage}"),
-                3_000,
+                3_000 + u64::from(stage) * step_ms,
             );
             assert!(out.accepted, "stage {stage}");
         }
@@ -991,7 +1033,6 @@ mod tests {
         let mut td = TowerDefense::new(&content()).unwrap();
         let instance = start(&mut td, 250);
         for report in [
-            "FRServer_CompletedStage\t1",
             "FRServer_LivesCount\t99",
             "FRServer_ScoreSet\t-4",
             "FRServer_ScoreSet\tNaN",
@@ -1028,8 +1069,9 @@ mod tests {
         let instance = start(&mut td, 150);
         let stages = td.levels[&150].stages;
         clear_stages(&mut td, instance, stages);
-        assert!(say(&mut td, instance, "FRServer_LivesCount\t0", 5_000).accepted);
-        let none_left = say(&mut td, instance, "FRServer_GameWon\t10", 6_000);
+        assert!(say(&mut td, instance, "FRServer_LivesCount\t0", 54_000).accepted);
+        assert!(say(&mut td, instance, "FRServer_LivesCount\t1", 54_100).refused.is_some());
+        let none_left = say(&mut td, instance, "FRServer_GameWon\t10", 55_000);
         assert_eq!(texts(&none_left), ["OnGameLostMsg"]);
 
         let mut td = TowerDefense::new(&content()).unwrap();
@@ -1050,9 +1092,11 @@ mod tests {
         let early = say(&mut td, instance, "FRServer_ScoreSet\t5", 1_100);
         assert!(early.refused.is_some(), "a report before the data");
         assert!(say(&mut td, instance, "FRServer_ReadyForGameData", 2_000).accepted);
-        let stages = td.levels[&352].stages;
-        clear_stages(&mut td, instance, stages);
-        let burst = say(&mut td, instance, "FRServer_GameWon\t100", 2_500);
+        // Waiting before wave zero or after the last wave doesn't legitimize a burst.
+        for stage in 0..=td.levels[&352].stages {
+            say(&mut td, instance, &format!("FRServer_CompletedStage\t{stage}"), 60_000);
+        }
+        let burst = say(&mut td, instance, "FRServer_GameWon\t100", 120_000);
         assert_eq!(burst.refused, Some("a win faster than its stages allow"));
         assert_eq!(texts(&burst), ["OnGameLostMsg"]);
 
@@ -1062,21 +1106,69 @@ mod tests {
         clear_stages(&mut td, instance, stages);
         let past = format!("FRServer_CompletedStage\t{}", stages + 1);
         assert!(
-            say(&mut td, instance, &past, 4_000).refused.is_some(),
+            say(&mut td, instance, &past, 14_000).refused.is_some(),
             "past the last stage"
         );
-        assert!(say(&mut td, instance, "FRServer_ScoreSet\t800", 4_000).accepted);
+        assert!(say(&mut td, instance, "FRServer_ScoreSet\t800", 14_000).accepted);
         assert!(
-            say(&mut td, instance, "FRServer_ScoreSet\t799.6", 4_100).accepted,
+            say(&mut td, instance, "FRServer_ScoreSet\t799.6", 14_100).accepted,
             "rounding slack"
         );
-        let lost = say(&mut td, instance, "FRServer_GameLost\t812", 5_000);
+        let lost = say(&mut td, instance, "FRServer_GameLost\t812", 15_000);
         assert_eq!(texts(&lost), ["OnGameLostMsg"]);
         let screen = result(&lost).expect("the result screen");
         assert_eq!(
             (screen[15], &screen[24..28]),
             (0, &812_i32.to_le_bytes()[..])
         );
+    }
+
+    #[test]
+    fn a_bad_wave_cannot_be_repaired_by_a_complete_replay() {
+        let mut td = TowerDefense::new(&content()).unwrap();
+        for report in [
+            "FRServer_CompletedStage\t1",
+            "FRServer_CompletedStage\t-1",
+            "FRServer_CompletedStage\t0\t1",
+        ] {
+            let id = start(&mut td, 350);
+            assert!(say(&mut td, id, report, 2_500).refused.is_some());
+            for stage in 0..=10 {
+                let text = format!("FRServer_CompletedStage\t{stage}");
+                say(&mut td, id, &text, 3_000 + stage * 1_000);
+            }
+            let end = say(&mut td, id, "FRServer_GameWon\t4321", 20_000);
+            assert_eq!(result(&end).unwrap()[15], 0, "{report}");
+            assert!(ticks(&end).is_empty());
+            td.route_with(&[26, 0, 42, 0], 21_000, None).unwrap();
+        }
+    }
+
+    #[test]
+    fn stale_instances_duplicates_and_batched_reports_do_not_spoil_a_fresh_run() {
+        let mut td = TowerDefense::new(&content()).unwrap();
+        let stale = start(&mut td, 350);
+        say(&mut td, stale, "FRServer_GameLost\t0", 2_100);
+        td.route_with(&[26, 0, 42, 0], 2_200, None).unwrap();
+        let id = start(&mut td, 350);
+        for report in ["FRServer_CompletedStage\t9", "FRServer_GameWon\t100"] {
+            let packet = minigame::payload_packet(stale, -1, report).unwrap();
+            assert!(td.route_with(&packet, 2_500, None).unwrap().is_none());
+        }
+        // Coalesced waves still take the full configured interval. A duplicate zero
+        // must not move the start time, and a repeated final wave pays nothing.
+        for (stage, time) in [(0, 3_000), (0, 3_500), (1, 5_000), (2, 5_000)] {
+            let text = format!("FRServer_CompletedStage\t{stage}");
+            assert!(say(&mut td, id, &text, time).accepted);
+        }
+        for stage in 3..=10 {
+            let text = format!("FRServer_CompletedStage\t{stage}");
+            assert!(say(&mut td, id, &text, 3_000 + stage * 1_000).accepted);
+        }
+        let duplicate = say(&mut td, id, "FRServer_CompletedStage\t10", 13_000);
+        assert!(duplicate.accepted && duplicate.replies.is_empty());
+        let end = say(&mut td, id, "FRServer_GameWon\t4321", 13_000);
+        assert_eq!(result(&end).unwrap()[15], 1);
     }
 
     /// B7, D19: every game's offer lists its goals, the Primary first.

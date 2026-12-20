@@ -19,8 +19,25 @@
                 "count": 1,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14057.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "VzVmk-5fKmQ 210–212s: defeating Queen Arachnia checks the primary goal and opens the exit while the bonus still reads 0/3."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14057,
+                "goal": "bonus",
+                "count": 3,
+                "source": [
+                  {
+                    "kind": "client",
+                    "evidence": "Global.Text 130550 and 130551: defeat the three Webspinner Princesses after the Queen."
+                  },
+                  {
+                    "kind": "wiki",
+                    "evidence": "FR_Place_Arachnia_s_Lair_6f567f2a: all three appear only after the Queen is knocked out."
                   }
                 ]
               }
@@ -29,7 +46,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14057.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat the 3 Webspinner Princesses.': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14057.json. Fight 14057: the Queen alone completes the main goal. Three separate princess defeats complete the optional goal."
               }
             ]
           }
@@ -312,7 +329,7 @@
             },
             {
               "label": "Bonus",
-              "value": "\"Bonus: Defeat the 3 Webspinner Princesses.\" (wiki, counter 3). Client string: \"Defeat the 3 Webspinner Princesses.\" (loc 2111691139). | [client] [wiki]",
+              "value": "Defeat the 3 Webspinner Princesses. The counter starts at 0/3, but the princesses only appear after the Queen falls. Leaving at 0/3 still wins.",
               "reason": null,
               "source": [
                 {
@@ -322,6 +339,14 @@
                 {
                   "kind": "wiki",
                   "evidence": "notes/Build Guides/Content/Dungeons/Arachnia's Lair.md > Goals > Bonus; cited [client] [wiki]"
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 130550–130551."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "WAuFAJdCCo4 226–230s and VzVmk-5fKmQ 210–212s: new red marks and exit before completing this goal."
                 }
               ]
             },
@@ -338,12 +363,20 @@
             },
             {
               "label": "Mid-fight objective",
-              "value": "\"Defeat the large webspinner so that the web will fall.\" (loc 80555849) and \"The large webspinner is keeping a massive web up so it is blocking your way. Defeat the webspinner so the web wall will fall!\" (loc 3821967032). A web wall blocks the path until a Large Webspinner is killed. The strings do not name this dungeon, but they fit its enemy list. | [client]",
+              "value": "Defeat the Large Webspinner at each of two passes to bring down its web wall. These gates are not part of the princess counter.",
               "reason": null,
               "source": [
                 {
                   "kind": "client",
                   "evidence": "notes/Build Guides/Content/Dungeons/Arachnia's Lair.md > Goals > Mid-fight objective; cited [client]"
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 2289 and 18480."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "xvWj10Yav6o 100–116s and 252–266s. WAuFAJdCCo4 144–152s and 178–184s."
                 }
               ]
             },
@@ -363,17 +396,89 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) Goal wording is preserved without inventing model or objective IDs."
+              "evidence": "(R) The two visible goals use Global.Text 2288 and 130550. The gate prompts are separate from the two-goal panel."
             }
           ]
         },
         "phases": {
-          "value": null,
-          "reason": "No sourced phase/wave sequence was stated.",
+          "value": [
+            {
+              "label": "First web",
+              "value": "Follow the gold spiders into mixed packs. A side path climbs past eggs to a Spiderling Mother. A large purple Webspinner blocks the main path.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "xvWj10Yav6o 0–116s; VzVmk-5fKmQ 46–88s."
+                }
+              ]
+            },
+            {
+              "label": "Nest valley",
+              "value": "Follow the bend through the valley. Eggs sit on nests along both banks and up a side hill. Warrior Materials appear under the roots beside the last pair of nests. Defeat the second Large Webspinner and pass through the gap.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "xvWj10Yav6o 120–184s, 190–212s, 220–248s and 252–266s. WAuFAJdCCo4 152–184s passes without clearing the hill."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "bw_spider_lair terrain chunks contain seven bw_spidernest_01 placements."
+                }
+              ]
+            },
+            {
+              "label": "Quest detours",
+              "value": "Look for the Curds and Whey near the end of the second valley. Break the Cocooned Chugawug on a small hill on the way to the Queen to free Wuumba. Neither is a dungeon goal.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Like Mother, Like Daughter (3958027) and Chugawugs are Not Spider Food (3957924)."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) The ridge at xvWj10Yav6o 280–296s fits the hill clue. Neither quest interaction was seen."
+                }
+              ]
+            },
+            {
+              "label": "Last valley",
+              "value": "Another Mother and eggs guard the ridge. Mixed spiders give way to swarms of tiny red spiders. Queen Arachnia stays at the large web, spits webbing that roots players and lays an egg. Defeating her advances Corrupted Spiders and Wizard: One Thing to Bind Them.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "xvWj10Yav6o 268–382s; VzVmk-5fKmQ 172–188s shows the projectile, Rooted and an egg."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "Corrupted Spiders (3957335) and Wizard: One Thing to Bind Them (3160029)."
+                }
+              ]
+            },
+            {
+              "label": "Princesses or exit",
+              "value": "After the Queen falls, search the last valley for three Webspinner Princesses or use the exit at the Queen’s web.",
+              "reason": null,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "WAuFAJdCCo4 224–230s: three new marks and the exit; VzVmk-5fKmQ 210–212s: 0/3."
+                },
+                {
+                  "kind": "wiki",
+                  "evidence": "FR_Place_Arachnia_s_Lair_6f567f2a, revised 2013-02-19: the princesses appear after the Queen is knocked out."
+                }
+              ]
+            }
+          ],
+          "reason": null,
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Arachnia's Lair.md does not define phase/wave ordering or triggers."
+              "evidence": "(R) Route landmarks, not forced clearing waves. The owner dungeon PDF p.134 contains only a placeholder. Exact formation, princess positions and egg timings are inferred from the recorded views and client map."
             }
           ]
         },
@@ -438,7 +543,7 @@
                 "Webspinner Princesses"
               ],
               "description": {
-                "value": "Black Widows (client name strings \"Black Widow\" loc 3164087319, 3957270053; the name also belongs to a Briarwood soccer team in unrelated quests, so the match is not certain), Spiderling Mothers (3759191995, 3319232916), Large Webspinners (2611011228, 1924871010), Webspinner Princesses (1191426111, 2215553954), plus Baby Black Widows (3605410860, 1263261189) | The Baby Black Widow name is not in the wiki list. The wiki list is the four types in the first column. | [client] [wiki]",
+                "value": "Black Widows, Spiderling Mothers, Large Webspinners and Webspinner Princesses. Tiny spiders appear both in packs and beside eggs. The client distinguishes Spiderling (3594) and Baby Black Widow (118964).",
                 "reason": null,
                 "source": [
                   {
@@ -448,6 +553,14 @@
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Arachnia's Lair.md > Enemies and boss > Enemies; cited [client] [wiki]"
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "xvWj10Yav6o 0–74s, 100–116s and 316–354s: small gold and red attackers, larger spiders and named Mother and Webspinner."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) The small spiders use Spiderling in fight 14057; the exact division between juvenile names is uncertain."
                   }
                 ]
               },
@@ -557,12 +670,20 @@
             "value": [
               {
                 "label": "Stars",
-                "value": "\"418 Stars or less\" (wiki wording). This is the highest star cap among this batch's wiki pages. | [wiki]",
+                "value": "The build guide gives 418 Stars or less. The archived 2013 place page lists 426. Recorded wins show 194 and 250 Stars.",
                 "reason": null,
                 "source": [
                   {
                     "kind": "wiki",
                     "evidence": "notes/Build Guides/Content/Dungeons/Arachnia's Lair.md > Rewards > Stars; cited [wiki]"
+                  },
+                  {
+                    "kind": "wiki",
+                    "evidence": "FR_Place_Arachnia_s_Lair_6f567f2a: totals 76 coins and 426 Stars."
+                  },
+                  {
+                    "kind": "video",
+                    "evidence": "VzVmk-5fKmQ 224–226s; WAuFAJdCCo4 250–252s."
                   }
                 ]
               },
@@ -622,6 +743,21 @@
                   {
                     "kind": "client",
                     "evidence": "notes/Build Guides/Content/Dungeons/Arachnia's Lair.md > Rewards > Gear tier; cited [wiki] [client names]"
+                  }
+                ]
+              },
+              {
+                "label": "Wheel variants",
+                "value": "The Ninja wheel awards a Nokizaru Ninja Gi. Another recording shows a miniature wheel, including Red-Winged Bat, Rocklar Guardian, Robgoblin Ambusher, Retro Bike, Cakenstein and Hedge Giant.",
+                "reason": null,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "VzVmk-5fKmQ 224–226s and WAuFAJdCCo4 110s, 234–252s."
+                  },
+                  {
+                    "kind": "reconstructed",
+                    "evidence": "(R) The miniature wheel is a distinct observed variant, not evidence for the contents of every class wheel."
                   }
                 ]
               }
@@ -701,7 +837,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No numeric coin RewardGrant could be created."
+                "evidence": "(R) The 99-coin wheel slot and the reported 153-coin membership bonus are conditional, not a fixed win grant."
               }
             ]
           },
@@ -1971,8 +2107,8 @@
             "reason": null,
             "source": [
               {
-                "kind": "reconstructed",
-                "evidence": "(R) No per-job wheel rows were provided."
+                "kind": "wiki",
+                "evidence": "Arachnia’s Lair build guide: six separate job lists. FR_Place_Arachnia_s_Lair_6f567f2a additionally lists Small Health Potion under General Purpose and details only the Archer equipment."
               }
             ]
           },
@@ -1995,12 +2131,12 @@
         },
         "exits": {
           "behavior": {
-            "value": "An exit marker appears after the main goal.",
+            "value": "The exit appears beside the Queen’s web immediately after her defeat. Use it to finish, even if the princesses are still alive.",
             "reason": null,
             "source": [
               {
                 "kind": "video",
-                "evidence": "notes/Build Guides/Content/Dungeons/Dungeons.md > Shared rules > Goals panel; cited [video 5_U-uAzDuR4/00002, 9gfkEIFMV4s/00022, s4q4D_xmPoU/00194]"
+                "evidence": "WAuFAJdCCo4 224–230s and VzVmk-5fKmQ 210–212s: open exit, bonus 0/3 and separate win screen."
               }
             ]
           },

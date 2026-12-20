@@ -178,29 +178,41 @@ impl Rig {
 
     /// A bot for `guid` on a new connection, past the login handshake: the server ends a session
     /// that has not logged in within its deadline, so a seat connects only when its turn comes.
-    fn connect_seat(&self, guid: u64, connection_id: u32) -> bot::Bot {
+    fn connect_seat(&mut self, guid: u64, connection_id: u32) -> bot::Bot {
         let store = AccountStore::load(&self.accounts).unwrap();
         let account = store.account(guid).unwrap();
         let ticket = login::gateway_binding_ticket(HANDOFF_KEY, account, guid);
-        let version = self.seed.version.clone();
-        let mut bot = bot::Bot::connect(bot::BotConfig {
+        let config = bot::BotConfig {
             gateway: self.addr,
             name: guid.to_string(),
             connection_id,
             guid,
-            ticket: ticket.clone(),
-            version: version.clone(),
+            ticket,
+            version: self.seed.version.clone(),
             expect_timeout_ms: PATIENCE.as_millis() as u64,
             quiet: true,
-        })
-        .unwrap();
-        bot.send_message(&bot::login_message(guid, &ticket, &version), "1")
-            .unwrap();
-        bot.wait_for(PATIENCE, |_| true).unwrap();
-        bot.send_message(&packet(13), "13").unwrap();
-        bot.wait_for(PATIENCE, |_| true).unwrap();
-        bot.send_message(&packet(10), "10").unwrap();
-        bot
+        };
+        let login = || {
+            let message = bot::login_message(guid, &config.ticket, &config.version);
+            let mut bot = bot::Bot::connect(config).unwrap();
+            bot.send_message(&message, "1").unwrap();
+            bot.wait_for(PATIENCE, |_| true).unwrap();
+            bot.send_message(&packet(13), "13").unwrap();
+            bot.wait_for(PATIENCE, |_| true).unwrap();
+            bot.send_message(&packet(10), "10").unwrap();
+            bot
+        };
+        // The login runs its own socket loop. Keep earlier clients acknowledging even
+        // during a slow bootstrap, excluding the dead socket this login may replace.
+        let seat = Self::seat(guid);
+        let mut peers: Vec<_> = self.bots.iter_mut().enumerate()
+            .filter_map(|(i, bot)| (i != seat).then_some(bot))
+            .collect();
+        if peers.is_empty() {
+            login()
+        } else {
+            bot::Bot::serviced_while(&mut peers, login).unwrap()
+        }
     }
 
     /// Every seat logs in, one after the other, and loads into the open world.
@@ -208,8 +220,7 @@ impl Rig {
         for (seat, guid) in PLAYERS[..count].iter().copied().enumerate() {
             let bot = self.connect_seat(guid, 10901 + seat as u32);
             self.bots.push(bot);
-            self.ready(guid);
-            self.drain(guid);
+            self.load_marker(guid);
         }
         self.pump(Duration::from_millis(500));
         for seat in 0..count {
@@ -359,6 +370,33 @@ impl Rig {
             assert!(Instant::now() < loaded, "the scene load for {guid}");
             self.pump(Duration::from_millis(10));
         }
+        // Loaded means queued, not delivered. In particular a joiner's initial 35/5
+        // must reach its inbox before a refused hit starts its no-health-change window.
+        self.delivered();
+    }
+
+    fn delivered(&mut self) {
+        self.until("acknowledgements for the reliable burst", |rig| {
+            rig.host(|s| s.test_queues_idle())
+        });
+    }
+
+    /// The marker is in a named area. On login and on each real return, the server
+    /// queues the 104 and 15/2 pair *after* the area settles, not with the startup
+    /// burst. Observe both before testing a reply for silence. Neither is ambient.
+    fn load_marker(&mut self, guid: u64) {
+        self.ready(guid);
+        let seat = Self::seat(guid);
+        self.until("the marker's area announcement", |rig| {
+            rig.inbox[seat].windows(2).any(|pair| {
+                pair[0].len() == 14
+                    && pair[0].starts_with(&[104, 0])
+                    && pair[1].len() == 8
+                    && is_sub(&pair[1], 15, 2)
+                    && pair[0][2..6] == pair[1][4..8]
+            })
+        });
+        self.drain(guid);
     }
 
     /// Pump until `guid`'s inbox has been quiet for 400 ms, then empty it: the scene-load stream
@@ -459,7 +497,7 @@ impl Rig {
                 .host(move |s| s.test_enemy(guid, enemy))
                 .is_some_and(|(_, after)| after < before)
             {
-                self.pump(Duration::from_millis(400));
+                self.delivered();
                 return true;
             }
         }
@@ -489,12 +527,12 @@ impl Rig {
         let seat = Self::seat(guid);
         self.bots[seat] = self.connect_seat(guid, 11901 + seat as u32);
         self.inbox[seat].clear();
-        self.ready(guid);
-        self.drain(guid);
+        self.load_marker(guid);
     }
 
     /// `guid` leaves the run (41/109) and loads back into the open world.
     pub fn leaves_battle(&mut self, guid: u64, run: i32) {
+        let returning = self.host(move |s| s.test_location(guid).unwrap().0.zone_id != 0);
         let mut exit = vec![41, 0, 109, 0];
         exit.extend(0_i32.to_le_bytes());
         exit.extend(run.to_le_bytes());
@@ -504,8 +542,12 @@ impl Rig {
         self.until("the player back in the world", |rig| {
             rig.host(move |s| s.test_location(guid).is_some_and(|row| row.0.zone_id == 0))
         });
-        self.ready(guid);
-        self.drain(guid);
+        if returning {
+            self.load_marker(guid);
+        } else {
+            // Replaying Close in the open world does not enter another area.
+            self.drain(guid);
+        }
     }
 
     /// `who` sends the family-40 leave request and the server drops the party.
@@ -609,7 +651,7 @@ fn put_string(out: &mut Vec<u8>, value: &str) {
     out.extend_from_slice(&(value.len() as u32).to_le_bytes());
     out.extend_from_slice(value.as_bytes());
 }
-fn name_record(out: &mut Vec<u8>, guid: u64) {
+pub(super) fn name_record(out: &mut Vec<u8>, guid: u64) {
     out.extend([0; 12]);
     put_string(out, &numeric_name(guid));
     put_string(out, &numeric_name(guid));

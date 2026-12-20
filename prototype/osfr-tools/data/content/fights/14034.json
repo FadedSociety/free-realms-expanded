@@ -6,46 +6,84 @@
   "description_id": 77961,
   "icon_id": 678,
   "difficulty": 5,
-  "entry": {
-    "min_combat_level": 13,
-    "interact": {
-      "npc_guid": 100000046189
-    }
-  },
+  "entry": {"min_combat_level": 13, "interact": {"npc_guid": 100003000043}},
   "place": {
     "zone": 1231,
     "arena": "sh_canyon_combat",
-    "arrive": [
-      42.9,
-      21.47,
-      56.0
-    ],
-    "exit_door": [
-      237.3,
-      40.62,
-      164.9
-    ]
+    "arrive": [42.9, 23.044, 8.5],
+    "exit_door": [75, 50.64, 229],
+    "heading": [0.25, 0, 0.968],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
     "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
+      "per_enemy": 3000,
+      "per_knockout_left": 50000,
+      "knockout_penalty": 0,
+      "per_objective": 120000,
+      "per_bonus_objective": 75000,
+      "quick_value": 727500,
       "quick_loss_per_s": 500
     }
   },
   "kinds": {
-    "ice_troll": {
-      "definition_id": 930061,
-      "name": "Ice Troll",
-      "name_id": 4212,
+    "ice_troll": {"definition_id": 930061, "name": "Ice Troll", "name_id": 4212, "model_id": 100, "rank": "normal", "nameplate": "hidden", "damage": 207, "death_effect_id": 16297, "behaviour": {"notice": 13, "move_speed": 5}},
+    "icetroll_champion": {
+      "definition_id": 1403402,
+      "name": "Icetroll Champion",
+      "name_id": 4555,
       "model_id": 100,
-      "rank": "boss"
+      "rank": "elite",
+      "nameplate": "normal",
+      "texture_alias": "troll_ice_02",
+      "scale": 1.35,
+      "target_radius": 1.1,
+      "death_effect_id": 16297,
+      "behaviour": {"notice": 15, "reach": 3, "move_speed": 5}
+    },
+    "icy_crawler": {
+      "definition_id": 1403403,
+      "name": "Icy Crawler",
+      "name_id": 14560,
+      "model_id": 412,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "scale": 0.69,
+      "damage": 207,
+      "death_effect_id": 16322,
+      "wake_effect_id": 16334,
+      "behaviour": {"notice": 14, "move_speed": 5}
+    },
+    "spider_nest": {"definition_id": 1403404, "name": "Spider Nest", "name_id": 409355, "model_id": 1915, "rank": "object", "nameplate": "normal", "max_health": 12000, "target_radius": 2, "death_effect_id": 16322},
+    "yeti": {"definition_id": 930073, "name": "Yeti", "name_id": 2245, "model_id": 51, "rank": "normal", "nameplate": "hidden", "texture_alias": "_sasquatch_01", "damage": 235, "behaviour": {"notice": 14, "move_speed": 5}},
+    "yeti_pounder": {
+      "definition_id": 1403401,
+      "name": "Yeti Pounder",
+      "name_id": 24031,
+      "model_id": 51,
+      "rank": "elite",
+      "nameplate": "normal",
+      "texture_alias": "_sasquatch_03",
+      "scale": 1.25,
+      "target_radius": 1.1,
+      "behaviour": {
+        "notice": 14,
+        "reach": 3,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "shatter",
+            "when": {"every": {"ms": 1000, "first_ms": 1600}},
+            "if": [{"target_within": 6}],
+            "cooldown_ms": 12000,
+            "do": [{"attack": {"id": "unga_shatter"}}]
+          }
+        ]
+      }
     },
     "unga_frostclaw": {
       "definition_id": 950088,
@@ -53,447 +91,463 @@
       "name_id": 4218,
       "model_id": 146,
       "rank": "dungeon_boss",
-      "boss": true
-    },
-    "yeti": {
-      "definition_id": 930073,
-      "name": "Yeti",
-      "name_id": 2245,
-      "model_id": 51,
-      "rank": "normal",
+      "nameplate": "normal",
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "scale": 1.5,
+      "target_radius": 1.3,
+      "max_health": 82000,
+      "damage": 966,
       "behaviour": {
+        "notice": 19,
+        "reach": 3.5,
+        "move_speed": 6,
         "rules": [
           {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    78160,
-                    78161,
-                    78162
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
+            "id": "challenge",
+            "when": {"engaged": {}},
+            "once": true,
+            "do": [{"signal": {"name": "chamber"}}]
           },
           {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    78160,
-                    78161,
-                    78162
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
+            "id": "shatter",
+            "when": {"every": {"ms": 1000, "first_ms": 3200}},
+            "if": [{"target_within": 6}],
+            "cooldown_ms": 12000,
+            "do": [{"attack": {"id": "unga_shatter"}}]
           }
         ]
       }
     },
-    "yeti_sentry": {
-      "definition_id": 950087,
-      "name": "Yeti Sentry",
-      "name_id": 4448,
-      "model_id": 51,
-      "rank": "normal"
-    }
+    "sasquatch": {"definition_id": 1403405, "name": "Elusive Tranquil Sasquatch", "name_id": 130569, "model_id": 51, "rank": "minion", "nameplate": "normal", "side": "ally", "texture_alias": "_sasquatch_02", "interact": {"enabled": false}},
+    "chest": {
+      "definition_id": 1403406,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424597,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 74,
+          "announce_blocked": true,
+          "blocked_while_targeted": true
+        }
+      }
+    },
+    "bucket": {"definition_id": 1403407, "name": "Bucket of Water", "name_id": 390055, "model_id": 521, "rank": "object", "nameplate": "normal", "side": "ally", "interact": {"cursor": 17, "single_use": true}},
+    "bonfire": {"definition_id": 1403408, "name": "Bonfire", "name_id": 6570, "model_id": 206, "rank": "object", "nameplate": "normal", "side": "ally", "interact": {"cursor": 17}},
+    "extinguished": {"definition_id": 1403409, "name": "Bonfire", "name_id": 6570, "model_id": 205, "rank": "object", "nameplate": "hidden", "side": "ally"},
+    "chilly": {"definition_id": 1403410, "name": "Chilly", "name_id": 3004, "model_id": 140, "rank": "minion", "nameplate": "normal", "side": "ally", "tags": ["chilly"]}
   },
   "actors": {
-    "a1": {
-      "definition": "ice_troll",
-      "at": [
-        64.6,
-        21.76,
-        76.0
-      ],
-      "heading": -1.313,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a2": {
-      "definition": "yeti_sentry",
-      "at": [
-        63.16,
-        22.53,
-        78.7
-      ],
-      "heading": -1.541,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a3": {
+    "opening_1": {"definition": "icy_crawler", "at": [46, 22.729, 32], "heading": -3.07},
+    "opening_2": {"definition": "ice_troll", "at": [52, 21.0, 36], "heading": -3.07},
+    "opening_3": {"definition": "ice_troll", "at": [56, 21.018, 39], "heading": -3.07},
+    "opening_4": {"definition": "icy_crawler", "at": [60, 21.331, 41], "heading": -3.07},
+    "opening_5": {"definition": "ice_troll", "at": [55, 22.878, 45], "heading": -3.07},
+    "opening_6": {"definition": "icy_crawler", "at": [48, 21.394, 48], "heading": -3.07},
+    "bend_1": {"definition": "ice_troll", "at": [60, 22.603, 56], "heading": -2.8},
+    "bend_2": {"definition": "icy_crawler", "at": [54, 21.433, 57], "heading": -2.8},
+    "bend_3": {"definition": "icy_crawler", "at": [51, 21.472, 79], "heading": -2.8},
+    "bend_4": {"definition": "ice_troll", "at": [55, 21.732, 72], "heading": -2.8},
+    "bend_5": {"definition": "ice_troll", "at": [61.06, 22.257, 75.01], "heading": -2.8},
+    "bend_6": {"definition": "icy_crawler", "at": [64.6, 21.757, 76.0], "heading": -2.8},
+    "bend_7": {"definition": "ice_troll", "at": [66.63, 21.817, 79.46], "heading": -2.8},
+    "slope_1": {"definition": "icy_crawler", "at": [59, 21.237, 83], "heading": -1.7},
+    "slope_2": {"definition": "ice_troll", "at": [65, 22.372, 84], "heading": -1.7},
+    "slope_3": {"definition": "icy_crawler", "at": [96.42, 24.786, 91.29], "heading": -1.7},
+    "slope_4": {"definition": "ice_troll", "at": [102, 26.471, 90], "heading": -1.7},
+    "slope_5": {"definition": "icy_crawler", "at": [134, 35.012, 89], "heading": -1.7},
+    "slope_6": {"definition": "icy_crawler", "at": [139, 35.897, 88], "heading": -1.7},
+    "slope_7": {"definition": "ice_troll", "at": [152.4, 37.324, 94.9], "heading": -1.7},
+    "camp_1": {"definition": "ice_troll", "at": [116, 37.037, 63], "heading": 1.25},
+    "camp_2": {"definition": "ice_troll", "at": [110, 37.046, 57], "heading": 1.25},
+    "camp_3": {"definition": "ice_troll", "at": [109, 37.048, 65], "heading": 1.25},
+    "camp_4": {"definition": "icetroll_champion", "at": [108, 37.067, 61], "heading": 1.25},
+    "camp_5": {"definition": "ice_troll", "at": [101, 37.494, 61], "heading": 1.25},
+    "camp_6": {"definition": "ice_troll", "at": [99, 37.447, 58], "heading": 1.25},
+    "bridge_1": {"definition": "ice_troll", "at": [184.14, 37.034, 93.28], "heading": -1.48, "behaviour": {"notice": 13, "move_speed": 5, "rules": [{"id": "call", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 78162, "how": "bubble"}}]}]}},
+    "bridge_2": {"definition": "ice_troll", "at": [186.2, 37.031, 93.49], "heading": -1.48},
+    "bridge_3": {"definition": "ice_troll", "at": [189.13, 37.011, 93.52], "heading": -1.48},
+    "bridge_4": {"definition": "ice_troll", "at": [187.43, 37.038, 96.2], "heading": -1.48, "behaviour": {"notice": 13, "move_speed": 5, "rules": [{"id": "call", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 78162, "how": "bubble"}}]}]}},
+    "bridge_5": {"definition": "ice_troll", "at": [200, 36.985, 95], "heading": -1.48},
+    "bridge_6": {"definition": "ice_troll", "at": [196, 36.967, 92], "heading": -1.48},
+    "bridge_7": {"definition": "ice_troll", "at": [204, 37.037, 97], "heading": -1.48},
+    "switchback_1": {"definition": "yeti", "at": [222, 37.038, 113], "heading": -2.95},
+    "switchback_2": {"definition": "yeti_pounder", "at": [225, 37.04, 116], "heading": -2.95},
+    "switchback_3": {"definition": "yeti", "at": [228, 37.066, 115], "heading": -2.95},
+    "switchback_4": {"definition": "yeti", "at": [231, 38.377, 128], "heading": -2.95},
+    "switchback_5": {"definition": "yeti", "at": [226, 37.114, 123], "heading": -2.95},
+    "switchback_6": {"definition": "yeti", "at": [230, 39.695, 134], "heading": -2.95},
+    "switchback_7": {"definition": "icy_crawler", "at": [233, 40.288, 135], "heading": -2.95},
+    "switchback_8": {"definition": "icy_crawler", "at": [229, 40.715, 141], "heading": -2.95},
+    "cave_1": {"definition": "yeti_pounder", "at": [241, 41.251, 180], "heading": -2.79, "tags": ["cave_guards"]},
+    "cave_2": {"definition": "yeti", "at": [236, 40.845, 177], "heading": -2.79, "tags": ["cave_guards"]},
+    "cave_3": {"definition": "yeti", "at": [245, 40.054, 182], "heading": -2.79, "tags": ["cave_guards"]},
+    "spur_1": {"definition": "ice_troll", "at": [217, 35.066, 191], "heading": -2.2},
+    "spur_2": {"definition": "yeti", "at": [222, 34.749, 192], "heading": -2.2, "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "call", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 20681, "how": "bubble"}}]}]}},
+    "spur_3": {"definition": "icy_crawler", "at": [234, 33.974, 204], "heading": -2.2},
+    "spur_4": {"definition": "icy_crawler", "at": [238, 34.52, 207], "heading": -2.2},
+    "spur_5": {"definition": "icy_crawler", "at": [248, 36.106, 201], "heading": -2.2},
+    "hoard_1": {
       "definition": "yeti",
-      "at": [
-        61.06,
-        22.26,
-        75.01
-      ],
-      "heading": -1.101,
-      "tags": [
-        "guards"
-      ]
+      "at": [254, 36.009, 206],
+      "heading": 2.36,
+      "tags": ["treasure", "fire_guards", "fire_blockers"],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "call",
+            "when": {"engaged": {}},
+            "once": true,
+            "do": [{"say": {"text_id": 20681, "how": "bubble"}}]
+          }
+        ]
+      }
     },
-    "a4": {
-      "definition": "ice_troll",
-      "at": [
-        66.63,
-        21.82,
-        79.46
-      ],
-      "heading": -1.605,
-      "tags": [
-        "guards"
-      ]
+    "hoard_2": {"definition": "ice_troll", "at": [256, 36.355, 204], "heading": -0.79, "tags": ["treasure", "fire_guards", "fire_blockers"]},
+    "sentinel_1": {"definition": "yeti_pounder", "at": [258, 36.571, 207], "heading": -1.75, "tags": ["treasure"]},
+    "sentinel_2": {"definition": "ice_troll", "at": [256, 36.734, 201], "heading": -1.75, "tags": ["treasure"]},
+    "pass_1": {"definition": "yeti", "at": [187, 37.037, 163], "heading": 1.86},
+    "pass_2": {"definition": "yeti", "at": [182, 37.037, 161], "heading": 1.86},
+    "pass_3": {"definition": "yeti", "at": [180, 37.037, 166], "heading": 1.86},
+    "pass_4": {"definition": "yeti", "at": [171, 37.159, 169], "heading": 1.86},
+    "pass_5": {"definition": "yeti", "at": [166, 37.12, 165], "heading": 1.86},
+    "pass_6": {"definition": "yeti", "at": [162, 41.613, 171], "heading": 1.86},
+    "pass_7": {"definition": "yeti", "at": [158, 41.821, 169], "heading": 1.86},
+    "pass_8": {"definition": "ice_troll", "at": [151, 44.572, 176], "heading": 1.86},
+    "ridge_1": {"definition": "ice_troll", "at": [138, 47.69, 181], "heading": 2.21},
+    "ridge_2": {"definition": "yeti_pounder", "at": [130, 50.846, 185], "heading": 2.21},
+    "ridge_3": {"definition": "ice_troll", "at": [129, 51.927, 190], "heading": 2.21},
+    "ridge_4": {"definition": "icy_crawler", "at": [133, 50.387, 187], "heading": 2.21},
+    "ridge_5": {"definition": "icy_crawler", "at": [139, 49.569, 194], "heading": 2.21},
+    "ridge_6": {"definition": "icy_crawler", "at": [134, 50.619, 200], "heading": 2.21},
+    "nest_1": {
+      "definition": "spider_nest",
+      "at": [65, 21.066, 91],
+      "heading": 3.12,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "nest_1_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "a5": {
-      "definition": "yeti_sentry",
-      "at": [
-        99.01,
-        25.57,
-        92.92
-      ],
-      "heading": -1.754,
-      "tags": [
-        "guards"
-      ]
+    "nest_2": {
+      "definition": "spider_nest",
+      "at": [145, 37.339, 85],
+      "heading": -1.15,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "nest_2_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "a6": {
-      "definition": "yeti",
-      "at": [
-        96.42,
-        24.79,
-        91.29
-      ],
-      "heading": -1.675,
-      "tags": [
-        "guards"
-      ]
+    "nest_3": {
+      "definition": "spider_nest",
+      "at": [234, 40.753, 145],
+      "heading": -2.6,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "nest_3_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "a7": {
-      "definition": "ice_troll",
-      "at": [
-        97.2,
-        25.02,
-        88.53
-      ],
-      "heading": -1.486,
-      "tags": [
-        "guards"
-      ]
+    "nest_4": {
+      "definition": "spider_nest",
+      "at": [138, 50.194, 199],
+      "heading": -2.4,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 16}],
+            "do": [{"summon": {"kind": "nest_4_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      }
     },
-    "a8": {
-      "definition": "yeti_sentry",
-      "at": [
-        102.99,
-        26.55,
-        91.82
-      ],
-      "heading": -1.668,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a9": {
-      "definition": "yeti",
-      "at": [
-        129.35,
-        34.21,
-        95.81
-      ],
-      "heading": -2.005,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a10": {
-      "definition": "ice_troll",
-      "at": [
-        127.32,
-        33.57,
-        92.74
-      ],
-      "heading": -1.834,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a11": {
-      "definition": "yeti_sentry",
-      "at": [
-        124.67,
-        33.14,
-        93.96
-      ],
-      "heading": -2.037,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a12": {
-      "definition": "yeti",
-      "at": [
-        132.48,
-        35.14,
-        97.97
-      ],
-      "heading": -2.041,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a13": {
-      "definition": "ice_troll",
-      "at": [
-        155.91,
-        36.19,
-        94.8
-      ],
-      "heading": -1.276,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a14": {
-      "definition": "yeti_sentry",
-      "at": [
-        152.8,
-        37.04,
-        94.9
-      ],
-      "heading": -1.12,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a15": {
-      "definition": "yeti",
-      "at": [
-        160.0,
-        35.39,
-        94.6
-      ],
-      "heading": -1.359,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a16": {
-      "definition": "ice_troll",
-      "at": [
-        152.77,
-        36.74,
-        89.5
-      ],
-      "heading": -0.543,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a17": {
-      "definition": "yeti_sentry",
-      "at": [
-        183.55,
-        37.08,
-        93.56
-      ],
-      "heading": -1.512,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a18": {
-      "definition": "yeti",
-      "at": [
-        186.2,
-        37.03,
-        93.49
-      ],
-      "heading": -1.52,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a19": {
-      "definition": "ice_troll",
-      "at": [
-        189.13,
-        37.01,
-        93.52
-      ],
-      "heading": -1.534,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a20": {
-      "definition": "yeti_sentry",
-      "at": [
-        187.43,
-        37.04,
-        96.2
-      ],
-      "heading": -1.761,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a21": {
-      "definition": "yeti",
-      "at": [
-        214.25,
-        37.05,
-        104.63
-      ],
-      "heading": -2.697,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a22": {
-      "definition": "ice_troll",
-      "at": [
-        208.39,
-        37.04,
-        100.26
-      ],
-      "heading": 2.442,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a23": {
-      "definition": "yeti_sentry",
-      "at": [
-        215.07,
-        37.04,
-        100.74
-      ],
-      "heading": -2.234,
-      "tags": [
-        "guards"
-      ]
-    },
-    "a24": {
-      "definition": "yeti",
-      "at": [
-        216.11,
-        37.04,
-        98.13
-      ],
-      "heading": -1.708,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "unga_frostclaw",
-      "at": [
-        229.5,
-        41.29,
-        154.0
-      ],
-      "heading": 2.913,
-      "boss": true,
-      "scale": 1.1,
+    "nest_5": {
+      "definition": "spider_nest",
+      "at": [115, 51.025, 227],
+      "heading": -1.57,
+      "tags": ["chamber_nests"],
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 29,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 29}],
+            "do": [{"summon": {"kind": "nest_5_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      },
       "dormant": true
-    }
+    },
+    "nest_6": {
+      "definition": "spider_nest",
+      "at": [91, 49.196, 219],
+      "heading": 0.24,
+      "tags": ["chamber_nests"],
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 29,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 29}],
+            "do": [{"summon": {"kind": "nest_6_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      },
+      "dormant": true
+    },
+    "nest_7": {
+      "definition": "spider_nest",
+      "at": [79, 51.096, 235],
+      "heading": 1.72,
+      "tags": ["chamber_nests"],
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 29,
+        "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5},
+        "rules": [
+          {
+            "id": "brood",
+            "when": {"every": {"ms": 5000, "first_ms": 600}},
+            "if": [{"target_within": 29}],
+            "do": [{"summon": {"kind": "nest_7_brood", "count": 1, "at": "self", "radius": 0.05}}]
+          }
+        ]
+      },
+      "dormant": true
+    },
+    "boss": {"definition": "unga_frostclaw", "at": [93, 51.945, 231], "heading": 2.27, "boss": true},
+    "chest": {"definition": "chest", "at": [269, 37.251, 197], "heading": -1.72, "guarded_by": "treasure"},
+    "rock": {"definition": "sasquatch", "at": [32, 23.736, 46], "heading": 1.28},
+    "pine": {"definition": "sasquatch", "at": [95, 37.041, 65], "heading": 1.89, "dormant": true},
+    "ice_cave": {"definition": "sasquatch", "at": [248, 40.7, 170], "heading": -1.59, "dormant": true},
+    "home": {"definition": "sasquatch", "at": [247, 54.447, 179], "heading": -1.93, "dormant": true},
+    "fork_1": {"definition": "ice_troll", "at": [211, 38.207, 159], "heading": 1.34},
+    "fork_2": {"definition": "yeti", "at": [214, 37.857, 165], "heading": 1.34},
+    "fork_3": {"definition": "ice_troll", "at": [214, 37.037, 174], "heading": 1.34},
+    "nest_1_spawn_1": {"definition": "icy_crawler", "at": [65, 21.066, 91], "heading": 3.12, "dormant": true, "tags": ["nest_1_brood", "replenishing"]},
+    "nest_1_spawn_2": {"definition": "icy_crawler", "at": [65, 21.066, 91], "heading": 3.12, "dormant": true, "tags": ["nest_1_brood", "replenishing"]},
+    "nest_1_spawn_3": {"definition": "icy_crawler", "at": [65, 21.066, 91], "heading": 3.12, "dormant": true, "tags": ["nest_1_brood", "replenishing"]},
+    "nest_1_spawn_4": {"definition": "icy_crawler", "at": [65, 21.066, 91], "heading": 3.12, "dormant": true, "tags": ["nest_1_brood", "replenishing"]},
+    "nest_2_spawn_1": {"definition": "icy_crawler", "at": [145, 37.339, 85], "heading": -1.15, "dormant": true, "tags": ["nest_2_brood", "replenishing"]},
+    "nest_2_spawn_2": {"definition": "icy_crawler", "at": [145, 37.339, 85], "heading": -1.15, "dormant": true, "tags": ["nest_2_brood", "replenishing"]},
+    "nest_2_spawn_3": {"definition": "icy_crawler", "at": [145, 37.339, 85], "heading": -1.15, "dormant": true, "tags": ["nest_2_brood", "replenishing"]},
+    "nest_2_spawn_4": {"definition": "icy_crawler", "at": [145, 37.339, 85], "heading": -1.15, "dormant": true, "tags": ["nest_2_brood", "replenishing"]},
+    "nest_3_spawn_1": {"definition": "icy_crawler", "at": [234, 40.753, 145], "heading": -2.6, "dormant": true, "tags": ["nest_3_brood", "replenishing"]},
+    "nest_3_spawn_2": {"definition": "icy_crawler", "at": [234, 40.753, 145], "heading": -2.6, "dormant": true, "tags": ["nest_3_brood", "replenishing"]},
+    "nest_3_spawn_3": {"definition": "icy_crawler", "at": [234, 40.753, 145], "heading": -2.6, "dormant": true, "tags": ["nest_3_brood", "replenishing"]},
+    "nest_3_spawn_4": {"definition": "icy_crawler", "at": [234, 40.753, 145], "heading": -2.6, "dormant": true, "tags": ["nest_3_brood", "replenishing"]},
+    "nest_4_spawn_1": {"definition": "icy_crawler", "at": [138, 50.194, 199], "heading": -2.4, "dormant": true, "tags": ["nest_4_brood", "replenishing"]},
+    "nest_4_spawn_2": {"definition": "icy_crawler", "at": [138, 50.194, 199], "heading": -2.4, "dormant": true, "tags": ["nest_4_brood", "replenishing"]},
+    "nest_4_spawn_3": {"definition": "icy_crawler", "at": [138, 50.194, 199], "heading": -2.4, "dormant": true, "tags": ["nest_4_brood", "replenishing"]},
+    "nest_4_spawn_4": {"definition": "icy_crawler", "at": [138, 50.194, 199], "heading": -2.4, "dormant": true, "tags": ["nest_4_brood", "replenishing"]},
+    "nest_5_spawn_1": {"definition": "icy_crawler", "at": [115, 51.025, 227], "heading": -1.57, "dormant": true, "tags": ["nest_5_brood", "replenishing"]},
+    "nest_5_spawn_2": {"definition": "icy_crawler", "at": [115, 51.025, 227], "heading": -1.57, "dormant": true, "tags": ["nest_5_brood", "replenishing"]},
+    "nest_5_spawn_3": {"definition": "icy_crawler", "at": [115, 51.025, 227], "heading": -1.57, "dormant": true, "tags": ["nest_5_brood", "replenishing"]},
+    "nest_5_spawn_4": {"definition": "icy_crawler", "at": [115, 51.025, 227], "heading": -1.57, "dormant": true, "tags": ["nest_5_brood", "replenishing"]},
+    "nest_6_spawn_1": {"definition": "icy_crawler", "at": [91, 49.196, 219], "heading": 0.24, "dormant": true, "tags": ["nest_6_brood", "replenishing"]},
+    "nest_6_spawn_2": {"definition": "icy_crawler", "at": [91, 49.196, 219], "heading": 0.24, "dormant": true, "tags": ["nest_6_brood", "replenishing"]},
+    "nest_6_spawn_3": {"definition": "icy_crawler", "at": [91, 49.196, 219], "heading": 0.24, "dormant": true, "tags": ["nest_6_brood", "replenishing"]},
+    "nest_6_spawn_4": {"definition": "icy_crawler", "at": [91, 49.196, 219], "heading": 0.24, "dormant": true, "tags": ["nest_6_brood", "replenishing"]},
+    "nest_7_spawn_1": {"definition": "icy_crawler", "at": [79, 51.096, 235], "heading": 1.72, "dormant": true, "tags": ["nest_7_brood", "replenishing"]},
+    "nest_7_spawn_2": {"definition": "icy_crawler", "at": [79, 51.096, 235], "heading": 1.72, "dormant": true, "tags": ["nest_7_brood", "replenishing"]},
+    "nest_7_spawn_3": {"definition": "icy_crawler", "at": [79, 51.096, 235], "heading": 1.72, "dormant": true, "tags": ["nest_7_brood", "replenishing"]},
+    "nest_7_spawn_4": {"definition": "icy_crawler", "at": [79, 51.096, 235], "heading": 1.72, "dormant": true, "tags": ["nest_7_brood", "replenishing"]},
+    "bucket": {"definition": "bucket", "at": [249, 41.514, 177], "heading": -1.6, "tags": ["fire_blockers"]},
+    "bonfire": {"definition": "bonfire", "at": [265, 37.028, 205], "heading": -1.95, "tags": ["lit"]},
+    "bonfire_ready": {"definition": "bonfire", "at": [265, 37.028, 205], "heading": -1.95, "dormant": true, "tags": ["lit"], "interact": {"cursor": 17, "single_use": true}},
+    "extinguished": {"definition": "extinguished", "at": [265, 37.028, 205], "heading": -1.95, "dormant": true},
+    "chilly": {"definition": "chilly", "at": [268, 36.983, 207], "heading": -2.08}
   },
   "points": {
-    "w1_yeti_sentry": [
-      [
-        232.24,
-        41.29,
-        152.75
-      ]
-    ],
-    "w1_ice_troll": [
-      [
-        229.43,
-        41.29,
-        150.0
-      ]
-    ]
+    "rock": [[32, 23.736, 46]],
+    "pine": [[95, 37.041, 65]],
+    "ice_cave": [[248, 40.7, 170]],
+    "home": [[247, 54.447, 179]],
+    "duel": [[254, 36.009, 206]],
+    "bonfire": [[265, 37.028, 205]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "yeti_sentry",
-          "count": 1,
-          "at": "w1_yeti_sentry"
-        },
-        {
-          "definition": "ice_troll",
-          "count": 1,
-          "at": "w1_ice_troll"
-        }
-      ]
-    }
-  ],
   "objectives": [
     {
       "id": "main",
       "kind": "defeat",
       "text_id": 4443,
-      "target": {
-        "actor": "boss"
-      },
+      "target": {"actor": "boss"},
       "primary": true
-    }
+    },
+    {"id": "bonus", "kind": "free", "text_id": 130580, "target": {"actor": "home"}, "bonus": true}
   ],
   "script": [
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "find_rock",
+      "when": {"player_within": {"point": "rock", "m": 6}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:rock", "min": 1}}],
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
+        {"on": "actor:rock", "effect": {"id": 5098, "attach": true}},
+        {"on": "actor:rock", "leave": {}, "wait_ms": 950},
+        {"wake": {"tag": "actor:pine"}}
+      ]
+    },
+    {
+      "id": "find_pine",
+      "when": {"player_within": {"point": "pine", "m": 6}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:pine", "min": 1}}],
+      "do": [
+        {"on": "actor:pine", "effect": {"id": 5098, "attach": true}},
+        {"on": "actor:pine", "leave": {}, "wait_ms": 950},
+        {"wake": {"tag": "actor:ice_cave"}}
+      ]
+    },
+    {
+      "id": "find_ice_cave",
+      "when": {"player_within": {"point": "ice_cave", "m": 6}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:ice_cave", "min": 1}}],
+      "do": [
+        {"on": "actor:ice_cave", "effect": {"id": 5098, "attach": true}},
+        {"on": "actor:ice_cave", "leave": {}, "wait_ms": 950},
+        {"wake": {"tag": "actor:home"}}
+      ]
+    },
+    {
+      "id": "find_home",
+      "when": {"player_within": {"point": "home", "m": 5}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "actor:home", "min": 1}}],
+      "do": [
+        {"on": "actor:home", "effect": {"id": 5098, "attach": true}},
+        {"say": {"text_id": 130573, "how": "bubble"}, "on": "actor:home", "wait_ms": 1200},
+        {"say": {"text_id": 130574, "how": "bubble"}, "on": "actor:home", "wait_ms": 2200},
+        {"credit": {"id": "bonus", "n": 1}}
+      ]
+    },
+    {
+      "id": "chamber",
+      "when": {"signal": {"name": "chamber"}},
+      "once": true,
+      "do": [
+        {"say": {"text_id": 77782, "how": "red"}, "on": "actor:boss"},
+        {"say": {"text_id": 35762, "how": "red"}, "on": "actor:boss", "wait_ms": 400},
+        {"wake": {"tag": "chamber_nests"}, "wait_ms": 1000}
+      ]
+    },
+    {
+      "id": "fighting_pair",
+      "when": {"player_within": {"point": "duel", "m": 24}},
+      "once": true,
+      "if": [{"tag_alive": {"tag": "fire_guards", "min": 2}}],
+      "do": [
+        {"on": "actor:hoard_1", "animation": {"id": 1001}},
+        {"on": "actor:hoard_2", "animation": {"id": 1121}, "wait_ms": 400},
+        {"on": "actor:hoard_2", "animation": {"id": 1001}, "wait_ms": 400},
+        {"on": "actor:hoard_1", "animation": {"id": 1121}, "wait_ms": 400}
+      ]
+    },
+    {
+      "id": "chilly_calls",
+      "when": {"player_within": {"point": "bonfire", "m": 15}},
+      "if": [{"tag_alive": {"tag": "lit", "min": 1}}, {"tag_alive": {"tag": "actor:bucket", "max": 0}}],
+      "cooldown_ms": 12000,
+      "do": [{"say": {"text_id": 390713, "how": "bubble"}, "on": "chilly"}]
+    },
+    {
+      "id": "take_bucket",
+      "when": {"talked": {"tag": "actor:bucket"}},
+      "once": true,
+      "do": [{"on": "actor:bucket", "leave": {}}]
+    },
+    {
+      "id": "blocked_fire",
+      "when": {"talked": {"tag": "actor:bonfire"}},
+      "cooldown_ms": 1500,
+      "do": [{"say": {"text_id": 390756, "how": "notice_red"}, "on": "actor:bonfire"}]
+    },
+    {
+      "id": "ready_fire",
+      "when": {"tag_dead": {"tag": "fire_blockers"}},
+      "once": true,
+      "do": [{"on": "actor:bonfire", "leave": {}}, {"wake": {"tag": "actor:bonfire_ready"}}]
+    },
+    {
+      "id": "douse_bonfire",
+      "when": {"talked": {"tag": "actor:bonfire_ready"}},
+      "once": true,
+      "do": [
+        {"on": "actor:bonfire_ready", "leave": {}},
+        {"wake": {"tag": "actor:extinguished"}},
+        {"on": "actor:extinguished", "effect": {"id": 5056}},
+        {"on": "chilly", "rescue": {}},
+        {"on": "actor:extinguished", "effect": {"id": 4013}, "wait_ms": 350},
+        {"say": {"text_id": 390722, "how": "bubble"}, "on": "chilly", "wait_ms": 450}
+      ]
+    },
+    {
+      "id": "bucket_hint",
+      "when": {"player_within": {"point": "bonfire", "m": 15}},
+      "if": [{"tag_alive": {"tag": "actor:bucket", "min": 1}}],
+      "cooldown_ms": 12000,
+      "do": [{"say": {"text_id": 390714, "how": "bubble"}, "on": "chilly"}]
     }
   ],
   "rewards": {
     "coins": 25,
-    "job_xp": 50,
+    "job_xp": 186,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75389, "name_id": 131133, "icon_id": 1202, "job": 2},
@@ -534,45 +588,136 @@
       {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
     "drops": [],
-    "wheel_coins": 117
+    "wheel_coins": 117,
+    "bonus_by_job": {
+      "2": [
+        76250,
+        76251,
+        76252,
+        76253,
+        76254,
+        76255,
+        76256,
+        76257,
+        76258,
+        76259,
+        76260,
+        76261,
+        76262,
+        76263,
+        76264,
+        76265,
+        76266,
+        76267
+      ],
+      "11": [
+        76120,
+        76121,
+        76122,
+        76123,
+        76124,
+        76125,
+        76126,
+        76127,
+        76128,
+        76129,
+        76130,
+        76131,
+        76132,
+        76133,
+        76134,
+        76135,
+        76136,
+        76137
+      ],
+      "12": [76442, 76445, 76446, 76449, 76450, 76453, 76454, 76457, 76458, 76459, 76460, 76461, 76463],
+      "32": [
+        76360,
+        76361,
+        76362,
+        76363,
+        76364,
+        76365,
+        76366,
+        76367,
+        76368,
+        76369,
+        76370,
+        76371,
+        76372,
+        76373,
+        76374,
+        76375,
+        76376,
+        76377
+      ],
+      "35": [
+        75774,
+        75775,
+        75776,
+        75777,
+        75778,
+        75779,
+        75780,
+        75781,
+        75782,
+        75783,
+        75784,
+        75785,
+        75786,
+        75787,
+        75788,
+        75789,
+        75790,
+        75791
+      ],
+      "43": [
+        75895,
+        75896,
+        75897,
+        75898,
+        75899,
+        75900,
+        75901,
+        75902,
+        75903,
+        75904,
+        75905,
+        75906,
+        75907,
+        75908,
+        75909,
+        75910,
+        75911,
+        75912
+      ]
+    },
+    "bonus_item_on_completion": true
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 4229 'Snowy Canyon' (title), 77961 (card), objective 76355; icon 678."
-    },
-    {
-      "kind": "wiki",
-      "evidence": "data/content/dungeons/snowy_canyon.json: difficulty 5, zone 'Snowhill', enemies ['Unga Frostclaw', 'Ice Crawlers', 'Ice Trolls', 'Icetroll Champion', 'Yetis', 'Yeti Pounders', 'Elusive Tranquil Sasquatch', 'Unga Frostclaw']."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Door at [421.33, 84.55, 643.13]: BJX fork Battles.lua:10 (Npcs.json Id 46189, sh_gates_01.adr). (R) the fork's own placement, not a captured one. Region Snowhill, place Snowhill."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 32: scene sh_canyon_combat, entry, exit, 7 waves, 27 spawns ({'Ice Troll': 9, 'Yeti Sentry': 9, 'Yeti': 8, 'Unga Frostclaw': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1231 is the fork's; ours must be assigned and the scene sh_canyon_combat has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 75 coins / 260 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier. Door actor 100000046189: reference Npcs.json Id 46189, model 111, name 4229, at [421.33, 84.55, 643.13]."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done with the fork's last goal; the steps before it stay, as the triggers of its waves and boss."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Guide overlay by scripts/dungeon_fights.py from data/content/dungeons/snowy_canyon.json."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) rc-0136 (2026-11-11): the Yetis that fight wear model 51 sasquatch_01.adr, the yeti body the fork's wave Yeti 46010 wears; 4547 sh_standard_yeti_01.adr is a banner with no skeleton, the Frosty Yeti starter's look."
-    },
+    {"kind": "video", "evidence": "Dsk5NVq5YMU 420s: Snowy Canyon sign and red X above the snowy bridge. This tour shows the entrance, not a playable interior."},
+    {"kind": "client", "evidence": "Global.Text 4229, 77961, 4443 and 130580–130581. sh_canyon_combat.gzne, its GCNK tiles and minimap; entrances.json snowy_canyon: actor 100003000043, encounter 13043, fight 14034, instance 1231."},
+    {"kind": "reference", "evidence": "Door at [421.33, 84.55, 643.13]: BJX fork Battles.lua:10 (Npcs.json Id 46189, sh_gates_01.adr). (R) the fork's own placement, not a captured one. Region Snowhill, place Snowhill."},
+    {"kind": "reconstructed", "evidence": "(R) rc-0136 (2026-11-11): the Yetis that fight wear model 51 sasquatch_01.adr, the yeti body the fork's wave Yeti 46010 wears; 4547 sh_standard_yeti_01.adr is a banner with no skeleton, the Frosty Yeti starter's look."},
+    {"kind": "client", "evidence": "Models.txt and packed descriptors: troll_ice 100 (troll_ice_02 variant); sasquatch_01 51 (_sasquatch_01/02/03); sasquatch_boss 146; shaggyspider_01 412; sg_spawner_spider_01 1915; sg_treasure_chest_01 151. Global.Text 4212, 4555, 2245, 24031, 4218, 14560, 409355, 5091 and 130569."},
+    {"kind": "client", "evidence": "AnimationTypes 1001/1121 combat swing/recoil, 1112 second cast, 2001 spawn. ActorCompositeEffectDefinitions: 5098 surprised red head, 16297 dirt, 16322 web smoke, 16334 spider arrival (1.5 s), 16172 ice nova, 5056 splash, 4013 rising steam (3 s)."},
+    {"kind": "video", "evidence": "gRREic6P_0k 0–18s: level-20 Ninja, five knockouts, leader and Sasquatch objectives; open snow with pale trolls and purple-legged crawlers. 18–32s and 38–54s: two labelled Spider Nests with their own bars, webbing and adds. 56–82s: fenced camp, fire, barrels and named Icetroll Champion."},
+    {"kind": "video", "evidence": "gRREic6P_0k 86–100s: rope bridge; two “This not your fight!” bubbles. 104–120s: Yeti Pounder among blue Yetis. 122–142s: crawler and third nest by the first cave, then Yetis inside at 144–160s. Normal bodies lack the large elite labels. Hits include −207 in the opening and −235 among Yetis."},
+    {"kind": "video", "evidence": "gRREic6P_0k 164–188s: side route, “Ouch!” at 168s and again by the Yeti Pounder. 190–196s: two Ninja Materials prompts flanking a Treasure Chest, a Sword Essence message, then “You receive 74 coins”. Bonus still unchecked."},
+    {"kind": "video", "evidence": "gRREic6P_0k 202–228s: back through Yeti groups, trolls, a Pounder, purple crawlers and brief ability lockout. 232–250s: fourth Spider Nest high on the slope. 252s: lone Unga in the far chamber. 254s: both red challenges. 256–258s: boss bar, −966 and new spiders. 278s: three nest clusters."},
+    {"kind": "video", "evidence": "gRREic6P_0k 304s: empty Unga bar, green Goal Complete check, attackers still active. 308–354s: remaining Spider Nests can be fought with the door open. The Exit interaction is visible at the rear of the chamber."},
+    {"kind": "video", "evidence": "gdqH5fByUWY 26–44s: boulder. 52–78s: tree on a cliff at the fenced camp and a fleeing Sasquatch. 88s: Archer Materials. 96–134s: first cave and the player’s explanation. 138–144s: path over the cave, mint Sasquatch, red exclamations and two lines. Still present with bonus marked by 162s."},
+    {"kind": "video", "evidence": "fMSzCfrLzc8 6s and 20–34s: two challenges separated by a delay and small violet reinforcements. 46–58s: walk to and use Exit, then win. 62s: 47 × 3,000; 18:13 → 181,000; 5 × 50,000; 1/1 → 120,000; bonus 1/1 → 75,000; total 767,000. 64s shows a reward grid, not a spin. 63OMAY4hi-M 10–38s: stun, white radial ice, small Yetis, ten-second recovery."},
+    {"kind": "wiki", "evidence": "Snowy Canyon revision 49151: level 13+, difficulty 5, leader and optional Sasquatch, 186 Stars or less, member-only 304 coins, three bonus clothing sets per job and six separate 117-coin wheels. FR_Place_Snowy_Canyon_42bc63e7: run near the Sasquatch to advance the chase."},
+    {"kind": "wiki", "evidence": "fr_quest_Chilly_the_Angry_Snowman_88f8681d: first-cave water bucket, Pounder and two Yetis, then defeat the fighting Yeti and Ice Troll on the upper east branch and douse the bonfire. fr_quest_Contract_Defending_Snowhill_efb2fc9c: 30 Icy Trolls, 15 Yeti Pounders, then Toppled Snowmen in Ambushed!"},
+    {"kind": "client", "evidence": "Global.Text 390055, 6570, 3004, 390713–390714, 390722 and 390756 (someone else in the canyon can get the bucket). Models 521 sh_bucket_01, 206/205 bw_bonfireON/OFF_01 and 140 snowman. The lit ADR carries fire particles and looping audio."},
+    {"kind": "reconstructed", "evidence": "(R) Registered the filmed minimap to the client tiles; use GCNK terrain, the bridge deck and the lower, walkable faces of L1612/combined/zone_1231.obs inside both caves. Arrival, exit, facing, pack counts, radii and exact positions are estimates. The fork’s old exit was in the first cave, not Unga’s room."},
+    {"kind": "reconstructed", "evidence": "(R) Represent flight by consecutive sightings, not a continuous moving NPC. Three approaches send him on; only the fourth, on the roof, finishes the bonus. Estimated delays: 0.95 s to leave, 1.2 s then 2.2 s between the summit cues. No click or kill. The 74-coin banner is attributed to the chest rather than the adjacent rare materials."},
+    {"kind": "reconstructed", "evidence": "(R) No rescue-on recording: bucket location, Chilly near the treasure branch, two staged combat swings without NPC damage, proximity calls and splash/steam timing are inferred. The bucket and both combatants unlock the fire in either order. Only dousing frees Chilly, independently of the two HUD goals or the chest."},
+    {"kind": "reconstructed", "evidence": "(R) Use the later full run’s spider version, not an extra wave of the 2009 mini-Yetis. Trigger at engagement, second line +0.4 s, nests +1.4 s. First hatch +0.6 s then every 5 s while in range, four recyclable slots each. Chosen variants, hit values before defense, sizes, 12k nest and 82k boss health, shatter cadence, impact and removal effects approximate the footage. Shared rank scaling otherwise."},
+    {"kind": "reconstructed", "evidence": "(R) Fit the single time row using the existing loss of 500 per second. Job XP uses the reported ceiling. Bonus pools use the release-compatible entries for the same 18 sets as 14024. Retain base coins and the six later wheels, not the older win-grid membership bonuses."},
+    {"kind": "reconstructed", "evidence": "(R) Keep quest target 950088 for Get Some Sleep (3957765). The fork’s seven-wave order, Yeti Sentries and all-guard boss unlock conflict with the captured route. Use Ice Troll 930061, Yeti 930073 and the labelled Yeti Pounder and Icetroll Champion; the Warrior contract can span visits."},
+    {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf p.137 lists Canyon Combat as an open question, without a spawn route. The supplied Snowy Canyon guide covers the two goals and class wheels."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/snowy_canyon.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Snowy_Canyon.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

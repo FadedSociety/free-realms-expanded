@@ -203,11 +203,19 @@ pub fn list(kind: ListKind, page: usize, search: &str, rows: &[Vec<String>]) -> 
     out
 }
 
-/// L072: the Items tab's rows, one per item id, from `(id, serialized ClientItemDefinition hex)`.
-/// A record starts with the fields id, name id, description id and icon id; the row is
-/// `[id, icon, "", "", name]` (`gmItemCell` reads 0, 1 and 4). L081: the whole item table. An item
-/// without a name shows `#id` (Sanctuary hides them; a referee can still give one by id).
-pub fn item_rows<'a>(
+/// `gmItemCell` reads fields 0, 1 and 4. A referee can still give an unnamed item by id.
+pub(crate) fn item_row(id: i32, icon: i32, name: Option<String>) -> Vec<String> {
+    vec![
+        id.to_string(),
+        icon.to_string(),
+        String::new(),
+        String::new(),
+        name.unwrap_or_else(|| format!("#{id}")),
+    ]
+}
+
+/// Without gameplay, only the startup snapshot's serialized hex is available.
+pub fn startup_item_rows<'a>(
     items: impl IntoIterator<Item = (i32, &'a str)>,
     name: impl Fn(i32) -> Option<String>,
 ) -> Vec<Vec<String>> {
@@ -224,15 +232,7 @@ pub fn item_rows<'a>(
         let (Some(name_id), Some(icon)) = (field(hex, 1), field(hex, 3)) else {
             continue;
         };
-        rows.entry(id).or_insert_with(|| {
-            vec![
-                id.to_string(),
-                icon.to_string(),
-                String::new(),
-                String::new(),
-                name(name_id).unwrap_or_else(|| format!("#{id}")),
-            ]
-        });
+        rows.entry(id).or_insert_with(|| item_row(id, icon, name(name_id)));
     }
     rows.into_values().collect()
 }

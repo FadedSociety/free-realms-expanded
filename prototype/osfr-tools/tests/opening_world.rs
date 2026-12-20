@@ -82,6 +82,8 @@ fn native_prompt_radius_with_utf8_name_matches_full_community_packet_and_preserv
         4
     );
     assert_eq!(OpeningWorld::menu(&actor), vector("menu_npc"));
+    actor.kind = "guide".into();
+    assert_eq!(OpeningWorld::menu(&actor), vector("menu_npc"));
     actor.kind = "prop".into();
     assert_eq!(OpeningWorld::menu(&actor), vector("menu_prop"));
     let mut enemy = actor.clone();

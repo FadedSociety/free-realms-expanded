@@ -4,6 +4,7 @@
   "kind": "battle",
   "title_id": 104170,
   "description_id": 104171,
+  "icon_id": 670,
   "difficulty": 1,
   "entry": {
     "starter": {"definition": "frostfang_growler", "at": [1210.0, 0.0, -355.0], "roam": 5.0},
@@ -16,7 +17,8 @@
     "sky": "sky_wilds24.xml",
     "geometry_id": 214,
     "arrive": [136.0, -0.5, 155.0],
-    "exit_door": [136.0, -0.6, 170.0]
+    "exit_door": [136.0, -0.6, 170.0],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 10,
@@ -33,10 +35,10 @@
     }
   },
   "kinds": {
-    "frostfang_growler": {"definition_id": 2529, "name": "Frostfang Growler", "name_id": 104067, "model_id": 176, "rank": "normal"},
-    "frostfang_prowler": {"definition_id": 0, "name": "Frostfang Prowler", "name_id": 116023, "model_id": 177, "rank": "normal"},
-    "frostfang_howler": {"definition_id": 0, "name": "Frostfang Howler", "name_id": 115837, "model_id": 177, "rank": "normal"},
-    "frostfang_alpha": {"definition_id": 0, "name": "Frostfang Alpha", "name_id": 423045, "model_id": 176, "rank": "boss", "scale": 1.7, "boss": true}
+    "frostfang_growler": {"definition_id": 2529, "name": "Frostfang Growler", "name_id": 104067, "model_id": 176, "rank": "normal", "nameplate": "hidden"},
+    "frostfang_prowler": {"definition_id": 930080, "name": "Frostfang Prowler", "name_id": 116023, "model_id": 177, "rank": "normal", "nameplate": "hidden"},
+    "frostfang_howler": {"definition_id": 930081, "name": "Frostfang Howler", "name_id": 115837, "model_id": 177, "rank": "normal", "nameplate": "hidden"},
+    "frostfang_alpha": {"definition_id": 0, "name": "Frostfang Alpha", "name_id": 423045, "model_id": 176, "rank": "boss", "scale": 1.7, "boss": true, "nameplate": "prominent"}
   },
   "actors": {
     "howler": {"definition": "frostfang_howler", "at": [136.0, -0.6, 182.0]},
@@ -96,9 +98,14 @@
     ]
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 670 (icon_ui_combatstart_panelgraphic_frostfangcavern.dds), shared by encounter family; original binding unconfirmed."},
+    {"kind": "capture", "evidence": "p12.pcap t=546306.7 onward: model 846, Exit 4826, scale 1.2, visible name, use cursor 17. Client interacts with the door (26/8, 26/9, 26/10) before results."},
+    {"kind": "capture", "evidence": "p12.pcap AddNpc: all 36 ordinary wolves hide their name with flag 41 clear. Only the Alpha (frame 33417) has a visible name and flag 41 set. Name scale is zero on all 37. All get compact 35/10 combat dots."},
     {"kind": "capture", "evidence": "p12.pcap t=546232..546321 (2014-03-31), battle 'Frostfang Growlers': one Howler on arrival, then waves of 6, 9, 10 and 11 (the last with the Frostfang Alpha) 7.4 s after arrival and 15.4, 15.9 and 16.9 s apart; every Growler, Prowler and Howler 760 health, the Alpha 3,800 at scale 1.7; names 104067, 116023, 115837, 423045 and models 176 and 177; the Exit door (name 4826, model 846) right after the last kill; packet 62 at t=546240.0 with 500.0, 1, 100000, 500, 300, 25000, 5000."},
     {"kind": "client", "evidence": "Global.Text 104170 'Frostfang Growlers', 104171 'Dangerous wolves from Frostfang Caverns are in the woods! Defeat them before someone gets bitten!', 104177 'Defeat all of the Frostfang Growlers.'; packet 62 field names in the list at 0x01050DB0; enemies.json frostfang_growler is definition 2529."},
-    {"kind": "reconstructed", "evidence": "(R) The arena (the clearing every battle uses today, not the captured one), the arrival, ring and door positions, the wave trigger (one left, or 16 to 17 s after the wave before), the 10 knockouts, the reward, and definition 0 for the Prowler, Howler and Alpha, which no quest names. Health and damage follow rank and tier, which give the captured 760 and 3,800. The starter is not placed: `entry.starter` is the design's unverified Snowhill spot and `battle_row` stays false until a row with a checked position exists in field_battles.json."},
+    {"kind": "video", "evidence": "SB9kDl0GN9w: Growler Encroachment starts at 0/30 (692s). The counter reads 1 at 714s, 7 at 732s, 16 at 746s, 26 at 762s and 27 at 772s. Goal Complete at 778s while the Alpha is still fighting; Return to Gerold at 786s."},
+    {"kind": "reconstructed", "evidence": "(R) The first four counter totals match the lone Howler and whole packs of 6, 9 and 10, including Prowlers. Use enemies.json's distinct Prowler 930080 and Howler 930081 for kill credit alongside Growler 2529. Alpha credit is unobserved; it still counts for the battle goal."},
+    {"kind": "reconstructed", "evidence": "(R) The arena, arrival, ring and door positions, wave trigger (one left, or 16 to 17 s after the wave before), 10 knockouts and reward. Health and damage follow rank and tier, which give the captured 760 and 3,800. The entrance in entrances.json launches this fight, not a separate field_battles.json row."},
     {"kind": "reconstructed", "evidence": "(R) rc-0137 prize wheel (2026-11-12): 'Frostfang Growlers' has no wheel on the wiki, no shipped dungeon record and no item page that names its prize wheel, so it spins the wheel of 'Frostfang Snarlers!' (fandom revision 48736), the battle of difficulty 1 nearest its own 1, and 2 coins."}
   ]
 }

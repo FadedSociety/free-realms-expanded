@@ -29,7 +29,7 @@ use osfr_tools::{
     character_store::CharacterState,
     encounter::EncounterEngine,
     game_store,
-    gameplay::{Gameplay, Outcome},
+    gameplay::Gameplay,
     quest_engine::QuestStatus,
     startup_world::parse_add_npc,
     world::NpcVisibility,
@@ -49,20 +49,11 @@ fn has_quest(game: &Gameplay, quest_id: u32) -> bool {
         .contains_key(&quest_id)
 }
 
-/// `gateway.rs` sends the validated pose to `Gameplay::on_location`; the first two chapters
-/// consume their `visit_position` objectives through it. The character, not the module-level
-/// default, names whose location moved.
-fn visit(game: &mut Gameplay, character: &CharacterState, position: [f32; 3], now: u64) -> Outcome {
-    game.on_location(&character_at_for(character.guid, OPEN_WORLD, position), now)
-        .expect("location event")
-}
-
-/// Play one T242 chapter through the real offer/accept/visit/talk/end-screen/turn-in path.
+/// Play the two prerequisites through the encounter and junkpile interaction.
 fn play_chapter(
     game: &mut Gameplay,
     character: &CharacterState,
     quest_id: u32,
-    search: [f32; 3],
     end_text: u32,
     now: &mut u64,
 ) {
@@ -70,11 +61,15 @@ fn play_chapter(
     offer(game, character, FIZZLESTICKS, quest_id, *now);
     *now += 10;
     accept(game, character, quest_id, *now);
-    *now += 10;
-    assert!(
-        visit(game, character, search, *now).changed,
-        "quest {quest_id}'s search must advance"
-    );
+    match quest_id {
+        BOOK => recover_book(game, character, now),
+        GLASSES => {
+            *now += 10;
+            let junkpile = character_at_for(character.guid, OPEN_WORLD, content_position("wilds.json", NURBLE));
+            assert!(game.on_location(&junkpile, *now).unwrap().changed);
+        }
+        _ => unreachable!(),
+    }
     *now += 10;
     assert!(
         talk(game, character, FIZZLESTICKS, *now).changed,
@@ -102,7 +97,6 @@ fn sticky_ready(fixture: &Fixture, character: &CharacterState) -> (Gameplay, u64
         &mut game,
         character,
         BOOK,
-        content_position("wilds.json", SQUEE),
         BOOK_END_TEXT,
         &mut now,
     );
@@ -110,7 +104,6 @@ fn sticky_ready(fixture: &Fixture, character: &CharacterState) -> (Gameplay, u64
         &mut game,
         character,
         GLASSES,
-        content_position("wilds.json", NURBLE),
         GLASSES_END_TEXT,
         &mut now,
     );
@@ -209,7 +202,7 @@ fn assert_provenance(value: &Value, label: &str) {
 
 #[test]
 fn nurble_then_fizzlesticks_completes_and_pays_once() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (mut game, mut now) = sticky_ready(&fixture, &character);
     let at_nurble = avatar_at(NURBLE);
@@ -341,7 +334,7 @@ fn nurble_then_fizzlesticks_completes_and_pays_once() {
 
 #[test]
 fn the_wizard_xp_goes_to_profile_12_even_after_a_job_switch() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (mut game, mut now) = sticky_ready(&fixture, &character);
     accept_sticky(&mut game, &character, &mut now);
@@ -384,10 +377,11 @@ fn the_wizard_xp_goes_to_profile_12_even_after_a_job_switch() {
 
 #[test]
 fn progress_and_payment_survive_a_reload_and_a_replay_pays_nothing() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (mut game, mut now) = sticky_ready(&fixture, &character);
-    let starting_coins = coins(&game);
+    // The saved wallet includes the Adept fight's pickups from the previous session.
+    let starting_coins = game.inventory_state().coins;
     let starting_xp = profile_xp(&game, WIZARD);
     accept_sticky(&mut game, &character, &mut now);
     now += 10;
@@ -453,7 +447,7 @@ fn progress_and_payment_survive_a_reload_and_a_replay_pays_nothing() {
 
 #[test]
 fn refusals_and_objective_order_change_nothing() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (mut game, mut now) = sticky_ready(&fixture, &character);
     accept_sticky(&mut game, &character, &mut now);
@@ -575,7 +569,7 @@ fn refusals_and_objective_order_change_nothing() {
 
 #[test]
 fn a_non_wizard_or_missing_prerequisite_is_not_offered_and_changes_nothing() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
 
     // A non-Wizard (Wizard never learned) with both prior chapters complete gets no offer at
@@ -606,7 +600,6 @@ fn a_non_wizard_or_missing_prerequisite_is_not_offered_and_changes_nothing() {
         &mut game,
         &character,
         BOOK,
-        content_position("wilds.json", SQUEE),
         BOOK_END_TEXT,
         &mut now,
     );
@@ -626,7 +619,7 @@ fn a_non_wizard_or_missing_prerequisite_is_not_offered_and_changes_nothing() {
 
 #[test]
 fn two_wizards_progress_independently() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let first_character = avatar_at(FIZZLESTICKS);
     let second_character = CharacterState {
         guid: SECOND_CHARACTER,
@@ -716,7 +709,7 @@ fn two_wizards_progress_independently() {
 
 #[test]
 fn an_active_movie_or_encounter_refuses_the_talk_before_the_offer() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (game, now) = sticky_ready(&fixture, &character);
 
@@ -757,7 +750,7 @@ fn an_active_movie_or_encounter_refuses_the_talk_before_the_offer() {
 
 #[test]
 fn the_reward_grants_no_item_and_is_paid_once() {
-    let fixture = Fixture::new();
+    let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);
     let (mut game, mut now) = sticky_ready(&fixture, &character);
     let items_before = game.state().inventory.items.clone();

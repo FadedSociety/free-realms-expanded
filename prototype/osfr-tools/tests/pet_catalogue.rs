@@ -146,7 +146,7 @@ fn every_trick_and_item_name_id_is_client_text() {
 #[test]
 fn every_item_row_matches_the_shipped_item_catalogue() {
     let inventory = Inventory::load(&round70_content::source(), None).expect("catalogue loads");
-    // B3 (event items): the pets the lab catalogue lacks are release supplement rows.
+    // Event and quest pets the lab catalogue lacks are release supplement rows.
     let release_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
     let release = Inventory::load(&release_dir, None).expect("release content loads");
     for item in rows(&shipped(), "items") {
@@ -241,8 +241,7 @@ fn every_client_type_2_item_is_a_pet_adoption_item() {
     }
     let count = client_pets.len();
     assert_eq!(count, 528, "the pinned client file's Type-2 count changed");
-    // B3 (event items, scripts/event_items.py): the 18 pet rows the release supplement adds are bound too;
-    // they are the only bindings the Legacy file does not hold.
+    // Event pets must remain bound even as quest-only pets join the release supplement.
     let supplement = json::read(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table-supplement.json"),
     );
@@ -252,7 +251,12 @@ fn every_client_type_2_item_is_a_pet_adoption_item() {
         .map(|row| row[0].as_i64().unwrap())
         .collect();
     let added: BTreeSet<i64> = bound.difference(&client_pets).copied().collect();
-    assert_eq!(added.len(), 18);
+    for event_id in supplement["source"]["event_item_ids"].as_array().unwrap() {
+        let id = event_id.as_i64().unwrap();
+        if supplement_pets.contains(&id) {
+            assert!(bound.contains(&id), "event pet {id} is missing");
+        }
+    }
     assert!(added.is_subset(&supplement_pets), "a pets.json binding names no item row");
     assert_eq!(bound.len(), count + added.len());
     let bundled = bundled();
@@ -345,9 +349,7 @@ fn wiki_species_items_keep_their_species_and_adrs_resolve_deterministically() {
         1_000_015
     );
     assert_eq!(content.model_id("dragon_m_basic.adr"), 1756);
-    // A bound ADR with no Pets.json block adopts with no tricks (R) and keeps its model id.
-    let bat = content.model(4566).expect("bat_m_pinkeye.adr row");
-    assert!(bat.tricks.is_empty());
+    // The October gift retains its own actor even though it performs the shop bat's tricks.
     assert_eq!(content.model_id("bat_m_pinkeye.adr"), 4566);
     // Firefly's only client item names its ADR; the lower of its two Models.txt ids is used (R).
     assert_eq!(

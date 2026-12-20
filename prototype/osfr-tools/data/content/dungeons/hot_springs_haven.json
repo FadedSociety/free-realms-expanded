@@ -11,25 +11,14 @@
           {
             "id": "main",
             "goals": [
-              {
-                "kind": "fight_goal",
-                "id": 1,
-                "fight_id": 14013,
-                "goal": "main",
-                "count": 1,
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/14013.json goal 'main' (scripts/dungeon_fights.py)"
-                  }
-                ]
-              }
+              {"kind": "fight_goal", "id": 1, "fight_id": 14013, "goal": "main", "count": 1, "source": [{"kind": "reconstructed", "evidence": "(R) fights/14013.json goal 'main' (scripts/dungeon_fights.py)"}]},
+              {"kind": "fight_goal", "id": 2, "fight_id": 14013, "goal": "bonus", "count": 9, "source": [{"kind": "video", "evidence": "e9fd77v24Fk 46–336 s: destroy all nine Jam Boxes."}]}
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14013.json (scripts/dungeon_fights.py); not mapped: bonus 'Destroy all of the yeti jam boxes!': its actors are not in the fork's roster (the notes page names no friendly NPC; none is a captive freed by a talk)."
+                "evidence": "(R) Goals map onto fights/14013.json: defeat Umari and optionally destroy nine Jam Boxes."
               }
             ]
           }
@@ -325,16 +314,7 @@
             }
           ]
         },
-        "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
-          "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Hot Springs Haven.md has no exact instance scene-name field."
-            }
-          ]
-        },
+        "instance_scene_name": {"value": "sh_yeti_cave", "reason": null, "source": [{"kind": "reconstructed", "evidence": "(R) QHfkcL2_pfg 28–166 s and tyRJ6Vt2hac 10–340 s follow sh_yeti_cave from the river to the upper exit bridge."}]},
         "goals": {
           "value": [
             {

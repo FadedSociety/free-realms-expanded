@@ -3,6 +3,100 @@
 
 use super::*;
 
+/// A localized exchange belongs to two specific placements, not to every
+/// instance of their models. The same world clock drives both sides.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Pair {
+    actors: [Participant; 2],
+    /// (index in actors, Global.Text id); consecutive turns can have the same speaker.
+    turns: Vec<(usize, i32)>,
+    interval_ms: u64,
+    repeat_delay_ms: u64,
+    radius_m: f32,
+    source: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Participant {
+    guid: u64,
+    model_id: u32,
+    animation_id: i32,
+    #[serde(skip)]
+    position: [f32; 3],
+}
+
+impl Pair {
+    pub(super) fn validate(
+        &self,
+        participants: &mut BTreeSet<u64>,
+        speakers: &BTreeMap<u64, Speaker>,
+    ) -> io::Result<()> {
+        let interval = MIN_INTERVAL_MS..=MAX_INTERVAL_MS;
+        if self.source.trim().is_empty()
+            || !interval.contains(&self.interval_ms)
+            || !interval.contains(&self.repeat_delay_ms)
+            || !(MIN_LOOK_AT_RADIUS..=MAX_SPEECH_RADIUS).contains(&self.radius_m)
+            || !(2..=MAX_IDS_PER_ROW).contains(&self.turns.len())
+            || self.turns.iter().any(|&(i, id)| i >= 2 || id <= 0)
+        {
+            return Err(invalid("invalid npc ambient pair timing, radius, source or turns"));
+        }
+        for (i, actor) in self.actors.iter().enumerate() {
+            if actor.guid == 0 || actor.model_id == 0 || actor.animation_id <= 0
+                || !self.turns.iter().any(|&(speaker, _)| speaker == i)
+                || speakers.contains_key(&actor.guid)
+                || !participants.insert(actor.guid)
+                || participants.len() > MAX_SPEAKERS
+            {
+                return Err(invalid("invalid or repeated npc ambient pair participant"));
+            }
+        }
+        Ok(())
+    }
+
+    fn place(&mut self, actors: &[(u64, u32, [f32; 3])]) -> bool {
+        self.actors.iter_mut().all(|actor| {
+            let Some(&(_, _, position)) = actors.iter().find(|&&(guid, model, _)| {
+                guid == actor.guid && model == actor.model_id
+            }) else {
+                return false;
+            };
+            actor.position = position;
+            position.iter().all(|v| v.is_finite())
+        })
+    }
+
+    pub(super) fn due(
+        &self,
+        known: &BTreeSet<u64>,
+        model_of: &mut impl FnMut(u64) -> Option<u32>,
+        from_ms: u64,
+        to_ms: u64,
+        audible: &mut impl FnMut(u64, [f32; 3], f32, Option<u64>) -> bool,
+    ) -> Option<AmbientUpdate> {
+        // (R) Start one second into the world clock. A stall or late arrival
+        // sees at most the current turn; the last turn has its own repeat gap.
+        let end = (self.turns.len() as u64 - 1) * self.interval_ms;
+        let phase = to_ms.checked_sub(1_000)? % (end + self.repeat_delay_ms);
+        let index = phase.min(end) / self.interval_ms;
+        let at = to_ms - (phase - index * self.interval_ms);
+        if at <= from_ms || !self.actors.iter().all(|actor| {
+            known.contains(&actor.guid) && model_of(actor.guid) == Some(actor.model_id)
+        }) {
+            return None;
+        }
+        let (speaker, text_id) = self.turns[index as usize];
+        let actor = &self.actors[speaker];
+        audible(actor.guid, actor.position, self.radius_m, None).then_some(AmbientUpdate::Exchange {
+            guid: actor.guid,
+            animation_id: actor.animation_id,
+            text_id,
+        })
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(super) struct ConversationGroup {
     pub(super) members: Vec<ConversationMember>,
@@ -93,6 +187,10 @@ impl NpcAmbient {
     /// the stable GUID order speaks after the gaps of the n members before it.
     pub(super) fn place_actors(&mut self, actors: &[(u64, u32, [f32; 3])]) {
         let mut talkers = Vec::new();
+        self.pairs.retain_mut(|pair| pair.place(actors));
+        self.talking = self.pairs.iter()
+            .flat_map(|pair| pair.actors.iter().map(|actor| actor.guid))
+            .collect();
         for &(guid, model_id, position) in actors {
             if !position.iter().all(|value| value.is_finite()) {
                 continue;
@@ -103,7 +201,7 @@ impl NpcAmbient {
             let Some(row) = self.rows.get(&model_id) else {
                 continue;
             };
-            if !row.conversation_animation_ids.is_empty() {
+            if !row.conversation_animation_ids.is_empty() && !self.talking.contains(&guid) {
                 talkers.push(Talker {
                     guid,
                     model_id,
@@ -173,11 +271,11 @@ impl NpcAmbient {
                 }
             })
             .collect();
-        self.talking = self
-            .conversation_groups
-            .iter()
-            .flat_map(|group| group.members.iter().map(|member| member.guid))
-            .collect();
+        self.talking.extend(
+            self.conversation_groups
+                .iter()
+                .flat_map(|group| group.members.iter().map(|member| member.guid)),
+        );
     }
 }
 

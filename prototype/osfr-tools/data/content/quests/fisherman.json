@@ -269,47 +269,40 @@
       ],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "any_of",
           "id": 1,
-          "minigame_id": 599,
           "count": 1,
-          "text_string_id": 408265,
+          "text_string_id": 408266,
+          "alternatives": [
+            { "kind": "collect_item", "item_id": 68041 },
+            { "kind": "collect_item", "item_id": 68042 },
+            { "kind": "collect_item", "item_id": 68043 },
+            { "kind": "collect_item", "item_id": 68044 }
+          ],
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: row E4; Reed's line 465495327 'It's time to test out your new fishing gear. Take a short boat ride to Sacred Grove Shallows to catch your first fish!'"
+              "evidence": "Global.Text 408266–408267: catch a Flutterfish. No size specified; fishing_spots.json items.flutterfish lists all four grades."
             },
             {
-              "kind": "legacy-data",
-              "evidence": "data/content/fishing_spots.json: Reed Stillwater (9000000181) guides sacred_grove_shallows, game_id 599."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T244: objective id 1, minigame_id 599 and count 1 are local authored policy; 599 is the spot's stable game id, not the framework type 21. Only the fishing service's server-emitted FinishMinigame event after a paid catch advances it."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 408265 'Head to Sacred Grove Shallows to catch your first fish!': goal line in this quest's own locale block (title 408259), matching this step."
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_testing_the_waters_16e974, objective 1: Catch a Flutterfish."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "npc_id": 9000000181,
-          "text_string_id": 409334,
+          "npc_id": 9000000117,
+          "text_string_id": 408269,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Reed is the giver and turn-in contact; data/content/npcs/stillwater_crossing.json binds 3070003/3070004 to Reed."
+              "evidence": "Global.Text 408269–408270: show the catch to Jonah Relicreel. npcs/stillwater_crossing.json binds Jonah to 9000000117."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T244: objective id 2 returns the player to Reed. The guide's E4 text names the catch, not a retail return row; the Talk binding is local authored policy."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 409334 'Return to Reed Stillwater': client goal line naming Reed Stillwater; this quest's block has no return line."
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_testing_the_waters_16e974, objective 2: Speak to Jonah Relicreel."
             }
           ]
         }
@@ -322,10 +315,6 @@
             "137": 10
           },
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T244 playtest values: 10 coins and 25 Fisherman (profile 137) XP. The guides record no original Fisherman reward table; no item is granted because Reed's 'extra gear' item (2663118808) is unknown."
-            },
             {
               "kind": "wiki",
               "evidence": "L926: job XP 10 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/fisherman.json, record 3070004)"
@@ -357,14 +346,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row E3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T244: enabled the catch-and-return row. The first step consumes Reed's Sacred Grove Shallows game id 599; the second returns to Reed. Objective ids and count are local authored policy."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T244: reward values are the playtest ladder (10 coins, 25 Fisherman XP); no original reward table was recovered."
         },
         {
           "kind": "reconstructed",
@@ -1742,35 +1723,45 @@
             {
               "kind": "client",
               "evidence": "Global.Text 409332 'Reel in some large in cod', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 409333 calls for large Ink Cod from Darklit Lagoon (68074). No verified retail count; keep the existing one."
             }
           ],
           "item_id": 68074,
           "quantity": 1
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "deliver_item",
           "id": 2,
           "text_string_id": 409334,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 409334 'Return to Reed Stillwater', the goal line after this quest's title in the client's string table."
+              "evidence": "409335, 409349 and 409352: give Reed the large Ink Cod for extraction. He sends the player back with ink."
             }
           ],
-          "npc_id": 9000000181
+          "npc_id": 9000000181,
+          "item_id": 68074,
+          "quantity": 1
         },
         {
-          "kind": "finish_minigame",
+          "kind": "collect_node",
           "id": 3,
           "text_string_id": 409336,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 409336 'Pour the ink into Brambleback's Bayou', the goal line after this quest's title in the client's string table."
+              "evidence": "409336, 409345 and 409352: pour ink at Brambleback’s Bayou, not a fishing win."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use a personal bucket at the Bayou fishing platform. The completed handoff represents the extracted ink; no separate ink item or footage confirmed."
             }
           ],
-          "minigame_id": 597,
-          "count": 1
+          "node_type": "quest-pour-ink-q3070021",
+          "quantity": 1
         },
         {
           "kind": "talk_to_npc",
@@ -1813,19 +1804,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row 16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -3279,67 +3262,64 @@
           "npc_id": 9500005569
         },
         {
-          "kind": "finish_minigame",
+          "kind": "collect_item",
           "id": 2,
           "text_string_id": 410513,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Reel in some dynamite (lab/references/quest-table-20261102/quests.merged.json client:3070038)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 410514 'Fish up some dynamite, and make sure it's not soggy!'; the client's fishing items hold 68003 Stick of Dynamite and 68002 Soggy Stick of Dynamite, but no roster catches them"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) one catch at Wintery Basin (fishing_spots.json game 600) stands for reeling the dynamite in, until a roster row for 68003 exists"
-            }
-          ],
-          "minigame_id": 600,
-          "count": 1
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 3,
-          "text_string_id": 410515,
+          "item_id": 68003,
+          "quantity": 6,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 410515 'Return to Ernest McScuttle', the goal line after this quest's title in the client's string table."
+              "evidence": "410514/410526/410528: reel in usable dynamite at Wintery Basin. 99965 is a dry stick; 99964 is soggy."
             }
-          ],
-          "npc_id": 9000000319
+          ]
         },
         {
-          "kind": "visit_position",
-          "id": 4,
-          "text_string_id": 410517,
+          "kind": "deliver_item",
+          "id": 3,
+          "text_string_id": 410515,
+          "npc_id": 9500005645,
+          "item_id": 68003,
+          "quantity": 6,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Blast the ice (lab/references/quest-table-20261102/quests.merged.json client:3070038)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 410518 'Use the dynamite to blast through some of the thick ice around the lake.'"
+              "kind": "client",
+              "evidence": "410516 and 410532: bring the sticks to Ernest in the Basin. He directs the blasting."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) the ice patches are not placed: reaching the frozen lake at Big J (snowhill.json 9000000024, the Wintery Basin's fishing spot) counts as blasting them"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) L1218: the frozen lake is Snowhill's ice fishing hole, the client's sh_icehole_01 at (109.7, 23.1, 431.5) and (111.6, 24.8, 447.8) (lab/reports/world-objects-20261015.json); the spot was Big J's old zone-centre position (51.6, 31.0, 360.5), which L1217 moved to his shop, and is now between the two holes (ground 22.6)"
+              "evidence": "(R) Exchange the sticks for six uses on the personal ice targets."
             }
-          ],
-          "zone_id": 0,
-          "position": [
-            110.0,
-            22.6,
-            438.0
-          ],
-          "radius": 12
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 4,
+          "text_string_id": 410517,
+          "node_type": "quest-ice-hole-q3070038",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "410518/410532/410542: blast thick ice around the lake. Ice Hole is the target name."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Six personal targets around the client Basin ice hole, 5244 dynamite-land on click; no footage confirming exact placement or effect."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 410520,
+          "npc_id": 9500005645,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "410520: let Ernest know you are done blasting, then 410502."
+            }
+          ]
         }
       ],
       "rewards": [
@@ -3370,10 +3350,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -3382,15 +3358,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) No counter survives for this version. Infer six sticks and six holes from the related Breaking the Ice walkthrough (wiki:fr_quest_breaking_the_ice_97c806); keep the 410499–520 introduction, Sigmundr and Ernest steps, not the repeatable’s offer or rank."
         }
       ],
       "description_string_id": 410501,
@@ -3402,7 +3378,7 @@
     {
       "id": 3070039,
       "title_string_id": 412144,
-      "giver_npc_id": 9000000319,
+      "giver_npc_id": 9500005645,
       "prerequisite_quest_ids": [
         3070038
       ],
@@ -3507,6 +3483,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "client",
+          "evidence": "412143–50: Ernest partners the player with Hilbert at Wintery Basin after 410520."
         }
       ],
       "description_string_id": 412145,

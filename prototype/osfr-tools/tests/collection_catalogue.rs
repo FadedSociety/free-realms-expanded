@@ -567,6 +567,10 @@ fn generate(packet: &[u8], references: &Path) -> String {
         ),
         ("license", "AGPL data rows only, no code copied"),
         (
+            "female_item_rule",
+            "Lxzxrus RewardItemIdsGirls first. (R) Otherwise pair release/item-table.json GenderUsage 1/2 by identical NameId, tint and non-visual fields. For equivalent duplicate rows use the matching colour sequence or adjacent counterpart.",
+        ),
+        (
             "client_readers",
             "collection 009099d0, entry row 008dacc0, reward bundle 008e7930, reward kinds 0103c070",
         ),
@@ -617,6 +621,16 @@ fn generate(packet: &[u8], references: &Path) -> String {
             female.insert((row.id, male), girl);
         }
     }
+    // Preserve the hand-paired release variants only for the same collection and item.
+    // An explicit RewardItemIdsGirls join always wins.
+    let kept: CatalogueFile = serde_json::from_str(&committed_text()).unwrap();
+    for collection in kept.collections {
+        for item in collection.reward.items {
+            if let (Some(male), Some(girl)) = (item.item_definition_id, item.female_item_definition_id) {
+                female.entry((collection.id, male)).or_insert(girl);
+            }
+        }
+    }
     let link = |entry_id: i32, name_id: i32| -> Link {
         if let Some(row) = sanctuary.get(&entry_id) {
             assert_eq!(
@@ -658,7 +672,7 @@ fn generate(packet: &[u8], references: &Path) -> String {
     assert_eq!(
         joined_female.count(),
         female.len(),
-        "every Lxzxrus female item joins a reward"
+        "every female item joins a reward"
     );
     let reward_items_missing_from_legacy = reward_items()
         .flat_map(|item| {
@@ -699,9 +713,7 @@ fn generate(packet: &[u8], references: &Path) -> String {
             collection_add_not_captured,
         },
         // Hand-kept (R) rows: carried over from the committed file, not derived.
-        token_entries: serde_json::from_str::<CatalogueFile>(&committed_text())
-            .unwrap()
-            .token_entries,
+        token_entries: kept.token_entries,
     };
     serde_json::to_string_pretty(&file).unwrap() + "\n"
 }

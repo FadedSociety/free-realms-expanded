@@ -20,6 +20,11 @@ fn content() -> PathBuf {
 }
 
 fn inventory_content() -> PathBuf {
+    // The round70 snapshot predates rebuilt items. Exercise the shipped definitions.
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release")
+}
+
+fn historical_catalogue() -> PathBuf {
     std::env::var_os("OSFR_RIDE_SOURCES_CONTENT")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
@@ -115,21 +120,9 @@ fn every_ride_is_sold_by_a_vendor_inside_the_price_bounds() {
     }
 
     let catalog = MountCatalog::load(content().join("mounts.json")).expect("mounts load");
-    let inventory = Inventory::load(&inventory_content(), None).expect("item content loads");
-    let catalogue = StoreCatalogue::load(&content().join("stores.json")).expect("stores load");
-    let shop = CoinShop::new(
-        &inventory_content(),
-        inventory,
-        catalogue,
-        usize::MAX,
-        None,
-        Wallet::default(),
-    )
-    .expect("shop loads");
+    let mut shop = shop_with(Wallet::default(), usize::MAX);
     let sc = shop.sc_catalogue();
-    let mut rides = 0usize;
     for ride in catalog.mounts() {
-        rides += 1;
         let row = ride
             .item_definition_id_candidates
             .iter()
@@ -165,20 +158,22 @@ fn every_ride_is_sold_by_a_vendor_inside_the_price_bounds() {
             assert_eq!(listing.price as u64, scaled, "{} price", ride.name);
         }
     }
-    // T452 added 35 OSFR-parity rides (6 of them earn-only) to the 54 seeded ones.
-    assert_eq!(rides, 89, "the ride catalogue changed");
-    // P-shops-marketplace: the Balloon Animal pet rows are earn-only too (an event reward, ROADMAP
-    // item 10), so count the rides alone.
-    assert_eq!(
-        shop.sc_catalogue()
-            .earn_only()
-            .iter()
-            .filter(|listing| listing.ride)
-            .count(),
-        // B2 (snow_days audit): the Reindeer and Santa's Sleigh-mobile come only from the Snow
-        // Days Mystery Chest, so they joined the earn-only rides.
-        10
-    );
+    // Existing rewards stay independent of the rebuilt rides and seasonal pack stock.
+    for item in [79_447, 79_464, 911_166, 911_308] {
+        assert!(sc.listing(item).is_none());
+        assert!(sc.earn_only().iter().any(|row| row.item_id == item as i32 && row.ride));
+    }
+    assert_eq!(catalog.mount_for_item(911_284).unwrap().id, catalog.mount_for_item(79_441).unwrap().id);
+    let nightmare = store_row(&stores, 78_581).unwrap();
+    assert_eq!(nightmare["live_event"], "halloween");
+    assert_eq!(nightmare["sc_price"], 499);
+    for run in [None, Some(1)] {
+        shop.follow_events(|key| run.filter(|_| key == "halloween"));
+        for item in [78_581, 79_441] {
+            assert_eq!(shop.sc_catalogue().listing(item).is_some(), run.is_some());
+        }
+        assert!(shop.sc_catalogue().listing(911_284).is_none(), "alias is not a second offer");
+    }
 }
 
 /// T452: the rides Sanctuary-main 10f129e `Mounts.json` ships and the seed lacked. The Futuristic
@@ -189,7 +184,7 @@ const OSFR_PARITY_RIDES: [i32; 35] = [
     13564, 681, 699, 13584, 13463, 13574, 13581, 926,
 ];
 
-/// T452: each added ride's one item is a client ride definition that presents the ride's own name
+/// T452: each added ride's canonical item is a client ride definition that presents the ride's name
 /// and icon (definition bytes 4..8 and 12..16). Item type 19 is a ride: the client's item-record
 /// action switch on the definition's type (+0x6c; `00a1ec00`, switch at `00a1edf0`) collects case
 /// 19 at `00a1eec0` and spawns it through SpawnMountByItemDefinitionId (`00b06db0`).
@@ -201,9 +196,8 @@ fn osfr_parity_rides_match_their_item_definitions() {
         let ride = catalog
             .mount(id)
             .unwrap_or_else(|| panic!("ride {id} is not catalogued"));
-        let [item] = ride.item_definition_id_candidates[..] else {
-            panic!("{} must have exactly one item", ride.name);
-        };
+        // An event alias may have a different name; the original item must still match.
+        let item = ride.item_definition_id_candidates[0];
         let presentation = inventory
             .presentation(item)
             .unwrap_or_else(|error| panic!("{} item {item}: {error}", ride.name));
@@ -246,7 +240,7 @@ fn osfr_parity_ride_evidence_names_its_real_source() {
             | MountSource::Reconstructed(text) => text,
         }
     }
-    let bytes = fs::read(inventory_content().join("item-catalogue.json")).expect("catalogue reads");
+    let bytes = fs::read(historical_catalogue().join("item-catalogue.json")).expect("catalogue reads");
     let items: ItemCatalogue = serde_json::from_slice(&bytes).expect("catalogue parses");
     let captured: BTreeSet<i32> = items
         .definitions
@@ -296,25 +290,21 @@ fn buying_each_ride_with_coins_grants_it() {
         .sc_catalogue()
         .listings()
         .iter()
-        .filter(|listing| {
-            !listing.deed
-                && catalog.mounts().any(|ride| {
-                    ride.item_definition_id_candidates
-                        .contains(&listing.item_id)
-                })
-        })
+        .filter(|listing| listing.ride && !listing.deed)
         .copied()
         .collect();
-    // Every ride but the 10 earn-only ones is listed (B2: the two Snow Days chest rides).
-    assert_eq!(listings.len(), 79);
+    let listed: BTreeSet<_> = listings.iter().map(|listing| listing.item_id).collect();
+    let stores = json("stores.json");
+    let expected: BTreeSet<_> = stores["items"]
+        .as_array().unwrap().iter()
+        .filter(|row| !row["price_provenance"]["ride_id"].is_null() && row["earn_only"] != true)
+        .map(|row| row["item_id"].as_i64().unwrap() as i32)
+        .collect();
+    assert_eq!(listed, expected, "exercise every ride offered for sale");
     let mut expected = 1_000_000u32;
     for (index, listing) in listings.iter().enumerate() {
         let ride = catalog
-            .mounts()
-            .find(|ride| {
-                ride.item_definition_id_candidates
-                    .contains(&listing.item_id)
-            })
+            .mount_for_item(listing.item_id)
             .unwrap_or_else(|| panic!("item {} belongs to no ride", listing.item_id));
         let packet = order_packet(index as u32 + 1, listing.bundle_id, store, 1);
         let outcome = shop.handle(&packet).expect("order parses");

@@ -101,6 +101,41 @@ impl Row {
     }
 }
 
+/// Optional restrictions apply after catalogue precedence, so the trade gate and
+/// the client's item tooltip see the same NoTrade byte. Never clear a native flag.
+pub(super) fn apply_trade_locks(
+    bytes: &[u8],
+    definitions: &mut BTreeMap<i32, Definition>,
+) -> io::Result<()> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Locks {
+        schema_version: u32,
+        locks: Vec<Lock>,
+    }
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Lock {
+        item_id: i32,
+        reason: String,
+    }
+    let data: Locks = serde_json::from_slice(bytes).map_err(invalid)?;
+    if data.schema_version != 1 || data.locks.len() > definitions.len() {
+        return Err(invalid("unsupported item trade locks"));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for lock in data.locks {
+        if lock.reason.trim().is_empty() || !seen.insert(lock.item_id) {
+            return Err(invalid("duplicate or unexplained item trade lock"));
+        }
+        let flag = definitions.get_mut(&lock.item_id)
+            .and_then(|item| item.bytes.get_mut(44))
+            .ok_or_else(|| invalid(format!("missing trade flag for item {}", lock.item_id)))?;
+        *flag = 1;
+    }
+    Ok(())
+}
+
 pub(super) type NameOverrides = BTreeMap<i32, [i32; 2]>;
 
 /// Every definition in a table file, bounded like the lab catalogue.

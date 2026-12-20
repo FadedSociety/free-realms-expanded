@@ -52,6 +52,12 @@ pub struct Rider {
     pub ms: u32,
     #[serde(default)]
     pub tick_hit: f32,
+    /// Opt into periodic poison damage. Older attacks only specify a marker and strength.
+    #[serde(default)]
+    pub tick_ms: u32,
+    /// Horizontal metres away from the attacker; zero is a fall in place.
+    #[serde(default)]
+    pub knockback: f32,
 }
 
 /// One enemy attack from `attacks.json`. `hit` multiplies the enemy's own normal hit.
@@ -66,8 +72,14 @@ pub struct Attack {
     pub interval_ms: u64,
     pub windup_ms: u64,
     pub travel_ms: u64,
+    /// A landed projectile remains dangerous at the impact site, not on its target.
+    pub ground_ms: u64,
     pub animation: i32,
     pub effect: i32,
+    /// A single-target projectile launch template from combat_wire.json.
+    pub wire: Option<String>,
+    /// An actor-bound melee tell. Stop it on impact, miss or interrupt.
+    pub windup_effect: Option<i32>,
     pub projectile_effect: i32,
     pub land_effect: i32,
     /// A burst's centre: `self` (the default) or `target`.
@@ -88,8 +100,11 @@ impl Default for Attack {
             interval_ms: 2300,
             windup_ms: 0,
             travel_ms: 0,
+            ground_ms: 0,
             animation: 1001,
             effect: 0,
+            wire: None,
+            windup_effect: None,
             projectile_effect: 0,
             land_effect: 0,
             at: None,
@@ -139,6 +154,16 @@ impl Attack {
         if self.interval_ms < Limits::TIMER_MS {
             return Err(format!("attack {id}: interval_ms is under {}", Limits::TIMER_MS));
         }
+        if let Some(effect) = self.windup_effect
+            && (effect <= 0 || self.kind != AttackKind::Melee || self.windup_ms == 0 || self.travel_ms != 0)
+        {
+            return Err(format!("attack {id}: windup_effect needs a positive id and a timed melee swing"));
+        }
+        if self.ground_ms > 0 && (self.kind != AttackKind::Lob || self.travel_ms == 0
+            || !(1000..=60_000).contains(&self.ground_ms))
+        {
+            return Err(format!("attack {id}: a ground zone needs a timed lob and 1..60 seconds"));
+        }
         if self.windup_ms > 60_000 || self.travel_ms > 60_000 {
             return Err(format!("attack {id}: wind-up or travel is over a minute"));
         }
@@ -152,6 +177,17 @@ impl Attack {
         }
         if self.riders.len() > 4 || self.riders.iter().any(|r| r.status.is_empty()) {
             return Err(format!("attack {id}: at most 4 riders, each with a status"));
+        }
+        if self.riders.iter().any(|r| r.tick_ms != 0
+            && (r.status != "poison" || u64::from(r.tick_ms) < Limits::TIMER_MS
+                || r.tick_ms >= r.ms || r.ms > 60_000 || !(r.tick_hit > 0. && r.tick_hit <= 1.)))
+        {
+            return Err(format!("attack {id}: ticking poison needs 250 ms <= tick_ms < ms <= 60000 and 0 < tick_hit <= 1"));
+        }
+        if self.riders.iter().any(|r| !(0.0..=20.0).contains(&r.knockback)
+            || (r.knockback > 0. && r.status != "knock_down"))
+        {
+            return Err(format!("attack {id}: knockback needs knock_down and 0..=20 metres"));
         }
         Ok(())
     }
@@ -476,9 +512,13 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
     let s: SayJson = serde_json::from_value(value.clone()).map_err(|e| format!("{what}: {e}"))?;
     let how = match s.how.as_deref() {
         None | Some("bubble") => How::Bubble,
+        Some("white") => How::White,
         Some("green") => How::Green,
         Some("red") => How::Red,
         Some("system") => How::System,
+        Some("notice_red") => How::NoticeRed,
+        Some("notice_green") => How::NoticeGreen,
+        Some("notice_yellow") => How::NoticeYellow,
         Some(other) => return Err(format!("{what}: unknown how '{other}'")),
     };
     if s.text_id.is_none() && s.text_ids.is_empty() && s.text.as_deref().is_none_or(str::is_empty) {
@@ -490,8 +530,13 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
     if s.text_ids.len() > 16 || s.text_ids.iter().any(|id| *id <= 0) {
         return Err(format!("{what}: say text_ids holds 1..=16 positive ids"));
     }
-    if how == How::Green && s.text_ids.is_empty() && s.text_id.is_none_or(|id| id <= 0) {
-        return Err(format!("{what}: green say needs a positive text_id or text_ids"));
+    if matches!(how, How::NoticeRed | How::NoticeGreen | How::NoticeYellow)
+        && s.text_ids.is_empty() && s.text_id.is_none_or(|id| id <= 0)
+    {
+        return Err(format!("{what}: notice needs a positive text_id or text_ids"));
+    }
+    if matches!(how, How::Green | How::White) && s.text_ids.is_empty() && s.text_id.is_none_or(|id| id <= 0) {
+        return Err(format!("{what}: speaker announcement needs a positive text_id or text_ids"));
     }
     Ok(Line {
         text_id: s.text_id,

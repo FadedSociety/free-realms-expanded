@@ -11,6 +11,10 @@ use redeem_codes::{random_code, today};
 impl Gameplay {
     // gifts-codes: what the Claim window's gift rows need from the session (`crate::gifts::claim`).
 
+    pub fn take_gift_settlement(&mut self) -> Option<crate::gifts::claim::Settlement> {
+        self.gift_settlement.take()
+    }
+
     /// This character's own claim rows (achievement rewards), encoded for the 108/2 list.
     pub(crate) fn gift_claim_rows(&self) -> Vec<Vec<u8>> {
         self.progression_extras.claim_rows()
@@ -78,10 +82,14 @@ impl Gameplay {
         match codes.redeem(code, character.guid, member, today()) {
             Err(text) => out.replies.push(chat::system(text)),
             Ok((coins, items)) => {
-                // The grant runs first: a refused grant (a full bag) records no use.
-                self.grant_reward(coins, &items, out)?;
-                self.settle_granted_pets(now_ms, out)?;
+                // Legacy standalone gateways have no account box. As on the account path,
+                // don't install a trial grant if the bag refuses it or the code save fails.
+                let mut trial = self.clone();
+                let replies = trial.gift_grant(coins, &items, now_ms)?;
                 codes.save(path)?;
+                *self = trial;
+                out.changed = true;
+                out.replies.extend(replies);
                 let name = redeem_codes::normalize(code);
                 out.replies
                     .push(chat::system(&format!("Redeemed code {name}.")));

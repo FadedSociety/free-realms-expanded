@@ -220,7 +220,7 @@ mod tests {
         assert!((engine.skills.mitigation() - 0.75).abs() < 1e-6);
         engine.set_consumable_buff(8, 0, 30_000);
         assert!((engine.skills.mitigation() - 1.0).abs() < 1e-6, "the attack buff replaced it");
-        assert_eq!(engine.skills.damage(1, 100), 108);
+        assert_eq!(engine.skills.damage(1, 100), 108.0);
         engine.set_consumable_buff(0, 0, 0);
         assert!(engine.skills.caster_buffs.is_empty());
     }

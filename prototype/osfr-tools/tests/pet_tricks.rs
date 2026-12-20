@@ -326,6 +326,7 @@ fn every_refusal_sends_only_the_unlocks_and_changes_nothing() {
             &mut fixture.inventory,
             PetBusy {
                 minigame_active: true,
+                ..PetBusy::default()
             },
             |_, _| None,
             None,
@@ -344,6 +345,30 @@ fn every_refusal_sends_only_the_unlocks_and_changes_nothing() {
     send(&mut service, &mut fixture, &water(false), at);
     let dry = send(&mut service, &mut fixture, &perform_trick(TRICK), at);
     assert_eq!(dry.accepted_trick, Some(TRICK));
+}
+
+#[test]
+fn an_existing_pinkeye_can_play_all_three_bat_tricks_after_reload() {
+    let content = PetContent::bundled().unwrap();
+    let mut definition = content.definition_for_item(911019).unwrap();
+    definition.initial_tricks.clear(); // Previously saved with no model tricks.
+    let mut old = PetService::new(content.clone()).unwrap();
+    let pet = old.adopt_vendor_grant(1, &definition, 0).unwrap();
+    let mut service = PetService::from_document(content, old.document_value()).unwrap();
+    let mut fixture = kit();
+    send(&mut service, &mut fixture, &summon(pet), START);
+    let mut now = START + 1000;
+    for (trick, slot) in [(3043, 5002), (3044, 5012), (3045, 5022)] {
+        let start = send(&mut service, &mut fixture, &perform_trick(trick), now);
+        assert_eq!(start.accepted_trick, Some(trick));
+        assert!(start.shared.contains(&name_bubble(trick)));
+        let animation = animation_packet(PetService::pet_guid(OWNER, pet), slot, false);
+        let action = service.care_tick(&mut fixture.inventory, now + 3500);
+        assert!(action.private.contains(&animation) && action.shared.contains(&animation));
+        now += 15000;
+        let done = service.care_tick(&mut fixture.inventory, now);
+        assert_eq!(traffic(&done.private), ending(pet, trick));
+    }
 }
 
 #[test]
@@ -405,7 +430,7 @@ fn a_trick_the_pet_has_not_learned_is_refused_until_it_learns_it() {
     let (service, pet) = dog_with(content.clone());
     let mut document = service.document_value().unwrap();
     document["pets"][0]["learned_tricks"] = json!([]);
-    let mut service = PetService::from_document(content, Some(document)).unwrap();
+    let mut service = PetService::from_document(content.clone(), Some(document)).unwrap();
     let mut fixture = kit();
     send(&mut service, &mut fixture, &summon(pet), START);
     let (roster, bag) = (service.document_value(), fixture.inventory.state().clone());
@@ -428,6 +453,8 @@ fn a_trick_the_pet_has_not_learned_is_refused_until_it_learns_it() {
     assert!(favourite.private.is_empty() && !favourite.changed);
 
     service.learn_trick(pet, TRICK).unwrap();
+    let mut service = PetService::from_document(content, service.document_value()).unwrap();
+    send(&mut service, &mut fixture, &summon(pet), START + 2_000);
     let learned = send(
         &mut service,
         &mut fixture,
@@ -830,6 +857,13 @@ fn a_bad_favourite_sends_nothing_and_changes_nothing() {
                 .any(|own| own.id == *id)
         })
         .unwrap();
+    assert!(service.learn_trick(pet, foreign).is_err());
+    assert_eq!(service.document_value(), roster);
+    let mut old = roster.clone().unwrap();
+    old["pets"][0]["learned_tricks"] = json!([foreign]);
+    let mut restored = PetService::from_document(content, Some(old)).unwrap();
+    assert!(restored.set_favorite(pet, 0, foreign).is_err());
+    assert!(restored.pet(pet).unwrap().learned_tricks.contains(&foreign));
     let wire = send(
         &mut service,
         &mut fixture,
@@ -839,6 +873,135 @@ fn a_bad_favourite_sends_nothing_and_changes_nothing() {
     assert_eq!(wire, PetWire::default());
     assert_eq!(service.document_value(), roster);
     assert_eq!(fixture.inventory.state(), &bag);
+}
+
+fn toy_target(x: f32) -> Vec<u8> {
+    // The middle of the three vectors is the click, not the first vector.
+    words(&[53, 0, 33], &[0, 2, 0, 0, 0, 0, x.to_bits(), 0, 0, 0, 0, 0, 0, 0])
+}
+
+fn on_field(
+    service: &mut PetService,
+    fixture: &mut InventoryFixture,
+    packet: &[u8],
+    at: u64,
+) -> PetWire {
+    service
+        .handle_at_ms(
+            packet,
+            OWNER,
+            [0.0; 3],
+            &mut fixture.inventory,
+            PetBusy::default(),
+            |_, _| Some(0.0),
+            None,
+            at,
+        )
+        .unwrap()
+        .unwrap()
+}
+
+fn aiming() -> (PetService, InventoryFixture, u32) {
+    let (mut service, pet) = dog();
+    // Type 3, class 31, definition slot 202: a retained ball, not a food or wearable.
+    let mut fixture = InventoryFixture::with_pet_items(
+        &[(41, 874, 1)],
+        &[],
+        &[pet_inventory::Wearable::new(874, 202, 31, "ball_basic.adr")],
+    );
+    send(&mut service, &mut fixture, &summon(pet), START);
+    service.set_ui_mode(1).unwrap();
+    let arm = words(&[53, 0, 33], &[0, 0]);
+    let no_toy = send(&mut service, &mut fixture, &arm, START);
+    assert!(!no_toy.private.contains(&arm));
+    assert!(!no_toy.changed);
+    let fitted = send(&mut service, &mut fixture, &fit(pet, 3, 41), START);
+    assert!(fitted.changed);
+    let saved = service.document_value();
+    let armed = send(&mut service, &mut fixture, &arm, START + 100);
+    assert_eq!(armed.private, vec![arm]);
+    assert!(armed.shared.is_empty() && !armed.changed);
+    let point = [10.0, 0.0, 0.0, 0.0];
+    let preview = on_field(&mut service, &mut fixture, &pet_wire::can_go(point), START + 200);
+    assert_eq!(preview.private, vec![pet_wire::can_go_reply(point, true)]);
+    assert_eq!(service.active_follow_state().unwrap().1, None, "preview only");
+    assert_eq!(service.document_value(), saved);
+    (service, fixture, pet)
+}
+
+#[test]
+fn a_throw_requires_arrival_and_raises_play_once_without_a_lesson_or_item_spend() {
+    let (mut service, mut fixture, pet) = aiming();
+    let before = service.pet(pet).unwrap().needs.play;
+    let bag = fixture.inventory.state().clone();
+    let target = toy_target(11.0);
+    let thrown = on_field(&mut service, &mut fixture, &target, START + 300);
+    assert!(!thrown.changed && thrown.accepted_trick.is_none());
+    assert_eq!(service.active_follow_state().unwrap().1, Some([11.0, 0.0, 0.0]));
+    send(&mut service, &mut fixture, &pet_wire::tactile(0, 300, 5_000), START + 400);
+    assert_eq!(service.pet(pet).unwrap().needs.play, before);
+    let actor = PetService::pet_guid(OWNER, pet);
+    let mut plays = 0;
+    for delta in (500..=9_000).step_by(250) {
+        service.follow_owner(OWNER, [0.0; 3], |_, _| Some(0.0), None, true, START + delta);
+        let tick = service.care_tick(&mut fixture.inventory, START + delta);
+        assert!(tick.accepted_trick.is_none());
+        if animations(&tick.shared, actor).contains(&5513) {
+            assert!(animations(&tick.private, actor).contains(&5513));
+            assert!(tick.changed && !statuses(&tick.private).is_empty());
+            assert_eq!(service.view(OWNER).unwrap().position[0], 11.0);
+            plays += 1;
+        }
+    }
+    assert_eq!(plays, 1);
+    assert!(service.pet(pet).unwrap().needs.play > before);
+    let saved = service.document_value();
+    let replay = on_field(&mut service, &mut fixture, &target, START + 9_001);
+    assert_eq!(replay, PetWire::default());
+    assert_eq!(service.document_value(), saved);
+    assert_eq!(fixture.inventory.state(), &bag);
+}
+
+#[test]
+fn a_toy_preview_cannot_authorize_a_remote_throw_or_survive_losing_its_item_or_session() {
+    for reason in ["out of range", "unequipped", "in water", "expired", "reconnected"] {
+        let (mut service, mut fixture, pet) = aiming();
+        let x = if reason == "out of range" { 100.0 } else { 11.0 };
+        match reason {
+            "unequipped" => {
+                send(&mut service, &mut fixture, &pet_wire::utility(true, pet, 3, 0), START + 250);
+            }
+            "in water" => {
+                send(&mut service, &mut fixture, &water(true), START + 250);
+            }
+            "expired" => {
+                service.care_tick(&mut fixture.inventory, START + 700_000);
+            }
+            "reconnected" => {
+                service = PetService::from_document(
+                    PetContent::bundled().unwrap(),
+                    service.document_value(),
+                ).unwrap();
+                send(&mut service, &mut fixture, &summon(pet), START + 250);
+            }
+            _ => {}
+        }
+        let before = service.document_value();
+        let reply = on_field(&mut service, &mut fixture, &toy_target(x), START + 300);
+        assert_eq!(service.active_follow_state().unwrap().1, None, "{reason}");
+        assert!(!reply.changed && reply.shared.is_empty(), "{reason}");
+        assert_eq!(service.document_value(), before, "{reason}");
+    }
+    let valid = toy_target(11.0);
+    for malformed in [
+        valid[..valid.len() - 1].to_vec(),
+        toy_target(f32::NAN),
+        words(&[53, 0, 33], &[0]),
+        words(&[53, 0, 33], &[0, 1]),
+        words(&[53, 0, 33], &[1, 0]),
+    ] {
+        assert!(PetRequest::decode(&malformed).is_err());
+    }
 }
 
 #[test]

@@ -66,7 +66,7 @@ const GREETERS: &[Greeter] = &[
         greeting: 430_860,
         // L1211: Meet the Mayor! (3958494, title 5544) opens the Snowhill chain. With its
         // row, three of her four pages fit the five-button window; the fourth waits until
-        // the quest is taken (`shown_topics`). Her 3110012 stays disabled (ninja.json).
+        // the quest is taken (`shown_topics`). Her Ninja referral waits for the Bat Cave.
         offer: Some((3_958_494, 5_544)),
         topics: &[(37933, 37936), (31328, 37942), (37945, 37948), (7910, 7911)],
     },

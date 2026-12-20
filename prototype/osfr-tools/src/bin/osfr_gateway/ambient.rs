@@ -11,6 +11,28 @@
 use super::*;
 use osfr_tools::npc_ambient::AmbientUpdate;
 
+/// A visit belongs to one viewer, not to the shared world clock. Keep the
+/// cooldown on leaving range so stepping across the boundary cannot spam chat.
+#[derive(Default)]
+pub(super) struct Greetings {
+    inside: BTreeSet<u64>,
+    next: BTreeMap<u64, u64>,
+}
+
+impl Greetings {
+    fn enter(&mut self, guid: u64, near: bool, now: u64, cooldown: u64) -> bool {
+        if !near {
+            self.inside.remove(&guid);
+            return false;
+        }
+        if !self.inside.insert(guid) || self.next.get(&guid).is_some_and(|&time| now < time) {
+            return false;
+        }
+        self.next.insert(guid, now.saturating_add(cooldown));
+        true
+    }
+}
+
 /// Queue this viewer's due ambient packets for `(from_ms, to_ms]`.
 pub(super) fn queue_due(
     session: &mut Session,
@@ -25,13 +47,22 @@ pub(super) fn queue_due(
     let Some(ambient) = game.npc_ambient() else {
         return;
     };
+    let viewer = session.id;
+    session.greetings.inside.retain(|guid| session.known_npcs.contains(guid));
     let due = ambient.due_for_known(
         &session.known_npcs,
         |guid| game.npc_model(guid),
         from_ms,
         to_ms,
+        |guid, position, radius, cooldown| {
+            let near = hearer(players, membership, zone, instance, viewer, position, radius)
+                == Some(session.character_guid);
+            match cooldown {
+                Some(ms) => session.greetings.enter(guid, near, to_ms, ms),
+                None => near,
+            }
+        },
     );
-    let viewer = session.id;
     for update in due {
         let target = match &update {
             AmbientUpdate::LookAt {
@@ -43,10 +74,7 @@ pub(super) fn queue_due(
                     players.knows_character(viewer, character)
                 })
             }
-            // A line is heard only by a viewer standing within its reach; the speaker turns to it.
-            AmbientUpdate::Say {
-                position, radius, ..
-            } => hearer(players, membership, zone, instance, viewer, *position, *radius),
+            AmbientUpdate::Say { .. } => Some(session.character_guid),
             _ => Some(0),
         };
         let Some(target) = target else {
@@ -96,14 +124,19 @@ fn hearer(
     position: [f32; 3],
     radius: f32,
 ) -> Option<u64> {
-    players
-        .nearest_session(zone, position, radius, |player| {
-            player.session_id == viewer
-                && membership
-                    .player_location(player.character_guid)
-                    .is_some_and(|location| location.instance_id == instance && location.ready)
-        })
-        .map(|player| player.character_guid)
+    // The recipient is already known; looking up its own pose needs no grid scan.
+    let player = players.get(viewer)?;
+    if player.zone != zone || players.is_hidden(player.character_guid) {
+        return None;
+    }
+    let location = membership.player_location(player.character_guid)?;
+    if !location.ready || location.instance_id != instance {
+        return None;
+    }
+    let distance_sq: f64 = player.position.iter().zip(position)
+        .map(|(&a, b)| (f64::from(a) - f64::from(b)).powi(2))
+        .sum();
+    (distance_sq <= f64::from(radius).powi(2)).then_some(player.character_guid)
 }
 
 /// Nearest ready player in the same instance and inside `radius`.
@@ -206,6 +239,15 @@ mod tests {
         assert_eq!(hears(2, 10.0), Some(602), "a farther viewer still hears it");
         assert_eq!(hears(3, 10.0), None, "40 m is out of a 10 m reach");
         assert_eq!(hears(3, 50.0), Some(603));
+        assert_eq!(hears(2, 4.0), Some(602), "the exact boundary is inside");
+        assert_eq!(
+            hearer(&players, &world, ZONE, 7, SessionId(2), [0.0; 3], 10.0),
+            None,
+            "another instance is never audible"
+        );
+        let mut players = players;
+        let _ = players.set_hidden(602, true);
+        assert_eq!(hearer(&players, &world, ZONE, 0, SessionId(2), [0.0; 3], 10.0), None);
         let (players, world) = rig([true, false, true]);
         assert_eq!(
             hearer(&players, &world, ZONE, 0, SessionId(2), [0.0; 3], 10.0),

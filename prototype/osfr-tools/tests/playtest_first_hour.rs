@@ -1,6 +1,6 @@
 //! T301: prove the first playtest hour end to end (test-only acceptance gate).
 //!
-//! One new character accepts a quest from a drawable giver, kills one real field enemy
+//! One new character accepts a quest from a drawable giver, kills one test field enemy
 //! with the ordinary basic attack, turns the quest in for coins/job XP/an item, saves
 //! through `game_store`, and still has everything after a relog. No developer command,
 //! no reward helper and no test copy of the logic is used; every step is a production
@@ -18,9 +18,9 @@
 //! the shipped tree): quest 3999999 at giver 9_700_000_301, one `defeat` objective on field
 //! definition 3156, count 1, reward 10 coins + 20 Brawler (profile 43) job XP + one
 //! non-stackable item 8; a second quest 3999998 behind 3999999 for the "next offered
-//! quest" check. The single wolf is a verbatim copy of the shipped T245
-//! `starting_farnum_wolves` actor 131000102001 at the W102-F1 centre, its group carrying
-//! one member. Quest ids, title/end-text locale ids and reward values are test content,
+//! quest" check. A synthetic combat map exercises shared-field payouts; the real wolves
+//! open an instance instead (`farnum_starting_quests`).
+//! Quest ids, title/end-text locale ids and reward values are test content,
 //! not claimed retail values.
 //!
 //! Client readers/writers (2014 client, `lab/autopilot/ida_query.py`; T301's citations
@@ -89,11 +89,11 @@ const GIVER: u64 = 9_700_000_301;
 /// A verified drawable NPC model (Samantha's row) so the giver's 35/2 is renderable.
 const GIVER_MODEL: i32 = 958;
 const GIVER_NAME_ID: u32 = 19_685;
-/// T245 `starting_farnum_wolves` actor at the W102-F1 centre.
-const WOLF_GUID: u64 = 131_000_102_001;
+/// A synthetic combat target with the same kill definition as the test quest.
+const WOLF_GUID: u64 = 1_790_001;
 const WOLF_DEFINITION: u32 = 3_156;
-const WOLF_CENTRE: [f32; 3] = [-1899.204, -50.59, 307.902];
-/// The shipped actor's authored health; the content loader puts it on the live scale.
+const WOLF_CENTRE: [f32; 3] = [0.0; 3];
+/// The fixture's authored health; the content loader puts it on the live scale.
 const WOLF_AUTHORED_HP: u32 = 100;
 /// `SharedFieldAction::Ability { slot: 0, .. }` is the ordinary 36/10 basic attack.
 const ATTACK_SLOT: i32 = 0;
@@ -125,6 +125,8 @@ impl Fixture {
         // T256's field fixture rule: the opening inventory does not carry every optional
         // farming reward, and no T301 step uses harvesting.
         let _ = fs::remove_file(content.path().join("harvesting.json"));
+        // The synthetic shared-field tutorial exercises direct attacks, not battle cards.
+        fs::remove_file(content.path().join("field_battles.json")).unwrap();
         write_json(&content.path().join("field_enemies.json"), wolf_content());
         write_json(
             &content.path().join("quests/playtest_first_hour.json"),
@@ -299,32 +301,15 @@ fn giver_record() -> Value {
     })
 }
 
-/// The shipped T245 group and actor, narrowed to one always-on wolf. Copying the verified
-/// rows keeps the W102 centre, 100 HP/7 damage, 45 s respawn and `standard` power-up table.
 fn wolf_content() -> Value {
-    let shipped = read_json(&content_dir().join("field_enemies.json"));
-    let enemy = shipped["enemies"]
-        .as_array()
-        .expect("shipped field enemies")
-        .iter()
-        .find(|enemy| enemy["guid"] == json!(WOLF_GUID))
-        .expect("the T245 starting_farnum_wolves actor")
-        .clone();
-    assert_eq!(enemy["definition_id"], json!(WOLF_DEFINITION));
-    assert_eq!(enemy["max_health"], json!(WOLF_AUTHORED_HP));
-    assert_eq!(enemy["power_up_table"], json!("standard"));
-    let position: [f32; 3] =
-        serde_json::from_value(enemy["position"].clone()).expect("the actor position");
-    assert_eq!(position, WOLF_CENTRE);
-    let mut group = shipped["spawn_groups"]
-        .as_array()
-        .expect("shipped spawn groups")
-        .iter()
-        .find(|group| group["id"] == json!("starting_farnum_wolves"))
-        .expect("the T245 starting_farnum_wolves group")
-        .clone();
-    group["members"] = json!([WOLF_GUID]);
-    json!({"schema_version": 1, "spawn_groups": [group], "enemies": [enemy]})
+    json!({"schema_version": 1, "enemies": [{
+        "guid": WOLF_GUID, "definition_id": WOLF_DEFINITION,
+        "model_id": 3, "name_id": 100, "name": "Synthetic target", "texture_alias": "",
+        "position": WOLF_CENTRE, "max_health": WOLF_AUTHORED_HP, "damage": 7,
+        "boss": false, "level": 1, "power_up_table": "standard",
+        "respawn_seconds": 45, "aggro_range": 8.0, "leash_radius": 12.0,
+        "attacks_in_overworld": true, "quest_ids": []
+    }]})
 }
 
 fn wolf_content_with_definition(definition_id: i32) -> Value {

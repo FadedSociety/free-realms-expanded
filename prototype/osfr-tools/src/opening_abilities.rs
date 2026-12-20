@@ -41,6 +41,8 @@ struct Content {
 /// `GraphicActionBar.setButtonData` ignores `id >= 4` (ScriptsBase.lua:5215) and
 /// `resetButtons` clears 0..3; native populate `0x008ee3d0` hands it every row.
 const JOB_ROWS: i32 = 3;
+/// (R) The last visible key leaves the weapon pair and held power-up intact.
+pub(crate) const TRAINING_SLOT: i32 = JOB_ROWS;
 
 /// What the live slot-7 weapon means for one combat job's toolbar (T521).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -382,6 +384,14 @@ impl OpeningAbilities {
         bar
     }
 
+    /// A quest can ask for an earlier learned skill even after a row upgrade.
+    pub(crate) fn learned_skill(&self, profile: i32, level: u32, id: i32) -> Option<&JobAbility> {
+        self.basics.get(&profile)?;
+        self.jobs.get(&profile)?.iter().find(|skill| {
+            skill.definition_id == id && skill.min_level <= level && !skill.unavailable
+        })
+    }
+
     /// The job ability on toolbar `slot` (1..) for this profile, if the job
     /// level has unlocked it.
     pub fn job_slot(&self, profile_id: i32, slot: i32, level: u32) -> Option<&JobAbility> {
@@ -507,13 +517,14 @@ impl OpeningAbilities {
         power_up: Option<&PowerUpSlot>,
         weapon: WeaponLabel,
     ) -> io::Result<Vec<Vec<u8>>> {
-        self.activation_equipped(profile_id, level, power_up, weapon, None)
+        self.activation_equipped(profile_id, level, power_up, weapon, None, None)
     }
 
     /// `activation_with_power_up` for a known equipped weapon. With the weapon kits live the
     /// bar is the captured one: slot 0 the weapon's basic at no cost, slot 1 its super, the
     /// held power-up on its own key, and a three-ability weapon's third at the level that
-    /// opens it. `facts` of `None` means the job's default kit.
+    /// opens it. `facts` of `None` means the job's default kit. A current training
+    /// objective temporarily takes the last visible key on either kind of bar.
     pub fn activation_equipped(
         &self,
         profile_id: i32,
@@ -521,10 +532,12 @@ impl OpeningAbilities {
         power_up: Option<&PowerUpSlot>,
         weapon: WeaponLabel,
         facts: Option<&WeaponFacts>,
+        training: Option<&JobAbility>,
     ) -> io::Result<Vec<Vec<u8>>> {
         if profile_id <= 0 {
             return Err(invalid("invalid hotbar profile"));
         }
+        let training = training.filter(|_| weapon != WeaponLabel::Unarmed);
         if let (Some(table), Ok(job)) = (self.kit_table(profile_id), u32::try_from(profile_id)) {
             let none = WeaponFacts::default();
             let facts = facts.unwrap_or(&none);
@@ -539,6 +552,10 @@ impl OpeningAbilities {
                 if let Some(power_up) = power_up.filter(|_| index as i32 == crate::power_ups::SLOT) {
                     replies.push(definition(power_up.definition_id, power_up.name_id, 0, power_up.icon_id, 0));
                     ability_entry(&mut toolbar, power_up.definition_id, 0, power_up.icon_id, power_up.name_id, 0.0);
+                    continue;
+                }
+                if let Some(skill) = training.filter(|_| index as i32 == TRAINING_SLOT) {
+                    skill.append_slot(&mut replies, &mut toolbar);
                     continue;
                 }
                 let Some(slot) = slot.as_ref().filter(|_| weapon != WeaponLabel::Unarmed) else {
@@ -592,7 +609,11 @@ impl OpeningAbilities {
                 // HandlerActionBar:setButtonData (native populate 0x008ee3d0).
                 ability_entry(&mut toolbar, basic.definition_id, 0, basic.icon_id, name_id, 0.0);
             }
-            for (index, ability) in self.job_bar(profile_id, level).into_iter().enumerate() {
+            let mut bar = self.job_bar(profile_id, level);
+            if let Some(skill) = training {
+                bar[(TRAINING_SLOT - 1) as usize] = Some(skill);
+            }
+            for (index, ability) in bar.into_iter().enumerate() {
                 if let Some(power_up) =
                     power_up.filter(|_| index as i32 + 1 == crate::power_ups::SLOT)
                 {
@@ -621,27 +642,22 @@ impl OpeningAbilities {
                     put(&mut toolbar, 0);
                     continue;
                 };
-                replies.push(definition(
-                    ability.definition_id,
-                    ability.name_id,
-                    ability.description_id,
-                    ability.icon_id,
-                    ability.energy_cost,
-                ));
-                ability_entry(
-                    &mut toolbar,
-                    ability.definition_id,
-                    ability.energy_cost,
-                    ability.icon_id,
-                    ability.name_id,
-                    0.0,
-                );
+                ability.append_slot(&mut replies, &mut toolbar);
             }
         } else {
             toolbar.extend([0; 32]);
         }
         replies.push(toolbar);
         Ok(replies)
+    }
+}
+
+impl JobAbility {
+    fn append_slot(&self, replies: &mut Vec<Vec<u8>>, toolbar: &mut Vec<u8>) {
+        replies.push(definition(
+            self.definition_id, self.name_id, self.description_id, self.icon_id, self.energy_cost,
+        ));
+        ability_entry(toolbar, self.definition_id, self.energy_cost, self.icon_id, self.name_id, 0.0);
     }
 }
 

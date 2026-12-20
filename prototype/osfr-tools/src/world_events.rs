@@ -957,6 +957,15 @@ struct Env<'a> {
     tag: &'a mut i32,
 }
 
+impl Env<'_> {
+    fn set_area(&mut self, instance: ZoneInstance, area: i32, on: bool, out: &mut Out) {
+        if let Some(packet) = self.areas.set_area(area, on, self.unix_ms) {
+            let sessions = self.players.sessions_in(instance).map(|s| s.session_id);
+            deliver(out, sessions, || packet);
+        }
+    }
+}
+
 /// Queue `packet()` for every session in `to`; with none, build and allocate nothing.
 fn deliver(out: &mut Out, to: impl Iterator<Item = SessionId>, packet: impl FnOnce() -> Vec<u8>) {
     let mut to = to.peekable();
@@ -1056,7 +1065,9 @@ impl WorldEvents {
     }
 
     /// Start `event` in `instance`; false, changing nothing, while a run of its key is live.
-    pub fn start(&mut self, event: WorldEvent, instance: ZoneInstance, now_ms: u64) -> bool {
+    pub fn start(&mut self, mut event: WorldEvent, instance: ZoneInstance, now_ms: u64) -> bool {
+        // An explicit admin run is independent of the automatic calendar, even out of season.
+        event.schedule = None;
         self.begin(Arc::new(event), instance, now_ms, None)
     }
 
@@ -1165,16 +1176,7 @@ impl WorldEvents {
         let Some(run) = self.runs.remove(key) else {
             return false;
         };
-        for (index, shown) in run.actors.iter().enumerate() {
-            let bytes =
-                encode_remove_gracefully(run.guid(index), run.event.actors[index].remove_effect);
-            self.pending.extend(
-                shown
-                    .seen_by
-                    .iter()
-                    .map(|session| (*session, bytes.clone())),
-            );
-        }
+        run.remove_actors(&mut self.pending);
         self.pending_off
             .extend(run.areas.iter().map(|area| (run.instance, *area)));
         true
@@ -1200,7 +1202,19 @@ impl WorldEvents {
             unix_ms,
             tag: &mut self.tag,
         };
-        for run in self.runs.values_mut() {
+        // A stopped show may start again before this tick. End its old song first so
+        // the new run starts at elapsed zero, including for players loading mid-song.
+        for (instance, area) in self.pending_off.drain(..) {
+            env.set_area(instance, area, false, &mut out);
+        }
+        self.runs.retain(|_, run| {
+            if let Some(schedule) = &run.event.schedule
+                && !schedule.in_event(unix_ms, env.areas)
+            {
+                run.remove_actors(&mut out);
+                run.clear_areas(&mut env, &mut out);
+                return false;
+            }
             while let Some(step) = run
                 .steps
                 .get(run.next_step)
@@ -1230,21 +1244,12 @@ impl WorldEvents {
                     run.view(index, players, &mut out);
                 }
             }
-        }
-        let mut off = std::mem::take(&mut self.pending_off);
-        self.runs.retain(|_, run| {
             let done = run.next_step >= run.steps.len() && run.actors.iter().all(|a| !a.live);
             if done {
-                off.extend(run.areas.iter().map(|area| (run.instance, *area)));
+                run.clear_areas(&mut env, &mut out);
             }
             !done
         });
-        for (instance, area) in off {
-            if let Some(packet) = areas.set_area(area, false, unix_ms) {
-                let sessions = players.sessions_in(instance).map(|s| s.session_id);
-                deliver(&mut out, sessions, || packet);
-            }
-        }
         out
     }
 
@@ -1523,6 +1528,20 @@ impl WorldEvents {
 }
 
 impl Run {
+    fn remove_actors(&self, out: &mut Out) {
+        for (index, shown) in self.actors.iter().enumerate() {
+            deliver(out, shown.seen_by.iter().copied(), || {
+                encode_remove_gracefully(self.guid(index), self.event.actors[index].remove_effect)
+            });
+        }
+    }
+
+    fn clear_areas(&self, env: &mut Env<'_>, out: &mut Out) {
+        for &area in &self.areas {
+            env.set_area(self.instance, area, false, out);
+        }
+    }
+
     fn guid(&self, index: usize) -> u64 {
         GUID_TAG | u64::from(self.serial) << 8 | index as u64
     }
@@ -1606,10 +1625,7 @@ impl Run {
                 } else {
                     self.areas.remove(&area);
                 }
-                if let Some(packet) = env.areas.set_area(area, on, env.unix_ms) {
-                    let sessions = env.players.sessions_in(self.instance);
-                    deliver(out, sessions.map(|s| s.session_id), || packet);
-                }
+                env.set_area(self.instance, area, on, out);
                 return Ok(());
             }
             Op::Cycle(number) => {
@@ -1792,6 +1808,11 @@ impl Run {
         while let Some(&playing) = self.cycles.get(number) {
             if playing.next_ms > now_ms {
                 number += 1;
+                continue;
+            }
+            // A delayed tick can cross into the next act. Don't replay the old act over it.
+            if now_ms > playing.end_ms {
+                self.cycles.remove(number);
                 continue;
             }
             let cycle = &event.cycles[playing.cycle];
@@ -2478,6 +2499,17 @@ mod tests {
         assert_eq!(go(&mut events, &mut areas, 5_050, UNIX + 50), both(&off));
         assert!(go(&mut events, &mut areas, 5_100, UNIX + 100).is_empty());
         assert!(areas.world_ready_packets(UNIX + 100).is_empty());
+
+        // A stop and restart in the same tick must not switch off the replacement song.
+        let song = || event_at([0.0; 3], json!([area_step(0, true), area_step(1_000, false)]));
+        assert!(events.start(song(), WORLD, 6_000));
+        assert_eq!(go(&mut events, &mut areas, 6_000, UNIX), both(&on(0)));
+        assert!(events.stop("show"));
+        assert!(events.start(song(), WORLD, 6_500));
+        let restart = go(&mut events, &mut areas, 6_500, UNIX + 500);
+        assert_eq!(restart, [both(&off), both(&on(0))].concat());
+        assert_eq!(areas.world_ready_packets(UNIX + 550), [on(50)]);
+        assert_eq!(go(&mut events, &mut areas, 7_500, UNIX + 1_500), both(&off));
 
         // Ends on its own with the area still on: switched off with the last actor.
         let timeline = json!([spawn_a(), area_step(0, true),

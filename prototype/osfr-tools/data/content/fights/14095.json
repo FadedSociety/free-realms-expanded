@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 75452,
   "description_id": 76503,
-  "icon_id": 310,
+  "icon_id": 662,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -200,6 +200,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 662 (icon_ui_combatstart_panelgraphic_bixiehive.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 75452 'Bixies Gone Wild!' (title), 76503 (card), objective 76505; icon 310."

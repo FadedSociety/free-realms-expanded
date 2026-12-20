@@ -6,10 +6,10 @@
 #[path = "../src/restoration/piece_013.rs"]
 mod piece_013;
 
+use osfr_tools::smelting::{GAME_WON_QUANTITY_LITERAL, ORES, STAT_GAME_QUANTITY};
 use piece_013::{
-    CLIENT_TO_SERVER_MESSAGES, FURNACE, GAME_ID, GAME_WON_QUANTITY_LITERAL, HEAT_FURNACE, ORES,
-    Origin, PROFILE_ID, SERVER_TO_CLIENT_HANDLERS, STAT_GAME_QUANTITY, check_content,
-    check_payload_surface,
+    CLIENT_TO_SERVER_MESSAGES, FURNACE, GAME_ID, HEAT_FURNACE, Origin, PROFILE_ID,
+    SERVER_TO_CLIENT_HANDLERS, check_content, check_payload_surface,
 };
 use std::{fs, path::PathBuf};
 

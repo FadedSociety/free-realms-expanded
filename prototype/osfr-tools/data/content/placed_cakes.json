@@ -560,6 +560,22 @@
       "source": "B1 festival_of_hearts: inventory.json matches 77330 on text, icon, ability and SingleUse; fanbyte Turkleton_Treats 'you and your friends will turn into a chocolate bear', 'When clicked on, you will turn into a small chocolate bear for 10 minutes'; prop 2061 evnt_valentines_treat_basket_01.adr; bear 2033 teddybear_m_basic.adr (R); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
     },
     {
+      "item_id": 38825,
+      "name_id": 33958,
+      "model_id": 1526,
+      "cursor_id": 0,
+      "animation_id": 1,
+      "spawn_effect_ids": [],
+      "lifetime_ms": 30000,
+      "item_cooldown_ms": 30000,
+      "click_window_ms": 0,
+      "click_range_m": 0.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 0,
+      "outcomes": [],
+      "source": "C3 item_behaviour: Fanbyte Cactus Firework: single use; Models 1526 mkt_fireworks_cactus_01.adr plays the green firework on loc_stand through fx_h1 at 25-29 s (R: one 30 s cycle)"
+    },
+    {
       "item_id": 48100,
       "name_id": 139461,
       "model_id": 897,

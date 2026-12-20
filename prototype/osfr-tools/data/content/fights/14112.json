@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "id": 14112,
+  "kind": "battle",
+  "title_id": 22804,
+  "description_id": 103383,
+  "icon_id": 11414,
+  "difficulty": 4,
+  "entry": {
+    "min_combat_level": 9,
+    "interact": {
+      "npc_guid": 9500000767
+    }
+  },
+  "place": {
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [
+      188,
+      1.2,
+      170
+    ],
+    "exit_door": [
+      190,
+      1.05,
+      169
+    ],
+    "heading": [
+      -1,
+      0,
+      0
+    ]
+  },
+  "rules": {
+    "knockouts": 10,
+    "group_max": 1,
+    "time_limit_s": 0,
+    "retry": true,
+    "score": {
+      "per_enemy": 300,
+      "per_knockout_left": 25000,
+      "knockout_penalty": 5000,
+      "quick_value": 100000,
+      "quick_loss_per_s": 500
+    }
+  },
+  "kinds": {
+    "sampson_idlefist": {
+      "name": "Sampson Idlefist",
+      "name_id": 22804,
+      "model_id": 398,
+      "texture_alias": "sanctuary-m-02",
+      "rank": "boss",
+      "max_health": 8100,
+      "boss": true,
+      "definition_id": 1411201,
+      "overhead_effect_id": 5486,
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 14,
+        "attack_ms": 2300,
+        "stance": {
+          "move": "chase",
+          "attack": "sampson_punch"
+        }
+      }
+    }
+  },
+  "points": {
+    "challenge": [
+      [
+        136,
+        -0.7,
+        170
+      ]
+    ]
+  },
+  "actors": {
+    "boss": {
+      "definition": "sampson_idlefist",
+      "boss": true,
+      "at": [
+        136,
+        -0.7,
+        170
+      ],
+      "heading": 1.571
+    }
+  },
+  "waves": [],
+  "script": [
+    {
+      "id": "challenge",
+      "when": {
+        "player_within": {
+          "point": "challenge",
+          "m": 20
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 103361,
+            "how": "red"
+          }
+        },
+        {
+          "on": "actor:boss",
+          "wait_ms": 2000,
+          "say": {
+            "text_id": 103362,
+            "how": "red"
+          }
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "boss",
+      "kind": "defeat",
+      "text_id": 103385,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    }
+  ],
+  "rewards": {
+    "coins": 25,
+    "job_xp": 50,
+    "wheel": [
+      {
+        "item_id": 75044,
+        "name_id": 131928,
+        "icon_id": 3128,
+        "job": 43
+      },
+      {
+        "item_id": 75258,
+        "name_id": 131002,
+        "icon_id": 1201,
+        "job": 43
+      },
+      {
+        "item_id": 75281,
+        "name_id": 131025,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "job": 43
+      }
+    ],
+    "drops": [],
+    "wheel_coins": 97
+  },
+  "source": [
+    {
+      "kind": "video",
+      "evidence": "vokALCeGZqY 6–10s: conversation then swords on the same Pixie. 4/5, combat level 9, three Brawler previews. 14–20s: run south to a single marked opponent, red 103361 then 103362. 34s defeat before the north door at 42s. Wheel at 48s includes energy potion and coins."
+    },
+    {
+      "kind": "video",
+      "evidence": "vokALCeGZqY 0–10s: Snowhill Sampson hovers beside the picnic tables, with dark hair, violet eyes and veined wings, matching his card. Not the wingless human model 836."
+    },
+    {
+      "kind": "client",
+      "evidence": "Models.txt line 399: fairy_sanctuary_m_01.adr resolves sanctuary-m-02 to fairy_sanctuary_m_02.dds. Images.txt 11414: icon_ui_combatstart_panelgraphic_sampsonidlefist.dds."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 22804, 103383, 103385–86. Assets_009 sg_random_encounter_clearing.gzne geometry 214. Models.txt 398 has contact at 0.4118s on com_h2h_attack_01 (AnimationTypes 1001)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Minimap at 16s and 34s ranks this clearing first among 162 maps; XZ from map registration, log, flowers and rocks; Y from zone_9600.hgt. Local 14112/1411201. Solo Brawler, beam 5486, challenge distance, attack, tuning and score inferred. Local solo health 8100 for a level-10 Brawler to finish by 34s after arrival at 14s. Missing 20–34s combat frames; no invented Enrage goal. Preview items used for local wheel, no glove ID deducible from shared icon. Battle coins/XP inferred separately from the Mayor’s payout. Wheel coin quantity uses the other four-pip level-9 field encounter 14052 as an estimate."
+    }
+  ]
+}

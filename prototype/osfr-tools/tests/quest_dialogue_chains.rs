@@ -131,6 +131,54 @@ fn start_quiz(game: &mut Gameplay, guid: u64, now: u64) {
     assert_eq!(counts(game, TESTING.id), [0, 0]);
 }
 
+#[test]
+fn quartermaster_keeps_the_sword_and_map_quizzes_separate() {
+    const SWORD: u32 = 3_955_917;
+    const MAP: u32 = 3_955_941;
+    const QUARTERMASTER: u64 = 9_500_000_201;
+    let camp = ZoneQuests { default_file: "briarwood.json", files: &[], runtime: &[] };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, SWORD, QuestStatus::Active, &[0, 0]);
+    seed_quest(&mut state, MAP, QuestStatus::Active, &[1, 0, 0, 0, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    let mut now = 1_000;
+    let mut click = |game: &mut Gameplay, row| {
+        now += 100;
+        if row == 0 {
+            camp.talk(game, CHARACTER, QUARTERMASTER, now)
+        } else {
+            camp.answer(game, CHARACTER, QUARTERMASTER, row, now)
+        }
+    };
+
+    let start = click(&mut game, 0);
+    assert_eq!(dialogue_body(&start), 73_510);
+    assert_eq!(dialogue_body(&click(&mut game, 1)), 73_540); // Betsy
+    assert_eq!(dialogue_body(&click(&mut game, 3)), 73_534); // Garish
+    assert_eq!(dialogue_body(&click(&mut game, 1)), 73_540);
+    assert_eq!(counts(&game, SWORD), [0, 0]);
+    assert_eq!(dialogue_body(&click(&mut game, 2)), 73_548); // Garfablop
+    click(&mut game, 1);
+    assert_eq!(counts(&game, SWORD), [1, 0]);
+    assert_eq!(counts(&game, MAP), [1, 0, 0, 0, 0]);
+
+    assert_eq!(dialogue_body(&click(&mut game, 0)), 389_936);
+    assert_eq!(dialogue_body(&click(&mut game, 1)), 389_983); // Warrior
+    assert_eq!(dialogue_body(&click(&mut game, 1)), 389_936);
+    assert_eq!(counts(&game, MAP), [1, 0, 0, 0, 0]);
+    click(&mut game, 2); // Archer
+    assert_eq!(counts(&game, MAP), [1, 1, 0, 0, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(game.state()));
+    assert_eq!(dialogue_body(&click(&mut game, 0)), 389_968);
+    click(&mut game, 3); // Checkers
+    assert_eq!(dialogue_body(&click(&mut game, 0)), 389_976);
+    assert_eq!(dialogue_body(&click(&mut game, 2)), 389_998); // Four
+    click(&mut game, 1);
+    assert_eq!(counts(&game, MAP), [1, 1, 1, 1, 0]);
+    assert_eq!(counts(&game, SWORD), [1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+}
 /// The right answers: continue, the Diggy question's row 2, its "correct" continue, then
 /// the Seaspray question's row 3 (which ends the quiz).
 const RIGHT: [(i32, u32); 3] = [(1, 93_466), (2, 93_470), (1, 93_474)];
@@ -141,7 +189,9 @@ fn brennas_quiz_needs_the_right_answers() {
     let mut game = seeded(&fixture, CHARACTER, &TESTING, &[0, 0]);
     let now = 1_000;
 
+    assert!(game.npc_ambient().is_some());
     let started = SEASIDE.talk(&mut game, CHARACTER, BRENNA, now);
+    assert!(game.npc_ambient().is_none(), "no ambient interruptions during the quiz");
     let (text, rows) = dialogue_line(&started.replies);
     assert_eq!(text, 93_464);
     assert!(!started.changed, "the Talk does not complete the step");
@@ -185,6 +235,7 @@ fn brennas_quiz_needs_the_right_answers() {
     let before = saved(&game);
     let finished = SEASIDE.answer(&mut game, CHARACTER, BRENNA, 3, now + 8);
     assert!(dialogue_closed(&finished.replies), "the last answer closes");
+    assert!(game.npc_ambient().is_some(), "ambient turns resume after the last answer");
     assert!(
         objective_complete(&finished, TESTING.id, 1),
         "the step completes only after the last line"
@@ -362,7 +413,9 @@ fn quest_offer_choice_still_works() {
         "the quest row and Goodbye, unchanged"
     );
     assert_eq!(answer_rows(&rows), [301, 300]);
+    assert!(game.npc_ambient().is_none(), "the active quest choice has the floor");
     SEASIDE.accept(&mut game, CHARACTER, &WELCOME, &mut now);
+    assert!(game.npc_ambient().is_some(), "a quest in progress is not an open dialogue");
     assert_eq!(quest_status(&game, WELCOME.id), QuestStatus::Active);
     // A fresh Talk with no open step at Spritzy still builds the ordinary single
     // line dialog, not a conversation.

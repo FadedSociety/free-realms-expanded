@@ -20,7 +20,20 @@
                 "source": [
                   {
                     "kind": "reconstructed",
-                    "evidence": "(R) fights/13002.json goal 'main' (scripts/dungeon_fights.py)"
+                    "evidence": "(R) fights/13002.json main: defeat Muggenstomp."
+                  }
+                ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 13002,
+                "goal": "bonus",
+                "count": 5,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "9gfkEIFMV4s 0–240 and Dungeons_Battles Doc p.64: the five Big Bandits."
                   }
                 ]
               }
@@ -29,7 +42,7 @@
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13002.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat all of the Big Bandits!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/13002.json: defeat Muggenstomp; optionally defeat all five Big Bandits, even after she falls."
               }
             ]
           }

@@ -86,8 +86,8 @@ pub struct HostedMatch {
     /// Each seat's player and run instance, seat 0 first.
     seats: [(u64, i32); 2],
     ready: [bool; 2],
-    /// The winner when a seat gave up, or `Some(None)` when both let the clock run out; the
-    /// game's own result otherwise.
+    /// The winner on concession, or `Some(None)` on a cancelled start or a joint timeout.
+    /// Otherwise the game's own result stands.
     ended: Option<Option<usize>>,
     done: [bool; 2],
 }
@@ -149,7 +149,9 @@ impl HostedMatch {
         } else {
             ("lost", self.prompts.lost)
         };
-        (seat, format!("TW_Phase\t{name}\t{text_id}\t0\t0"))
+        let mine = self.game.taken_by(seat);
+        let theirs = self.game.taken_by(1 - seat);
+        (seat, format!("TW_Phase\t{name}\t{text_id}\t{mine}\t{theirs}"))
     }
 
     /// `TW_Ready`: the seat's whole table once both have sat down, and again whenever it asks.
@@ -201,14 +203,15 @@ impl HostedMatch {
         self.act(player, |game, seat| game.take(seat, slot))
     }
 
-    /// A seat gave up, in play or still sitting down: the other wins and hears so.
+    /// Leaving a game concedes it (client text 433370). Cancelling while the seats are
+    /// still waiting for each other ends the pairing without awarding a win.
     pub fn forfeit(&mut self, player: u64) -> io::Result<Vec<ChessMessage>> {
         let Some(seat) = self.seat(player).filter(|_| self.result().is_none()) else {
             return Ok(Vec::new());
         };
-        self.ended = Some(Some(1 - seat));
-        // A client still loading would lose the message, so `ready` repeats it.
         let other = 1 - seat;
+        self.ended = Some((self.ready == [true; 2]).then_some(other));
+        // A client still loading would lose the message, so `ready` repeats it.
         let said = if self.ready[other] {
             vec![self.verdict(other)]
         } else {
@@ -236,9 +239,8 @@ impl HostedMatch {
         Some(self.seats[seat].0)
     }
 
-    /// The idle clock ran out. One seat holding the game up loses it. When the game waits on
-    /// both (neither has picked a card, or neither sat down) nobody wins: otherwise a seat could
-    /// sit still and be handed the game.
+    /// Only a single seat holding up a started game can forfeit on time. If either seat
+    /// is still loading, or neither has picked a card, nobody wins.
     pub fn time_out(&mut self) -> io::Result<Vec<ChessMessage>> {
         match self.waiting() {
             [false, false] => Ok(Vec::new()),
@@ -291,7 +293,7 @@ impl HostedMatch {
 pub struct TreasureWarTable {
     content: Arc<Content>,
     runs: MinigameRuns,
-    /// The game against the computer, from the start (39/5) on.
+    /// The game against the computer, dealt on the movie's first `TW_Ready`.
     game: Option<Match>,
     opponent: Opponent,
     rng: Rng,
@@ -334,9 +336,9 @@ impl TreasureWarTable {
         self.runs.current_instance_id().is_some()
     }
 
-    /// Offer a game against the computer (39/16); `None` while a run is already open.
+    /// Offer a game against the computer (39/16); `None` while closed or already playing.
     pub fn begin(&mut self) -> io::Result<Option<TableOutcome>> {
-        if self.is_active() {
+        if !self.is_open() || self.is_active() {
             return Ok(None);
         }
         let mut staged = self.clone();
@@ -351,13 +353,13 @@ impl TreasureWarTable {
     }
 
     /// Start a lobby game's run, as `CheckersTable::begin_hosted`: the countdown was the Go, so
-    /// the offer hides its window and the start follows at once. `None` while a run is open.
+    /// the offer hides its window and the start follows at once. `None` while closed or busy.
     pub fn begin_hosted(
         &mut self,
         table_id: u64,
         now_ms: u64,
     ) -> io::Result<Option<(TableOutcome, i32)>> {
-        if self.is_active() {
+        if !self.is_open() || self.is_active() {
             return Ok(None);
         }
         let mut spec = run_spec(&self.content);
@@ -397,6 +399,16 @@ impl TreasureWarTable {
         Some((game, std::mem::take(&mut self.relay)))
     }
 
+    /// A loan belongs to this run only if the table and the player's seat instance agree.
+    fn hosted_match(&mut self, player: u64, instance: i32) -> Option<&mut HostedMatch> {
+        let game = self.lent.as_mut()?;
+        let seat = game.seat(player)?;
+        (self.hosted == Some(u64::from(game.id))
+            && game.seats[seat].1 == instance
+            && !game.done[seat])
+            .then_some(game)
+    }
+
     /// One client packet while a run is open; `None` for a packet that is not the table's. A
     /// refused or stale packet changes nothing. A win pays `payer` (player guid and rewards).
     pub fn route_with(
@@ -417,14 +429,19 @@ impl TreasureWarTable {
         } else if matches!(packet.get(..3), Some([39, 0, 5..=7])) || packet == [26, 0, 42, 0] {
             let mut out = TableOutcome::from_run(staged.runs.handle_client(packet)?);
             if packet[2] == 5 && packet[0] == 39 && out.accepted {
-                let seed = staged.rng.next_u64();
-                staged.game = Some(Match::new(staged.content.clone(), Rng::seeded(seed)));
                 staged.started_ms = now_ms;
                 let playing = staged.runs.started(instance);
                 out.changed |= playing.changed;
                 out.replies.extend(playing.replies);
             }
             if staged.runs.current_instance_id().is_none() {
+                if let Some((player, _)) = payer
+                    && let Some(game) = staged.hosted_match(player, instance)
+                {
+                    let messages = game.forfeit(player)?;
+                    game.release(player);
+                    staged.relay.extend(messages);
+                }
                 staged.game = None;
                 staged.hosted = None;
             }
@@ -462,8 +479,12 @@ impl TreasureWarTable {
         if self.hosted.is_some() {
             return self.hosted_movie(instance, request, now_ms, payer);
         }
+        if request == Request::Ready && self.game.is_none() {
+            let seed = self.rng.next_u64();
+            self.game = Some(Match::new(self.content.clone(), Rng::seeded(seed)));
+        }
         let Some(game) = self.game.as_mut() else {
-            return Ok(TableOutcome::refused("no treasure war game is open"));
+            return Ok(TableOutcome::refused("treasure war is not ready"));
         };
         let skill = self.opponent.skill;
         let mut said = Vec::new();
@@ -508,12 +529,15 @@ impl TreasureWarTable {
         now_ms: u64,
         payer: Option<(u64, &RewardState)>,
     ) -> io::Result<TableOutcome> {
-        let (Some((player, _)), Some(game)) = (payer, self.lent.as_mut()) else {
+        let Some((player, _)) = payer else {
+            return Ok(TableOutcome::default());
+        };
+        let Some(game) = self.hosted_match(player, instance) else {
             return Ok(TableOutcome::default());
         };
         let messages = match request {
             Request::GameOver => {
-                let Some(won) = game.won(player).filter(|_| !game.is_settled(player)) else {
+                let Some(won) = game.won(player) else {
                     return Ok(TableOutcome::default());
                 };
                 game.release(player);
@@ -597,7 +621,9 @@ mod tests {
     }
 
     fn table(seed: u64) -> TreasureWarTable {
-        TreasureWarTable::new((*content()).clone(), Rng::seeded(seed)).unwrap()
+        let mut open = (*content()).clone();
+        open.open = true;
+        TreasureWarTable::new(open, Rng::seeded(seed)).unwrap()
     }
 
     fn say(table: &mut TreasureWarTable, text: &str, now_ms: u64) -> TableOutcome {
@@ -640,6 +666,14 @@ mod tests {
             heard.extend(texts(&out));
         }
         panic!("the game never ended");
+    }
+
+    #[test]
+    fn a_closed_table_refuses_both_kinds_of_start() {
+        let mut table = TreasureWarTable::new((*content()).clone(), Rng::seeded(1)).unwrap();
+        assert!(table.begin().unwrap().is_none());
+        assert!(table.begin_hosted(9, 0).unwrap().is_none());
+        assert!(!table.is_active());
     }
 
     #[test]
@@ -705,7 +739,12 @@ mod tests {
             .route_with(&lifecycle(5, instance), 0, None)
             .unwrap()
             .unwrap();
+        for early in ["TW_Play\t0", "TW_Take\t0", "FRServer_GameOver"] {
+            let out = say(&mut table, early, 5);
+            assert!(!out.accepted && out.replies.is_empty(), "{early}");
+        }
         let ready = texts(&say(&mut table, "TW_Ready", 10));
+        assert_eq!(phase(&ready).as_deref(), Some("choose"));
         for bad in ["TW_Take\t0", "TW_Play\t99"] {
             let heard = texts(&say(&mut table, bad, 20));
             let hand = |texts: &[String]| {
@@ -844,7 +883,7 @@ mod tests {
     }
 
     #[test]
-    fn a_forfeit_is_a_win_for_the_other_seat_and_a_loading_seat_hears_it_when_ready() {
+    fn only_a_forfeit_after_both_seats_are_ready_awards_a_win() {
         let mut game = hosted();
         game.ready(ALPHA).unwrap();
         game.ready(BETA).unwrap();
@@ -866,8 +905,9 @@ mod tests {
         assert!(game.forfeit(ALPHA).unwrap().is_empty());
         assert_eq!(
             phase(&heard(&game.ready(BETA).unwrap(), BETA)).as_deref(),
-            Some("won")
+            Some("lost")
         );
+        assert_eq!((game.won(ALPHA), game.won(BETA)), (Some(false), Some(false)));
         game.release(ALPHA);
         assert!(!game.all_settled() && game.is_settled(ALPHA));
         game.release(BETA);
@@ -910,11 +950,12 @@ mod tests {
         assert_eq!(phase(&heard(&out, BETA)).as_deref(), Some("lost"));
         assert_eq!((game.won(ALPHA), game.won(BETA)), (Some(true), Some(false)));
 
-        // Only Alpha sat down: Beta loses.
+        // Only Alpha sat down: no game started.
         let mut game = hosted();
         game.ready(ALPHA).unwrap();
-        game.time_out().unwrap();
-        assert_eq!((game.won(ALPHA), game.won(BETA)), (Some(true), Some(false)));
+        let out = game.time_out().unwrap();
+        assert_eq!(phase(&heard(&out, ALPHA)).as_deref(), Some("lost"));
+        assert_eq!((game.won(ALPHA), game.won(BETA)), (Some(false), Some(false)));
     }
 
     /// One seat's message, with the World's game lent around it as `room_routing` does.
@@ -935,6 +976,26 @@ mod tests {
         let (back, relay) = table.reclaim().unwrap();
         *game = back;
         (out, relay)
+    }
+
+    #[test]
+    fn a_stale_loan_cannot_deal_or_settle_the_current_run() {
+        let mut table = table(1);
+        let (_, instance) = table.begin_hosted(9, 0).unwrap().unwrap();
+        for (id, seat) in [(8, instance), (9, instance - 1)] {
+            let mut game = HostedMatch::new(id, (ALPHA, seat), (BETA, 2), content(), Rng::seeded(4));
+            game.ready(BETA).unwrap();
+            let (out, relay) = seat_says(&mut table, &mut game, ALPHA, "TW_Ready");
+            assert!(out.replies.is_empty() && relay.is_empty());
+            assert_eq!(game.waiting_on(), Some(ALPHA));
+
+            game.ready(ALPHA).unwrap();
+            game.forfeit(BETA).unwrap();
+            let (out, _) = seat_says(&mut table, &mut game, ALPHA, "FRServer_GameOver");
+            assert!(out.replies.is_empty() && out.reward_state.is_none());
+            assert!(!game.is_settled(ALPHA));
+        }
+        assert_eq!(table.hosted_table(), Some(9));
     }
 
     #[test]

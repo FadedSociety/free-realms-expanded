@@ -6,8 +6,8 @@
 //! transfer, also when the reply carries a stale non-zero word B (a real client's `client+0xc10`
 //! is its last 41/107 instance). A reply with no invite, an expired deadline (injected clock), a
 //! replayed accept and an accept after the starter left the run change nothing and send no
-//! message beyond ambient actor traffic. Only a Decline or a committed join consumes the invite
-//! (the table is read through `test_has_invite`); a refused accept leaves it answerable. Accept
+//! message beyond ambient actor traffic. Decline, ignore and a committed join consume the invite
+//! (the table is read through `test_has_invite`); a failed Go gate leaves it answerable. Accept
 //! begins the same battle for B in A's run. Ungrouped and ineligible players get no invite.
 //!
 //! Client layouts (IDA): 41/102 reader `00a9f920`, 41/103 writer `00a97720` (see
@@ -206,6 +206,42 @@ fn an_accept_rechecks_the_party_and_the_go_gates_after_the_invite() {
     rig.form_party();
     // B drops the combat job after the invite: Accept's Go gates refuse it.
     round(&mut rig, "B lost the combat job", Rig::b_goes_idle);
+    assert!(rig.group(A).is_some() && rig.group(A) == rig.group(B));
+}
+
+#[test]
+fn ignore_revokes_a_live_encounter_prompt_and_blocks_new_ones_without_leaving_the_party() {
+    let mut rig = Rig::new(true, Some(BRAWLER));
+    let run = rig.starts_battle(A);
+    rig.until("B's encounter invitation", |rig| {
+        rig.inbox[1].iter().any(|m| is_sub(m, 41, 102))
+    });
+    assert!(rig.has_invite(B));
+    let set_ignore = |rig: &mut Rig, ignore: bool| {
+        let mut request = vec![26, 0, 30, 0];
+        group_battle_rig::name_record(&mut request, A);
+        request.push(u8::from(ignore));
+        rig.take(1);
+        rig.bot(B)
+            .send_message(&bot::wrap(&request), "26/30")
+            .unwrap();
+        let sub = if ignore { 2 } else { 3 };
+        rig.until("B's ignore change", |rig| {
+            rig.inbox[1].iter().any(|m| m.starts_with(&[112, 0, sub]))
+        });
+    };
+    set_ignore(&mut rig, true);
+    assert!(!rig.has_invite(B));
+    set_ignore(&mut rig, false);
+    let before = rig.place(B);
+    rig.answers(B, reply(0, STALE_RUN, B, true));
+    rig.assert_inert("unignore cannot revive the old invitation", &before);
+
+    rig.leaves_battle(A, run);
+    set_ignore(&mut rig, true);
+    rig.starts_battle(A);
+    assert!(!rig.has_invite(B));
+    assert!(invites_in(&rig.take(1)).is_empty());
     assert!(rig.group(A).is_some() && rig.group(A) == rig.group(B));
 }
 

@@ -285,6 +285,10 @@ def main():
     types = {t["key"]: t for t in document["node_types"]}
     pools = {p["key"]: types[p["node_type"]] for p in document["pools"]}
     for row in document["spawns"]:
+        if row.get("zone_definition_id", 1) > 1:
+            continue  # Dungeon decks do not use the continent height grid.
+        if row.get("terrain_object_id"):
+            continue  # The prompt follows the placed object's pivot, not the ground below it.
         node_type = pools[row["pool_key"]]
         offset = node_type.get("placement_y_offset", 0.0)
         x, y0, z = row["position"]

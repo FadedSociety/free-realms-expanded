@@ -85,7 +85,7 @@ impl Gameplay {
         }
         out.replies.extend(run.reward_packets);
         if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win_id_only(&run.replies, &mut out)?;
+            self.npc_movie_win(&run.replies, &mut out)?;
         }
         Ok(Some(out))
     }

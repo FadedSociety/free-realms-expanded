@@ -104,10 +104,12 @@ fn gather() {
         QuestEvent::GatherResource {
             resource_id: 9,
             quantity: 1,
+            game_id: None,
         },
         QuestEvent::GatherResource {
             resource_id: 8,
             quantity: 1,
+            game_id: None,
         },
     );
 }
@@ -133,6 +135,21 @@ fn minigame() {
         QuestEvent::FinishMinigame { minigame_id: 8 },
     );
 }
+#[test]
+fn replaying_level_one_counts_for_ramirez_but_cannot_replace_cammys_second_level() {
+    use osfr_tools::content::ArtifactCount;
+    let mut total = engine(ObjectiveKind::Artifact(ArtifactCount::Levels), 5);
+    let mut best = engine(ObjectiveKind::Artifact(ArtifactCount::BestLevel), 3);
+    for game in [&mut total, &mut best] {
+        for level in [1, 1, 2] {
+            game.on_event(QuestEvent::ArtifactProgress { started: false, cleared: level, bowls: 0 }).unwrap();
+        }
+        assert!(!game.on_event(QuestEvent::FinishMinigame { minigame_id: 57 }).unwrap().changed);
+    }
+    assert_eq!(total.progress(1).unwrap().counts, [3]);
+    assert_eq!(best.progress(1).unwrap().counts, [2]);
+}
+
 #[test]
 fn area() {
     advances(
@@ -286,6 +303,7 @@ fn split_json_kinds_reach_active_engine_and_disabled_flag_blocks_offers() {
             QuestEvent::GatherResource {
                 resource_id: 1001,
                 quantity: 2,
+                game_id: None,
             },
         ),
         (
@@ -384,6 +402,15 @@ fn invalid_runtime_json_is_rejected() {
         json!({"kind":"gather_resource","resource_id":1,"quantity":0}),
         json!({"kind":"craft_recipe","recipe_id":0,"quantity":1}),
         json!({"kind":"finish_minigame","minigame_id":1,"count":1_000_001}),
+        json!({"kind":"finish_minigame","minigame_id":682,"count":5,"artifact_count":"levels"}),
+        json!({"kind":"finish_minigame","minigame_id":188,"count":1,"perfect_smash":true}),
+        json!({"kind":"finish_minigame","minigame_id":185,"count":1,"perfect_smash":true,"require":{"min_score":1}}),
+        json!({"kind":"finish_minigame","minigame_id":188,"count":1,"min_movie_score":1000000001}),
+        json!({"kind":"finish_minigame","minigame_id":180,"count":1,"min_movie_score":18000,"require":{"min_score":18000}}),
+        json!({"kind":"finish_minigame","minigame_id":79,"count":1,"min_movie_score":0}),
+        json!({"kind":"finish_minigame","minigame_id":57,"count":1,"min_movie_score":12000}),
+        json!({"kind":"finish_minigame","minigame_id":79,"count":1,"min_movie_score":12000,"require":{"min_score":12000}}),
+        json!({"kind":"finish_minigame","minigame_id":57,"count":1,"artifact_count":"bowls","require":{"min_score":20}}),
         json!({"kind":"equip_item","definition_id":-1}),
         json!({"kind":"visit_position","zone_id":0,"position":[0.,0.,0.],"radius":0.}),
         json!({"kind":"reach_poi","poi_id":1,"zone_id":0,"position":[0.,0.,0.],"radius":1001.}),

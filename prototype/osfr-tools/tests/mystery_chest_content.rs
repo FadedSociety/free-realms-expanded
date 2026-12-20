@@ -62,6 +62,34 @@ fn the_five_chests_load_with_their_prizes() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn battle_item_mystery_pack_gives_three_of_one_kind_per_draw() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut bag = Inventory::load(&release, None).unwrap();
+    let table = MysteryChests::load(&release, &bag).unwrap().unwrap();
+    let pack = bag.presentation(10482).unwrap();
+    assert_eq!((pack.item_type, pack.name_id, pack.description_id), (6, 6666, 6667));
+    let prizes = [3015, 3025, 3084, 3011, 3013];
+    let units = |bag: &Inventory, id| {
+        bag.state().items.iter()
+            .filter(|item| item.definition_id == id && item.rental.is_none())
+            .map(|item| item.spendable().saturating_sub(item.consumed_count))
+            .sum::<u32>()
+    };
+    for (draw, prize) in prizes.into_iter().enumerate() {
+        let before = prizes.map(|id| units(&bag, id));
+        bag.grant(0, 10482, 1).unwrap();
+        table.open_gifts(&mut bag, 77, false, 0, &|_, index| {
+            assert_eq!(index, 0, "one roll per pack");
+            draw as u64
+        });
+        assert_eq!(units(&bag, 10482), 0);
+        for (id, count) in prizes.into_iter().zip(before) {
+            assert_eq!(units(&bag, id), count + if id == prize { 3 } else { 0 });
+        }
+    }
+}
+
 /// L094: the Mystery Key sells in the Marketplace at the wiki's 180 SC on the client's own
 /// "Mystery Chests" category shelf (408, name 436411).
 #[test]

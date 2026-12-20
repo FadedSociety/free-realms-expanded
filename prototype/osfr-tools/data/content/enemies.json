@@ -4374,27 +4374,27 @@
       "kind": "PCA Operative",
       "actor_kind_id": 950107,
       "definition_id": 950107,
-      "model_id": 519,
+      "model_id": 881,
       "name_string_id": 383059,
       "texture_alias": "",
       "level": null,
-      "max_health": 540,
-      "damage": 30,
+      "max_health": 180,
+      "damage": 15,
       "move_speed": 3.0,
       "aggro_radius": 40.0,
       "leash_radius": 40.0,
       "attack_range": 2.5,
       "attack_cooldown_ms": 1000,
       "respawn_ms": 30000,
-      "boss": true,
+      "boss": false,
       "reward": {
         "coins": 0,
         "xp": 0,
         "items": [],
         "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
       },
-      "source": "[reference] BJX fork Npcs.json Id 46130: Name 'PCA Operative', NameId 383059, ModelId 519 (human_m_hooligan_brawler_03.agr), disposition 0, scale 1; a row the fork added (its model choice, not a captured one). [client] Global.Text 383059 'PCA Operative' (lab/reports/locale-id-to-text.json): the name exists in the 2014 client. [wiki] https://fr.fanbyte.com/wiki/FR_Mob%3APCA_Operative (types Monster; zones none; battles Return to Sender!):  [reconstructed] (R) rank 'normal', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: (R) local kill-credit id from the free block 950001+. Health and damage come from rank and tier (design 5.2, 5.3). (R) max_health 540 and damage 30 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
-      "rank": "boss",
+      "source": "[client] Global.Text 383059 'PCA Operative'; Models.txt 881 human_m_courier_evil.agr and 877 fairy_f_courier_evil.agr. [video] Vg1ixZ21KyI 4/10/12/52/54s: mixed courier pairs, distinct from Mailbit at 84s. [reconstructed] (R) Use 881 as the catalogue body, not BJX's generic Hooligan. Both variants in Return to Sender share local definition 950107, tough rank and level-one baseline 180 health / 15 damage. Behaviour, speeds and tags are local.",
+      "rank": "tough",
       "speeds": {
         "walk": 4.5,
         "run": 9.0,
@@ -4811,41 +4811,8 @@
       "kind": "Shadow Talon Master",
       "actor_kind_id": 950004,
       "definition_id": 950004,
-      "model_id": 4094,
+      "model_id": 393,
       "name_string_id": 39871,
-      "texture_alias": "",
-      "level": null,
-      "max_health": 1020,
-      "damage": 62,
-      "move_speed": 3.0,
-      "aggro_radius": 40.0,
-      "leash_radius": 40.0,
-      "attack_range": 2.5,
-      "attack_cooldown_ms": 1000,
-      "respawn_ms": 30000,
-      "boss": true,
-      "reward": {
-        "coins": 0,
-        "xp": 0,
-        "items": [],
-        "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
-      },
-      "source": "[reference] BJX fork Npcs.json Id 46112: Name 'Shadow Talon Master', NameId 39871, ModelId 4094 (human_m_ninja_shadowtalon_jintaka.agr), disposition 0, scale 1.15; a row the fork added (its model choice, not a captured one). [client] Global.Text 39871 'Shadow Talon Master' (lab/reports/locale-id-to-text.json): the name exists in the 2014 client. [reconstructed] (R) rank 'dungeon_boss', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: (R) local kill-credit id from the free block 950001+. Health and damage come from rank and tier (design 5.2, 5.3). (R) max_health 1020 and damage 62 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
-      "rank": "dungeon_boss",
-      "speeds": {
-        "walk": 4.5,
-        "run": 9.0,
-        "home": 10.0
-      },
-      "tags": []
-    },
-    {
-      "id": "shadow_talon_ninja",
-      "kind": "Shadow Talon Ninja",
-      "actor_kind_id": 950001,
-      "definition_id": 950001,
-      "model_id": 396,
-      "name_string_id": 15568,
       "texture_alias": "",
       "level": null,
       "max_health": 340,
@@ -4863,8 +4830,41 @@
         "items": [],
         "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
       },
-      "source": "[reference] BJX fork Npcs.json Id 46109: Name 'Shadow Talon Ninja', NameId 15568, ModelId 396 (human_m_ninja_shadowtalon_01.agr), disposition 0, scale 1; a row the fork added (its model choice, not a captured one). [client] Global.Text 15568 'Shadow Talon Ninja' (lab/reports/locale-id-to-text.json): the name exists in the 2014 client. [wiki] https://fr.fanbyte.com/wiki/FR_Mob%3AShadow_Talon_Ninja (types Monster, Quest; zones Danger Peaks; battles none):  [reconstructed] (R) rank 'normal', behaviour, speeds (design 5.3 small-enemy row) and tags are local; definition id: (R) local kill-credit id from the free block 950001+. Health and damage come from rank and tier (design 5.2, 5.3). (R) max_health 340 and damage 31 are the level-one baseline of the shipped rows of this rank; fights and the catalogue take the rank's numbers instead.",
+      "source": "[video] lvJ-3qHxVNg 62 and 158 s: Shadow Talon Master before the Taka fight. [client] 39871; human_m_ninja_shadowtalon_05.agr. (R) Snow variant, nonboss elite rank and baseline stats.",
       "rank": "elite",
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": []
+    },
+    {
+      "id": "shadow_talon_ninja",
+      "kind": "Shadow Talon Ninja",
+      "actor_kind_id": 950001,
+      "definition_id": 950001,
+      "model_id": 396,
+      "name_string_id": 15568,
+      "texture_alias": "",
+      "level": null,
+      "max_health": 180,
+      "damage": 15,
+      "move_speed": 3.0,
+      "aggro_radius": 40.0,
+      "leash_radius": 40.0,
+      "attack_range": 2.5,
+      "attack_cooldown_ms": 1000,
+      "respawn_ms": 30000,
+      "boss": false,
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
+      },
+      "source": "[client] 15568, human_m_ninja_shadowtalon_01.agr. [video] ueiE9mSpkIY 158 and 218–220 s, shuriken and melee. (R) Normal rank and baseline stats.",
+      "rank": "normal",
       "speeds": {
         "walk": 4.5,
         "run": 9.0,
@@ -5613,24 +5613,6 @@
             -2173.0,
             -31.5,
             348.0
-          ],
-          "waypoints": [],
-          "source": "(R) Local reconstructed encounters.json world_enemies row."
-        }
-      ]
-    },
-    {
-      "zone_id": 0,
-      "stage_id": 910011,
-      "source": "(R) Staged Mac boss copied from the local reconstructed encounters.json; stage gate is not an original spawn rule.",
-      "spawns": [
-        {
-          "definition": "mac",
-          "guid": 5715144128442925076,
-          "position": [
-            -1828.0,
-            -51.3,
-            365.0
           ],
           "waypoints": [],
           "source": "(R) Local reconstructed encounters.json world_enemies row."

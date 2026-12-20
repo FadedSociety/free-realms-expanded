@@ -256,6 +256,8 @@ pub struct Config {
     /// `009a56d0` case 26), the rows the Marketplace's own "Hot New Items!" category lists
     /// (`EnableNewStoreBundleFilter`). Which rows are "new" is content (R).
     pub new_item_ids: Vec<i32>,
+    /// Marketing item -> (delivered item, quantity). An empty pack is held off sale.
+    pub pack_contents: BTreeMap<i32, Vec<(i32, u32)>>,
     pub sc_price_scale: f64,
     pub min_price_sc: u32,
     pub max_price_sc: u32,
@@ -280,6 +282,7 @@ impl Default for Config {
             item_shelves: Vec::new(),
             bundle_groups: Vec::new(),
             new_item_ids: Vec::new(),
+            pack_contents: BTreeMap::new(),
             sc_price_scale: 1.0,
             min_price_sc: 1,
             max_price_sc: 100_000,
@@ -308,6 +311,15 @@ impl Config {
             || !self.ride_families_valid()
             || !self.item_shelves_valid()
             || !self.bundle_groups_valid()
+            || self.pack_contents.iter().any(|(&pack, pieces)| {
+                pack <= 0 || pieces.len() > MAX_ORDER_DETAILS || pieces.iter().enumerate().any(
+                    |(i, &(id, count))| {
+                        id <= 0 || count == 0 || count > i32::MAX as u32
+                            || self.pack_contents.contains_key(&id)
+                            || pieces[..i].iter().any(|p| p.0 == id)
+                    },
+                )
+            })
             || !self.sc_price_scale.is_finite()
             || self.sc_price_scale <= 0.0
             || self.sc_price_scale > 10.0
@@ -882,7 +894,7 @@ pub const DEED_ITEM_TYPE: i32 = 16;
 /// lists under the Rides parent, so content without `mounts.json` keeps its rides.
 pub const RIDE_ITEM_TYPE: i32 = 19;
 
-/// One row the Marketplace lists: a store bundle equal to one ride item, or to one lot deed.
+/// The tile and price belong to the listing, even when an order grants several items.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Listing {
     pub bundle_id: u32,
@@ -892,8 +904,8 @@ pub struct Listing {
     /// The client's `Description` column is bundle +164 (`009a56d0` case 4); a 0 here is the
     /// `<STRING 0 NOT FOUND>` the native run showed.
     pub description_id: u32,
-    /// T657: the item definition's image-set id and tint, written as the bundle's two image
-    /// strings. `00b2ea50` stores them and the client `atoi`s them for `ImageSetId` /
+    /// T657: the Marketplace image set (by default the item's) and the item's tint, written as
+    /// two strings. `00b2ea50` stores them and the client `atoi`s them for `ImageSetId` /
     /// `ImageTintValue` (`009a56d0` cases 6-7). 0 writes an empty string (no icon).
     pub icon_id: u32,
     pub icon_tint: u32,
@@ -921,6 +933,7 @@ pub struct Listing {
 pub struct StoreRow {
     pub item_id: i32,
     pub sc_price: u32,
+    pub icon_id: Option<u32>,
     pub kind: RowKind,
     pub ride_category: Option<RideCategory>,
     /// B2: the row's ride family (`Config::family_index`), or none.
@@ -986,6 +999,7 @@ impl Catalogue {
             let StoreRow {
                 item_id,
                 sc_price,
+                icon_id,
                 kind,
                 ride_category,
                 family,
@@ -1001,6 +1015,16 @@ impl Catalogue {
             let Ok(presentation) = inventory.presentation(item_id) else {
                 continue;
             };
+            if let Some(pieces) = config.pack_contents.get(&item_id) {
+                // Only ordinary inventory pieces: pets, rides and deeds have their own checks.
+                // A reduced content package must never sell a partial pack or its empty shell.
+                if presentation.item_type != 6 || pieces.is_empty() || pieces.iter().any(|&(id, _)| {
+                    !inventory.presentation(id).is_ok_and(|p| matches!(p.item_type, 1 | 29))
+                        || is_ride(id)
+                }) {
+                    continue;
+                }
+            }
             let ride = is_ride(item_id);
             let name_id = u32::try_from(presentation.name_id).unwrap_or(0);
             let group = config.listing_group(
@@ -1022,7 +1046,7 @@ impl Catalogue {
                     .ok()
                     .filter(|id| *id != 0)
                     .unwrap_or(name_id),
-                icon_id: u32::try_from(presentation.icon_id).unwrap_or(0),
+                icon_id: icon_id.unwrap_or_else(|| u32::try_from(presentation.icon_id).unwrap_or(0)),
                 icon_tint: u32::try_from(presentation.icon_tint).unwrap_or(0),
                 price: config.scaled_price(sc_price)?,
                 group,
@@ -1163,9 +1187,13 @@ impl Catalogue {
     }
 
     pub fn listing(&self, bundle_id: u32) -> Option<&Listing> {
-        self.listings
-            .iter()
-            .find(|listing| listing.bundle_id == bundle_id)
+        self.listings.binary_search_by_key(&bundle_id, |listing| listing.bundle_id)
+            .ok().map(|index| &self.listings[index])
+    }
+
+    pub(crate) fn entries(&self, item_id: i32) -> impl ExactSizeIterator<Item = (i32, u32)> + '_ {
+        let pack = self.config.pack_contents.get(&item_id);
+        (0..pack.map_or(1, Vec::len)).map(move |i| pack.map_or((item_id, 1), |pieces| pieces[i]))
     }
 
     /// The Marketplace Station Cash value of an earn-only ride (never listed). This is the
@@ -1192,6 +1220,30 @@ pub struct OrderRecord {
     pub quantity: u32,
     pub tint: i32,
     pub total: u32,
+}
+
+impl OrderRecord {
+    pub(crate) fn replay_key(&self) -> (u32, u32, u32, u32, i32) {
+        (self.store_id, self.bundle_id, self.tracking_id, self.quantity, self.tint)
+    }
+
+    // Check what a paid order can encode, never today's catalogue, price or store id.
+    pub(crate) fn is_valid(&self) -> bool {
+        self.store_id != 0
+            && (1..=i32::MAX as u32).contains(&self.bundle_id)
+            && self.quantity == 1
+            && self.tint >= 0
+            && (1..=MAX_PRICE_SC).contains(&self.total)
+    }
+}
+
+// Count only distinct receipts against the replay window. Keep the newest copy of each
+// key, then restore chronological order so the next purchase evicts the oldest one.
+fn restore_history<T, K: Ord>(rows: &mut Vec<T>, limit: usize, key: impl Fn(&T) -> Option<K>) {
+    let mut seen = BTreeSet::new();
+    rows.reverse();
+    rows.retain(|row| seen.len() < limit && key(row).is_some_and(|k| seen.insert(k)));
+    rows.reverse();
 }
 
 /// The per-character Station Cash wallet. `orders` is the replay window; it is part of the save,
@@ -1234,20 +1286,12 @@ impl Wallet {
             return wallet;
         }
         wallet.balance = wallet.balance.min(config.max_balance);
-        wallet.orders.retain(|order| {
-            order.store_id > 0 && order.bundle_id > 0 && order.quantity > 0 && order.total > 0
+        restore_history(&mut wallet.orders, config.order_history, |order| {
+            order.is_valid().then(|| order.replay_key())
         });
-        if wallet.orders.len() > config.order_history {
-            wallet
-                .orders
-                .drain(..wallet.orders.len() - config.order_history);
-        }
-        wallet.earned_rides.retain(|item| *item > 0);
-        wallet.earned_rides.dedup();
-        if wallet.earned_rides.len() > MAX_EARN_RIDES {
-            let drop = wallet.earned_rides.len() - MAX_EARN_RIDES;
-            wallet.earned_rides.drain(..drop);
-        }
+        restore_history(&mut wallet.earned_rides, MAX_EARN_RIDES, |&item| {
+            (item > 0).then_some(item)
+        });
         wallet
     }
 
@@ -1260,13 +1304,8 @@ impl Wallet {
     }
 
     fn already_paid(&self, order: &OrderDetail, tracking_id: u32) -> bool {
-        self.orders.iter().rev().any(|record| {
-            record.tracking_id == tracking_id
-                && record.store_id == order.store_id
-                && record.bundle_id == order.bundle_id
-                && record.quantity == order.quantity
-                && record.tint == order.tint
-        })
+        let key = (order.store_id, order.bundle_id, tracking_id, order.quantity, order.tint);
+        self.orders.iter().rev().any(|record| record.replay_key() == key)
     }
 }
 
@@ -1452,7 +1491,7 @@ pub fn preview(
     }
 }
 
-/// Debit Station Cash and grant the ride (or, for a deed, the lot) in one staged commit; 66/4
+/// Debit Station Cash and grant the items (or, for a deed, the lot) in one staged commit; 66/4
 /// reply. The grant is the last step that can fail; the debit after it cannot.
 pub fn place_order(
     catalogue: &Catalogue,
@@ -1495,7 +1534,11 @@ pub fn place_order(
         }
     } else {
         let mut staged = inventory.clone();
-        let granted = match staged.grant_with_tint(0, listing.item_id, 1, detail.tint) {
+        let grant = match catalogue.config.pack_contents.get(&listing.item_id) {
+            Some(pieces) => staged.grant_bundle(0, pieces),
+            None => staged.grant_with_tint(0, listing.item_id, 1, detail.tint),
+        };
+        let granted = match grant {
             Ok(granted) => granted,
             Err(_) => return refusal(order, ORDER_FAILURE),
         };
@@ -1561,6 +1604,9 @@ fn price<'a>(
         return Err(ORDER_FAILURE);
     }
     let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
+    if detail.tint != 0 && catalogue.config.pack_contents.contains_key(&listing.item_id) {
+        return Err(ORDER_FAILURE);
+    }
     let total = listing.price;
     let replay = wallet.already_paid(&detail, order.tracking_id);
     if !replay {
@@ -1650,12 +1696,19 @@ pub fn requirements_packet(catalogue: &Catalogue, inventory: &InventoryState) ->
 
 /// The catalogue packets the store screen needs, in the order it receives them.
 pub fn catalogue_packets(catalogue: &Catalogue) -> Vec<Vec<u8>> {
+    catalogue_packets_with_groups(catalogue, &catalogue.config.bundle_groups)
+}
+
+pub(crate) fn catalogue_packets_with_groups(
+    catalogue: &Catalogue,
+    groups: &[BundleGroup],
+) -> Vec<Vec<u8>> {
     vec![
         bool_packet(OP_ENABLE_MARKETPLACE, true),
         payment_sources_packet(),
         category_tree_packet(catalogue),
         category_groups_packet(catalogue),
-        bundle_groups_packet(catalogue),
+        bundle_groups_packet(catalogue, groups),
         store_packet(catalogue),
     ]
 }
@@ -1714,25 +1767,23 @@ fn category_groups_packet(catalogue: &Catalogue) -> Vec<u8> {
 /// configured, the older single group of every listing keyed by the Rides category group (that
 /// key, 1, is the client's Miniclip affiliate group, which is why the shipped data configures its
 /// own groups).
-fn bundle_groups_packet(catalogue: &Catalogue) -> Vec<u8> {
+fn bundle_groups_packet(catalogue: &Catalogue, groups: &[BundleGroup]) -> Vec<u8> {
     let config = &catalogue.config;
-    let all: Vec<&Listing> = catalogue.listings.iter().collect();
     let groups: Vec<(u32, u32, u32, Vec<&Listing>)> = if config.bundle_groups.is_empty() {
         vec![(
             config.category_group_id,
             config.category_name_id,
             0,
-            all,
+            catalogue.listings.iter().collect(),
         )]
     } else {
-        config
-            .bundle_groups
+        groups
             .iter()
             .map(|group| {
                 let members: Vec<&Listing> = group
                     .item_ids
                     .iter()
-                    .filter_map(|item| all.iter().copied().find(|l| l.item_id == *item))
+                    .filter_map(|&item| catalogue.listing(item.cast_unsigned()))
                     .collect();
                 (group.id, group.name_id, group.description_id, members)
             })
@@ -1810,11 +1861,14 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     bytes.push(0);
     put_u64(bytes, 0);
     put_u64(bytes, 0);
-    put_i32(bytes, 1);
-    put_u32(bytes, 1);
-    put_u32(bytes, listing.item_id as u32);
-    put_u32(bytes, listing.item_id as u32);
-    put_string(bytes, "");
+    let entries = catalogue.entries(listing.item_id);
+    put_i32(bytes, entries.len() as i32);
+    for (id, quantity) in entries {
+        put_u32(bytes, quantity);
+        put_u32(bytes, id as u32);
+        put_u32(bytes, id as u32);
+        put_string(bytes, "");
+    }
     put_u32(bytes, config.store_id);
     put_u32(bytes, listing.group);
     // +243 IsOnSale, or +228 non-zero (`00997300`, `009a56d0` case 9). No shipped row is on sale;

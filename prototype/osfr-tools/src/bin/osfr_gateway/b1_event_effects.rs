@@ -369,10 +369,18 @@ fn hurt(rig: &mut Rig) -> u32 {
     health(rig)
 }
 
-/// `(actor, composite)` of each 35/16 played effect (encoder `encode_play_composite_effect`).
-fn played(messages: &[Vec<u8>]) -> Vec<(u64, i32)> {
-    let plays = with_head(messages, [35, 0, 16, 0]);
-    plays.iter().map(|p| (guid(p, 4), word(p, 20))).collect()
+/// First consumable use earns Consumerist. Both 35/16 effects name the drinker;
+/// the delay, not packet order, distinguishes the cast from the bronze trophy.
+fn assert_first_potion_effects(messages: &[Vec<u8>], drinker: u64, cast: i32) {
+    let plays: Vec<_> = messages
+        .iter()
+        .filter_map(|m| m.get(7..))
+        .filter(|p| p.starts_with(&[35, 0, 16, 0]))
+        .map(|p| (guid(p, 4), word(p, 20), word(p, 28)))
+        .collect();
+    assert_eq!(plays.len(), 2, "one cast and one trophy: {plays:?}");
+    assert!(plays.contains(&(drinker, cast, 0)), "immediate potion cast {cast}: {plays:?}");
+    assert!(plays.contains(&(drinker, 15895, 1000)), "delayed Consumerist trophy: {plays:?}");
 }
 
 /// `(guid, kind, value bits)` of each one-record 38/7 for `stat` (reader `008e7640`).
@@ -400,8 +408,8 @@ fn c3_a_jumbo_replenishing_potion_heals_at_once_and_shows_its_cast() {
     let owner = rig.press(PRESS);
     assert_eq!(with_head(&owner, [38, 0, 1, 0]).len(), 1, "the HUD gets its 38/1");
     assert!(health(&rig) > hurt, "{hurt} -> {}", health(&rig));
-    assert_eq!(played(&owner), [(me, 16326)], "the purple replenish cast");
-    assert_eq!(played(&rig.drain(near, PRESS)), [(me, 16326)], "seen by the neighbour");
+    assert_first_potion_effects(&owner, me, 16326);
+    assert_first_potion_effects(&rig.drain(near, PRESS), me, 16326);
     assert_eq!(rig.count(JUMBO), None, "the one potion was drunk");
 }
 
@@ -540,16 +548,16 @@ fn c3_a_lure_outside_fishing_is_refused_with_a_reason_and_kept() {
     assert_eq!(rig.count(LURE), Some(1), "not spent");
 }
 
-// C3 round 2: two brawlers beside the field wolf on one gateway (`test_support::Table`), every
+// C3/C11: two players beside the field thug on one gateway (`test_support::Table`), every
 // packet through `Session::dispatch_message` and `commit_outcome`, as the socket takes it.
 
-const WOLF: u64 = 131000102001;
-const WOLF_AT: [f32; 3] = [-1899.204, -50.59, 307.902];
+const THUG: u64 = 100000003966;
+const THUG_AT: [f32; 3] = [502.4146, 3.399731, 2168.283];
 const BRAWLER: i32 = 43;
 
 /// The table, and the instance id of each `(definition, count)` the first player holds.
-fn c3_table(tag: &str, items: &[(i32, u32)]) -> Option<(Table, Vec<i32>)> {
-    if !test_support::bin_test_target("c3") {
+fn group_table(tag: &str, caster: i32, items: &[(i32, u32)]) -> Option<(Table, Vec<i32>)> {
+    if !test_support::bin_test_target(tag.split('-').next().unwrap()) {
         return None;
     }
     let scratch = Scratch::new(tag);
@@ -565,13 +573,14 @@ fn c3_table(tag: &str, items: &[(i32, u32)]) -> Option<(Table, Vec<i32>)> {
         let mut character = osfr_tools::gateway::Gateway::reference_state(&reference).unwrap();
         character.guid = index + 1;
         character.zone_id = 0;
-        character.position = [WOLF_AT[0] + 1.0 + index as f32, WOLF_AT[1], WOLF_AT[2]];
+        character.position = [THUG_AT[0] + 1.0 + index as f32, THUG_AT[1], THUG_AT[2]];
         let mut game = osfr_tools::gameplay::Gameplay::load(&content, None).unwrap();
         game.initialize_world(&character, 0).unwrap();
         let mut saved = game.state();
         let profiles = saved.profiles.as_mut().unwrap();
-        profiles.unlocked.insert(BRAWLER);
-        profiles.active = BRAWLER;
+        let job = if index == 0 { caster } else { BRAWLER };
+        profiles.unlocked.insert(job);
+        profiles.active = job;
         let held = saved.inventory.items.iter().map(|i| i.id).max().unwrap_or(0) + 1000;
         for (n, &(definition_id, count)) in items.iter().enumerate() {
             let id = held + n as i32;
@@ -666,29 +675,75 @@ fn group_of_two(table: &mut Table) {
     }
 }
 
+fn hurt_member(table: &mut Table, now: u64) -> u32 {
+    let key = table.keys[1];
+    let session = table.server.sessions.get_mut(&key).unwrap();
+    session.gateway.receive_field_damage(200, now, true).unwrap();
+    table.drain(1, now);
+    table_health(table, 1)
+}
+
+/// C11: exercise the job bar, not the potion path or a direct call to `heal_group`.
+#[test]
+fn c11_medic_triage_heals_the_other_session_once_per_accepted_cast() {
+    use super::super::t020_group_routing::enter_member;
+    const MEDIC: i32 = 11;
+    const REFLEX_HAMMER_OF_TRIAGE: i32 = 75060;
+    let Some((mut table, ids)) = group_table("c11-triage", MEDIC, &[(REFLEX_HAMMER_OF_TRIAGE, 1)]) else {
+        return;
+    };
+    table.send(0, &test_support::msg(42, 3, &[ids[0], MEDIC, 7]), 1_100);
+    let triage = encode_client_request_start_ability(1, 1, Target::Guid(NEIGHBOUR));
+    let low = hurt_member(&mut table, 1_200);
+    assert!(energy(&table.send(0, &triage, 1_300)).is_none());
+    assert_eq!(table_health(&table, 1), low, "not grouped yet");
+
+    group_of_two(&mut table);
+    // Group membership alone cannot authorize a named target in another instance.
+    let child = table.server.membership.create_child_instance(
+        0,
+        0,
+        osfr_tools::world::InstanceKind::Encounter { encounter_id: 0 },
+        0,
+    ).unwrap();
+    enter_member(&mut table.server.membership, NEIGHBOUR, Some(child));
+    assert!(energy(&table.send(0, &triage, 1_500)).is_none());
+    assert_eq!(table_health(&table, 1), low, "same zone, different instance");
+    assert!(with_head_inner(&table.drain(1, 1_500), [38, 0, 1, 0]).is_empty());
+
+    enter_member(&mut table.server.membership, NEIGHBOUR, None);
+    let cast = table.send(0, &triage, 2_000);
+    assert_eq!(energy(&cast), Some((0, 100)), "Triage spends the full bar: {cast:?}");
+    let member = table.drain(1, 2_000);
+    let updates = with_head_inner(&member, [38, 0, 1, 0]);
+    assert_eq!(updates.len(), 1, "one health update to the teammate");
+    let healed = table_health(&table, 1);
+    assert!(healed > low, "teammate health: {low} -> {healed}");
+    assert_eq!(word(&updates[0], 4) as u32, healed);
+
+    // Hurt the recipient again so the cap cannot hide a second, refused cast.
+    let low = hurt_member(&mut table, 2_100);
+    table.send(0, &triage, 2_200);
+    assert!(with_head_inner(&table.drain(1, 2_200), [38, 0, 1, 0]).is_empty());
+    assert_eq!(table_health(&table, 1), low);
+}
+
 #[test]
 fn c3_a_shared_health_potion_heals_a_hurt_group_member_once_per_press() {
     const SHARED: i32 = 49997;
-    let Some((mut table, ids)) = c3_table("c3-group", &[(SHARED, 2)]) else {
+    let Some((mut table, ids)) = group_table("c3-group", BRAWLER, &[(SHARED, 2)]) else {
         return;
     };
     group_of_two(&mut table);
     bind(&mut table, 0, ids[0], 1_500);
-    let hurt = |table: &mut Table, now: u64| {
-        let key = table.keys[1];
-        let session = table.server.sessions.get_mut(&key).unwrap();
-        session.gateway.receive_field_damage(200, now, true).unwrap();
-        table.drain(1, now);
-        table_health(table, 1)
-    };
-    let low = hurt(&mut table, 1_600);
+    let low = hurt_member(&mut table, 1_600);
     press_at(&mut table, 0, 1, 2_000);
     let member = table.drain(1, 2_000);
     assert_eq!(with_head_inner(&member, [38, 0, 1, 0]).len(), 1, "one 38/1: {member:?}");
     let healed = table_health(&table, 1);
     assert!(healed > low, "the group member is healed: {low} -> {healed}");
     // A second press after the recast heals again, once.
-    let low = hurt(&mut table, 39_000);
+    let low = hurt_member(&mut table, 39_000);
     press_at(&mut table, 0, 1, 40_000);
     let member = table.drain(1, 40_000);
     assert_eq!(with_head_inner(&member, [38, 0, 1, 0]).len(), 1);
@@ -703,7 +758,7 @@ fn with_head_inner(bodies: &[Vec<u8>], head: [u8; 4]) -> Vec<Vec<u8>> {
 #[test]
 fn c3_a_medium_energy_potion_gives_energy_back_at_once_and_over_time() {
     const MEDIUM_ENERGY: i32 = 3023;
-    let Some((mut table, ids)) = c3_table("c3-energy", &[(MEDIUM_ENERGY, 1)]) else {
+    let Some((mut table, ids)) = group_table("c3-energy", BRAWLER, &[(MEDIUM_ENERGY, 1)]) else {
         return;
     };
     bind(&mut table, 0, ids[0], 1_500);
@@ -712,7 +767,7 @@ fn c3_a_medium_energy_potion_gives_energy_back_at_once_and_over_time() {
     for word in [1_i32, 1, 0] {
         cast.extend(word.to_le_bytes());
     }
-    cast.extend(WOLF.to_le_bytes());
+    cast.extend(THUG.to_le_bytes());
     let spent = table.send(0, &cast, 2_000);
     let (low, max) = energy(&spent).expect("the super spends energy (38/13)");
     assert!(low < max, "{low} of {max}");
@@ -745,10 +800,10 @@ fn shipped_in(table: &Table, item: i32) -> osfr_tools::item_bar::EffectKind {
 }
 
 #[test]
-fn c3_a_frost_grenade_and_a_cocoon_orb_hold_the_wolf_they_are_thrown_at() {
+fn c3_a_frost_grenade_and_a_cocoon_orb_hold_the_thug_they_are_thrown_at() {
     const GRENADE: i32 = 55850;
     const COCOON: i32 = 48156;
-    let Some((mut table, ids)) = c3_table("c3-hold", &[(GRENADE, 1), (COCOON, 1)]) else {
+    let Some((mut table, ids)) = group_table("c3-hold", BRAWLER, &[(GRENADE, 1), (COCOON, 1)]) else {
         return;
     };
     bind(&mut table, 0, ids[0], 1_500);
@@ -756,18 +811,18 @@ fn c3_a_frost_grenade_and_a_cocoon_orb_hold_the_wolf_they_are_thrown_at() {
     // `apply_stun`: the held enemy plays the client's com_stunned clip (35/8 animation 1401).
     let stunned = |replies: &[Vec<u8>]| {
         replies.iter().any(|p| {
-            p.starts_with(&[35, 0, 8, 0]) && guid(p, 4) == WOLF && word(p, 12) == 1401
+            p.starts_with(&[35, 0, 8, 0]) && guid(p, 4) == THUG && word(p, 12) == 1401
         })
     };
     let key = table.keys[0];
-    assert!(table.server.sessions.get_mut(&key).unwrap().known_npcs.remove(&WOLF));
-    let stale = press_at(&mut table, 0, WOLF, 1_700);
+    assert!(table.server.sessions.get_mut(&key).unwrap().known_npcs.remove(&THUG));
+    let stale = press_at(&mut table, 0, THUG, 1_700);
     assert_eq!(stale.iter().filter(|p| p.starts_with(&[36, 0, 1, 0])).count(), 1, "a vanished target is refused");
-    table.server.sessions.get_mut(&key).unwrap().known_npcs.insert(WOLF);
-    // The client's item template can aim at the owner. The field picks the nearby wolf.
+    table.server.sessions.get_mut(&key).unwrap().known_npcs.insert(THUG);
+    // The client's item template can aim at the owner. The field picks the nearby thug.
     let thrown = press_at(&mut table, 0, 1, 2_000);
     table.tick(2_050);
-    assert!(stunned(&table.seen[0]), "the grenade holds the wolf: {thrown:?}");
+    assert!(stunned(&table.seen[0]), "the grenade holds the thug: {thrown:?}");
     assert!(stunned(&table.seen[1]), "the nearby player also sees the stun");
     let count = |table: &Table, item: i32| {
         let state = table.server.sessions[&table.keys[0]].gateway.snapshot().gameplay.unwrap();
@@ -776,7 +831,7 @@ fn c3_a_frost_grenade_and_a_cocoon_orb_hold_the_wolf_they_are_thrown_at() {
     };
     assert_eq!(count(&table, GRENADE), 0, "the grenade is spent");
     table.seen[0].clear();
-    press_at(&mut table, 1, WOLF, 9_000);
+    press_at(&mut table, 1, THUG, 9_000);
     table.tick(9_050);
     assert!(stunned(&table.seen[0]), "the cocoon holds it again");
     assert_eq!(count(&table, COCOON), 0);
@@ -804,10 +859,11 @@ fn c3_inventory_use_of_a_mana_potion_confirms_then_drinks_it_once() {
     let check = encode_immediate_activation(ImmediateActivation::Check, rig.instance);
     let checked = rig.exchange(&check, PRESS);
     assert_eq!(with_head(&checked, [38, 0, 30, 0]).len(), 1, "the confirm window");
+    assert!(with_head(&checked, [35, 0, 16, 0]).is_empty(), "no effects before confirmation");
     let used = encode_immediate_activation(ImmediateActivation::Use, rig.instance);
     let drunk = rig.exchange(&used, PRESS + 1);
-    assert_eq!(played(&drunk), [(me, 16325)], "the blue mana cast");
-    assert_eq!(played(&rig.drain(near, PRESS + 1)), [(me, 16325)]);
+    assert_first_potion_effects(&drunk, me, 16325);
+    assert_first_potion_effects(&rig.drain(near, PRESS + 1), me, 16325);
     assert_eq!(rig.count(MANA), None, "drunk once");
 }
 

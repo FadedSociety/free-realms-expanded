@@ -234,7 +234,7 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
     // and OnDataComplete: six replies for this content.
     assert_eq!(smelting_movie::start(&mut g, 1_000).replies.len(), 6);
     smelting_movie::rounds(&mut g, 1_000);
-    let win = payload_packet(instance(&g), "FRServer_GameWon\t900\t1").unwrap();
+    let win = payload_packet(instance(&g), "FRServer_GameWon\t3400\t10").unwrap();
     // A malformed later child must roll back inventory, quest and victory.
     let before = g.snapshot();
     let mut bundle = vec![0, 25];

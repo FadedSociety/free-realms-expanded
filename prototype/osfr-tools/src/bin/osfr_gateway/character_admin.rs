@@ -163,7 +163,7 @@ fn read<T>(
     host: &Host,
     actor: &Actor,
     target: u64,
-    view: fn(&Gameplay) -> T,
+    view: impl FnOnce(&Gameplay) -> T,
 ) -> Result<T, AdminError> {
     if !actor.may_read() {
         return Err(AdminError::Forbidden);
@@ -191,6 +191,40 @@ fn read<T>(
         .ok_or_else(|| failed("that save has no gameplay"))
 }
 
+/// Preview the real edit against the selected character without adopting the staged copy.
+pub(crate) fn preview<T>(
+    host: &Host,
+    actor: &Actor,
+    target: u64,
+    stage: impl FnOnce(&mut Gameplay) -> Result<T, AdminError>,
+) -> Result<T, AdminError> {
+    if !actor.may_write() {
+        return Err(AdminError::Forbidden);
+    }
+    read(host, actor, target, |game| stage(&mut game.clone()))?
+}
+
+pub(crate) fn credit(
+    host: &mut Host,
+    actor: &Actor,
+    target: u64,
+    currency: admin::Currency,
+    amount: u32,
+    expected: u32,
+) -> Result<bool, AdminError> {
+    if !actor.may_write() {
+        return Err(AdminError::Forbidden);
+    }
+    let (online, _) = commit(host, target, &mut |game| {
+        let (out, before, _) = game.admin_credit(currency, amount)?;
+        if before != expected {
+            return Err(AdminError::Conflict("the balance changed; review again".into()));
+        }
+        Ok(out)
+    })?;
+    Ok(online)
+}
+
 /// Every write: the role and bounds first, then the character's own gameplay, online or off.
 /// An edit that changes nothing is refused before anything is committed or written.
 pub(crate) fn edit(
@@ -214,26 +248,7 @@ pub(crate) fn edit(
         }
         Ok(out)
     };
-    let (online, backup) = if let Some(me) = host.me.as_deref_mut().filter(owns(target)) {
-        let parts = (&mut *host.sessions, &mut *host.world, &mut *host.membership);
-        commit_online(me, &mut staging, parts, now_ms)?;
-        (true, None)
-    } else if let Some(key) = online_key(host.sessions, target) {
-        let mut other = host
-            .sessions
-            .remove(&key)
-            .ok_or_else(|| failed("that player's session is gone"))?;
-        let parts = (&mut *host.sessions, &mut *host.world, &mut *host.membership);
-        let result = commit_online(&mut other, &mut staging, parts, now_ms);
-        host.sessions.insert(key, other);
-        result?;
-        (true, None)
-    } else {
-        (
-            false,
-            Some(commit_offline(host.options, target, &mut staging)?),
-        )
-    };
+    let (online, backup) = commit(host, target, &mut staging)?;
     let record = EditRecord {
         target,
         actor_account: actor.account_id,
@@ -257,6 +272,30 @@ pub(crate) fn edit(
 }
 
 type Staging<'s> = dyn FnMut(&mut Gameplay) -> Result<Outcome, AdminError> + 's;
+
+fn commit(
+    host: &mut Host,
+    target: u64,
+    staging: &mut Staging<'_>,
+) -> Result<(bool, Option<PathBuf>), AdminError> {
+    let now_ms = host.now_ms;
+    if let Some(me) = host.me.as_deref_mut().filter(owns(target)) {
+        let parts = (&mut *host.sessions, &mut *host.world, &mut *host.membership);
+        commit_online(me, staging, parts, now_ms)?;
+    } else if let Some(key) = online_key(host.sessions, target) {
+        let mut other = host
+            .sessions
+            .remove(&key)
+            .ok_or_else(|| failed("that player's session is gone"))?;
+        let parts = (&mut *host.sessions, &mut *host.world, &mut *host.membership);
+        let result = commit_online(&mut other, staging, parts, now_ms);
+        host.sessions.insert(key, other);
+        result?;
+    } else {
+        return Ok((false, Some(commit_offline(host.options, target, staging)?)));
+    }
+    Ok((true, None))
+}
 
 /// Stage on a clone of the session's gateway and commit through that session.
 fn commit_online(

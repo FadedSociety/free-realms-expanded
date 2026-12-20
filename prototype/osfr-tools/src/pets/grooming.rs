@@ -222,7 +222,7 @@ impl PetService {
             (Some(session), TACTILE_GROOM) => {
                 self.groom_stroke(groom, session, duration_ms, movement, now_ms)
             }
-            (None, TACTILE_PET) => {
+            (None, TACTILE_PET) if !active.interacting() => {
                 self.pet_stroke(groom, now_ms);
                 PetWire::default()
             }

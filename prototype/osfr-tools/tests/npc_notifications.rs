@@ -197,15 +197,15 @@ fn an_actor_the_viewer_has_not_been_sent_or_has_forgotten_gets_no_notification()
 }
 
 #[test]
-fn the_copper_veins_show_on_the_minimap_and_the_old_pool_does_not() {
+fn the_copper_veins_share_the_mining_category_and_restore_it_on_regrowth() {
     let veins = nodes_of_model(VEIN_MODEL);
     assert_eq!(veins.len(), 8);
     let expected = Marker {
         index: 0,
         guid: 0,
         kind: 6,
-        state: 340,
-        image: 340,
+        state: 161,
+        image: 161,
         name: 7_228,
         subtext: -1,
     };
@@ -237,9 +237,7 @@ fn the_copper_veins_show_on_the_minimap_and_the_old_pool_does_not() {
         let back = visibility.update(0, vein.position).unwrap();
         assert_eq!(markers(&back).0.len(), 1);
     }
-    // rc-0136 F4: the old W171 veins beside Therin carry the same overhead pick (the owner
-    // missed it on "the copper mining nodes"). Its image row (`NotificationImages.txt` 340,
-    // USE_ON_MINI_MAP 0) puts nothing on the minimap, so the old pool still does not show there.
+    // The old pool beside Therin is a mining activity too.
     for old in nodes_of_model(LEGACY_COPPER_MODEL) {
         let mut visibility = NpcVisibility::default();
         apply_node_changes(&mut visibility, vec![NodeChange::Show(old.clone())]);

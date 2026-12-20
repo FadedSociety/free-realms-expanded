@@ -112,10 +112,12 @@ pub fn open_packet() -> Vec<u8> {
     header(42, 18)
 }
 
-/// A 42/17 move as `(item instance id, signed count)`. The guid it leads with is not read: the
-/// session's own bag is the only one a move can touch.
-pub fn decode_move(inner: &[u8]) -> Option<(i32, i32)> {
-    if inner.len() != 20 || !inner.starts_with(&[42, 0, 17, 0]) {
+/// A 42/17 move for the session's character as `(item instance id, signed count)`.
+pub fn decode_move(inner: &[u8], character_guid: u64) -> Option<(i32, i32)> {
+    if inner.len() != 20
+        || !inner.starts_with(&[42, 0, 17, 0])
+        || crate::le::u64(inner, 4)? != character_guid
+    {
         return None;
     }
     Some((crate::le::i32(inner, 12)?, crate::le::i32(inner, 16)?))
@@ -281,9 +283,7 @@ impl Bank {
             .saturating_sub(record.consumed_count)
             .saturating_sub(record.stored_count);
         let units = quantity.unsigned_abs();
-        let mut next = state.clone();
-        let stored = &mut next.items[index].stored_count;
-        if quantity > 0 {
+        let stored_count = if quantity > 0 {
             // The window lists an equipped record only while it keeps one in the bag (`00a6d9b0`).
             let equipped = state.equipment.iter().any(|entry| entry.item_id == id);
             if units > in_bag.saturating_sub(u32::from(equipped)) {
@@ -295,7 +295,7 @@ impl Bank {
             if !has_slot && Self::slots_used(state) >= self.capacity(state) {
                 return Err(FULL);
             }
-            *stored += units;
+            record.stored_count + units
         } else {
             if units > record.stored_count {
                 return Err(TOO_FEW);
@@ -303,8 +303,10 @@ impl Bank {
             if in_bag == 0 && state.bag_stacks() >= BAG_STACKS {
                 return Err(BAG_FULL);
             }
-            *stored -= units;
-        }
+            record.stored_count - units
+        };
+        let mut next = state.clone();
+        next.items[index].stored_count = stored_count;
         Ok(next)
     }
 }

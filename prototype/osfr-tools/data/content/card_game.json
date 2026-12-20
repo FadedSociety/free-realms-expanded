@@ -956,7 +956,7 @@
       {
         "minigame_id": 500,
         "cards": [
-          100010213,
+          100010188,
           100010085,
           100010105
         ]
@@ -964,7 +964,7 @@
       {
         "minigame_id": 501,
         "cards": [
-          100010143,
+          100010189,
           100010032,
           100010139
         ]
@@ -972,7 +972,7 @@
       {
         "minigame_id": 502,
         "cards": [
-          100010099,
+          100010190,
           100010053,
           100009997
         ]
@@ -988,7 +988,7 @@
       {
         "minigame_id": 504,
         "cards": [
-          100010085,
+          100010192,
           100010222,
           100010122
         ]
@@ -996,7 +996,7 @@
       {
         "minigame_id": 505,
         "cards": [
-          100009992,
+          100010193,
           100010025,
           100010036
         ]
@@ -1004,7 +1004,7 @@
       {
         "minigame_id": 506,
         "cards": [
-          100010197,
+          100010194,
           100010208,
           100010094
         ]
@@ -1020,7 +1020,7 @@
       {
         "minigame_id": 508,
         "cards": [
-          100010110,
+          100010142,
           100010209,
           100010153
         ]
@@ -1028,7 +1028,7 @@
       {
         "minigame_id": 509,
         "cards": [
-          100010171,
+          100010143,
           100010200,
           100010071
         ]
@@ -1036,7 +1036,7 @@
       {
         "minigame_id": 510,
         "cards": [
-          100010165,
+          100010222,
           100010216,
           100010114
         ]
@@ -1052,7 +1052,7 @@
       {
         "minigame_id": 512,
         "cards": [
-          100009948,
+          100010200,
           100010218,
           100010078
         ]
@@ -1060,7 +1060,7 @@
       {
         "minigame_id": 513,
         "cards": [
-          100009948,
+          100010201,
           100010009,
           100009985
         ]
@@ -1068,7 +1068,7 @@
       {
         "minigame_id": 514,
         "cards": [
-          100010051,
+          100010202,
           100009979,
           100010141
         ]
@@ -1084,7 +1084,7 @@
       {
         "minigame_id": 516,
         "cards": [
-          100010218,
+          100010090,
           100010189,
           100010019
         ]
@@ -1092,7 +1092,7 @@
       {
         "minigame_id": 517,
         "cards": [
-          100010217,
+          100010158,
           100010075,
           100010176
         ]
@@ -1116,7 +1116,7 @@
       {
         "minigame_id": 520,
         "cards": [
-          100009947,
+          100010208,
           100009962,
           100010064
         ]
@@ -1124,7 +1124,7 @@
       {
         "minigame_id": 521,
         "cards": [
-          100009973,
+          100010209,
           100008820,
           100010039
         ]
@@ -1132,7 +1132,7 @@
       {
         "minigame_id": 522,
         "cards": [
-          100009967,
+          100010210,
           100010018,
           100010061
         ]
@@ -1148,7 +1148,7 @@
       {
         "minigame_id": 524,
         "cards": [
-          100010015,
+          100010212,
           100009946,
           100010123
         ]
@@ -1156,7 +1156,7 @@
       {
         "minigame_id": 525,
         "cards": [
-          100010227,
+          100010213,
           100010112,
           100009980
         ]
@@ -1164,7 +1164,7 @@
       {
         "minigame_id": 526,
         "cards": [
-          100009993,
+          100010214,
           100010012,
           100010002
         ]
@@ -1180,7 +1180,7 @@
       {
         "minigame_id": 528,
         "cards": [
-          100010208,
+          100010216,
           100009961,
           100010220
         ]
@@ -1188,7 +1188,7 @@
       {
         "minigame_id": 529,
         "cards": [
-          100010150,
+          100010217,
           100009992,
           100010193
         ]
@@ -1196,7 +1196,7 @@
       {
         "minigame_id": 530,
         "cards": [
-          100010044,
+          100010218,
           100009978,
           100010194
         ]
@@ -1568,8 +1568,12 @@
         "evidence": "fanbyte wiki, Category:Trading Card Game (FR): defeating an NPC's deck wins 3 cards from that player, once per deck."
       },
       {
+        "kind": "client",
+        "evidence": "MiniGameData.txt rows 500-531, Global.Text.92752-92783: Trick, Creature and Resource descriptions name a prize card; Tournament names the owner's Hero. Matched to tcg/data/archetypes/storage.dat by name. Sam's 'Sports Shades' is the card 'Sport Shades' (100010190)."
+      },
+      {
         "kind": "reconstructed",
-        "evidence": "(R) lab/tools/card_prizes.py: a deck whose client text promises a Hero card pays that owner's Hero; the rest are picked from the deck's card series, seeded by its row. No source records the real cards."
+        "evidence": "(R) lab/tools/card_prizes.py: other prize slots retain the reconstructed Hero and seeded card-series selections. Only rows 500-531 have been reconciled against the named client rewards."
       }
     ],
     "packs": {
@@ -4690,11 +4694,7 @@
         20407,
         20408,
         20409,
-        20410,
-        20423,
-        20424,
-        20425,
-        20426
+        20410
       ]
     },
     {
@@ -4909,10 +4909,6 @@
     {
       "npc_id": 9500000556,
       "activities": [
-        20407,
-        20408,
-        20409,
-        20410,
         20423,
         20424,
         20425,

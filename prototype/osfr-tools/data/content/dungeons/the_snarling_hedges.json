@@ -10,12 +10,15 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {"kind": "fight_goal", "id": 1, "fight_id": 14042, "goal": "main", "count": 1, "source": [{"kind": "reconstructed", "evidence": "(R) fights/14042.json goal 'main' (scripts/dungeon_fights.py)"}]},
+              {"kind": "fight_goal", "id": 2, "fight_id": 14042, "goal": "bonus", "count": 3, "source": [{"kind": "reconstructed", "evidence": "(R) fights/14042.json goal 'bonus' (scripts/dungeon_fights.py)"}]}
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/14042.json (scripts/dungeon_fights.py): defeat Nogg the Cruel, optionally defeat three Hedge Knights."
               }
             ]
           }

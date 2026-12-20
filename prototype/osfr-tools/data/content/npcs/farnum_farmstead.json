@@ -8092,14 +8092,22 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob%3ARucks portrait https://zam.zamimg.com/images/3/0/3041a0c3afb9ace9449741dc07fc9b29.th96.png: Straw hat with brown band, neckerchief and red farmer shirt."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob%3ARucks"
+            "evidence": "(R) Portrait match to Bulb (9500000882), Resources/Models.txt 32 fairy_m_farmer_01.adr. No captured tint or model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/fr_mob%3ARucks portrait https://zam.zamimg.com/images/3/0/3041a0c3afb9ace9449741dc07fc9b29.th96.png: Straw hat with brown band, neckerchief and red farmer shirt."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/fr_mob%3ARucks"
+            "evidence": "(R) Portrait match to Bulb (9500000882), Resources/Models.txt 32 fairy_m_farmer_01.adr. No captured tint or model ID."
           }
         ],
         "greeting_reason": [
@@ -8109,8 +8117,8 @@
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
+      "model_id": 32,
+      "model_file_name": "fairy_m_farmer_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -10155,8 +10163,24 @@
       "quests_given_text": [
         "Archer: Archer Departure (row 10, find her), Archer: No Arrows, No Work! (row 11; her arrows are inside the Sheep Watch pen, 2217331453), Archer: No Bow, No Work! (row 12; Highroad Hijinx, 1669702090), Archer: I Quit! (row 13; give the bow back to Bullseye)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3010012,
+          "title": "Archer: Archer Departure",
+          "title_string_id": 77597,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 77638 Find Vicki; 77620 Looking for me, eh?"
+            },
+            {
+              "kind": "video",
+              "evidence": "EY5_dpCkJVo 660-670s: farm Vicki closes Departure and immediately offers No Arrows."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],

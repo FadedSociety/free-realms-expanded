@@ -23,6 +23,7 @@ use std::collections::BTreeMap;
 
 const RING: i32 = 75_260;
 const RING_PRICE: u32 = 75;
+const MEMBER_RING_PRICE: u32 = 67;
 const STOCK: [i32; 6] = [75_030, 75_250, 75_260, 75_278, 75_294, 75_297];
 
 /// Roosey's `stores.json` purchase prices.
@@ -113,7 +114,7 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
         assert_eq!(entry.quantity_available, 0, "unlimited server stock");
         assert!(!entry.members_only);
         assert!(entry.can_buy);
-        assert_eq!(entry.available_tint_group_id, 0);
+        assert_eq!(entry.available_tint_group_id, u32::from(entry.item_id == 75_030));
     }
 
     // The displayed coin price is the definition's coin purchase price. A row the login
@@ -169,7 +170,12 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
     buy.extend(RING.to_le_bytes());
     buy.extend(0u32.to_le_bytes());
     buy.extend(1u32.to_le_bytes());
-    for bought in 1..=2 {
+    let mut coins = 1_000;
+    for (bought, price) in [(1_u32, RING_PRICE), (2, MEMBER_RING_PRICE)] {
+        if bought == 2 {
+            // The account becomes a member without reopening the same window.
+            gateway.set_game_rules(Default::default());
+        }
         let outcome = gateway
             .handle_at(&wrap(&buy), NOW + 1 + u64::from(bought))
             .expect("the ring buy handles");
@@ -179,13 +185,10 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
         assert_eq!(word(completion, 4), 1, "the 165/6 result is success");
         assert_eq!(word(completion, 12), 1, "kind 1 = buy");
         assert_eq!(word(completion, 44), 1, "quantity");
-        assert_eq!(word(completion, 48), RING_PRICE, "the server unit price");
+        assert_eq!(word(completion, 48), price, "the server unit price");
         let after = inventory_of(&gateway);
-        assert_eq!(
-            after.coins,
-            1_000 - RING_PRICE * bought,
-            "server price, not a client value"
-        );
+        coins -= price;
+        assert_eq!(after.coins, coins, "server price, not a client value");
         assert_eq!(count_definition(&after, RING), bought);
     }
 
@@ -201,11 +204,8 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
         .handle_at(&wrap(&refused), NOW + 4)
         .expect("the session survives an unknown item");
     let refused = inner_packets(&refused);
-    assert!(
-        !refused
-            .iter()
-            .any(|packet| packet.starts_with(&[165, 0, 6, 0])),
-        "a non-stock item must not produce a purchase completion"
-    );
+    let receipt = gateway_vendor::sell_completion(coin_completion(&refused));
+    assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_INVALID_ITEM);
+    assert_eq!((receipt.kind, receipt.definition, receipt.price), (1, 999_999, 0));
     assert_eq!(gateway.snapshot(), before, "a refused buy changed state");
 }

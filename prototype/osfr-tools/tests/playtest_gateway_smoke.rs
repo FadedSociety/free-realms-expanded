@@ -717,6 +717,138 @@ fn a_normal_player_logs_in_enters_moves_chats_and_relogs() {
 }
 
 #[test]
+fn placement_leases_fence_shared_saves_not_independent_loopback_hosts() {
+    let realm = TempDir::new();
+    let separate = TempDir::new();
+    let reference = Reference::new(VERSION, None);
+    let store = create_account_store(&realm.0);
+    let other_store = create_account_store(&separate.0);
+    let solo = |path| {
+        let mut config = options(&realm, &reference, &store, false);
+        config.account_store = None;
+        config.state = path;
+        config.security_log = None;
+        Server::new(config)
+    };
+    let _realm = start_server(&realm, &reference, &store, false);
+    let _other = start_server(&separate, &reference, &other_store, false);
+    let legacy = realm.0.join("gateway-state.json");
+    let character = realm.0.join("characters/2.json");
+    assert!(solo(legacy.clone()).is_err());
+    assert!(solo(character.clone()).is_err());
+    assert!(!legacy.exists() && !character.exists(), "a competing host created a save");
+
+    let path = realm.0.join("independent.json");
+    let owner = solo(path.clone()).unwrap();
+    let _neighbor = solo(realm.0.join("neighbor.json")).unwrap();
+    assert!(solo(path.clone()).is_err());
+    drop(owner);
+    solo(path).unwrap().shutdown().unwrap();
+}
+
+#[test]
+fn interrupted_placement_relogs_at_the_last_loaded_entry() {
+    let temp = TempDir::new();
+    let path = temp.0.join("characters/2.json");
+    let saved = || osfr_tools::game_store::read_snapshot(&path).unwrap().character;
+    let reference = Reference::new(VERSION, None);
+    let store = create_account_store(&temp.0);
+    let mut server = start_server(&temp, &reference, &store, false);
+    let mut handoff = Client::connect(&mut server, 551);
+    handoff.send(&mut server, &login(2, &store));
+    let mut duplicate = Client::connect(&mut server, 552);
+    duplicate.send_unacknowledged(&mut server, &login(2, &store));
+    assert_eq!(server.active_session_count(), 1, "selection already owns the save");
+    let mut competing = options(&temp, &reference, &store, false);
+    competing.state = temp.0.join("other-legacy-name.json");
+    assert!(Server::new(competing).is_err(), "the character directory is still leased");
+    drop(server); // No shutdown hook. An abandoned lease file must not block restart.
+
+    let mut server = start_server(&temp, &reference, &store, false);
+    let (mut client, _) = log_in(&mut server, 553, 2, &store);
+    settle(&mut server, &mut client);
+    let origin = server.test_location(2).unwrap().0;
+    let child = server.test_child();
+    server.test_transfer(2, child, false).unwrap();
+    assert_ne!(server.test_location(2).unwrap().0.zone_id, origin.zone_id);
+    assert_eq!(saved(), origin);
+    client.send(&mut server, &packet(13, &[]));
+    disconnect(&client, &mut server); // Ready is not Loaded.
+    assert_eq!(server.active_session_count(), 0);
+    assert_eq!(saved(), origin);
+
+    let (mut client, _) = log_in(&mut server, 554, 2, &store);
+    settle(&mut server, &mut client);
+    assert_eq!(server.test_location(2).unwrap().0, origin);
+    let child = server.test_field_child();
+    server.test_transfer(2, child, false).unwrap();
+    client.send(&mut server, &packet(13, &[]));
+    assert_eq!(saved(), origin);
+    client.send(&mut server, &packet(10, &[]));
+    let (arrival, instance, ready, _) = server.test_location(2).unwrap();
+    assert!(ready && instance == child);
+    assert_ne!(arrival.position, origin.position);
+    assert_eq!(saved(), arrival);
+    server.shutdown().unwrap();
+}
+
+#[test]
+fn failed_placement_retries_before_relogin_and_shutdown_keeps_newer_inventory() {
+    use osfr_tools::game_store;
+
+    let temp = TempDir::new();
+    let reference = Reference::new(VERSION, None);
+    let store = create_account_store(&temp.0);
+    let mut server = start_server(&temp, &reference, &store, false);
+    let path = temp.0.join("characters/2.json");
+    let parked = path.with_extension("parked");
+    let direction = [0.0, 0.0, 1.0];
+    let (mut client, _) = log_in(&mut server, 555, 2, &store);
+    settle(&mut server, &mut client);
+    let first = [3.0, 2.0, 3.0];
+    let deferred = [4.0, 2.0, 3.0];
+    client.send(&mut server, &position_request(2, first, direction));
+    client.send(&mut server, &position_request(2, deferred, direction));
+    assert_eq!(game_store::read_snapshot(&path).unwrap().character.position, first);
+    fs::rename(&path, &parked).unwrap();
+    fs::create_dir(&path).unwrap();
+    disconnect(&client, &mut server);
+    assert_eq!(server.active_session_count(), 0);
+    let mut blocked = Client::connect(&mut server, 556);
+    blocked.send_unacknowledged(&mut server, &login(2, &store));
+    assert_eq!(server.active_session_count(), 0);
+    fs::remove_dir(&path).unwrap();
+    fs::rename(&parked, &path).unwrap();
+    let (mut next, _) = log_in(&mut server, 557, 2, &store);
+    settle(&mut server, &mut next);
+    assert_eq!(server.test_location(2).unwrap().0.position, deferred);
+
+    next.send(&mut server, &position_request(2, [5.0, 2.0, 3.0], direction));
+    let latest = [6.0, 2.0, 3.0];
+    next.send(&mut server, &position_request(2, latest, direction));
+    fs::rename(&path, &parked).unwrap();
+    fs::create_dir(&path).unwrap();
+    assert!(server.shutdown().is_err(), "the exit save is still blocked");
+    assert_eq!(server.active_session_count(), 0);
+
+    // Simulate a newer settlement on the restored document. Replaying a
+    // retained session snapshot over it would erase the inventory.
+    let mut restored = game_store::read_snapshot(&parked).unwrap();
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/save_schema/current-v2.json");
+    restored.gameplay = game_store::read_snapshot(&fixture).unwrap().gameplay;
+    fs::remove_dir(&path).unwrap();
+    game_store::save(&path, &restored).unwrap();
+    server.shutdown().unwrap();
+    let recovered = game_store::read_snapshot(&path).unwrap();
+    assert_eq!(recovered.character.position, latest);
+    assert_eq!(
+        recovered.gameplay.unwrap().inventory,
+        restored.gameplay.unwrap().inventory
+    );
+}
+
+#[test]
 fn the_smoke_uses_no_dev_commands_or_roles() {
     let temp = TempDir::new();
     let reference = Reference::new(VERSION, None);

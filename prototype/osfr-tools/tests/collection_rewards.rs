@@ -22,7 +22,11 @@ use osfr_tools::{
     collection_catalogue::CollectionCatalogueContent,
     gameplay::{Gameplay, GameplayState, Outcome},
     identity::{Attachment, CharacterIdentity, NativeCreation},
+    inventory::{EquipContext, Inventory},
     npc_interaction::NpcInteractRequest,
+    profiles::ProfileState,
+    progression_extras::{CollectionEvent, CollectionLedger, CollectionProgression},
+    rewards::RewardState,
 };
 use serde_json::{Value, json};
 use std::{
@@ -366,6 +370,7 @@ fn coins_and_xp_go_to_the_named_profile_when_unlocked() {
     let paid = game.state();
     assert_eq!(paid.inventory.coins, coins + 9);
     let profiles = paid.profiles.unwrap();
+    assert!(out.replies.contains(&chat::system("Collection complete: +50 Medic XP.")));
     assert_eq!(profiles.experience.get(&MEDIC), Some(&50));
     assert_eq!(profiles.active, active, "the active job is not the target");
 }
@@ -400,6 +405,96 @@ fn a_girl_gets_the_girls_item_and_a_boy_the_captured_one() {
     let (guid, position) = all_but_last(&mut game, SET_271);
     assert!(click(&mut game, guid, position).changed);
     assert_eq!(held(&game.state(), BOYS), 1);
+}
+
+/// Start with the release inventory and an empty ledger, not a fixture's existing gear or
+/// completed entries. Include node rewards and the unisex companions in mixed bundles.
+#[test]
+fn gendered_collection_awards_pay_one_wearable_variant_per_recipient() {
+    let catalogue = CollectionCatalogueContent::load(&bundled()).unwrap().unwrap();
+    let release = bundled().with_file_name("release");
+    let inventory = Inventory::load(&release, None).unwrap();
+    let profiles: ProfileState =
+        serde_json::from_value(json(&release.join("profiles.json"))["default_state"].take()).unwrap();
+    for set in catalogue.collections() {
+        let items = &set.reward.items;
+        if !items.iter().any(|item| {
+            item.item_definition_id.and_then(|id| inventory.definition_gender(id)) == Some(1)
+        }) {
+            continue;
+        }
+        for gender in [1, 2] {
+            let mut progress = CollectionProgression::new(catalogue.catalogue().clone(), CollectionLedger::new());
+            let mut state = RewardState::new(inventory.clone(), profiles.clone(), inventory.state().bag_capacity())
+                .with_gender(gender);
+            let grant = catalogue.completion_grant(set.id, 77, gender, &profiles.unlocked, |id| {
+                inventory.has_definition(id)
+            });
+            for entry in &set.entries {
+                let event = CollectionEvent { entry_id: entry.id, wire_update: None };
+                state = progress.collect(event, &grant, &state).unwrap().reward_state;
+            }
+            let bag = &mut state.inventory;
+            let awards: Vec<_> = bag.state().items.iter()
+                .filter(|row| !inventory.state().items.iter().any(|old| old.id == row.id))
+                .map(|row| (row.id, row.definition_id, row.count))
+                .collect();
+            assert_eq!(awards.len(), items.len(), "set {}, gender {gender}", set.id);
+            for item in items {
+                let base = item.item_definition_id.unwrap();
+                let restricted = inventory.definition_gender(base) == Some(1);
+                let expected = if restricted && gender == 2 {
+                    item.female_item_definition_id.expect("missing girls' variant")
+                } else {
+                    base
+                };
+                let &(instance, _, count) = awards.iter().find(|row| row.1 == expected)
+                    .unwrap_or_else(|| panic!("set {} did not pay {expected}", set.id));
+                assert_eq!(count, item.count);
+                if !restricted {
+                    continue;
+                }
+                assert_eq!(inventory.definition_gender(expected), Some(gender));
+                assert_eq!(inventory.item_facts(expected), inventory.item_facts(base));
+                let (_, slot, class) = inventory.item_facts(base).unwrap();
+                // Adventurer clothing and the rank-20 Postman boots have different job gates.
+                let (profile, rank) = match class {
+                    1 => (1, 1),
+                    3 => (4, 20),
+                    _ => panic!("unknown collection gear class {class}"),
+                };
+                let context = EquipContext {
+                    gender,
+                    profile_ranks: [(profile, rank)].into(),
+                    ..EquipContext::default()
+                };
+                let mut equip = vec![42, 0, 3, 0];
+                for value in [instance, profile, slot] {
+                    equip.extend(value.to_le_bytes());
+                }
+                bag.handle_with(&equip, &context).unwrap();
+                assert!(bag.state().equipment.iter().any(|row| {
+                    row.profile_id == profile && row.slot == slot && row.item_id == instance
+                }), "set {}, gender {gender}, item {expected}", set.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_misfitted_variant_does_not_spend_the_last_pickup() {
+    let fixture = Fixture::new(Some(&|catalogue| {
+        let set = catalogue["collections"].as_array_mut().unwrap().iter_mut()
+            .find(|row| row["id"] == SEASIDE_RARE).unwrap();
+        set["reward"]["items"][0]["female_item_definition_id"] = json!(BOOTS);
+    }));
+    let mut game = fixture.load_as(2);
+    let (guid, position) = all_but_last(&mut game, SEASIDE_RARE);
+    let before = snapshot(&game);
+    let out = click(&mut game, guid, position);
+    assert_eq!(out.replies, vec![chat::system(CANNOT)]);
+    assert!(!out.changed);
+    assert_eq!(snapshot(&game), before);
 }
 
 /// 100 filler stacks: the bag capacity is 100 occupied stacks.

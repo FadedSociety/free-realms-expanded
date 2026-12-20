@@ -426,6 +426,15 @@ fn the_live_player_hit_is_cast_launch_hitpoints_and_bar() {
     assert_eq!(live[1], data.launch("4895", 7, 9).unwrap());
     assert_eq!(live[2], wire::hitpoints(7, 9, true, 260, 45, -215, false));
     assert_eq!(live[3][..4], [35, 0, 5, 0]);
+    // p12 t=408.8: 47 left before a 215-point strike. Only the statement
+    // goes negative; the persistent health bar must never wrap below zero.
+    let lethal = wire::PlayerHit { health: 0, overkill: 168, ..hit.clone() };
+    let packets = data.player_hit_live(&lethal);
+    assert_eq!(packets[2], wire::hitpoints(7, 9, true, 260, -168, -215, false));
+    assert_eq!(packets[3][20..24], [0; 4]);
+    let classic = wire::player_hit(&lethal);
+    assert_eq!(classic[1][28..32], 215_i32.to_le_bytes());
+    assert_eq!(classic[1][46..50], [0; 4]);
     // No template for the ability: a swing keeps its animation, an ability hit sends none.
     let hit = wire::PlayerHit {
         ability: None,

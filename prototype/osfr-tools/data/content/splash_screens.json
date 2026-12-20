@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "source": "Screens: every loading movie the community install holds (Assets_manifest.txt rows with .gfx, .swf and .lst; packs Assets_000-008), with the stock LoadingScreen.xml ids. The stock file's live rows on a 2026 clock are only Ids 1, 37 and 75 (4 is US only); 72, 80, 82 and 86 ended in 2013-14. The client draws from LoadingScreen.xml by weight and takes no loading screen from the server (src/splash_screens.rs), so 'default' is what a launcher-written LoadingScreen.xml lists, the dock rows are the client's Tutorial-state movies for ZoneConfig (switched off, see dock_movies), and every other row is (R): a themed choice per Games window category (ActivityCategories.txt ids) and zone (zones.json ids) for a client that can be told a screen. Weights are (R). Tips: the stock file's StringIds and weights.",
+  "source": "Screens: logical .swf names from Assets_manifest.txt; the community client's packs hold .lst files and their .gfx and DDS dependencies, not the raw loading .swf files. The stock file's live rows on a 2026 clock are only Ids 1, 37 and 75 (4 is US only); 72, 80, 82 and 86 ended in 2013-14. The client draws from LoadingScreen.xml by weight and takes no loading screen from the server (src/splash_screens.rs). The standalone launcher ships a snapshot of 'default' and the tips. The dock rows are Tutorial-state movies for ZoneConfig (switched off, see dock_movies), and every other row is (R): a themed choice per Games window category (ActivityCategories.txt ids) and zone (zones.json ids) for a client that can be told a screen. Weights are (R). Tips: the stock file's StringIds and weights.",
  "rotation": "weighted",
  "dock_movies": false,
  "dock_movies_note": "(R) Whether ship combat's ZoneConfig names each dock's movie (the dock: rows). The client draws that movie only in its Tutorial game state 7 (00a6a4b0, 00a6b0c0), which the server does not hold: off until a native run decides between a held Tutorial state and leaving it out.",
@@ -13,7 +13,7 @@
   {
    "id": 4,
    "file": "loadingscreen4.swf",
-   "about": "Stock row Id 4, weight 15 (US and en_US only there)."
+    "about": "Stock row Id 4, weight 15 (US and en_US only there). The packed picture advertises prepaid Station Cash cards, so it is excluded from ordinary loads."
   },
   {
    "id": 37,
@@ -146,12 +146,8 @@
    "screen": 1,
    "weight": 15
   },
-  {
-   "screen": 4,
-   "weight": 15
-  },
-  {
-   "screen": 72,
+   {
+    "screen": 72,
    "weight": 20
   },
   {

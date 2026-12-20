@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 75999,
   "description_id": 76363,
-  "icon_id": 313,
+  "icon_id": 11413,
   "difficulty": 2,
   "entry": {
     "min_combat_level": 3,
@@ -232,6 +232,7 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 75999 'Tormented Spirits!' (title), 76363 (card), objective 76355; icon 313."

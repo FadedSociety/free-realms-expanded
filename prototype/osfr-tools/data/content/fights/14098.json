@@ -4,161 +4,128 @@
   "kind": "battle",
   "title_id": 93132,
   "description_id": 93133,
-  "icon_id": 310,
+  "icon_id": 11209,
   "difficulty": 1,
   "entry": {
-    "starter": {
-      "definition": "robgoblin_pondblaster",
-      "at": [
-        -790.14,
-        -69.52,
-        2369.37
-      ],
-      "roam": 5
-    }
+    "interact": {
+      "npc_guid": 9000000071
+    },
+    "min_combat_level": 15
   },
   "place": {
     "zone": 1243,
     "arena": "sg_random_encounter_creek",
     "arrive": [
       136.35,
-      0.04,
+      0.039,
       145.72
     ],
     "exit_door": [
-      128.23,
-      -0.24,
-      153.47
+      131,
+      -0.971,
+      151
     ]
   },
   "rules": {
-    "knockouts": 10,
-    "group_max": 4,
+    "knockouts": 0,
+    "group_max": 1,
     "time_limit_s": 0,
-    "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "retry": true
   },
   "kinds": {
-    "robgoblin_pondblaster": {
-      "definition_id": 1294,
-      "name": "Robgoblin Pondblasters",
-      "name_id": 95047,
-      "model_id": 4,
-      "rank": "normal"
+    "soldier": {
+      "definition_id": 1409801,
+      "name": "Chugawug Soldier",
+      "name_id": 91078,
+      "model_id": 65,
+      "rank": "normal",
+      "nameplate": "normal",
+      "max_health": 1,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        }
+      }
     }
   },
-  "actors": {},
-  "points": {
-    "w1_robgoblin_pondblaster": [
-      [
-        126.32,
-        2.41,
-        117.25
+  "actors": {
+    "volunteer_1": {
+      "definition": "soldier",
+      "at": [
+        132,
+        -0.931,
+        151
       ],
-      [
-        130.78,
-        2.16,
-        127.35
-      ]
-    ],
-    "w2_robgoblin_pondblaster": [
-      [
-        121.8,
-        0.74,
-        160.67
+      "tags": [
+        "volunteers"
       ],
-      [
-        116.54,
-        -0.31,
-        171.66
-      ],
-      [
-        144.73,
-        -1.79,
-        191.41
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 2,
-          "at": "w1_robgoblin_pondblaster"
-        }
-      ]
+      "heading": 3.14
     },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 3,
-          "at": "w2_robgoblin_pondblaster"
-        }
-      ]
+    "volunteer_2": {
+      "definition": "soldier",
+      "at": [
+        134,
+        -0.981,
+        152
+      ],
+      "tags": [
+        "volunteers"
+      ],
+      "heading": 3.14
+    },
+    "volunteer_3": {
+      "definition": "soldier",
+      "at": [
+        136,
+        -0.829,
+        151
+      ],
+      "tags": [
+        "volunteers"
+      ],
+      "heading": 3.14
     }
-  ],
+  },
+  "points": {},
+  "waves": [],
   "objectives": [
     {
-      "id": "waves",
+      "id": "lesson",
       "kind": "defeat",
-      "text_id": 76355,
+      "text_id": 93162,
       "target": {
-        "waves": [
-          "w1",
-          "w2"
-        ]
+        "tag": "volunteers"
       },
+      "count": 3,
       "primary": true
     }
   ],
   "script": [],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 0,
     "wheel": [],
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11209 (icon_ui_combatstart_panelgraphic_robgoblinpondblasters.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 93132 'Medic: Shock Paddles and You' (title), 93133 (card), objective 76355; icon 310."
+      "evidence": "Global.Text 93132–33, 93160, 93162, 93166: speak to Docaloc; use Shock Paddles on the soldiers. Lines 93191 and 93350 describe three volunteers."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-790.14, -69.62, 2369.37]: BJX fork Battles.lua:64 (BJX fork Npcs.json Id 46239, robgoblin_m_basic.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 66: scene sg_random_encounter_creek, entry, exit, 2 waves, 5 spawns ({'Robgoblin Pondblaster': 5})."
+      "kind": "wiki",
+      "evidence": "FR Minigame: Medic: Shock Paddles and You (64c73b29): click Docaloc during the quest. FR Quest: Medic: Shock Paddles and You (378ea0dd): return to Docaloc for the reward."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 66 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1243 is the entrances table's row for sg_random_encounter_creek. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "evidence": "(R) Model 65 chugawug_m_greenwood_soldier.adr, label 91078. Stationary volunteers are valid targets together, not a normal combat pack. Solo practice with no extra reward. The minigame page mentions a timer but gives no duration."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+      "evidence": "(R) Arena and arrival XZ from BJX fork battle 66. Clustered soldiers within one Shock Paddles hit, exit on the same bank. All heights sampled on sg_random_encounter_creek.gcnk 0_0; no retail coordinates verified."
     }
   ]
 }

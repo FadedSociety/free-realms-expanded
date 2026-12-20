@@ -63,6 +63,17 @@ fn unwrap_reply(packet: &[u8]) -> Option<&[u8]> {
     }
 }
 
+fn approach_derby_rival(gateway: &mut Gateway) {
+    // The reported hit needs measured closing speed, not just a pose at the rival's origin.
+    // Cover 2 m in 100 ms and finish inside the fixture's 5 m contact radius.
+    let guid = gateway.state().guid;
+    for (time, x) in [(3_800, -5.0), (3_900, -3.0)] {
+        gateway
+            .handle_at(&wrap(&derby_pose(guid, [x, 0.0, 0.0])), time)
+            .unwrap();
+    }
+}
+
 fn derby_pose(guid: u64, position: [f32; 3]) -> Vec<u8> {
     encode_inner(&DerbyMessage::VehiclePose(VehiclePose {
         key: ParticipantKey(guid),
@@ -891,6 +902,11 @@ fn seeds() -> Vec<(&'static str, Vec<u8>)> {
     // T006: family 129 (guilds) is routed by the gateway's guild router; an unknown
     // subtype is understood and refused without a reply or a guild change.
     result.push(("guilds", words(129, 0xffff, &[u32::MAX; 2])));
+    // Only kind 3 on the supported name actions belongs to the guild router.
+    for sub in [1, 3, 5] {
+        result.push(("guilds", words(192, sub, &[3, u32::MAX, u32::MAX])));
+    }
+    result.push(("gameplay.handle_in_world", words(192, 0xffff, &[3, u32::MAX, u32::MAX])));
     result.push(("class_selection", words(26, 13, &[u32::MAX])));
     // T560: the daily wheel's start (26/11, no body), and a forged one with trailing bytes.
     result.push(("gameplay.handle_in_world", words(26, 11, &[])));
@@ -966,6 +982,7 @@ fn seeds() -> Vec<(&'static str, Vec<u8>)> {
     // (family 101 has a three-byte header and a nonzero u32 lobby type).
     result.push(("matchmaking", words(141, 1, &[u32::MAX; 2])));
     result.push(("matchmaking", words(141, 3, &[u32::MAX; 6])));
+    result.push(("matchmaking", words(141, 6, &[u32::MAX; 2])));
     result.push(("matchmaking", words(141, 13, &[u32::MAX; 2])));
     result.push(("matchmaking", words(41, 129, &[u32::MAX; 4])));
     result.push(("matchmaking", vec![101, 0, 9, 3, 0, 0, 0]));
@@ -1223,9 +1240,7 @@ fn active_derby_hostile_records_cancel_and_tick_transitions_are_bounded() {
 
     let (mut gateway, npc, instance) = fixture.active_derby();
     let guid = gateway.state().guid;
-    gateway
-        .handle_at(&wrap(&derby_pose(guid, [0.0, 0.0, 0.0])), 3_900)
-        .unwrap();
+    approach_derby_rival(&mut gateway);
     let before_limited = gateway.snapshot();
     let limited = gateway
         .handle_at(
@@ -1377,9 +1392,7 @@ fn a_refused_derby_completion_payout_changes_nothing() {
     let fixture = Fixture::new();
     let (mut gateway, npc, instance) = fixture.active_derby_with(fixture.gateway_with_max_coins());
     let guid = gateway.state().guid;
-    gateway
-        .handle_at(&wrap(&derby_pose(guid, [0.0, 0.0, 0.0])), 3_900)
-        .unwrap();
+    approach_derby_rival(&mut gateway);
     let before = gateway.snapshot();
     let before_game = before.gameplay.as_ref().unwrap();
     let before_coins = before_game.inventory.coins;

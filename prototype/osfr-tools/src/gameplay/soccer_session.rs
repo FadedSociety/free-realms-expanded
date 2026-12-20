@@ -1,7 +1,108 @@
 //! Starting a soccer match: the Games window row, a soccer gate, or the row an open quest names (L932).
 use super::*;
+use crate::soccer_entry::HostedSoccer;
+
+/// A seat keeps its own return pose, but the World lends the current authority
+/// only for the duration of the staged gateway action.
+#[derive(Clone)]
+pub(super) struct SoccerRoom {
+    pub(super) id: u32,
+    pub(super) lent: Option<Box<HostedSoccer>>,
+    pub(super) relay: Vec<(u64, Vec<u8>)>,
+    pub(super) lost: bool,
+    pub(super) entering: bool,
+}
 
 impl Gameplay {
+    pub(crate) fn host_soccer(
+        &self,
+        room: u32,
+        options: &[(u32, u32)],
+        seats: &[u64],
+    ) -> io::Result<HostedSoccer> {
+        let content = self.soccer_content.as_deref().ok_or_else(|| unloaded("soccer"))?;
+        HostedSoccer::new(content, room, options, seats)
+    }
+
+    pub(crate) fn sit_soccer(&mut self, table: &HostedSoccer, character: &CharacterState) {
+        if !self.can_host_soccer() {
+            return;
+        }
+        let Some(seat) = table.seat(character) else { return };
+        self.soccer = Some(Box::new(seat));
+        self.soccer_room = Some(Box::new(SoccerRoom {
+            id: table.id(),
+            lent: None,
+            relay: Vec::new(),
+            entering: true,
+            lost: false,
+        }));
+    }
+
+    pub(super) fn lend_soccer(&mut self, table: Box<HostedSoccer>) {
+        if let (Some(room), Some(seat)) = (&mut self.soccer_room, &mut self.soccer)
+            && table.id() == room.id
+        {
+            room.lost = !table.seated(seat.human);
+            seat.borrow_match(&table);
+            room.lent = Some(table);
+        }
+    }
+
+    pub(super) fn reclaim_soccer(&mut self) -> Option<(Box<HostedSoccer>, Vec<(u64, Vec<u8>)>)> {
+        let room = self.soccer_room.as_mut()?;
+        let mut table = room.lent.take();
+        let relay = std::mem::take(&mut room.relay);
+        if let Some(seat) = self.soccer.as_ref().filter(|seat| seat.hosted()) {
+            seat.publish_match(table.as_deref_mut()?);
+        } else {
+            // publish() forfeits/releases this seat after the scene return commits.
+            self.soccer_room = None;
+        }
+        Some((table?, relay))
+    }
+
+    pub(super) fn hosted_soccer_step(&mut self, character: &CharacterState) -> io::Result<Option<Outcome>> {
+        let Some(room) = &self.soccer_room else { return Ok(None) };
+        if room.lost {
+            let mut out = Outcome::default();
+            out.replies.push(chat::system("Your soccer match is no longer available."));
+            out.replies.push(crate::kart_gateway::player_status(character.guid, 1));
+            self.exit_soccer(character, &mut out)?;
+            return Ok(Some(out));
+        }
+        if room.lent.is_none() {
+            return Ok(Some(Outcome::default()));
+        }
+        if !room.entering {
+            // World.watch advances the shared match. Only settlement needs
+            // another staged Gameplay transaction on each individual gateway.
+            return Ok((self.soccer_phase() != Some(crate::soccer_match::MatchPhase::Finished))
+                .then(Outcome::default));
+        }
+        let mut staged = self.clone();
+        let mut out = Outcome::default();
+        let xp = staged.soccer_job(character.guid, &mut out)?;
+        let content = staged.soccer_content.as_deref().ok_or_else(|| unloaded("soccer"))?;
+        let seat = staged.soccer.as_mut().ok_or_else(|| unloaded("soccer"))?;
+        seat.offer_hosted(content, xp)?;
+        out.scene_zoning = Some(seat.scene().clone());
+        out.changed = true;
+        if let Some(room) = &mut staged.soccer_room {
+            room.entering = false;
+        }
+        *self = staged;
+        Ok(Some(out))
+    }
+
+    fn soccer_job(&mut self, guid: u64, out: &mut Outcome) -> io::Result<Option<u32>> {
+        let star = crate::soccer_entry::SOCCER_STAR_PROFILE;
+        self.enter_activity_job(star, guid, out)?;
+        Ok(self.profiles.as_ref()
+            .filter(|p| p.state().unlocked.contains(&star))
+            .and_then(|p| p.activity_xp(star)))
+    }
+
     /// (R) Begin a portal soccer row: join the authenticated player, fill the
     /// solo roster with passive bots, and offer the shared type-12 run. The
     /// client sees the captured scene entry first; roster and the 39/16 offer
@@ -20,15 +121,9 @@ impl Gameplay {
         // L936: the match switches the player into Soccer Star (client 101319), staged so a
         // refused start changes nothing. L927: the per-match `activity_xp`, only while that job
         // is unlocked (the payout refuses an XP row for a locked job whole).
-        let star = crate::soccer_entry::SOCCER_STAR_PROFILE;
         let mut staged = self.clone();
         let mut switch = Outcome::default();
-        staged.enter_activity_job(star, character.guid, &mut switch)?;
-        let xp = staged
-            .profiles
-            .as_ref()
-            .filter(|p| p.state().unlocked.contains(&star))
-            .and_then(|p| p.activity_xp(star));
+        let xp = staged.soccer_job(character.guid, &mut switch)?;
         // L932: the match credits the open quest objective's row (a Games window row otherwise).
         let open = self
             .npc_quests

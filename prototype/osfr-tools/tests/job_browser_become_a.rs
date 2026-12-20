@@ -5,8 +5,8 @@
 //! regional record; the trainer in `job_trainers.json` is the giver, the one talk target and
 //! the turn-in (the original was started from the Jobs window, and the 49/15 offer path needs
 //! a giver: `gameplay/npc_quests.rs::register_breadcrumb_quests`). A finished quest pays its
-//! coins (the W110 five-coin fallback, or the wiki's reward cell where one is known: Become a
-//! Miner pays 6) and no job XP, so a locked profile can never refuse the turn-in
+//! listed coins (none for Archer, six for Miner; W110 five-coin fallback where unknown)
+//! and no job XP, so a locked profile can never refuse the turn-in
 //! (`tests/quest_job_xp.rs::locked_profile_turnin_is_refused_cleanly`).
 //!
 //! Every request here runs the production path in `tests/support/npc_quest_chain.rs`: the
@@ -97,7 +97,7 @@ const MAPPED: [Mapped; 12] = [
         original: 1952,
         regional: 3_010_035,
         trainer: 9_000_000_387,
-        coins: FALLBACK_COINS,
+        coins: 0,
     },
     Mapped {
         profile: 32,
@@ -132,7 +132,7 @@ const MAPPED: [Mapped; 12] = [
         profile: 4,
         original: 1964,
         regional: 3_130_001,
-        trainer: 9_000_000_091,
+        trainer: 9_000_000_086,
         coins: FALLBACK_COINS,
     },
     Mapped {
@@ -163,7 +163,7 @@ const MAP: ZoneQuests = ZoneQuests {
         (9_000_000_405, "greenwood_forest.json"),
         (9_000_000_324, "wilds.json"),
         (9_000_000_161, "sanctuary.json"),
-        (9_000_000_091, "sanctuary.json"),
+        (9_000_000_086, "sanctuary.json"),
         (9_000_000_223, "lakeshore.json"),
     ],
     runtime: &[],
@@ -231,22 +231,23 @@ fn start(fixture: &Fixture, mapped: &Mapped) -> Gameplay {
 #[test]
 fn start_quest_offers_and_completes_become_a() {
     let fixture = Fixture::minimal(CHARACTER);
-    let mapped = &MAPPED[FISHERMAN];
-    let mut game = start(&fixture, mapped);
-    let quest = quest(mapped);
-    assert_eq!(quest_status(&game, mapped.regional), QuestStatus::Active);
+    for mapped in MAPPED.iter().filter(|m| matches!(m.profile, 35 | 137)) {
+        let mut game = start(&fixture, mapped);
+        let quest = quest(mapped);
+        assert_eq!(quest_status(&game, mapped.regional), QuestStatus::Active);
 
-    // Walk to the trainer and talk: the step completes, the held 49/13 shows the row's coin
-    // bundle and the 49/14 turn-in pays it once, with no job XP.
-    let xp_before = profile_xp(&game, ADVENTURER);
-    let coins_before = coins(&game);
-    let mut now = 2_000;
-    MAP.turn_in(&mut game, CHARACTER, &quest, ADVENTURER, &mut now);
-    assert_eq!(coins(&game), coins_before + mapped.coins, "the row's coins");
-    assert_eq!(profile_xp(&game, ADVENTURER), xp_before, "no job XP");
-    assert_eq!(quest_status(&game, mapped.regional), QuestStatus::Completed);
-    assert_eq!(pending_offer(&game), None);
-    assert_eq!(pending_turnin(&game), None);
+        // Walk to the trainer and talk: the step completes, the held 49/13 shows the row's coin
+        // bundle and the 49/14 turn-in pays it once, with no job XP.
+        let xp_before = profile_xp(&game, ADVENTURER);
+        let coins_before = coins(&game);
+        let mut now = 2_000;
+        MAP.turn_in(&mut game, CHARACTER, &quest, ADVENTURER, &mut now);
+        assert_eq!(coins(&game), coins_before + mapped.coins, "the row's coins");
+        assert_eq!(profile_xp(&game, ADVENTURER), xp_before, "no job XP");
+        assert_eq!(quest_status(&game, mapped.regional), QuestStatus::Completed);
+        assert_eq!(pending_offer(&game), None);
+        assert_eq!(pending_turnin(&game), None);
+    }
 }
 
 #[test]
@@ -313,12 +314,26 @@ fn each_mapped_row_reaches_an_enabled_quest() {
             1,
             "quest {regional}: one objective"
         );
-        assert_eq!(shipped.objectives[0]["kind"], Value::from("talk_to_npc"));
-        assert_eq!(
-            shipped.objectives[0]["npc_id"].as_u64(),
-            Some(trainer),
-            "quest {regional}: the talk target is the trainer"
-        );
+        let goal = &shipped.objectives[0];
+        let alternatives: &[u64] = match profile {
+            45 => &[9_000_000_019, 9_000_000_103],
+            48 => &[9_500_000_911],
+            14 => &[9_000_000_217],
+            _ => &[],
+        };
+        if !alternatives.is_empty() {
+            assert_eq!(goal["kind"], "any_of");
+            assert_eq!(goal["count"], 1);
+            let targets: Vec<_> = goal["alternatives"].as_array().unwrap().iter().map(|leaf| {
+                assert_eq!(leaf["kind"], "talk_to_npc");
+                leaf["npc_id"].as_u64().unwrap()
+            }).collect();
+            assert_eq!(targets[0], trainer);
+            assert_eq!(&targets[1..], alternatives);
+        } else {
+            assert_eq!(goal["kind"], Value::from("talk_to_npc"));
+            assert_eq!(goal["npc_id"].as_u64(), Some(trainer));
+        }
         assert!(
             shipped.objectives[0].get("dialogue_string_id").is_none(),
             "quest {regional}: no dialogue line"
@@ -349,7 +364,30 @@ fn each_mapped_row_reaches_an_enabled_quest() {
             "profile {}",
             expected.profile
         );
-        assert_eq!(row.objectives[0]["npc_id"].as_u64(), Some(expected.trainer));
+        let goal = &row.objectives[0];
+        let primary = goal.get("npc_id").unwrap_or_else(|| &goal["alternatives"][0]["npc_id"]);
+        assert_eq!(primary.as_u64(), Some(expected.trainer));
+    }
+}
+
+#[test]
+fn the_named_alternate_trainers_open_the_hand_in_without_unlocking_the_job() {
+    use npc_quest_chain::{character_at_for, content_position, talk};
+    let fixture = Fixture::minimal(CHARACTER);
+    for (profile, npc, file) in [
+        (45, 9_000_000_019, "highroad_junction.json"),
+        (48, 9_500_000_911, "wilds.json"),
+        (14, 9_000_000_217, "snowhill.json"),
+    ] {
+        let mapped = MAPPED.iter().find(|row| row.profile == profile).unwrap();
+        let mut game = start(&fixture, mapped);
+        let here = character_at_for(CHARACTER, 0, content_position(file, npc));
+        talk(&mut game, &here, npc, 2_000);
+        assert_eq!(counts(&game, mapped.regional), [1]);
+        assert_eq!(pending_turnin(&game), Some(mapped.regional));
+        let state = game.state();
+        assert_eq!(state.npc_quests.unwrap().pending_turnin_actor, Some(npc));
+        assert!(!state.profiles.unwrap().unlocked.contains(&profile));
     }
 }
 
@@ -418,7 +456,12 @@ fn the_trainer_still_teaches_the_job() {
             .contains(&mapped.profile),
         "the trainer menu unlocked Fisherman"
     );
-    // Learning the job did not start the quest: the Jobs window's Start still does.
+    // Learning directly neither grants the referral's payout nor leaves it available.
+    let before = saved(&game);
+    let replay = send(&mut game, &trainer, &breadcrumb_start(mapped.original), 4_002);
+    assert_eq!(replay.replies, vec![chat::system(BREADCRUMB_REFUSED)]);
+    assert!(!replay.changed);
+    assert_eq!(saved(&game), before);
     assert!(
         !game
             .state()

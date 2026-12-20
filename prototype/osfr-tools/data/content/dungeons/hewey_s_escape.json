@@ -10,12 +10,30 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal",
+                "id": 1,
+                "fight_id": 13074,
+                "goal": "main",
+                "count": 1,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "_PEkuJgkSDw 176–238 s: Knock out Hewey the Bear! One target, no optional goal."
+                  }
+                ]
+              }
+            ],
             "rewards": [],
             "source": [
               {
+                "kind": "video",
+                "evidence": "fktAs_GRrjM 390–512 s, _PEkuJgkSDw 154–270 s and DheErd-aDpQ 58–68 s: one pursuing bear, ripped trousers, Flame Wave, five lives and the wooden return door behind the start."
+              },
+              {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): no entrance is placed for it (entrances.json lists it held, parked or not at all)."
+                "evidence": "(R) Goals map onto fights/13074.json (scripts/dungeon_fights.py)."
               }
             ]
           }

@@ -17,7 +17,7 @@ export) and writes only repository files, so it can be run again after any merge
   matches them: locale text, plural markup and "(obsolete)" stripped, one row per wearer).
 * `end_text_string_id` from the page's closing line on live rows that lack one.
 * the event bodies the client names after an event NPC (`Models.txt` `*_costume_<name>`).
-* the event Mystery Gifts' prize lists (`data/release/mystery_chests.json` `gifts`).
+* the immediate gifts' prize lists (`data/release/mystery_chests.json` `gifts`).
 * rules an event page states that the quest table has no column for (`PAGE_RULES`).
 * the wiki's giver where the client's own lines agree (`GIVER_MOVES`: giver, hand-in and NPC
   rows), and two NPC rows that are one character folded into one (`SAME_NPC`).
@@ -108,7 +108,7 @@ PAGE_NOTES = {
     3952500: ("reconstructed", f"(R) The page gates Deck of Buzzing behind a purchased Pumpkin Costume or Deadman's Party quest pack ({SPOOK}); the economy is free (owner), so the row has no gate."),
 }
 
-# Event gifts (owner 2026-11-11): `data/release/mystery_chests.json` `gifts`, opened the moment
+# Immediate gifts (owner 2026-11-11): `data/release/mystery_chests.json` `gifts`, opened the moment
 # they reach the bag. Prize ids are the item rows whose locale name is the page's prize name (the
 # lowest id where a name has several rows, R); a boys' or girls' row keeps its wearer; every
 # prize weighs 1 (R: no page gives odds).
@@ -155,6 +155,12 @@ GIFTS.extend([
         "rewards": [9116, 9117, {"item": 10328, "members": True}, {"item": 10329, "members": True},
                     14299, 14300, 14309, 14310, 15896, 16039, 16040, 16041, 16042, 16043, 16044],
         "source": "Fanbyte Category:Summer_Camp, Known gifts; member restriction from both Flair Shard pages. (R) Summer icon 6454, equal odds among eligible rewards.",
+    },
+    {
+        "definition_id": 10482,
+        "name": "Battle Item Mystery Pack",
+        "rewards": [{"item": item, "count": 3} for item in (3015, 3025, 3084, 3011, 3013)],
+        "source": "Global.Text 6666/6667: 3 battle items. Fanbyte fr_item:Battle_Item_Mystery_Pack (186fc3fc): a Prize Wheel win adds three of one kind to the bag: Flabbergast Sphere, Frag Sphere, Medium Replenishment Potion, Sleep Sphere or Unmoving Sphere. (R) Lowest matching item ids; equal odds.",
     },
 ])
 

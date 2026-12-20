@@ -1,7 +1,7 @@
 //! T274: the Blacksmith's first playable orders, "Smithy Merchandise" (3020003) and
 //! "Curious Cancelation" (3020005), and Bruno Battlerock's recovered crafting stock.
 //!
-//! Content-only slice: the quests are in `data/content/quests/blacksmith.json` and Bruno's
+//! The quests are in `data/content/quests/blacksmith.json` and Bruno's
 //! stock is in `data/content/vendors.json` / `stores.json`. These tests drive the production
 //! in-world router (`Gameplay::handle_in_world` -> `gameplay/npc.rs` -> `QuestEngine`), the
 //! production position event (`Gameplay::on_location`, called by `gateway.rs` after movement
@@ -148,7 +148,8 @@ fn result_status(outcome: &Outcome) -> u32 {
     merchant_status(
         outcome
             .replies
-            .last()
+            .iter()
+            .find(|packet| packet.starts_with(&[66, 0, 44, 0]))
             .expect("a 66/43 request always answers with 66/44"),
     )
 }
@@ -213,7 +214,7 @@ fn assert_packet_refused_without_change(
     assert_unchanged(game, &before, label);
 }
 
-/// Finish 3020003 after the visit: return to Smitty through 26/8 -> 26/10 -> 26/6, release the
+/// Finish 3020003 after collecting both supplies: return to Smitty through 26/8 -> 26/10 -> 26/6, release the
 /// held 49/13, then send 49/14. The helper asserts the exact coin and job-XP delta.
 fn finish_merchandise(game: &mut Gameplay, smitty: &CharacterState, now: &mut u64) {
     *now += 10;
@@ -294,7 +295,7 @@ fn smitty_offers_the_merchandise_lesson_only_to_blacksmiths() {
 }
 
 #[test]
-fn the_supply_visit_and_the_vendor_purchase_pay_once() {
+fn the_two_supplies_count_in_either_order_and_pay_once() {
     let fixture = Fixture::minimal(CHARACTER);
     let smitty = spot(CHARACTER, SMITTY);
     let bruno = spot(CHARACTER, BRUNO);
@@ -303,31 +304,41 @@ fn the_supply_visit_and_the_vendor_purchase_pay_once() {
 
     accept_merchandise(&mut game, &smitty, &mut now);
 
-    // The production position event advances the visit objective inside the 8 m stall radius.
     now += 10;
-    let visited = visit_bruno(&mut game, &bruno, now);
-    assert!(visited.changed, "the supply visit must advance 3020003");
-    assert_eq!(counts(&game, MERCHANDISE), [1, 0]);
+    visit_bruno(&mut game, &bruno, now);
+    assert_eq!(counts(&game, MERCHANDISE), [0, 0, 0]);
+    let mut old = game.state();
+    old.npc_quests.as_mut().unwrap().quests.get_mut(&MERCHANDISE).unwrap().counts = vec![1, 0];
+    game = fixture.game(Some(old));
+    assert_eq!(counts(&game, MERCHANDISE), [0, 0, 0], "a legacy visit is not a purchase");
+
+    let mut pending = game.state();
+    let journal = pending.npc_quests.as_mut().unwrap();
+    journal.quests.get_mut(&MERCHANDISE).unwrap().counts = vec![1, 1];
+    journal.pending_turnin = Some(MERCHANDISE);
+    journal.pending_turnin_actor = Some(SMITTY);
+    let mut returned = fixture.game(Some(pending));
+    assert_eq!(counts(&returned, MERCHANDISE), [4, 2, 1]);
+    assert_eq!(pending_turnin(&returned), Some(MERCHANDISE));
+    finish_quest(&mut returned, &smitty, MERCHANDISE, BLACKSMITH, 5, 75, now + 1);
 
     // The Shop choice opens the client-readable 165/10 coin component list.
     now += 10;
     let list = merchant_list(&mut game, &bruno, now);
 
-    // Buy exactly four fasteners and four planks through 66/43; each answer is a successful
-    // 66/44 and the wallet/stack deltas are exact.
-    now += 10;
-    let bought_fasteners = buy(&mut game, &bruno, 91_001, THORNY_FASTENERS, 4, now);
-    assert_eq!(result_status(&bought_fasteners), 1);
-    assert_eq!(coins(&game), 100 - 4 * UNIT_PRICE);
-    assert_eq!(
-        count_definition(&game.state().inventory, THORNY_FASTENERS),
-        4
-    );
-    now += 10;
-    let bought_planks = buy(&mut game, &bruno, 91_002, WOODEN_PLANKS, 4, now);
-    assert_eq!(result_status(&bought_planks), 1);
-    assert_eq!(coins(&game), 100 - 8 * UNIT_PRICE);
-    assert_eq!(count_definition(&game.state().inventory, WOODEN_PLANKS), 4);
+    // Original tracker: planks complete while fasteners are only at 1/4.
+    for (step, (item, quantity, counters)) in [
+        (WOODEN_PLANKS, 2, [0, 2, 0]),
+        (THORNY_FASTENERS, 1, [1, 2, 0]),
+        (THORNY_FASTENERS, 3, [4, 2, 0]),
+    ].into_iter().enumerate() {
+        now += 10;
+        let bought = buy(&mut game, &bruno, 91_001 + step as u32, item, quantity, now);
+        assert_eq!(result_status(&bought), 1);
+        assert_eq!(counts(&game, MERCHANDISE), counters);
+        assert_eq!(pending_turnin(&game), None);
+    }
+    assert_eq!(coins(&game), 100 - 6 * UNIT_PRICE);
     assert_eq!(
         merchant_ids(&list),
         vec![WOODEN_PLANKS, THORNY_FASTENERS, SINGING_COAL],
@@ -346,13 +357,18 @@ fn the_supply_visit_and_the_vendor_purchase_pay_once() {
     assert_eq!(coins(&game), coins_before + 5);
     assert_eq!(profile_xp(&game, BLACKSMITH), 75); // L926: wiki stars
     assert_eq!(profile_xp(&game, BRAWLER), 0, "XP stays on profile 16");
-    assert_eq!(counts(&game, MERCHANDISE), [1, 1]);
+    assert_eq!(counts(&game, MERCHANDISE), [4, 2, 1]);
+    let mut paid = game.state();
+    paid.npc_quests.as_mut().unwrap().quests.get_mut(&MERCHANDISE).unwrap().counts = vec![1, 1];
+    game = fixture.game(Some(paid));
+    assert_eq!(quest_status(&game, MERCHANDISE), QuestStatus::Completed);
+    assert_eq!(counts(&game, MERCHANDISE), [4, 2, 1]);
     assert_eq!(
         count_definition(&game.state().inventory, THORNY_FASTENERS),
         4,
         "the bought components are not consumed by the turn-in"
     );
-    assert_eq!(count_definition(&game.state().inventory, WOODEN_PLANKS), 4);
+    assert_eq!(count_definition(&game.state().inventory, WOODEN_PLANKS), 2);
 
     // A replayed 49/14 pays nothing and changes no gameplay state.
     now += 10;
@@ -388,7 +404,15 @@ fn the_cancelation_talk_chain_pays_once() {
     );
 
     now += 10;
-    visit_bruno(&mut game, &bruno, now);
+    merchant_list(&mut game, &bruno, now);
+    assert_eq!(result_status(&buy(&mut game, &bruno, 91_100, THORNY_FASTENERS, 4, now + 1)), 1);
+    assert_eq!(counts(&game, MERCHANDISE), [4, 0, 0]);
+    npc_quest_chain::talk(&mut game, &smitty, SMITTY, now + 2);
+    assert_eq!(pending_turnin(&game), None);
+    assert_eq!(counts(&game, MERCHANDISE), [4, 0, 0]);
+    merchant_list(&mut game, &bruno, now + 3);
+    assert_eq!(result_status(&buy(&mut game, &bruno, 91_101, WOODEN_PLANKS, 2, now + 4)), 1);
+    now += 10;
     finish_merchandise(&mut game, &smitty, &mut now);
 
     // 3020005 is offered only after 3020003 completes, and both steps are ordered Talks.
@@ -622,7 +646,7 @@ fn refusals_and_reconnect_change_nothing() {
         1
     );
 
-    // A mid-quest reconnect keeps the visit counter and the bought components, and the quest
+    // A mid-quest reconnect keeps the partial order and the bought components, and the quest
     // still pays exactly once after the reload.
     let mut reconnect = blacksmith_game(&fixture, CHARACTER + 7, 100);
     accept_merchandise(&mut reconnect, &smitty, &mut now);
@@ -641,12 +665,17 @@ fn refusals_and_reconnect_change_nothing() {
     );
     assert_eq!(result_status(&bought), 1);
     let reconnect = fixture.game_as(CHARACTER + 7, Some(reconnect.state()));
-    assert_eq!(counts(&reconnect, MERCHANDISE), [1, 0]);
+    assert_eq!(counts(&reconnect, MERCHANDISE), [1, 0, 0]);
     assert_eq!(
         count_definition(&reconnect.state().inventory, THORNY_FASTENERS),
         1
     );
     let mut reconnect = reconnect;
+    now += 10;
+    merchant_list(&mut reconnect, &bruno_at, now);
+    assert_eq!(result_status(&buy(&mut reconnect, &bruno_at, 91_110, WOODEN_PLANKS, 2, now + 1)), 1);
+    assert_eq!(result_status(&buy(&mut reconnect, &bruno_at, 91_111, THORNY_FASTENERS, 3, now + 2)), 1);
+    now += 10;
     let coins_before = coins(&reconnect);
     let smitty_at = spot(CHARACTER + 7, SMITTY);
     finish_merchandise(&mut reconnect, &smitty_at, &mut now);
@@ -785,8 +814,8 @@ fn a_second_blacksmith_does_not_share_quest_or_vendor_state() {
     now += 10;
     a.on_location(&bruno_a, now).expect("location event");
     b.on_location(&bruno_b, now).expect("location event");
-    assert_eq!(counts(&a, MERCHANDISE), [1, 0]);
-    assert_eq!(counts(&b, MERCHANDISE), [1, 0]);
+    assert_eq!(counts(&a, MERCHANDISE), [0, 0, 0]);
+    assert_eq!(counts(&b, MERCHANDISE), [0, 0, 0]);
 
     // B buys one of each; A's coins, items and counters must not move.
     merchant_list(&mut b, &bruno_b, now + 1);
@@ -823,12 +852,15 @@ fn a_second_blacksmith_does_not_share_quest_or_vendor_state() {
     assert_eq!(coins(&b), 100 - 2 * UNIT_PRICE);
 
     // Each session pays its own single reward.
+    assert_eq!(counts(&b, MERCHANDISE), [1, 1, 0]);
+    assert_eq!(result_status(&buy(&mut b, &bruno_b, 92_005, THORNY_FASTENERS, 3, now + 11)), 1);
+    assert_eq!(result_status(&buy(&mut b, &bruno_b, 92_006, WOODEN_PLANKS, 1, now + 12)), 1);
     let mut b_now = now + 20;
     finish_merchandise(&mut b, &smitty_b, &mut b_now);
     assert_eq!(profile_xp(&a, BLACKSMITH), 75); // L926: wiki stars
     assert_eq!(profile_xp(&b, BLACKSMITH), 75); // L926: wiki stars
     assert_eq!(coins(&a), 100 - 8 * UNIT_PRICE + 5);
-    assert_eq!(coins(&b), 100 - 2 * UNIT_PRICE + 5);
+    assert_eq!(coins(&b), 100 - 6 * UNIT_PRICE + 5);
 }
 
 #[test]

@@ -15,6 +15,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     fs,
     io::{self, Read},
@@ -81,10 +82,8 @@ struct VisibleNpc {
     notifications: Vec<Notification>,
     /// T899: the hover cursor sent after the notifications (`npc_presentation.json`).
     cursor: Option<Cursor>,
-    /// rc-0136 F4: how this actor answers a click when no content NPC row does, and until when
-    /// (session ms) this player's harvest of it is spent.
+    /// rc-0136 F4: how this actor answers a click when no content NPC row does.
     click: Option<npc_presentation::Click>,
-    picked_until_ms: u64,
 }
 
 impl VisibleNpc {
@@ -134,6 +133,19 @@ impl VisibleNpc {
                 self.spawn.animation_id = id;
             }
         }
+        // Free-standing scenery uses the fixed fixture transform. A body that follows
+        // the floor can settle on a previous collider when the scene is refreshed.
+        // Terrain-bound props already inherit a transform from the client map.
+        let spawn = &mut self.spawn;
+        if spawn.terrain_object_id == 0 && life.is_prop(spawn.model_id) {
+            spawn.movement_type = 0;
+            if spawn.has_tilt == 0 {
+                let [x, _, z, _] = spawn.rotation;
+                spawn.tilt = [x.atan2(z), 0.0, 0.0, 0.0];
+                spawn.has_tilt = 1;
+            }
+            return;
+        }
         self.ground(life, zone);
     }
 
@@ -151,6 +163,13 @@ impl VisibleNpc {
     }
 }
 
+#[derive(Clone, Copy)]
+struct PickDeadline {
+    session_ms: u64,
+    // Only paid harvests survive logout. Transient event actors use the session clock alone.
+    unix_ms: Option<u64>,
+}
+
 #[derive(Clone, Default)]
 pub struct NpcVisibility {
     // (R) Parsed content is immutable during play; staged Gameplay clones share
@@ -158,6 +177,12 @@ pub struct NpcVisibility {
     by_zone: Arc<BTreeMap<u32, Vec<VisibleNpc>>>,
     content_keys: HashMap<u64, u64>,
     excluded: HashSet<u64>,
+    quest_gates: Arc<Vec<(u64, QuestGate)>>,
+    quest_hidden: BTreeSet<u64>,
+    /// A moving challenge target temporarily replaces its fixed NPC for this player only.
+    hidden_challenge_giver: Option<u64>,
+    /// Cooldowns belong to the viewer, not the shared zone's actor records.
+    picked_until: Arc<BTreeMap<u64, PickDeadline>>,
     visible: BTreeSet<u64>,
     zone_id: Option<u32>,
     // Where the last update looked from, so content reloads can resend.
@@ -177,8 +202,62 @@ pub struct NpcVisibility {
     seasons: Option<Arc<crate::client_areas::ClientAreas>>,
     /// T775: a pinned unix-ms clock for tests and clock checks; `None` follows the wall clock.
     season_clock: Option<u64>,
+    merchant: Option<u64>,
     /// F6: idle poses (`npc_poses.json`) and, from [`Self::set_floor`], the floor.
     life: Arc<Life>,
+}
+
+/// Last delivered passive actors for one shared viewer, bounded by the NPC view cap.
+/// Keep only the draw inputs, not the whole copy-on-write zone or a log of edits.
+#[derive(Default)]
+pub struct PassiveDraws {
+    sent: BTreeMap<u64, (NpcSpawn, Vec<Notification>, Option<Cursor>)>,
+}
+
+impl PassiveDraws {
+    /// Forget changed bodies so `shared_view` replays their complete draw. Missing
+    /// and excluded actors leave through the usual known-versus-wanted diff.
+    pub fn reconcile<'a>(
+        &self,
+        table: &NpcVisibility,
+        zone: u32,
+        known: &'a BTreeSet<u64>,
+    ) -> (Cow<'a, BTreeSet<u64>>, Vec<Vec<u8>>) {
+        let mut kept = Cow::Borrowed(known);
+        let mut removals = Vec::new();
+        for (&guid, (spawn, notifications, cursor)) in &self.sent {
+            let Some(row) = table.passive_row(zone, guid) else {
+                continue;
+            };
+            if row.spawn != *spawn || row.notifications != *notifications || row.cursor != *cursor {
+                kept.to_mut().remove(&guid);
+                removals.push(crate::encounter::SharedFieldState::removal(guid));
+            }
+        }
+        (kept, removals)
+    }
+
+    /// Publish only after queue acceptance. A moved viewer keeps the snapshots of
+    /// actors that stayed in view; only additions and same-GUID redraws need a copy.
+    pub fn commit(
+        &mut self,
+        table: Option<&NpcVisibility>,
+        zone: u32,
+        wanted: &BTreeSet<u64>,
+        added: &[u64],
+    ) {
+        self.sent.retain(|guid, _| wanted.contains(guid));
+        if let Some(table) = table {
+            for &guid in added {
+                if let Some(row) = table.passive_row(zone, guid) {
+                    self.sent.insert(
+                        guid,
+                        (row.spawn.clone(), row.notifications.clone(), row.cursor),
+                    );
+                }
+            }
+        }
+    }
 }
 
 /// (R) One candidate in the common passive/hostile NPC budget. Engaged actors
@@ -201,9 +280,44 @@ struct ZoneName {
     name: String,
 }
 
+/// A story actor belongs to one viewer's journal, never the shared zone clock.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum QuestGate {
+    Until { until_completed: u32 },
+    Absent { missing_after: u32, returns_after: u32 },
+    During { quest: u32, objectives: Vec<u32> },
+    Outside { unless_quest: u32, objectives: Vec<u32> },
+}
+
+impl QuestGate {
+    pub(crate) fn open(&self, journal: Option<&crate::quest_engine::QuestEngine>) -> bool {
+        match self {
+            Self::Until { until_completed } => !journal
+                .and_then(|q| q.progress(*until_completed))
+                .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Completed),
+            Self::Absent { missing_after, returns_after } => {
+                use crate::quest_engine::QuestStatus::{Active, Completed};
+                !journal.is_some_and(|q| {
+                    q.progress(*missing_after).is_some_and(|p| p.status == Completed
+                        || (p.status == Active && p.counts.first() == Some(&1)))
+                        && !q.progress(*returns_after).is_some_and(|p| p.status == Completed)
+                })
+            }
+            Self::During { quest, objectives } | Self::Outside { unless_quest: quest, objectives } => {
+                let present = journal.is_some_and(|q| {
+                    q.current_objectives(*quest).iter().any(|goal| objectives.contains(&goal.id))
+                });
+                present == matches!(self, Self::During { .. })
+            }
+        }
+    }
+}
+
 #[derive(Deserialize)]
 struct RegionalNpc {
     npc_id: u64,
+    quest_gate: Option<QuestGate>,
     #[serde(default)]
     name: Option<String>,
     #[serde(default)]
@@ -228,6 +342,10 @@ struct RegionalNpc {
     placement: Option<String>,
     #[serde(default)]
     placement_confidence: Option<String>,
+    #[serde(default)]
+    texture_alias: String,
+    #[serde(default)]
+    tint_alias: String,
     /// P-housing: an NPC standing inside a player's lot. The value is the lot's scene zone id
     /// (`houses.json` `zone_id`, the id the house scene transition carries), so the row is drawn
     /// only to a player inside that lot and never in the continent. `zone_id` stays the regional
@@ -280,6 +398,9 @@ impl RegionalNpc {
 #[derive(Deserialize)]
 struct ExtraNpc {
     spawn_guid: u64,
+    /// A static display behind a dungeon gate, not a battle starter or a talk target.
+    #[serde(default)]
+    dungeon_preview: bool,
     /// Optional stable NPC content key used by interaction and quest bindings.
     #[serde(default)]
     content_key: Option<u64>,
@@ -311,6 +432,9 @@ struct ExtraNpc {
     sub_text_name_string_id: Option<i32>,
     #[serde(default)]
     scale: Option<f32>,
+    /// Persistent AddNpc effect, including invisible scenery anchors.
+    #[serde(default)]
+    composite_effect_id: Option<i32>,
     /// T536 (R): the `boomboxes.json` item this prop is, a permanent dance spot. The prop is
     /// drawn like any extra row (standing as a box); `boombox::Boomboxes::permanent` makes it
     /// dance, for the whole server, from [`boombox_props`].
@@ -328,6 +452,10 @@ struct ExtraNpc {
     /// The row's own AddNpc `hide_nameplate`, over `nameplate::hidden`'s rules.
     #[serde(default)]
     hide_nameplate: Option<bool>,
+}
+
+fn invalid_alias(text: &str) -> bool {
+    text.len() > 120 || text.chars().any(char::is_control)
 }
 
 impl ExtraNpc {
@@ -348,9 +476,10 @@ impl ExtraNpc {
     /// T508: why the display fields refuse the load, if they do. Aliases follow the
     /// `combat.rs` text rule (at most 120 bytes, no control chars); the scale bounds are (R).
     fn display_error(&self) -> Option<&'static str> {
-        let bad_text = |text: &str| text.len() > 120 || text.chars().any(char::is_control);
-        if bad_text(&self.texture_alias) || bad_text(&self.tint_alias) {
+        if invalid_alias(&self.texture_alias) || invalid_alias(&self.tint_alias) {
             Some("invalid texture or tint alias")
+        } else if self.composite_effect_id.is_some_and(|id| id <= 0) {
+            Some("composite effect id is not positive")
         } else if self
             .scale
             .is_some_and(|scale| !(0.1..=10.0).contains(&scale))
@@ -400,6 +529,11 @@ pub fn boombox_props(content_dir: &Path) -> io::Result<Vec<BoomboxProp>> {
 }
 
 impl NpcVisibility {
+    pub(crate) fn merchant_visit(&mut self, id: u64) {
+        self.merchant = Some(id);
+        self.revision = self.revision.wrapping_add(1);
+    }
+
     pub fn revision(&self) -> u64 {
         self.revision
     }
@@ -431,7 +565,7 @@ impl NpcVisibility {
         }
         let now_ms = self.season_now_ms();
         let passive = self.by_zone.get(&zone).into_iter().flatten().filter(|npc| {
-            !self.excluded.contains(&npc.spawn.actor_id) && self.season_shown(npc, now_ms)
+            self.passive_shown(npc, now_ms)
         });
         let mut candidates: Vec<_> = passive
             .clone()
@@ -440,7 +574,7 @@ impl NpcVisibility {
                 position: npc.position,
                 engaged: false,
             })
-            .chain(shared.iter().copied())
+            .chain(shared.iter().filter(|npc| !self.quest_hidden(npc.guid)).copied())
             .filter(|npc| npc.position.iter().all(|v| v.is_finite()))
             .map(|mut npc| {
                 // (R) Retain an observed engagement; do not evict a viewer's
@@ -538,13 +672,24 @@ impl NpcVisibility {
             .filter(|npc| npc.roles.iter().any(|role| role == "vendor"));
         let named = nameplate::Named::load(content_dir, vendors.map(|npc| npc.npc_id))?;
         let extras: Rows<ExtraNpc> = read_rows(&content_dir.join("npc_spawns_extra.json"))?;
-        // L924: a regional row whose NPC already has a bound extra spawn (its content key) is
-        // drawn by that spawn; drawing the row too would create the NPC twice.
-        let bound: BTreeSet<u64> = extras
-            .records
-            .iter()
-            .filter_map(|extra| extra.content_key)
-            .collect();
+        // A saved quest names the content key; a click names the drawn GUID. Neither
+        // direction may depend on spawn order. Undrawn rows cannot claim a speaker.
+        let mut bound = BTreeSet::new();
+        for extra in &extras.records {
+            let Some(key) = extra.content_key else { continue };
+            if !extra.drawn() {
+                continue;
+            }
+            if extra.dungeon_preview || extra.boombox_item_id.is_some() {
+                return Err(invalid(format!("reserved NPC extra {} claims content key {key}", extra.spawn_guid)));
+            }
+            if !bound.insert(key) {
+                return Err(invalid(format!("multiple NPC extras claim content key {key}")));
+            }
+            if result.content_keys.insert(extra.spawn_guid, key).is_some() {
+                return Err(invalid(format!("duplicate NPC actor {}", extra.spawn_guid)));
+            }
+        }
         let mut anchors = Vec::new();
         for npc in regional {
             let Some(position) = npc.position.filter(|p| p.iter().all(|v| v.is_finite())) else {
@@ -566,10 +711,18 @@ impl NpcVisibility {
             if npc.house_zone_id.is_none() {
                 anchors.push((zone_id, position));
             }
-            let bound_elsewhere =
-                npc.placement.as_deref() != Some("legacy_data") && bound.contains(&npc.npc_id);
-            if !npc.drawn() || bound_elsewhere {
+            if !npc.drawn() {
                 continue;
+            }
+            // L924: a bound extra replaces a reconstructed body, never a recovered spawn.
+            if bound.contains(&npc.npc_id) {
+                if npc.placement.as_deref() == Some("legacy_data") {
+                    return Err(invalid(format!("NPC extra claims legacy NPC {}", npc.npc_id)));
+                }
+                continue;
+            }
+            if invalid_alias(&npc.texture_alias) || invalid_alias(&npc.tint_alias) {
+                return Err(invalid(format!("NPC {}: invalid texture or tint alias", npc.npc_id)));
             }
             // Content `rotation` is a Y-axis quaternion; AddNpc wants a facing
             // direction, so prefer the heading and fall back to the quaternion yaw.
@@ -580,6 +733,8 @@ impl NpcVisibility {
             let mut spawn = NpcSpawn {
                 actor_id: npc.npc_id,
                 name_string_id: npc.name_string_id.unwrap_or(0) as i32,
+                texture_alias: npc.texture_alias,
+                tint_alias: npc.tint_alias,
                 model_id: npc.model_id.unwrap_or(0) as i32,
                 ..content_spawn_template()
             };
@@ -594,7 +749,12 @@ impl NpcVisibility {
             spawn.scale = npc.scale.unwrap_or(1.0);
             let name = npc.name.as_deref();
             named.mark(&mut spawn, npc.npc_id, name, npc.hide_nameplate);
-            result.content_keys.insert(npc.npc_id, npc.npc_id);
+            if result.content_keys.insert(npc.npc_id, npc.npc_id).is_some() {
+                return Err(invalid(format!("duplicate NPC actor {}", npc.npc_id)));
+            }
+            if let Some(gate) = npc.quest_gate {
+                Arc::make_mut(&mut result.quest_gates).push((npc.npc_id, gate));
+            }
             let mut notifications = Vec::new();
             let mut cursor = presentation.apply(&mut spawn, &mut notifications);
             if stocked.contains(&npc.npc_id) {
@@ -613,7 +773,6 @@ impl NpcVisibility {
                     live_event: npc.live_event,
                     notifications,
                     cursor,
-                    picked_until_ms: 0,
                 },
             );
         }
@@ -636,6 +795,7 @@ impl NpcVisibility {
                 name_string_id: npc.name_string_id.unwrap_or(0) as i32,
                 model_id: npc.model_id as i32,
                 texture_alias: npc.texture_alias,
+                composite_effect_id: npc.composite_effect_id.unwrap_or(0),
                 tint_alias: npc.tint_alias,
                 ..content_spawn_template()
             };
@@ -658,18 +818,36 @@ impl NpcVisibility {
             if npc.boombox_item_id.is_some() {
                 crate::boombox::stand_as_box(&mut spawn);
             }
-            // Server-only binding; client AddNpc reader 0x00921a10 reads the
-            // ordinary name/model/transform fields already populated above.
-            if let Some(content_key) = npc.content_key {
-                result.content_keys.insert(npc.spawn_guid, content_key);
+            // Turn-in replay also accepts the original GUID. A different actor cannot
+            // occupy a bound key, nor can scenery reuse a speaker's GUID.
+            if (npc.content_key != Some(npc.spawn_guid) && bound.contains(&npc.spawn_guid))
+                || (npc.content_key.is_none() && result.content_keys.contains_key(&npc.spawn_guid))
+            {
+                return Err(invalid(format!("ambiguous NPC actor {}", npc.spawn_guid)));
             }
             let mut notifications = npc.notifications;
             let mut cursor = presentation.apply(&mut spawn, &mut notifications);
             if stocked.contains(&key) {
                 cursor = npc_presentation::vendor_marker(&spawn, &mut notifications, cursor);
             }
+            // Ambient bears have no dialogue or challenge. Quest pickups and
+            // camp combatants use their own actors, not the passive scenery row.
+            let effect_anchor = npc.model_id == 271 && npc.composite_effect_id.is_some()
+                && npc.content_key.is_none();
+            if npc.dungeon_preview || effect_anchor {
+                spawn.name_string_id = 0;
+                spawn.sub_text_name_string_id = -1;
+                spawn.hide_nameplate = 1;
+                spawn.is_interactable = 0;
+                spawn.interact_range = 0;
+                notifications.clear();
+                cursor = None;
+            } else if npc.model_id == 91 && npc.content_key.is_none() && npc.name_string_id.is_none() {
+                spawn.is_interactable = 0;
+                spawn.interact_range = 0;
+            }
             // L1238: an extra bound to an NPC record talks like one; props and boxes do not.
-            if npc.content_key.is_some() && npc.boombox_item_id.is_none() {
+            if !npc.dungeon_preview && npc.content_key.is_some() && npc.boombox_item_id.is_none() {
                 cursor =
                     cursor.or_else(|| presentation.talk_cursor_if_uncovered(spawn.name_string_id));
             }
@@ -684,7 +862,6 @@ impl NpcVisibility {
                     live_event: npc.live_event,
                     notifications,
                     cursor,
-                    picked_until_ms: 0,
                 },
             );
         }
@@ -726,6 +903,13 @@ impl NpcVisibility {
         Self::load_with_seasons(content_dir, Some(Arc::new(areas)), Some(unix_ms))
     }
 
+    pub(crate) fn set_challenge_giver_hidden(&mut self, key: Option<u64>) {
+        if self.hidden_challenge_giver != key {
+            self.hidden_challenge_giver = key;
+            self.revision = self.revision.wrapping_add(1);
+        }
+    }
+
     /// T775: pin the clock seasonal rows are judged at (`None` follows the wall clock) and make
     /// the next view re-diff. Nothing is saved; a reconnect follows the wall clock again.
     pub fn set_season_clock(&mut self, unix_ms: Option<u64>) {
@@ -758,10 +942,25 @@ impl NpcVisibility {
     /// while its event runs (`EventCalendar::is_running`, the one gate). An unknown event never
     /// runs (fail closed; the loader refuses such a tag before this can see it).
     fn season_shown(&self, npc: &VisibleNpc, now_ms: u64) -> bool {
+        if self.quest_hidden(npc.spawn.actor_id)
+            || self.hidden_challenge_giver.is_some_and(|key| self.content_keys.get(&npc.spawn.actor_id) == Some(&key))
+        {
+            return false;
+        }
+        if npc.spawn.name_string_id == 440_941 && self.merchant.is_some_and(|id| id != npc.spawn.actor_id) {
+            return false;
+        }
         let Some(key) = npc.live_event.as_deref() else {
             return true;
         };
         (self.seasons.as_ref()).is_none_or(|areas| areas.calendar().is_running(key, areas, now_ms))
+    }
+
+    fn passive_shown(&self, npc: &VisibleNpc, now_ms: u64) -> bool {
+        let guid = npc.spawn.actor_id;
+        !self.excluded.contains(&guid)
+            && !self.plant_spent(guid)
+            && self.season_shown(npc, now_ms)
     }
 
     /// Every `live_event` tag must name an `event_calendar.json` event; a typo refuses the whole
@@ -838,7 +1037,7 @@ impl NpcVisibility {
         let hide = nameplate::hidden(model_id, &spawn.npc_name, Kind::Npc, None);
         spawn.hide_nameplate = u8::from(hide);
         apply_reach(&self.station_reach, &mut spawn);
-        self.replace(VisibleNpc {
+        self.replace(OPEN_WORLD_ZONE, VisibleNpc {
             spawn,
             name: placement.name.clone(),
             position: p,
@@ -849,7 +1048,6 @@ impl NpcVisibility {
             notifications: Vec::new(),
             cursor: None,
             click: None,
-            picked_until_ms: 0,
         });
         self.placed.insert(placement.guid);
     }
@@ -881,12 +1079,13 @@ impl NpcVisibility {
     pub fn remove(&mut self, actor_id: u64) -> bool {
         self.revision = self.revision.wrapping_add(1);
         self.placed.remove(&actor_id);
-        let npcs = Arc::make_mut(&mut self.by_zone)
-            .entry(OPEN_WORLD_ZONE)
-            .or_default();
-        let before = npcs.len();
-        npcs.retain(|npc| npc.spawn.actor_id != actor_id);
-        npcs.len() != before
+        for rows in Arc::make_mut(&mut self.by_zone).values_mut() {
+            if let Ok(index) = rows.binary_search_by_key(&actor_id, |npc| npc.spawn.actor_id) {
+                rows.remove(index);
+                return true;
+            }
+        }
+        false
     }
 
     /// Add a static content actor (e.g. a battle spawner) to the open world.
@@ -917,15 +1116,15 @@ impl NpcVisibility {
         }
         spawn.position = [position[0], position[1], position[2], 1.0];
         spawn.rotation = facing(0.0);
-        self.add_prepared_actor(spawn, name.to_string(), position);
+        self.add_prepared_actor(OPEN_WORLD_ZONE, spawn, name.to_string(), position);
     }
 
     /// T524: insert a static content actor whose AddNpc presentation fields are already set
     /// (composite effect, interact range, rare subtitle), such as a sparkling collection node
     /// or its invisible effect companion. Shown by proximity like every static actor.
-    pub(crate) fn add_prepared_actor(&mut self, spawn: NpcSpawn, name: String, position: [f32; 3]) {
+    pub(crate) fn add_prepared_actor(&mut self, zone: u32, spawn: NpcSpawn, name: String, position: [f32; 3]) {
         self.revision = self.revision.wrapping_add(1);
-        self.replace(VisibleNpc {
+        self.replace(zone, VisibleNpc {
             spawn,
             name: Some(name),
             position,
@@ -936,7 +1135,6 @@ impl NpcVisibility {
             notifications: Vec::new(),
             cursor: None,
             click: None,
-            picked_until_ms: 0,
         });
     }
 
@@ -950,15 +1148,20 @@ impl NpcVisibility {
             .push(npc);
     }
 
-    /// [`Self::push`] into the open world in place of any row with the same actor id.
-    fn replace(&mut self, mut npc: VisibleNpc) {
-        npc.settle(&self.life, OPEN_WORLD_ZONE);
-        let npcs = Arc::make_mut(&mut self.by_zone)
-            .entry(OPEN_WORLD_ZONE)
-            .or_default();
-        npcs.retain(|old| old.spawn.actor_id != npc.spawn.actor_id);
-        npcs.push(npc);
-        npcs.sort_by_key(|npc| npc.spawn.actor_id);
+    fn replace(&mut self, zone: u32, mut npc: VisibleNpc) {
+        npc.settle(&self.life, zone);
+        let rows = Arc::make_mut(&mut self.by_zone).entry(zone).or_default();
+        match rows.binary_search_by_key(&npc.spawn.actor_id, |old| old.spawn.actor_id) {
+            Ok(i) => rows[i] = npc,
+            Err(i) => rows.insert(i, npc),
+        }
+    }
+
+    fn actor_mut(&mut self, actor_id: u64) -> Option<&mut VisibleNpc> {
+        Arc::make_mut(&mut self.by_zone).values_mut().find_map(|rows| {
+            let i = rows.binary_search_by_key(&actor_id, |npc| npc.spawn.actor_id).ok()?;
+            Some(&mut rows[i])
+        })
     }
 
     /// F6: ground every row on the session's terrain, and every row added later. The first
@@ -977,21 +1180,71 @@ impl NpcVisibility {
         self.revision = self.revision.wrapping_add(1);
     }
 
+    /// Catalogue-only tools see all placements. A bound viewer sees the matching stage,
+    /// including a starter retained for a retry after taking the optional prize exit.
+    pub(crate) fn sync_quest_actors(
+        &mut self,
+        journal: Option<&crate::quest_engine::QuestEngine>,
+        encounters: Option<&crate::encounter::EncounterEngine>,
+    ) -> bool {
+        // On an existing regional NPC (Docaloc), the gate controls the battle action,
+        // not the NPC. Its ordinary quests must remain reachable before and afterwards.
+        let starters = encounters.into_iter().filter_map(|e| e.entrances())
+            .flat_map(|t| &t.entrances)
+            .filter(|row| !self.content_keys.contains_key(&row.guid))
+            .filter_map(|row| Some((row.guid, row.quest_gate.as_ref()?)));
+        let regional = self.quest_gates.iter().map(|(guid, gate)| (*guid, gate));
+        let mut hidden: BTreeSet<_> = regional.chain(starters)
+            .filter_map(|(guid, gate)| (!gate.open(journal)).then_some(guid))
+            .collect();
+        if let Some(engine) = encounters {
+            for &(npc, guid, battle) in engine.quest_starters() {
+                hidden.insert(npc);
+                if journal.and_then(|quests| engine.quest_route(npc, quests)) != Some(battle) {
+                    hidden.insert(guid);
+                }
+            }
+        }
+        if self.quest_hidden == hidden {
+            return false;
+        }
+        self.quest_hidden = hidden;
+        self.revision = self.revision.wrapping_add(1);
+        true
+    }
+
+    pub(crate) fn quest_hidden(&self, guid: u64) -> bool {
+        self.quest_hidden.contains(&guid)
+    }
+
     /// Add every battle spawner as a static actor, with its combat marker (T879).
     pub fn add_battle_spawners(&mut self, engine: &crate::encounter::EncounterEngine) {
-        let starters = engine.battle_spawners().into_iter();
+        // No shared quest starter stands until the viewer's journal selects its route.
+        for &(npc, guid, _) in engine.quest_starters() {
+            self.quest_hidden.insert(npc);
+            self.quest_hidden.insert(guid);
+        }
         for (guid, name, name_id, model_id, position, icon) in
-            starters.chain(engine.entrance_spawners())
+            engine.battle_spawners().into_iter().chain(engine.entrance_spawners())
         {
-            self.add_static_actor(guid, &name, name_id, model_id, position, icon);
+            if engine.entrance(guid).is_none() || !self.content_keys.contains_key(&guid) {
+                self.add_static_actor(guid, &name, name_id, model_id, position, icon);
+            }
         }
         for (guid, marker) in engine.battle_markers() {
-            self.set_notifications(guid, vec![marker]);
+            if engine.entrance(guid).is_none() || !self.content_keys.contains_key(&guid) {
+                self.set_notifications(guid, vec![marker]);
+            }
         }
         // A door faces the way its point of interest does, at its own scale.
         for npc in (Arc::make_mut(&mut self.by_zone).values_mut()).flatten() {
-            if let Some((heading, scale)) = engine.entrance_pose(npc.spawn.actor_id) {
+            if let Some((heading, scale)) = engine.entrance_pose(npc.spawn.actor_id)
+                && !self.content_keys.contains_key(&npc.spawn.actor_id)
+            {
                 (npc.spawn.rotation, npc.spawn.scale) = (facing(heading), scale);
+                if let Some((battle, _)) = engine.entrance(npc.spawn.actor_id) {
+                    npc.live_event = engine.battle_event(battle).map(|(_, key)| key.to_owned());
+                }
             }
         }
     }
@@ -1000,21 +1253,15 @@ impl NpcVisibility {
     /// them after its 35/2. Content validated them at load ([`Notification::validate`]).
     pub(crate) fn set_notifications(&mut self, actor_id: u64, notifications: Vec<Notification>) {
         self.revision = self.revision.wrapping_add(1);
-        let npcs = Arc::make_mut(&mut self.by_zone)
-            .entry(OPEN_WORLD_ZONE)
-            .or_default();
-        if let Some(npc) = npcs.iter_mut().find(|npc| npc.spawn.actor_id == actor_id) {
+        if let Some(npc) = self.actor_mut(actor_id) {
             npc.notifications = notifications;
         }
     }
 
-    /// rc-0136 F4 gather 2: an open-world actor's 35/12 hover cursor, sent with its next draw.
+    /// An actor's 35/12 hover cursor, sent with its next draw.
     pub(crate) fn set_cursor(&mut self, actor_id: u64, cursor: Option<Cursor>) {
         self.revision = self.revision.wrapping_add(1);
-        let npcs = Arc::make_mut(&mut self.by_zone)
-            .entry(OPEN_WORLD_ZONE)
-            .or_default();
-        if let Some(npc) = npcs.iter_mut().find(|npc| npc.spawn.actor_id == actor_id) {
+        if let Some(npc) = self.actor_mut(actor_id) {
             npc.cursor = cursor;
         }
     }
@@ -1038,26 +1285,41 @@ impl NpcVisibility {
         }
     }
 
+    // The shared view decides season and range. Excluded field actors get their
+    // initialization from the shared simulation, not the passive table.
+    fn passive_row(&self, zone: u32, guid: u64) -> Option<&VisibleNpc> {
+        if self.excluded.contains(&guid) {
+            return None;
+        }
+        let rows = self.by_zone.get(&zone)?;
+        let index = rows
+            .binary_search_by_key(&guid, |row| row.spawn.actor_id)
+            .ok()?;
+        Some(&rows[index])
+    }
+
     /// Model of a visible content actor, for content-defined fixtures such as
     /// crafting stations and the T507 ambient pass. Excluded actors, and a
     /// season-gated actor whose season is over, have none.
     /// Every `by_zone` row list is sorted by actor id (load and `place`), so a
     /// lookup is one binary search per zone until the actor's zone is reached.
-    /// Every insert uses `OPEN_WORLD_ZONE` today, so the T507 pass pays one
-    /// search per known actor (at most 64) per viewer per tick.
     pub fn model_of(&self, actor_id: u64) -> Option<u32> {
-        if self.excluded.contains(&actor_id) {
+        self.model_location(actor_id).map(|(model, _, _)| model)
+    }
+
+    /// Model, zone and position of the same season-visible interaction target.
+    pub(crate) fn model_location(&self, actor_id: u64) -> Option<(u32, u32, [f32; 3])> {
+        if self.excluded.contains(&actor_id) || self.plant_spent(actor_id) {
             return None;
         }
         let now_ms = self.season_now_ms();
-        self.by_zone.values().find_map(|npcs| {
+        self.by_zone.iter().find_map(|(&zone, npcs)| {
             let index = npcs
                 .binary_search_by_key(&actor_id, |npc| npc.spawn.actor_id)
                 .ok()?;
             let npc = &npcs[index];
-            self.season_shown(npc, now_ms)
-                .then(|| u32::try_from(npc.spawn.model_id).ok())
-                .flatten()
+            self.season_shown(npc, now_ms).then_some(())?;
+            Some((u32::try_from(npc.spawn.model_id).ok()?, zone, npc.position))
         })
     }
 
@@ -1119,6 +1381,13 @@ impl NpcVisibility {
             .find(|npc| npc.spawn.actor_id == actor_id && self.season_shown(npc, now_ms))
     }
 
+    /// Validate an open-world prop independently of today's season. A bound body
+    /// can also serve as a prop only for a compatible regional interaction.
+    pub(crate) fn has_world_prop(&self, guid: u64, accepts_key: impl FnOnce(u64) -> bool) -> bool {
+        self.passive_row(OPEN_WORLD_ZONE, guid).is_some()
+            && self.content_keys.get(&guid).is_none_or(|&key| accepts_key(key))
+    }
+
     /// Where a content actor stands, for click reach checks. Excluded and removed actors have
     /// no position.
     pub fn actor_position(&self, actor_id: u64) -> Option<[f32; 3]> {
@@ -1131,16 +1400,64 @@ impl NpcVisibility {
         &self,
         actor_id: u64,
     ) -> Option<(npc_presentation::Click, [f32; 3], Option<String>, u64)> {
-        let npc = self.shown(actor_id)?;
-        Some((npc.click?, npc.position, npc.name.clone(), npc.picked_until_ms))
+        // A stale click still needs its cooldown answer, not another reward.
+        let npc = self.passive_row(OPEN_WORLD_ZONE, actor_id)?;
+        if !self.season_shown(npc, self.season_now_ms()) {
+            return None;
+        }
+        let until = self.picked_until.get(&actor_id).map_or(0, |end| end.session_ms);
+        Some((npc.click?, npc.position, npc.name.clone(), until))
     }
 
-    /// Mark this player's harvest of a dressing actor spent until `until_ms` (session ms).
+    /// Temporarily hide a dressing actor for this session only.
     pub fn pick(&mut self, actor_id: u64, until_ms: u64) {
-        let npcs = Arc::make_mut(&mut self.by_zone).values_mut().flatten();
-        for npc in npcs.filter(|npc| npc.spawn.actor_id == actor_id) {
-            npc.picked_until_ms = until_ms;
+        self.mark_picked(actor_id, until_ms, None);
+    }
+
+    fn mark_picked(&mut self, actor_id: u64, session_ms: u64, unix_ms: Option<u64>) {
+        Arc::make_mut(&mut self.picked_until).insert(actor_id, PickDeadline { session_ms, unix_ms });
+        self.revision = self.revision.wrapping_add(1);
+    }
+
+    pub(crate) fn harvest_plant(&mut self, guid: u64, now_ms: u64, seconds: u32) {
+        let delay = u64::from(seconds) * 1_000;
+        let expiry = self.season_now_ms().saturating_add(delay);
+        self.mark_picked(guid, now_ms.saturating_add(delay), Some(expiry));
+    }
+
+    pub(crate) fn plant_regrowth(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
+        self.picked_until.iter().filter_map(|(&guid, end)| end.unix_ms.map(|ms| (guid, ms)))
+    }
+
+    /// Rebase once at login. The saved clock may be ahead, or the actor may have
+    /// changed since logout; never hide anything beyond its current harvest window.
+    pub(crate) fn resume_plants(&mut self, saved: BTreeMap<u64, u64>, now_ms: u64) {
+        let unix_ms = self.season_now_ms();
+        for (guid, expiry) in saved {
+            let Some(click) = self.passive_row(OPEN_WORLD_ZONE, guid).and_then(|row| row.click) else {
+                continue;
+            };
+            if click.item_id.is_none() || self.content_keys.contains_key(&guid) {
+                continue;
+            }
+            let remaining = expiry.saturating_sub(unix_ms).min(u64::from(click.regrow_seconds) * 1_000);
+            if remaining > 0 {
+                self.mark_picked(guid, now_ms.saturating_add(remaining), Some(unix_ms + remaining));
+            }
         }
+    }
+
+    pub(crate) fn plant_spent(&self, guid: u64) -> bool {
+        self.picked_until.contains_key(&guid)
+    }
+
+    pub(crate) fn regrow_plants(&mut self, now_ms: u64) -> bool {
+        if !self.picked_until.values().any(|end| end.session_ms <= now_ms) {
+            return false;
+        }
+        Arc::make_mut(&mut self.picked_until).retain(|_, end| end.session_ms > now_ms);
+        self.revision = self.revision.wrapping_add(1);
+        true
     }
 
     /// F3: the nameplate text id and position of a shown actor (a Station Cash display is known
@@ -1150,7 +1467,7 @@ impl NpcVisibility {
     }
 
     fn shown(&self, actor_id: u64) -> Option<&VisibleNpc> {
-        if self.excluded.contains(&actor_id) {
+        if self.excluded.contains(&actor_id) || self.plant_spent(actor_id) {
             return None;
         }
         self.find_actor(actor_id)
@@ -1198,8 +1515,15 @@ impl NpcVisibility {
     /// A shown actor's content key. An excluded actor, or one whose season is over, has none:
     /// a client cannot interact with an actor the server is not drawing.
     pub fn content_key(&self, runtime_guid: u64) -> Option<u64> {
-        self.shown(runtime_guid)
-            .and_then(|_| self.content_keys.get(&runtime_guid).copied())
+        self.interaction_actor(runtime_guid).map(|(key, _)| key)
+    }
+
+    /// Bind the menu and its reach to the same shown body, including any placement
+    /// offset or terrain correction relative to the regional catalogue.
+    pub(crate) fn interaction_actor(&self, runtime_guid: u64) -> Option<(u64, [f32; 3])> {
+        let key = *self.content_keys.get(&runtime_guid)?;
+        let (_, _, at) = self.model_location(runtime_guid)?;
+        Some((key, at))
     }
 
     /// The actors this tracker has sent and not removed (empty in shared mode).
@@ -1213,6 +1537,14 @@ impl NpcVisibility {
         &'a self,
         guids: &'a BTreeSet<u64>,
     ) -> impl Iterator<Item = (u64, u64, i32)> + 'a {
+        self.marker_candidates(guids).filter_map(|(guid, key, name)| Some((guid, key?, name)))
+    }
+
+    /// Seasonal assignments can mark an ambient body without giving it a permanent menu.
+    pub(crate) fn marker_candidates<'a>(
+        &'a self,
+        guids: &'a BTreeSet<u64>,
+    ) -> impl Iterator<Item = (u64, Option<u64>, i32)> + 'a {
         let now_ms = self.season_now_ms();
         let shown = self.by_zone.values().flatten();
         shown
@@ -1221,13 +1553,9 @@ impl NpcVisibility {
                     && !self.excluded.contains(&npc.spawn.actor_id)
                     && self.season_shown(npc, now_ms)
             })
-            .filter_map(move |npc| {
+            .map(move |npc| {
                 let guid = npc.spawn.actor_id;
-                Some((
-                    guid,
-                    *self.content_keys.get(&guid)?,
-                    npc.spawn.name_string_id,
-                ))
+                (guid, self.content_keys.get(&guid).copied(), npc.spawn.name_string_id)
             })
     }
 
@@ -1261,7 +1589,7 @@ impl NpcVisibility {
             .into_iter()
             .flatten()
             .filter(|npc| {
-                !self.excluded.contains(&npc.spawn.actor_id) && self.season_shown(npc, now_ms)
+                self.passive_shown(npc, now_ms)
             })
             .map(|npc| {
                 crate::dev_teleport::Target::content_npc(
@@ -1284,12 +1612,12 @@ impl NpcVisibility {
         &mut self,
         zone_id: u32,
         position: [f32; 3],
-        in_house: bool,
+        private_scene: bool,
     ) -> io::Result<Vec<Vec<u8>>> {
         if !position.iter().all(|value| value.is_finite()) {
             return Err(invalid("NPC visibility position is not finite"));
         }
-        if self.shared && (!in_house || zone_id == OPEN_WORLD_ZONE) {
+        if self.shared && (!private_scene || zone_id == OPEN_WORLD_ZONE) {
             // Re-entering the same property needs fresh actors on the new scene.
             if self.zone_id.take().is_some() {
                 self.visible.clear();
@@ -1309,7 +1637,7 @@ impl NpcVisibility {
             .into_iter()
             .flatten()
             .filter(|npc| {
-                !self.excluded.contains(&npc.spawn.actor_id) && self.season_shown(npc, now_ms)
+                self.passive_shown(npc, now_ms)
             })
             .map(|npc| (distance_squared(position, npc.position), npc))
             .filter(|(distance, _)| *distance <= NPC_VISIBILITY_RADIUS * NPC_VISIBILITY_RADIUS)
@@ -2423,6 +2751,94 @@ mod tests {
             row.kind = InstanceKind::Encounter { encounter_id: 0 };
             world.instances.insert(id, row);
         }
+    }
+
+    fn shared_viewer() -> impl FnMut(&NpcVisibility, f32) -> Vec<Vec<u8>> {
+        let mut known = BTreeSet::new();
+        let mut sent = PassiveDraws::default();
+        move |table, x| {
+            let (kept, mut packets) = sent.reconcile(table, 0, &known);
+            let (wanted, draw) = table.shared_view(0, [x, 0., 0.], &[], &kept).unwrap();
+            let added: Vec<_> = wanted.difference(&kept).copied().collect();
+            sent.commit(Some(table), 0, &wanted, &added);
+            known = wanted;
+            packets.extend(draw);
+            packets
+        }
+    }
+
+    #[test]
+    fn passive_draws_pickup_regrowth_and_presentation_are_local_to_the_node() {
+        let mut table = NpcVisibility::default();
+        let mut view = shared_viewer();
+        let show = |table: &mut NpcVisibility| {
+            table.add_static_actor(2, "Node", 0, 2, [1., 0., 0.], 0);
+        };
+        table.add_static_actor(1, "Board", 0, 1, [0.; 3], 0);
+        show(&mut table);
+        let first = view(&table, 0.);
+        assert_eq!(first.len(), 2);
+        assert!(view(&table, 0.).is_empty());
+        let remove = crate::encounter::SharedFieldState::removal(2);
+        table.remove(2);
+        assert_eq!(view(&table, 0.), [remove.clone()]);
+        show(&mut table);
+        assert_eq!(view(&table, 0.), [first[1].clone()]);
+        show(&mut table);
+        assert!(view(&table, 0.).is_empty(), "same final appearance");
+
+        let cursor = Cursor { id: 3, flag: false };
+        table.set_cursor(2, Some(cursor));
+        let hover = npc_presentation::encode_cursors(&[(2, cursor)]);
+        assert_eq!(
+            view(&table, 0.),
+            [remove.clone(), first[1].clone(), hover.clone()]
+        );
+        let marker = Notification {
+            kind: 6,
+            image_id: 3,
+            state: 0,
+            name_id: 1,
+            subtext_id: -1,
+            hide_overhead: true,
+            enabled: true,
+        };
+        table.set_notifications(2, vec![marker]);
+        let notify = npc_notifications::encode_add(&[(2, marker)]).unwrap();
+        assert_eq!(view(&table, 0.), [remove, first[1].clone(), notify, hover]);
+        assert!(view(&table, 0.).is_empty());
+    }
+
+    #[test]
+    fn passive_draws_placement_reload_redraws_only_the_edited_guid_then_tracks_range() {
+        let mut table = NpcVisibility::default();
+        let mut view = shared_viewer();
+        let mut rows = [1, 2].map(|guid| Placement {
+            guid,
+            model_id: 1,
+            name_string_id: 0,
+            name: None,
+            position: [0.; 3],
+            heading: 0.,
+            scale: 1.,
+            extra: Default::default(),
+        });
+        table.replace_placements(&rows).unwrap();
+        let first = view(&table, 0.);
+        rows[1].position[0] = 60.;
+        table.replace_placements(&rows).unwrap();
+        let moved = view(&table, 0.);
+        assert_eq!(moved.len(), 2);
+        assert_eq!(moved[0], crate::encounter::SharedFieldState::removal(2));
+        assert_eq!(&moved[1][..12], &first[1][..12], "same AddNpc GUID");
+        assert_ne!(moved[1], first[1], "new transform");
+        table.replace_placements(&rows).unwrap();
+        assert!(view(&table, 0.).is_empty());
+        assert_eq!(
+            view(&table, 120.),
+            [crate::encounter::SharedFieldState::removal(1)]
+        );
+        assert_eq!(view(&table, 0.), [first[0].clone()]);
     }
 
     #[test]

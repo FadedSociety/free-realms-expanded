@@ -134,6 +134,80 @@ fn ordered_progress_survives_reload_and_turnin_rewards_only_once() {
 }
 
 #[test]
+fn only_unordered_checkpoints_can_credit_a_goal_past_a_partial_count() {
+    let mut reference = Reference::new();
+    for ordered in [true, false] {
+        reference.content["stages"][0]["ordered"] = json!(ordered);
+        reference.write();
+        let mut engine = reference.engine();
+        accept(&mut engine);
+        engine
+            .on_event(OpeningEvent::ClassSelected { profile_id: 45 })
+            .unwrap();
+        engine.on_interaction(2).unwrap();
+        let mut state = engine.state().clone();
+        state.stages.get_mut(&10).unwrap().counts[2] = 1;
+        let resumed = OpeningEngine::load(&reference.directory, Some(state));
+        if ordered {
+            assert_eq!(resumed.unwrap_err().kind(), std::io::ErrorKind::InvalidData);
+        } else {
+            assert_eq!(resumed.unwrap().state().stages[&10].counts, [1, 1, 1, 0, 0, 0]);
+        }
+    }
+}
+
+#[test]
+fn shipped_cave_resume_points_to_the_next_guide_and_pays_only_at_turnin() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut engine = OpeningEngine::load(&directory, None).unwrap();
+    let intro = &engine.stages()[0];
+    let giver = intro.giver_guid;
+    let OpeningTrigger::Interact { actor_guid: book } = intro.objectives[1].trigger else {
+        panic!("expected the journal interaction");
+    };
+    let approach = |engine: &mut OpeningEngine, guid| {
+        let actor = engine.actors().iter().find(|a| a.guid == guid).unwrap();
+        engine.on_position(actor.zone_id, actor.position).unwrap();
+    };
+    approach(&mut engine, giver);
+    engine.on_interaction(giver).unwrap();
+    engine
+        .on_event(OpeningEvent::ClassSelected { profile_id: 43 })
+        .unwrap();
+    approach(&mut engine, book);
+    engine.on_interaction(book).unwrap();
+    approach(&mut engine, giver);
+    engine.on_interaction(giver).unwrap();
+    engine.on_interaction(giver).unwrap();
+    let cave = engine.active_stage().unwrap();
+    assert_eq!(cave.id, 910002);
+    let turnin = cave.turnin_guid;
+    let reward = cave.reward.clone();
+    let clear = OpeningEvent::DungeonCompleted { encounter_id: 411 };
+    assert!(!engine.handle_command("opening skip").changed);
+    let cleared = engine.on_event(clear).unwrap();
+    assert!(cleared.changed && cleared.rewards.is_empty());
+
+    let mut resumed = OpeningEngine::load(&directory, Some(engine.state().clone())).unwrap();
+    let guide = resumed.actors().iter().find(|a| a.guid == turnin).unwrap();
+    let expected = format!("Guide: {} at ", guide.name);
+    assert!(resumed.status().messages.iter().any(|m| m.starts_with(&expected)));
+    assert!(!resumed.on_event(clear).unwrap().changed);
+    assert!(!resumed.on_interaction(turnin).unwrap().changed);
+    approach(&mut resumed, turnin);
+    let paid = resumed.on_interaction(turnin).unwrap();
+    assert_eq!(paid.rewards, [reward]);
+    assert!(!paid.completed_opening);
+
+    let mut next = OpeningEngine::load(&directory, Some(resumed.state().clone())).unwrap();
+    assert_eq!(next.active_stage().unwrap().id, 910003);
+    approach(&mut next, turnin);
+    let accepted = next.on_interaction(turnin).unwrap();
+    assert!(accepted.changed && accepted.rewards.is_empty());
+    assert!(next.state().stages[&910003].accepted);
+}
+
+#[test]
 fn gathering_requires_correct_job_zone_and_proximity() {
     let reference = Reference::new();
     let mut engine = reference.engine();
@@ -344,7 +418,15 @@ fn private_opening_content_loads_with_all_objectives_and_verified_actor_referenc
     let weapon = stages.iter().find(|s| s["id"] == 910006).unwrap();
     let wolves = stages.iter().find(|s| s["id"] == 910007).unwrap();
     assert_eq!(weapon["reward"]["coins"], 16);
-    assert_eq!(weapon["reward"]["items"], serde_json::json!([[75030, 1]]));
+    // The basic hammer is already in the Brawler kit, not a second turn-in reward.
+    let inventory: serde_json::Value =
+        serde_json::from_slice(&fs::read(directory.join("inventory.json")).unwrap()).unwrap();
+    let hammers: u64 = inventory["initial_state"]["items"]
+        .as_array().unwrap().iter().filter(|item| item["definition_id"] == 75030)
+        .map(|item| item["count"].as_u64().unwrap()).sum();
+    assert_eq!(hammers, 1);
+    assert_eq!(weapon["reward"]["items"], serde_json::json!([]));
+    assert_eq!(wolves["objectives"][1]["trigger"]["definition_id"], 30280);
     assert_eq!(wolves["title"], "Fighting off the Pack");
     assert_eq!(wolves["reward"]["coins"], 18);
     assert_eq!(wolves["objectives"][2]["required"], 5);

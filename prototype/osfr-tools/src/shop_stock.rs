@@ -9,8 +9,14 @@
 //! to one run of its event, named by the instant that run ends (`EventCalendar::running_until`;
 //! 0 for a run held on by hand, or a row with no event). The next run has a new name, so the
 //! counter starts again at zero when the event next starts.
-use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, io, path::Path};
+use crate::station_cash::{OrderRecord, Wallet};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use std::{
+    cmp::Reverse,
+    collections::{BTreeMap, BTreeSet},
+    io::{self, Read},
+    path::{Path, PathBuf},
+};
 
 pub const FILE: &str = "shop-stock.json";
 /// (R) Bounds the file read into memory: one counter and one entry per buyer per group.
@@ -70,22 +76,95 @@ impl Default for Ledger {
     }
 }
 
+fn read_counters<T: Default + DeserializeOwned>(path: &Path) -> io::Result<T> {
+    let file = match std::fs::File::open(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(T::default()),
+        other => other?,
+    };
+    let meta = file.metadata()?;
+    if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "shop counters file is not a bounded regular file",
+        ));
+    }
+    let mut bytes = Vec::with_capacity(meta.len() as usize);
+    file.take(MAX_FILE_BYTES + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(io::Error::other("shop counters exceed the file limit"));
+    }
+    serde_json::from_slice(&bytes).map_err(io::Error::other)
+}
+
+// Stock reservations can be rolled back and shared by many variants. They are not sales.
+// This separate, non-authoritative projection stores only store -> bundle -> paid units.
+type MarketplaceSales = BTreeMap<u32, BTreeMap<u32, u64>>;
+
+fn sales_path() -> Option<PathBuf> {
+    crate::redeem_codes::store().map(|path| path.with_file_name("marketplace-sales.json"))
+}
+
+fn paid_orders<'a>(
+    before: &[OrderRecord],
+    after: &'a [OrderRecord],
+) -> impl Iterator<Item = &'a OrderRecord> {
+    // Match the wallet's replay key, not just the tracking id (it restarts with the client).
+    let mut seen: BTreeSet<_> = before.iter().map(OrderRecord::replay_key).collect();
+    after.iter().filter(move |r| r.is_valid() && seen.insert(r.replay_key()))
+}
+
+/// Called only after the wallet and grant have reached the same durable character snapshot.
+/// A replay-window eviction never decrements sales or recounts the surviving receipts.
+pub(crate) fn publish_sales(before: Option<&Wallet>, after: &Wallet) -> io::Result<()> {
+    let previous = before.map_or(&[][..], |wallet| wallet.orders.as_slice());
+    if after.orders.is_empty() || previous.last() == after.orders.last() {
+        return Ok(());
+    }
+    let Some(path) = sales_path() else {
+        return Ok(());
+    };
+    let mut orders = paid_orders(previous, &after.orders).peekable();
+    if orders.peek().is_none() {
+        return Ok(());
+    }
+    let _lock = crate::account_store::AccountStoreLock::acquire_within(
+        &path,
+        crate::account_store::STAFF_LOCK_WAIT,
+    )?;
+    let mut sales: MarketplaceSales = read_counters(&path)?;
+    for order in orders {
+        let store = sales.entry(order.store_id).or_default();
+        let count = store.entry(order.bundle_id).or_default();
+        *count = count.saturating_add(1);
+    }
+    let bytes = serde_json::to_vec(&sales).map_err(io::Error::other)?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(io::Error::other("Marketplace sales exceed the shop file limit"));
+    }
+    crate::character_store::replace_bytes(&path, &bytes)
+}
+
+/// Each accepted order buys exactly one bundle, even when the bundle delivers many pieces.
+pub(crate) fn ranked_bundles(store: u32, wallet: &Wallet) -> io::Result<Vec<(u32, u64)>> {
+    let counts = if let Some(path) = sales_path() {
+        read_counters::<MarketplaceSales>(&path)?.remove(&store).unwrap_or_default()
+    } else {
+        // Solo (no account store) has only the local character's retained paid receipts.
+        let mut counts = BTreeMap::new();
+        for order in paid_orders(&[], &wallet.orders).filter(|order| order.store_id == store) {
+            *counts.entry(order.bundle_id).or_default() += 1;
+        }
+        counts
+    };
+    let mut ranked: Vec<_> = counts.into_iter().filter(|&(_, n)| n != 0).collect();
+    ranked.sort_unstable_by_key(|&(id, n)| (Reverse(n), id));
+    Ok(ranked)
+}
+
 impl Ledger {
     /// The realm's counters; a missing file is an empty ledger.
     pub fn load(path: &Path) -> io::Result<Self> {
-        match std::fs::metadata(path) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Self::default()),
-            Err(error) => return Err(error),
-            Ok(meta) if !meta.is_file() || meta.len() > MAX_FILE_BYTES => {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "shop stock file is not a bounded regular file",
-                ));
-            }
-            Ok(_) => {}
-        }
-        let ledger: Self =
-            serde_json::from_slice(&std::fs::read(path)?).map_err(io::Error::other)?;
+        let ledger: Self = read_counters(path)?;
         if ledger.schema_version != 1 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -171,6 +250,28 @@ mod tests {
             per_event,
             per_player,
         }
+    }
+
+    #[test]
+    fn replay_window_rotation_does_not_resell_retained_receipts() {
+        let receipt = |tracking_id| OrderRecord {
+            tracking_id,
+            store_id: 1,
+            bundle_id: 81,
+            quantity: 1,
+            tint: 0,
+            total: 50,
+        };
+        let before = [receipt(1), receipt(2)];
+        let after = [
+            receipt(2),
+            receipt(3),
+            receipt(3),
+            OrderRecord { total: 0, ..receipt(4) },
+            OrderRecord { quantity: 2, ..receipt(5) },
+        ];
+        let fresh: Vec<_> = paid_orders(&before, &after).map(|r| r.tracking_id).collect();
+        assert_eq!(fresh, [3]);
     }
 
     #[test]

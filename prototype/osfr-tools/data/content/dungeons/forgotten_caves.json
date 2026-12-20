@@ -11,25 +11,14 @@
           {
             "id": "main",
             "goals": [
-              {
-                "kind": "fight_goal",
-                "id": 1,
-                "fight_id": 13019,
-                "goal": "main",
-                "count": 1,
-                "source": [
-                  {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/13019.json goal 'main' (scripts/dungeon_fights.py)"
-                  }
-                ]
-              }
+              {"kind": "fight_goal", "id": 1, "fight_id": 13019, "goal": "main", "count": 1, "source": [{"kind": "reconstructed", "evidence": "(R) fights/13019.json goal 'main' (scripts/dungeon_fights.py)"}]},
+              {"kind": "fight_goal", "id": 2, "fight_id": 13019, "goal": "bonus", "count": 1, "source": [{"kind": "video", "evidence": "9PaDndxPGb0 6–282 s: Petulia takes six samples to complete the escort."}]}
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/13019.json (scripts/dungeon_fights.py); not mapped: bonus 'Escort Archmage Petulia.' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/13019.json: defeat Amoranth and optionally escort Archmage Petulia to all six braziers."
               }
             ]
           }
@@ -301,16 +290,7 @@
             }
           ]
         },
-        "instance_scene_name": {
-          "value": null,
-          "reason": "No exact client instance scene name is stated; scripted cutscene labels do not map an instance scene.",
-          "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) notes/Build Guides/Content/Dungeons/Forgotten Caves.md has no exact instance scene-name field."
-            }
-          ]
-        },
+        "instance_scene_name": {"value": "sg_changeling_caverns", "reason": null, "source": [{"kind": "reconstructed", "evidence": "(R) 9PaDndxPGb0 6–250 s: seven radar crops match the eastern entrance, western loop and southern Amoranth chamber on the original cave floor, not the return variant."}]},
         "goals": {
           "value": [
             {

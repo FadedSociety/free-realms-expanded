@@ -95,12 +95,13 @@ fn public_reply(inner: &[u8]) -> bool {
             .get(offset..offset + 8)
             .and_then(|bytes| bytes.try_into().ok())
             .map(u64::from_le_bytes)
-            .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor))
+            .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
+                && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
 }
 
-/// 32/7 carries the targeted member's own health and hit feedback; only that member gets it.
-fn private_hit(inner: &[u8]) -> bool {
-    inner.starts_with(&[32, 0, 7, 0])
+/// A member's own hit feedback is private. A wolf biting a shared NPC is not.
+fn private_hit(inner: &[u8], member: u64) -> bool {
+    inner.starts_with(&[32, 0, 7, 0]) && inner.get(20..28) == Some(&member.to_le_bytes())
 }
 
 // A counterattack can change shared enemies. The public queue already includes the defender.
@@ -300,7 +301,7 @@ fn tick_arena(
                         continue;
                     };
                     for reply in replies {
-                        if private_hit(&reply) {
+                        if private_hit(&reply, guid) {
                             private
                                 .entry(*key)
                                 .or_default()
@@ -421,6 +422,13 @@ mod public_reply_tests {
     }
 
     #[test]
+    fn flock_hits_are_visible_to_both_members_but_player_hits_are_private() {
+        let sheep = 0x4f50_454e_0000_0007;
+        assert!(!private_hit(&packet([32, 0, 7, 0], 16, sheep), 77));
+        assert!(private_hit(&packet([32, 0, 7, 0], 16, 77), 77));
+    }
+
+    #[test]
     fn counterattack_shares_enemy_updates_once_but_not_defender_feedback() {
         let enemy = 0x4f50_454e_0000_0007;
         let hit = packet([32, 0, 7, 0], 0, 1);
@@ -442,6 +450,23 @@ mod public_reply_tests {
             assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
             assert!(!public_reply(&packet(head, pad, pickup)), "pickup {head:?}");
         }
+    }
+
+    #[test]
+    fn a_members_escort_and_egg_are_not_arena_actors() {
+        let acade = 9_500_000_546;
+        let egg = 0x4e4f_4403_0000_002a;
+        let remove = packet([35, 0, 3, 0], 2, acade);
+        let mut public = Vec::new();
+        let mut private = Vec::new();
+        route_damage_replies(&[remove], &mut private, &mut public);
+        assert_eq!(private.len(), 1, "only the knocked-out Medic loses the escort");
+        assert!(public.is_empty());
+        assert!(!public_reply(&packet([35, 0, 3, 0], 2, egg)));
+        assert!(!public_reply(&packet([35, 0, 8, 0], 0, acade)));
+        let step = osfr_tools::world_events::piece_052::movement_packet;
+        assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
+        assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
     }
 
     #[test]

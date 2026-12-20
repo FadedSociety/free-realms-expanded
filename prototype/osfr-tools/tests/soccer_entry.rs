@@ -11,6 +11,7 @@ use osfr_tools::{
     game_store,
     gameplay::Gameplay,
     gateway::{Gateway, GatewayOutcome},
+    hosted_table::HostedTable,
     progression_extras,
     rewards::{ItemGrant, RewardDisplay, RewardGrant},
     soccer_entry,
@@ -446,6 +447,10 @@ fn enter_world(fixture: &Fixture, xp: u32, ticket: &str) -> Gateway {
 
 /// `enter_world` with more jobs unlocked (the Adventurer is always active).
 fn enter_world_with(fixture: &Fixture, xp: u32, ticket: &str, unlocked: &[i32]) -> Gateway {
+    enter_world_as(fixture, xp, ticket, unlocked, GUID)
+}
+
+fn enter_world_as(fixture: &Fixture, xp: u32, ticket: &str, unlocked: &[i32], guid: u64) -> Gateway {
     let mut state = Gameplay::load(&fixture.0, None).unwrap().state();
     let profiles = state.profiles.as_mut().unwrap();
     profiles.active = 1;
@@ -455,7 +460,7 @@ fn enter_world_with(fixture: &Fixture, xp: u32, ticket: &str, unlocked: &[i32]) 
 
     let reference = reference_dir();
     let version = client_version(&reference);
-    let character = fixture.character();
+    let character = CharacterState { guid, ..fixture.character() };
     let mut gateway =
         Gateway::load_gameplay(&reference, character.clone(), &fixture.0, Some(state)).unwrap();
     gateway.set_dev_tools(false);
@@ -472,6 +477,99 @@ fn enter_world_with(fixture: &Fixture, xp: u32, ticket: &str, unlocked: &[i32]) 
     gateway_send(&mut gateway, &13u16.to_le_bytes(), 100);
     gateway_send(&mut gateway, &10u16.to_le_bytes(), 200);
     gateway
+}
+
+/// The same loan, commit and release order as the shared gateway.
+fn room_action(
+    table: &mut HostedTable,
+    gateway: &mut Gateway,
+    at: u64,
+    packet: Option<&[u8]>,
+) -> (Vec<Vec<u8>>, Vec<osfr_tools::chess::ChessMessage>) {
+    gateway.lend_table(table.clone());
+    let out = match packet {
+        None => gateway.tick_at(at).unwrap(),
+        Some(inner) => gateway_send(gateway, inner, at),
+    };
+    let (mut returned, relay) = gateway.reclaim_table().unwrap();
+    if gateway.hosted_table().is_none() {
+        returned.forfeit(gateway.state().guid).unwrap();
+        returned.release(gateway.state().guid);
+    }
+    *table = returned;
+    (gateway_inner(&out), relay)
+}
+
+#[test]
+fn two_soccer_seats_share_one_clock_but_settle_and_return_independently() {
+    let fixture = Fixture::new();
+    let mut content: serde_json::Value = serde_json::from_str(include_str!("../data/content/soccer.json")).unwrap();
+    content["match_config"]["half_seconds"] = json!(0.25);
+    fs::write(fixture.0.join("soccer.json"), serde_json::to_vec(&content).unwrap()).unwrap();
+    let mut home = enter_world_as(&fixture, 0, "soccer-home", &[], GUID);
+    let mut away = enter_world_as(&fixture, 0, "soccer-away", &[], GUID + 1);
+    let (before, other) = (home.state().clone(), away.state().clone());
+    let balances = [coins(&home), coins(&away)];
+    let table = home.host_soccer(10, &[(17, 31)], &[GUID, GUID + 1]).unwrap();
+    let zone = table.scene_id();
+    home.sit_soccer(&table);
+    away.sit_soccer(&table);
+    let mut table = HostedTable::Soccer(Box::new(table));
+    let enter = |table: &mut HostedTable, gateway: &mut Gateway| {
+        room_action(table, gateway, 1_000, None);
+        assert_eq!(gateway.state().zone_id, zone);
+        assert_eq!(gateway.runtime_zone().unwrap().name, "sh_soccer");
+        room_action(table, gateway, 1_100, Some(&13u16.to_le_bytes()));
+        let loaded = room_action(table, gateway, 1_200, Some(&10u16.to_le_bytes())).0;
+        assert!(loaded.iter().any(|p| p.starts_with(&[39, 0, 17])), "the countdown supplied Go");
+        offer_instance(&loaded)
+    };
+    let a = enter(&mut table, &mut home);
+    assert!(table.watch(1_200).unwrap().is_empty(), "the second seat has not loaded");
+    let b = enter(&mut table, &mut away);
+    assert_ne!(a, b, "separate lifecycle ids");
+    room_action(&mut table, &mut away, 1_300, Some(&lifecycle(6, a)));
+    let kickoff = table.watch(1_450).unwrap();
+    for id in [GUID, GUID + 1] {
+        let mine = || kickoff.iter().filter(move |m| m.player_id == id);
+        assert!(mine().any(|m| m.packet.starts_with(&[76, 0, 23, 0])));
+        assert_eq!(mine().filter(|m| m.packet.starts_with(&[76, 0, 6, 0])).count(), 8);
+        assert_eq!(mine().filter(|m| m.packet.starts_with(&[35, 0, 2, 0])).count(), 6,
+            "only AI actors receive NPC bodies");
+    }
+    assert!(table.watch(1_450).unwrap().is_empty());
+    let at = home.state().position;
+    let (_, forged) = room_action(&mut table, &mut home, 1_451, Some(&position(GUID + 1, at)));
+    assert!(forged.is_empty());
+    let (_, pose) = room_action(&mut table, &mut home, 1_452, Some(&position(GUID, at)));
+    assert!(pose.iter().any(|m| m.player_id == GUID + 1 && m.packet.starts_with(&[76, 0, 1, 0])));
+    assert!(pose.iter().all(|m| m.player_id != GUID));
+    table.watch(1_700).unwrap();
+    table.watch(11_700).unwrap();
+    table.watch(11_950).unwrap();
+    let HostedTable::Soccer(game) = &table else { unreachable!() };
+    assert_eq!(game.service().elapsed(), 0.5);
+    assert_eq!(game.service().score(), [0, 0]);
+
+    let (result, relay) = room_action(&mut table, &mut home, 12_000, None);
+    assert!(result.iter().any(|p| p.starts_with(&[39, 0, 18]) && p.get(15) == Some(&0)));
+    assert!(relay.is_empty(), "no private rewards in the peer feed");
+    assert_eq!(coins(&home), balances[0] + 5);
+    assert_eq!(coins(&away), balances[1]);
+    room_action(&mut table, &mut home, 12_050, None);
+    assert_eq!(coins(&home), balances[0] + 5);
+    room_action(&mut table, &mut home, 12_100, Some(&[26, 0, 42, 0]));
+    assert_eq!(home.state().position, before.position);
+    assert_eq!(home.state().zone_id, before.zone_id);
+    assert!(home.hosted_table().is_none());
+    assert!(table.seated(GUID + 1));
+    assert_eq!(away.state().zone_id, zone);
+    room_action(&mut table, &mut away, 12_150, None);
+    assert_eq!(coins(&away), balances[1] + 5);
+    room_action(&mut table, &mut away, 12_200, Some(&[26, 0, 42, 0]));
+    assert_eq!(away.state().position, other.position);
+    assert_eq!(away.state().zone_id, other.zone_id);
+    assert!(table.all_settled());
 }
 
 /// Portal Play through Loaded: returns the offered lifecycle instance id and

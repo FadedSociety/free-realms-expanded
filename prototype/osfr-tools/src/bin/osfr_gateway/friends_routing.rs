@@ -13,6 +13,9 @@
 //! a bad flag, an empty or trailing name) is dropped with no reply.
 use super::*;
 use osfr_tools::account_store::AccountStore;
+use osfr_tools::guilds::{GuildRequest, decode_request};
+use osfr_tools::players::PlayerSession;
+use osfr_tools::social_lists::MAX_MAP_COORD;
 use piece_087::{ConfirmStatus, FriendRequest, decode_command};
 use std::sync::Arc;
 use std::time::SystemTime;
@@ -197,6 +200,181 @@ pub(super) fn route(
             .collect(),
     )
 }
+
+fn joined_player(world: &SharedWorld, guid: u64) -> Option<&PlayerSession> {
+    let id = *world.active_sessions.get(&guid)?;
+    let player = world.players.get(id)?;
+    (world.joined.contains(&id) && player.character_guid == guid).then_some(player)
+}
+
+/// Instance ids are allocated, not zone ids. Even two players in the *same* house,
+/// party or battle must not place its coordinates on the public Atlas.
+pub(super) fn public_player<'a>(
+    world: &'a SharedWorld,
+    membership: &World,
+    guid: u64,
+) -> Option<&'a PlayerSession> {
+    let player = joined_player(world, guid)?;
+    let location = membership.player_location(guid)?;
+    (location.ready
+        && !world.players.is_hidden(guid)
+        && player.zone.world_instance_id().ok()? == location.instance_id
+        && membership.public_instance(player.zone.zone_id) == Some(location.instance_id))
+    .then_some(player)
+}
+
+/// Match the current session as well as the registry row: a reconnect can replace
+/// the session, and a visit must stay private even in a shared, seeded scene.
+pub(super) fn public_session<'a>(
+    world: &'a SharedWorld,
+    membership: &World,
+    sessions: &'a SessionMap,
+    viewer: ZoneInstance,
+    guid: u64,
+) -> Option<(&'a PlayerSession, &'a Session)> {
+    let player = public_player(world, membership, guid)?;
+    let target = sessions.get(world.session_keys.get(&player.session_id)?)?;
+    (player.zone == viewer
+        && target.id == player.session_id
+        && target.character_guid == guid
+        && target.selected_character
+        && target.gateway.is_world_loaded()
+        && target.gateway.state().guid == guid
+        && target.gateway.state().zone_id == viewer.zone_id
+        && target.gateway.visiting_house().is_none())
+    .then_some((player, target))
+}
+
+fn map_spot(player: &PlayerSession, hidden: bool) -> MapSpot {
+    MapSpot {
+        zone_id: player.zone.zone_id,
+        instance_id: player.zone.instance_id,
+        in_battle: hidden,
+        x: player.position[0],
+        z: player.position[2],
+    }
+}
+
+/// 26/21 and 129/15 use the same public scope, independent of nearby actor streaming.
+/// Group pings (40/16) still use the group's actual instance, including private ones.
+pub(super) fn route_location(
+    session: &Session,
+    inner: &[u8],
+    world: &mut SharedWorld,
+    membership: &World,
+    sessions: &SessionMap,
+    viewer: impl FnOnce() -> Option<ZoneInstance>,
+) -> Option<Vec<Delivery>> {
+    let me = session.character_guid;
+    let messages = match parse_location_request(inner) {
+        Some(LocationRequest::ChangingJob(changing)) => world.social.group_changing_job(me, changing),
+        Some(LocationRequest::MapPing { x, z }) => world.social.group_map_ping(me, x, z, |guid| {
+            Some(map_spot(joined_player(world, guid)?, false))
+        }),
+        None if !inner.starts_with(&[129, 0, 15, 0]) => return None,
+        request => {
+            let Some(viewer) = viewer().filter(|zone| {
+                joined_player(world, me)
+                    .is_some_and(|player| player.session_id == session.id && player.zone == *zone)
+            }) else {
+                return Some(Vec::new());
+            };
+            let public = public_player(world, membership, me);
+            let visible = |guid| {
+                public?;
+                public_session(world, membership, sessions, viewer, guid).map(|(player, _)| player)
+            };
+            let bytes = if request == Some(LocationRequest::FriendPositions) {
+                // The social service enforces mutuality, online status and both ignores.
+                world
+                    .social
+                    .friend_positions(me, |guid| {
+                        let placed = if guid == me { public } else { visible(guid) };
+                        match placed {
+                            Some(player) => Some(map_spot(player, false)),
+                            None => Some(map_spot(joined_player(world, guid)?, true)),
+                        }
+                    })
+                    .ok()
+                    .flatten()
+                    .map(|message| message.bytes)
+            } else {
+                guild_locations(me, inner, world, |guid| {
+                    let player = visible(guid)?;
+                    Some([player.position[0], player.position[2]])
+                })
+            };
+            return Some(
+                bytes
+                    .into_iter()
+                    .map(|packet| Delivery {
+                        recipient: session.id,
+                        bytes: wrap_application(&packet),
+                    })
+                    .collect(),
+            );
+        }
+    };
+    Some(
+        messages
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|message| world.social_delivery(message))
+            .collect(),
+    )
+}
+
+/// Native 129/25 reader `00b1d370` -> `00b1c770` -> `00b1bdb0` -> `00b1a010`.
+/// Unlike 74/5, even a hidden entry consumes both floats. Atlas:UpdateGuildMemberLocations
+/// uses the encounter flag to remove the previous marker.
+fn guild_locations(
+    me: u64,
+    inner: &[u8],
+    world: &SharedWorld,
+    position: impl Fn(u64) -> Option<[f32; 2]>,
+) -> Option<Vec<u8>> {
+    let GuildRequest::MemberLocationRequest {
+        guild_guid,
+        mut character_guids,
+    } = decode_request(inner).ok()?
+    else {
+        return None;
+    };
+    let guild = world.guilds.store().guild(guild_guid)?;
+    if !guild.members.contains_key(&me) || character_guids.contains(&0) {
+        return None;
+    }
+    character_guids.sort_unstable();
+    let mut bytes = Vec::with_capacity(16 + 17 * character_guids.len().min(guild.members.len()));
+    bytes.extend_from_slice(&[129, 0, 25, 0]);
+    bytes.extend_from_slice(&guild_guid.to_le_bytes());
+    bytes.extend_from_slice(&0u32.to_le_bytes());
+    let mut count = 0u32;
+    for &guid in guild.members.keys() {
+        if guid == me || character_guids.binary_search(&guid).is_err() {
+            continue;
+        }
+        let location = (!world.social.ignores_either(me, guid))
+            .then(|| position(guid))
+            .flatten()
+            .filter(|at| at.iter().all(|v| v.abs() <= MAX_MAP_COORD as f32));
+        bytes.extend_from_slice(&guid.to_le_bytes());
+        bytes.push(u8::from(location.is_none()));
+        bytes.extend(
+            location
+                .unwrap_or_default()
+                .into_iter()
+                .flat_map(f32::to_le_bytes),
+        );
+        count += 1;
+    }
+    bytes[12..16].copy_from_slice(&count.to_le_bytes());
+    Some(bytes)
+}
+
+#[cfg(test)]
+#[path = "map_privacy_tests.rs"]
+mod map_privacy_tests;
 
 /// The one character shown as `display` (case-insensitive, as `realm move` reads a name):
 /// a live identity first, then the account store.

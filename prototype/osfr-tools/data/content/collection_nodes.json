@@ -5,7 +5,10 @@
     "license": "AGPL data rows only, no code copied (Sanctuary LICENSE is AGPL-3.0)",
     "node_tables": "src/Resources/CollectionNodeTypes.json and src/Resources/CollectionNodePools.json",
     "spawn_tables": "src/Resources/CollectionNodeSpawns/1/*.json; briarwood-mushrooms and briarwood-mushrooms-rare excluded (Legacy harvest_nodes.json holds those 76 hardpoints)",
-    "counts": "14 types, 36 pools, 909 spawns, 2209 drop rows, 1210 distinct drop items, 89 entry-only rows",
+    "import_counts": "14 types, 36 pools, 909 spawns, 2209 drop rows, 1210 distinct drop items, 89 entry-only rows",
+    "common_materials": "Fanbyte fr_collection_*_Stories and the six class weapon Materials pages: common in battle as that job. Catalogue sets 196/197, 199/200, 231/232, 213/214, 216/217, 225/226. (R) Equal chances, excluding the Stories reward. Entry 1615 has two same-name items: credit the entry directly.",
+    "job_materials": "Fanbyte fr_collection_*Magical*Essences: Archer c840456e, Brawler d59db5de, Medic bb8e4bca, Ninja 988c7e07, Warrior ba2a9090, Wizard 185a1964. Only in battle as that job. collection_catalogue.json sets 218, 227, 201, 198, 215, 233 and release item-table.json. (R) Equal chances among direct drops; exclude each preceding Materials completion reward (23750, 23819, 23613, 23587, 23724, 23868), already awarded via the catalogue chain.",
+    "material_rooms": "(R) One personal claim per hardpoint per battle instance, retained on relog. game_id identifies the fight, zone_definition_id the scene, respawn_seconds 0 means no timed regrowth. Locations fit video landmarks; these crates are not coin chests.",
     "client_models": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt; every ModelId found",
     "client_effects": "lab/working/OSFR.Client/OSFR Client/Resources/ActorCompositeEffectDefinitions.xml; every CompositeEffectId and ExtraCompositeEffectIds id found",
     "client_cursor": "lab/working/OSFR.Client/OSFR Client/Resources/Cursors.txt line 20: 18^cursor_interaction_harvesting.cur",
@@ -366,6 +369,207 @@
         "placement_y_offset": "community_policy_R"
       },
       "sub_text_name_id": -2118222202
+    },
+    {
+      "key": "common-materials",
+      "name": "Common Collection Materials",
+      "model_id": 710,
+      "scale": 1,
+      "composite_effect_id": 5742,
+      "interact_range": 7,
+      "cursor_id": 18,
+      "placement_y_offset": 0,
+      "hide_nameplate": false,
+      "job_materials": {
+        "2": {
+          "model_id": 710,
+          "name_id": 76703,
+          "drop_table": [
+            {"item_definition_id": 23571, "weight": 1},
+            {"item_definition_id": 23572, "weight": 1},
+            {"item_definition_id": 23573, "weight": 1},
+            {"item_definition_id": 23574, "weight": 1},
+            {"item_definition_id": 23575, "weight": 1},
+            {"item_definition_id": 23576, "weight": 1},
+            {"item_definition_id": 23577, "weight": 1},
+            {"item_definition_id": 23578, "weight": 1},
+            {"item_definition_id": 23580, "weight": 1},
+            {"item_definition_id": 23581, "weight": 1},
+            {"item_definition_id": 23582, "weight": 1},
+            {"item_definition_id": 23583, "weight": 1},
+            {"item_definition_id": 23584, "weight": 1},
+            {"item_definition_id": 23585, "weight": 1},
+            {"item_definition_id": 23586, "weight": 1}
+          ]
+        },
+        "11": {
+          "model_id": 706,
+          "name_id": 76705,
+          "drop_table": [
+            {"item_definition_id": 23595, "weight": 1},
+            {"item_definition_id": 23596, "weight": 1},
+            {"item_definition_id": 23597, "weight": 1},
+            {"item_definition_id": 23598, "weight": 1},
+            {"item_definition_id": 23599, "weight": 1},
+            {"item_definition_id": 23600, "weight": 1},
+            {"item_definition_id": 23601, "weight": 1},
+            {"item_definition_id": 23602, "weight": 1},
+            {"item_definition_id": 23603, "weight": 1},
+            {"item_definition_id": 23604, "weight": 1},
+            {"item_definition_id": 23605, "weight": 1},
+            {"item_definition_id": 23606, "weight": 1},
+            {"item_definition_id": 23607, "weight": 1},
+            {"item_definition_id": 23608, "weight": 1},
+            {"item_definition_id": 23609, "weight": 1}
+          ]
+        },
+        "12": {
+          "model_id": 718,
+          "name_id": 76725,
+          "drop_table": [
+            {"item_definition_id": 23851, "weight": 1},
+            {"item_definition_id": 23852, "weight": 1},
+            {"item_definition_id": 23853, "weight": 1},
+            {"item_definition_id": 23854, "weight": 1},
+            {"item_definition_id": 23855, "weight": 1},
+            {"item_definition_id": 23856, "weight": 1},
+            {"item_definition_id": 23857, "weight": 1},
+            {"item_definition_id": 23858, "weight": 1},
+            {"item_definition_id": 23860, "weight": 1},
+            {"item_definition_id": 23861, "weight": 1},
+            {"item_definition_id": 23862, "weight": 1},
+            {"item_definition_id": 23863, "weight": 1},
+            {"item_definition_id": 23864, "weight": 1},
+            {"item_definition_id": 23865, "weight": 1},
+            {"item_definition_id": 23866, "weight": 1}
+          ]
+        },
+        "32": {
+          "model_id": 716,
+          "name_id": 76711,
+          "drop_table": [
+            {"item_definition_id": 23707, "weight": 1},
+            {"item_definition_id": 23708, "weight": 1},
+            {"item_definition_id": 23709, "weight": 1},
+            {"item_definition_id": 23710, "weight": 1},
+            {"item_definition_id": 23711, "weight": 1},
+            {"item_definition_id": 23712, "weight": 1},
+            {"item_definition_id": 23713, "weight": 1},
+            {"item_definition_id": 23714, "weight": 1},
+            {"item_definition_id": 23716, "weight": 1},
+            {"item_definition_id": 23717, "weight": 1},
+            {"item_definition_id": 23718, "weight": 1}
+          ]
+        },
+        "35": {
+          "model_id": 696,
+          "name_id": 76715,
+          "drop_table": [
+            {"item_definition_id": 23731, "weight": 1},
+            {"item_definition_id": 23732, "weight": 1},
+            {"item_definition_id": 23733, "weight": 1},
+            {"item_definition_id": 23734, "weight": 1},
+            {"item_definition_id": 23735, "weight": 1},
+            {"item_definition_id": 23736, "weight": 1},
+            {"item_definition_id": 23737, "weight": 1},
+            {"item_definition_id": 23738, "weight": 1},
+            {"item_definition_id": 0, "collection_entry_id": 1615, "weight": 1},
+            {"item_definition_id": 23741, "weight": 1},
+            {"item_definition_id": 23742, "weight": 1},
+            {"item_definition_id": 23743, "weight": 1},
+            {"item_definition_id": 23744, "weight": 1},
+            {"item_definition_id": 23745, "weight": 1},
+            {"item_definition_id": 23746, "weight": 1}
+          ]
+        },
+        "43": {
+          "model_id": 704,
+          "name_id": 76721,
+          "drop_table": [
+            {"item_definition_id": 23803, "weight": 1},
+            {"item_definition_id": 23804, "weight": 1},
+            {"item_definition_id": 23805, "weight": 1},
+            {"item_definition_id": 23806, "weight": 1},
+            {"item_definition_id": 23807, "weight": 1},
+            {"item_definition_id": 23808, "weight": 1},
+            {"item_definition_id": 23809, "weight": 1},
+            {"item_definition_id": 23810, "weight": 1},
+            {"item_definition_id": 23811, "weight": 1},
+            {"item_definition_id": 23812, "weight": 1},
+            {"item_definition_id": 23814, "weight": 1}
+          ]
+        }
+      },
+      "source_tag": "client:Models.txt sg_collection_node_{ninja,medic,wizard,warrior,archer,fighter}_01.adr and Global.Text job names. VbNvSzewTdI 234–238 shows Warrior Materials, Warrior Story pg. 2; not an essence or a Rare subtitle. (R) Small collection sparkle 5742 and reach follow common nodes."
+    },
+    {
+      "key": "rare-materials",
+      "name": "Rare Collection Materials",
+      "model_id": 711,
+      "scale": 1,
+      "composite_effect_id": 5740,
+      "interact_range": 7,
+      "cursor_id": 18,
+      "placement_y_offset": 0,
+      "hide_nameplate": false,
+      "sub_text_name_id": -2118222202,
+      "job_materials": {
+        "2": {
+          "model_id": 711,
+          "name_id": 76703,
+          "drop_table": [
+            {"item_definition_id": 23588, "weight": 1},
+            {"item_definition_id": 23589, "weight": 1},
+            {"item_definition_id": 23590, "weight": 1}
+          ]
+        },
+        "11": {
+          "model_id": 707,
+          "name_id": 76705,
+          "drop_table": [
+            {"item_definition_id": 23611, "weight": 1},
+            {"item_definition_id": 23612, "weight": 1},
+            {"item_definition_id": 23614, "weight": 1}
+          ]
+        },
+        "12": {
+          "model_id": 719,
+          "name_id": 76725,
+          "drop_table": [
+            {"item_definition_id": 23867, "weight": 1},
+            {"item_definition_id": 23869, "weight": 1},
+            {"item_definition_id": 23870, "weight": 1}
+          ]
+        },
+        "32": {
+          "model_id": 717,
+          "name_id": 76711,
+          "drop_table": [
+            {"item_definition_id": 23723, "weight": 1},
+            {"item_definition_id": 23725, "weight": 1},
+            {"item_definition_id": 23726, "weight": 1}
+          ]
+        },
+        "35": {
+          "model_id": 697,
+          "name_id": 76715,
+          "drop_table": [
+            {"item_definition_id": 23747, "weight": 1},
+            {"item_definition_id": 23748, "weight": 1},
+            {"item_definition_id": 23749, "weight": 1}
+          ]
+        },
+        "43": {
+          "model_id": 705,
+          "name_id": 76721,
+          "drop_table": [
+            {"item_definition_id": 23820, "weight": 1},
+            {"item_definition_id": 23821, "weight": 1},
+            {"item_definition_id": 23822, "weight": 1}
+          ]
+        }
+      },
+      "source_tag": "client:Models.txt sg_collection_node_{ninja,medic,wizard,warrior,archer,fighter}_rare_01.agr and Global.Text job names; (R) Ninja preview, one job variant at runtime, common static prompt reach and rare sparkle/cursor."
     }
   ],
   "pools": [
@@ -18877,6 +19081,66 @@
         "max_active_nodes": "community_policy_R",
         "respawn_seconds": "community_policy_R"
       }
+    },
+    {
+      "key": "snowy-canyon-materials",
+      "zone_definition_id": 1231,
+      "game_id": 14034,
+      "node_type": "rare-materials",
+      "max_active_nodes": 3,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:gRREic6P_0k 190-194 Ninja Materials, Sword Essence of Earth; gdqH5fByUWY 88 Archer Materials."
+    },
+    {
+      "key": "croaking-vale-materials",
+      "zone_definition_id": 1237,
+      "game_id": 14012,
+      "node_type": "common-materials",
+      "max_active_nodes": 2,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "ipMnRrc3xbI 394–396 Ninja Materials → Ninja Story pg. 4; CnUr3X24d_M 104 Archer Materials. (R) Two separate sightings; coexistence and odds not shown."
+    },
+    {
+      "key": "floren-forest-materials",
+      "zone_definition_id": 1223,
+      "game_id": 14037,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:VbNvSzewTdI 232–238 Warrior Materials below the walkway; Warrior Story pg. 2, not the coin chest or the rescue."
+    },
+    {
+      "key": "howling-hills-materials",
+      "zone_definition_id": 1218,
+      "game_id": 14016,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "l9KGu6gpmC4: (R) Same one crate pile on approach 28.6 and return 50.6/51.3. Ninja Materials 76703; no Rare Collection subtitle visible. Common model 710, shared job-specific pool, heading estimated. Projected crate dimensions suggest ~0.5 raw scale; existing common-materials scale 1, do not change other places. Not collected: still there 51.62 before flag obscures it. No specific roll observable. collection_nodes.json:384-403 draws 1 from 23571–78 Ninja Story pg. 1–8 or 23580–86 Sword Comfort Grip, Refined Metal, Sword Collar, Sword Guard, Pommel, Scabbard, Sword Sharpener. 23579 Sword Handle and 23587 Sword Essence of Fire are collection completion rewards. Rare 711 yields 23588–90 Wind/Water/Earth, not supported here. Croaking Vale ipMnRrc3xbI 394–396 common -> Ninja Story pg. 4; Snowy Canyon gRREic6P_0k 190–192 explicitly rare -> Sword Essence of Earth. Neither proves this roll."
+    },
+    {
+      "key": "tanglewood-fort-materials",
+      "zone_definition_id": 1227,
+      "game_id": 14039,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "kzQwygvZGos 144–156s: Archer Materials beside the upper camp ramp yields Wood Carving Tool, separate from the 3/5 lookout count. (R) One visible site; persistence and odds not shown."
+    },
+    {
+      "key": "arachnias-lair-materials",
+      "zone_definition_id": 1216,
+      "game_id": 14057,
+      "node_type": "rare-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:xvWj10Yav6o 222-224 Warrior Materials, Axe Essence of Earth."
     }
   ],
   "spawns": [
@@ -19333,14 +19597,14 @@
       "pool_key": "blackspore-fossils-rare",
       "zone_definition_id": 1,
       "position": [
-        -2608.9395,
-        -9.972185,
-        1061.8376
+        -2617.0,
+        -10.0,
+        1062.0
       ],
       "heading": -1.6787006,
       "source_tag": "sanctuary@10f129e:CollectionNodeSpawns/1/blackspore-fossils-rare.json#91",
       "source_tags": {
-        "position": "community_policy_R",
+        "position": "(R) FRX-147/201: west of the tent and mine cart, terrain height before the fossil offset.",
         "heading": "community_policy_R"
       }
     },
@@ -30149,14 +30413,14 @@
       "pool_key": "southern-wilds-flowers-rare",
       "zone_definition_id": 1,
       "position": [
-        -2047.9564,
-        -25.932749,
-        682.0194
+        -2056.956,
+        -25.9,
+        682.019
       ],
       "heading": 1.0295602,
       "source_tag": "sanctuary@10f129e:CollectionNodeSpawns/1/southern-wilds-flowers-rare.json#830",
       "source_tags": {
-        "position": "community_policy_R",
+        "position": "(R) FRX-147: west of the Hooligan tent, terrain height before the type offset; nine overhead rays clear to 6 m.",
         "heading": "community_policy_R"
       }
     },
@@ -30229,14 +30493,14 @@
       "pool_key": "southern-wilds-flowers-rare",
       "zone_definition_id": 1,
       "position": [
-        -2058.616,
-        -53.939533,
-        211.24483
+        -2064.273,
+        -54.734,
+        205.588
       ],
       "heading": 1.3528566,
       "source_tag": "sanctuary@10f129e:CollectionNodeSpawns/1/southern-wilds-flowers-rare.json#835",
       "source_tags": {
-        "position": "community_policy_R",
+        "position": "(R) FRX-147: outside bw_tent_03, terrain height before the type offset; nine overhead rays clear to 6 m.",
         "heading": "community_policy_R"
       }
     },
@@ -33423,6 +33687,122 @@
         "position": "community_policy_R",
         "heading": "community_policy_R"
       }
+    },
+    {
+      "id": 1403401,
+      "pool_key": "snowy-canyon-materials",
+      "zone_definition_id": 1231,
+      "position": [266, 37.037, 202],
+      "heading": 0,
+      "source_tag": "video:gRREic6P_0k 190-192",
+      "source_tags": {"position": "(R) First crate on the treasure spur beside the separate Treasure Chest.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1403402,
+      "pool_key": "snowy-canyon-materials",
+      "zone_definition_id": 1231,
+      "position": [267, 37.722, 194],
+      "heading": 0,
+      "source_tag": "video:gRREic6P_0k 194",
+      "source_tags": {"position": "(R) Second crate at the far end of the treasure spur.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1403403,
+      "pool_key": "snowy-canyon-materials",
+      "zone_definition_id": 1231,
+      "position": [97, 37.093, 66],
+      "heading": 0,
+      "source_tag": "video:gdqH5fByUWY 88",
+      "source_tags": {"position": "(R) Inside the fenced camp between barrels and the pine.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1401201,
+      "pool_key": "croaking-vale-materials",
+      "zone_definition_id": 1237,
+      "position": [
+        199,
+        -19.7,
+        210
+      ],
+      "heading": 0,
+      "source_tag": "video:ipMnRrc3xbI 394–396",
+      "source_tags": {
+        "position": "(R) Beside the fire on the bank before the cages; zone_1237.hgt and minimap.",
+        "heading": "(R) Default facing."
+      }
+    },
+    {
+      "id": 1401202,
+      "pool_key": "croaking-vale-materials",
+      "zone_definition_id": 1237,
+      "position": [
+        200,
+        12,
+        320
+      ],
+      "heading": 0,
+      "source_tag": "video:CnUr3X24d_M 104",
+      "source_tags": {
+        "position": "(R) Upper path beside the purple rock. Approximate radar fit; zone_1237.hgt.",
+        "heading": "(R) Default facing."
+      }
+    },
+    {
+      "id": 1403701,
+      "pool_key": "floren-forest-materials",
+      "zone_definition_id": 1223,
+      "position": [
+        387,
+        11.1,
+        205
+      ],
+      "heading": 0,
+      "source_tag": "video:VbNvSzewTdI 232–238",
+      "source_tags": {
+        "position": "(R) Minimap near the 248s chest approach. Under the planks at ground 11.1, not on the deck at 16.44–16.92 (zone_1223.hgt and .obs).",
+        "heading": "(R) Default facing."
+      }
+    },
+    {
+      "id": 1401601,
+      "pool_key": "howling-hills-materials",
+      "zone_definition_id": 1218,
+      "position": [
+        66.9,
+        21.135,
+        90.7
+      ],
+      "heading": 0,
+      "source_tag": "video:l9KGu6gpmC4 28.6/50.6/51.3s",
+      "source_tags": {
+        "position": "(R) Crate stack near the hut; separate from the medicine pot. Projected against sh_howling_hills and aligned to zone 1218 terrain.",
+        "heading": "(R) Default orientation."
+      }
+    },
+    {
+      "id": 1403901,
+      "pool_key": "tanglewood-fort-materials",
+      "zone_definition_id": 1227,
+      "position": [
+        445.5,
+        -52.5,
+        445.5
+      ],
+      "heading": 0,
+      "source_tag": "video:kzQwygvZGos 144–156s",
+      "source_tags": {
+        "position": "(R) Frame 152: between ramp, troll cage and barrel fence. Estimate from client bw_tanglewood_fort_4_4.gcnk props; zone_1227.hgt -52.5, clear of zone_1227.obs.",
+        "heading": "(R) Default facing."
+      }
+    },
+    {
+      "id": 1405701,
+      "pool_key": "arachnias-lair-materials",
+      "zone_definition_id": 1216,
+      "position": [190, -10.2, 264],
+      "heading": 0,
+      "source_tag": "video:xvWj10Yav6o 222-224",
+      "source_tags": {"position": "(R) By the two nests below bw_spiderweb_03 at 191.3, -9.7, 268.8.", "heading": "(R) Default facing."}
     }
   ],
   "gaps": {

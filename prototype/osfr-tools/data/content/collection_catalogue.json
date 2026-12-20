@@ -2,6 +2,7 @@
   "schema_version": 1,
   "provenance": {
     "client_readers": "collection 009099d0, entry row 008dacc0, reward bundle 008e7930, reward kinds 0103c070",
+    "female_item_rule": "Lxzxrus RewardItemIdsGirls first. (R) Otherwise pair release/item-table.json GenderUsage 1/2 by identical NameId, tint and non-visual fields. For equivalent duplicate rows use the matching colour sequence or adjacent counterpart.",
     "generator": "tests/collection_catalogue.rs regenerate_or_check_collection_catalogue",
     "item_link_rule": "Sanctuary Entries[].ItemDefinitionId when non-zero, else the single Legacy item with the entry NameId, else null",
     "legacy_items": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json @ 9e082025391177d5a33ee18c714ddd06b457a695",
@@ -7603,7 +7604,8 @@
         "items": [
           {
             "item_definition_id": 68784,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 68785
           }
         ],
         "xp": [],
@@ -8824,7 +8826,8 @@
         "items": [
           {
             "item_definition_id": 48103,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 56728
           }
         ],
         "xp": [],
@@ -10716,7 +10719,8 @@
         "items": [
           {
             "item_definition_id": 17618,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16244
           }
         ],
         "xp": [],
@@ -12006,7 +12010,8 @@
         "items": [
           {
             "item_definition_id": 17646,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16206
           }
         ],
         "xp": [],
@@ -20172,7 +20177,8 @@
         "items": [
           {
             "item_definition_id": 17460,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 15751
           }
         ],
         "xp": [],
@@ -20246,7 +20252,8 @@
         "items": [
           {
             "item_definition_id": 17300,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 15783
           }
         ],
         "xp": [],
@@ -20320,7 +20327,8 @@
         "items": [
           {
             "item_definition_id": 17370,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16059
           }
         ],
         "xp": [],
@@ -20394,7 +20402,8 @@
         "items": [
           {
             "item_definition_id": 18219,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16704
           }
         ],
         "xp": [],
@@ -20448,7 +20457,8 @@
         "items": [
           {
             "item_definition_id": 18267,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16817
           }
         ],
         "xp": [],
@@ -20561,7 +20571,8 @@
           },
           {
             "item_definition_id": 17820,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16457
           }
         ],
         "xp": [],
@@ -20867,7 +20878,8 @@
           },
           {
             "item_definition_id": 17932,
-            "count": 1
+            "count": 1,
+            "female_item_definition_id": 16481
           }
         ],
         "xp": [],

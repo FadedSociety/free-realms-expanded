@@ -32,6 +32,7 @@ const RIGHT_GATE: u64 = 9_500_001_022;
 const LEFT_GATE: u64 = 9_500_001_023;
 const NOT_A_GATE: u64 = 9_000_000_140;
 /// Global.Text 3212 "Soccer Lobby", the gates' menu label.
+const LOBBY_LABEL: u32 = 3_212;
 /// Snowhill Soccer, the row the tests take from the gate's radial.
 const SOCCER_LABEL: u32 = 37_945;
 /// `Models.txt` row 271 = invisible_cube.adr.
@@ -117,6 +118,10 @@ fn a_gate_offers_the_soccer_lobby_and_enters_snowhill_soccer() {
         for row in [37_944, SOCCER_LABEL, 407_373] {
             menu_option(&menu, row);
         }
+        let choice = menu_option(&menu, LOBBY_LABEL);
+        let shared = send(&mut game, &at(gate), &npc_select(gate, choice), 1_600);
+        assert_eq!(shared.open_lobby, Some(soccer_entry::SOCCER_LOBBY));
+        assert!(!game.is_soccer_active() && shared.scene_zoning.is_none());
         assert_eq!(
             enter_by_gate(&mut game, gate),
             SNOWHILL_SOCCER,
@@ -146,6 +151,7 @@ fn only_the_gates_offer_the_soccer_lobby() {
         .find(|packet| packet.starts_with(&[26, 0, 9, 0]))
         .expect("Landon's 26/9 menu");
     assert_eq!(menu_option_opt(packet, SOCCER_LABEL), None);
+    assert_eq!(menu_option_opt(packet, LOBBY_LABEL), None);
 }
 
 /// A gate enters a Games window row; naming a quest-only row, or no NPC, is refused at load.

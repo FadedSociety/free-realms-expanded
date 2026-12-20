@@ -135,7 +135,7 @@ impl EncounterEngine {
     pub(super) fn kit_hit(
         &mut self,
         guid: u64,
-        damage: u32,
+        damage: (u32, u32),
         crit_bonus: u32,
         now_ms: u64,
         out: &mut EncounterOutcome,
@@ -235,6 +235,11 @@ impl EncounterEngine {
         let refuse = |id: i32| -> io::Result<EncounterOutcome> {
             Ok(if slot == 0 { EncounterOutcome::default() } else { Self::refusal(id) })
         };
+        // Outfits survive job changes. A stale request must not use another
+        // outfit with the active job's level, energy and traits.
+        if self.player_profile != 0 && profile != self.player_profile {
+            return refuse(286);
+        }
         let Some((kit, tier)) = self.kit_of(profile) else {
             return refuse(286);
         };
@@ -270,10 +275,9 @@ impl EncounterEngine {
         {
             return refuse(287);
         }
-        self.skills.kit.position = Some(position);
         let me = self.me();
         let enemies = self.enemy_bodies();
-        let selected = if ability.kind == Kind::Basic && target == me {
+        let selected = if target == me {
             // A click can select beyond the interaction menu's shorter range.
             // Never let an old focus steal a new swing after the player moves away.
             self.skills.kit.focus.filter(|&guid| enemies.iter().any(|b| {
@@ -323,15 +327,29 @@ impl EncounterEngine {
             Ok(resolved) => resolved,
             Err(id) => return refuse(id),
         };
+        let lesson = !targets.is_empty() && self.paddles_lesson();
+        if lesson && (strike.ability_id != skills::KIT_PADDLES
+            || !self.hits_all_volunteers(profile, targets.iter().map(|body| body.guid)))
+        {
+            return refuse(288);
+        }
+        self.skills.kit.position = Some(position);
         let mut out = EncounterOutcome::default();
         // The primary target's kind for a `use_ability` step, read before any hit lands: a
         // lethal blow on the last enemy ends the run and the actor no longer resolves.
-        let on_kind = strike
-            .primary
-            .and_then(|guid| self.enemy(guid))
-            .map(|(actor, _)| actor.definition_id)
-            .filter(|definition| *definition > 0)
-            .and_then(|definition| u32::try_from(definition).ok());
+        let on_kind = targets.first()
+            .filter(|body| body.kind != 0 && !self.shielded(body.guid))
+            .map(|body| body.kind);
+        // A taunt counts even without direct damage. Casting only the self buffs
+        // (no enemy in the circle) has no target and is not a training use.
+        // The learned 62003 is an alias of this kit only for the three-way
+        // demonstration. A normal Shock Paddles cast still reports just 62559.
+        for id in strike.credit_ids.iter().copied().chain(lesson.then_some(skills::SHOCK_PADDLES)) {
+            if id == strike.ability_id || on_kind.is_some() {
+                out.abilities_used.push((id, on_kind));
+                out.facts.push(FightFact::Used { ability: id, on_kind });
+            }
+        }
         if !strike.hits.is_empty() || !strike.dots.is_empty() {
             if self.active() && !self.armed {
                 self.armed = true;
@@ -346,7 +364,15 @@ impl EncounterEngine {
         let wire_id = ability.wire_id(tier);
         out.replies.push(wire::cast(me, me, wire_id));
         let mut impact = None;
-        if let Some(launch) = self.kit_launch(wire_id, &strike.wire, &targets) {
+        let launch = if ability.projectile_effect > 0 {
+            self.wire_state.data.projectile(
+                &strike.wire, me, targets.iter().map(|b| b.guid), strike.animation,
+                ability.projectile_effect, ability.impact_effect,
+            ).map(|(_, packet)| packet)
+        } else {
+            self.kit_launch(wire_id, &strike.wire, &targets)
+        };
+        if let Some(launch) = launch {
             out.replies.push(launch);
         } else {
             let swing = if strike.animation > 0 { strike.animation } else { 1099 };
@@ -385,7 +411,7 @@ impl EncounterEngine {
         let crits = self.skills.kit.crits;
         self.kit_state.cast = Some(Cast { ability: strike.ability_id, effect: impact });
         let flat_add = {
-            let add = self.skills.kit.book.dealt_add_power5(ME);
+            let add = self.skills.kit.book.dealt_add_power5(ME, now_ms);
             let ladder = self.skills.kit.table.as_ref().map_or([0; 5], |t| t.plain_basic);
             let tier = usize::from(tier.clamp(1, 5)) - 1;
             (f64::from(add) * f64::from(ladder[tier]) / f64::from(ladder[4].max(1))).round() as u32
@@ -393,7 +419,7 @@ impl EncounterEngine {
         let mut landed = Vec::new();
         let applied = (|| -> io::Result<()> {
             for &(guid, damage) in &strike.hits {
-                if self.kit_hit(guid, damage.saturating_add(flat_add), ability.crit_bonus, now_ms, &mut out)?
+                if self.kit_hit(guid, (damage, flat_add), ability.crit_bonus, now_ms, &mut out)?
                     && !landed.contains(&guid)
                 {
                     landed.push(guid);
@@ -401,7 +427,7 @@ impl EncounterEngine {
             }
             for (guid, status, damage) in &strike.conditional {
                 if self.skills.kit.book.has(*guid, status, now_ms)
-                    && self.kit_hit(*guid, *damage, ability.crit_bonus, now_ms, &mut out)?
+                    && self.kit_hit(*guid, (*damage, 0), ability.crit_bonus, now_ms, &mut out)?
                     && !landed.contains(guid)
                 {
                     landed.push(*guid);
@@ -444,7 +470,11 @@ impl EncounterEngine {
             }
         }
         if let Some(&(_, amount)) = strike.heals.iter().find(|(guid, _)| *guid == me) {
-            self.kit_heal_self(amount, now_ms, &mut out);
+            if let Some(ms) = ability.survival_ms {
+                self.skills.kit.survival_heal = now_ms.checked_add(u64::from(ms)).map(|at| (at, amount));
+            } else {
+                self.kit_heal_self(amount, now_ms, &mut out);
+            }
         }
         if strike.group_heal > 0 || ability.buffs.iter().any(|(_, group, _)| *group) {
             out.group_heal = Some(GroupHeal {
@@ -458,10 +488,11 @@ impl EncounterEngine {
             });
         }
         if let Some((count, ms, damage, every_ms)) = strike.summon {
-            self.skills.kit.helpers = Some(Helpers {
+            let every_ms = u64::from(every_ms);
+            self.skills.kit.helpers = now_ms.checked_add(every_ms).map(|next| Helpers {
                 until: now_ms.saturating_add(u64::from(ms)),
-                next: now_ms.saturating_add(u64::from(every_ms)),
-                every_ms: u64::from(every_ms),
+                next,
+                every_ms,
                 damage,
                 count,
                 ability: strike.ability_id,
@@ -476,10 +507,6 @@ impl EncounterEngine {
         if ability.kind != Kind::Basic {
             self.ability_ready
                 .insert(strike.ability_id, now_ms.saturating_add(u64::from(strike.recast_ms)));
-        }
-        for &id in &strike.credit_ids {
-            out.abilities_used.push((id, on_kind));
-            out.facts.push(FightFact::Used { ability: id, on_kind });
         }
         // Pay the ability cost first, then grant each earned proc, including multi-KOs.
         for guid in landed {
@@ -516,7 +543,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) -> io::Result<()> {
         let (crits, kills) = (self.skills.kit.crits, out.kills.len());
-        if self.kit_hit(guid, damage, 0, now_ms, out)? {
+        if self.kit_hit(guid, (damage, 0), 0, now_ms, out)? {
             self.reward_traits(crits, kills, now_ms, out)?;
         }
         Ok(())
@@ -588,7 +615,7 @@ impl EncounterEngine {
                 let mut damage = table.class(&strike.class).map_or(0, |l| l[tier]) as f32 * strike.factor.unwrap_or(1.0);
                 if strike.targets == 1 {
                     if let Some(guid) = focus {
-                        self.kit_hit(guid, damage.round() as u32, 0, now_ms, out)?;
+                        self.kit_hit(guid, (damage.round() as u32, 0), 0, now_ms, out)?;
                     }
                 } else if let Some(mut origin) = self.skills.kit.position {
                     // Dragon's Boon: random first, then hop to the nearest unstruck opponent.
@@ -605,7 +632,7 @@ impl EncounterEngine {
                         };
                         let Some((index, _)) = next else { break };
                         let (guid, at) = targets.swap_remove(index);
-                        self.kit_hit(guid, damage.round() as u32, 0, now_ms, out)?;
+                        self.kit_hit(guid, (damage.round() as u32, 0), 0, now_ms, out)?;
                         origin = at;
                         damage *= strike.falloff.unwrap_or(1.0);
                     }
@@ -647,27 +674,29 @@ impl EncounterEngine {
         if !self.kits_live() {
             return Ok(());
         }
-        if let Some(mut helpers) = self.skills.kit.helpers.take() {
-            self.kit_state.cast = Some(Cast { ability: helpers.ability, effect: None });
-            let mut result = Ok(());
-            while helpers.next <= now_ms && helpers.next <= helpers.until && result.is_ok() {
-                let at = self.skills.kit.position;
-                let targets = at.map_or_else(Vec::new, |at| {
-                    self.area_targets(at, HELPER_REACH, usize::from(helpers.count), None)
-                });
-                for i in 0..usize::from(helpers.count) {
-                    // Helpers spread over the enemies in reach, and double up when there are few.
-                    if let Some(&guid) = targets.get(i % targets.len().max(1)) {
-                        result = self.periodic_hit(guid, helpers.damage, now_ms, out);
-                    }
+        if let Some((at, amount)) = self.skills.kit.survival_heal && now_ms >= at {
+            self.skills.kit.survival_heal = None;
+            self.kit_heal_self(amount, now_ms, out);
+        }
+        let Some(mut helpers) = self.skills.kit.helpers.take() else { return Ok(()) };
+        let count = usize::from(helpers.count);
+        while helpers.next <= now_ms && helpers.next <= helpers.until {
+            if let Some(at) = self.skills.kit.position {
+                let targets = self.area_targets(at, HELPER_REACH, count, None);
+                // Spread over enemies in reach, doubling up when there are few.
+                for &guid in targets.iter().cycle().take(count) {
+                    self.kit_state.cast = Some(Cast { ability: helpers.ability, effect: None });
+                    let result = self.periodic_hit(guid, helpers.damage, now_ms, out);
+                    self.kit_state.cast = None;
+                    result?;
                 }
-                helpers.next = helpers.next.saturating_add(helpers.every_ms);
             }
-            self.kit_state.cast = None;
-            result?;
-            if helpers.next <= helpers.until && self.state.player_health > 0 {
-                self.skills.kit.helpers = Some(helpers);
-            }
+            // As with DoTs, a saturated deadline must not repeat the last hit forever.
+            let Some(next) = helpers.next.checked_add(helpers.every_ms) else { return Ok(()) };
+            helpers.next = next;
+        }
+        if helpers.next <= helpers.until && self.state.player_health > 0 {
+            self.skills.kit.helpers = Some(helpers);
         }
         Ok(())
     }

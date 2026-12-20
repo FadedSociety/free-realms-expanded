@@ -106,6 +106,10 @@ fn fixture_span(kind: &str, offset: usize, profile_id: i32, bytes: &[u8]) -> Val
 }
 
 fn reward_state() -> RewardState {
+    reward_state_for(KICKER)
+}
+
+fn reward_state_for(player: u64) -> RewardState {
     let path = std::env::temp_dir().join(format!(
         "osfr-soccer-reward-{}-{}",
         std::process::id(),
@@ -116,7 +120,7 @@ fn reward_state() -> RewardState {
     let empty = 0_i32.to_le_bytes();
     let content = json!({
         "schema_version": 1,
-        "player_guid": KICKER,
+        "player_guid": player,
         "default_state": {
             "coins": 0,
             "items": [],
@@ -1071,6 +1075,151 @@ fn snapshot_restore_seam_preserves_the_authority_and_refuses_a_stale_save() {
 }
 
 #[test]
+fn a_tied_match_rejects_late_goals_and_pays_each_remaining_player_once() {
+    let mut settings = goal_config();
+    settings.half_seconds = 0.375;
+    settings.bounds.half_x = 0.5;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    game.set_loss_percent(50);
+    game.join(KICKER, 0, 0).unwrap();
+    game.join(TEAMMATE, 0, 1).unwrap();
+    game.join(OPPONENT, 1, 0).unwrap();
+    for id in [KICKER, TEAMMATE, OPPONENT] {
+        game.offer_minigame(id, 1201, 1, reward_grant(id, 10)).unwrap();
+        let request = minigame_request(5, game.instance_id(id).unwrap());
+        game.handle_minigame_lifecycle(id, &request).unwrap();
+        game.mark_started(id).unwrap();
+    }
+    game.handle_client(KICKER, 0.0, &client_position(KICKER, [0.0; 3]), 1, None).unwrap();
+    game.tick(0.25).unwrap();
+    assert_eq!(game.possession(), Some(KICKER));
+    game.tick(0.25).unwrap();
+    assert_eq!(game.phase(), MatchPhase::HalfTime);
+    game.timeout(TEAMMATE).unwrap();
+    assert!(!game.cancelled());
+    assert_eq!(game.run_state(TEAMMATE), Some(RunState::Cancelled));
+    assert!(!game.finish_minigame(KICKER, &reward_state()).unwrap().accepted);
+    game.second_half().unwrap();
+    let play = game.tick(0.25).unwrap();
+    assert!(play.iter().any(|event| matches!(event, ServiceEvent::Possession {
+        holder: KICKER, previous: soccer_service::NO_HOLDER
+    })));
+    // A shot across this short pitch would score on the next tick, but the whistle comes first.
+    let kick = client_state(KICKER, 17, 255, [1.0, 0.0, 0.0, 1.0]);
+    game.handle_client(KICKER, game.elapsed(), &kick, 2, None).unwrap();
+    game.tick(0.25).unwrap();
+    assert_eq!(game.phase(), MatchPhase::Finished);
+    assert_eq!(game.elapsed(), 0.75);
+    assert_eq!(game.outcome().unwrap().winner, None);
+    assert_eq!(game.score(), [0, 0]);
+    let terminal = game.snapshot();
+    assert!(game.handle_client(KICKER, 1.0, &kick, 3, None).is_err());
+    assert!(game.tick(0.25).is_err());
+    assert!(game.second_half().is_err());
+    assert_eq!(game.snapshot(), terminal);
+    assert!(!game.finish_minigame(TEAMMATE, &reward_state_for(TEAMMATE)).unwrap().accepted);
+    for id in [KICKER, OPPONENT] {
+        let live = reward_state_for(id);
+        let result = game.finish_minigame(id, &live).unwrap();
+        assert_eq!(result.state, Some(RunState::Lost));
+        let paid = result.reward_state.unwrap();
+        assert_eq!(paid.inventory.state().coins, 5);
+        assert!(paid.applied_grant_keys.contains(&format!("minigame-run:{}", game.instance_id(id).unwrap())));
+        let duplicate = game.finish_minigame(id, &paid).unwrap();
+        assert!(!duplicate.accepted);
+        assert!(duplicate.reward_state.is_none());
+        assert!(duplicate.reward_packets.is_empty());
+    }
+}
+
+#[test]
+fn lobby_balances_six_field_players_and_a_carrier_disconnect_hands_control_to_ai() {
+    let mut settings = config();
+    settings.bot_ai = true;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    let players = [KICKER, OPPONENT, TEAMMATE, 40, 50, 60];
+    for bad in [&[1][..], &[1, 2, 1], &[1, 0], &[1, 2, 3, 4, 5, 6, 7]] {
+        assert!(game.join_lobby(bad).is_err());
+        assert_eq!(game.authority().players().count(), 0);
+    }
+    game.join_lobby(&players).unwrap();
+    for (index, &id) in players.iter().enumerate() {
+        assert_eq!(game.session_team(id), Some(((index % 2) as u32, (index / 2) as u32)));
+        assert!(game.player(id).unwrap().position.is_some());
+        offer_and_start(&mut game, id);
+    }
+    assert_eq!(game.bot_count(), 2);
+    for team in 0..2 {
+        assert!(game.authority().players().any(|(id, state)| {
+            state.team == team && state.slot == osfr_tools::soccer_bots::KEEPER_SLOT
+                && game.session_team(id).is_none()
+        }));
+    }
+    game.tick(0.05).unwrap();
+    assert_eq!(game.possession(), Some(KICKER));
+    let before = game.player(KICKER).unwrap().position;
+    game.disconnect(KICKER).unwrap();
+    assert_eq!(game.bot_count(), 3);
+    assert_eq!(game.possession(), Some(KICKER));
+    assert_eq!(game.session_team(KICKER), None);
+    assert_eq!(game.run_state(KICKER), Some(RunState::Cancelled));
+    assert!(game.handle_client(KICKER, 0.05, &client_controls(KICKER, [1.0, 0.0], 1), 1, None).is_err());
+    assert!(game.player_tackle(KICKER).unwrap().is_empty());
+    assert!(game.player_juke(KICKER).is_empty());
+    for _ in 0..4 {
+        game.tick(0.05).unwrap();
+    }
+    assert!(
+        game.player(KICKER).unwrap().position != before || game.possession() != Some(KICKER),
+        "the AI plays the abandoned slot"
+    );
+    for &id in &players[1..] {
+        game.disconnect(id).unwrap();
+    }
+    assert!(game.cancelled());
+    assert!(game.tick(0.05).is_err());
+}
+
+#[test]
+fn one_lobby_goal_pays_the_winning_team_not_the_last_seat_or_a_disconnected_player() {
+    let mut settings = config();
+    settings.bot_ai = true;
+    settings.bounds.half_x = 27.0;
+    settings.physics.max_kick_power = 160.0;
+    settings.half_seconds = 0.5;
+    let mut game = SoccerService::new(settings, AdapterPolicy { max_power: 160.0, ..policy() }).unwrap();
+    let seats = [KICKER, OPPONENT, TEAMMATE, 40, 50, 60];
+    game.join_lobby(&seats).unwrap();
+    game.set_loss_percent(50);
+    for id in seats {
+        game.offer_minigame(id, 43, 2, reward_grant(id, 10)).unwrap();
+        let request = minigame_request(5, game.instance_id(id).unwrap());
+        game.handle_minigame_lifecycle(id, &request).unwrap();
+        game.mark_started(id).unwrap();
+    }
+    game.tick(0.125).unwrap();
+    let shot = client_state(KICKER, 22, 255, [-1.0, 0.0, -0.25, 1.0]);
+    assert!(game.handle_client(OPPONENT, 0.125, &shot, 1, None).is_err());
+    game.handle_client(KICKER, 0.125, &shot, 1, None).unwrap();
+    game.tick(0.25).unwrap();
+    assert_eq!(game.score(), [1, 0]);
+    game.disconnect(TEAMMATE).unwrap();
+    game.start().unwrap();
+    game.tick(0.125).unwrap();
+    game.second_half().unwrap();
+    game.tick(0.25).unwrap();
+    game.tick(0.25).unwrap();
+    assert_eq!(game.outcome().unwrap().winner, Some(0));
+    for (id, amount) in [(OPPONENT, 5), (KICKER, 10), (50, 10)] {
+        let result = game.finish_minigame(id, &reward_state_for(id)).unwrap();
+        let paid = result.reward_state.unwrap();
+        assert_eq!(paid.inventory.state().coins, amount);
+        assert!(!game.finish_minigame(id, &paid).unwrap().accepted);
+    }
+    assert!(!game.finish_minigame(TEAMMATE, &reward_state_for(TEAMMATE)).unwrap().accepted);
+}
+
+#[test]
 fn full_match_finishes_with_a_missing_reward_and_no_result_body() {
     let mut service = service();
     service.join(KICKER, 0, 0).expect("join");
@@ -1254,6 +1403,8 @@ fn a_players_tackle_steals_from_an_opposing_carrier_in_reach() {
         ]
     ));
     assert_eq!(service.possession(), Some(OPPONENT), "the tackle steals the ball");
+    assert!(service.player_tackle(KICKER).unwrap().is_empty());
+    assert_eq!(service.possession(), Some(OPPONENT), "no steal while knocked down");
 }
 
 /// L955: the player's tackle has a lag allowance over the bots' reach (the client shows the bots a
@@ -1300,7 +1451,7 @@ fn a_players_tackle_allows_for_the_lag_but_not_a_long_way() {
 /// is spent. Before, it was judged once, at its start.
 #[test]
 fn a_players_slide_lands_while_it_closes_in() {
-    let slide = |wait: f32| {
+    let slide = |dodge: bool| {
         let mut service = running_service();
         service
             .handle_client(
@@ -1312,7 +1463,10 @@ fn a_players_slide_lands_while_it_closes_in() {
             )
             .expect("opponent out of reach");
         assert!(service.player_tackle(OPPONENT).unwrap().is_empty(), "5 m misses");
-        service.tick(wait).expect("the slide goes on");
+        service.tick(0.25).expect("the slide goes on");
+        if dodge {
+            service.player_juke(KICKER);
+        }
         service
             .handle_client(
                 OPPONENT,
@@ -1325,7 +1479,8 @@ fn a_players_slide_lands_while_it_closes_in() {
         service.tick(0.05).expect("tick");
         service.possession()
     };
-    assert_eq!(slide(0.25), Some(OPPONENT), "inside the window the slide lands");
+    assert_eq!(slide(false), Some(OPPONENT), "inside the window the slide lands");
+    assert_eq!(slide(true), Some(KICKER), "a dodge before contact beats the slide");
     let mut late = running_service();
     late.player_tackle(OPPONENT).unwrap();
     for _ in 0..3 {

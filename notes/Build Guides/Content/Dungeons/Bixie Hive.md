@@ -73,11 +73,11 @@ How it was mapped: every frame of the five live videos (PkDgb0sfUD8 2012, 5_U-uA
 | Group 3 | 291.4, 80.7, 306.4 | Side room | 4-10 | [video 5_U-uAzDuR4/00026-00034, wlFOW5TbYSI/00038-00048] |
 | Worker 1 | 313.3, 86.1, 312.5 | Frightened Bixie Worker by the big roped hive | 1 | [video 5_U-uAzDuR4/00040, bonus 1/4] |
 | Elite 1 | 237.6, 81.2, 308.8 | **Unruly Elite** (big plate and bar, larger body) | 1 (+ small bixies) | [video 5_U-uAzDuR4/00054-00058, YiiSNx4cjZw/00028-00036, wlFOW5TbYSI/00054-00064] |
-| Tunnel 1 | 256.6, 81.3, 340.8 | **Bixie Tunnel**, bixies around it | 3-4 near it | [video 5_U-uAzDuR4/00062-00066, YiiSNx4cjZw/00058-00062, wlFOW5TbYSI/00078-00090] |
+| Tunnel 1 | ~239, 80.2, 349 | **Bixie Tunnel** by the roped hive. The Brawler stands at 240/348.5 during the attack; the north cluster is out of reach. Height sampled at 240.8/348.4. | 3-4 near it | [video 5_U-uAzDuR4/00062-00066, YiiSNx4cjZw/00058-00062, wlFOW5TbYSI/00078-00090] |
 | Worker 2 | 237.6, 86.1, 379.6 | In the dark raised east room | 1 | [video 5_U-uAzDuR4/00076, bonus 2/4] |
 | Worker 3 | 262.9, 80.7, 383.2 | East room | 1 | [video 5_U-uAzDuR4/00082, bonus 3/4] |
 | Group 5 | 203.3, 80.9, 337.6 | Pod room | 3-5 | [video 5_U-uAzDuR4/00092-00102, wlFOW5TbYSI/00092-00098] |
-| Tunnel 2 | 204.4, 81.7, 302.0 | **Bixie Tunnel**, bixies at the pods beside it | 5-6 near it | [video 5_U-uAzDuR4/00104-00106, YiiSNx4cjZw/00084-00090, wlFOW5TbYSI/00100-00110] |
+| Tunnel 2 | ~195, 81.7, 294 | **Bixie Tunnel** beyond the pods. The Brawler stands at 196/297 during the attack. Height estimated from the nearby ledge, not measured at the mouth. | 5-6 near it | [video 5_U-uAzDuR4/00104-00108, YiiSNx4cjZw/00084-00090, wlFOW5TbYSI/00100-00116] |
 | Elite 2 | 187.6, 80.9, 360.7 | **Unruly Elite** with bixies | 1 + 4-5 | [video 5_U-uAzDuR4/00116-00122, YiiSNx4cjZw/00104-00110, wlFOW5TbYSI/00126-00136] |
 | Group 7 | 175.6, 80.1, 420.5 | Before the last room | 5-6 | [video 5_U-uAzDuR4/00126-00132, wlFOW5TbYSI/00144-00150] |
 | Group 8 | 145.2, 80.6, 426.0 | East end of the last room; Drone Fauzz is fought here in two runs | 3-5 | [video 5_U-uAzDuR4/00134-00142 and 00184-00190, PkDgb0sfUD8/00092-00100] |

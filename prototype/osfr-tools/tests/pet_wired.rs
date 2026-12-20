@@ -174,6 +174,32 @@ fn an_owned_saved_pet_is_listed_summoned_seen_nearby_and_dismissed() {
 }
 
 #[test]
+fn an_expired_pet_pal_stays_owned_but_cannot_return_until_renewal() {
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    let content = PetService::bundled_content().unwrap();
+    let crab = content.definition_for_item(7885).unwrap();
+    let mut pets = PetService::new(content).unwrap();
+    let id = pets.adopt_vendor_grant(7, &crab, 0).unwrap();
+    let mut game = Gameplay::load(&reference(), None).unwrap();
+    game.adopt_pets(pets.document_value()).unwrap();
+    game.initialize_world(&who(), 0).unwrap();
+    game.handle_in_world(&summon(id), &who(), NOW).unwrap();
+    let actor = game.pet_view(1).unwrap().actor_guid;
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(true, Some(0)), RulePolicy::default()));
+    let removed = game.settle_pets(&who(), false, NOW + 1).unwrap();
+    assert!(removal_packet(&removed.nearby, actor));
+    assert!(game.pet_view(1).is_none());
+    let saved = game.pets_document();
+    let denied = game.handle_in_world(&summon(id), &who(), NOW + 2).unwrap();
+    assert!(!denied.changed && denied.nearby.is_empty());
+    assert_eq!(game.pets_document(), saved);
+    assert!(game.pet_view(1).is_none());
+    game.set_game_rules(GameRuleSet::default());
+    game.handle_in_world(&summon(id), &who(), NOW + 3).unwrap();
+    assert_eq!(game.pet_view(1).unwrap().pet_id, id);
+}
+
+#[test]
 fn foreign_pet_and_unowned_item_requests_leave_gameplay_unchanged() {
     let save = Save::new();
     let mut game = game(&save.path);

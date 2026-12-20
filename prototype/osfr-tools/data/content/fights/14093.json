@@ -4,7 +4,7 @@
   "kind": "battle",
   "title_id": 6564,
   "description_id": 6565,
-  "icon_id": 882,
+  "icon_id": 316,
   "difficulty": 1,
   "entry": {
     "starter": {
@@ -21,9 +21,9 @@
     "zone": 1240,
     "arena": "sh_random_encounter_01",
     "arrive": [
-      139.56,
-      0.65,
-      141.72
+      127.55,
+      0.31,
+      142.14
     ],
     "exit_door": [
       131.53,
@@ -252,6 +252,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 316 (icon_ui_combatstart_panelgraphicyeti.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 6564 'Cable Guy' (title), 6565 (card), objective 76355; icon 882."

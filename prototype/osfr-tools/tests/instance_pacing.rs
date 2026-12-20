@@ -84,9 +84,9 @@ fn engine() -> EncounterEngine {
 }
 
 /// The job's bar at a level, as the server gives it (slots 1 to 7).
-fn bar(abilities: &OpeningAbilities, level: u32) -> Vec<osfr_tools::opening_abilities::JobAbility> {
+fn bar(abilities: &OpeningAbilities, job: i32, level: u32) -> Vec<osfr_tools::opening_abilities::JobAbility> {
     (1..=7)
-        .filter_map(|slot| abilities.job_slot(BRAWLER, slot, level).cloned())
+        .filter_map(|slot| abilities.job_slot(job, slot, level).cloned())
         .collect()
 }
 
@@ -104,7 +104,7 @@ fn home() -> CharacterState {
 #[test]
 fn a_pack_can_hit_together_without_bypassing_individual_cooldowns() {
     let engine = engine();
-    for id in [14021, 14017, 12311] {
+    for id in [14021, 14038, 12311] {
         let mut fight = engine.clone();
         fight.set_player_job(BRAWLER, 13);
         let center = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
@@ -139,7 +139,7 @@ fn incoming_groups_follow_the_current_player_not_the_door_or_previous_kill() {
     let settings = json("instance_pacing.json");
     let radius = settings["groups"]["radius_m"].as_f64().unwrap() as f32;
     let gap = settings["groups"]["max_gap_ms"].as_u64().unwrap();
-    for id in [14021, 14017, 12311] {
+    for id in [14021, 14038, 12311] {
         let mut fight = e.clone();
         fight.set_player_job(BRAWLER, 13);
         let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
@@ -186,10 +186,45 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
     abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
     // The captured clearing (difficulty 2, no entry gate), and the authored level-3 starter.
     for (id, level) in [(12311, 1), (14085, 3)] {
-        let sim = engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, level), home()).unwrap();
+        let sim = engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, BRAWLER, level), home()).unwrap();
         println!("{id}: {:?} at {} s, health {}/{}", sim.end, sim.seconds, sim.health, sim.max_health);
         assert!(sim.end == SimEnd::Won && (BAND.0..=BAND.1).contains(&sim.seconds),
             "{id}: {:?} in {} s", sim.end, sim.seconds);
+    }
+}
+
+#[test]
+fn birthday_eaters_finish_their_meals_unless_pulled_from_the_table() {
+    for (id, level, actor, status, table) in [
+        (14113, 1, "batch_1_1", "super_size", [137., 0., 126.]),
+        (14114, 13, "monster", "cake_power", [141., 0., 122.]),
+    ] {
+        for pull in [false, true] {
+            let mut engine = engine();
+            engine.set_player_job(BRAWLER, level);
+            engine.begin(id, home(), BRAWLER).unwrap();
+            engine.on_zone_ready(BRAWLER, 1000).unwrap();
+            let def = engine.fight_run().unwrap().definition();
+            let eater = def.guid(def.roster.iter().position(|s| s.key == actor));
+            let arrival = [137., -0.1, 144.];
+            // Approach without striking, then retreat. Only count hits after returning.
+            if pull {
+                engine.tick(table, BRAWLER, 1250).unwrap();
+            }
+            let before = engine.state().player_health;
+            let until = if pull { 12_000 } else { 42_000 };
+            for ms in (1500..=until).step_by(250) {
+                engine.tick(arrival, BRAWLER, ms).unwrap();
+                if engine.state().player_health < before {
+                    break;
+                }
+            }
+            if pull {
+                assert!(engine.state().player_health < before, "{actor} did not follow");
+            } else {
+                assert!(engine.has_status(eater, status, until), "{actor} abandoned its meal");
+            }
+        }
     }
 }
 
@@ -205,7 +240,24 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     let fights = overworld_fights();
     assert!(fights.len() >= 20, "{} overworld instance fights", fights.len());
     for (id, name, level) in fights {
-        let line = match engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, level), home()) {
+        if id == 14112 {
+            // This quest duel is on film from arrival at 14s to victory by 34s
+            // (vokALCeGZqY). The ordinary multi-pack band would stretch it 3–7x.
+            let sim = engine.simulate_clear(id, 10, BRAWLER, &bar(&abilities, BRAWLER, 10), home()).unwrap();
+            assert_eq!(sim.end, SimEnd::Won, "{name}");
+            assert!((1.0..=20.0).contains(&sim.seconds), "{name}: {}s", sim.seconds);
+            continue;
+        }
+        if id == 14098 {
+            // Docaloc's volunteers wait for one simultaneous Shock Paddles cast
+            // (medic_shock_paddles.rs). A normal Brawler rotation must never win.
+            let sim = engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, BRAWLER, level), home()).unwrap();
+            assert_eq!(sim.end, SimEnd::Timeout, "{name} should wait for the Medic");
+            assert_eq!(sim.dealt, 0, "{name}: ordinary attacks hurt the volunteers");
+            continue;
+        }
+        let job = match id { 14118 => 12, 14119 => 35, _ => BRAWLER };
+        let line = match engine.simulate_clear(id, level, job, &bar(&abilities, job, level), home()) {
             Err(why) => {
                 let why = why.to_string();
                 bad.push(format!("{id} {name}: {why}"));

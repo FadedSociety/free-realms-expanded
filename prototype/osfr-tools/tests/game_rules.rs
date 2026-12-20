@@ -57,6 +57,34 @@ fn nonmember_and_expired_member_are_denied_membership_gates() {
 }
 
 #[test]
+fn lapse_and_renewal_change_member_access_without_changing_staff_authority() {
+    let mut rules = GameRuleSet::new(MembershipState::new(true, Some(100)), RulePolicy::default());
+    let summon = GameAction::MemberOnly(MemberFeature::PetSummon);
+    let purchase = GameAction::MemberOnly(MemberFeature::StorePurchase);
+    assert!(rules.may(summon, 99));
+
+    // The first action after time offline must not need a tick at the expiry instant.
+    assert!(!rules.may(summon, 150));
+    assert!(!rules.may(purchase, 150));
+    assert_eq!(
+        rules.account_info_callback_bytes(3, true, 150),
+        [0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0]
+    );
+
+    // A future expiry alone cannot override an explicitly inactive account.
+    rules.membership = MembershipState::new(false, Some(200));
+    assert!(!rules.may(purchase, 150));
+    rules.membership = MembershipState::new(true, Some(200));
+    assert!(rules.may(summon, 150));
+    assert!(rules.may(purchase, 150));
+    assert_eq!(
+        rules.account_info_callback_bytes(3, false, 150),
+        [1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]
+    );
+    assert!(!rules.may(purchase, 200));
+}
+
+#[test]
 fn configured_global_toggles_trials_and_quest_limits_are_applied() {
     let policy = RulePolicy {
         pvp_enabled: false,

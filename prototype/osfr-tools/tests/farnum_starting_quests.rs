@@ -1,7 +1,7 @@
 //! T241: the two live Farnum starting quests, driven through the production paths.
 //!
-//! Fighting the Pack (3000009) counts five of the seven live Hooligan Wolves (definition 3156)
-//! killed through the field Attack menu; Cleetus' Copper Collection (3000016) counts five
+//! Fighting the Pack (3000009) counts five Hooligan Wolves (definition 3156) defeated
+//! inside the pack battle; Cleetus' Copper Collection (3000016) counts ten
 //! Copper Ore (item definition 2739) gathered from the Snowhill copper-vein nodes through
 //! the ordinary Type8 mining round. Both are offered by Cleetus Farnum (9000000050) and
 //! turned in through the real 26/8 -> 26/10 -> 26/6 -> 49/13 -> 49/14 sequence. The
@@ -31,6 +31,8 @@
 mod mining_quest_chain;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 
 use mining_quest_chain::{
     COPPER_ORE, Fixture, MINING_XP_PER_WIN, active_mining, assert_offer_ids, copper_nodes,
@@ -39,7 +41,7 @@ use mining_quest_chain::{
 };
 use npc_quest_chain::{
     CHARACTER, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
-    character_at_for, coins, content_dir, content_position, counts, finish_quest, has_family,
+    character_at_for, coins, content_dir, content_position, counts, finish_quest, objective_update,
     npc_interact, npc_select, offer, profile_xp, quest_end_reply as npc_quest_end_reply,
     quest_reply as npc_quest_reply, quest_status, read_json, saved, select_job, send,
 };
@@ -71,11 +73,8 @@ const COPPER_TITLE: u32 = 5_100_483;
 const COPPER_INTRO: u32 = 5_100_482;
 const COPPER_DESCRIPTION: u32 = 5_100_484;
 const COPPER_END_TEXT: u32 = 5_100_485;
-const ATTACK_CHOICE: i32 = 103;
 /// 39/6 Quit: leave the offered run without a payout.
 const QUIT_FRAME_SUB: u8 = 6;
-/// The authored `starting_farnum_wolves` group respawn timer.
-const WOLF_RESPAWN_MS: u64 = 46_000;
 
 fn cleetus_position() -> [f32; 3] {
     content_position("farnum_farmstead.json", CLEETUS)
@@ -85,28 +84,21 @@ fn character_at(position: [f32; 3]) -> CharacterState {
     character_at_for(CHARACTER, 0, position)
 }
 
-/// The always-on Hooligan Wolves (definition 3156). Empty `quest_ids` is
-/// production's "present without a quest" rule. Production credits every defeat
-/// by definition id, so T245's level-5 `MID-F` camp and T296's level-11/12
-/// `HIGH-F` camp are part of this population: seven live wolves, not three.
-fn wolves() -> Vec<(u64, [f32; 3])> {
-    read_json(&content_dir().join("field_enemies.json"))["enemies"]
+/// A level-one, always-on field selector, not an enemy to attack outdoors.
+fn wolf() -> (u64, CharacterState) {
+    let document = read_json(&content_dir().join("field_enemies.json"));
+    let row = document["enemies"]
         .as_array()
         .unwrap()
         .iter()
-        .filter(|enemy| {
-            enemy["definition_id"].as_u64() == Some(u64::from(WOLF_DEFINITION))
-                && enemy["quest_ids"]
-                    .as_array()
-                    .is_some_and(|ids| ids.is_empty())
+        .find(|enemy| {
+            enemy["definition_id"] == WOLF_DEFINITION
+                && enemy["level"] == 1
+                && enemy["quest_ids"].as_array().is_some_and(Vec::is_empty)
         })
-        .map(|enemy| {
-            (
-                enemy["guid"].as_u64().expect("field GUID"),
-                serde_json::from_value(enemy["position"].clone()).expect("field position"),
-            )
-        })
-        .collect()
+        .expect("a starter Hooligan Wolf");
+    let position = serde_json::from_value(row["position"].clone()).unwrap();
+    (row["guid"].as_u64().unwrap(), character_at(position))
 }
 
 fn has_quest(game: &Gameplay, quest_id: u32) -> bool {
@@ -174,41 +166,22 @@ fn assert_end_reward(packet: &[u8], quest_id: u32, expected_coins: u32, expected
     );
 }
 
-/// One field kill through the real 26/8 -> Attack menu -> 26/10 path. The packet loop is
-/// bounded and stops on the removal packet (`008d69f0` reads the actor at 6..14) or on the
-/// counted objective.
-fn kill_wolf(game: &mut Gameplay, position: [f32; 3], guid: u64, now: &mut u64) -> bool {
-    let character = character_at(position);
-    *now += 100;
-    let menu = send(game, &character, &npc_interact(guid), *now);
-    assert!(
-        menu.replies
-            .iter()
-            .any(|packet| has_family(packet, 26, 9, None)),
-        "wolf {guid} exposes the field interaction menu"
-    );
+fn hunt(game: &mut Gameplay, now: &mut u64, kills: u32) {
+    let (guid, at) = wolf();
     let before = count(game, FIGHTING_THE_PACK, 0);
-    // Twice the swings since the owner doubled enemy health (rc-0137).
-    for _ in 0..16 {
-        *now += 700;
-        let attack = send(game, &character, &npc_select(guid, ATTACK_CHOICE), *now);
-        if attack.replies.iter().any(|packet| {
-            has_family(packet, 35, 3, None)
-                && packet.get(6..14) == Some(guid.to_le_bytes().as_slice())
-        }) {
-            return true;
-        }
-        if count(game, FIGHTING_THE_PACK, 0) > before {
-            return true;
-        }
+    let mut arena = quest_battle::enter(game, &at, guid, FIGHTING_THE_PACK, now);
+    for index in 1..=kills {
+        let killed = quest_battle::kill(game, &mut arena, now);
+        let expected = (before + index).min(5);
+        assert_eq!(count(game, FIGHTING_THE_PACK, 0), expected);
+        assert_eq!(
+            objective_update(&killed, FIGHTING_THE_PACK, 1, expected),
+            before + index <= 5,
+            "only a new defeat below the goal reports progress"
+        );
     }
-    false
-}
-
-fn respawn_wolves(game: &mut Gameplay, now: &mut u64) {
-    let observer = character_at([10_000.0, 0.0, 10_000.0]);
-    *now += WOLF_RESPAWN_MS;
-    game.tick(&observer, *now).expect("field respawn tick");
+    quest_battle::leave(game, &arena, now);
+    assert_eq!(count(game, FIGHTING_THE_PACK, 0), (before + kills).min(5));
 }
 
 #[test]
@@ -277,12 +250,6 @@ fn fighting_the_pack_counts_five_live_wolves_and_pays_once() {
     let fixture = Fixture::new();
     let mut game = fixture.game(BRAWLER, &[ADVENTURER, MINER, BRAWLER]);
     let character = character_at(cleetus_position());
-    let wolves = wolves();
-    assert_eq!(
-        wolves.len(),
-        7,
-        "seven always-on wolves are live: three starter, two level-5 MID-F and two level-11/12 HIGH-F"
-    );
 
     let offered = offer(&mut game, &character, CLEETUS, FIGHTING_THE_PACK, 1_000);
     assert_eq!(
@@ -293,25 +260,8 @@ fn fighting_the_pack_counts_five_live_wolves_and_pays_once() {
     assert_eq!(counts(&game, FIGHTING_THE_PACK), [0, 0]);
 
     let mut now = 2_000;
-    // The first five are the three starter wolves and T245's two level-5 MID-F
-    // camp wolves. Production credits every 3156 defeat, so the quest completes
-    // on those five without waiting for the authored 45 s respawn: the
-    // production rule the previous W102-area filter hid.
-    for (index, (guid, position)) in wolves.iter().copied().take(5).enumerate() {
-        assert!(
-            kill_wolf(&mut game, position, guid, &mut now),
-            "wolf {index} died through the production attack path"
-        );
-        assert_eq!(count(&game, FIGHTING_THE_PACK, 0), index as u32 + 1);
-    }
-    assert_eq!(count(&game, FIGHTING_THE_PACK, 0), 5);
-    // T296's two level-11/12 HIGH-F wolves share definition 3156. They are
-    // part of the same live population; killing them after the five goal
-    // cannot advance the counter past 5.
-    for (guid, position) in wolves.iter().copied().skip(5) {
-        assert!(kill_wolf(&mut game, position, guid, &mut now));
-        assert_eq!(count(&game, FIGHTING_THE_PACK, 0), 5);
-    }
+    hunt(&mut game, &mut now, 5);
+    assert_eq!(counts(&game, FIGHTING_THE_PACK), [5, 0]);
 
     // The reward map names Brawler. Switching the active job must not switch the payer:
     // the support rule is explicit-profile, pinned by
@@ -379,35 +329,30 @@ fn fighting_the_pack_counts_five_live_wolves_and_pays_once() {
     let switched = send(&mut game, &character, &select_job(BRAWLER), now + 350);
     assert!(switched.changed, "the job switches back");
     assert_eq!(active_job(&game), BRAWLER);
-    offer(&mut game, &character, CLEETUS, COPPER_COLLECTION, now + 400);
     assert_eq!(
         quest_status(&game, FIGHTING_THE_PACK),
         QuestStatus::Completed
     );
 
-    // A sixth live kill after turn-in changes nothing.
-    respawn_wolves(&mut game, &mut now);
-    let after_turnin = saved(&game);
+    // A new run changes encounter state but cannot pay the quest a second time.
+    now += 400;
+    let after_turnin = game.state().npc_quests;
     let after_coins = coins(&game);
     let after_xp = profile_xp(&game, BRAWLER);
-    let (guid, position) = wolves[0];
-    assert!(
-        kill_wolf(&mut game, position, guid, &mut now),
-        "the respawned sixth wolf still dies"
-    );
-    assert_eq!(count(&game, FIGHTING_THE_PACK, 0), 5);
-    assert_eq!(saved(&game), after_turnin, "a sixth kill changed the save");
+    hunt(&mut game, &mut now, 1);
+    assert_eq!(game.state().npc_quests, after_turnin);
     assert_eq!(coins(&game), after_coins);
     assert_eq!(profile_xp(&game, BRAWLER), after_xp);
+    offer(&mut game, &character, CLEETUS, COPPER_COLLECTION, now + 400);
 }
 
 #[test]
-fn copper_collection_counts_five_gathers_from_the_node_path() {
+fn copper_collection_requires_ten_ore_across_node_respawns() {
     let fixture = Fixture::new();
     let mut game = fixture.game(MINER, &[ADVENTURER, MINER, BRAWLER]);
     let character = character_at(cleetus_position());
     let nodes = copper_nodes();
-    assert!(nodes.len() >= 2, "the copper pool has live spawns");
+    assert!(nodes.len() >= 4, "the copper pool has four live spawns");
 
     offer(&mut game, &character, CLEETUS, COPPER_COLLECTION, 1_000);
     accept(&mut game, &character, COPPER_COLLECTION, 1_100);
@@ -433,35 +378,22 @@ fn copper_collection_counts_five_gathers_from_the_node_path() {
     assert_eq!(copper_ore(&game), 0, "an abandoned round pays no ore");
     assert_eq!(coins(&game), 0);
 
-    for (index, (guid, position)) in nodes.iter().copied().take(4).enumerate() {
+    for (index, (guid, position)) in nodes[..4].iter().copied().cycle().take(10).enumerate() {
+        if index > 0 && index % 4 == 0 {
+            now += 61_000;
+            game.tick(&character, now).expect("node regrow tick");
+        }
         assert!(
             gather_copper(&mut game, &character_at(position), guid, position, &mut now).is_some(),
-            "node {index} started a round"
+            "gather {index} started a round"
         );
-        assert_eq!(count(&game, COPPER_COLLECTION, 0), index as u32 + 1);
-        assert_eq!(copper_ore(&game), index as u32 + 1);
+        let earned = index as u32 + 1;
+        assert_eq!(counts(&game, COPPER_COLLECTION), [earned, 0]);
+        assert_eq!(copper_ore(&game), earned);
     }
-    assert_eq!(count(&game, COPPER_COLLECTION, 0), 4);
-
-    // Four of the five rows are placed at once; the first node grows back after 60 s.
-    let (first_guid, first_position) = nodes[0];
-    now += 61_000;
-    game.tick(&character, now).expect("node regrow tick");
-    assert!(
-        gather_copper(
-            &mut game,
-            &character_at(first_position),
-            first_guid,
-            first_position,
-            &mut now
-        )
-        .is_some()
-    );
-    assert_eq!(count(&game, COPPER_COLLECTION, 0), 5);
-    assert_eq!(copper_ore(&game), 5);
 
     let xp_before = profile_xp(&game, MINER);
-    assert_eq!(xp_before, 5 * MINING_XP_PER_WIN);
+    assert_eq!(xp_before, 10 * MINING_XP_PER_WIN);
     let end = open_end_screen(
         &mut game,
         &character,
@@ -683,14 +615,7 @@ fn the_two_new_records_load_and_their_targets_exist() {
         "the pinned 3000020+ record is unchanged"
     );
 
-    // The kill target is a real always-on field population. T245's two level-5
-    // MID-F camp wolves and T296's two level-11/12 HIGH-F wolves share the
-    // definition, so production counts seven.
-    assert_eq!(
-        wolves().len(),
-        7,
-        "seven always-on 3156 wolves: three starter, the MID-F camp and the HIGH-F camp"
-    );
+    assert_eq!(record(FIGHTING_THE_PACK)["objectives"][0]["model_id"], WOLF_DEFINITION);
 
     // The gather target exists in the Snowhill copper pool, and the shipped Mining18
     // board's outputs emit the same item definition the objective listens to.
@@ -748,19 +673,11 @@ fn a_mid_quest_reconnect_keeps_progress_and_pays_no_extra() {
     let fixture = Fixture::new();
     let mut game = fixture.game(BRAWLER, &[ADVENTURER, MINER, BRAWLER]);
     let character = character_at(cleetus_position());
-    let wolves = wolves();
-    assert_eq!(
-        wolves.len(),
-        7,
-        "three starter, two MID-F and two HIGH-F live wolves"
-    );
 
     offer(&mut game, &character, CLEETUS, FIGHTING_THE_PACK, 1_000);
     accept(&mut game, &character, FIGHTING_THE_PACK, 1_100);
     let mut now = 2_000;
-    for (guid, position) in wolves.iter().copied().take(2) {
-        assert!(kill_wolf(&mut game, position, guid, &mut now));
-    }
+    hunt(&mut game, &mut now, 2);
     assert_eq!(counts(&game, FIGHTING_THE_PACK), [2, 0]);
     let coins_before = coins(&game);
     let xp_before = profile_xp(&game, BRAWLER);
@@ -785,12 +702,8 @@ fn a_mid_quest_reconnect_keeps_progress_and_pays_no_extra() {
         "the reload round-trips the gameplay payload"
     );
 
-    // Finish the hunt after the reload; the panel still starts from the restored
-    // wolves. The first two kills were credited before the reconnect, so three
-    // more reach the five-goal.
-    for (guid, position) in wolves.iter().copied().take(3) {
-        assert!(kill_wolf(&mut game, position, guid, &mut now));
-    }
+    // Only three more count; two extra defeats in the new pack cannot overfill it.
+    hunt(&mut game, &mut now, 5);
     assert_eq!(count(&game, FIGHTING_THE_PACK, 0), 5);
     let end = open_end_screen(
         &mut game,

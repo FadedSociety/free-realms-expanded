@@ -244,10 +244,8 @@ fn invite_honors_ignore_and_autorefuse_and_expires() {
     );
     store.invite(1, guild, 2, false, false, 0, 100).unwrap();
     let ignored = store.accept_invite(2, guild, 1, true, &member(2)).unwrap();
-    assert_eq!(
-        ignored[0].kind,
-        GuildNoticeKind::InviteDeclined { target_guid: 2 }
-    );
+    assert!(ignored.is_empty(), "an ignored inviter receives no response");
+    assert!(!store.has_pending_invite(2));
     store.invite(1, guild, 2, false, false, 0, 100).unwrap();
     let declined = store.decline_invite(2, guild).unwrap();
     assert_eq!(
@@ -265,6 +263,25 @@ fn invite_honors_ignore_and_autorefuse_and_expires() {
     assert_eq!(store.guild_guid_for(2), None);
 }
 
+#[test]
+fn invitation_authority_ends_on_demotion_departure_and_disconnect() {
+    let (mut store, guild) = three_members();
+    store.promote(1, 2).unwrap();
+    store.promote(1, 2).unwrap();
+    store.invite(2, guild, 4, false, false, 0, 100).unwrap();
+    store.demote(1, 2).unwrap();
+    store.promote(1, 2).unwrap();
+    assert_eq!(store.accept_invite(4, guild, 1, false, &member(4)), Err(GuildError::InviteNotPending));
+
+    store.invite(1, guild, 4, false, false, 2, 100).unwrap();
+    store.leave(1).unwrap();
+    assert_eq!(store.accept_invite(4, guild, 3, false, &member(4)), Err(GuildError::InviteNotPending));
+    store.invite(2, guild, 4, false, false, 4, 100).unwrap();
+    store.logout(2).unwrap();
+    store.login(2).unwrap();
+    assert_eq!(store.accept_invite(4, guild, 5, false, &member(4)), Err(GuildError::InviteNotPending));
+    assert_eq!(store.guild_guid_for(4), None);
+}
 #[test]
 fn guild_membership_feeds_social_chat_recipient_resolution() {
     let (mut store, guild) = three_members();

@@ -11,8 +11,8 @@ use super::*;
 pub(super) struct FieldSim {
     /// Field enemies: health, presence, motion, roam/leash and respawn clocks.
     pub(super) enemies: Vec<FieldEnemy>,
-    /// Battle markers walking their four-point loop, by battle id.
-    pub(super) wander: BTreeMap<u32, Wander>,
+    /// Patrols belong to physical actors, not to the battle several of them can start.
+    pub(super) wander: BTreeMap<u64, Wander>,
     /// Enemy GUID to its last attack time. `tick_encounter` and `tick_field`
     /// read and write it; `reset_session` clears it selectively on exit.
     pub(super) attacks: BTreeMap<u64, u64>,
@@ -201,7 +201,7 @@ impl SharedFieldState {
                     .map(|b| {
                         self.field_sim
                             .wander
-                            .get(&b.id)
+                            .get(&b.spawner.guid)
                             .map_or(b.spawner.position, |w| w.position)
                     })
             })
@@ -317,7 +317,7 @@ impl SharedFieldState {
                 .filter(|b| in_event(&b.spawner, &self.events))
                 .map(|b| crate::world::NpcInterest {
                 guid: b.spawner.guid,
-                position: self.position(b.spawner.guid).unwrap_or(b.spawner.position),
+                position: self.field_sim.wander.get(&b.spawner.guid).map_or(b.spawner.position, |w| w.position),
                 engaged: false,
             }))
             .collect()
@@ -329,39 +329,21 @@ impl SharedFieldState {
             .iter()
             .find(|f| f.actor.guid == guid && f.present && f.state.health > 0)
         {
-            let [bar, statement] = enemy_health(guid, f.state.health, f.actor.max_health);
-            return Ok([
-                Some(spawn_actor(
-                    &self.template.template,
-                    &f.actor,
-                    f.state.position,
-                    0,
-                    Some(self.enemy_name_scale),
-                    false, // a shared field is the open world (L1213)
-                    1,
-                )),
-                field_marker::enemy(guid, f.marker),
-                Some(bar),
-                Some(statement),
-                // Late observers start with current status and motion (R).
-                Some(animation(
-                    guid,
-                    if self.stuns.contains_key(&guid)
-                        || self.holds.get(&guid).is_some_and(|hold| hold.asleep())
-                    {
-                        1401
-                    } else if self.field_sim.moving.contains(&guid) {
-                        3
-                    } else {
-                        1
-                    },
-                    true,
-                )),
-                Some(relevance(&[guid], false)),
-            ]
-            .into_iter()
-            .flatten()
-            .collect());
+            let mut packets = Vec::with_capacity(if f.is_starter() { 4 } else { 6 });
+            f.append_spawn(&self.template.template, self.enemy_name_scale, &mut packets);
+            // Late observers start with current status and motion (R).
+            let pose = if self.stuns.contains_key(&guid)
+                || self.holds.get(&guid).is_some_and(|hold| hold.asleep())
+            {
+                1401
+            } else if self.field_sim.moving.contains(&guid) {
+                f.move_animation()
+            } else {
+                1
+            };
+            packets.push(animation(guid, pose, true));
+            packets.push(relevance(&[guid], false));
+            return Ok(packets);
         }
         if let Some(b) = self.open_battles().find(|b| b.spawner.guid == guid) {
             let mut spawn = crate::world::content_spawn_template();
@@ -415,12 +397,15 @@ impl EncounterEngine {
                 kind: "enemy".into(),
             })
             .collect();
+        // Field-only battles have no separate world actor. Keep their actual
+        // field GUIDs, not a second prompt or interaction target for the spawner.
+        let battles: Vec<_> = self.battles.iter().filter(|b| !b.field_only).cloned().collect();
         self.shared_fields = Some(
             self.field_sim
                 .enemies
                 .iter()
                 .map(|f| f.actor.guid)
-                .chain(self.battles.iter().map(|b| b.spawner.guid))
+                .chain(battles.iter().map(|b| b.spawner.guid))
                 .collect(),
         );
         Some(SharedFieldState {
@@ -436,7 +421,7 @@ impl EncounterEngine {
             last_tick: None,
             template: self.content.clone(),
             enemy_name_scale: self.wire_state.data.enemy_name_scale,
-            battles: Arc::new(self.battles.clone()),
+            battles: Arc::new(battles),
             doors: self.fight_state.doors.clone(),
             // Closed until the host's first tick names the running events.
             events: BTreeSet::new(),
@@ -687,7 +672,7 @@ pub(super) mod tests {
     use sha2::{Digest, Sha256};
 
     pub(in crate::encounter) const TEST_ENEMY: u64 = 131000108001;
-    const TEST_BATTLE: u32 = 96;
+    const TEST_MARKER: u64 = 100_003_100_039;
 
     /// A minimal content directory: `load` requires one dungeon, and the field
     /// file supplies one enemy for `take_shared_fields` to move.
@@ -758,7 +743,7 @@ pub(super) mod tests {
             .or_default()
             .insert(101, 22);
         engine.field_sim.wander.insert(
-            TEST_BATTLE,
+            TEST_MARKER,
             Wander {
                 position: [1., 2., 3.],
                 waypoint: 2,
@@ -771,7 +756,7 @@ pub(super) mod tests {
         assert_eq!(runtime.field_sim.enemies.len(), 1, "enemies transfer");
         assert_eq!(runtime.field_sim.enemies[0].actor.guid, TEST_ENEMY);
         assert_eq!(
-            runtime.field_sim.wander.get(&TEST_BATTLE).unwrap().position,
+            runtime.field_sim.wander.get(&TEST_MARKER).unwrap().position,
             [1., 2., 3.],
             "walks transfer"
         );

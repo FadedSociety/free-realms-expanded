@@ -1,9 +1,10 @@
 use osfr_tools::{
     character_store::CharacterState,
     game_store::{
-        BASE_SCHEMA_VERSION, MAX_SNAPSHOT_BYTES, PET_SCHEMA_VERSION, Snapshot, load_or_create,
-        save, save_housing_state,
+        BASE_SCHEMA_VERSION, GAMEPLAY_SCHEMA_VERSION, MAX_SNAPSHOT_BYTES, PET_SCHEMA_VERSION,
+        Snapshot, adopt_legacy, load_housing_state, load_or_create, save, save_housing_state,
     },
+    social_lists::{CharacterIdentity, SocialLists, SocialName},
 };
 use std::fs;
 use std::path::Path;
@@ -73,6 +74,97 @@ fn version_one_migrates_without_changing_coordinates_and_corruption_is_preserved
         fs::remove_file(dir.join(name)).unwrap();
     }
     fs::remove_dir(dir).unwrap();
+}
+
+#[test]
+fn interrupted_rollback_restores_the_full_character_before_legacy_adoption() {
+    let dir = std::env::temp_dir().join(format!("osfr-store-rollback-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let legacy = dir.join("state.json");
+    let path = dir.join("characters/123.json");
+    let backup = path.with_extension("json.last-good");
+    let mut source: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/save_schema/pets-save-with-pets.json")).unwrap();
+    let mut progress: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/save_schema/current-v2.json")).unwrap();
+    source["gameplay"] = progress["gameplay"].take();
+    source["housing"] = serde_json::json!({"lots": [{"owner_guid": 123, "lot_guid": 456}]});
+    let original = serde_json::to_vec(&source).unwrap();
+    fs::write(&legacy, &original).unwrap();
+
+    assert_eq!(adopt_legacy(&legacy, &path, 456).unwrap(), None);
+    assert!(!path.exists());
+    let character = adopt_legacy(&legacy, &path, 123).unwrap().unwrap();
+    assert_eq!(fs::read(&path).unwrap(), original);
+    assert_eq!(fs::read(&legacy).unwrap(), original);
+    let social_path = path.with_extension("social.json");
+    let mut friends = SocialLists::new(CharacterIdentity {
+        account_id: 42,
+        character_guid: 123,
+        name: SocialName::new("Fern", "").unwrap(),
+    })
+    .unwrap();
+    friends.friends.insert(456, SocialName::new("Ash", "").unwrap());
+    friends.save(&social_path).unwrap();
+
+    let loaded = load_or_create(&path, character.clone()).unwrap();
+    save(&path, &loaded).unwrap();
+    let upgraded = fs::read(&path).unwrap();
+    let current: serde_json::Value = serde_json::from_slice(&upgraded).unwrap();
+    assert_eq!(current["schema_version"], GAMEPLAY_SCHEMA_VERSION);
+    assert_eq!(current["housing"], source["housing"]);
+    assert_eq!(load_or_create(&path, character.clone()).unwrap(), loaded);
+    // Refusing a new payload must not lose the byte-exact pre-migration rollback point.
+    assert!(save_housing_state(&path, &"x".repeat(MAX_SNAPSHOT_BYTES)).is_err());
+    assert_eq!(fs::read(&path).unwrap(), upgraded);
+    assert_eq!(fs::read(&backup).unwrap(), original);
+
+    // A stale legacy file for the same GUID and an interrupted old-style recovery.
+    fs::write(&legacy, serde_json::to_vec(&serde_json::json!({
+        "version": 1, "character": {"guid": 123, "zone_id": 0,
+            "position": [0, 0, 0], "rotation": [0, 0, 1]}
+    })).unwrap()).unwrap();
+    let damaged = path.with_extension("json.corrupt-1");
+    fs::write(&damaged, b"truncated").unwrap();
+    fs::remove_file(&path).unwrap();
+    assert_eq!(adopt_legacy(&legacy, &path, 123).unwrap(), None);
+    let restored = load_or_create(&path, character.clone()).unwrap();
+    assert_eq!(restored, loaded); // Includes item and allocator IDs, coins, quest counters and pets.
+    assert_eq!(fs::read(&path).unwrap(), original);
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert_eq!(fs::read(&damaged).unwrap(), b"truncated");
+    assert_eq!(
+        load_housing_state::<serde_json::Value>(&path).unwrap().as_ref(),
+        Some(&source["housing"])
+    );
+    assert_eq!(SocialLists::load(&social_path, 42, 123).unwrap(), friends);
+    assert_eq!(load_or_create(&path, character).unwrap(), restored);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn unusable_recovery_copy_never_becomes_a_new_character() {
+    let dir = std::env::temp_dir().join(format!("osfr-store-orphan-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("state.json");
+    let backup = dir.join("state.json.last-good");
+    let legacy = dir.join("legacy.json");
+    let default = load_or_create(&legacy, initial()).unwrap();
+    for damaged in [b"truncated".to_vec(), vec![b' '; MAX_SNAPSHOT_BYTES + 1]] {
+        fs::write(&backup, &damaged).unwrap();
+        assert_eq!(adopt_legacy(&legacy, &path, 1).unwrap(), None);
+        let error = load_or_create(&path, initial()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+        assert!(save(&path, &default).is_err());
+        assert!(!path.exists());
+        fs::write(&path, b"broken primary").unwrap();
+        assert!(load_or_create(&path, initial()).is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"broken primary");
+        assert_eq!(fs::read(&backup).unwrap(), damaged);
+        assert!(corrupt_names(&dir).is_empty());
+        fs::remove_file(&path).unwrap();
+    }
+    fs::remove_dir_all(dir).unwrap();
 }
 
 /// Lead (persistence), S17: a pet change that also changes the character (adoption consumes an

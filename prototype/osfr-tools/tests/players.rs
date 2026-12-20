@@ -122,6 +122,7 @@ fn oracle_presentation() -> PlayerPresentation {
         member: true,
         referee: false,
         active_profile: 33,
+        active_title: [0; 4],
         attachments_wire: attachments,
         wield_type: 44,
         temporary_model: 0,
@@ -308,6 +309,7 @@ fn a_live_presentation_change_reaches_a_later_viewer() {
     );
     let mut updated = presentation_with("newmodel", 43);
     updated.character_guid = 1001;
+    updated.active_title = [17, 2, 14538, 1339];
     registry.set_presentation(SessionId(1), updated).unwrap();
     let joined = join_presented(
         &mut registry,
@@ -325,6 +327,9 @@ fn a_live_presentation_change_reaches_a_later_viewer() {
         "the late viewer got the stale outfit"
     );
     assert!(!spawn.windows(8).any(|window| window == b"oldmodel"));
+    // No persistent effects: 44 bytes of effect count, mount, wield type and VIP follow the title.
+    let title = &spawn[spawn.len() - 60..spawn.len() - 44];
+    assert_eq!(title, [17u32, 2, 14538, 1339].map(u32::to_le_bytes).concat());
     assert_eq!(
         registry
             .get(SessionId(1))
@@ -509,6 +514,26 @@ fn radius_boundary_is_inclusive_and_one_step_outside_is_hidden() {
         message(&moved, 2, MessageKind::Despawn),
         expected_remove_player(101)
     );
+}
+
+#[test]
+fn crowd_budget_excludes_other_floors_and_instances_before_ranking() {
+    let mut players = registry(100.0, 64);
+    let room = zone(1, 1);
+    join(&mut players, 1, 1, 1, room, [0.; 3], 0.);
+    join(&mut players, 2, 2, 2, room, [0., 101., 0.], 0.);
+    join(&mut players, 3, 3, 3, zone(1, 2), [0.; 3], 0.);
+    for id in 4..=70 {
+        join(&mut players, id, id, id, room, [1., 0., 0.], 0.);
+    }
+    let viewer = SessionId(1);
+    for guid in 2..=70 {
+        assert_eq!(players.knows_character(viewer, guid), (4..=67).contains(&guid));
+    }
+    players.update_pose(SessionId(2), room, [0., 0.5, 0.], 0.).unwrap();
+    assert!(players.knows_character(viewer, 2));
+    assert!(!players.knows_character(viewer, 67));
+    assert!(!players.knows_character(viewer, 3));
 }
 
 #[test]

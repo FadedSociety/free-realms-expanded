@@ -175,10 +175,21 @@ impl DerbyService {
         self.driving_surface.as_ref().map(|surface| surface.sample(position).0)
     }
 
+    fn occupies_grid(&self, [x, y, z]: [f32; 3], grid: [f32; 3]) -> bool {
+        let radius = self.rules.contact_radius_m;
+        (x - grid[0]).hypot(z - grid[2]) < radius && (y - grid[1]).abs() <= radius
+    }
+
+    pub(super) fn pending_reset_at(&self, at: [f32; 3], now_ms: u64) -> Option<[f32; 3]> {
+        self.drivers.iter().find_map(|(&key, driver)| {
+            if !matches!(driver.recovery, Some(Recovery::ResetAt(t)) if t <= now_ms) { return None; }
+            self.grid_position(key).filter(|&grid| self.occupies_grid(at, grid))
+        })
+    }
+
     pub(super) fn grid_clear_for_reset(&self, key: ParticipantKey, now_ms: u64) -> bool {
         let Some(grid) = self.grid_position(key) else { return true };
         // ResetVehicle returns to the very same 34/10 chassis frame.
-        let radius = self.rules.contact_radius_m;
         !self.drivers.iter().any(|(&other, d)| {
             if other == key || d.state.health == 0 || !d.state.connected { return false; }
             // A missing client cannot hold a respawn hostage with one old pose. A driven
@@ -186,10 +197,7 @@ impl DerbyService {
             if d.state.human && !d.pose_at_ms.is_some_and(|t| now_ms.saturating_sub(t) <= self.rules.max_pose_age_ms) {
                 return false;
             }
-            d.pose.as_ref().and_then(pose_position).is_some_and(|[x, y, z]| {
-                (x - grid[0]).hypot(z - grid[2]) < radius
-                    && (y - grid[1]).abs() <= radius
-            })
+            d.pose.as_ref().and_then(pose_position).is_some_and(|at| self.occupies_grid(at, grid))
         })
     }
 }

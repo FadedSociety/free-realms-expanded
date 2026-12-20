@@ -505,6 +505,59 @@ fn g2_mail_attachment_is_claimed_once_and_a_full_bag_refuses() {
 }
 
 #[test]
+fn g2_mail_frx_161_save_failure_keeps_the_letter_and_retry_survives_relogin() {
+    if skip() {
+        return;
+    }
+    let files = Files::new("save-retry", 0);
+    let mut rig = Rig::new(&files);
+    let pip = rig.join(PIP);
+    let path = mail::mailbox_path(&files.store(), guid(PIP));
+    let letter = mail::Letter {
+        from: "Ada Admin".into(),
+        subject: "Gift".into(),
+        body: "For you".into(),
+        attachments: mail::Attachments { coins: 25, items: vec![(STACKABLE, 2)] },
+    };
+    mail::deliver(&path, &letter, &mail::LIMITS).unwrap();
+    let waiting = mail::load(&path).unwrap();
+    let id = waiting.messages[0].id;
+    let (coins, items) = (rig.coins(pip), rig.count(pip, STACKABLE));
+    let save = &rig.server.sessions[&pip].state_path;
+    let saved = fs::read(save).unwrap();
+    // A readable character passes ownership checks, but the atomic save cannot
+    // rotate its backup. This fails after the mail debit, not during staging.
+    let mut backup = save.as_os_str().to_owned();
+    backup.push(".last-good");
+    let backup = PathBuf::from(backup);
+    if backup.exists() {
+        fs::rename(&backup, files.dir().join("previous-backup")).unwrap();
+    }
+    fs::create_dir(&backup).unwrap();
+    assert!(rig.send(pip, &wrap_application(&answer(Action::Claim, id))).is_err());
+    fs::remove_dir(backup).unwrap();
+    let failed = rig.drain(pip);
+    assert!(!said(&failed, "You claimed") && !has(&failed, &[38, 0, 19, 0]));
+    assert_eq!((rig.coins(pip), rig.count(pip, STACKABLE)), (coins, items));
+    assert_eq!(fs::read(&rig.server.sessions[&pip].state_path).unwrap(), saved);
+    assert_eq!(mail::load(&path).unwrap(), waiting);
+
+    let retry = rig.command(pip, "realm mail claim 1");
+    assert!(has(&retry, &[38, 0, 19, 0]));
+    assert_eq!((rig.coins(pip), rig.count(pip, STACKABLE)), (coins + 25, items + 2));
+    assert!(files.mail(PIP)[0].claimed);
+    assert_eq!(mail::unread(&path), 0);
+    drop(rig);
+
+    let mut rig = Rig::new(&files);
+    let pip = rig.join(PIP);
+    assert_eq!((rig.coins(pip), rig.count(pip, STACKABLE)), (coins + 25, items + 2));
+    let replay = rig.packet(pip, &answer(Action::Claim, id));
+    assert!(!has(&replay, &[38, 0, 19, 0]));
+    assert_eq!((rig.coins(pip), rig.count(pip, STACKABLE)), (coins + 25, items + 2));
+}
+
+#[test]
 fn g2_mail_players_and_builders_cannot_send() {
     if skip() {
         return;

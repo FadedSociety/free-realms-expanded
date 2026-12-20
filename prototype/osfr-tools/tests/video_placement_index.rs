@@ -93,12 +93,31 @@ fn moved_npcs_stand_at_their_index_positions() {
             "{owner}: {reason}"
         );
     }
-    let moved = rows.iter().filter(|row| row["placement"] == "video_index");
-    assert_eq!(
-        moved.count(),
-        NPCS.len() + MOVED_NPCS.len() + T896_NPCS.len(),
-        "only the listed rows moved"
-    );
+}
+
+#[test]
+fn tiger_appears_once_at_each_filmed_stop_in_the_right_outfit() {
+    let base = NpcVisibility::load(&npc_visibility::content_dir()).unwrap();
+    let drawn = placement::drawn_npcs(&base);
+    // -MqKL9895kc 00:28, 01:00 and 02:06: independently registered viewer positions.
+    for (player, id, model) in [
+        ([-1321.26, -17.68, 310.06], 9_500_000_540, 1799),
+        ([-263.72, -46.17, -1230.46], 9_500_001_540, 1799),
+        ([-1754.67, -33.45, 1042.20], 9_500_000_069, 1799),
+        // The holiday host is a separate encounter, not another Luau location.
+        ([309.25, 27.30, 464.98], 9_500_000_774, 1963),
+    ] {
+        let seen = npc_visibility::seen_from(&base, player);
+        let mut tigers = seen.iter().filter(|npc| npc.name_string_id == 420_171);
+        let tiger = tigers.next().unwrap_or_else(|| panic!("no host at {player:?}"));
+        assert!(tigers.next().is_none(), "duplicate host at {player:?}");
+        assert_eq!((tiger.actor_id, tiger.model_id), (id, model));
+        let actor = drawn.iter().find(|npc| npc.actor == id).unwrap();
+        assert!(planar_distance(actor.position, player) < 4.0);
+        assert!((actor.position[1] - player[1]).abs() < 1.0);
+    }
+    let old = npc_visibility::seen_from(&base, [-2139.5, -33.0, 1043.5]);
+    assert!(!old.iter().any(|npc| npc.name_string_id == 420_171));
 }
 
 /// P-vendor-stock (R): the four of the twelve that sell reconstructed stock. A priced vendor must

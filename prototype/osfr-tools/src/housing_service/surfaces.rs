@@ -1,4 +1,4 @@
-//! A finish is a reusable owned item, not an actor the player can place or pick up.
+//! (R) A finish is a reusable bag item, not an actor the player can place or pick up.
 //! ScriptsBase.lua 33592–33617, 33748–33797: the tray supplies an inventory GUID,
 //! or zero (None); the client sends the group of Floor, falling back to Exterior.
 //! (R) One HUD group per house: change the interior, never a neighbouring building.
@@ -147,21 +147,19 @@ pub(super) fn floor_group(
     scene: &str,
     lot: &LotSnapshot,
     stock: &dyn FurnitureStock,
-    editing: bool,
-) -> Option<HousingReply> {
+) -> Option<FixtureUpdate> {
     let &(id, position) = targets(scene, Surface::Floor).first()?;
     if !lot.surfaces.contains_key(&Surface::Floor)
         && !stock.instances().iter().any(|item| {
-            matches!(material(item.definition_id), Some((Surface::Floor, ..)))
+            item.count != 0
+                && !creative::is_reserved_id(item.instance_id)
+                && matches!(material(item.definition_id), Some((Surface::Floor, ..)))
         })
     {
         return None;
     }
     let guid = fixture_guid(id);
-    if !editing {
-        return Some(HousingReply::FixtureRemove(FixtureRemove { fixture_guid: guid }));
-    }
-    Some(HousingReply::FixtureUpdate(FixtureUpdate {
+    Some(FixtureUpdate {
         instance: WireFixtureInstance {
             guid,
             house_guid: lot.lot_guid,
@@ -183,7 +181,7 @@ pub(super) fn floor_group(
         },
         unknown_guids: Vec::new(),
         words: [0; 3],
-    }))
+    })
 }
 
 pub(super) fn valid(slot: Surface, finish: SurfaceFinish) -> bool {

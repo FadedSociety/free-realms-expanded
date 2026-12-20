@@ -30,6 +30,16 @@ LEGACY_ITEMS = LAB / "references/FreeRealms-Legacy/src/Resources/ClientItemDefin
 CATALOGUE = CONTENT / "collection_catalogue.json"
 OUT = CONTENT / "collection_nodes.json"
 POLICY = "community_policy_R"
+# Local corrections to the pinned hardpoints, before the node type's Y offset.
+# Keep the imported row order: the active slots are spaced by index within each pool.
+CLEAR_SITES = {
+    91: ([-2617.0, -10.0, 1062.0],
+          "(R) FRX-147/201: west of the tent and mine cart, terrain height before the fossil offset."),
+    830: ([-2056.956, -25.9, 682.019],
+          "(R) FRX-147: west of the Hooligan tent, terrain height before the type offset; nine overhead rays clear to 6 m."),
+    835: ([-2064.273, -54.734, 205.588],
+          "(R) FRX-147: outside bw_tent_03, terrain height before the type offset; nine overhead rays clear to 6 m."),
+}
 
 
 def git(*args):
@@ -183,15 +193,16 @@ def main():
             }
         )
         for spawn in json.loads(show(spawn_files[key])):
+            position, basis = CLEAR_SITES.get(spawn["Id"], (spawn["Position"], POLICY))
             spawns.append(
                 {
                     "id": spawn["Id"],
                     "pool_key": key,
                     "zone_definition_id": row["ZoneDefinitionId"],
-                    "position": spawn["Position"],
+                    "position": position,
                     "heading": spawn["Heading"],
                     "source_tag": tag(f"CollectionNodeSpawns/1/{key}.json", spawn["Id"]),
-                    "source_tags": {"position": POLICY, "heading": POLICY},
+                    "source_tags": {"position": basis, "heading": POLICY},
                 }
             )
 

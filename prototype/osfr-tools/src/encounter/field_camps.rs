@@ -220,9 +220,10 @@ impl EncounterEngine {
         Arc::make_mut(&mut self.content).field_sites.extend(
             field
                 .iter()
-                .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position)),
+                .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance)),
         );
         self.field_sim.enemies.extend(field);
+        self.bind_skirmishes()?;
         self.rebuild_behaviours()
     }
 }

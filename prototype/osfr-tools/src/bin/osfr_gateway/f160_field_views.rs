@@ -478,5 +478,22 @@ fn t499_shared_view_sends_markers_after_spawn_and_refreshes_on_quest_change() {
         (Vec::new(), Vec::new()),
         "one refresh per change"
     );
+
+    // A visibility change while stationary must not cycle every other passive
+    // in this view. A new actor may take the vacated slot in a full budget.
+    let session = server.sessions.get_mut(&keys[0]).unwrap();
+    session
+        .gateway
+        .gameplay_mut()
+        .unwrap()
+        .exclude_startup_npcs([F213_JONES]);
+    let hidden = pass(&mut server, now + 60);
+    let removed: Vec<_> = hidden
+        .iter()
+        .filter(|body| body.starts_with(&[35, 0, 3, 0]))
+        .map(|body| u64::from_le_bytes(body[6..14].try_into().unwrap()))
+        .collect();
+    assert_eq!(removed, [F213_JONES]);
+    assert!(pass(&mut server, now + 70).is_empty());
     let _ = fs::remove_dir_all(scratch);
 }

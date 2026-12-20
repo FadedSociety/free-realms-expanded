@@ -105,6 +105,116 @@
   },
   "rows": [
     {
+      "id": "entrance:ambushed",
+      "looks_like": "snow_days",
+      "reason": "A Toppled Snowman, the starter of Ambushed!, a year-round Snowhill battle (fight 14096; its wiki page files it under Tier 5 Battles and Snowhill Places, no event category); Snowhill's toppled snowmen stand all year (npc_spawns_extra 100000033599)"
+    },
+    {
+      "id": "entrance:bergram_stumpfinger_s_ghost",
+      "looks_like": "halloween",
+      "reason": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)"
+    },
+    {
+      "id": "node:100060",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
+    },
+    {
+      "id": "node:100061",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
+    },
+    {
+      "id": "node:100062",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
+    },
+    {
+      "id": "node:100063",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
+    },
+    {
+      "id": "node:100064",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
+    },
+    {
+      "id": "node:100168",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100169",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100170",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100171",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100172",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100173",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100174",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100175",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100176",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100177",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs"
+    },
+    {
+      "id": "node:100195",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs"
+    },
+    {
+      "id": "node:100196",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs"
+    },
+    {
+      "id": "node:100197",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs"
+    },
+    {
+      "id": "node:100198",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs"
+    },
+    {
+      "id": "node:100199",
+      "looks_like": "spring_eggstravaganza",
+      "reason": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs"
+    },
+    {
       "id": "node:385",
       "looks_like": "snow_days",
       "reason": "picked up for the year-round Getting the Girl (3953175)"
@@ -120,29 +230,19 @@
       "reason": "picked up for the year-round Getting the Girl (3953175)"
     },
     {
-      "id": "entrance:bergram_stumpfinger_s_ghost",
-      "looks_like": "halloween",
-      "reason": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)"
-    },
-    {
-      "id": "entrance:ambushed",
-      "looks_like": "snow_days",
-      "reason": "A Toppled Snowman, the starter of Ambushed!, a year-round Snowhill battle (fight 14096; its wiki page files it under Tier 5 Battles and Snowhill Places, no event category); Snowhill's toppled snowmen stand all year (npc_spawns_extra 100000033599)"
-    },
-    {
       "id": "npc:9500000028",
       "looks_like": "halloween",
       "reason": "the ghosts of the old dwarven miners, a year-round Blackspore enemy kind"
     },
     {
-      "id": "npc:9500000069",
-      "looks_like": "snow_days",
-      "reason": "the themed-party merchant all year (A Luau, Party for Pets, Winter Party); the holiday outfit is his look"
-    },
-    {
       "id": "npc:9500000926",
       "looks_like": "saint_patricks",
       "reason": "a lab worker and cook; Shamrock is his family name"
+    },
+    {
+      "id": "npc:9600000100",
+      "looks_like": "halloween",
+      "reason": "the year-round Lakeshore contact in The First Shard (3958601), not a Halloween spawn"
     },
     {
       "id": "spawn:100000001524",
@@ -335,49 +435,9 @@
       "reason": "a gathering cauldron prop, used all year"
     },
     {
-      "id": "spawn:9500000069",
-      "looks_like": "snow_days",
-      "reason": "the themed-party merchant all year (A Luau, Party for Pets, Winter Party); the holiday outfit is his look"
-    },
-    {
       "id": "spawn:9500000774",
       "looks_like": "snow_days",
       "reason": "the themed-party merchant all year (A Luau, Party for Pets, Winter Party); the holiday outfit is his look"
-    },
-    {
-      "id": "node:100060",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100061",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100062",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100063",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100064",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100065",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
-    },
-    {
-      "id": "node:100066",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs"
     }
   ]
 }

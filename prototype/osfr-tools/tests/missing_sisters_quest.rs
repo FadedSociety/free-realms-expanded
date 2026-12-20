@@ -6,8 +6,8 @@
 //! These tests drive the production paths: `world::NpcVisibility` (the NPC loader
 //! and the directed 35/2), `Gameplay::handle_in_world` (26/8 -> 26/10 -> 26/6 ->
 //! 49/1 -> 49/2), `Gameplay::on_location` (movement -> VisitPosition),
-//! `Gameplay::handle_shared_field` (the shared field's basic attack and T256 kill
-//! credit), and the ordinary 49/13 -> 49/14 turn-in. The shared fixture and packet
+//! the wolves' instance (26/8 → 41/114 → 41/108 → arena kills), and the ordinary
+//! 49/13 -> 49/14 turn-in. The shared fixture and packet
 //! builders live in `tests/support/npc_quest_chain.rs`.
 //!
 //! Client layouts used here (IDA):
@@ -15,11 +15,12 @@
 //! - 26/8 interact `0x008b6bc0`; 26/10 select `0x00a36f80`; 26/6 dialog `0x009f5890`.
 //! - 49/1 offer reader `0x00c7bb60`; 49/2 reply `0x00a86400`; 49/13 end reader
 //!   `0x00c7b990` / `0x00c7bbd0`; 49/14 reply `0x00a864c0`.
-//! - 41/114 encounter result reader `0x009bdd70`; the wolf kills use the existing
-//!   shared-field attack path (36/10) and add no packet.
+//! - 41/114 encounter result reader `0x009bdd70`; Go constructor `0x008b6e70`.
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
@@ -39,7 +40,6 @@ use osfr_tools::{
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs,
     path::Path,
 };
 
@@ -104,83 +104,25 @@ fn row_position(row: &Value) -> [f32; 3] {
     serde_json::from_value(row["position"].clone()).expect("finite NPC position")
 }
 
-/// The three live `starting_farnum_wolves` actors (definition 3156). The 180 HP /
-/// 25 damage rows are the separate level-5 `mid_farnum_wolves` camp and are not
-/// this quest's "three wolves".
-fn starting_wolves() -> Vec<(u64, [f32; 3])> {
+/// The search-party visit and the local pack selector share the same position.
+fn hunt(game: &mut Gameplay, player: u64, kills: u32, now: &mut u64) {
     let document = read_json(&content_dir().join("field_enemies.json"));
-    let group = document["spawn_groups"]
+    let wolf = document["enemies"]
         .as_array()
         .unwrap()
         .iter()
-        .find(|group| group["id"] == "starting_farnum_wolves")
-        .expect("the starting_farnum_wolves group");
-    assert_eq!(group["respawn_seconds"], json!(45));
-    let members: BTreeSet<u64> = group["members"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|id| id.as_u64().unwrap())
-        .collect();
-    let mut wolves: Vec<(u64, [f32; 3])> = document["enemies"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|enemy| members.contains(&enemy["guid"].as_u64().unwrap()))
-        .map(|enemy| {
-            assert_eq!(enemy["definition_id"].as_u64(), Some(WOLF));
-            assert_eq!(enemy["level"], json!(1));
-            (
-                enemy["guid"].as_u64().unwrap(),
-                serde_json::from_value(enemy["position"].clone()).unwrap(),
-            )
-        })
-        .collect();
-    wolves.sort_by_key(|(guid, _)| *guid);
-    assert_eq!(
-        wolves.len(),
-        3,
-        "the group has exactly three starter wolves"
-    );
-    for enemy in document["enemies"].as_array().unwrap() {
-        if members.contains(&enemy["guid"].as_u64().unwrap()) {
-            assert_eq!(enemy["max_health"], json!(100), "starter wolf HP");
-            assert_eq!(enemy["damage"], json!(7), "starter wolf damage");
-        }
+        .find(|row| row["definition_id"] == WOLF && row_position(row) == WOLF_CENTRE)
+        .expect("a Hooligan Wolf at the search party");
+    let at = character(player, WOLF_CENTRE);
+    let before = counts(game, QUEST)[1];
+    let mut arena = quest_battle::enter(game, &at, wolf["guid"].as_u64().unwrap(), QUEST, now);
+    for index in 1..=kills {
+        let killed = quest_battle::kill(game, &mut arena, now);
+        assert_eq!(counts(game, QUEST), [1, before + index, 0]);
+        assert!(objective_update(&killed, QUEST, 2, before + index));
     }
-    assert_eq!(wolves[0].1, WOLF_CENTRE, "W102-F1 is the visit anchor");
-    wolves
-}
-
-/// The two level-5 camp wolves; B uses one after A has killed the starter three.
-fn mid_wolves() -> Vec<(u64, [f32; 3])> {
-    let document = read_json(&content_dir().join("field_enemies.json"));
-    let group = document["spawn_groups"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|group| group["id"] == "mid_farnum_wolves")
-        .expect("the mid_farnum_wolves group");
-    let members: BTreeSet<u64> = group["members"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|id| id.as_u64().unwrap())
-        .collect();
-    document["enemies"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|enemy| members.contains(&enemy["guid"].as_u64().unwrap()))
-        .map(|enemy| {
-            assert_eq!(enemy["definition_id"].as_u64(), Some(WOLF));
-            assert_eq!(enemy["level"], json!(5));
-            (
-                enemy["guid"].as_u64().unwrap(),
-                serde_json::from_value(enemy["position"].clone()).unwrap(),
-            )
-        })
-        .collect()
+    quest_battle::leave(game, &arena, now);
+    assert_eq!(counts(game, QUEST), [1, before + kills, 0]);
 }
 
 /// A player at a chosen position with explicit profiles. Every test starts with the
@@ -418,7 +360,7 @@ fn the_search_visit_three_wolf_kills_and_final_talk_pay_once() {
     accept(&mut game, &at_geoffrey, QUEST, now + 2);
     assert_eq!(counts(&game, QUEST), [0, 0, 0]);
 
-    // Switch to the Brawler before the shared-field fight; the reward map still
+    // Switch to the Brawler before the pack fight; the reward map still
     // names profile 1, so the active job must not decide the payer.
     now += 100;
     let switched = send(&mut game, &at_geoffrey, &select_job(BRAWLER), now);
@@ -433,26 +375,7 @@ fn the_search_visit_three_wolf_kills_and_final_talk_pay_once() {
     assert!(visited.changed, "the search-party visit advances the quest");
     assert_eq!(counts(&game, QUEST), [1, 0, 0]);
 
-    let wolves = starting_wolves();
-    let known: BTreeSet<u64> = wolves.iter().map(|(guid, _)| *guid).collect();
-    let mut field = game.take_shared_fields().expect("the shared field exists");
-    for (index, (guid, position)) in wolves.iter().enumerate() {
-        now += 100;
-        let at = character(CHARACTER, [position[0] + 1.0, position[1], position[2]]);
-        let (killed, next) = kill_shared_target(&mut game, &mut field, &known, &at, *guid, now);
-        now = next;
-        assert_eq!(field.health(*guid), Some(0), "wolf {index} is dead");
-        assert_eq!(
-            counts(&game, QUEST),
-            [1, index as u32 + 1, 0],
-            "kill {} credits the killer once",
-            index + 1
-        );
-        assert!(
-            objective_update(&killed, QUEST, 2, index as u32 + 1),
-            "49/9 reports the objective counter"
-        );
-    }
+    hunt(&mut game, CHARACTER, 3, &mut now);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
 
     // The return Talk to Geoffrey opens the 49/13; the reward map names profile 1.
@@ -517,28 +440,19 @@ fn a_second_player_cannot_credit_or_pay_the_first() {
     assert_eq!(counts(&a, QUEST), [0, 0, 0]);
     assert_eq!(counts(&b, QUEST), [0, 0, 0]);
 
-    // A fights on the shared field; B is present but does nothing.
+    // A enters the pack alone. B's own journal must not advance.
+    let b_before = capture(&b);
     now += 100;
     send(&mut a, &a_at, &select_job(BRAWLER), now);
     a.on_location(&character(CHARACTER, WOLF_CENTRE), now + 50)
         .expect("A's movement is accepted");
-    let mut field = a.take_shared_fields().expect("A owns the shared field");
-    b.take_shared_fields();
-    let wolves = starting_wolves();
-    let known: BTreeSet<u64> = wolves.iter().map(|(guid, _)| *guid).collect();
-    for (guid, position) in wolves.iter() {
-        now += 100;
-        let at = character(CHARACTER, [position[0] + 1.0, position[1], position[2]]);
-        let (_, next) = kill_shared_target(&mut a, &mut field, &known, &at, *guid, now);
-        now = next;
-    }
+    hunt(&mut a, CHARACTER, 3, &mut now);
     assert_eq!(counts(&a, QUEST), [1, 3, 0]);
     assert_eq!(
         counts(&b, QUEST),
         [0, 0, 0],
         "A's kills credit no bystander"
     );
-    let b_before = capture(&b);
     assert_unchanged(&b, &b_before, "A's kills");
 
     // A turns in; B's wallet and profile stay untouched.
@@ -565,23 +479,14 @@ fn a_second_player_cannot_credit_or_pay_the_first() {
         "A's turn-in does not complete B's quest"
     );
 
-    // B independently visits and kills a still-live level-5 camp wolf (3156).
+    // The same field selector starts a fresh pack for B.
     now += 300;
     b.on_location(&character(OTHER, WOLF_CENTRE), now)
         .expect("B's movement is accepted");
     assert_eq!(counts(&b, QUEST), [1, 0, 0]);
     send(&mut b, &b_at, &select_job(BRAWLER), now + 50);
-    let mids = mid_wolves();
-    let (target, position) = mids[0];
-    let b_known: BTreeSet<u64> = mids.iter().map(|(guid, _)| *guid).collect();
-    let b_at_wolf = character(OTHER, [position[0] + 1.0, position[1], position[2]]);
-    now += 100;
-    let (killed, _) = kill_shared_target(&mut b, &mut field, &b_known, &b_at_wolf, target, now);
+    hunt(&mut b, OTHER, 1, &mut now);
     assert_eq!(counts(&b, QUEST), [1, 1, 0], "B is credited for B's kill");
-    assert!(
-        objective_update(&killed, QUEST, 2, 1),
-        "B's 49/9 reports B's counter"
-    );
     assert_eq!(counts(&a, QUEST), [1, 3, 1], "B's kill does not change A");
 }
 
@@ -650,15 +555,7 @@ fn refusals_and_reconnect_change_nothing() {
     send(&mut game, &at_geoffrey, &select_job(BRAWLER), now);
     game.on_location(&character(CHARACTER, WOLF_CENTRE), now + 50)
         .expect("movement is accepted");
-    let wolves = starting_wolves();
-    let known: BTreeSet<u64> = wolves.iter().map(|(guid, _)| *guid).collect();
-    let mut field = game.take_shared_fields().expect("the shared field exists");
-    for (guid, position) in wolves.iter() {
-        now += 100;
-        let at = character(CHARACTER, [position[0] + 1.0, position[1], position[2]]);
-        let (_, next) = kill_shared_target(&mut game, &mut field, &known, &at, *guid, now);
-        now = next;
-    }
+    hunt(&mut game, CHARACTER, 3, &mut now);
     now += 100;
     let end = open_end_screen(&mut game, &at_geoffrey, now);
     assert_end_reward(&end, QUEST_COINS, QUEST_XP);
@@ -819,20 +716,7 @@ fn progress_survives_a_reconnect() {
     send(&mut game, &at_geoffrey, &select_job(BRAWLER), now);
     game.on_location(&character(CHARACTER, WOLF_CENTRE), now + 50)
         .expect("movement is accepted");
-    let wolves = starting_wolves();
-    let known: BTreeSet<u64> = wolves.iter().map(|(guid, _)| *guid).collect();
-    let mut field = game.take_shared_fields().expect("the shared field exists");
-    now += 100;
-    let (first, position) = wolves[0];
-    let (_, next) = kill_shared_target(
-        &mut game,
-        &mut field,
-        &known,
-        &character(CHARACTER, [position[0] + 1.0, position[1], position[2]]),
-        first,
-        now,
-    );
-    now = next;
+    hunt(&mut game, CHARACTER, 1, &mut now);
     assert_eq!(counts(&game, QUEST), [1, 1, 0]);
 
     // Production save envelope, then the same bind a reconnecting session runs.
@@ -852,21 +736,9 @@ fn progress_survives_a_reconnect() {
     assert_eq!(counts(&game, QUEST), [1, 1, 0]);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
 
-    // The shared field is server-owned; the reconnect sees a fresh population and
-    // finishes the two remaining starter wolves.
-    let mut field = game.take_shared_fields().expect("the shared field exists");
-    for (guid, position) in wolves.iter().skip(1) {
-        now += 100;
-        let (_, next) = kill_shared_target(
-            &mut game,
-            &mut field,
-            &known,
-            &character(CHARACTER, [position[0] + 1.0, position[1], position[2]]),
-            *guid,
-            now,
-        );
-        now = next;
-    }
+    // The new instance must continue the saved journal counter.
+    now += 100;
+    hunt(&mut game, CHARACTER, 2, &mut now);
     assert_eq!(counts(&game, QUEST), [1, 3, 0]);
 
     // Turn in once and reload again: the completion and payout persist.
@@ -918,14 +790,17 @@ fn a_failing_quest_event_for_one_player_does_not_stop_the_other() {
     // A's saved quest state belongs to another character, so A's catalogue bind is
     // refused and A's kills cannot credit it. A's wallet is also at the wire cap:
     // the T240 kill reward is refused for A alone, never a panic.
-    let fixture = Fixture::for_character(CHARACTER);
-    // The opening reference has no field-kill reward table; add the shipped one so
-    // A's over-cap reward is actually generated and refused.
-    fs::copy(
-        content_dir().join("field_kill_rewards.json"),
-        fixture.path().join("field_kill_rewards.json"),
-    )
-    .expect("the field kill reward table copies");
+    // The capped field-payout case needs a synthetic combat map. No shipped
+    // overworld wolf is a combatant.
+    let wolves = [(1_790_001_u64, [0.0_f32; 3]), (1_790_002, [30.0, 0.0, 0.0])];
+    let rows = wolves.map(|(guid, position)| json!({
+        "guid": guid, "definition_id": WOLF, "model_id": 3, "name_id": 100,
+        "name": "Synthetic wolf", "texture_alias": "", "position": position,
+        "max_health": 20, "damage": 1, "boss": false, "level": 1,
+        "respawn_seconds": 60, "aggro_range": 8.0, "leash_radius": 12.0,
+        "attacks_in_overworld": true, "quest_ids": []
+    }));
+    let fixture = Fixture::for_character(CHARACTER).with_field_enemies(&rows);
     let mut stale = active_quests(&content_dir(), CHARACTER);
     stale.character_id = OTHER;
     let base = Gameplay::load(fixture.path(), None).expect("the opening fixture loads");
@@ -964,7 +839,6 @@ fn a_failing_quest_event_for_one_player_does_not_stop_the_other() {
     b.on_location(&character(OTHER, WOLF_CENTRE), now + 50)
         .expect("B's movement is accepted");
 
-    let wolves = starting_wolves();
     let known: BTreeSet<u64> = wolves.iter().map(|(guid, _)| *guid).collect();
     let mut field = a.take_shared_fields().expect("A owns the shared field");
     b.take_shared_fields();

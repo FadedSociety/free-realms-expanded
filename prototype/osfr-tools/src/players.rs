@@ -70,6 +70,8 @@ pub struct PlayerPresentation {
     pub member: bool,
     pub referee: bool,
     pub active_profile: i32,
+    /// AddPc +0x170..+0x17c: selected title id, type, name id and icon id.
+    pub active_title: [u32; 4],
     pub attachments_wire: Vec<u8>,
     /// The active job's slot-7 weapon definition's wield type (`Inventory::equipped_wield_type`),
     /// 0 without a weapon; `validate` refuses negatives. Late joiners get it through
@@ -112,6 +114,7 @@ impl Default for PlayerPresentation {
             member: false,             // (R) display default only.
             referee: false,            // (R) display default; never grants a server role.
             active_profile: 0, // (R) compatibility profile until gateway supplies the active one.
+            active_title: [0; 4],
             attachments_wire: vec![0; 4], // (R) no active-profile attachments.
             wield_type: 0,     // (R) no equipped-weapon value supplied.
             temporary_model: 0, // (R) no transform.
@@ -1046,8 +1049,8 @@ fn build_add_pc(
         put_u64(&mut inner, guild_guid);
     }
     put_i32(&mut inner, presentation.active_profile);
-    for _ in 0..4 {
-        put_i32(&mut inner, 0); // (R) title fields are not routed.
+    for field in presentation.active_title {
+        inner.extend_from_slice(&field.to_le_bytes());
     }
     put_i32(&mut inner, 0); // (R) no public persistent-effect snapshot.
     // Native 0092f460 case 1 feeds these five values to SetPendingMountInfo (0095ad80); the client

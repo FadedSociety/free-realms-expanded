@@ -15,6 +15,103 @@
     }
   ],
   "attacks": {
+    "sampson_punch": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1001, "windup_ms": 412, "note": "(R) Model 398 fairy_sanctuary_m_01 supports com_h2h_attack_01 with contact at 0.4118 s. No special or status inferred in the 20–34 s gap."},
+    "mailbit_explosive_throw": {
+      "kind": "lob", "range": 18, "radius": 2.5, "hit": 1, "interval_ms": 2300,
+      "animation": 1101, "travel_ms": 700, "land_effect": 15207,
+      "note": "Global.Text 384303–4: Explosive Throw, Return to Sender. ActorCompositeEffectDefinitions.xml 15207 PFX_mail_explosion-land. Vg1ixZ21KyI 82s: blast at the player. (R) Flight time, radius, damage and cadence; no unidentified projectile."
+    },
+    "hewey_swipe": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "windup_ms": 600, "animation": 1001, "effect": 5409, "note": "bear_normal.adr com_h2h_attack_01. (R) Regular swipes between the recorded knockdowns."},
+    "hewey_claw": {"kind": "melee", "reach": 2.8, "hit": 1, "interval_ms": 2300, "windup_ms": 700, "animation": 1002, "effect": 5622, "riders": [{"status": "knock_down", "ms": 1800, "knockback": 5}], "note": "Global.Text 430057–58 Hewey’s Bear Claw, _PEkuJgkSDw 184–188, 198–200, 210–212, 224 s. (R) Second H2H swipe, displacement, stun duration and cadence."},
+    "tarantula_leap": {"kind": "burst", "at": "target", "range": 12, "radius": 2.5, "hit": 1, "interval_ms": 2600, "windup_ms": 800, "animation": 103, "effect": 5409, "riders": [{"status": "stun", "ms": 1800}], "note": "Global.Text 407778–79 teleport, 409919–20 leap. 1339 blackwidow_loc_jump lasts 0.80 s. eKu9opRtAKU 22/64/96 s shows stun among spiders. (R) Leap lands at the aim point; attribution of stun, radius, damage and timing of relocation."},
+    "tarantula_hairs": {"kind": "melee", "reach": 8, "hit": 1, "interval_ms": 2600, "windup_ms": 722, "animation": 1111, "effect": 15862, "note": "Global.Text 407578–80 Urticating Hairs / Urticating Hair Cloud. 1339 com_cast_01 uses tarantula_com_cast_spit, pincher2 at 0.722 s. PFX_urticating-hair_dark_skel_tarantula-attack_loop. (R) In-reach targeted hit rather than an invented traveling projectile or poison."},
+    "rocklar_punch": {"kind": "melee", "reach": 3.6, "hit": 1, "interval_ms": 2300, "windup_ms": 963, "animation": 1004, "effect": 5409, "note": "1440 com_h2h_attack_04 is rocklarwarrior_com_h2h_attack_01, ap_contact 0.9632 s. (R) Reach and normal impact."},
+    "rocklar_shaping_beam": {"kind": "melee", "reach": 13, "hit": 1, "interval_ms": 2500, "windup_ms": 1048, "animation": 1111, "effect": 15851, "note": "Global.Text 407825–26 Shaping Beam; 15851 red damage weld. 1440 com_cast_01 ap_contact 1.0477 s. (R) Single target in beam reach, not a thrown projectile; clip and hit."},
+    "rocklar_stoneform": {"kind": "melee", "reach": 13, "hit": 0.5, "interval_ms": 2750, "windup_ms": 1235, "animation": 1112, "effect": 15852, "riders": [{"status": "stun", "ms": 1600}], "note": "Global.Text 409340–41 Stoneform Beam (crowd control), yellow weld 15852. 1440 com_cast_02 ap_contact 1.235 s. (R) Brief stun, clip and hit. 15856 is a separate continuous stone shader, not an impact."},
+    "garros_ground_slam": {"kind": "burst", "at": "self", "radius": 5.5, "hit": 1.5, "interval_ms": 3000, "windup_ms": 1270, "animation": 1013, "effect": 5622, "riders": [{"status": "stun", "ms": 2000}], "note": "Global.Text 409593–94 Ground Slam, mini-boss stun. 1440 com_h2h_special_03 runs rocklarwarrior_com_h2h_special_01 with foot-pound events at 0.45, 0.87, 1.27, 1.66 and 2.11 s. (R) One impact timed to middle stomp; radius, stun and damage."},
+    "venoxa_bite": {"kind": "melee", "reach": 4.5, "hit": 1, "interval_ms": 2700, "animation": 1001, "windup_ms": 853, "effect": 5409, "note": "3979 tarantula_giant_01 com_h2h_attack_01 is blackwidow_com_h2h_attack_01, AttackSnap2 at 0.853 s. (R) Reach, normal impact and cadence."},
+    "cactus_needles": {
+      "kind": "lob", "range": 20, "radius": 2.5, "hit": 1, "interval_ms": 2300,
+      "animation": 1111, "windup_ms": 1300, "travel_ms": 450, "effect": 5447,
+      "note": "Global.Text 438959 Bandit Needles, 436147 Jake's Needles, 408188–9 boss ranged attack. rWTxDOHv-eY 148–152 s: green spines, -167. Both cactusgiant_m and cactusgiant_m_cactusjack bind spine_throw to com_cast_01 at 1.30–1.75 s. The clip emits the spines; no additional arrow. (R) Aim, reach, flight, normal hit and wood impact."
+    },
+    "cactus_punch": {
+      "kind": "melee", "reach": 4, "hit": 1, "interval_ms": 2833,
+      "animation": 1002, "windup_ms": 1250, "effect": 5409,
+      "note": "rWTxDOHv-eY 154–156 s: Bandit at contact, ground dust. cactusgiant_m.adr com_h2h_attack_02 lasts 2.833 s and triggers dust_punch_left at 1.25 s. (R) Close attack choice, reach, damage and recovery."
+    },
+    "cactus_stomp": {
+      "kind": "burst", "at": "self", "radius": 8, "hit": 3.497,
+      "animation": 1011, "windup_ms": 250, "land_effect": 5339,
+      "note": "Global.Text 436148 Jake's Stomp, 407715–6 boss area attack. rWTxDOHv-eY 196 s: expanding white rings and -584. cactusgiant_m_cactusjack.adr com_h2h_special_01 starts dust_stomp_right at 0.25 s. (R) 5339 includes particle 5471 (rings_wavy.dds); radius and 584/167 hit ratio inferred."
+    },
+    "cactus_thorns": {
+      "kind": "melee", "reach": 20, "hit": 1, "animation": 1133, "effect": 5447,
+      "note": "Global.Text 407867–8 Thorn Shield reactive, 407893–4 Supreme Thorns damage, 440339–40 Brambles. Jake's com_cast_special_03 supplies spine_defense. rWTxDOHv-eY 196–200 s: his bar drops during the warning; -167 at 198 s. (R) Immediate return hit on the current target, not invulnerability. Reach, attribution, strength and impact inferred."
+    },
+    "cactus_burst": {
+      "kind": "burst", "at": "self", "radius": 5, "hit": 1,
+      "animation": 1131, "windup_ms": 900, "land_effect": 16927,
+      "riders": [{"status": "knock_down", "ms": 1200}],
+      "note": "Global.Text 402897–900 Exploding Cactus, 407878 boss variant. sv_angry_cactus_01.adr com_cast_special_01 plays the explode clip; 16927 uses angry-cactus particle 24966. rWTxDOHv-eY 36–38 and 64–66 s: jumping cacti, player down then upright, -167. (R) Contact fuse, footprint, damage and brief knockdown; no measured displacement."
+    },
+    "sandscale_swipe": {
+      "kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300,
+      "animation": 1001, "windup_ms": 443, "effect": 5409,
+      "note": "rWTxDOHv-eY 10–14 and 20–24 s: Scavengers close on the Archer. manguana_m_scavenger.adr com_h2h_attack_01 ap_contact at 0.443 s. (R) First swipe, ordinary melee reach, rhythm and impact."
+    },
+    "sandscale_empowered_swipe": {
+      "kind": "melee", "reach": 2.5, "hit": 1.2, "interval_ms": 2300,
+      "animation": 1004, "windup_ms": 509, "effect": 5409,
+      "note": "Global.Text 403263 Shaman Empower, 436132 and rWTxDOHv-eY 76 s: Improving your attack power, scavenger! manguana_m_scavenger.adr com_h2h_attack_04 ap_contact at 0.509 s. (R) Stronger swipe uses the local damage_up multiplier; original bonus unknown."
+    },
+    "sandscale_spear": {
+      "kind": "melee", "reach": 3, "hit": 1, "interval_ms": 2300,
+      "animation": 1004, "windup_ms": 588, "effect": 5447,
+      "note": "rWTxDOHv-eY 42–46 s: spear at contact, Hunter plate. manguana_m_base.adr com_h2h_attack_04 has weapon_trail and ap_contact at 0.588 s. (R) Clip choice, wood hit, reach, strength and recovery."
+    },
+    "sandscale_spit": {
+      "kind": "lob", "range": 16, "radius": 1.5, "hit": 0.144, "travel_ms": 600,
+      "animation": 1111, "wire": "4627", "projectile_effect": 15339, "effect": 15410,
+      "riders": [{"status": "slow", "ms": 3000}],
+      "note": "Global.Text 403278–9 Sticky Spit, Hunter snare; 438928 collect spit from Hunters. rWTxDOHv-eY 82–90 and 156–164 s: green trails, bubbles, -24. (R) manguana_m_base com_cast_01; captured particle launch with green smoke/bubbles 15339 and impact 15410, not a recovered Manguana launch. Reach, flight, snare time and 24/167 on contact inferred; repeated skull damage not isolated."
+    },
+    "sandscale_flame_lash": {
+      "kind": "lob", "range": 16, "radius": 2.5, "hit": 1, "interval_ms": 3000,
+      "animation": 1131, "windup_ms": 1302, "travel_ms": 500, "wire": "4627", "projectile_effect": 5479, "effect": 5415,
+      "note": "Global.Text 403276–7 Flame Lash, Water-seeker nuke. manguana_m_shaman.adr maps com_cast_special_01 to manguana_caster_com_cast_special_01_attack, 3 s with ap_contact at 1.302 s. rWTxDOHv-eY 188–190 s: staff caster, orange impact and -167. (R) Orange fireball and smoke burst on the captured particle launch, range, flight, hit and cadence."
+    },
+    "dome_flame": {"kind": "burst", "at": "self", "radius": 2.6, "hit": 1.1, "windup_ms": 2000, "projectile_effect": 16895, "land_effect": 16893, "riders": [{"status": "burn", "ms": 3000}], "note": "ActorCompositeEffectDefinitions.xml: arena effects. (R) Footprint, warning time, damage and status duration from the visible pad and contact response."},
+    "dome_shock": {"kind": "burst", "at": "self", "radius": 3.2, "hit": 1, "windup_ms": 1500, "projectile_effect": 16896, "land_effect": 16894, "riders": [{"status": "stun", "ms": 1000}], "note": "ActorCompositeEffectDefinitions.xml: arena effects. (R) Footprint, warning time, damage and status duration from the visible pad and contact response."},
+    "dome_gloam": {"kind": "burst", "at": "self", "radius": 3.1, "hit": 1.1, "windup_ms": 0, "projectile_effect": 0, "land_effect": 16981, "riders": [{"status": "burn", "ms": 3000}], "note": "ActorCompositeEffectDefinitions.xml: arena effects. (R) Footprint, warning time, damage and status duration from the visible pad and contact response."},
+    "bronzeknuckle_punch": {"kind": "melee", "reach": 4, "hit": 1.5, "windup_ms": 650, "riders": [{"status": "knock_down", "ms": 1200}], "note": "MGbXhwbWFV4 58–60 s, Global.Text 410418. (R) Knockdown only; displacement not recovered."},
+    "silverfist_stun": {"kind": "melee", "reach": 4, "hit": 1.5, "windup_ms": 650, "riders": [{"status": "stun", "ms": 1500}], "note": "MGbXhwbWFV4 92 s: stuns. (R) Heavy attack scale and duration."},
+    "rumble_stomp": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 500, "riders": [{"status": "root", "ms": 1500}], "note": "MGbXhwbWFV4 164/178 s and Global.Text 410578–9: root and ground pound. (R) Range and duration."},
+    "wraith_paralysis": {
+      "kind": "melee", "reach": 6, "hit": 0.873, "windup_ms": 500,
+      "animation": 1002, "effect": 15930, "riders": [{"status": "bone_root", "ms": 4000}],
+      "note": "TjpDl22Lwpk 320.25–320.97 s: paired cyan arm trails, two 48 hits, blue leg flash, Rooted. (R) wraith_m_cloakedskelly.adr trails on both hands for com_h2h_attack_02, PFX_hit-flash_blue_legs. Range and wind-up estimated."
+    },
+    "echolyss_scream": {
+      "kind": "melee", "reach": 22, "hit": 0, "windup_ms": 4000,
+      "animation": 1111, "windup_effect": 5027,
+      "note": "R-92eVzRIGM 203–207s: stationary orange sound rings before the charge, no health loss. (R) screecher_boss com_cast_01, PFX_waves_orange_head_shout_loop. The two tunnels open during the call."
+    },
+    "miner_spin": {
+      "kind": "burst", "at": "self", "radius": 4, "hit": 1, "windup_ms": 1100,
+      "animation": 1011, "projectile_effect": 15029,
+      "note": "R-92eVzRIGM 148.7–149.9s: crossed coloured trails around Calren by the conveyor. (R) Ghost miner spin composite, com_h2h_special_01, range and damage; distinct from Spooky Howl."
+    },
+    "banshee_scream": {
+      "kind": "melee", "reach": 2.5, "hit": 1, "windup_ms": 2000,
+      "animation": 1112, "windup_effect": 15946, "riders": [{"status": "stun", "ms": 1500}],
+      "note": "Global.Text 414867–68 Banshee Scream. TjpDl22Lwpk 332.75–334.75 s blue rings from the head, PYhpPJQbdXs 326 s stun warning. Composite 15946 uses HEAD loop 21430. (R) com_cast_02 (1.949 s audio); reach, damage, connection to the stun and duration inferred. Not Wraith Paralysis."
+    },
+    "skelly_spin": {
+      "kind": "burst", "at": "self", "radius": 3, "hit": 1.52, "windup_ms": 100,
+      "animation": 1011, "projectile_effect": 15586, "land_effect": 5462,
+      "note": "Global.Text 430429–30: Skelly Spin. skeleton_m_01.adr maps com_h2h_special_01 to skeleton_com_1hs_special_01. TjpDl22Lwpk 110.80–112.40 s: flash and bones followed by widening yellow-green arcs. (R) Bone scatter 20419 and yellow blades 5624 via their composites; radius and timing inferred."
+    },
     "bite": {
       "kind": "melee",
       "reach": 2.5,
@@ -24,6 +121,10 @@
       "effect": 5409,
       "special": {"chance": 0.04, "hit": 1.5, "effect": 5622}
     },
+    "bullseye_bow": {"kind": "lob", "range": 14.0, "radius": 1.25, "hit": 0.62, "interval_ms": 2300, "travel_ms": 600, "animation": 1102, "wire": "5060", "projectile_effect": 15501, "note": "2011 locale 101903/101904, Bullseye. (R) basic grey arrow, actor 1102 and captured arrow launch. Timing and strength not filmed."},
+    "bullseye_explosive": {"kind": "lob", "range": 14.0, "radius": 2.5, "hit": 1, "interval_ms": 2300, "travel_ms": 600, "animation": 1102, "wire": "5060", "projectile_effect": 15479, "effect": 15373, "note": "2011 locale 101842/101843, Bullseye. (R) explosive-arrow-land-1, actor 1102 and captured arrow launch. Timing and strength not filmed."},
+    "bullseye_multi": {"kind": "lob", "range": 14.0, "radius": 2, "hit": 0.84, "interval_ms": 2300, "travel_ms": 600, "animation": 1102, "wire": "5060", "projectile_effect": 15489, "effect": 5307, "note": "2011 locale 101867/101868, Bullseye. (R) multishot-arrow-land-1 and multi-arrow projectile, actor 1102 and captured arrow launch. Timing and strength not filmed."},
+    "bullseye_stun": {"kind": "lob", "range": 14.0, "radius": 1.5, "hit": 0.62, "interval_ms": 2300, "travel_ms": 600, "animation": 1102, "wire": "5060", "projectile_effect": 16050, "effect": 16054, "note": "2011 locale 101855/101856, Bullseye. (R) stunning-shot trail and impact, actor 1102 and captured arrow launch. Timing and strength not filmed.", "riders": [{"status": "stun", "ms": 1200}]},
     "sniper_shot": {
       "kind": "lob",
       "range": 14.0,
@@ -31,10 +132,11 @@
       "hit": 1.0,
       "interval_ms": 2300,
       "travel_ms": 600,
-      "animation": 1101,
+      "animation": 1102,
+      "wire": "5060",
       "projectile_effect": 15501,
       "effect": 15384,
-      "note": "Global.Text 20016, Sniper Shot for Hooligan Archer. (R) AnimationTypes.xml:699 com_range_attack_01; ActorCompositeEffectDefinitions.xml:11247 gray arrow trail, :10155 sniper-shot-land-1. Aim at the current position; moving clear during flight avoids the shot. Timing and distances reconstructed."
+      "note": "Global.Text 20016, Sniper Shot for Hooligan Archer. (R) Use the arrow_projectile.adr launch from packets_3.pcapng 138.8 s, not the green player weapon effects. AnimationGroups.xml:654,672 maps Bow and Archer to com_range_attack_02. ActorCompositeEffectDefinitions.xml:11247 gray arrow trail, :10155 sniper-shot-land-1. Moving clear during flight avoids damage. Timing and distances reconstructed."
     },
     "bixie_mage_cast": {
       "kind": "lob",
@@ -47,6 +149,35 @@
       "effect": 5409,
       "note": "Client model 211 bixie_f_mage.adr (pack_04/002618) has com_cast_03 (AnimationGroups.xml:1562) with magic and ap_contact, not com_h2h_attack_01. Bixie Hive guide: Bixie Mage Attack; kg/tree/dungeons/bixie-hive--bixie-hive.json and 5_U-uAzDuR4 at 50/120 s identify the group, not spell timing. (R) Short aimed cast at the last player position; step outside the radius to dodge."
     },
+    "chillblaine_hail": {"kind": "burst", "at": "target", "range": 22, "radius": 5, "hit": 0.24, "animation": 1111, "windup_ms": 750, "projectile_effect": 5194, "riders": [{"status": "slow", "ms": 3000}], "note": "qiQ0G64UQts 195, 211 and 227s: falling icicles, boots-down icon and -139 vs -585. (R) 5194, footprint and duration."},
+    "chillblaine_nova": {"kind": "burst", "at": "self", "radius": 10, "hit": 1, "animation": 1112, "windup_ms": 250, "land_effect": 16172, "riders": [{"status": "freeze", "ms": 1500}], "note": "dEZ9xaerhXg 294.8–300s: gather, Frozen over nearby players at 299.4s, expanding snow ring at 299.65s, damage resumes by 301s. (R) Radius, damage, duration and snowflake and ice-shard blast 16172."},
+    "tanglewood_arrow": {"kind": "lob", "range": 16, "radius": 1.5, "hit": 1, "interval_ms": 2300, "travel_ms": 600, "animation": 1101, "wire": "5060", "projectile_effect": 15501, "effect": 15373, "note": "CamTHGBENk4 38–42s: shot into an orange burst, 662 damage. Global.Text 91098; model 1016 maps com_range_attack_01, not _02. (R) As sniper_shot, use captured 5060 arrow_projectile.adr and 15501 PRJ_beam_gray_trail_arrow, not a loose 4627 effect. Explosive-arrow-land-1 15373, range, radius and cadence inferred."},
+    "chugawug_volley": {"kind": "burst", "at": "target", "range": 16, "radius": 3.5, "hit": 1, "windup_ms": 900, "animation": 1101, "projectile_effect": 1110, "land_effect": 16204, "note": "Global.Text 91385, 426376–9 Chugawug Volley; 1110 arrows_rain_launch, 16204 arrows_rain_land_loop_archer-volley. (R) Rain at the target, not a flying arrow. Radius, warning and damage inferred; no isolated volley in CamTHGBENk4."},
+    "chugawug_whirlwind": {"kind": "burst", "at": "self", "radius": 3.5, "hit": 1.5, "windup_ms": 450, "animation": 1011, "projectile_effect": 5378, "note": "Global.Text 91509–10 Chugawug Whirlwind (elite soldier); model 65 has com_h2h_special_01. (R) Warrior spin arm trail 5378, reach, windup and heavy hit multiplier inferred."},
+    "chugawug_rend": {"kind": "melee", "reach": 3, "hit": 1, "interval_ms": 2300, "animation": 1002, "effect": 5409, "riders": [{"status": "bleed", "ms": 4000, "tick_hit": 0.08}], "note": "Global.Text 91514–5 Chugawug Rend (Training Soldier Bleed); 65 com_h2h_attack_02. (R) Timing, normal impact, duration and tick strength inferred from the ordinary melee and damage-over-time settings."},
+    "brix_impale": {"kind": "melee", "reach": 4, "hit": 1.5, "windup_ms": 600, "animation": 1012, "effect": 5622, "note": "Global.Text 422925–6 Brix Impale, 423154 I taught this move to Blacksmith Brix! Models 338 and 409 use chugawug_soldier_com_h2h_special_02. (R) Special slot, heavy contact, windup and reach, not a separately identifiable cast in CamTHGBENk4 192–232s."},
+    "rolling_boulder": {"kind": "burst", "at": "self", "radius": 1.9, "hit": 1, "windup_ms": 0, "land_effect": 5707, "riders": [{"status": "knock_down", "ms": 1200}], "note": "Global.Text 91430–1 Boulder Crush, 91646 Boulder Aoe Pulse. CamTHGBENk4 144–148s dust and stars, 170–178s descending magenta sphere, 174s -1. (R) One contact per pass, 1 base damage, 5707 Chugawug dust, footprint and stagger duration."},
+    "treeleaf_spit": {"kind": "lob", "range": 14, "radius": 1, "hit": 1, "interval_ms": 2300, "travel_ms": 550, "animation": 1101, "projectile_effect": 976, "land_effect": 981, "note": "Global.Text 101654–5 Plant Spit; fU5DUPYeUGk 54/74 s green shot. (R) Man-eating plant projectile pair, timing and range."},
+    "treeleaf_entangle": {"kind": "burst", "at": "target", "range": 14, "radius": 2.5, "hit": 1, "animation": 1111, "windup_ms": 600, "riders": [{"status": "root", "ms": 1500}], "note": "Global.Text 422860–1 Entangle, Treeleaf elite; 101617–8 plant roots. (R) Range, windup, bind time. ActorComposite 5311 is a loop: use only through timed status."},
+    "treeleaf_slam": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "animation": 1112, "windup_ms": 650, "land_effect": 5710, "riders": [{"status": "stun", "ms": 2000}], "note": "Global.Text 422862–3 Staff Slam; fU5DUPYeUGk 498–500, 508 s white ground rings and ability lockout. (R) Shockwave, radius and hold."},
+    "naturalist_fireball": {"kind": "lob", "range": 16, "radius": 2.5, "hit": 1, "interval_ms": 2200, "travel_ms": 600, "animation": 1112, "projectile_effect": 15615, "wire": "4627", "effect": 50, "note": "uhTVdXTyarQ Grexan: Naturalist caster. (R) Cast 02 with the client fireball and impact; arc timing estimated."},
+    "brutus_spears": {"kind": "melee", "reach": 4, "hit": 1.5, "windup_ms": 500, "animation": 1011, "effect": 5622, "note": "Global.Text 90460–1 Brutus Spear Barrage, IbSE0-r_SC8 648s close critical hit. (R) Special clip, timing and impact."},
+    "warthog_gore": {"kind": "melee", "reach": 3, "hit": 1, "animation": 1002, "interval_ms": 2200, "note": "OawnLys6j-o: Warthog contact. (R) Second attack clip, reach and recovery."},
+    "toad_bowl": {"kind": "melee", "reach": 3.4, "hit": 1, "animation": 1011, "riders": [{"status": "stun", "ms": 1000}], "note": "OawnLys6j-o: toad knock. (R) Special attack and one second stun."},
+    "floren_bolt": {"kind": "lob", "range": 18, "radius": 2.5, "hit": 0.83, "interval_ms": 4300, "animation": 1111, "windup_ms": 1662, "travel_ms": 550, "wire": "4627", "projectile_effect": 5607, "land_effect": 5670, "note": "Yoxys3l0-vg 6–8/34/42/50/66/88/122: ranged green shot and expanding green hit ring, distinct from the clickable globe. floren.adr com_cast_01 contact 1.6623s. (R) 4627 particle launch, matching green mana projectile and green globe, range, hit ratio, cadence and travel."},
+    "mugwort_bolt": {"kind": "lob", "range": 22, "radius": 2.5, "hit": 1, "travel_ms": 550, "interval_ms": 2200, "animation": 1113, "projectile_effect": 5607, "note": "OawnLys6j-o: Mugwort ranged cast. (R) Timing and radius; client cast 03 and projectile."},
+    "cobra_deadly_poison": {"kind": "melee", "reach": 2.5, "hit": 1, "animation": 1001, "windup_ms": 959, "interval_ms": 2300, "riders": [{"status": "poison", "ms": 4000, "tick_ms": 1000, "tick_hit": 0.08}], "note": "Global.Text 115834–35: Snakes in a Maze - Killer Cobra - Deadly Poison - DoT. CodeAnimationMappings 1001, snake.adr com_h2h_attack_01 ap_contact 0.9588 s. (R) Apply on a landed bite per card 115960; reach and interval follow bite, duration and tick strength follow toxic_toad_toxin."},
+    "frog_poison": {"kind": "lob", "range": 10, "radius": 2, "hit": 1, "travel_ms": 550, "animation": 1001, "projectile_effect": 15339, "riders": [{"status": "poison", "ms": 4000, "tick_hit": 0.08}], "note": "OawnLys6j-o: poison frog. (R) Client projectile, travel, range and tick damage."},
+    "toxic_toad_toxin": {"kind": "melee", "reach": 2.5, "hit": 1, "animation": 1001, "windup_ms": 506, "interval_ms": 2300, "riders": [{"status": "poison", "ms": 4000, "tick_ms": 1000, "tick_hit": 0.08}], "note": "Global.Text 384152–53 names Toxic Toad Toxin in Venomous Frogs! toad.adr com_h2h_attack_01 ap_contact 0.5058 s. (R) Contact delivery, reach and cadence; poison follows frog_poison estimates with one tick per second while active, refreshed rather than stacked."},
+    "poison_dart": {"kind": "lob", "range": 10, "radius": 1, "hit": 1, "animation": 1112, "windup_ms": 1033, "travel_ms": 550, "interval_ms": 2300, "projectile_effect": 15339, "riders": [{"status": "poison", "ms": 4000, "tick_ms": 1000, "tick_hit": 0.08}], "note": "Global.Text 384034–35 Poison Dart, Venomous Toads - elite ranged attack. toad.adr com_cast_02 ap_contact 1.0332 s. (R) Polliwog assignment, clip, radius, cadence and poison on hit inferred. Projectile, travel and rider strength follow frog_poison; same estimated tick as Toxic Toad Toxin."},
+    "vale_blue_flame": {"kind": "lob", "range": 14, "radius": 2.5, "hit": 1, "interval_ms": 6000, "travel_ms": 500, "animation": 1011, "land_effect": 5123, "ground_ms": 5000, "note": "n5B-UbM6Rco 44–48, 64–70, 88–92 and 104–110s: fixed pillar, not a burn following the victim. (R) 1 s pulse cadence and footprint."},
+    "vale_fire_column": {"kind": "lob", "range": 14, "radius": 2.5, "hit": 1, "interval_ms": 6000, "travel_ms": 500, "animation": 1011, "land_effect": 5593, "ground_ms": 5000, "note": "n5B-UbM6Rco 44–48, 64–70, 88–92 and 104–110s: fixed pillar, not a burn following the victim. (R) 1 s pulse cadence and footprint."},
+    "spider_web_spit": {"kind": "lob", "range": 12, "radius": 1.5, "hit": 1, "interval_ms": 2200, "travel_ms": 500, "animation": 1001, "riders": [{"status": "root", "ms": 2200}], "note": "Arachnia’s Lair xvWj10Yav6o: web spit. (R) First attack clip; radius, timing and rider estimated."},
+    "spider_poison_spit": {"kind": "lob", "range": 12, "radius": 1.5, "hit": 1, "interval_ms": 2200, "travel_ms": 500, "animation": 1001, "riders": [{"status": "poison", "ms": 4000, "tick_hit": 0.08}], "note": "Arachnia’s Lair xvWj10Yav6o: poison spit. (R) First attack clip; radius, timing and rider estimated."},
+    "mine_fireball": {"kind": "lob", "range": 16, "radius": 2.5, "hit": 1, "interval_ms": 1500, "travel_ms": 600, "animation": 1111, "projectile_effect": 5479, "wire": "4627", "effect": 5415, "note": "ntfl7iPCKT8 156–162s: orange wizard fireballs. (R) Timing follows the Adept. Model 188 has com_cast_01, not com_cast_02. (R) Particle flight 4627 and small fire impact."},
+    "miner_dynamite": {"kind": "lob", "range": 20, "radius": 2.5, "hit": 0, "travel_ms": 900, "animation": 1101, "projectile_effect": 15491, "wire": "4627", "effect": 5361, "note": "ntfl7iPCKT8 242.9–244.9s: the miner throws once. The projectile supplies the yellow explosion by the fence. (R) Fuse and timing from the client rehearsal."},
+    "taraz_dynamite": {"kind": "lob", "range": 20, "radius": 2.5, "hit": 1.5, "interval_ms": 1500, "travel_ms": 750, "animation": 1101, "projectile_effect": 15491, "riders": [{"status": "knock_down", "ms": 600, "knockback": 4}], "wire": "4627", "land_effect": 5644, "note": "ntfl7iPCKT8 158–181s: thrown explosives displace the player at 160.36, 164.76 and 175.08 s. (R) Four-metre aim, clipped to the clear path; native braking determines travel. PRJ_fire_dynamite-fuse. (R) PFX_globe_red_cog_fairy-land at the aim point for the expanding red ring and debris at 160.40–160.88s. (R) Range, timing and stagger duration. Models 4 and 382 both throw on com_range_attack_01. (R) Reuse the all_particles.adr flight from 4627."},
+    "tuga_burp": {"kind": "melee", "reach": 4, "hit": 1.2, "windup_ms": 400, "effect": 15410, "note": "ntfl7iPCKT8 288.8–289.6s, 301s and 313s: clustered green bubbles on impact, not a smoke plume over the caster. (R) PFX_poison_green_explosion-3 by appearance, reach and damage."},
     "adept_firebolt": {
       "kind": "lob",
       "range": 14.0,
@@ -69,15 +200,92 @@
       "land_effect": 5480,
       "riders": [{"status": "burn", "ms": 6000, "tick_hit": 0.08}]
     },
+    "scout_ice_clap": {
+      "kind": "burst",
+      "at": "self",
+      "radius": 5.0,
+      "hit": 1.25,
+      "windup_ms": 500,
+      "animation": 1001,
+      "effect": 16172,
+      "note": "Global.Text 116820: the wandering Scout has a weaker Ice Clap. (R) Short-range burst below a heavy hit; reuse the Ice Nova impact from weapon_kits, no hard control."
+    },
+    "ice_clap": {
+      "kind": "burst",
+      "at": "self",
+      "radius": 5.0,
+      "hit": 1.5,
+      "windup_ms": 500,
+      "animation": 1001,
+      "effect": 16172,
+      "note": "Global.Text 116820: Howling Hills Ice Clap is stronger than the Scout version. (R) Same dodge window, heavy-hit damage."
+    },
+    "frost_rain": {
+      "kind": "burst",
+      "at": "target",
+      "range": 15.0,
+      "radius": 3.5,
+      "hit": 1.5,
+      "windup_ms": 2000,
+      "land_effect": 16116,
+      "note": "Global.Text 93112. (R) Blizzard Blast at the player's position when the warning starts, even on a miss."
+    },
+    "chilling_breath": {
+      "kind": "burst",
+      "at": "self",
+      "radius": 6.0,
+      "hit": 1.25,
+      "windup_ms": 2000,
+      "effect": 16172,
+      "riders": [{"status": "slow", "ms": 3000}],
+      "note": "Global.Text 93110. (R) Ice Nova around Snognosh; the chill wears off before the next cast."
+    },
+    "brain_freeze": {
+      "kind": "burst",
+      "at": "self",
+      "radius": 4.0,
+      "hit": 1.0,
+      "windup_ms": 2000,
+      "effect": 16172,
+      "riders": [{"status": "freeze", "ms": 1500}],
+      "note": "Global.Text 93108. (R) Short freeze on contact, avoidable by leaving melee range."
+    },
+    "cal_duck": {"kind": "melee", "reach": 17, "hit": 0, "windup_ms": 800, "windup_effect": 5601, "land_effect": 5332, "animation": 201, "riders": [{"status": "quackers", "ms": 3000}], "note": "vYfSo8hBDy0 138–146: Cal winds up the wand, the target transforms and cannot act. (R) human_hooligan_boss wand inspect, transfiguration-land; single-target cast."},
+    "cal_zap": {"kind": "melee", "reach": 17, "hit": 1, "windup_ms": 550, "windup_effect": 5601, "animation": 201, "effect": 5332, "riders": [{"status": "stun", "ms": 1500}], "note": "vYfSo8hBDy0 150–162: Zap! and a stun after the wand flash. (R) Range, strike timing and stun length."},
+    "snowface_stomp": {"kind": "burst", "radius": 6, "hit": 1, "windup_ms": 800, "land_effect": 5185, "animation": 1114, "riders": [{"status": "knock_down", "ms": 2000, "knockback": 8}], "note": "UgBonM1p0Z0 296–304, dungeon guide p60: stomp launches the target then briefly prevents action. (R) Snow blast radius and push distance."},
+    "snowface_sweep": {"kind": "burst", "radius": 5, "hit": 1.5, "windup_ms": 450, "animation": 1002, "note": "p_WNrA4rC-M 244–248 and 262–266, owner guide p60: broad weapon swing. (R) Radius, clip and damage."},
+    "pollentine_spiral": {"kind": "burst", "radius": 11, "hit": 2, "windup_ms": 300, "land_effect": 5600, "animation": 1113, "note": "Global.Text 74520 Fire Spiral. l-KJnbZShSk 150–152: blue spiral and 100 against 50 regular damage. (R) Radius and tell."},
+    "unga_shatter": {"kind": "burst", "radius": 6, "hit": 1, "windup_ms": 500, "land_effect": 16172, "animation": 1112, "riders": [{"status": "stun", "ms": 1500}], "note": "63OMAY4hi-M 18,30; gRREic6P_0k 220–224: ice blast, stun. (R) Radius, windup and hold."},
+    "verda_fall": {"kind": "burst", "at": "self", "radius": 5, "hit": 0, "windup_ms": 1000, "land_effect": 5336, "riders": [{"status": "stun", "ms": 1500}], "note": "Global.Text 36132/36199/36202: falling Verda stuns nearby players; queen-verda-knockdown-aoe 5336. (R) Radius, fall delay and stun duration."},
+    "umari_nova": {"kind": "burst", "at": "self", "radius": 6, "hit": 1.25, "windup_ms": 700, "animation": 1112, "land_effect": 16172, "riders": [{"status": "stun", "ms": 1200}], "note": "e9fd77v24Fk 318 s: white radial blast under Umari. Global.Text 23680 Umari Ice Nova. (R) White ice nova effect, windup, radius, damage and recovery."},
+    "yeti_snowball": {"kind": "lob", "range": 17, "radius": 1.6, "hit": 1, "travel_ms": 740, "animation": 1101, "land_effect": 5236, "note": "Global.Text 41335 Hot Spring Caverns Snow Ball Toss; sasquatch_com_range_attack_01 and snowball landing. (R) Flight time, damage and reach."},
     "big_slam": {
       "kind": "burst",
       "at": "self",
       "radius": 6.0,
-      "hit": 7.0,
+      "hit": 1.5,
       "windup_ms": 500,
+      "effect": 5622,
       "riders": [{"status": "knock_down", "ms": 2000}],
-      "note": "(R) The announcement is the telegraph's 3 s; the slam itself lands half a second after it starts."
+      "note": "G_ae2dL1V2c at 84-90 s: warning, 114 damage vs ordinary 79 and back up after about 2 s. (R) Use the captured heavy-hit scale and effect; 3 s warning plus 500 ms wind-up, 6 m radius."
     },
+    "oceana_surge": {"kind": "burst", "at": "self", "radius": 10, "hit": 1, "animation": 1112, "windup_ms": 700, "land_effect": 16300, "riders": [{"status": "stun", "ms": 3000}], "note": "BJy3sgpdqpw 606–614s and ZU7vyBXtrrA 276–284s: warning, then a white surge and stun. (R) Time, animation, splash composite, range and stun length inferred."},
+    "changeling_rock_strike": {"kind": "melee", "reach": 4, "hit": 1.5, "windup_ms": 650, "riders": [{"status": "stun", "ms": 1500}], "note": "Global.Text 92403–4; _n1ZmxV-KNQ 40/336 s, YJF00ORul9I 96 s: Berserker hit and stun. (R) Heavy strike timing and duration."},
+    "hailstorm_fire": {"kind": "burst", "at": "self", "radius": 5, "hit": 1, "windup_ms": 500, "land_effect": 5415, "note": "Global.Text 93389 and 93599, _n1ZmxV-KNQ 370–374 s: orange fire burst. (R) Small fire explosion, range and timing."},
+    "hailstorm_earthquake": {"kind": "burst", "at": "self", "radius": 6, "hit": 1.5, "windup_ms": 500, "land_effect": 5450, "note": "Global.Text 93573–4, _n1ZmxV-KNQ 394 s and srl1Z8ROdfo 482 s: Earthquake. (R) Directional earthquake effect, radius and timing."},
+    "plant_spike": {"kind": "lob", "range": 14, "radius": 1.5, "hit": 1, "interval_ms": 2300, "travel_ms": 600, "animation": 1101, "projectile_effect": 976, "land_effect": 981, "note": "Global.Text 4269 Spike Shot; man_eating_plant_spike_projectiles and land. (R) Animation, cadence, distance and travel time."},
+    "azure_zap": {"kind": "burst", "at": "target", "range": 16, "radius": 1.5, "hit": 1, "windup_ms": 500, "animation": 1112, "projectile_effect": 5333, "land_effect": 36, "note": "Global.Text 36293 Azure Zap, aqvZX0lVUhY 410–418 s blue cast. (R) Electrical hand and impact cues, radius and timing."},
+    "azure_burst": {"kind": "burst", "at": "self", "radius": 8, "hit": 1.5, "windup_ms": 700, "animation": 1112, "land_effect": 15972, "riders": [{"status": "stun", "ms": 1500}], "note": "Global.Text 19649; aqvZX0lVUhY 418 s ability unavailable, 442 s expanding blue hit. (R) Lightning burst, short stun, reach and timing."},
+    "darvon_bladestorm": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 100, "animation": 1011, "projectile_effect": 16159, "note": "7CQfL2pduVk 296–306 s: white spinning hits for 740 vs 493. Client 94185–86 and ninja-blade-storm composite. (R) Single pulse; Darvon schedules the repeats."},
+    "dark_spore_stomp": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 500, "animation": 1011, "land_effect": 5710, "riders": [{"status": "stun", "ms": 2000}], "note": "Global.Text 92432; OrfNBeSJByM 24/32/40 and 188/196 s: expanding shock, 1188 and blocked abilities. (R) Ground shock, radius and stun duration."},
+    "necro_spore_aura": {"kind": "burst", "at": "self", "radius": 5, "hit": 1, "windup_ms": 0, "riders": [{"status": "poison", "ms": 1100}], "note": "OrfNBeSJByM 88–92 and 424–428 s: repeated 430 per nearby spore, overlapping fields both hit. (R) One marker per pulse, proximity radius."},
+    "peaks_ninja_slash": {"kind": "melee", "reach": 3, "hit": 1, "interval_ms": 2000, "animation": 1002, "note": "Global.Text 15429 and ueiE9mSpkIY 218–220 s. (R) Contact range, animation and timing."},
+    "peaks_shuriken": {"kind": "lob", "range": 15, "radius": 1.5, "hit": 0.88, "interval_ms": 2000, "travel_ms": 550, "animation": 1101, "wire": "4627", "projectile_effect": 15494, "effect": 15249, "note": "Global.Text 15366; ueiE9mSpkIY 158 s: white throws and 51 vs 58 at contact. (R) Spinning shuriken trail, level-one head flash, throw template, range and timing."},
+    "taka_fire_slash": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 450, "animation": 1011, "land_effect": 5591, "note": "Global.Text 22463; lvJ-3qHxVNg 180–188 s orange area at contact. (R) Orange fire ring, timing and strength."},
+    "trapper_sleep": {"kind": "burst", "at": "target", "radius": 5, "hit": 1, "windup_ms": 600, "animation": 1112, "land_effect": 16572, "riders": [{"status": "sleep", "ms": 4000}], "note": "ipMnRrc3xbI 110–112 and 344 s: Trapper sleep warning. (R) Sleeping gas at target; sleep breaks on damage.", "range": 14},
+    "amoranth_swing": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 550, "animation": 1011, "projectile_effect": 4001, "note": "Global.Text 40188 AoE Swing Attack. (R) Spinning blade tell, footprint and timing."},
+    "amoranth_blast": {"kind": "burst", "at": "target", "range": 16, "radius": 2, "hit": 1, "animation": 1112, "windup_ms": 650, "land_effect": 16305, "note": "Global.Text 40191–2 Lightning Blast. (R) Cast length, lightning composite and footprint."},
+    "amoranth_sleep": {"kind": "burst", "at": "self", "radius": 6, "hit": 1, "windup_ms": 700, "land_effect": 16572, "riders": [{"status": "sleep", "ms": 4000}], "note": "Global.Text 40183–4 Sleeping Powder. (R) Sleep breaks on damage, estimated range and duration."},
     "necro_stun": {
       "kind": "burst",
       "at": "target",

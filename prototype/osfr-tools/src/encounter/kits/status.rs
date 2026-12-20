@@ -2,6 +2,7 @@
 //! stun from a kit ability and a stun from an enemy attack are the same code and packets.
 use super::table::{RawDot, read_optional};
 use crate::encounter::*;
+use crate::consumable_effects::{encode_remove_temporary_appearance, encode_temporary_appearance};
 use std::sync::OnceLock;
 
 fn bad(message: impl Into<String>) -> io::Error {
@@ -11,10 +12,25 @@ fn bad(message: impl Into<String>) -> io::Error {
 /// The book's key for the engine's own player (enemy guids are never 0).
 pub(in crate::encounter) const ME: u64 = 0;
 
+/// The client queues 32/7 on the attacker's animation clock. State and attachment
+/// packets are immediate, so offset them from the first successful hit.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct PlayerCue {
+    state_ms: u32,
+    effect_ms: u32,
+}
+
 /// One status row. A modifier of `None` or 0 changes nothing.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct StatusRow {
+    /// Native proof for this player's bit and attachment, not other rows or enemies.
+    #[serde(default)]
+    native_player: Option<PlayerCue>,
+    /// A player-only disguise scoped to the lifetime of the status (35/14 and 35/15).
+    #[serde(default)]
+    player_model: i32,
     /// Bit of the client's 35/20 state word.
     #[serde(default)]
     pub bit: Option<u8>,
@@ -133,6 +149,12 @@ impl StatusTable {
         let factor = |v: Option<f32>| v.is_none_or(|v| (0.05..=10.0).contains(&v));
         for (id, row) in &raw.statuses {
             if row.bit.is_some_and(|bit| bit > 31)
+                || row.native_player.is_some_and(|cue| {
+                    row.bit.is_none() || row.effect_id == 0 || cue.state_ms == 0
+                        || cue.state_ms > 60_000 || cue.effect_ms <= cue.state_ms
+                        || cue.effect_ms - cue.state_ms >= row.default_ms
+                })
+                || row.player_model < 0
                 || row.effect_id < 0
                 || row.animation < 0
                 || row.icon_id < 0
@@ -173,6 +195,11 @@ impl StatusTable {
 #[derive(Clone)]
 pub(in crate::encounter) struct Applied {
     pub until: u64,
+    // Zero once sent. Refreshing a live tag extends expiry, not its intro.
+    state_at: u64,
+    // Only the bits actually presented for this application, including a moving fall.
+    state_bits: u32,
+    attach_at: u64,
     pub row: Arc<StatusRow>,
     pub tag: i32,
     /// This entry also holds the enemy in the shared stun table.
@@ -184,6 +211,7 @@ pub(in crate::encounter) struct Applied {
 #[derive(Clone, Default)]
 pub(in crate::encounter) struct Book {
     player: StatusSet,
+    poison: Option<skills::SkillDot>,
     pub(in crate::encounter) enemies: StatusSet,
 }
 
@@ -199,6 +227,33 @@ pub(in crate::encounter) struct StatusSet {
 impl Book {
     pub fn clear(&mut self) {
         *self = Self::default();
+    }
+
+    /// A fresh hit refreshes one poison, never adding another clock or postponing a tick.
+    pub fn start_poison(&mut self, rider: &brain::Rider, damage: u32, now_ms: u64) {
+        let interval_ms = u64::from(rider.tick_ms);
+        let next_ms = self.poison.as_ref().filter(|dot| now_ms < dot.until_ms)
+            .map_or_else(|| now_ms.saturating_add(interval_ms), |dot| dot.next_ms);
+        self.poison = Some(skills::SkillDot {
+            damage: ((damage as f32 * rider.tick_hit).round() as u32).max(1),
+            next_ms,
+            until_ms: now_ms.saturating_add(u64::from(rider.ms)),
+            interval_ms,
+        });
+    }
+
+    pub fn poison_damage(&mut self, now_ms: u64) -> u32 {
+        let Some(dot) = &mut self.poison else { return 0 };
+        if now_ms >= dot.until_ms {
+            self.poison = None;
+            return 0;
+        }
+        if now_ms < dot.next_ms {
+            return 0;
+        }
+        // Don't burst several hits at once after a stalled tick.
+        dot.next_ms = now_ms.saturating_add(dot.interval_ms);
+        dot.damage
     }
 
     pub fn forget(&mut self, guid: u64) {
@@ -224,11 +279,11 @@ impl Book {
     pub fn has(&self, guid: u64, id: &str, now_ms: u64) -> bool {
         self.statuses(guid).active
             .get(&(guid, id.to_string()))
-            .is_some_and(|a| now_ms < a.until)
+            .is_some_and(|a| a.state_at <= now_ms && now_ms < a.until)
     }
 
     pub fn blocked(&self, guid: u64, what: &str, now_ms: u64) -> bool {
-        self.of(guid).any(|a| now_ms < a.until && a.row.blocks(what))
+        self.of(guid).any(|a| a.state_at <= now_ms && now_ms < a.until && a.row.blocks(what))
     }
 
     /// Product of one factor over the statuses on `guid`.
@@ -268,8 +323,8 @@ impl Book {
         self.of(guid).map(|a| a.row.heal_on_damage).fold(0.0, f32::max)
     }
 
-    pub fn dealt_add_power5(&self, guid: u64) -> u32 {
-        self.of(guid).map(|a| a.row.dealt_add_power5).sum()
+    pub fn dealt_add_power5(&self, guid: u64, now_ms: u64) -> u32 {
+        self.of(guid).filter(|a| now_ms < a.until).map(|a| a.row.dealt_add_power5).sum()
     }
 
     pub fn on_hit_dots(&self, guid: u64) -> Vec<RawDot> {
@@ -277,9 +332,7 @@ impl Book {
     }
 
     fn bits(&self, guid: u64) -> u32 {
-        self.of(guid)
-            .filter_map(|a| a.row.bit)
-            .fold(0, |bits, bit| bits | 1 << bit)
+        self.of(guid).filter(|a| a.state_at == 0).fold(0, |bits, a| bits | a.state_bits)
     }
 
     /// A damaging hit ends every status on `guid` that breaks on damage. Returns whether one
@@ -323,8 +376,8 @@ impl EncounterEngine {
         let bits = if down {
             wire::bits::KNOCKED_OUT | wire::bits::ALIVE
         } else {
-            let base = self.skills.kit.statuses.wire.base_bits.player;
-            wire::bits::ALIVE | base | self.skills.kit.book.bits(ME)
+            let wire = &self.skills.kit.statuses.wire;
+            wire::bits::ALIVE | wire.base_bits.player | self.skills.kit.book.bits(ME)
         };
         wire::state(self.me(), bits)
     }
@@ -332,7 +385,8 @@ impl EncounterEngine {
     fn status_state_packet(&self, key: u64) -> Vec<u8> {
         let wire = &self.skills.kit.statuses.wire;
         let base = if key == ME { wire.base_bits.player } else { wire.base_bits.enemy };
-        wire::state(self.status_wire_guid(key), base | self.skills.kit.book.bits(key))
+        let bits = self.skills.kit.book.bits(key);
+        wire::state(self.status_wire_guid(key), base | bits)
     }
 
     /// Put status `id` on `target` for `ms` (0 = the status's own default). `target` is an
@@ -346,6 +400,18 @@ impl EncounterEngine {
         ms: u32,
         now_ms: u64,
         out: &mut EncounterOutcome,
+    ) -> bool {
+        self.apply_status_with_push(target, id, ms, now_ms, out, None)
+    }
+
+    pub(in crate::encounter) fn apply_status_with_push(
+        &mut self,
+        target: u64,
+        id: &str,
+        ms: u32,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+        push: Option<arena_ai::Knockback>,
     ) -> bool {
         let Some(row) = self.skills.kit.statuses.row(id).cloned() else {
             return false;
@@ -374,22 +440,46 @@ impl EncounterEngine {
             return false;
         }
         let ms = if ms == 0 { row.default_ms } else { ms };
-        let until = now_ms.saturating_add(u64::from(ms));
+        let cue = if key == ME { row.native_player } else { None };
+        let start = now_ms.saturating_add(u64::from(cue.map_or(0, |c| c.state_ms)));
+        let until = start.saturating_add(u64::from(ms));
         let stuns = key != ME && row.blocks("act");
         let wire_guid = self.status_wire_guid(key);
         let wire = self.skills.kit.statuses.wire.clone();
+        // Without KNOCKED_BACK the local controller cancels 35/4 in one frame.
+        // A refresh extends the original hold without launching a second time.
+        let launch = push.filter(|_| key == ME && row.animation > 0
+            && !self.skills.kit.book.player.active.contains_key(&book_key))
+            .and_then(|p| p.packet(self, wire_guid, row.animation));
         let taunter = (key != ME && id == "taunt").then(|| self.me());
         let book = &mut self.skills.kit.book;
         let book = if key == ME { &mut book.player } else { &mut book.enemies };
         // A second application while it runs refreshes it and keeps the longer end.
-        let running = book.active.get(&book_key).filter(|a| now_ms < a.until);
+        // Until the expiry tick sends 35/42 the client still owns this tag, even at `until`.
+        let running = book.active.get(&book_key);
         let until = running.map_or(until, |a| a.until.max(until));
+        let (state_at, attach_at) = match (running, cue) {
+            (Some(a), _) => (a.state_at, a.attach_at),
+            (None, Some(c)) => (start, now_ms.saturating_add(u64::from(c.effect_ms))),
+            _ => (0, 0),
+        };
+        let state_bits = if let Some(a) = running {
+            a.state_bits
+        } else if launch.is_some() {
+            wire::bits::KNOCKED_BACK
+        } else if wire.state_bits || cue.is_some() {
+            row.bit.map_or(0, |bit| 1 << bit)
+        } else {
+            0
+        };
         let refresh = running.map(|a| a.tag);
         let tag = refresh.unwrap_or_else(|| {
             book.next_tag = book.next_tag.wrapping_add(1).rem_euclid(1_000_000);
             wire.first_tag.saturating_add(book.next_tag)
         });
-        book.active.insert(book_key, Applied { until, row: row.clone(), tag, stuns, taunter });
+        book.active.insert(book_key, Applied {
+            until, state_at, state_bits, attach_at, row: row.clone(), tag, stuns, taunter,
+        });
         if stuns {
             // The shared stun table is what both enemy ticks read, and what a shared field
             // carries between players.
@@ -399,24 +489,28 @@ impl EncounterEngine {
                 .and_modify(|current| *current = (*current).max(until))
                 .or_insert(until);
         }
-        if key != ME && row.blocks("move") {
-            self.arena.moving.remove(&target);
-            self.field_sim.moving.remove(&target);
-        }
+        // A root has no one-shot animation, but it must still end a running gait.
+        let stopped = key != ME && row.blocks("move")
+            && (self.arena.moving.remove(&target) | self.field_sim.moving.remove(&target));
         if id == "taunt" && key != ME {
             let threat = self.skills.kit.taunt_threat;
             self.add_threat(target, threat);
         }
-        if row.animation > 0 {
-            if key != ME {
-                out.replies.push(animation(target, 1, true));
-            }
+        if stopped || (key != ME && row.animation > 0) {
+            out.replies.push(animation(target, 1, true));
+        }
+        if key == ME && row.player_model != 0 && refresh.is_none() {
+            out.replies.push(encode_temporary_appearance(row.player_model, wire_guid));
+        }
+        if let Some(packet) = launch {
+            out.replies.push(packet);
+        } else if row.animation > 0 && (refresh.is_none() || state_bits & wire::bits::KNOCKED_BACK == 0) {
             out.replies.push(animation(wire_guid, row.animation, false));
         }
-        if wire.state_bits && row.bit.is_some() {
+        if cue.is_none() && state_bits != 0 {
             out.replies.push(self.status_state_packet(key));
         }
-        if refresh.is_none() && wire.attached_effects && row.effect_id > 0 {
+        if cue.is_none() && refresh.is_none() && wire.attached_effects && row.effect_id > 0 {
             let source = self.me();
             out.replies.push(wire::attach(wire_guid, tag, row.effect_id, source));
         }
@@ -448,10 +542,62 @@ impl EncounterEngine {
         self.skills.kit.book.speed(guid)
     }
 
+    /// Player attachments survive zoning, unlike the dungeon actors. Release them before
+    /// clearing the book, including on a personal knockout in a shared arena.
+    pub(in crate::encounter) fn release_player_statuses(&mut self, replies: &mut Vec<Vec<u8>>) {
+        let ticking_poison = self.skills.kit.book.poison.take().is_some();
+        self.skills.kit.survival_heal = None;
+        let guid = self.me();
+        let wire = &self.skills.kit.statuses.wire;
+        let mut reset = false;
+        self.skills.kit.book.player.active.retain(|(_, id), a| {
+            let row = &a.row;
+            let state = a.state_bits != 0;
+            let attached = (wire.attached_effects || row.native_player.is_some()) && row.effect_id > 0;
+            reset |= state && a.state_at == 0;
+            if attached && a.attach_at == 0 {
+                replies.push(wire::detach(guid, a.tag));
+            }
+            if row.player_model != 0 {
+                replies.push(encode_remove_temporary_appearance(guid));
+            }
+            !(state || attached || row.player_model != 0 || (ticking_poison && id == "poison"))
+        });
+        if reset {
+            replies.push(self.status_state_packet(ME));
+        }
+    }
+
+    /// Remove the current player's poison immediately, without expiry immunity.
+    pub(in crate::encounter) fn cure_poison(&mut self, out: &mut EncounterOutcome) {
+        let book = &mut self.skills.kit.book;
+        if let Some(applied) = book.player.active.remove(&(ME, "poison".into())) {
+            book.poison = None;
+            self.end_status(ME, &applied, out);
+            out.changed = true;
+        }
+    }
+
     /// End what has run out, and send the end of everything that ended since the last tick.
     pub(in crate::encounter) fn expire_statuses(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
         self.expire_status_set(true, now_ms, out);
         self.expire_status_set(false, now_ms, out);
+        // Expire first: a skipped tick or early exit must never start a stale loop.
+        let guid = self.me();
+        let mut update = false;
+        for a in self.skills.kit.book.player.active.values_mut() {
+            if a.state_at != 0 && now_ms >= a.state_at {
+                a.state_at = 0;
+                update = true;
+            }
+            if a.attach_at != 0 && now_ms >= a.attach_at {
+                a.attach_at = 0;
+                out.replies.push(wire::attach(guid, a.tag, a.row.effect_id, guid));
+            }
+        }
+        if update {
+            out.replies.push(self.status_state_packet(ME));
+        }
     }
 
     fn expire_status_set(&mut self, player: bool, now_ms: u64, out: &mut EncounterOutcome) {
@@ -474,24 +620,29 @@ impl EncounterEngine {
                 ended.push((key.0, applied));
             }
         }
-        if ended.is_empty() {
-            return;
-        }
-        let wire = self.skills.kit.statuses.wire.clone();
         for (key, applied) in ended {
-            let guid = self.status_wire_guid(key);
-            if key != ME && self.enemy(key).is_none() {
-                continue; // gone with its actor
-            }
-            if wire.state_bits && applied.row.bit.is_some() {
-                out.replies.push(self.status_state_packet(key));
-            }
-            if wire.attached_effects && applied.row.effect_id > 0 {
-                out.replies.push(wire::detach(guid, applied.tag));
-            }
-            if key == ME && applied.row.icon_id > 0 {
-                out.replies.push(wire::tag_remove(applied.tag));
-            }
+            self.end_status(key, &applied, out);
+        }
+    }
+
+    fn end_status(&self, key: u64, applied: &Applied, out: &mut EncounterOutcome) {
+        if key != ME && self.enemy(key).is_none() {
+            return; // gone with its actor
+        }
+        let guid = self.status_wire_guid(key);
+        let native = key == ME && applied.row.native_player.is_some();
+        if applied.state_at == 0 && applied.state_bits != 0 {
+            out.replies.push(self.status_state_packet(key));
+        }
+        let attached = self.skills.kit.statuses.wire.attached_effects || native;
+        if applied.attach_at == 0 && attached && applied.row.effect_id > 0 {
+            out.replies.push(wire::detach(guid, applied.tag));
+        }
+        if key == ME && applied.row.player_model != 0 {
+            out.replies.push(encode_remove_temporary_appearance(guid));
+        }
+        if key == ME && applied.row.icon_id > 0 {
+            out.replies.push(wire::tag_remove(applied.tag));
         }
     }
 }

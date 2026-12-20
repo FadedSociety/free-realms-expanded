@@ -488,6 +488,65 @@ fn nothing_is_sent_between_the_concerts() {
 }
 
 #[test]
+fn a_tick_delayed_into_the_song_skips_the_expired_gathering_animation() {
+    let mut rig = Rig::new();
+    rig.schedule(DAY - 60);
+    rig.tick(DAY);
+    rig.log.clear();
+
+    let resumed = DAY + GATHER_S + 1;
+    rig.tick(resumed);
+    assert_eq!(
+        rig.seen_by(1),
+        [(resumed, Seen::Area(17, true)), (resumed, Seen::Guitar)]
+    );
+}
+
+#[test]
+fn late_snowhill_arrival_joins_bruces_song_in_progress_without_replaying_the_intro() {
+    let mut rig = Rig::new();
+    rig.schedule(DAY - 60);
+    let song = DAY + GATHER_S;
+    let arrival = song + 17;
+    rig.run(DAY, arrival - 1, 1);
+    let bruce = rig.guid.unwrap();
+
+    // Snowhill's Dares music areas (3793-3796) share the stage, not Bruce's soundtrack.
+    let music: Vec<_> = rig
+        .areas
+        .world_ready_packets(rig.midnight + arrival * 1000)
+        .into_iter()
+        .filter_map(|packet| {
+            let area = i32::from_le_bytes(packet[2..6].try_into().unwrap());
+            matches!(area, 17 | 3793..=3796).then(|| {
+                let elapsed = i32::from_le_bytes(packet[7..11].try_into().unwrap());
+                (area, packet[6], elapsed)
+            })
+        })
+        .collect();
+    assert_eq!(music, [(17, 1, 17_000)]);
+
+    rig.players
+        .join(SessionId(3), 3, 3, WORLD, SNOWHILL, 0.0)
+        .unwrap();
+    rig.run(arrival, song + 24, 1);
+    assert_eq!(
+        rig.seen_by(3),
+        [(arrival, Seen::AddNpc), (song + 24, Seen::Guitar)]
+    );
+    assert_eq!(rig.guid, Some(bruce));
+    rig.log.clear();
+    rig.tick(DAY + LEAVES_S);
+    assert_eq!(
+        rig.seen_by(3),
+        [
+            (DAY + LEAVES_S, Seen::Area(17, false)),
+            (DAY + LEAVES_S, Seen::Remove(POOF))
+        ]
+    );
+}
+
+#[test]
 fn stopping_a_concert_early_turns_the_music_off_and_removes_bruce() {
     let mut rig = Rig::new();
     let events = world_events::load(&content()).unwrap();

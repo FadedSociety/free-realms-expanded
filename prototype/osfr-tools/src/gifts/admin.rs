@@ -201,7 +201,7 @@ mod tests {
         Gift {
             key: key.into(),
             name: key.into(),
-            items: vec![GiftItem { item_id: item, count: 1, name_id: 1 }],
+            items: vec![GiftItem { item_id: item, previous_offer_id: None, count: 1, name_id: 1 }],
             source: Source::Promotional,
             code: None,
             per: Per::Account,

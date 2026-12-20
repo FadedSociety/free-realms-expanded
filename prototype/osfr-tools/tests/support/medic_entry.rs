@@ -1,11 +1,14 @@
 //! Shared Medic content vocabulary and checks.
 //!
-//! `medic_entry_chain.rs` includes this with
-//! `#[path = "support/medic_entry.rs"] mod medic_entry;` and re-exports the
-//! constants. Test-only; production never copies content.
+//! The entry and level-five suites share the route through Nurse Naia and Doctor Gordon.
 #![allow(dead_code)]
 
-use super::npc_quest_chain::{content_dir, content_position, read_json};
+use super::npc_quest_chain::*;
+use osfr_tools::{
+    character_store::CharacterState,
+    gameplay::{Gameplay, Outcome},
+    quest_engine::QuestStatus,
+};
 use serde_json::Value;
 use std::fs;
 
@@ -17,24 +20,34 @@ pub const GREYLI: u64 = 9_500_000_488;
 pub const MEDIC: i32 = 11;
 pub const BRAWLER: i32 = 43;
 pub const EXAM: u32 = 3_090_001;
+pub const REVIVAL: u32 = 3_090_002;
 pub const HOUSE_CALL: u32 = 3_090_003;
 pub const PILLS: u32 = 3_090_004;
 pub const VITAMINS: u32 = 3_090_005;
 pub const LEVEL_FIVE: u32 = 3_090_006;
-/// T743: Doctor Callahan's Seaside level-20 gate, the only Medic record past the Sanctuary
-/// chapter that is enabled (see `zone_quests_seaside_round3.rs`).
+/// Doctor Callahan's Seaside level-20 gate and the subsequent school quests.
 pub const LEVEL_TWENTY: u32 = 3_090_027;
-/// The next Medic record; it stays disabled in this slice (no friendly-NPC
-/// Target Vitals path), and no later record may become offerable by accident.
+pub const RISKY_RESEARCH: u32 = 3_090_030;
+pub const FROSTY_REMEDY: u32 = 3_090_031;
+pub const DOCTOR_ORDERED: u32 = 3_090_032;
+pub const STUDENT_DEBTS: u32 = 3_090_033;
+pub const AFTER_LEVEL_TWENTY: std::ops::RangeInclusive<u64> = 3_090_029..=STUDENT_DEBTS as u64;
+pub const PATROL_CHAPTERS: [u64; 11] = [
+    3_090_015, 3_090_016, 3_090_017,
+    3_090_018, 3_090_019, 3_090_020, 3_090_021, 3_090_023, 3_090_024, 3_090_025, 3_090_026,
+];
 pub const SURGICAL_PRECISION: u32 = 3_090_008;
-/// L1228: the last live record of the chain that starts at Surgical Precision (Tummies in
-/// Turmoil). Named here so no stay-off test body spells its id (quest_wire's pin scan).
-pub const LAST_LIVE_AFTER_SURGICAL: u32 = 3_090_011;
+pub const CLOVERS_CRISIS: u32 = 3_090_012;
+pub const MEDIC_LEVEL_TEN: u32 = 3_090_013;
+/// The optional contract Beth's Tasks follows the level-10 gate.
+pub const LAST_LIVE_AFTER_SURGICAL: u32 = 3_090_014;
 /// T542's Jobs-window record: Nurse Naia is its giver, its one talk target and the turn-in.
 pub const BECOME_A_MEDIC: u32 = 3_090_034;
 pub const SUNFLOWER: u64 = 9_500_000_536;
 pub const EXAM_COINS: u32 = 5;
 pub const EXAM_XP: u32 = 15;
+pub const REVIVAL_XP: u32 = 47;
+pub const REVIVAL_END_TEXT: u32 = 9_859;
 pub const HOUSE_COINS: u32 = 10;
 pub const HOUSE_XP: u32 = 47; // L926: wiki stars
 pub const PILL_COINS: u32 = 5;
@@ -63,6 +76,116 @@ pub const EXAM_END_TEXT: u32 = 24_259;
 /// workload..."): raw locale hash 1171210927 = Global.Text 24266.
 pub const HOUSE_END_TEXT: u32 = 24_266;
 
+/// Wire dword 1 of a 49/1 offer: the quest-start intro locale id.
+pub fn offer_intro_text_id(outcome: &Outcome, quest_id: u32) -> u32 {
+    let offer = outcome
+        .replies
+        .iter()
+        .find(|packet| has_family(packet, 49, 1, Some(quest_id)))
+        .expect("49/1 offer");
+    u32::from_le_bytes(offer[10..14].try_into().unwrap())
+}
+
+pub fn offer_checked(
+    game: &mut Gameplay,
+    character: &CharacterState,
+    target: u64,
+    quest_id: u32,
+    now: u64,
+) -> Outcome {
+    let offered = offer(game, character, target, quest_id, now);
+    let expected = match quest_id {
+        EXAM => 23_049, // (R) The exam uses its description; no intro was recovered.
+        REVIVAL => 24_852,
+        HOUSE_CALL => 24_853,
+        VITAMINS => 24_855,
+        _ => panic!("unexpected Medic entry offer {quest_id}"),
+    };
+    assert_eq!(offer_intro_text_id(&offered, quest_id), expected);
+    offered
+}
+
+pub fn complete_revival(
+    fixture: &Fixture,
+    game: &mut Gameplay,
+    naia: &CharacterState,
+    now: &mut u64,
+) {
+    *now += 10;
+    offer_checked(game, naia, NAIA, REVIVAL, *now);
+    *now += 10;
+    let accepted = accept(game, naia, REVIVAL, *now);
+    assert!(accepted.replies.contains(&objective_activated_packet(REVIVAL, 1, 10)));
+    assert_eq!(counts(game, REVIVAL), [0, 0]);
+
+    // The Hive interaction suite exercises the patients. Resume here after the tenth
+    // revival, with the return conversation and the payout still outstanding.
+    let mut state = game.state();
+    seed_quest(&mut state, REVIVAL, QuestStatus::Active, &[10, 0]);
+    *game = fixture.game_as(naia.guid, Some(state));
+    assert_eq!(pending_turnin(game), None);
+    *now += 10;
+    talk_step(game, naia, NAIA, *now, "return to Naia after ten patients");
+    assert_eq!(counts(game, REVIVAL), [10, 1]);
+    assert_eq!(pending_turnin(game), Some(REVIVAL));
+    *now += 10;
+    let end = release_end_screen(game, naia, REVIVAL, NAIA, REVIVAL_END_TEXT, *now);
+    assert_eq!(end_screen_reward(&end), (0, REVIVAL_XP));
+    assert_eq!(profile_xp(game, MEDIC), EXAM_XP);
+    *now += 10;
+    finish_quest(game, naia, REVIVAL, MEDIC, 0, REVIVAL_XP, *now);
+}
+
+/// Leave the final 49/13 held at Gordon for either a dialogue choice or a reconnect.
+pub fn hold_house_call(
+    game: &mut Gameplay,
+    naia: &CharacterState,
+    gordon: &CharacterState,
+    greyli: &CharacterState,
+    now: &mut u64,
+) {
+    *now += 10;
+    offer_checked(game, naia, NAIA, HOUSE_CALL, *now);
+    *now += 10;
+    accept(game, naia, HOUSE_CALL, *now);
+    assert_eq!(counts(game, HOUSE_CALL), [0, 0, 0]);
+    *now += 10;
+    let early = talk(game, greyli, GREYLI, *now);
+    assert!(!early.changed, "Greyli must wait for Gordon's briefing");
+    assert_eq!(counts(game, HOUSE_CALL), [0, 0, 0]);
+
+    *now += 10;
+    talk_step(game, gordon, GORDON, *now, "Gordon's briefing");
+    assert_eq!(counts(game, HOUSE_CALL), [1, 0, 0]);
+    assert_eq!(pending_turnin(game), None);
+    *now += 10;
+    talk_step(game, greyli, GREYLI, *now, "visit Greyli");
+    assert_eq!(counts(game, HOUSE_CALL), [1, 1, 0]);
+    assert_eq!(pending_turnin(game), None);
+    *now += 10;
+    talk_step(game, gordon, GORDON, *now, "report back to Gordon");
+    assert_eq!(counts(game, HOUSE_CALL), [1, 1, 1]);
+    assert_eq!(pending_turnin(game), Some(HOUSE_CALL));
+    assert_eq!(profile_xp(game, MEDIC), EXAM_XP + REVIVAL_XP);
+}
+
+pub fn complete_house_call(
+    game: &mut Gameplay,
+    naia: &CharacterState,
+    gordon: &CharacterState,
+    greyli: &CharacterState,
+    now: &mut u64,
+) {
+    let before = coins(game);
+    hold_house_call(game, naia, gordon, greyli, now);
+    *now += 10;
+    let end = release_end_screen(game, gordon, HOUSE_CALL, GORDON, HOUSE_END_TEXT, *now);
+    assert_eq!(end_screen_reward(&end), (HOUSE_COINS, HOUSE_XP));
+    assert_eq!(coins(game), before, "no coins before the report is settled");
+    *now += 10;
+    finish_quest(game, gordon, HOUSE_CALL, MEDIC, HOUSE_COINS, HOUSE_XP, *now);
+}
+
 /// The chapter content check; the protected chain test calls it (the integrator pins that name).
 pub fn assert_enabled_medic_chapter_records() {
     let document = read_json(&content_dir().join("quests/medic.json"));
@@ -81,7 +204,13 @@ pub fn assert_enabled_medic_chapter_records() {
     // The chapter quests stay on; more medic quests may join them (L1202: 3090029),
     // so this checks the chapter, not the total (DONT-DO 4). Every enabled record, new ones
     // included, still has to pass the giver binding below.
-    for id in [EXAM, HOUSE_CALL, PILLS, VITAMINS, LEVEL_FIVE, LEVEL_TWENTY] {
+    for id in [
+        EXAM, REVIVAL, HOUSE_CALL, PILLS, VITAMINS, LEVEL_FIVE, CLOVERS_CRISIS, MEDIC_LEVEL_TEN,
+        LAST_LIVE_AFTER_SURGICAL, LEVEL_TWENTY, RISKY_RESEARCH, FROSTY_REMEDY,
+        3_090_015, 3_090_016, 3_090_017,
+        3_090_018, 3_090_019, 3_090_020, 3_090_021, 3_090_023, 3_090_024, 3_090_025, 3_090_026,
+        DOCTOR_ORDERED, STUDENT_DEBTS,
+    ] {
         assert!(
             enabled_ids.contains(&u64::from(id)),
             "medic chapter quest {id} is off: {enabled_ids:?}"
@@ -189,28 +318,45 @@ pub fn assert_enabled_medic_chapter_records() {
                 .is_some_and(|source| !source.is_empty())),
             "quest {quest_id}: every reward needs provenance"
         );
-        assert!(
-            rewards
-                .iter()
-                .all(|reward| reward["job_xp"]["11"].as_u64().is_some_and(|xp| xp > 0)),
-            "quest {quest_id}: the reward must name Medic (profile 11) XP"
-        );
-        // Exactly the wiki's reward cells: the three chapter quests grant their Amateur Medic
-        // pieces; the exam and the two level gates grant nothing.
+        assert_eq!(rewards.len(), 1, "quest {quest_id}: one reward bundle");
+        match quest_id as u32 {
+            MEDIC_LEVEL_TEN | RISKY_RESEARCH | FROSTY_REMEDY | DOCTOR_ORDERED | STUDENT_DEBTS => {
+                // The level gate lists coins only; the school quests list equipment only.
+                let coins = if quest_id == u64::from(MEDIC_LEVEL_TEN) { 5 } else { 0 };
+                assert_eq!(rewards[0]["coins"], coins, "quest {quest_id}");
+                assert_eq!(rewards[0]["job_xp"], serde_json::json!({}), "quest {quest_id}");
+            }
+            _ => assert!(
+                rewards[0]["job_xp"]["11"].as_u64().is_some_and(|xp| xp > 0),
+                "quest {quest_id}: the reward must name Medic (profile 11) XP"
+            ),
+        }
+        // Exactly the wiki's reward cells.
         let expected_items: Vec<(i64, u64)> = match quest_id as u32 {
+            REVIVAL => vec![(18_902, 1), (18_696, 1)],
             HOUSE_CALL => vec![(2_239, 1), (18_754, 1)],
             PILLS => vec![(10_823, 1), (10_826, 1)],
             VITAMINS => vec![(4_613, 1), (524, 1)],
             // L1202: No Pain, No Gain, the All-Star Medic Square Shard (the wiki's cell).
             3_090_029 => vec![(10_828, 1)],
+            RISKY_RESEARCH => vec![(18_437, 1)],
+            FROSTY_REMEDY => vec![(18_852, 1)],
+            3_090_015 => vec![(18_719, 1)],
+            3_090_019 => vec![(10_824, 1)],
+            3_090_020 => vec![(7_122, 1), (18_338, 1)],
+            3_090_023 => vec![(18_652, 1)],
+            3_090_024 => vec![(7_060, 1)],
+            3_090_025 => vec![(18_287, 1)],
+            DOCTOR_ORDERED => vec![(10_825, 1), (19_024, 1)],
+            STUDENT_DEBTS => vec![(48_323, 1)],
             // L1222: Surgical Precision's Pro Medic Boots, Supply Recovery's Urgent Care Medic
             // Gloves and Medic on a Mission's Power Shard of Vitality II (the wiki's cells).
             3_090_008 => vec![(18_470, 1)],
             3_090_009 => vec![(76_086, 1)],
             3_090_010 => vec![(75_355, 1)],
+            CLOVERS_CRISIS => vec![(76_094, 1)],
             _ => vec![],
         };
-        assert_eq!(rewards.len(), 1, "quest {quest_id}: one reward bundle");
         assert_eq!(
             rewards[0]["items"]
                 .as_array()
@@ -246,6 +392,27 @@ pub fn assert_enabled_medic_chapter_records() {
         Some(u64::from(EXAM_XP))
     );
 
+    let revival = records
+        .iter()
+        .find(|record| record["id"].as_u64() == Some(u64::from(REVIVAL)))
+        .unwrap();
+    assert_eq!(revival["title_string_id"], 10_164);
+    assert_eq!(revival["giver_npc_id"], NAIA);
+    assert_eq!(revival["members_only"], true);
+    assert_eq!(revival["prerequisite_quest_ids"], serde_json::json!([EXAM]));
+    let goals = revival["objectives"].as_array().unwrap();
+    assert_eq!(goals.len(), 2);
+    assert_eq!(goals[0]["kind"], "collect_node");
+    assert_eq!(goals[0]["node_type"], "quest-injured-bixie-q3090002");
+    assert_eq!(goals[0]["quantity"], 10);
+    assert_eq!(goals[1]["kind"], "talk_to_npc");
+    assert_eq!(goals[1]["npc_id"], NAIA);
+    assert_eq!(goals[1]["text_string_id"], 387_980);
+    assert_eq!(revival["intro_text_string_id"], 24_852);
+    assert_eq!(revival["end_text_string_id"], REVIVAL_END_TEXT);
+    assert_eq!(revival["rewards"][0]["coins"], 0);
+    assert_eq!(revival["rewards"][0]["job_xp"]["11"], REVIVAL_XP);
+
     let house = records
         .iter()
         .find(|record| record["id"].as_u64() == Some(u64::from(HOUSE_CALL)))
@@ -256,8 +423,16 @@ pub fn assert_enabled_medic_chapter_records() {
         Some(NAIA),
         "House Call's giver is Nurse Naia, not the unspawned 9000000419"
     );
-    assert_eq!(house["prerequisite_quest_ids"], serde_json::json!([EXAM]));
-    assert_eq!(house["objectives"][0]["npc_id"].as_u64(), Some(GREYLI));
+    assert_eq!(house["members_only"], true);
+    assert_eq!(house["prerequisite_quest_ids"], serde_json::json!([REVIVAL]));
+    let goals = house["objectives"].as_array().unwrap();
+    assert_eq!(goals.len(), 3);
+    for (goal, target) in goals.iter().zip([GORDON, GREYLI, GORDON]) {
+        assert_eq!(goal["kind"], "talk_to_npc");
+        assert_eq!(goal["npc_id"], target);
+    }
+    assert_eq!(house["rewards"][0]["coins"], HOUSE_COINS);
+    assert_eq!(house["rewards"][0]["job_xp"]["11"], HOUSE_XP);
 
     let vitamins = records
         .iter()
@@ -279,10 +454,7 @@ pub fn assert_enabled_medic_chapter_records() {
         Some(u64::from(VITAMIN_XP))
     );
 
-    // End-screen locale ids: the two completion lines are recovered client text. The Take
-    // Your Vitamins end text stays 0. rc-0136: House Call and Take Your Vitamins carry the
-    // offer lines the quest table matched to the client; the Exam has none (its offer says its
-    // description, `quest_offer_packet_with`).
+    // The exam has no intro; its offer uses the description instead.
     assert_eq!(
         exam["end_text_string_id"].as_u64(),
         Some(u64::from(EXAM_END_TEXT))
@@ -400,22 +572,19 @@ pub fn assert_enabled_medic_chapter_records() {
         Some(u64::from(LEVEL_END_TEXT))
     );
 
-    // The Bixie Hive, the repeatable contract 3090007 and every record after
-    // Surgical Precision stay closed.
+    // The repeatable contract and the unimplemented chapters stay closed.
     for record in records {
         let id = record["id"].as_u64().unwrap();
         // T743 enables Callahan's Seaside level-20 gate (3090027); its own suite covers it.
         // T542 enables the Jobs-window Become a Medic (3090034).
-        // L1202 enables No Pain, No Gain (3090029), the quest after the level-20 gate.
-        // L1222 enables Surgical Precision, Supply Recovery and Medic on a Mission
-        // (3090008-3090010); medic_level_five_chapter covers the first offer. L1228 enables
-        // Tummies in Turmoil after them (`LAST_LIVE_AFTER_SURGICAL`).
-        if id == u64::from(3_090_002_u32)
-            || (id >= 3_090_007
-                && !(u64::from(SURGICAL_PRECISION)..=u64::from(LAST_LIVE_AFTER_SURGICAL)).contains(&id)
-                && id != u64::from(LEVEL_TWENTY)
-                && id != u64::from(BECOME_A_MEDIC)
-                && id != 3_090_029)
+        // Callahan's school runs from No Pain, No Gain through Paying Your Student Debts.
+        // The chain from Surgical Precision reaches Beth's Tasks through Clover's level gate.
+        if id >= 3_090_007
+            && !(u64::from(SURGICAL_PRECISION)..=u64::from(LAST_LIVE_AFTER_SURGICAL)).contains(&id)
+            && id != u64::from(LEVEL_TWENTY)
+            && id != u64::from(BECOME_A_MEDIC)
+            && !PATROL_CHAPTERS.contains(&id)
+            && !AFTER_LEVEL_TWENTY.contains(&id)
         {
             assert_eq!(
                 record["enabled"].as_bool(),

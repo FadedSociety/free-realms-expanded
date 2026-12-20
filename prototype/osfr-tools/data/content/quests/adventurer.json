@@ -1265,7 +1265,7 @@
           "kind": "gather_resource",
           "id": 1,
           "resource_id": 2739,
-          "quantity": 5,
+          "quantity": 10,
           "text_string_id": 5100492,
           "source": [
             {
@@ -1278,7 +1278,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T241: the live Snowhill copper-vein node path counts the mined item definition (Copper Ore 2739, gameplay.rs:5398; mining.json output), not the one-time opening gather key 1003; quantity five is playtest tuning for the batch."
+              "evidence": "(R) T241: the Snowhill copper veins count the mined item definition (Copper Ore 2739), not the one-time opening gather key 1003."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Mine Copper Ore 0/10 (wiki:fr_quest_cleetus_copper_collection_7c393c)."
             },
             {
               "kind": "reconstructed",
@@ -5928,26 +5932,39 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "complete_dungeon",
+          "kind": "defeat",
           "id": 1,
-          "encounter_id": 12350,
-          "text_string_id": 388319,
+          "in_fight": 12350,
+          "count": 6,
+          "text_string_id": 101020,
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Dungeons/Sheep Watch.md: main goal 'Defeat all the wolves'; the recovered battle goal Global.Text 388319 'Defeat the Ravenous Wolves at Sheep Watch' is field_battles.json row 12350's objective_id."
+              "kind": "video",
+              "evidence": "-zp-94_-ImE 19:58–20:03: tracking devices 1/6 through 5/6, goal complete and Return to Anne! during the first pack, before either alpha."
             },
             {
-              "kind": "legacy-data",
-              "evidence": "data/content/field_battles.json row 12350 (T319): marker GUID 100001235000 at [-2165.513,-32.96,328.1112], two Alpha Wolves 930050 and three Wolves 930071 in arena zone 9600; the guide's Sheep Watch gate is by Farnum Farmstead."
+              "kind": "client",
+              "evidence": "Global.Text 101020: Knock out the wolves to place the tracking devices!"
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T360: objective 1 credits the authoritative terminal win of battle 12350 through the existing complete_dungeon event (T312 win_completed -> QuestEvent::CompleteDungeon). No Talk objective is authored: the win completes the only step, so a later Talk to the giver opens the ordinary 49/13 end screen, the same dungeon-step shape as 3030004."
+              "evidence": "(R) Sheep Watch only: the 13041 gate counts as 12350. The pen contains only wolves as enemies; unrelated Wilds wolves never place a tracker."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000266,
+          "text_string_id": 101012,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "-zp-94_-ImE 20:03 and 20:15: Return to Anne! before the dungeon ends."
             },
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 388319 'Defeat the Ravenous Wolves at Sheep Watch': the id this objective's evidence cites as its step text (field_battles row 12350 objective_id)."
+              "evidence": "Global.Text 101012: Return to Anne! Anne is the quest giver at Farnum Farmstead."
             }
           ]
         }

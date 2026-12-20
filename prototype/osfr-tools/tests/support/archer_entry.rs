@@ -220,22 +220,7 @@ pub fn assert_enabled_archer_chapter_records() {
     let enabled: Vec<&Value> = records
         .iter()
         .filter(|record| record["enabled"].as_bool().unwrap_or(false))
-        // T542 enables the ungated Become an Archer (3010035): the Jobs-window record,
-        // not part of the Path/Oath chapter shape this check pins. T671 enables Hilforn's
-        // Archer 5 and Archer Departure (tests/zone_quests_greenwood_round2.rs); T895 enables
-        // Pondblaster Payback (tests/quest_use_events.rs). Hilforn's Pondblaster Target Practice
-        // (3010007) and Explosive Expedition (3010008) went live with the combat quests.
-        .filter(|record| {
-            ![
-                u64::from(BECOME_A_ARCHER),
-                3_010_007,
-                3_010_008,
-                3_010_009,
-                3_010_011,
-                3_010_012,
-            ]
-            .contains(&record["id"].as_u64().unwrap())
-        })
+        .filter(|record| matches!(record["id"].as_u64(), Some(3_010_003..=3_010_006)))
         .collect();
     let enabled_ids: Vec<u64> = enabled
         .iter()

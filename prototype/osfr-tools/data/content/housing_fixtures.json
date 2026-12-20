@@ -13362,7 +13362,7 @@
       "model_id": 3269,
       "category": "54",
       "lua_call": "",
-      "texture_alias": "",
+      "texture_alias": "fun-frankiebucket-L1",
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 911018; client Models.txt id 3269 (R)"

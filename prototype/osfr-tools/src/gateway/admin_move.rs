@@ -118,6 +118,7 @@ impl Gateway {
             ..self.state.clone()
         };
         state.validate()?;
+        self.transfer_origin = None;
         self.state = state;
         Ok(())
     }

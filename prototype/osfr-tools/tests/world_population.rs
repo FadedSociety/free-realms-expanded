@@ -625,6 +625,23 @@ fn t550_rows_reach_the_shared_add_npc_view() {
 }
 
 #[test]
+fn smoggos_camp_uses_the_existing_practice_dummy_between_the_archery_targets() {
+    let root = content_dir();
+    let visibility = NpcVisibility::load(&root).unwrap();
+    let smoggo = visibility.authored_spawn(9_500_000_213).unwrap().1;
+    let seen = npc_visibility::shared_seen_from(&visibility, smoggo);
+    let mut dummies = seen.iter().filter(|n| n.model_id == 387);
+    let dummy = dummies.next().expect("no practice dummy at Smoggo's camp");
+    assert!(dummies.next().is_none(), "duplicate practice dummy");
+    assert_eq!((dummy.terrain_object_id, dummy.replace_terrain_object), (1254797325, 0));
+    assert_eq!((dummy.name_string_id, dummy.is_interactable), (36173, 1));
+    let game = osfr_tools::sword_game::SwordContent::load(&root).unwrap();
+    let table = game.dummies.iter().find(|d| d.npc == dummy.actor_id).expect("not playable");
+    assert_eq!(dummy.position[..3], table.position);
+    assert!(distance(table.position, smoggo) < 15.0, "sent to another camp");
+}
+
+#[test]
 fn content_key_actors_keep_their_near_neighbours_in_the_capped_view() {
     let visibility = NpcVisibility::load(&content_dir()).unwrap();
     let mut anchors = Vec::new();

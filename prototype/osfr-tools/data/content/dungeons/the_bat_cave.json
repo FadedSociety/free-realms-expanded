@@ -23,13 +23,26 @@
                     "evidence": "(R) fights/14044.json goal 'main' (scripts/dungeon_fights.py)"
                   }
                 ]
+              },
+              {
+                "kind": "fight_goal",
+                "id": 2,
+                "fight_id": 14044,
+                "goal": "bonus",
+                "count": 3,
+                "source": [
+                  {
+                    "kind": "video",
+                    "evidence": "R-92eVzRIGM 35–119s: three Elder Deep Bats, not ordinary bats or Calren."
+                  }
+                ]
               }
             ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) Goals map onto fights/14044.json (scripts/dungeon_fights.py); not mapped: bonus 'Defeat the Elder Bats!' is not a free-the-captives goal the mapping places."
+                "evidence": "(R) Goals map onto fights/14044.json: remove the Bat King; optionally defeat three Elder Deep Bats."
               }
             ]
           }

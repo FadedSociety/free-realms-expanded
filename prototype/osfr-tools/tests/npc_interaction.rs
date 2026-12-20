@@ -207,15 +207,13 @@ fn vendor_menu_shop_buy_sell_and_close_use_coin_shop_validation() {
     );
 
     assert_eq!(service.close(VENDOR_ID).unwrap(), [66, 0, 46, 0]);
-    assert!(matches!(
-        service.handle_coin_store(
-            &mut shop,
-            &request_buy(VENDOR_ID, 77001, 8, 0, 1),
-            zone,
-            position
-        ),
-        Err(NpcInteractionError::NoOpenShop)
-    ));
+    let before = shop.inventory().state().clone();
+    let buy = request_buy(VENDOR_ID, 77001, 8, 0, 1);
+    let refused = service.handle_coin_store(&mut shop, &buy, zone, position).unwrap();
+    assert_eq!(refused.result_code, coin_shop::RESULT_INVALID_MERCHANT);
+    assert!(!refused.changed);
+    assert!(service.handle_coin_store(&mut shop, &buy[..27], zone, position).is_err());
+    assert_eq!(shop.inventory().state(), &before);
 }
 
 #[test]
@@ -1297,12 +1295,13 @@ fn interact_and_select_26_8_26_10_still_route() {
 /// client, and a refusal leaves the open shop and the inventory untouched.
 #[test]
 fn vendor_165_4_and_66_43_still_route() {
-    let fixture = Fixture::new();
+    // The reduced quest fixture omits every item this merchant sells.
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
     // 100 coins covers the 15-coin price of item 8, so only the vendor's stock gate can
     // refuse the buy below (a stock-check regression would succeed).
-    let mut state = fixture.game(None).state();
+    let mut state = Gameplay::load(&release, None).unwrap().state();
     state.inventory.coins = 100;
-    let mut game = fixture.game(Some(state));
+    let mut game = Gameplay::load(&release, Some(state)).unwrap();
     let vendor = at_npc(SWAMP_VENDOR, "blackspore_swamp.json", SWAMP_ZONE);
     let menu = interact(&mut game, &vendor, SWAMP_VENDOR, NOW);
     let shop_choice = menu_option(&menu, SHOP_LABEL);
@@ -1312,20 +1311,20 @@ fn vendor_165_4_and_66_43_still_route() {
         &npc_select(SWAMP_VENDOR, shop_choice),
         NOW + 1,
     );
-    assert!(
-        opened
-            .replies
-            .iter()
-            .any(|packet| packet.starts_with(&[165, 0, 10, 0])),
-        "the Shop choice must open the 165/10 coin merchant window"
-    );
+    let window = opened
+        .replies
+        .iter()
+        .find_map(|packet| decode_coin_merchant_list_165_10(packet).ok())
+        .expect("the Shop choice must open the 165/10 coin merchant window");
+    assert!(!window.entries.is_empty());
+    assert!(window.entries.iter().all(|row| row.item_id != 8));
     let before = saved(&game);
     // 165/4 for an item this vendor does not stock: the family refuses and nothing moves.
     let buy = request_buy(SWAMP_VENDOR, 7, 8, 0, 1);
-    assert!(
-        game.handle_in_world(&buy, &vendor, NOW + 2).is_err(),
-        "a non-stock 165/4 buy must be refused"
-    );
+    let rejected = send(&mut game, &vendor, &buy, NOW + 2);
+    assert!(!rejected.changed);
+    let receipt = rejected.replies.iter().find(|p| p.starts_with(&[165, 0, 6, 0])).unwrap();
+    assert_eq!(&receipt[4..8], &coin_shop::RESULT_INVALID_ITEM.to_le_bytes());
     assert_eq!(saved(&game), before, "a refused 165/4 buy changed state");
     // 66/43 for the same item answers one 66/44 refusal (status dword at 48 = 0).
     let buy = encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
@@ -1358,6 +1357,15 @@ fn vendor_165_4_and_66_43_still_route() {
             .last()
             .is_some_and(|packet| packet.starts_with(&[66, 0, 44, 0]))
     );
+    assert_eq!(saved(&game), before);
+
+    // Even a buy naming the regional key directly must lose its merchant when
+    // the body disappears. The same item previously reached the stock check.
+    game.exclude_startup_npcs([SWAMP_VENDOR]);
+    let buy = request_buy(SWAMP_VENDOR, 8, 8, 0, 1);
+    let rejected = send(&mut game, &vendor, &buy, NOW + 5);
+    let receipt = rejected.replies.iter().find(|p| p.starts_with(&[165, 0, 6, 0])).unwrap();
+    assert_eq!(&receipt[4..8], &coin_shop::RESULT_INVALID_MERCHANT.to_le_bytes());
     assert_eq!(saved(&game), before);
 }
 

@@ -176,6 +176,7 @@ fn pb3_every_venue_row_is_a_client_row() {
     for (id, label) in [
         (3_482, "Friends"),
         (385_979, "Join the Party"),
+        (422_691, "I'm ready to party!"),
         (427_559, "Invite Friends"),
         (118_044, "End"),
     ] {

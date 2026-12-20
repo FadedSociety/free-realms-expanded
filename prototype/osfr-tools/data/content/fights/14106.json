@@ -8,29 +8,13 @@
   "difficulty": 3,
   "entry": {
     "min_combat_level": 5,
-    "starter": {
-      "definition": "black_swamp_frog",
-      "at": [
-        -565.09,
-        -68.39,
-        2034.54
-      ],
-      "roam": 5
-    }
+    "starter": {"definition": "venomous_frog", "at": [-1798, -32.213, 1083], "roam": 5}
   },
   "place": {
-    "zone": 1247,
-    "arena": "bw_random_encounter_03",
-    "arrive": [
-      140.78,
-      0.74,
-      140.22
-    ],
-    "exit_door": [
-      139.73,
-      1.09,
-      148.3
-    ]
+    "zone": 1249,
+    "arena": "bs_random_encounter_01",
+    "arrive": [143.66, 2.9, 135.52],
+    "exit_door": [147.9, 3.74, 145.69]
   },
   "rules": {
     "knockouts": 10,
@@ -46,215 +30,91 @@
     }
   },
   "kinds": {
-    "black_swamp_frog": {
-      "definition_id": 1401203,
-      "name": "Black Swamp Frog",
-      "name_id": 75936,
-      "model_id": 1648,
-      "rank": "normal"
+    "venomous_frog": {
+      "definition_id": 1410604, "name": "Venomous Frog", "name_id": 384827, "model_id": 1669, "rank": "normal"
     },
-    "b5_black_squirm_toad": {
-      "definition_id": 1410601,
-      "name": "Black Squirm Toad",
-      "name_id": 20009,
-      "model_id": 1669,
-      "rank": "boss",
-      "boss": true
+    "poisondart_polliwog": {
+      "definition_id": 1410602, "name": "Poisondart Polliwog", "name_id": 383215,
+      "model_id": 141, "texture_alias": "poisonous", "rank": "elite", "nameplate": "normal",
+      "behaviour": {
+        "notice": 14, "move_speed": 4,
+        "stance": {"move": "keep_away", "min": 5, "max": 9, "attack": "poison_dart"}
+      }
+    },
+    "toxic_toad": {
+      "definition_id": 1410603, "name": "Toxic Toad", "name_id": 383208,
+      "model_id": 141, "texture_alias": "black", "rank": "normal", "nameplate": "normal",
+      "behaviour": {
+        "notice": 14, "move_speed": 4,
+        "stance": {"move": "chase", "attack": "toxic_toad_toxin"}
+      }
+    },
+    "friendly_frog": {
+      "name": "Friendly Frog", "name_id": 383219, "model_id": 141, "texture_alias": "brown",
+      "side": "ally", "interact": {"enabled": false}
+    },
+    "cure_croaker": {
+      "name": "Cure Croaker", "name_id": 383210, "model_id": 141, "texture_alias": "green",
+      "side": "ally", "interact": {"cursor": 17, "cure_poison": true}
     }
   },
   "actors": {
-    "boss": {
-      "definition": "b5_black_squirm_toad",
-      "at": [
-        125.49,
-        -1.09,
-        180.52
-      ],
-      "heading": 2.779,
-      "boss": true,
-      "dormant": true
-    }
+    "croaker": {"definition": "cure_croaker", "at": [144, 3.995, 140], "heading": -1.57},
+    "friendly": {"definition": "friendly_frog", "at": [148, 2.742, 136], "heading": -2.7}
   },
   "points": {
-    "w1_black_swamp_frog": [
-      [
-        107.56,
-        0.92,
-        124.42
-      ],
-      [
-        141.16,
-        2.43,
-        122.49
-      ],
-      [
-        107.91,
-        1.93,
-        131.46
-      ]
-    ],
-    "w2_black_swamp_frog": [
-      [
-        129.78,
-        0.79,
-        154.93
-      ],
-      [
-        108.84,
-        0.84,
-        145.34
-      ],
-      [
-        114.92,
-        0.07,
-        172.05
-      ],
-      [
-        118.46,
-        0.73,
-        153.0
-      ]
-    ],
-    "w3_black_swamp_frog": [
-      [
-        115.61,
-        0.19,
-        168.1
-      ],
-      [
-        165.44,
-        0.71,
-        168.94
-      ],
-      [
-        139.65,
-        -1.68,
-        181.34
-      ]
-    ]
+    "w1_toxic_toad": [[142, 3.071, 145], [141, 3.129, 148]],
+    "w2_toxic_toad": [[149, 3.291, 142], [151, 2.476, 141], [150, 3.164, 143]],
+    "w3_toxic_toad": [[143, 3.0, 147], [145, 3.538, 146]]
   },
   "waves": [
     {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
+      "id": "w1", "when": {"fight_started": {"after_ms": 1500}},
       "spawn": [
-        {
-          "definition": "black_swamp_frog",
-          "count": 3,
-          "at": "w1_black_swamp_frog"
-        }
+        {"definition": "toxic_toad", "count": 2, "at": "w1_toxic_toad"},
+        {"definition": "poisondart_polliwog", "count": 1, "at": [144, 3.105, 150]}
       ]
     },
     {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
+      "id": "w2", "when": {"wave_left": {"wave": "w1", "left": 0}},
       "spawn": [
-        {
-          "definition": "black_swamp_frog",
-          "count": 4,
-          "at": "w2_black_swamp_frog"
-        }
+        {"definition": "toxic_toad", "count": 3, "at": "w2_toxic_toad"},
+        {"definition": "poisondart_polliwog", "count": 1, "at": [153, 3.6, 147]}
       ]
     },
     {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
+      "id": "w3", "when": {"wave_left": {"wave": "w2", "left": 0}},
       "spawn": [
-        {
-          "definition": "black_swamp_frog",
-          "count": 3,
-          "at": "w3_black_swamp_frog"
-        }
+        {"definition": "toxic_toad", "count": 2, "at": "w3_toxic_toad"},
+        {"definition": "poisondart_polliwog", "count": 1, "at": [154, 4.019, 149]}
       ]
     }
   ],
   "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 76355,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
+    {"id": "waves", "kind": "defeat", "text_id": 384225, "target": {"waves": ["w1", "w2", "w3"]}, "primary": true}
   ],
-  "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
-  ],
-  "rewards": {
-    "coins": 25,
-    "job_xp": 50,
-    "wheel": [],
-    "drops": []
-  },
+  "script": [],
+  "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
   "source": [
     {
       "kind": "client",
-      "evidence": "Global.Text 383185 'Venomous Frogs!' (title), 384346 (card), objective 76355; icon 311."
+      "evidence": "Global.Text 383185, 384346, 384223–26: Venomous Frogs!, defeat the poisonous frogs and do not hurt the non-poisonous ones. Names 383208, 383210, 383215, 383219, 384827; Toxic Toad Toxin 384152–53 and Poison Dart 384034–35. Icon 311."
     },
     {
-      "kind": "reference",
-      "evidence": "Starter at [-565.09, -68.52, 2034.54]: BJX fork Battles.lua:89 (BJX fork Npcs.json Id 46262, toad_black.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
+      "kind": "wiki",
+      "evidence": "Fanbyte fr_mob_Poisondart_Polliwog_50319b11.html and fr_mob_Toxic_Toad_5d9a74df.html: both monsters inside Venomous Frogs!; fr_mob_Friendly_Frog_00809a3e.html and fr_mob_Cure_Croaker_a0e69cbc.html: both ecology. Croaker: 'When clicked on, this toad will cure any poisons that ail you.'"
     },
     {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 97: scene bw_random_encounter_03, entry, exit, 3 waves, 11 spawns ({'Black Swamp Frog': 10, 'Black Squirm Toad': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 97 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1247 is the entrances table's row for bw_random_encounter_03. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "kind": "video",
+      "evidence": "_6J3Hf6TFhs 250 s: Venomous Frog starter in Blackspore. c5_hDU6S_sg 60, 76 s: Pond Scum 0/10 and Venomous Frogs! door with level 5 caption; not footage of the interior."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) b5_black_squirm_toad: kill-credit id 1410601; body and name from the BJX fork's Npcs.json Id 46164 (toad_purple.adr, name id 20009), the fork's choice, not a captured one."
+      "evidence": "(R) Blackspore clearing 1249 inferred from region. Entry and exit follow entrances.json; approach points sampled from bs_random_encounter_01_0_0.gcnk. Interior positions, skins, facings, AI, attack delivery and timing inferred. Both friendly roles are protected allies. Reusable click in normal object range removes the user's poison only; no evidence for charges, cooldown, healing or immunity."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) No source gives this battle's prize wheel (no cached fanbyte page has one, and its guide record lists none), so the wheel is empty and the card shows none."
+      "evidence": "(R) Keep the 3/4/3 wave sizes from BJX Resources/Battles.json 97 and local pacing cycle, not its Briarwood layout, Black Swamp Frogs or unsupported Black Squirm Toad boss. One Polliwog per pack and the rest Toxic Toads are estimates; definition IDs are local, distinct from Croaking Vale and Cracked Claw. Tier 3, scoring, 25 coins and 50 XP retained; no recovered wheel or retail combat balance."
     }
   ]
 }

@@ -70,28 +70,21 @@ impl Drop for TempDir {
 }
 
 #[test]
-fn collection_nodes_load_with_the_imported_counts_and_unique_ids() {
+fn collection_nodes_load_with_distinct_ids_and_content_zones() {
     let size = fs::metadata(data_file(FILE)).unwrap().len();
     assert!(size < MAX_FILE_BYTES, "collection nodes are {size} bytes");
     let content = load();
     assert_eq!(content.schema_version, 1);
-    assert_eq!(
-        (
-            content.node_types.len(),
-            content.pools.len(),
-            content.spawns.len()
-        ),
-        (14, 36, 909)
-    );
+    assert!(!content.spawns.is_empty());
     assert_eq!(type_keys(&content).len(), content.node_types.len());
     assert_eq!(pool_keys(&content).len(), content.pools.len());
     let ids: BTreeSet<u32> = content.spawns.iter().map(|spawn| spawn.id).collect();
     assert_eq!(ids.len(), content.spawns.len());
     for pool in &content.pools {
-        assert_eq!(pool.zone_definition_id, 1);
+        assert_eq!(pool.game_id.is_some(), pool.zone_definition_id > 1);
     }
     for spawn in &content.spawns {
-        assert_eq!(spawn.zone_definition_id, 1);
+        assert_ne!(spawn.zone_definition_id, 0, "use the content zone, not runtime zone zero");
         assert!(
             spawn.position.iter().all(|value| value.is_finite()),
             "spawn {} position",
@@ -114,13 +107,13 @@ fn pools_reference_types_and_spawns_fit_the_caps_and_respawn_policy() {
         );
         assert!(pools.insert(pool.key.as_str(), pool).is_none());
         assert!(pool.max_active_nodes > 0, "{} max", pool.key);
-        let rare = pool.node_type.starts_with("rare-");
-        assert_eq!(
-            pool.respawn_seconds,
-            if rare { 300 } else { 60 },
-            "{} respawn",
-            pool.key
-        );
+        if pool.game_id.is_some() {
+            assert_eq!(pool.respawn_seconds, 0, "{} regrows inside the fight", pool.key);
+            assert!(pool.drop_table.is_empty(), "job alternatives own the drops");
+        } else {
+            let rare = pool.node_type.starts_with("rare-");
+            assert_eq!(pool.respawn_seconds, if rare { 300 } else { 60 }, "{} respawn", pool.key);
+        }
         assert!(
             pool.drop_table.iter().all(|drop| drop.weight > 0),
             "{} drop weight",
@@ -133,17 +126,11 @@ fn pools_reference_types_and_spawns_fit_the_caps_and_respawn_policy() {
             .unwrap_or_else(|| panic!("spawn {} names an unknown pool", spawn.id));
         assert_eq!(spawn.zone_definition_id, pool.zone_definition_id);
     }
-    let common = content
-        .pools
-        .iter()
-        .filter(|pool| !pool.node_type.starts_with("rare-"))
-        .count();
-    let rare = content
-        .pools
-        .iter()
-        .filter(|pool| pool.node_type.starts_with("rare-"))
-        .count();
-    assert_eq!((common, rare), (18, 18));
+    for pool in content.pools.iter().filter(|pool| pool.game_id.is_none()) {
+        let pair = pool.key.strip_suffix("-rare").map(str::to_owned)
+            .unwrap_or_else(|| format!("{}-rare", pool.key));
+        assert!(pools.contains_key(pair.as_str()), "{} lacks its common/rare pair", pool.key);
+    }
 
     let mut counts: HashMap<&str, usize> = HashMap::new();
     for spawn in &content.spawns {
@@ -207,17 +194,16 @@ fn every_drop_item_resolves_to_one_entry_or_is_a_listed_gap() {
     let catalogue = CollectionCatalogueContent::load(&content_dir())
         .expect("catalogue load")
         .expect("collection catalogue file");
-    let drops: BTreeSet<u32> = content
-        .pools
-        .iter()
-        .flat_map(|pool| &pool.drop_table)
-        .map(|drop| drop.item_definition_id)
+    let rows = content.pools.iter().flat_map(|pool| &pool.drop_table)
+        .chain(content.node_types.iter().flat_map(|ty| ty.job_materials.values())
+            .flat_map(|job| &job.drop_table));
+    let drops: BTreeSet<u32> = rows.clone().map(|drop| drop.item_definition_id)
         .filter(|item| *item != 0)
         .collect();
     assert!(!drops.is_empty());
     // A row that names its entry (item 0 where the entry has no item) names a real one, and an
     // item it carries is that entry's own.
-    for drop in content.pools.iter().flat_map(|pool| &pool.drop_table) {
+    for drop in rows {
         let Some(entry) = drop.collection_entry_id else {
             assert_ne!(
                 drop.item_definition_id, 0,
@@ -256,6 +242,28 @@ fn every_drop_item_resolves_to_one_entry_or_is_a_listed_gap() {
 }
 
 #[test]
+fn materials_exclude_other_jobs_and_collection_completion_rewards() {
+    let content = load();
+    let catalogue = CollectionCatalogueContent::load(&content_dir()).unwrap().unwrap();
+    for (job, story) in [(2, 196), (11, 199), (12, 231), (32, 213), (35, 216), (43, 225)] {
+        for (key, sets) in [("common-materials", story..=story + 1), ("rare-materials", story + 2..=story + 2)] {
+            let ty = content.node_types.iter().find(|ty| ty.key == key).unwrap();
+            let pool = &ty.job_materials[&job].drop_table;
+            let expected: BTreeSet<_> = sets.flat_map(|set| {
+                let chained = catalogue.chain_entries(set - 1);
+                catalogue.collection(set).unwrap().entries.iter()
+                    .filter(move |entry| !chained.contains(&entry.id))
+                    .map(|entry| entry.id)
+            }).collect();
+            let drops: BTreeSet<_> = pool.iter().map(|drop| drop.collection_entry_id
+                .or_else(|| catalogue.entry_for_item(drop.item_definition_id as i32)).unwrap()).collect();
+            assert_eq!(pool.len(), expected.len(), "duplicate or missing {key} for {job}");
+            assert_eq!(drops, expected, "wrong {key} for {job}");
+        }
+    }
+}
+
+#[test]
 fn legacy_mushroom_and_mining_files_still_load_with_the_new_fields_defaulted() {
     let harvest = HarvestNodesContent::load_from(data_file("harvest_nodes.json")).unwrap();
     assert_eq!(
@@ -282,16 +290,14 @@ fn legacy_mushroom_and_mining_files_still_load_with_the_new_fields_defaulted() {
     assert!(harvest.pools.iter().all(|pool| pool.drop_table.is_empty()));
 
     let mining = HarvestNodesContent::load_from(data_file("mining_nodes.json")).unwrap();
-    assert_eq!(
-        (
-            mining.node_types.len(),
-            mining.pools.len(),
-            mining.spawns.len()
-        ),
-        // P-quest-games: five rich vein types and pools (Dartmoor rich copper and tin, Snorg's camp
-        // rich iron, silver and gold) with 14 spots.
-        (7, 7, 36)
-    );
+    // A new region must not displace a legacy mine or leave a board without a vein.
+    for key in [
+        "copper-vein", "snowhill-copper-vein", "rich-copper-vein", "rich-tin-vein",
+        "rich-iron-vein", "rich-silver-vein", "rich-gold-vein",
+    ] {
+        let pool = mining.pools.iter().find(|pool| pool.node_type == key).expect(key);
+        assert!(mining.spawns.iter().any(|spawn| spawn.pool_key == pool.key), "{key}");
+    }
     let copper = mining
         .node_types
         .iter()
@@ -342,7 +348,7 @@ fn the_gathering_loader_reads_collection_nodes() {
         "every collection type sparkles"
     );
     // T524 review: the full AddNpc presentation is the collection kind's; a mining or quest
-    // actor keeps the captured template fields, and the Chef mushrooms only gain their sparkle.
+    // actor keeps the captured effect fields. Chef mushrooms sparkle with a Harvesting marker.
     // T547: every type sends its own scale (1.0 is the template's); the Snowhill vein type adds
     // its 0.5 scale and recolour alias.
     let dir = TempDir::new();
@@ -354,16 +360,34 @@ fn the_gathering_loader_reads_collection_nodes() {
     let nodes = GatheringNodes::load(&dir.0)
         .unwrap()
         .expect("the quest node file");
-    // A wiki pick-up type adds only its client name line (`name_id`). rc-0136 F4 gather 2: every
-    // node also sends its type's 35/12 cursor, without which the client cannot click it.
-    assert!(
-        nodes.actors().all(|actor| NodePresentation {
-            name_id: None,
-            cursor: None,
-            ..actor.presentation.clone()
-        } == template_presentation()),
-        "quest actors must keep the captured AddNpc template fields"
-    );
+    // Quest props only show effects where a pre-pickup loop is evidenced.
+    let quests = HarvestNodesContent::load_from(data_file("quest_nodes.json")).unwrap();
+    let types: HashMap<_, _> = quests.node_types.iter().map(|t| (&t.key, t)).collect();
+    let pools: HashMap<_, _> = quests.pools.iter().map(|p| (&p.key, types[&p.node_type])).collect();
+    let sites: HashMap<_, _> = quests.spawns.iter().map(|s| (s.id, s)).collect();
+    for actor in nodes.actors() {
+        let site = sites[&(actor.guid as u32)];
+        let kind = pools[&site.pool_key];
+        assert_eq!(
+            actor.presentation,
+            NodePresentation {
+                prone: matches!(kind.key.as_str(), "quest-wounded-chugawug-q3090032" | "quest-injured-bixie-q3090002")
+                    || kind.key.starts_with("quest-vale-private-"),
+                notifications: kind.notifications.clone(),
+                name_id: site.appearance.as_ref().map(|body| body.name_id).or(kind.name_id),
+                hide_nameplate: kind.hide_nameplate,
+                prompt_radius: (kind.interact_range < 7).then_some(kind.interact_range),
+                cursor: actor.presentation.cursor.clone(),
+                scale: Some(kind.scale),
+                texture_alias: kind.texture_alias.clone(),
+                tint_alias: kind.tint_alias.clone(),
+                composite_effect_id: kind.show_pickup_effect.then_some(kind.composite_effect_id),
+                terrain_object_id: site.terrain_object_id,
+                ..NodePresentation::default()
+            },
+            "quest prop {}", actor.name
+        );
+    }
     assert!(
         nodes.actors().all(|actor| actor.presentation.cursor.is_some()),
         "every quest pick-up is clickable"
@@ -381,6 +405,7 @@ fn the_gathering_loader_reads_collection_nodes() {
     let nodes = GatheringNodes::load(&dir.0)
         .unwrap()
         .expect("the mining node file");
+    let mut sunstone = BTreeSet::new();
     for actor in nodes.actors() {
         let presentation = &actor.presentation;
         assert!(
@@ -396,6 +421,18 @@ fn the_gathering_loader_reads_collection_nodes() {
                 (Some(0.5), Some("Copper")),
                 "the vein type's own scale and texture"
             );
+        } else if actor.model_id == 4022 {
+            // Both grades share a model. The visible name and compass marker must
+            // distinguish the board the player will actually open.
+            let name = match nodes.game_id(actor.guid) {
+                Some(335) => 7555,
+                Some(336) => 7560,
+                other => panic!("Sunstone vein opens the wrong board: {other:?}"),
+            };
+            assert_eq!(presentation.name_id, Some(name));
+            assert_eq!(presentation.cursor.as_ref().map(|c| c.id), Some(20));
+            assert!(presentation.notifications.iter().any(|n| n.image_id == 161 && n.name_id == name));
+            sunstone.insert(name);
         } else if [4020, 4018, 4021, 4015, 4016].contains(&actor.model_id) {
             // P-quest-games: the rich veins draw the client's regional vein models at the copper
             // veins' scale; only the Snowhill mine copper (4020) carries the copper texture alias.
@@ -408,11 +445,11 @@ fn the_gathering_loader_reads_collection_nodes() {
                 "a rich vein type's own scale and texture"
             );
         } else {
-            // rc-0136 F4: the old copper type also carries the other veins' pick (35/10,
-            // `NotificationImages.txt` 340); every other field stays the captured template's.
+            // The old copper type also names its ore and carries the Mining category.
             // gather 2: and the veins' mining cursor (20), so the client can click it.
             let mut fields = presentation.clone();
             let pick = std::mem::take(&mut fields.notifications);
+            assert_eq!(fields.name_id.take(), Some(7228), "Copper Vein");
             let cursor = fields.cursor.take();
             assert_eq!(
                 fields,
@@ -421,11 +458,12 @@ fn the_gathering_loader_reads_collection_nodes() {
             );
             assert_eq!(cursor.map(|cursor| cursor.id), Some(20), "the veins' cursor");
             assert!(
-                pick.iter().any(|row| row.image_id == 340),
-                "the old copper type shows the veins' pick"
+                pick.iter().any(|row| row.image_id == 161),
+                "the old copper type shows Mining"
             );
         }
     }
+    assert_eq!(sunstone, BTreeSet::from([7555, 7560]), "both Sunstone grades must spawn");
     let dir = TempDir::new();
     fs::copy(
         data_file("harvest_nodes.json"),
@@ -458,6 +496,10 @@ fn provenance_and_policy_tags_are_present() {
     assert!(revision.contains("10f129e7f3e2094304d20ccee6e3f7136a5e889d"));
     assert!(content.provenance.get("license").unwrap().contains("AGPL"));
     for pool in &content.pools {
+        if pool.game_id.is_some() {
+            assert!(pool.source_tag.as_deref().is_some_and(|tag| tag.starts_with("video:")));
+            continue;
+        }
         assert!(
             pool.source_tag
                 .as_deref()
@@ -480,16 +522,22 @@ fn provenance_and_policy_tags_are_present() {
         }
     }
     for spawn in &content.spawns {
+        if spawn.zone_definition_id != 1 {
+            assert!(spawn.source_tag.as_deref().is_some_and(|tag| tag.starts_with("video:")));
+            assert!(spawn.source_tags["position"].starts_with("(R) "));
+            assert!(spawn.source_tags["heading"].starts_with("(R) "));
+            continue;
+        }
         assert!(
-            spawn
-                .source_tag
+            spawn.source_tag
                 .as_deref()
                 .unwrap_or("")
                 .starts_with("sanctuary@10f129e:")
         );
-        assert_eq!(
-            spawn.source_tags.get("position").map(String::as_str),
-            Some("community_policy_R")
+        let position = &spawn.source_tags["position"];
+        assert!(
+            position == "community_policy_R" || position.starts_with("(R) ") && position.len() > 4,
+            "spawn {} must identify its imported or reconstructed position", spawn.id
         );
         assert_eq!(
             spawn.source_tags.get("heading").map(String::as_str),

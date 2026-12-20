@@ -730,6 +730,36 @@ fn the_bar_persists_and_runtime_state_does_not() {
 }
 
 #[test]
+fn a_stale_weapon_binding_cannot_fire_a_replacement_burst_before_refresh() {
+    let fixture = Fixture::new();
+    fixture.write_consumables(&json!({
+        "schema_version": 2,
+        "consumables": [row_json(MEDIUM, 20441, 20438, 10_000, true, json!({
+            "burst": {"composite_effect_id": 5236, "duration_ms": 3000, "at_target": true}
+        }))],
+    }));
+    let mut inventory = fixture.inventory();
+    // A saved slot claims the Shuffle Shooter, but instance 12 is now a usable stack.
+    let saved = serde_json::from_value(json!({"bar": {"version": 1, "bindings": [
+        {"slot": 0, "item_instance_id": 12, "definition_id": 78145}
+    ]}})).unwrap();
+    let mut bar = ItemBar::load(&fixture.path, Default::default(), Some(saved)).unwrap();
+    let target = ME + 1;
+    let aimed = cast_on(2, 0, target);
+    for request in [&aimed, &cast(0)] {
+        let reply = run(&mut bar, &mut inventory, request, &ALIVE, 0).unwrap();
+        assert!(is_ability_failure(&reply) && !reply.changed && reply.effect.is_none());
+        assert_eq!(count(&inventory, 12), 2);
+    }
+
+    // Explicitly binding the replacement permits the very same cast without a stale recast.
+    run(&mut bar, &mut inventory, &assign(0, 12), &ALIVE, 0).unwrap();
+    let used = run(&mut bar, &mut inventory, &aimed, &ALIVE, 0).unwrap();
+    assert_eq!(used.effect.unwrap().kind, Kind::Burst { composite_effect_id: 5236, target });
+    assert_eq!(count(&inventory, 12), 1);
+}
+
+#[test]
 fn a_tampered_saved_bar_is_refused_at_load() {
     let fixture = Fixture::new();
     let good = json!({"bar":{"version":1,"bindings":[{"slot":0,"item_instance_id":10,"definition_id":2173}]}});

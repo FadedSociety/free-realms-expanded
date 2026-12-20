@@ -61,13 +61,33 @@ impl Gateway {
     }
 
     /// A new room's limits from its host's options: `Ok(None)` a two-seat board game, `Err` a
-    /// derby room whose options make no match.
+    /// room whose options make no match.
     pub fn lobby_limits(&self, lobby_type: u32, options: &[(u32, u32)]) -> Result<Option<Limits>, ()> {
         self.gameplay.as_ref().map_or(Ok(None), |game| game.lobby_limits(lobby_type, options))
     }
 
     pub fn is_derby_lobby(&self, lobby_type: u32) -> bool {
         self.gameplay.as_ref().is_some_and(|game| game.is_derby_lobby(lobby_type))
+    }
+
+    pub fn can_host_soccer(&self) -> bool {
+        self.gameplay.as_deref().is_some_and(|game| game.can_host_soccer())
+    }
+
+    pub fn host_soccer(
+        &self,
+        room: u32,
+        options: &[(u32, u32)],
+        seats: &[u64],
+    ) -> io::Result<crate::soccer_entry::HostedSoccer> {
+        let game = self.gameplay.as_ref().ok_or_else(|| io::Error::other("no gameplay"))?;
+        game.host_soccer(room, options, seats)
+    }
+
+    pub fn sit_soccer(&mut self, table: &crate::soccer_entry::HostedSoccer) {
+        if let Some(game) = self.gameplay.as_mut() {
+            game.sit_soccer(table, &self.state);
+        }
     }
 
     /// This player as a driver of a room's derby.
@@ -91,6 +111,44 @@ impl Gateway {
         let guid = self.state.guid;
         if let Some(game) = self.gameplay.as_mut() {
             game.sit_derby(table, guid);
+        }
+    }
+
+    /// This session runs under the shared World: Play joins its Pirate's Plunder line.
+    pub fn open_pirates_line(&mut self, stats: (u32, u32)) {
+        if let Some(game) = self.gameplay.as_deref_mut() {
+            game.open_pirates_line(stats);
+        }
+    }
+
+    /// A change to the Pirate's Plunder line this transaction asked for.
+    pub fn take_pirates_request(&mut self) -> Option<crate::ship_combat::QueueRequest> {
+        self.gameplay.as_deref_mut()?.take_pirates_request()
+    }
+
+    pub fn pirates_queue_rules(&self) -> Option<crate::ship_combat::QueueRules> {
+        self.gameplay.as_deref()?.pirates_queue_rules()
+    }
+
+    /// Free to start a queued Pirate's Plunder match.
+    pub fn can_sail(&self) -> bool {
+        self.gameplay.as_deref().is_some_and(crate::gameplay::Gameplay::can_sail)
+    }
+
+    /// A queued match for `players` (guid, name), for the World to own as `id`.
+    pub fn host_pirates(
+        &self,
+        id: u32,
+        players: &[(u64, String)],
+    ) -> io::Result<crate::ship_combat::HostedPirates> {
+        let game = self.gameplay.as_deref().ok_or_else(|| io::Error::other("no gameplay"))?;
+        game.host_pirates(id, players)
+    }
+
+    /// Take this player's seat in the World's match `id`; their next tick starts it for them.
+    pub fn sit_pirates(&mut self, id: u32) {
+        if let Some(game) = self.gameplay.as_deref_mut() {
+            game.sit_pirates(id);
         }
     }
 

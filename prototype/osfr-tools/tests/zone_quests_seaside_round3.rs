@@ -29,7 +29,7 @@ use osfr_tools::{
 const CALLAHAN: u64 = 9_000_000_072;
 const BETH: u64 = 9_000_000_023;
 const MEDIC: i32 = 11;
-const LEVEL_FIVE: u32 = 3_090_006;
+const OMITTED_ADMISSION: u32 = 3_090_026;
 const LEVEL_TWENTY: u32 = 3_090_027;
 /// Beth's Talk and the rank goal, in the record's order.
 const TALK_STEP: u32 = 1;
@@ -73,8 +73,8 @@ fn gate() -> ZoneQuest {
     }
 }
 
-/// A player whose active job is `active`, with Medic at `xp` and Achieve Level 5 done.
-fn player(fixture: &Fixture, active: i32, xp: u32, level_five_done: bool) -> Gameplay {
+/// A player whose Medic has or has not completed the admission interview.
+fn player(fixture: &Fixture, active: i32, xp: u32, admitted: bool) -> Gameplay {
     let mut state = fixture.game_as(CHARACTER, None).state();
     seed_active_profile(&mut state, active, &[ADVENTURER, MEDIC]);
     state
@@ -83,12 +83,12 @@ fn player(fixture: &Fixture, active: i32, xp: u32, level_five_done: bool) -> Gam
         .unwrap()
         .experience
         .insert(MEDIC, xp);
-    if level_five_done {
+    if admitted {
         state.npc_quests.as_mut().unwrap().quests.insert(
-            LEVEL_FIVE,
+            OMITTED_ADMISSION,
             QuestProgress {
                 status: QuestStatus::Completed,
-                counts: vec![1],
+                counts: vec![1, 1],
             },
         );
     }
@@ -218,7 +218,7 @@ fn refusals_change_nothing() {
     // Below the offer rank, without the prerequisite, and with another job active.
     for (label, active, xp, done) in [
         ("rank 14", MEDIC, RANK_FIFTEEN_XP - 100, true),
-        ("no Achieve Level 5", MEDIC, RANK_TWENTY_XP, false),
+        ("no Omitted Admission", MEDIC, RANK_TWENTY_XP, false),
         (
             "Adventurer, Medic never learned",
             ADVENTURER,

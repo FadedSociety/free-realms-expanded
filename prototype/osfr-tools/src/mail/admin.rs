@@ -61,6 +61,7 @@ pub enum JobState {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct JobView {
     pub job_id: u64,
+    pub queued_at: u64,
     pub to_summary: String,
     pub total: usize,
     pub done: usize,
@@ -83,6 +84,7 @@ pub struct MailView {
 
 struct Job {
     id: u64,
+    queued_at: u64,
     realm: PathBuf,
     to_summary: String,
     total: usize,
@@ -105,6 +107,7 @@ impl Job {
         };
         JobView {
             job_id: self.id,
+            queued_at: self.queued_at,
             to_summary: self.to_summary.clone(),
             total: self.total,
             done: self.done.load(Ordering::Acquire),
@@ -145,7 +148,7 @@ pub fn send(
         .iter()
         .all(|&(id, count)| item_ok(id, count))
     {
-        return Err(refused("an attached item id is not in the item tables"));
+        return Err(refused("an attached item is unknown or its count exceeds one stack"));
     }
     let store = AccountStore::load(account_store)?;
     let recipients = recipients(&store, to, online)?;
@@ -153,6 +156,7 @@ pub fn send(
     let summary = summary(&store, to, total);
     let job = Arc::new(Job {
         id: NEXT_JOB.fetch_add(1, Ordering::Relaxed),
+        queued_at: unix_now(),
         realm: account_store.to_owned(),
         to_summary: summary,
         total,
@@ -190,7 +194,7 @@ pub fn send(
         _ => None,
     };
     audit::record_beside(account_store, &audit::Row {
-        time: unix_now(),
+        time: job.queued_at,
         staff: staff.clone(),
         action: "mail".into(),
         target: target.unwrap_or_default(),
@@ -293,9 +297,10 @@ fn run(job: &Job, recipients: &[u64], letter: &Letter) {
     job.finished.store(true, Ordering::Release);
 }
 
-/// Every known job, newest first.
-pub fn jobs() -> Vec<JobView> {
-    jobs_lock().iter().rev().map(|job| job.view()).collect()
+/// This realm's known jobs, newest first. Other hosts can share this process.
+pub fn jobs(account_store: &Path) -> Vec<JobView> {
+    jobs_lock().iter().rev().filter(|job| job.realm == account_store)
+        .map(|job| job.view()).collect()
 }
 
 /// One job's progress.

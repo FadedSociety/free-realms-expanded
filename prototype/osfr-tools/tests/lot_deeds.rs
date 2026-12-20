@@ -10,7 +10,9 @@ use osfr_tools::{
     gameplay::{Gameplay, GameplayState},
     housing::HousingError,
     housing_native::{InstanceList, NotifyHouseAdded},
-    housing_service::{FixtureConfig, HousingContent, HousingReply, HousingService, ServiceError},
+    housing_service::{
+        FixtureConfig, HousingContent, HousingReply, HousingService, HousingZoneChange, ServiceError,
+    },
     inventory::Inventory,
     station_cash::{self, DEED_ITEM_TYPE, Wallet},
 };
@@ -34,6 +36,9 @@ const BOG_SHORE_LOT: i32 = 3;
 const BOG_SHORE_DEED: i32 = 17_192;
 const BOG_SHORE_NAME: i32 = 69_974;
 const BOG_SHORE_PRICE: u32 = 100;
+/// Seaside Lot: property 14, bundle 4536, wiki rev 49520 regular 300 SC -> 75 SC.
+const SEASIDE_DEED: i32 = 10_384;
+const WILDS_FARM_DEED: i32 = 11_435;
 /// Apartment: property 24 stays disabled (its client scene is a header-only stub), deed 10337.
 const DISABLED_DEED: i32 = 10_337;
 /// Wilds Condo: the starter (property 25), deed 17184. Free through 127/23 with its kit (L040).
@@ -122,8 +127,14 @@ fn subtypes(replies: &[Vec<u8>]) -> Vec<(u8, u8)> {
     replies.iter().map(|reply| (reply[0], reply[2])).collect()
 }
 
-/// The opening reference content every gameplay route test loads, plus the repository's
-/// `houses.json` and the real catalogue row of the deed under test (from the round70 catalogue).
+fn enter(house_guid: u64) -> Vec<u8> {
+    let mut bytes = vec![127, 0, 19, 0];
+    bytes.extend(house_guid.to_le_bytes());
+    bytes.extend([0; 5]);
+    bytes
+}
+
+/// The opening reference content plus the repository's `houses.json` and real deed rows.
 struct Content(PathBuf);
 
 impl Content {
@@ -151,11 +162,12 @@ impl Content {
             dir.join("houses.json"),
         )
         .unwrap();
-        let record = round70_inventory()
-            .definition_record(BOG_SHORE_DEED)
-            .expect("the deed has a catalogue row")
-            .to_vec();
-        item_catalogue::write(&dir, &[item_catalogue::row(BOG_SHORE_DEED, record)]);
+        let inventory = round70_inventory();
+        let rows = [BOG_SHORE_DEED, SEASIDE_DEED].map(|id| {
+            let record = inventory.definition_record(id).expect("deed catalogue row");
+            item_catalogue::row(id, record.to_vec())
+        });
+        item_catalogue::write(&dir, &rows);
         Self(dir)
     }
 
@@ -301,6 +313,59 @@ fn buying_a_deed_grants_its_lot_once_and_charges_once() {
 }
 
 #[test]
+fn seaside_survives_farm_backfill_without_a_new_kit_or_a_second_charge() {
+    let content = Content::new();
+    let mut game = content.game_with_balance(1_000);
+    let grant = [127, 0, 23, 0];
+    game.handle_in_world(&grant, &character(), 1_000).unwrap();
+    let bag = game.state().inventory;
+    let paid = game
+        .handle_in_world(&order(1, SEASIDE_DEED), &character(), 2_000)
+        .unwrap();
+    assert_eq!(order_result(&paid.replies), (station_cash::ORDER_SUCCESS, 75));
+    let mut old = game.state();
+    assert_eq!(balance(&old), 925);
+    assert_eq!(old.inventory, bag);
+
+    // A save from before the free farm, with an independently allocated paid lot guid.
+    let lots = &mut old.housing.as_mut().unwrap().lots;
+    lots.retain(|lot| lot.property_id != 34);
+    let seaside = lots.iter_mut().find(|lot| lot.property_id == 14).unwrap();
+    assert_eq!(seaside.name_id, 8320);
+    seaside.lot_guid = 987;
+    let mut game = content.game(Some(old.clone()));
+    let backfill = game.handle_in_world(&grant, &character(), 3_000).unwrap();
+    assert!(backfill.changed);
+    let saved = game.state();
+    let mut properties = owned_properties(&saved);
+    properties.sort_unstable();
+    assert_eq!(properties, [14, CONDO, 34]);
+    assert_eq!(saved.inventory, bag);
+    for lot in old.housing.unwrap().lots {
+        assert!(saved.housing.as_ref().unwrap().lots.contains(&lot));
+    }
+
+    let mut game = content.game(Some(saved.clone()));
+    let retry = game.handle_in_world(&grant, &character(), 4_000).unwrap();
+    assert!(!retry.changed);
+    let repeat = game
+        .handle_in_world(&order(2, SEASIDE_DEED), &character(), 5_000)
+        .unwrap();
+    assert_eq!(
+        order_result(&repeat.replies),
+        (station_cash::ORDER_FAILURE, 0)
+    );
+    assert_eq!(game.state(), saved);
+    let entered = game
+        .handle_in_world(&enter(987), &character(), 6_000)
+        .unwrap();
+    assert_eq!(
+        entered.scene_zoning.unwrap().scene,
+        "hsg_emptylot_seaside_cliffs_01"
+    );
+}
+
+#[test]
 fn a_short_wallet_buys_no_lot() {
     let content = Content::new();
     let mut game = content.game_with_balance(BOG_SHORE_PRICE - 1);
@@ -359,7 +424,7 @@ fn only_an_enabled_unowned_lot_answers_its_deed() {
     )
     .unwrap();
     let empty = service.state();
-    for deed in [DISABLED_DEED, CONDO_DEED, 999_999] {
+    for deed in [DISABLED_DEED, CONDO_DEED, WILDS_FARM_DEED, 999_999] {
         assert_eq!(
             service.grant_deed(OWNER, deed).unwrap_err(),
             ServiceError::Housing(HousingError::InvalidProperty),
@@ -486,6 +551,9 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         Wallet::default(),
     )
     .unwrap();
+    let mut service =
+        HousingService::with_content(FixtureConfig::capture_defaults(), houses.clone()).unwrap();
+    let mut stock = shop.inventory().clone();
     let mut listed = Vec::new();
     for listing in shop.sc_catalogue().listings().iter().filter(|l| l.deed) {
         let lots: Vec<_> = houses
@@ -508,7 +576,6 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
             lot.property_id
         );
         // A buyer must get the lot's own scene: the one its deed's source zone file names.
-        // T516 corrected lots 9, 14 and 22; they stay unlisted only because no store row sells them.
         let scene = &lot.scene.as_ref().expect("an enabled lot has a scene").name;
         assert!(
             deed.source
@@ -516,10 +583,26 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
             "property {} is sold with scene {scene}, which its deed source does not name",
             lot.property_id
         );
+        service.grant_deed(OWNER, listing.item_id).unwrap();
+        let granted = service
+            .state()
+            .lots
+            .into_iter()
+            .find(|owned| owned.property_id == lot.property_id)
+            .unwrap();
+        let transition = service
+            .handle(OWNER, &enter(granted.lot_guid), &mut stock)
+            .unwrap();
+        let Some(HousingZoneChange::EnterHouse { scene: entered, .. }) = transition.zone_change
+        else {
+            panic!("deed {} did not open a house", listing.item_id);
+        };
+        assert_eq!(&entered.name, scene);
+        assert_eq!(service.end_visit(OWNER), Some(granted.lot_guid));
         listed.push(lot.property_id);
     }
     listed.sort_unstable();
-    assert_eq!(listed, vec![3, 4, 5, 6, 10, 16, 19, 20, 21]);
+    assert_eq!(listed, vec![3, 4, 5, 6, 10, 14, 16, 19, 20, 21]);
 }
 
 /// 66/1 asks the housing session without committing: an unowned lot previews at its price and

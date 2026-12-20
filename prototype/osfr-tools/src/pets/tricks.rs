@@ -12,13 +12,13 @@
 //! (the result), kind 3 (`PetsHandler:UnlockTricks`, `00b59070`) and 53/20 kind 6 (clears the
 //! state word and the actor mark, `00b56a00`). A refusal sends only the two unlocks.
 //!
-//! The server owns the session, its animations and its end; a trick pays nothing (no XP, items or
-//! coins), so a hostile 53/8 can at most end a trick early. All timing values are reconstructed
+//! Only an accepted 53/7 credits quest and daily pet progress. A 53/8 can at most end the
+//! trick early; neither gesture results nor toy play award training. All timing values are reconstructed
 //! (R) and live in the model rows and the `care.trick` block of `pets.json`.
 
 use super::{
-    NOTIFY_TRICK, NOTIFY_UNLOCK, Pet, PetBusy, PetService, PetWire, SourceTag,
-    pet_trick_notify_packet, pet_utility_notify_packet,
+    Inventory, NOTIFY_TRICK, NOTIFY_UNLOCK, Pet, PetBusy, PetModel, PetService, PetWire, SourceTag,
+    THROW_TOY_SLOT, pet_trick_notify_packet, pet_utility_notify_packet,
 };
 use crate::world_events::piece_052;
 use serde::{Deserialize, Serialize};
@@ -71,6 +71,18 @@ pub(super) enum TrickState {
     #[default]
     Idle,
     Running(Trick),
+    /// The toy cursor shares the client's trick-panel lock. A 53/26 preview
+    /// enables a throw; only reaching the target can raise play.
+    Aiming {
+        toy: i32,
+        expires_ms: u64,
+        can_throw: bool,
+    },
+    Fetching {
+        toy: i32,
+        spot: [f32; 3],
+        expires_ms: u64,
+    },
     /// The trick ended at `at_ms`; a 53/8 for it is still answered until the grace window passes.
     Ended {
         id: u32,
@@ -80,7 +92,7 @@ pub(super) enum TrickState {
 
 impl TrickState {
     pub(super) fn running(&self) -> bool {
-        matches!(self, Self::Running(_))
+        matches!(self, Self::Running(_) | Self::Aiming { .. } | Self::Fetching { .. })
     }
 }
 
@@ -93,19 +105,105 @@ fn unlocks(pet_id: u32, trick_id: u32) -> Vec<Vec<u8>> {
 }
 
 impl PetService {
-    /// The pet knows the trick: learned, or listed as known by its model row (the rule the 53/5
-    /// record shows).
-    pub(super) fn trick_known(&self, pet: &Pet, trick_id: u32) -> bool {
-        pet.learned_tricks.contains(&trick_id)
-            || self
-                .content
-                .model(self.content.model_id(&pet.model))
-                .is_some_and(|model| {
-                    model
-                        .tricks
-                        .iter()
-                        .any(|row| row.id == trick_id && row.known)
-                })
+    /// Old saves can contain learned ids outside the current model's repertoire.
+    /// Keep the save, but don't let those ids occupy a new favourite slot.
+    pub(super) fn trick_known(pet: &Pet, model: Option<&PetModel>, trick_id: u32) -> bool {
+        let learned = pet.learned_tricks.contains(&trick_id);
+        let Some(model) = model else {
+            return learned;
+        };
+        !model.vanity
+            && model
+                .tricks
+                .iter()
+                .any(|row| row.id == trick_id && (row.known || learned))
+    }
+
+    fn throwable(&self, pet_id: u32, inventory: &Inventory) -> Option<i32> {
+        let pet = self.pet(pet_id)?;
+        let instance = pet.equipment.utilities[THROW_TOY_SLOT]?;
+        self.kit_item(pet, THROW_TOY_SLOT, instance as u32, inventory)
+    }
+
+    /// PetController locks the trick buttons before Pet.PlayWithToy. Only an
+    /// accepted empty Target is echoed: case 33 at 00b5ee9c enables the cursor.
+    pub(super) fn aim_toy(
+        &mut self,
+        inventory: &Inventory,
+        busy: PetBusy,
+        now_ms: u64,
+        request: &[u8],
+    ) -> PetWire {
+        let pet_id = self.active_pet_id().unwrap_or(0);
+        let refuse = || PetWire {
+            private: unlocks(pet_id, 0),
+            ..PetWire::default()
+        };
+        let Some(follow) = &self.content.follow else {
+            return refuse();
+        };
+        if busy.minigame_active
+            || self.active.is_none_or(|pet| pet.in_water || pet.interacting())
+            || !self.content.care.as_ref().is_some_and(|care| care.trick.is_some())
+        {
+            return refuse();
+        }
+        let Some(toy) = self.throwable(pet_id, inventory) else {
+            return refuse();
+        };
+        if let Some(active) = &mut self.active {
+            active.trick = TrickState::Aiming {
+                toy,
+                expires_ms: now_ms.saturating_add(follow.go_timeout_ms),
+                can_throw: false,
+            };
+        }
+        PetWire {
+            private: vec![request.to_vec()],
+            ..PetWire::default()
+        }
+    }
+
+    /// The pointer can move since the last can-go reply. Recheck the actual
+    /// location and the fitted instance before starting a server-owned walk.
+    pub(super) fn throw_toy(
+        &mut self,
+        inventory: &Inventory,
+        busy: PetBusy,
+        now_ms: u64,
+        target: [f32; 4],
+        owner: [f32; 3],
+        ground: impl Fn(f32, f32) -> Option<f32>,
+        obstacles: Option<(&crate::obstacles::Obstacles, u32)>,
+    ) -> PetWire {
+        let Some(active) = self.active else {
+            return PetWire::default();
+        };
+        let TrickState::Aiming { toy, expires_ms, can_throw } = active.trick else {
+            return PetWire::default();
+        };
+        if can_throw
+            && now_ms < expires_ms
+            && !busy.minigame_active
+            && !active.in_water
+            && self.throwable(active.pet_id, inventory) == Some(toy)
+            && let Some(follow) = &self.content.follow
+            && active.can_reach(follow, owner, target, &ground, obstacles)
+            && let Some(active) = &mut self.active
+        {
+            let spot = [target[0], target[1], target[2]];
+            active.pose = crate::pet_follow::go_to(active.pose, spot, owner);
+            active.trick = TrickState::Fetching {
+                toy,
+                spot,
+                expires_ms: now_ms.saturating_add(follow.go_timeout_ms),
+            };
+            return PetWire::default();
+        }
+        PetWire {
+            private: self.stop_trick(),
+            ..PetWire::default()
+        }
     }
 
     /// 53/7: start the trick on the summoned pet. It needs the rules in `care.trick`, an animation
@@ -133,7 +231,7 @@ impl PetService {
             .trick_animations
             .iter()
             .find(|row| row.trick_id == trick_id)?;
-        if model.vanity || !self.trick_known(pet, trick_id) {
+        if !Self::trick_known(pet, Some(model), trick_id) {
             return None;
         }
         let name_id = content
@@ -204,7 +302,57 @@ impl PetService {
     }
 
     /// The world tick of a running trick: the pet animation at its delay, then the end.
-    pub(super) fn trick_tick(&mut self, config: &TrickConfig, wire: &mut PetWire, now_ms: u64) {
+    pub(super) fn trick_tick(
+        &mut self,
+        config: &TrickConfig,
+        inventory: &Inventory,
+        wire: &mut PetWire,
+        now_ms: u64,
+    ) {
+        let Some(active) = self.active.as_ref() else {
+            return;
+        };
+        match active.trick {
+            TrickState::Aiming { expires_ms, .. } => {
+                if now_ms >= expires_ms {
+                    wire.private.extend(self.stop_trick());
+                }
+                return;
+            }
+            TrickState::Fetching { toy, spot, expires_ms } => {
+                if now_ms >= expires_ms || active.pose.go_target() != Some(spot) {
+                    wire.private.extend(self.stop_trick());
+                    return;
+                }
+                // go_to preserves the previous settled flag until the first step.
+                // advance snaps x/z to the target; y comes from the terrain.
+                if !active.pose.settled()
+                    || active.position[0] != spot[0]
+                    || active.position[2] != spot[2]
+                {
+                    return;
+                }
+                let (pet_id, actor_guid) = (active.pet_id, active.actor_guid);
+                if self.throwable(pet_id, inventory) == Some(toy)
+                    && let Ok(status) = self.play(pet_id, now_ms / 1_000)
+                {
+                    let needs = self.pet(pet_id).map(|pet| pet.needs);
+                    if let Some(active) = &mut self.active {
+                        active.shown = needs.map(|needs| (needs, now_ms));
+                    }
+                    // AnimationTypes.xml pet_playful, also in dog_small_fluffy.adr.
+                    let animation = piece_052::animation_packet(actor_guid, 5513, false);
+                    wire.private.push(status);
+                    wire.private.push(animation.clone());
+                    wire.shared.push(animation);
+                    wire.changed = true;
+                }
+                wire.private.extend(self.stop_trick());
+                return;
+            }
+            TrickState::Running(_) => {}
+            _ => return,
+        }
         let stepped = self.trick_step(config, now_ms, false);
         wire.private.extend(stepped.private);
         wire.shared.extend(stepped.shared);
@@ -254,6 +402,7 @@ impl PetService {
         match self.active {
             Some(active) => match active.trick {
                 TrickState::Running(trick) => unlocks(active.pet_id, trick.id),
+                TrickState::Aiming { .. } | TrickState::Fetching { .. } => unlocks(active.pet_id, 0),
                 _ => Vec::new(),
             },
             None => Vec::new(),

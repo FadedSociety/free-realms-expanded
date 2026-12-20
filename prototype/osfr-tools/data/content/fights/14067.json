@@ -6,57 +6,96 @@
   "description_id": 5599,
   "icon_id": 906,
   "difficulty": 4,
-  "entry": {
-    "min_combat_level": 9
-  },
+  "entry": {"min_combat_level": 9, "interact": {"npc_guid": 100003000051}},
   "place": {
     "zone": 1220,
     "arena": "bw_treeleaf_retreat",
-    "arrive": [
-      139.18,
-      1.01,
-      173.77
-    ],
-    "exit_door": [
-      143.38,
-      -22.0,
-      418.45
-    ]
+    "arrive": [182, -0.1, 55],
+    "heading": [1, 0, 0],
+    "exit_door": [175, -22, 411],
+    "exit_requires_use": true,
+    "fall_below": -31
   },
   "rules": {
     "knockouts": 15,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "wire": {"lives": true},
+    "score": {"per_enemy": 3000, "per_knockout_left": 250000, "knockout_penalty": 50000, "per_objective": 110000, "quick_value": 1000000, "quick_loss_per_s": 750, "quick_time_s": 1}
   },
   "kinds": {
-    "tree_soldier": {
-      "definition_id": 1406701,
-      "name": "Tree Soldier",
-      "name_id": 4186,
-      "model_id": 74,
-      "rank": "normal"
+    "man_eating_plant": {
+      "definition_id": 930062,
+      "name": "Man-Eating Plant",
+      "name_id": 4424,
+      "model_id": 88,
+      "texture_alias": "brownpink",
+      "rank": "minion",
+      "nameplate": "hidden",
+      "max_health": 1650,
+      "scale": 0.6,
+      "behaviour": {"notice": 10, "chase_limit": 28}
     },
-    "hedge_guardian": {
-      "definition_id": 2644,
-      "name": "Hedge Guardian",
-      "name_id": 4084,
-      "model_id": 74,
-      "rank": "normal"
+    "spiked_plant": {
+      "definition_id": 1406702,
+      "name": "Spiked Plant",
+      "name_id": 4568,
+      "model_id": 88,
+      "texture_alias": "greenpurple",
+      "rank": "minion",
+      "nameplate": "hidden",
+      "max_health": 1350,
+      "scale": 0.6,
+      "behaviour": {"notice": 13, "chase_limit": 28, "stance": {"move": "keep_away", "min": 0, "max": 11, "attack": "treeleaf_spit"}}
     },
-    "hedge_knight": {
-      "definition_id": 950112,
-      "name": "Hedge Knight",
-      "name_id": 4215,
-      "model_id": 74,
-      "rank": "normal"
+    "arboreant": {"definition_id": 1406703, "name": "Arboreant", "name_id": 72158, "model_id": 70, "rank": "tough", "nameplate": "prominent", "max_health": 9800, "target_radius": 1.5},
+    "spikey_seedling": {
+      "definition_id": 1406704,
+      "name": "Spikey Seedling",
+      "name_id": 422859,
+      "model_id": 88,
+      "texture_alias": "brownpink",
+      "rank": "minion",
+      "nameplate": "hidden",
+      "max_health": 1350,
+      "scale": 0.48,
+      "behaviour": {"notice": 14, "chase_limit": 28}
+    },
+    "vine_wolf": {
+      "definition_id": 1406705,
+      "name": "Vine Golem Wolf",
+      "name_id": 5539,
+      "model_id": 142,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "max_health": 1700,
+      "scale": 0.65,
+      "behaviour": {"notice": 13, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "vineclaw": {
+      "definition_id": 1406706,
+      "name": "Vineclaw",
+      "name_id": 101837,
+      "model_id": 142,
+      "rank": "tough",
+      "nameplate": "prominent",
+      "max_health": 9800,
+      "power_up_table": "treeleaf_vineclaw",
+      "behaviour": {"notice": 14, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "chest": {
+      "definition_id": 1406707,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {"blocked_while_targeted": true, "blocked_text_id": 424596, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 48}
+      }
     },
     "treeleaf_hedge": {
       "definition_id": 1406723,
@@ -64,356 +103,345 @@
       "name_id": 5739,
       "model_id": 75,
       "rank": "dungeon_boss",
-      "boss": true
+      "boss": true,
+      "boss_bar_hit_to_results": true,
+      "nameplate": "hidden",
+      "max_health": 30000,
+      "target_radius": 1.8,
+      "behaviour": {
+        "notice": 12,
+        "reach": 4,
+        "rules": [
+          {
+            "id": "greeting",
+            "when": {"engaged": {}},
+            "once": true,
+            "do": [
+              {"say": {"text_id": 101852, "how": "bubble"}},
+              {"say": {"text_id": 101852, "how": "red"}},
+              {"say": {"text_id": 101853, "how": "bubble", "wait_ms": 2000}},
+              {"say": {"text_id": 101853, "how": "red", "wait_ms": 2000}}
+            ]
+          },
+          {"id": "staff_slam", "when": {"every": {"ms": 8500, "first_ms": 1500}}, "if": [{"target_within": 5}], "do": [{"attack": {"id": "treeleaf_slam"}}]}
+        ]
+      }
     }
   },
   "actors": {
-    "g1": {
-      "definition": "tree_soldier",
-      "at": [
-        139.7,
-        2.72,
-        213.52
-      ],
-      "heading": 3.135,
-      "tags": [
-        "guards"
-      ]
+    "maze_1": {"definition": "man_eating_plant", "at": [198.6, -0.53, 62.7], "heading": -1.57},
+    "maze_2": {"definition": "man_eating_plant", "at": [197.1, -0.79, 63.9], "heading": -1.57},
+    "maze_3": {"definition": "man_eating_plant", "at": [198.6, -0.91, 66.1], "heading": -1.57},
+    "maze_4": {"definition": "man_eating_plant", "at": [197.1, -1.23, 68.3], "heading": -1.57},
+    "bend_1": {"definition": "spiked_plant", "at": [201.2, -1.67, 78.6], "heading": 3.14},
+    "bend_2": {"definition": "spiked_plant", "at": [199, -1.8, 77.1], "heading": 3.14},
+    "bend_3": {"definition": "spiked_plant", "at": [197.8, -1.9, 78.6], "heading": 3.14},
+    "bend_4": {"definition": "man_eating_plant", "at": [202.4, -1.86, 89.6], "heading": 3.14},
+    "bend_5": {"definition": "man_eating_plant", "at": [202.2, -1.78, 91.1], "heading": 3.14},
+    "bend_6": {"definition": "man_eating_plant", "at": [200, -2, 91.6], "heading": 3.14},
+    "bend_7": {"definition": "man_eating_plant", "at": [197.8, -2, 90.1], "heading": 3.14},
+    "bend_8": {"definition": "man_eating_plant", "at": [195.6, -2, 91.6], "heading": 3.14},
+    "spur_1": {"definition": "spiked_plant", "at": [182.4, -2, 91.2], "heading": 1.57},
+    "spur_2": {"definition": "spiked_plant", "at": [183.9, -2, 89], "heading": 1.57},
+    "spur_3": {"definition": "man_eating_plant", "at": [182.4, -2, 86.8], "heading": 1.57},
+    "hedge_1": {"definition": "man_eating_plant", "at": [200.1, -1.57, 107.6], "heading": 3.14},
+    "hedge_2": {"definition": "spiked_plant", "at": [197.9, -1.89, 106.1], "heading": 3.14},
+    "arboreant_1": {
+      "definition": "arboreant",
+      "at": [198, -1.4, 116],
+      "heading": 3.14,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_1"}}, {"signal": {"name": "seedlings_1", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g2": {
-      "definition": "hedge_guardian",
-      "at": [
-        139.25,
-        3.34,
-        215.84
-      ],
-      "heading": 3.119,
-      "tags": [
-        "guards"
-      ]
+    "cross_1": {"definition": "man_eating_plant", "at": [183.4, -2, 116.2], "heading": 1.57},
+    "cross_2": {"definition": "spiked_plant", "at": [184.9, -2, 115], "heading": 1.57},
+    "cross_3": {"definition": "man_eating_plant", "at": [181.4, -1.95, 111.8], "heading": 1.57},
+    "cross_4": {"definition": "man_eating_plant", "at": [170.4, -1.9, 113.2], "heading": 1.57},
+    "cross_5": {"definition": "man_eating_plant", "at": [171.9, -1.9, 111], "heading": 1.57},
+    "cross_6": {"definition": "spiked_plant", "at": [170.4, -1.9, 108.8], "heading": 1.57},
+    "cross_7": {"definition": "man_eating_plant", "at": [169.9, -1.78, 125.1], "heading": 2.22},
+    "cross_8": {"definition": "man_eating_plant", "at": [169.7, -1.8, 122.5], "heading": 2.22},
+    "cross_9": {"definition": "man_eating_plant", "at": [167.2, -1.8, 121.6], "heading": 2.22},
+    "corner_1": {"definition": "man_eating_plant", "at": [153.5, -1.6, 125.2], "heading": 1.6},
+    "corner_2": {"definition": "man_eating_plant", "at": [154.9, -1.6, 123], "heading": 1.6},
+    "corner_3": {"definition": "spiked_plant", "at": [153.3, -1.7, 120.8], "heading": 1.6},
+    "corner_4": {"definition": "man_eating_plant", "at": [144.4, -1.4, 131.1], "heading": 1.6},
+    "corner_5": {"definition": "man_eating_plant", "at": [145.9, -1.4, 130.9], "heading": 1.6},
+    "fork_1": {"definition": "man_eating_plant", "at": [138.7, -1.8, 105], "heading": 0.5},
+    "fork_2": {"definition": "spiked_plant", "at": [141.4, -1.8, 105.3], "heading": 0.5},
+    "fork_3": {"definition": "man_eating_plant", "at": [138.8, -2, 86.4], "heading": 0},
+    "fork_4": {"definition": "man_eating_plant", "at": [141, -2, 87.9], "heading": 0},
+    "fork_5": {"definition": "man_eating_plant", "at": [143.2, -2, 86.4], "heading": 0},
+    "arboreant_2": {
+      "definition": "arboreant",
+      "at": [131, -2, 79],
+      "heading": 0.81,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_2"}}, {"signal": {"name": "seedlings_2", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g3": {
-      "definition": "hedge_guardian",
-      "at": [
-        188.45,
-        -10.74,
-        245.75
-      ],
-      "heading": -1.457,
-      "tags": [
-        "guards"
-      ]
+    "grove_1": {"definition": "spiked_plant", "at": [122.4, -2, 78.2], "heading": 1.57},
+    "grove_2": {"definition": "spiked_plant", "at": [123.9, -2, 76], "heading": 1.57},
+    "grove_3": {"definition": "man_eating_plant", "at": [122.4, -2, 75.8], "heading": 1.57},
+    "cache_1": {"definition": "spiked_plant", "at": [158.5, -2, 81.8], "heading": -1.1},
+    "cache_2": {"definition": "spiked_plant", "at": [158.2, -2, 84.4], "heading": -1.1},
+    "cache_3": {"definition": "man_eating_plant", "at": [160.5, -2, 85.7], "heading": -1.1},
+    "cache_4": {"definition": "man_eating_plant", "at": [147.4, -2, 86.9], "heading": -0.6},
+    "cache_5": {"definition": "spiked_plant", "at": [148.4, -2, 89.4], "heading": -0.6},
+    "chest": {"definition": "chest", "at": [163, -2, 71], "heading": 0},
+    "arboreant_3": {
+      "definition": "arboreant",
+      "at": [124, -1.6, 131],
+      "heading": 1.57,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_3"}}, {"signal": {"name": "seedlings_3", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g4": {
-      "definition": "hedge_knight",
-      "at": [
-        185.41,
-        -8.63,
-        248.0
-      ],
-      "heading": -1.799,
-      "tags": [
-        "guards"
-      ]
+    "south_1": {"definition": "man_eating_plant", "at": [123.4, -1.6, 129.7], "heading": 1.57},
+    "south_2": {"definition": "man_eating_plant", "at": [127.3, -1.37, 148.6], "heading": 3.14},
+    "south_3": {"definition": "man_eating_plant", "at": [125.1, -1.4, 147.1], "heading": 3.14},
+    "south_4": {"definition": "spiked_plant", "at": [122.9, -1.51, 148.6], "heading": 3.14},
+    "south_5": {"definition": "man_eating_plant", "at": [120.7, -1.6, 147.1], "heading": 3.14},
+    "alley_1": {"definition": "man_eating_plant", "at": [143.6, -1.2, 148.9], "heading": -1.57},
+    "alley_2": {"definition": "spiked_plant", "at": [142.1, -1.2, 150.1], "heading": -1.57},
+    "alley_3": {"definition": "man_eating_plant", "at": [157.6, -1.12, 149.8], "heading": -1.57},
+    "alley_4": {"definition": "spiked_plant", "at": [156.1, -1.1, 152], "heading": -1.57},
+    "alley_5": {"definition": "man_eating_plant", "at": [157.6, -1.1, 154.2], "heading": -1.57},
+    "arboreant_4": {
+      "definition": "arboreant",
+      "at": [170, -0.9, 152],
+      "heading": -1.57,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_4"}}, {"signal": {"name": "seedlings_4", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g5": {
-      "definition": "tree_soldier",
-      "at": [
-        181.52,
-        -11.88,
-        237.93
-      ],
-      "heading": -0.179,
-      "tags": [
-        "guards"
-      ]
+    "alley_6": {"definition": "man_eating_plant", "at": [170.6, -0.79, 154.2], "heading": -1.57},
+    "alley_7": {"definition": "man_eating_plant", "at": [169.1, -1.1, 149.8], "heading": -1.57},
+    "alley_8": {"definition": "spiked_plant", "at": [169.6, -0.8, 155.5], "heading": -1.57},
+    "alley_9": {"definition": "man_eating_plant", "at": [169.1, -1.25, 147.5], "heading": -1.57},
+    "clearing_vineclaw": {"definition": "vineclaw", "at": [141, 1, 243], "heading": 3.14},
+    "clearing_1": {"definition": "vine_wolf", "at": [138.7, 0.8, 243.6], "heading": 3.14},
+    "clearing_2": {"definition": "vine_wolf", "at": [143.3, 1.22, 242.1], "heading": 3.14},
+    "clearing_3": {"definition": "vine_wolf", "at": [136.5, 0.7, 243.6], "heading": 3.14},
+    "clearing_4": {"definition": "vine_wolf", "at": [145.5, 1.5, 242.1], "heading": 3.14},
+    "clearing_5": {"definition": "vine_wolf", "at": [147.8, 1.48, 244.6], "heading": -2.22},
+    "clearing_6": {"definition": "vine_wolf", "at": [145.3, 1.18, 245.5], "heading": -2.22},
+    "clearing_7": {"definition": "vine_wolf", "at": [145.1, 1.14, 248.1], "heading": -2.22},
+    "clearing_8": {"definition": "man_eating_plant", "at": [155.1, 0.9, 253.5], "heading": -2.22},
+    "clearing_9": {"definition": "spiked_plant", "at": [152.6, 1.04, 254.3], "heading": -2.22},
+    "arboreant_5": {
+      "definition": "arboreant",
+      "at": [161, 0.4, 264],
+      "heading": -2.22,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_5"}}, {"signal": {"name": "seedlings_5", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g6": {
-      "definition": "hedge_guardian",
-      "at": [
-        191.17,
-        -11.45,
-        245.48
-      ],
-      "heading": -1.461,
-      "tags": [
-        "guards"
-      ]
+    "clearing_10": {"definition": "man_eating_plant", "at": [158.1, 0.28, 265.2], "heading": -2.22},
+    "slope_1": {"definition": "man_eating_plant", "at": [191.7, -14.19, 235.2], "heading": -0.89},
+    "slope_2": {"definition": "spiked_plant", "at": [191.9, -13.91, 237.9], "heading": -0.89},
+    "slope_3": {"definition": "vine_wolf", "at": [194.5, -13.71, 238.6], "heading": -0.89},
+    "slope_4": {"definition": "vine_wolf", "at": [194.7, -13.21, 241.3], "heading": -0.89},
+    "slope_5": {"definition": "vine_wolf", "at": [197.2, -13, 242], "heading": -0.89},
+    "slope_6": {"definition": "man_eating_plant", "at": [204.2, -14.04, 229.7], "heading": -1.15},
+    "slope_7": {"definition": "spiked_plant", "at": [203.7, -14.16, 232.4], "heading": -1.15},
+    "slope_8": {"definition": "spiked_plant", "at": [206, -14, 233.8], "heading": -1.15},
+    "slope_9": {"definition": "vine_wolf", "at": [205.5, -14.39, 236.4], "heading": -1.15},
+    "slope_10": {"definition": "spiked_plant", "at": [212.6, -12.72, 225.8], "heading": -1.12},
+    "slope_11": {"definition": "spiked_plant", "at": [212.2, -12.78, 228.4], "heading": -1.12},
+    "slope_12": {"definition": "spiked_plant", "at": [214.5, -11.83, 229.7], "heading": -1.12},
+    "slope_vineclaw": {"definition": "vineclaw", "at": [221, -10.2, 221], "heading": -1.1},
+    "slope_13": {"definition": "man_eating_plant", "at": [222.6, -10.03, 222.7], "heading": -1.1},
+    "arboreant_6": {
+      "definition": "arboreant",
+      "at": [231, -10, 219],
+      "heading": -1.45,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_6"}}, {"signal": {"name": "seedlings_6", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g7": {
-      "definition": "hedge_knight",
-      "at": [
-        286.48,
-        -7.98,
-        234.23
-      ],
-      "heading": -1.963,
-      "tags": [
-        "guards"
-      ]
+    "slope_14": {"definition": "man_eating_plant", "at": [231.9, -10, 221.2], "heading": -1.45},
+    "slope_15": {"definition": "man_eating_plant", "at": [229.8, -10, 216.9], "heading": -1.45},
+    "spring_1": {"definition": "man_eating_plant", "at": [172.8, -16.34, 213.4], "heading": 0.02},
+    "spring_2": {"definition": "spiked_plant", "at": [175, -16.39, 214.9], "heading": 0.02},
+    "spring_3": {"definition": "vine_wolf", "at": [177.2, -15.96, 213.4], "heading": 0.02},
+    "spring_4": {"definition": "man_eating_plant", "at": [166.7, -16.02, 207.8], "heading": 0.2},
+    "spring_5": {"definition": "vine_wolf", "at": [169.2, -16.17, 208.9], "heading": 0.2},
+    "spring_6": {"definition": "spiked_plant", "at": [171, -15.6, 207], "heading": 0.2},
+    "spring_7": {"definition": "man_eating_plant", "at": [175.7, -15.27, 199.1], "heading": 0.3},
+    "spring_8": {"definition": "spiked_plant", "at": [177.3, -14.93, 199.9], "heading": 0.3},
+    "spring_9": {"definition": "vine_wolf", "at": [179.9, -14.85, 197.8], "heading": 0.3},
+    "logs_vineclaw": {"definition": "vineclaw", "at": [256, -10, 216], "heading": -1.27},
+    "logs_1": {"definition": "man_eating_plant", "at": [257.2, -10, 218], "heading": -1.27},
+    "logs_2": {"definition": "man_eating_plant", "at": [266.9, -9.9, 223.7], "heading": -1.65},
+    "logs_3": {"definition": "man_eating_plant", "at": [265.3, -10, 225.7], "heading": -1.65},
+    "logs_4": {"definition": "spiked_plant", "at": [266.6, -10, 228], "heading": -1.65},
+    "logs_5": {"definition": "vine_wolf", "at": [264.9, -10, 230.1], "heading": -1.65},
+    "logs_6": {"definition": "vine_wolf", "at": [266.2, -10, 232.4], "heading": -1.65},
+    "logs_7": {"definition": "spiked_plant", "at": [275.5, -9.7, 218.9], "heading": -1.52},
+    "logs_8": {"definition": "spiked_plant", "at": [274.2, -9.68, 221.1], "heading": -1.52},
+    "logs_9": {"definition": "spiked_plant", "at": [278.7, -9.03, 231], "heading": -1.7},
+    "logs_10": {"definition": "spiked_plant", "at": [277, -9.3, 233], "heading": -1.7},
+    "ridge_vineclaw": {"definition": "vineclaw", "at": [300, -4.4, 222], "heading": -1.55},
+    "ridge_1": {"definition": "vine_wolf", "at": [300.6, -4.29, 224.2], "heading": -1.55},
+    "ridge_2": {"definition": "vine_wolf", "at": [299.1, -4.52, 219.8], "heading": -1.55},
+    "ridge_3": {"definition": "man_eating_plant", "at": [307.7, -4, 232.7], "heading": -1.6},
+    "ridge_4": {"definition": "man_eating_plant", "at": [306.1, -4, 234.9], "heading": -1.6},
+    "ridge_5": {"definition": "man_eating_plant", "at": [307.6, -4, 237.1], "heading": -1.6},
+    "ridge_6": {"definition": "man_eating_plant", "at": [306, -4, 239.3], "heading": -1.6},
+    "ridge_7": {"definition": "spiked_plant", "at": [315.6, -3.85, 227.9], "heading": -1.6},
+    "ridge_8": {"definition": "spiked_plant", "at": [314.1, -3.8, 230.1], "heading": -1.6},
+    "hill_1": {"definition": "man_eating_plant", "at": [335.2, -4.52, 248.9], "heading": -2.62},
+    "hill_2": {"definition": "man_eating_plant", "at": [332.5, -4.5, 248.7], "heading": -2.62},
+    "hill_3": {"definition": "man_eating_plant", "at": [331.3, -4.54, 251.1], "heading": -2.62},
+    "hill_4": {"definition": "man_eating_plant", "at": [328.7, -4.59, 250.9], "heading": -2.62},
+    "hill_5": {"definition": "man_eating_plant", "at": [345.2, -5.81, 256.5], "heading": -2.1},
+    "hill_6": {"definition": "spiked_plant", "at": [342.8, -5.85, 257.6], "heading": -2.1},
+    "hill_7": {"definition": "spiked_plant", "at": [343, -6.36, 260.3], "heading": -2.1},
+    "hill_8": {"definition": "vine_wolf", "at": [340.6, -6.5, 261.4], "heading": -2.1},
+    "hill_9": {"definition": "man_eating_plant", "at": [360.4, -8.42, 270.7], "heading": -2.2},
+    "hill_10": {"definition": "vine_wolf", "at": [357.9, -8.05, 271.6], "heading": -2.2},
+    "hill_11": {"definition": "vine_wolf", "at": [357.8, -8.2, 274.2], "heading": -2.2},
+    "hill_12": {"definition": "spiked_plant", "at": [355.3, -8, 275.1], "heading": -2.2},
+    "crystal_vineclaw": {"definition": "vineclaw", "at": [353, -8.9, 292], "heading": -2.7},
+    "crystal_1": {"definition": "vine_wolf", "at": [351.2, -8.95, 293.5], "heading": -2.7},
+    "crystal_2": {"definition": "spiked_plant", "at": [354.6, -8.96, 290.2], "heading": -2.7},
+    "crystal_3": {"definition": "vine_wolf", "at": [349.2, -8.96, 294.5], "heading": -2.7},
+    "crystal_4": {"definition": "spiked_plant", "at": [356.7, -9.07, 289.3], "heading": -2.7},
+    "crystal_5": {"definition": "spiked_plant", "at": [344.8, -8.9, 293], "heading": 2.75},
+    "crystal_6": {"definition": "spiked_plant", "at": [343.3, -8.79, 290.7], "heading": 2.75},
+    "crystal_7": {"definition": "man_eating_plant", "at": [361.2, -10.2, 306.4], "heading": -2.61},
+    "crystal_8": {"definition": "spiked_plant", "at": [358.5, -10.2, 306.2], "heading": -2.61},
+    "crystal_9": {"definition": "vine_wolf", "at": [357.4, -10.24, 308.6], "heading": -2.61},
+    "crystal_10": {"definition": "man_eating_plant", "at": [363.1, -10.1, 317.6], "heading": 3.14},
+    "crystal_11": {"definition": "man_eating_plant", "at": [360.9, -10.2, 316.1], "heading": 3.14},
+    "brook_1": {"definition": "man_eating_plant", "at": [346.6, -10.62, 317.4], "heading": 2.3},
+    "arboreant_7": {
+      "definition": "arboreant",
+      "at": [325, -12.7, 317],
+      "heading": 1.57,
+      "behaviour": {
+        "notice": 12,
+        "reach": 3.5,
+        "chase_limit": 21,
+        "rules": [
+          {"id": "brood", "when": {"engaged": {}}, "once": true, "do": [{"signal": {"name": "sprouts_7"}}, {"signal": {"name": "seedlings_7", "wait_ms": 9000}}]},
+          {"id": "entangle", "when": {"every": {"ms": 10500, "first_ms": 1700}}, "if": [{"target_within": 13}], "do": [{"attack": {"id": "treeleaf_entangle"}}]}
+        ]
+      }
     },
-    "g8": {
-      "definition": "tree_soldier",
-      "at": [
-        282.98,
-        -8.5,
-        232.87
-      ],
-      "heading": -1.969,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "hedge_guardian",
-      "at": [
-        285.53,
-        -7.96,
-        231.29
-      ],
-      "heading": -1.807,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "hedge_knight",
-      "at": [
-        291.2,
-        -6.3,
-        234.7
-      ],
-      "heading": -1.899,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "tree_soldier",
-      "at": [
-        343.35,
-        -7.18,
-        266.87
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "hedge_guardian",
-      "at": [
-        345.72,
-        -7.24,
-        268.27
-      ],
-      "heading": -2.108,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g13": {
-      "definition": "hedge_knight",
-      "at": [
-        343.41,
-        -6.89,
-        263.16
-      ],
-      "heading": -0.018,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g14": {
-      "definition": "tree_soldier",
-      "at": [
-        339.92,
-        -7.2,
-        265.15
-      ],
-      "heading": 1.107,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "hedge_guardian",
-      "at": [
-        311.45,
-        -17.83,
-        325.37
-      ],
-      "heading": 2.177,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g16": {
-      "definition": "hedge_knight",
-      "at": [
-        312.75,
-        -18.07,
-        327.87
-      ],
-      "heading": 2.346,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g17": {
-      "definition": "tree_soldier",
-      "at": [
-        309.12,
-        -18.25,
-        326.55
-      ],
-      "heading": 2.158,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g18": {
-      "definition": "hedge_guardian",
-      "at": [
-        310.52,
-        -17.36,
-        322.42
-      ],
-      "heading": 1.985,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g19": {
-      "definition": "hedge_knight",
-      "at": [
-        242.04,
-        -21.45,
-        377.61
-      ],
-      "heading": 1.779,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g20": {
-      "definition": "tree_soldier",
-      "at": [
-        243.89,
-        -21.26,
-        381.18
-      ],
-      "heading": 1.967,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g21": {
-      "definition": "hedge_guardian",
-      "at": [
-        246.76,
-        -20.87,
-        376.39
-      ],
-      "heading": 1.766,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g22": {
-      "definition": "hedge_knight",
-      "at": [
-        239.5,
-        -21.96,
-        381.68
-      ],
-      "heading": 1.918,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "treeleaf_hedge",
-      "at": [
-        158.97,
-        -22.0,
-        422.83
-      ],
-      "heading": 2.79,
-      "boss": true,
-      "dormant": true
-    }
+    "brook_2": {"definition": "man_eating_plant", "at": [324.4, -12.72, 314.7], "heading": 1.57},
+    "brook_3": {"definition": "man_eating_plant", "at": [325.9, -12.78, 319.3], "heading": 1.57},
+    "path_1": {"definition": "man_eating_plant", "at": [300.5, -18.73, 332.3], "heading": 1.89},
+    "path_2": {"definition": "man_eating_plant", "at": [301.2, -18.6, 329.8], "heading": 1.89},
+    "path_3": {"definition": "man_eating_plant", "at": [299.1, -18.59, 328.1], "heading": 1.89},
+    "path_4": {"definition": "spiked_plant", "at": [299.8, -18.26, 325.6], "heading": 1.89},
+    "labyrinth_1": {"definition": "man_eating_plant", "at": [275.5, -19.4, 356.2], "heading": 2.63},
+    "labyrinth_2": {"definition": "man_eating_plant", "at": [274.3, -19.4, 353.8], "heading": 2.63},
+    "labyrinth_3": {"definition": "man_eating_plant", "at": [272.7, -19.4, 354.1], "heading": 2.63},
+    "labyrinth_4": {"definition": "spiked_plant", "at": [271.5, -19.37, 351.7], "heading": 2.63},
+    "labyrinth_5": {"definition": "spiked_plant", "at": [268.8, -19.4, 351.9], "heading": 2.63},
+    "labyrinth_6": {"definition": "man_eating_plant", "at": [267.6, -19.3, 349.5], "heading": 2.63},
+    "labyrinth_7": {"definition": "man_eating_plant", "at": [287.3, -20, 379.2], "heading": -2.95},
+    "labyrinth_8": {"definition": "man_eating_plant", "at": [284.8, -20, 378.1], "heading": -2.95},
+    "labyrinth_9": {"definition": "man_eating_plant", "at": [283, -20, 380], "heading": -2.95},
+    "labyrinth_10": {"definition": "man_eating_plant", "at": [274.3, -20, 386.2], "heading": 2.35},
+    "labyrinth_11": {"definition": "spiked_plant", "at": [273.9, -20, 383.6], "heading": 2.35},
+    "labyrinth_12": {"definition": "man_eating_plant", "at": [258.5, -19.41, 350.1], "heading": 1.63},
+    "labyrinth_13": {"definition": "man_eating_plant", "at": [259.8, -19.2, 347.8], "heading": 1.63},
+    "bridge_1": {"definition": "man_eating_plant", "at": [245.6, -20.93, 381.3], "heading": 1.92},
+    "bridge_2": {"definition": "man_eating_plant", "at": [246.2, -20.9, 378.7], "heading": 1.92},
+    "bridge_3": {"definition": "man_eating_plant", "at": [244.1, -21.09, 377.2], "heading": 1.92},
+    "bridge_4": {"definition": "man_eating_plant", "at": [244.7, -21.03, 374.6], "heading": 1.92},
+    "bridge_5": {"definition": "man_eating_plant", "at": [241.6, -21.85, 384.3], "heading": 1.92},
+    "bridge_6": {"definition": "man_eating_plant", "at": [242.2, -21.63, 381.7], "heading": 1.92},
+    "bridge_7": {"definition": "man_eating_plant", "at": [240.1, -21.71, 380.2], "heading": 1.92},
+    "bridge_8": {"definition": "man_eating_plant", "at": [240.7, -21.63, 377.6], "heading": 1.92},
+    "island_1": {"definition": "man_eating_plant", "at": [202.6, -22.5, 400.3], "heading": 1.92},
+    "island_2": {"definition": "man_eating_plant", "at": [203.2, -22.52, 397.7], "heading": 1.92},
+    "island_3": {"definition": "man_eating_plant", "at": [201.1, -22.51, 396.2], "heading": 1.92},
+    "island_4": {"definition": "man_eating_plant", "at": [201.7, -22.54, 393.6], "heading": 1.92},
+    "boss": {"definition": "treeleaf_hedge", "at": [162, -22, 410], "heading": 1.92, "boss": true},
+    "ring_1": {"definition": "man_eating_plant", "at": [157.2, -22, 415.3], "heading": 1.91},
+    "ring_2": {"definition": "man_eating_plant", "at": [157.8, -22, 412.7], "heading": 1.91},
+    "ring_3": {"definition": "man_eating_plant", "at": [157.7, -22, 411.1], "heading": 1.91}
   },
   "points": {
-    "w1": [
-      [
-        156.32,
-        -22.0,
-        424.46
-      ],
-      [
-        160.78,
-        -22.0,
-        425.46
-      ]
-    ]
+    "sprouts_1": [[198, -1.5, 113.8], [196.4, -1.62, 117.6], [199.2, -1.18, 116]],
+    "seedlings_1": [[196.4, -1.7, 114.4], [195.8, -1.72, 116], [198, -1.3, 118.2], [198.6, -1.12, 119.6], [199.6, -1.34, 112.4]],
+    "sprouts_2": [[132.6, -2, 80.6], [130.9, -2, 76.8], [129.4, -2, 80.6]],
+    "seedlings_2": [[133.2, -2, 78.9], [132.6, -2, 77.4], [129.4, -2, 77.4], [128.8, -2, 79.1], [131.1, -2, 81.2]],
+    "sprouts_3": [[126.2, -1.6, 131], [122.4, -1.6, 130.4], [124, -1.6, 133.2]],
+    "seedlings_3": [[125.6, -1.6, 129.4], [122, -1.7, 128.8], [121.8, -1.62, 132], [122.4, -1.6, 133.6], [125.6, -1.56, 132.6]],
+    "sprouts_4": [[167.8, -0.9, 152], [171.6, -0.8, 153.6], [170, -1.22, 148.8]],
+    "seedlings_4": [[168.4, -0.88, 153.6], [170, -0.8, 153.2], [172.2, -0.88, 152], [171.6, -1.06, 150.4], [167.4, -1.04, 150.4]],
+    "sprouts_5": [[159.2, 0.48, 262.6], [161.3, 0.39, 265.2], [162.4, 0.37, 262.2]],
+    "seedlings_5": [[159.8, 0.39, 264.3], [158.6, 0.42, 263.8], [162.8, 0.4, 265.4], [163.2, 0.37, 263.7], [160.7, 0.4, 261.8]],
+    "sprouts_6": [[228.8, -10, 219.3], [232.8, -10, 220.4], [230.7, -10, 215.8]],
+    "seedlings_6": [[229.6, -10, 220.8], [231.3, -10, 220.2], [233.2, -10, 218.7], [232.4, -10, 217.2], [228.2, -10, 217.6]],
+    "sprouts_7": [[327.2, -12.38, 317], [323.4, -12.94, 315.4], [325, -12.82, 318.2]],
+    "seedlings_7": [[326.6, -12.46, 315.4], [325, -12.68, 315.8], [322.8, -13.26, 317], [323.4, -13.18, 318.6], [327.6, -12.5, 318.6]]
   },
   "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tree_soldier",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "hedge_knight",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
+    {"id": "sprouts_1", "when": {"signal": {"name": "sprouts_1"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_1"}]},
+    {"id": "seedlings_1", "when": {"signal": {"name": "seedlings_1"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_1"}]},
+    {"id": "sprouts_2", "when": {"signal": {"name": "sprouts_2"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_2"}]},
+    {"id": "seedlings_2", "when": {"signal": {"name": "seedlings_2"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_2"}]},
+    {"id": "sprouts_3", "when": {"signal": {"name": "sprouts_3"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_3"}]},
+    {"id": "seedlings_3", "when": {"signal": {"name": "seedlings_3"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_3"}]},
+    {"id": "sprouts_4", "when": {"signal": {"name": "sprouts_4"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_4"}]},
+    {"id": "seedlings_4", "when": {"signal": {"name": "seedlings_4"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_4"}]},
+    {"id": "sprouts_5", "when": {"signal": {"name": "sprouts_5"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_5"}]},
+    {"id": "seedlings_5", "when": {"signal": {"name": "seedlings_5"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_5"}]},
+    {"id": "sprouts_6", "when": {"signal": {"name": "sprouts_6"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_6"}]},
+    {"id": "seedlings_6", "when": {"signal": {"name": "seedlings_6"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_6"}]},
+    {"id": "sprouts_7", "when": {"signal": {"name": "sprouts_7"}}, "spawn": [{"definition": "spikey_seedling", "count": 3, "at": "sprouts_7"}]},
+    {"id": "seedlings_7", "when": {"signal": {"name": "seedlings_7"}}, "spawn": [{"definition": "spikey_seedling", "count": 5, "at": "seedlings_7"}]}
   ],
   "objectives": [
-    {
-      "id": "main",
-      "kind": "defeat",
-      "text_id": 5601,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
-    }
-  ],
-  "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "main", "kind": "defeat", "text_id": 5601, "target": {"actor": "boss"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 5603, "target": {"definition": "spikey_seedling"}, "count": 50, "bonus": true}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 240,
+    "job_xp": 336,
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 76238, "name_id": 133246, "icon_id": 2479, "job": 2},
@@ -448,41 +476,35 @@
       {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
     "wheel_coins": 202,
-    "drops": []
+    "drops": [],
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76238, 76239, 76240, 76241, 76242, 76243],
+      "11": [76108, 76109, 76110, 76111, 76112, 76113],
+      "12": [76426, 76429, 76430, 76433],
+      "32": [76348, 76349, 76350, 76351, 76352, 76353],
+      "35": [75762, 75763, 75764, 75765, 75766, 75767],
+      "43": [75883, 75884, 75885, 75886, 75887, 75888]
+    }
   },
   "source": [
+    {"kind": "client", "evidence": "Card: Global.Text 5133, 5599, icon 906 (the fork battle's own ids)."},
+    {"kind": "video", "evidence": "fU5DUPYeUGk 32–46 s: iron gate beside Jenny Greenteeth, entry card and first maze passage. 46–222 s: pink melee and purple ranged plants; Arboreants at 74, 124, 182, 198 s. Treasure Chest blocked at 152–154 s, opens after clearing a chasing plant, coins at 168 s."},
+    {"kind": "video", "evidence": "fU5DUPYeUGk 224–242 s: first bridge, Vineclaw pack, Arboreant. 254–306 s: slope, pool detour and sixth tree. 316–422 s: logs, ridge, crystal, stream and seventh tree. 424–488 s: second maze, flowers on both bridgeheads."},
+    {"kind": "video", "evidence": "fU5DUPYeUGk 494 s: Treeleaf Hedge at the lit rune with three flowers. 498–500 s: boss bar, taunts and brief ability lockout. 518–524 s: defeat, empty boss bar and exit interaction; 526 s results, 552 s back at Thistlerow gate."},
+    {"kind": "client", "evidence": "Global.Text 5601 and 5603, bonus group 140156, Spikey Seedling 422859. 101654 Plant Spit, 422860 Entangle, 422862 Staff Slam; 101852–3 Treeleaf speech. Models.txt 70 forestgiant, 75 forestgiantboss, 88 maneatingplant, 142 wolf_vinegolum."},
+    {"kind": "wiki", "evidence": "Fanbyte FR_Place_Treeleaf_s_Retreat_f2607d2f.html: the path to Treeleaf can be run without clearing the packs. Fifty summoned seedlings are the bonus, not a condition for reaching him."},
     {
       "kind": "reconstructed",
-      "evidence": "(R) Treeleaf Hedge: model 75 (forestgiantboss.adr) is in no client pack; the community host serves it and every file it names (scripts/dungeon_fights.py HOST_SERVED)"
+      "evidence": "(R) The March 2010 run shows only the main goal. The later bonus counts unique Arboreant spawns only. Three on contact and five more if still fighting at 9 s per grove; batch sizes and timing not filmed. Seedling body, tints, scales, stats and attack pacing inferred. The small enemies have no floating labels; Arboreant and Vineclaw keep theirs."
     },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 21: scene bw_treeleaf_retreat, 6 groups standing at the start, 1 coming later, the boss Treeleaf Hedge last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5133, 5599, icon 906 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene bw_treeleaf_retreat needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14067*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/treeleaf_s_retreat.json, its notes page and the fork battle; under the id (14067) quests name."
-    },
+    {"kind": "reconstructed", "evidence": "(R) Radar registered to the packed bw_treeleaf_retreat map tiles. Entry, encounters, chest and exit are estimated from the route, using L1612 zone_1220.hgt and .obs floor and clearance. Bridge decks left clear. Fall threshold and stage spacing reconstructed; native side-by-side comparison outstanding."},
+    {"kind": "video", "evidence": "fU5DUPYeUGk 524–546 s: Power Hour; Ninja’s Ring of Energy IV, 340 Stars, 480 coins, 608 member coins. Score 1,599,250: 198 defeats × 3,000, 645,250 at 7:54, 250,000 for 15/15 lives and 110,000 for one goal."},
+    {"kind": "reconstructed", "evidence": "(R) Later guide: 336 Stars or less, 304 member coins, six class wheels, one matching class clothing item for the bonus. Halved boosted 480 and 96 for the base payout, chest and Vineclaw purse. Time curve and knockout deduction inferred from the full-life score."},
+    {"kind": "wiki", "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_treeleaf_s_retreat_5e14cc.html); the generator's default was 15"},
     {
       "kind": "wiki",
-      "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_treeleaf_s_retreat_5e14cc.html); the generator's default was 15"
-    },
-    {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/treeleaf_s_retreat.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Treeleaf_s_Retreat.html) lists only 2 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
+      "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/treeleaf_s_retreat.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Treeleaf_s_Retreat.html) lists only 2 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."
+    }
   ]
 }

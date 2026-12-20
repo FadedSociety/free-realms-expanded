@@ -27,10 +27,16 @@ const BONUS_CATEGORY: i32 = 4;
 /// The opening cave's single row names Darkthorne's defence; natively accepted as sent.
 const CAVE_GOAL_NAME: i32 = 4419610;
 
+impl FieldBattle {
+    pub(super) fn goal_total(&self) -> usize {
+        if self.completion_only { 1 } else { self.enemies.len() }
+    }
+}
+
 impl EncounterEngine {
     /// The rows a card lists: every goal of the encounter's fight file that shows a row, each
     /// with the total the fight starts it at, else the encounter's one goal, named by its own
-    /// text, with `total` (the roster).
+    /// text, with `total` (one completion or the roster).
     pub(super) fn card_goals(&self, id: u32, objective_id: i32, total: usize) -> Vec<GoalRow> {
         let mut rows: Vec<GoalRow> = Vec::new();
         if let Some(fight) = self.fight_state.fights.get(&id) {
@@ -47,6 +53,25 @@ impl EncounterEngine {
         rows
     }
 
+    /// ScoreScreen:ParseRewards reads the first bundle; SpinLootWheel adds the
+    /// selected preview slot separately. 39/68 replaces all three bundles.
+    pub(crate) fn victory_display(&self, coins: u32, stars: u32) -> io::Result<Option<Vec<u8>>> {
+        use crate::minigame::{RunMode, RunSpec, reward_update_packet};
+        let paid = self.fight_state.seen.paid;
+        let coins = coins.saturating_add(paid.piles);
+        if coins == 0 && stars == 0 && paid.member == 0 {
+            return Ok(None);
+        }
+        let active = self.state.active.as_ref().ok_or_else(|| invalid("no active battle"))?;
+        let d = self.dungeon().ok_or_else(|| invalid("no battle for results"))?;
+        let id = d.id as i32;
+        let mut spec = RunSpec::empty(id, 4, RunMode::Encounter { encounter_id: id, player_guid: self.me() });
+        spec.reward_bundles = crate::world_challenge::wire::bundle(true, coins, stars);
+        spec.reward_bundles.extend(prize_bundle(&[], paid.member));
+        spec.reward_bundles.extend(prize_bundle(&wheel_rows(&d.prizes, self.player_profile), d.wheel_coins));
+        reward_update_packet(active.instance_id, &spec).map(Some)
+    }
+
     /// The card of the encounter now running (a zone-ready refresh when `launch`).
     pub(super) fn details(&self, d: &Dungeon, a: &ActiveEncounter, launch: bool) -> Vec<u8> {
         let goals = match d.guide {
@@ -56,23 +81,26 @@ impl EncounterEngine {
                 category: 0,
                 total: d.enemies.len() as i32,
             }],
-            None => self.card_goals(d.id, d.objective_id, d.enemies.len()),
+            None => self.card_goals(
+                d.id,
+                d.objective_id,
+                if d.completion_only { 1 } else { d.enemies.len() },
+            ),
         };
         details_packet(
             d.id,
             a.instance_id,
             [d.title_id, d.icon_id, d.description_id, 1],
             launch,
+            d.zone.tutorial,
             &prize_bundle(&wheel_rows(&d.prizes, self.player_profile), d.wheel_coins),
             &goals,
         )
     }
 }
 
-/// 47/1 and 45/1: a goal opens, as a row of the Goals panel (`00a8d1f0`) and as the total and
-/// InProgress state of the card's record (`009ad510`).
-pub(super) fn goal_opened(row: &GoalRow) -> [Vec<u8>; 2] {
-    let goal = crate::minigame::Goal {
+fn client_goal(row: &GoalRow) -> crate::minigame::Goal {
+    crate::minigame::Goal {
         id: row.key as u32,
         name_id: row.name as u32,
         description_id: row.name as u32,
@@ -83,9 +111,14 @@ pub(super) fn goal_opened(row: &GoalRow) -> [Vec<u8>; 2] {
         total: row.total.max(0) as u32,
         failure_condition: false,
         members_only: false,
-    };
+    }
+}
+
+/// 47/1 and 45/1: a goal opens, as a row of the Goals panel (`00a8d1f0`) and as the total and
+/// InProgress state of the card's record (`009ad510`).
+pub(super) fn goal_opened(row: &GoalRow) -> [Vec<u8>; 2] {
     [
-        crate::minigame::goal_row_packet(&goal),
+        crate::minigame::goal_row_packet(&client_goal(row)),
         objective(1, row.key, row.total),
     ]
 }
@@ -96,9 +129,9 @@ pub(super) fn goal_counted(key: i32, count: i32) -> [Vec<u8>; 2] {
 }
 
 /// 47/3 and 45/3: the goal is met; 45/3 carries the award the client adds to its score.
-pub(super) fn goal_met(key: i32) -> [Vec<u8>; 2] {
+pub(super) fn goal_met(key: i32, points: u32) -> [Vec<u8>; 2] {
     let [panel, _] = crate::minigame::goal_done_packets(key as u32);
-    [panel, objective_complete(key)]
+    [panel, objective_complete(key, points)]
 }
 
 /// A goal named by its own text: a fight goal, or a legacy row's single goal.
@@ -122,6 +155,7 @@ pub(super) fn details_packet(
     instance: i32,
     text: [i32; 4],
     launch: bool,
+    tutorial: bool,
     preview: &[u8],
     goals: &[GoalRow],
 ) -> Vec<u8> {
@@ -130,7 +164,9 @@ pub(super) fn details_packet(
     for v in [0_i32, 0, 0, 0, 8, 0] {
         b.extend(v.to_le_bytes());
     }
-    b.extend([1, 0, 1]);
+    // The third flag (00a29120, +0x4e) sets Ui.IsInNPXTutorial. A refused Go
+    // has no subsequent world load to clear it, so HUD:showMain would return early.
+    b.extend([1, 0, u8::from(tutorial)]);
     for v in [0_i32, 0] {
         b.extend(v.to_le_bytes());
     }
@@ -161,16 +197,8 @@ pub(super) fn details_packet(
     // 45/1 and 45/2 move them in the fight.
     b.extend((goals.len() as i32).to_le_bytes());
     for row in goals {
-        for v in [row.key, row.name, row.name] {
-            b.extend(v.to_le_bytes());
-        }
-        b.push(0);
-        b.extend(prize_bundle(&[], 0));
-        for v in [0, 0, row.total, 0] {
-            b.extend(v.to_le_bytes());
-        }
-        b.push(0);
-        b.extend(row.category.to_le_bytes());
+        // Results read the bonus flag; the live Goals panel uses the category prefix.
+        client_goal(row).encode(&mut b);
     }
     // MiniGameInfo's tail (`009bdd70` after the list): five flags, an empty string, then the
     // remaining ids and flags; the record's two closing flags (`00a29120`); and the details'

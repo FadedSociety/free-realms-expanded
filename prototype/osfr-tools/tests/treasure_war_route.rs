@@ -310,6 +310,41 @@ fn seat_says(
 }
 
 #[test]
+fn a_hosted_quit_pays_only_the_ready_opponent_once_across_reconnect() {
+    let Some(fixture) = fixture(true) else { return };
+    let (a, b) = (5_308, 5_309);
+    let (mut alpha, mut beta) = (player(&fixture, a), player(&fixture, b));
+    let sit = |gateway: &mut Gateway| {
+        gateway.gameplay_mut().unwrap()
+            .begin_hosted_treasure_war(77, 1_000).unwrap().1.unwrap()
+    };
+    let (first, second) = (sit(&mut alpha), sit(&mut beta));
+    let content = alpha.gameplay_mut().unwrap().treasure_war_content().unwrap();
+    let mut game = HostedMatch::new(77, (a, first), (b, second), content, Rng::seeded(21));
+    seat_says(&mut alpha, &mut game, first, "TW_Ready", 2_000);
+    seat_says(&mut beta, &mut game, second, "TW_Ready", 2_100);
+    let before = (coins(&alpha), coins(&beta));
+    beta.gameplay_mut().unwrap().lend_treasure_war(game);
+    send(&mut beta, &client(6, second), 3_000);
+    let (mut game, relay) = beta.gameplay_mut().unwrap().reclaim_treasure_war().unwrap();
+    assert!(beta.gameplay_mut().unwrap().hosted_treasure_war().is_none());
+    assert!(game.is_settled(b));
+    assert_eq!(relay.len(), 1);
+    assert_eq!(relay[0].player_id, a);
+    assert!(relay[0].text.starts_with("TW_Phase\twon\t"));
+    assert_eq!((coins(&alpha), coins(&beta)), before);
+
+    seat_says(&mut alpha, &mut game, first, "FRServer_GameOver", 4_000);
+    assert!(game.all_settled());
+    assert_eq!(coins(&alpha), before.0 + 5);
+    let mut restored = field_battle_fixture::reopen(&fixture, &alpha, "winner.json", 5_000);
+    assert!(restored.gameplay_mut().unwrap().hosted_treasure_war().is_none());
+    let again = bodies(&send(&mut restored, &movie(first, "FRServer_GameOver"), 6_000));
+    assert!(!again.iter().any(|p| p.starts_with(&[39, 0, 18])));
+    assert_eq!(coins(&restored), before.0 + 5);
+}
+
+#[test]
 fn two_sessions_share_a_lobby_game_and_each_settles_once() {
     let Some(fixture) = fixture(true) else { return };
     let guids = [5_304_u64, 5_305];

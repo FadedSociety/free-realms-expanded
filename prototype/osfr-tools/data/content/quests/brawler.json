@@ -164,39 +164,19 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000042,
-          "text_string_id": 47308,
+          "text_string_id": 140550,
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_bringing_back_brazenfist_6c5d05.html:206 lists only 'Talk to Carlos'."
+            },
+            {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Dungeons/King of the Ring.md: 'Talk to Carlos Brazenfist' (raw locale hash 1274467248 = Global.Text 47308); notes/Build Guides/Content/Jobs/Brawler.md row C1."
+              "evidence": "Global.Text 140550 'Talk to Carlos'; 140551 'Carlos wants another shot at being a champion! Talk to him to find out how you can help.'"
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T252: objective ordinal 1 and target 9000000042 are server content bindings for the recovered Carlos talk step, not recovered retail objective identifiers."
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 47308 'Talk to Carlos Brazenfist': client hash 1274467248 = Global.Text 47308, cited here."
-            }
-          ]
-        },
-        {
-          "kind": "complete_dungeon",
-          "id": 2,
-          "encounter_id": 12400,
-          "text_string_id": 94586,
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Dungeons/King of the Ring.md: 'Defeat Mongo in the brawling ring' (raw locale hash 1844179881 = Global.Text 94586) and the entrance step 'Interact with the gate to the Brawling Ring' (2842545697 = Global.Text 431096)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T252: objective ordinal 2 and encounter 12400 are server content bindings (the field_battles row). The battle's own 41/114 start screen is the gate step, so no separate gate objective is authored: the server observes the authoritative won run, not the click."
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 94586 'Defeat Mongo in the brawling ring': client hash 1844179881 = Global.Text 94586, cited here."
+              "evidence": "(R) Goal 1 binds the referral and hand-in to Carlos Brazenfist 9000000042. The Mongo fight belongs to Honor Lost, not this errand."
             }
           ]
         }
@@ -210,44 +190,28 @@
           },
           "source": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T252: the retail quest payout is unknown; five coins and 25 Brawler (profile 43) XP follow the W110/T101/T202 small-quest fallback. No item is granted because the Brawler trainer already grants the starter outfit, so a second free grant would be a sellable duplicate."
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_bringing_back_brazenfist_6c5d05.html:201 lists 6 coins and no item or star amount."
             },
             {
-              "kind": "wiki",
-              "evidence": "6 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_bringing_back_brazenfist_6c5d05); this replaces the earlier reconstructed amount."
+              "kind": "reconstructed",
+              "evidence": "(R) T252: retain the existing small-quest grant of 25 Brawler XP; the archive does not establish a star amount."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C1; name 'Brawler: Bringing Back Brazenfist'; title id cell ucdt 4039116213 / ugdt 3597755459 (Global.Text 140531). Description 'As a brawler, partner with Carlos Brazenfist in Cobblestone Village, to help him defeat Mongo and restore his honor.' (raw hash 3456933436)."
-        },
-        {
-          "kind": "client",
-          "evidence": "data/content/npcs/cobblestone_village.json: Carlos Brazenfist 9000000042 is a positioned quest giver with quests_given rows 3030004/3030005/3030006; his profile is 43 (data/content/jobs.json 'brawler')."
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md row C1/C2 and notes/Build Guides/Content/Dungeons/King of the Ring.md: the wiki's Brawler starter line names Bringing Back Brazenfist then Honor Lost, both from Carlos Brazenfist in Cobblestone Village."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T252: quest id 3030004 is the existing stable batch key; the guide gives no numeric server quest id. The job gate (profile 43, rank 1) and encounter 12400 are server content bindings."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T252: no numeric predecessor; C1 is the line's first quest and stays prerequisite-free. Step order is preserved by the objectives array (the split loader runs steps in order)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T252 enabled C1: the Mongo battle row 12400 now backs the recovered goal, so the two opening Cobblestone quests are playable in retail order (T101 had disabled them because the encounter was unbuilt)."
+          "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_bringing_back_brazenfist_6c5d05.html:197-218: Samantha starts the errand, Carlos closes it, and Honor Lost follows."
         },
         {
           "kind": "client",
-          "evidence": "Giver 9000000189 (Samantha), hand-in 9000000042 (Carlos Brazenfist): the offer 140530 is a referral ('go talk to Carlos, he's east of here') and the description 140532 reads 'Samantha has pointed you towards Carlos Brazenfist'; Carlos's own line is the closing 140533, so he takes the hand-in; the wiki starts it at Samantha (https://fr.fanbyte.com/wiki/FR_Quest%3ABrawler%3A_Bringing_Back_Brazenfist) (scripts/quest_fidelity.py GIVER_MOVES)."
+          "evidence": "Global.Text 140530-140533: Samantha sends the player east to Carlos, title Brawler: Bringing Back Brazenfist, referral description and Carlos's reply 'Yeah, I used to be a champion... but not since Mongo showed up.'"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) T252: keep server key 3030004, Brawler job gate 43 and independent entry. Samantha 9000000189 offers it; Carlos 9000000042 takes it. The archive's previous-quest link to Back for More is not treated as a numeric prerequisite."
         }
       ],
       "description_string_id": 140532,
@@ -265,42 +229,62 @@
       ],
       "objectives": [
         {
-          "kind": "complete_dungeon",
+          "kind": "enter_fight",
           "id": 1,
+          "fight_id": 12400,
+          "text_string_id": 94584,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_honor_lost_1b0858.html:193 first goal: Click on the gate to the Brawling Ring."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94584 'Click on the gate to the Brawling Ring'; 94585 places the gate behind Carlos. 431096-431097 use 'Interact with' for the same gate."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Goal 1 uses entry into battle 12400 at arena ready, like the gate step in Graveyard Grumble. The existing battle marker opens the start card; previewing or cancelling is not entry. No additional gate or win is needed."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
           "encounter_id": 12400,
           "text_string_id": 94586,
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_honor_lost_1b0858.html:193 second goal: Defeat Mongo in the brawling ring."
+            },
+            {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Dungeons/King of the Ring.md: the guide's second Mongo fight and Carlos's hand-in 'Now that you've beaten Mongo, return to Carlos and get your reward.' (2203155873)."
+              "evidence": "Global.Text 94586 'Defeat Mongo in the brawling ring'; 94587 links the victory to restoring Carlos's honor."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T252: objective ordinal 1 and encounter 12400 are server content bindings for the repeatable battle row; the fight is repeatable under the existing field-battle policy and the quest advances once."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 94586 'Defeat Mongo in the brawling ring': the Mongo battle goal 94586 of the same field battle 12400 (cited by 3030004)."
+              "evidence": "(R) Goal 2 credits one authoritative win of the same King of the Ring! field battle 12400. A loss or results close is not a victory."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
-          "id": 2,
+          "id": 3,
           "npc_id": 9000000042,
-          "text_string_id": 47312,
+          "text_string_id": 47311,
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_honor_lost_1b0858.html:193 final goal: Return to Carlos."
+            },
+            {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Dungeons/King of the Ring.md: Carlos's thanks 'You did it! You beat Mongo! Now I can hold my head up high again.' (712452336)."
+              "evidence": "Global.Text 47311 'Return to Carlos'; 47312 'Now that you've beaten Mongo, return to Carlos and get your reward.'"
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T252: objective ordinal 2 and target 9000000042 are server content bindings for the recovered Carlos hand-in."
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 47312 'Now that you've beaten Mongo, return to Carlos and get your reward.': client hash 2203155873 = Global.Text 47312, Carlos's hand-in step cited on objective 1 of this quest."
+              "evidence": "(R) Goal 3 and the hand-in use Carlos Brazenfist 9000000042."
             }
           ]
         }
@@ -336,39 +320,27 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) T252: the retail quest payout is unknown; five coins and 25 Brawler (profile 43) XP follow the W110/T101/T202 small-quest fallback. No item is granted because the Brawler trainer already grants the starter outfit, so a second free grant would be a sellable duplicate."
+              "evidence": "(R) T252: retain the five-coin fallback. The archive does not establish a coin amount."
             },
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030005)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "The reward items are the wiki's reward cells (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_honor_lost_1b0858); this replaces the earlier note that no item is granted."
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_honor_lost_1b0858.html:188 lists Saved by the Bell Brawler Pants and Boots and 75 stars (Brawler XP)."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 1: Cobblestone Village (Carlos Brazenfist), row C2; name 'Brawler: Honor Lost'; title id cell ucdt 833784102 / ugdt 249251189 (Global.Text 94283)."
-        },
-        {
-          "kind": "client",
-          "evidence": "data/content/npcs/cobblestone_village.json: Carlos Brazenfist 9000000042 gives row 3030005; profile 43 from data/content/jobs.json 'brawler'."
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md row C1/C2 and notes/Build Guides/Content/Dungeons/King of the Ring.md: the wiki's Brawler starter line names Bringing Back Brazenfist then Honor Lost, both from Carlos Brazenfist in Cobblestone Village."
+          "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_honor_lost_1b0858.html:184-205: Carlos's combat quest follows Bringing Back Brazenfist. The gate, Mongo and Carlos are three goals in one quest."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 94282-94285: Carlos asks the player to beat Mongo, title Brawler: Honor Lost, description of Kibler's champion and Carlos's thanks 'You did it! You beat Mongo!'"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T252: quest id 3030005 is the existing stable batch key; prerequisite 3030004 is the existing binding for the recovered C1 to C2 order."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T252 enabled C2: its prerequisite is now completable because battle row 12400 backs the recovered Mongo fight."
+          "evidence": "(R) T252: keep server key 3030005, Brawler gate 43, prerequisite 3030004 and Carlos 9000000042 as giver. The two combat counters are entry and victory in a single run, not two clears."
         }
       ],
       "description_string_id": 94284,
@@ -500,24 +472,40 @@
           "kind": "defeat",
           "id": 1,
           "model_id": 4154,
+          "in_fight": 14017,
           "count": 15,
-          "text_string_id": 94304,
+          "with": {
+            "job": 43
+          },
+          "text_string_id": 100554,
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Delinquent_Dilemma_ed1e47b3.html: Recover Pilfered Artifacts from Hooligan Delinquents - 0/15, linked to Hooligan Brawling Club!"
+            },
+            {
               "kind": "client",
-              "evidence": "description 'Defeat the Hooligan Delinquents south of Jones to recover the artifacts' (locale 3825361510)"
+              "evidence": "Global.Text 100554–55 and 101027: defeat Delinquents as Brawler to recover the artifacts."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T101: count 4 and kill target 930050 are reconstructed playtest bindings; the four quest-gated Hooligan spawn rows in field_enemies.json carry quest_ids [3030007]. Original artifact drops are not modelled."
-            },
+              "evidence": "(R) One virtual artifact per credited 4154 defeat as job 43 in fight 14017, both Delinquent variants. Exact odds and pickup presentation unknown. No Brawler enemy, Scrapper or clear credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000121,
+          "text_string_id": 100556,
+          "source": [
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 94304 'Defeat the Hooligan Delinquents south of Jones to recover the artifacts they stole from him.': client hash 3825361510 = Global.Text 94304, cited here."
+              "evidence": "Global.Text 100556 returns to Jones on the road east out of Cobblestone Village; 100188 names the artifact hand-in."
             },
             {
               "kind": "wiki",
-              "evidence": "L1192: the wiki's goal line is 'Recover Pilfered Artifacts from Hooligan Delinquents - 0/15' (fr_quest_brawler_delinquent_dilemma), so 15 Delinquent defeats (R: one artifact each). The target is definition 4154, the Hooligan Delinquent of fight 14017 (Hooligan Brawling Club!), no longer the Alpha Wolf's 930050."
+              "evidence": "fr_quest_Brawler_Delinquent_Dilemma_ed1e47b3.html: return to Jones after 15 artifacts; Jones closes."
             }
           ]
         }
@@ -574,33 +562,19 @@
           "evidence": "(R) quest id 3030007 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Jones offer/title/card/end 94302/94303/94304/94305 (ucdt 3357157076/4051044198/3825361510/4074470694). Wiki's two goals are exactly Recover Pilfered Artifacts from Hooligan Delinquents - 0/15 and Return to Jones near the road leading east out of Crossroads. Matching 100554 (2318463689), 100556 (48618555, Cobblestone Village wording); 100555 (399903911) says defeat any Hooligan Delinquents until artifacts recovered. Alternative shorter pair 100184 (2707297678), 100188 (710022440) is not two more steps. 101027 (1138712921) says As a brawler; 101028 (4203836905) is Jones's progress reminder, NOT the closing. 94305 names reward for returning the artifacts. Wiki parser's count 0 is numerator, not target."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 stores a typed objective without the client free text; objective id 1 and target 930050 are server bindings."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) prerequisite 3030006 is the reconstructed numeric binding for recovered C3 to C4 order; no retail quest-id table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T101: the five-coin fallback is recorded on rewards[0].source; the retail payout remains unknown."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) The Brawler training route requires the learned job. Retain Jones’s referral chain and the two separate routes to Petra."
         }
       ],
       "description_string_id": 94304,
       "intro_text_string_id": 94302,
-      "end_text_string_id": 94305
+      "end_text_string_id": 94305,
+      "job": 43,
+      "enabled": true
     },
     {
       "id": 3030008,
@@ -614,19 +588,19 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000446,
-          "text_string_id": 103355,
+          "text_string_id": 103359,
           "source": [
             {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Bad_Business_4eeb8585.html: Find Sabastian Cabet; closing speaker Sabastian."
+            },
+            {
               "kind": "client",
-              "evidence": "%USERPROFILE%/Documents/Projects/CartoonMMO/lab/runs/client-baseline-20261014T203930Z/client/locale/en_us_data.dat:91539; Global.Text.103355: Find Sabastian Cabet somewhere in Blackspore. The entrance to Blackspore is a large cave directly east of Cobblestone Village."
+              "evidence": "Global.Text 103358–60: find Sabastian in Blackspore as Brawler; 103356 thanks the player and promises to contact his father."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T101: one Talk completes the referral; objective id 1 and target 9000000446 are server bindings, not recovered retail quest or target identifiers."
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 103355 'Find Sabastian Cabet somewhere in Blackspore. The entrance to Blackspore is a large cave directly east of Cobblestone Village.': the id this objective's evidence cites as its step text."
+              "evidence": "(R) Retain the existing Talk to Sabastian 9000000446 and his quests_accepted row; no evidence for proximity-only completion or a second trip to Jones."
             }
           ]
         }
@@ -683,33 +657,19 @@
           "evidence": "(R) quest id 3030008 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Live Jones offer/title/card/Sabastian close 103353/103354/103355/103356 (ucdt 2267059253/3547801737/3456908047/4003253389). Exact short objective 103359 (88997921) Find Sabastian Cabet, no period; 103360 (187500850) suggests roads; 103358 (4283728578) says As a brawler. Sabastian thanks player and sends word himself. No return to Jones. Wiki closing names Sabastian but leaves quote empty; use the client closing. No verified live reminder."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 stores a typed objective without the client free text; objective id 1 and target 9000000446 are server bindings."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) prerequisite 3030007 is the reconstructed numeric binding for recovered C4 to C5 order; no retail quest-id table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T101: the five-coin fallback is recorded on rewards[0].source; the retail payout remains unknown."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) The Brawler training route requires the learned job. Retain Jones’s referral chain and the two separate routes to Petra."
         }
       ],
       "description_string_id": 103355,
       "intro_text_string_id": 103353,
-      "end_text_string_id": 103356
+      "end_text_string_id": 103356,
+      "job": 43,
+      "enabled": true
     },
     {
       "id": 3030009,
@@ -719,6 +679,7 @@
       "prerequisite_quest_ids": [
         3030008
       ],
+      "excludes_quest_ids": [3030014, 3030019],
       "objectives": [
         {
           "kind": "talk_to_npc",
@@ -798,7 +759,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T331: quest id 3030009 is the existing stable batch key; prerequisite 3030008 is the existing numeric binding for the recovered C5 to C6 order; ids 3030010+ belong to the Highroad and Stillwater starting lines and are untouched."
+          "evidence": "(R) T331: quest id 3030009 is the existing stable batch key; prerequisite 3030008 is the existing numeric binding for the recovered C5 to C6 order."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Given_to_Guard_a554385b.html: cannot receive this referral with Way of the Brawler or Cemetery Security in the journal or completed. Earlier training is not excluded."
         },
         {
           "kind": "reconstructed",
@@ -824,21 +789,128 @@
     },
     {
       "id": 3030010,
+      "job": 43,
       "title_string_id": 104126,
-      "giver_npc_id": 9000000015,
+      "giver_npc_id": 9000000402,
       "prerequisite_quest_ids": [],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000015,
+          "text_string_id": 436509,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 436509 'Talk to Archy' (hash 300747673); reply 436533 (hash 973814746)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) data/content/npcs/highroad_junction.json:346 Assistant Archy 9000000015."
+            }
+          ],
+          "dialogue_string_id": 436533,
+          "lines": [
+            {
+              "text_id": 436533
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "encounter_id": 13074,
+          "text_string_id": 436511,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 436511 'Save Harold from Hewey the Bear' (hash 1107073768); 119146 'Win Combat Encounter Hewey's Escape'; 101560 is the encounter goal."
+            },
+            {
+              "kind": "video",
+              "evidence": "notes/Build Guides/Content/Dungeons/Hewey's Escape.md:21,47,95; aveqYa4AVk8/00020 (tracker), fktAs_GRrjM/00388,00414 (gate), 00416,00418 (boss)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) data/content/entrances.json:131 maps the gate to 13074. Credit the won encounter only; neither gate click, entering, nor defeating a bear elsewhere is the clear."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000102,
+          "text_string_id": 436513,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 436513 'Talk to Harold' (hash 968068315); reply 436535 (hash 23059866)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) data/content/npcs/highroad_junction.json:4891 Harold 9000000102."
+            }
+          ],
+          "dialogue_string_id": 436535,
+          "lines": [
+            {
+              "text_id": 436535
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9000000402,
+          "text_string_id": 436515,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 436515 'Return to Merigold' (hash 3927401947)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) data/content/npcs/highroad_junction.json:6515 Merigold 9000000402."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75857,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:201 Saved by the Bell Brawler Pants; tests/fixtures/quest_wiki_facts.json:591."
+                }
+              ]
+            },
+            {
+              "definition_id": 75854,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:201 Saved by the Bell Brawler Boots; tests/fixtures/quest_wiki_facts.json:591."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 75
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 75 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030010)"
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:201: 75 Brawler stars, no coin cell."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Hewey: Zero means no separate quest coins documented. Do not add the dungeon wheel or battle payout to the quest."
             }
           ]
         }
@@ -846,313 +918,393 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H1; name \"Brawler: Hewey's Escape!\"; title id cell ucdt 4204217995 / ugdt 3490633876"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H1; name \"Brawler: Hewey's Escape!\"; title id cell ucdt 4204217995 / ugdt 3490633876"
+          "evidence": "lab/reports/locale-id-to-text.json and locale-id-map.json: Global.Text 104126 'Brawler: Hewey's Escape!' (hash 4204217995); offer 104125, description 104127, final reply 104128."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H1; name \"Brawler: Hewey's Escape!\"; title id cell ucdt 4204217995 / ugdt 3490633876"
+          "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_brawler_hewey_s_escape_535ed2.html:197-219; lab/references/fanbyte-fr-full-20261112/parsed/quests.jsonl:91, 2012-04-09 17:02:14. Merigold gives; objectives in listed order; Merigold closes."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3030010 is a stable batch key; the guide does not provide a numeric server quest id"
+          "evidence": "(R) 3030010 is the existing batch key, not a retail quest ID; profile 43 is Brawler in data/content/jobs.json. Giver data/content/npcs/highroad_junction.json:6515 Merigold 9000000402; objective ordinals and target bindings are local."
+        },
+        {
+          "kind": "client",
+          "evidence": "104125 directs the player to Assistant Archy; 115470 is the tracker summary, 436533 asks for rescue, 436535 directs the player back to Merigold, 104128 is her thanks. 436515 belongs to the 436509-515 bear sequence; 436507 is the identically worded Chef return."
+        },
+        {
+          "kind": "video",
+          "evidence": "lab/content/scratch/Brawler/vn_harold.txt:12-15, aveqYa4AVk8/00020: Talk to Archy then Save Harold from Hewey the Bear. The tracker is not a record of the initial acceptance."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_visit_merigold_a6c720.html:188-201: after visiting Merigold choose Battle or Cooking first. The Brawler offer switches job on accept; the Chef quest need not come first."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Hewey: Highroad branch entry, no matching Visit Merigold quest key in data/content/quests. No fabricated prerequisite or substitute from another starter era. Profile 43 uses learned-job offer/switch semantics; this is not a claim of first-time job grant."
         }
       ],
       "description_string_id": 104127,
       "intro_text_string_id": 104125,
       "end_text_string_id": 104128,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3030011,
+      "job": 43,
       "title_string_id": 104146,
-      "giver_npc_id": 9000000102,
+      "intro_text_string_id": 104145,
+      "description_string_id": 104147,
+      "end_text_string_id": 104148,
+      "giver_npc_id": 9000000402,
       "prerequisite_quest_ids": [
         3030010
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 115619,
+          "npc_id": 9000000098,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "115619–20; 104148 is Gerold’s response."
+            },
+            {
+              "kind": "video",
+              "evidence": "Tq071So28ao 828s tracker, 890–902s Gerold and shard receipt."
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 104145 offer, 104146 title, 104147 description, 104148 hand-in."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Restless_Rumors_6202966a.html: Merigold → Gerold. 6 coins, 50 stars, Brawler’s Power Shard of Vitality I. Previous links: Hewey’s Escape and Chef: Auguste’s Rush Orders."
+        },
+        {
+          "kind": "video",
+          "evidence": "SB9kDl0GN9w 518–524s Merigold closes Chef, 530–538s offers Restless Rumors, 642–652s Gerold. XUtpO71gkQU 34→44s: 506→512 coins; Restless Rumors completed with shard. SB9kDl0GN9w 534,650–652s shows 12 coins and 50 stars with coin icon active in HUD; not universal base."
+        },
+        {
+          "kind": "client",
+          "evidence": "104145 (hash 1289334862), 104148 (1411088986) changed: 2011 Harold speaks of his brother, 2014 refers to Harold in third person; 115482 tracker. Merigold model 958."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Retain represented Brawler predecessor 3030010. Chef title 104118 has no quest row; neither another Chef quest nor a requirement to finish both is established. 2014 offer switch not a prerequisite to turn in while wearing Brawler: XUtpO71gkQU 44s shows Adventurer."
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
-          "items": [],
+          "coins": 6,
+          "items": [
+            {
+              "definition_id": 75289,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Restless_Rumors_6202966a.html: Merigold → Gerold. 6 coins, 50 stars, Brawler’s Power Shard of Vitality I. Previous links: Hewey’s Escape and Chef: Auguste’s Rush Orders."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item catalogue definition 75289 → name 131033."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 50
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 50 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030011)"
+              "evidence": "fr_quest_Brawler_Restless_Rumors_6202966a.html: Merigold → Gerold. 6 coins, 50 stars, Brawler’s Power Shard of Vitality I. Previous links: Hewey’s Escape and Chef: Auguste’s Rush Orders."
             }
           ]
         }
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H2; name 'Brawler: Restless Rumors'; title id cell ucdt 730283070 / ugdt 2872459359"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030011 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row H1; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        }
-      ],
-      "description_string_id": 104147,
-      "intro_text_string_id": 104145,
-      "end_text_string_id": 104148,
-      "enabled": false
+      ]
     },
     {
       "id": 3030012,
+      "job": 43,
       "title_string_id": 104150,
+      "intro_text_string_id": 104149,
+      "description_string_id": 104151,
+      "end_text_string_id": 104152,
       "giver_npc_id": 9000000098,
       "prerequisite_quest_ids": [
         3030011
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 115622,
+          "in_fight": 12365,
+          "count": 30,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "115484 specifies Brawler; 115622–23 target. 104177 is the encounter goal, not the quest counter."
+            },
+            {
+              "kind": "video",
+              "evidence": "SB9kDl0GN9w: 692s 0/30, 714s 1, 732s 7, 746s 16, 762s 26, 772s 27 and completion at 778s with the Alpha still alive. 786s Return to Gerold."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One encounter 12365 credits Growler, Prowler and Howler (1 + 6 + 9 + 10 before the last wave). Not the Alpha, sheep, another battle, or the victory event."
+            }
+          ],
+          "kinds": [
+            2529,
+            930080,
+            930081
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 115624,
+          "npc_id": 9000000098,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "SB9kDl0GN9w 786s Return to Gerold, 834–840s hand-in."
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 104149 offer, 104150 title, 104151 description, 104152 hand-in."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Growler_Encroachment_51a93f07.html: Gerold, 30 Frostfang Growlers. 15 coins, 50 stars, Saved by the Bell Brawler Shoulderpads."
+        },
+        {
+          "kind": "video",
+          "evidence": "SB9kDl0GN9w 654–660s offer, 838–840s 30 coins, 50 stars and shoulderpads. Same video shows twice the unboosted Restless Rumors coins."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use published base 15 coins, not presumed boosted 30. One pack hunt; no second clear required."
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
-          "items": [],
+          "coins": 15,
+          "items": [
+            {
+              "definition_id": 75858,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Growler_Encroachment_51a93f07.html: Gerold, 30 Frostfang Growlers. 15 coins, 50 stars, Saved by the Bell Brawler Shoulderpads."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item catalogue definition 75858 → name 132866."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 50
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 50 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030012)"
+              "evidence": "fr_quest_Brawler_Growler_Encroachment_51a93f07.html: Gerold, 30 Frostfang Growlers. 15 coins, 50 stars, Saved by the Bell Brawler Shoulderpads."
             }
           ]
         }
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H3; name 'Brawler: Growler Encroachment'; title id cell ucdt 3978607958 / ugdt 956204014"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H3; name 'Brawler: Growler Encroachment'; title id cell ucdt 3978607958 / ugdt 956204014"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030012 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row H2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        }
-      ],
-      "description_string_id": 104151,
-      "intro_text_string_id": 104149,
-      "end_text_string_id": 104152,
-      "enabled": false
+      ]
     },
     {
       "id": 3030013,
+      "job": 43,
       "title_string_id": 104154,
+      "intro_text_string_id": 104153,
+      "description_string_id": 104155,
+      "end_text_string_id": 104156,
       "giver_npc_id": 9000000098,
       "prerequisite_quest_ids": [
         3030012
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 115711,
+          "npc_id": 9000000215,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "115486, 115711; 104156 is Tevin’s receipt."
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 104153 offer, 104154 title, 104155 description, 104156 hand-in."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_The_Growler_Report_0cb70017.html: Gerold → Tevin after Growler Encroachment; 15 coins, 63 stars, Saved by the Bell Brawler Gloves."
+        },
+        {
+          "kind": "video",
+          "evidence": "SB9kDl0GN9w 842–844s: immediately after 840s completion Gerold offers The Growler Report, explicitly naming Tevin and the town hall. Not footage of turn-in."
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
-          "items": [],
+          "coins": 15,
+          "items": [
+            {
+              "definition_id": 75855,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_The_Growler_Report_0cb70017.html: Gerold → Tevin after Growler Encroachment; 15 coins, 63 stars, Saved by the Bell Brawler Gloves."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item catalogue definition 75855 → name 132863."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 63
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 63 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030013)"
+              "evidence": "fr_quest_Brawler_The_Growler_Report_0cb70017.html: Gerold → Tevin after Growler Encroachment; 15 coins, 63 stars, Saved by the Bell Brawler Gloves."
             }
           ]
         }
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H4; name 'Brawler: The Growler Report'; title id cell ucdt 1220364157 / ugdt 2443760478"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H4; name 'Brawler: The Growler Report'; title id cell ucdt 1220364157 / ugdt 2443760478"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030013 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row H3; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        }
-      ],
-      "description_string_id": 104155,
-      "intro_text_string_id": 104153,
-      "end_text_string_id": 104156,
-      "enabled": false
+      ]
     },
     {
       "id": 3030014,
+      "job": 43,
       "title_string_id": 130791,
+      "intro_text_string_id": 130790,
+      "description_string_id": 130792,
+      "end_text_string_id": 130793,
       "giver_npc_id": 9000000215,
       "prerequisite_quest_ids": [
         3030013
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 130796,
+          "npc_id": 9500000778,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "130796–97 tracker; 130804 is Vaelen offering teleport, not confirmation of arrival."
+            }
+          ],
+          "dialogue_string_id": 130804,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 130804
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 130798,
+          "npc_id": 9000000428,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "130798–99; 130793 is Petra’s reply specifically naming Tevin."
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "excludes_quest_ids": [
+        3030009,
+        3030019
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 130790 offer, 130791 title, 130792 description, 130793 hand-in."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Way_of_the_Brawler_dd4c818b.html: Tevin → Vaelen Warpwatcher → Petra. 15 coins, 63 stars, Brawler’s Ring of Energy I. Leads to Prey on the Cray."
+        },
+        {
+          "kind": "client",
+          "evidence": "130790–93, 130795–99, 130804. Tevin asks player to see Vaelen near Snowhill warpstone."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Two talks only here. Verify a separate Blackspore travel action for Vaelen; dialogue alone does not teleport. Preserve starter-line exclusions and existing 3030020 any-of. No quest-specific footage verified."
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
-          "items": [],
+          "coins": 15,
+          "items": [
+            {
+              "definition_id": 75260,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Way_of_the_Brawler_dd4c818b.html: Tevin → Vaelen Warpwatcher → Petra. 15 coins, 63 stars, Brawler’s Ring of Energy I. Leads to Prey on the Cray."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item catalogue definition 75260 → name 131004."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 63
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 63 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030014)"
+              "evidence": "fr_quest_Brawler_Way_of_the_Brawler_dd4c818b.html: Tevin → Vaelen Warpwatcher → Petra. 15 coins, 63 stars, Brawler’s Ring of Energy I. Leads to Prey on the Cray."
             }
           ]
         }
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H5; name 'Brawler: Way of the Brawler'; title id cell ucdt 1258558122 / ugdt 736817341"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Starting line 2: Highroad Junction (Harold / Archy), row H5; name 'Brawler: Way of the Brawler'; title id cell ucdt 1258558122 / ugdt 736817341"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030014 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row H4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        }
-      ],
-      "description_string_id": 130792,
-      "intro_text_string_id": 130790,
-      "end_text_string_id": 130793,
-      "enabled": false
+      ]
     },
     {
       "id": 3030015,
@@ -1189,10 +1341,11 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: enemy 'wraith' is definition [930072]"
+              "evidence": "(R) The preceding gate is Cursed Graveyard, not Bone Bog Cemetery. fights/14018.json and Battles.json row 86 put the Graveyard Wraith at the end of that encounter."
             }
           ],
-          "model_id": 930072,
+          "in_fight": 14018,
+          "model_id": 950042,
           "count": 1
         },
         {
@@ -1617,6 +1770,7 @@
       "prerequisite_quest_ids": [
         3030018
       ],
+      "excludes_quest_ids": [3030009, 3030014],
       "objectives": [
         {
           "kind": "talk_to_npc",
@@ -1675,6 +1829,10 @@
           "evidence": "(R) quest id 3030019 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Cemetery_Security_7797610f.html: cannot receive this referral with Way of the Brawler or Given to Guard in the journal or completed. Earlier training is not excluded."
+        },
+        {
           "kind": "reconstructed",
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
@@ -1711,14 +1869,97 @@
     },
     {
       "id": 3030020,
+      "job": 43,
       "title_string_id": 72486,
       "giver_npc_id": 9000000428,
       "prerequisite_quest_ids": [],
-      "objectives": [],
+      "prerequisite_any_quest_ids": [
+        3030009,
+        3030014,
+        3030019
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 94644,
+          "in_fight": 14007,
+          "kinds": [
+            1400706,
+            930075,
+            930078
+          ],
+          "count": 12,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94644 'Collect radiant gems'; 100505 'As a brawler, retrieve radiant gems from inside the Cracked Claw Caverns of Blackspore.'"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html: 'Collect radiant gems - 0/12' by knocking out the various types of Swamp Cray. Zero is the initial counter, not the goal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One virtual gem per Swamp Cray Broodling, Swamp Cray or Elder Swamp Cray defeated as Brawler in fight 14007. The exact drop rate is unknown. No floor pickup, egg, Crayling, Cracked Claw or dungeon-clear credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 94642,
+          "npc_id": 9000000428,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94642 'Return to Petra in Blackspore'."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html: return to Petra after collecting the gems."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75032,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Brawler's Hammer of Sweeps (fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html; tests/fixtures/quest_wiki_facts.json, Global.Text 131916)."
+                }
+              ]
+            },
+            {
+              "definition_id": 75862,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Peek-a-Boo Brawler Beanie (fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html; tests/fixtures/quest_wiki_facts.json, Global.Text 132870)."
+                }
+              ]
+            },
+            {
+              "definition_id": 75859,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Peek-a-Boo Brawler Shirt (fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html; tests/fixtures/quest_wiki_facts.json, Global.Text 132867)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 63
           },
@@ -1726,6 +1967,14 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 63 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030020)"
+            },
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/freerealms-wiki/wikitext/4352-42698-b93020852d54.wiki: the former Amateur Brawler Hammer is no longer obtainable."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Prey: pay the three listed items and 63 Brawler stars once on Petra's hand-in. No coins are listed; the cave's prize wheel is separate."
             }
           ]
         }
@@ -1744,72 +1993,85 @@
           "evidence": "(R) quest id 3030020 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 72485/72486/72487/72488: Petra's offer, title, journal and completion."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html (2013-09-18): Petra, 12 radiant gems, return to Petra, three items and 63 stars; next Brawler: Achieve Level 5."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "freerealms-wiki/wikitext/1999-48172-2810e421b744.wiki: one trainer series suffices. All three referrals link forward to Prey: fr_quest_Brawler_Given_to_Guard_a554385b, fr_quest_Brawler_Way_of_the_Brawler_dd4c818b and fr_quest_Brawler_Cemetery_Security_7797610f."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Prey: Jobs/Brawler.md C6/H5/S5 → M1. Require the Brawler job and one completed Petra referral, not all three or just learning profile 43."
         }
       ],
       "description_string_id": 72487,
       "intro_text_string_id": 72485,
       "end_text_string_id": 72488,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3030021,
       "job": 43,
       "title_string_id": 387359,
       "giver_npc_id": 9000000428,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3030020
+      ],
       "objectives": [
         {
           "kind": "job_level",
           "id": 1,
           "profile_id": 43,
           "level": 5,
-          "text_string_id": 387363,
+          "text_string_id": 387364,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 387363 'Reach level 5 as a brawler, then return to Petra.' (quest-lines/objective-specs-fixed.json q3030021: job_level profile 43 level 5, settled); locale 387358 offer, 387360 description, 387361 end text"
+              "evidence": "Global.Text 387364 Brawler: Level 5; 387363 is the tracker summary, not the rank goal."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T660: the goal is the server rank gate (job_level, T361): it completes from the server's own Profiles::rank curve, never from a client claim; the client only shows its objective counter. Profile and level come from the client text, the same as the enabled Chef and Warrior gates."
+              "kind": "video",
+              "evidence": "d4T0WsyhoOc 00:36 shows the rank requirement incomplete, Talk to Fernando Flexsteel checked and instructions to return to Petra."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
+          "npc_id": 9500000785,
+          "text_string_id": 388651,
+          "dialogue_string_id": 388647,
+          "lines": [
+            {
+              "text_id": 388647,
+              "response_text_id": 422117
+            }
+          ],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Achieve_Level_5_cfb260a8.html:11–21,27 lists both requirements and Fernando’s welcome, matching 388647."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Confirm his greeting with Okay (422117), like Eddie. Talking does not require taking or finishing the separate bounty."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
           "npc_id": 9000000428,
           "text_string_id": 387366,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 387366 'Return to Petra' (quest-lines/objective-specs-fixed.json q3030021 objective 1: talk_to_npc 9000000428)"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T660: Petra is drawn by her npc_spawns_extra.json row (content key 9000000428), so the final Talk to the named target opens the 49/13 end screen at her."
+              "evidence": "387366 Return to Petra, followed by Petra’s reply 387361."
             }
           ]
         }
@@ -1820,10 +2082,6 @@
           "items": [],
           "job_xp": {},
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T660: no reward is recorded for Brawler: Achieve Level 5 in the client text, the wiki or the quest-lines answer (quest-lines/quests.json q3030021, rewards empty); 15 coins is the T361 gate-quest payout, paid once by the 49/14 turn-in. No item and no job XP, so the pinned quest_job_xp table is untouched."
-            },
             {
               "kind": "wiki",
               "evidence": "5 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_achieve_level_5_33bb19); this replaces the earlier reconstructed amount."
@@ -1849,32 +2107,16 @@
           "evidence": "(R) quest id 3030021 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Achieve_Level_5_cfb260a8.html and fr_quest_Brawler_Prey_on_the_Cray_0c8aee73.html link in both directions: complete Prey on the Cray before Achieve Level 5."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T660: enabled from the lab quest-lines answer quest-lines/quests.json q3030021 (final, live yes); the guide predecessor Brawler: Prey on the Cray (disabled) is not stored as a prerequisite."
+          "kind": "video",
+          "evidence": "d4T0WsyhoOc at 00:02, 00:36 and 01:04: contact Fernando while leveling, not after reaching five."
         }
       ],
       "description_string_id": 387360,
@@ -1888,10 +2130,86 @@
       "prerequisite_quest_ids": [
         3030021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388520,
+          "model_id": 1294,
+          "in_fight": 14010,
+          "count": 20,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Hello_Fernando_d8970cab.html:15–18: 20 Robgoblin Pondblasters in the Wilderness."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) iNvajvm8RnY 00:20–24: 8/20 to 10/20 at the bridge independently of the battle result. Count the Pondblasters, not the Boomer."
+            }
+          ],
+          "with": {
+            "job": 43
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388522,
+          "model_id": 1403801,
+          "in_fight": 14038,
+          "count": 10,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Hello_Fernando_d8970cab.html:15–18: 10 Amazing Asps in Snakes in a Maze!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight-local name 115500, not the matching entrance prompt or a Forest Snake."
+            }
+          ],
+          "with": {
+            "job": 43
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388524,
+          "model_id": 1403802,
+          "in_fight": 14038,
+          "count": 4,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Hello_Fernando_d8970cab.html:15–18: 4 Killer Cobras in Snakes in a Maze!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Name 115514. Track independently from the Asps, not the unrelated Maze Vipers of the Hedges."
+            }
+          ],
+          "with": {
+            "job": 43
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000785,
+          "text_string_id": 388526,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388526 Return to Fernando; 388505 pays off the contract."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
-          "coins": 0,
+          "coins": 261,
           "items": [],
           "job_xp": {
             "43": 63
@@ -1899,7 +2217,7 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 63 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030022)"
+              "evidence": "fr_quest_Contract_Hello_Fernando_d8970cab.html: 261 coins, 63 stars. Not a battle payout."
             }
           ]
         }
@@ -1918,106 +2236,134 @@
           "evidence": "(R) quest id 3030022 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "wiki",
           "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3AContract%3A_Hello_Fernando)."
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+        },
+        {
+          "kind": "client",
+          "evidence": "388502–505: Fernando names Petra; 388519–526 name the three hunts, their regions and return."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Contract_Hello_Fernando_d8970cab.html:11–18 (2013-09-18); fr_quest_Brawler_Achieve_Level_5_cfb260a8.html:11–21 offers this while training."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Active or completed referral, as for the later Fernando contracts. Exact first availability and reset time unknown."
         }
       ],
       "description_string_id": 388504,
       "intro_text_string_id": 388502,
       "end_text_string_id": 388505,
-      "enabled": false,
+      "enabled": true,
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "job": 43
     },
     {
       "id": 3030023,
+      "job": 43,
       "title_string_id": 72496,
+      "intro_text_string_id": 72495,
+      "description_string_id": 72497,
+      "end_text_string_id": 72498,
       "giver_npc_id": 9000000428,
       "prerequisite_quest_ids": [
         3030021
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 94640,
+          "in_fight": 14025,
+          "model_id": 930044,
+          "count": 12,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "94640, 100506: silver dust from tormented souls as a Brawler."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Splendid_Silver_1e6c633d.html: kill updates, possibly two instances."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Tormented Spirit only. One update per defeat is reconstructed; no drop odds established. Fight has 3+2+4 and two non-credit Ghostly Diggers."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 94642,
+          "npc_id": 9000000428,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94642: Return to Petra in Blackspore"
+            }
+          ]
+        }
+      ],
+      "enabled": true,
+      "min_level": 5,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 72495 offer, 72496 title, 72497 description, 72498 hand-in."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Splendid_Silver_1e6c633d.html: After Achieve Level 5, obtain 12 pouches, return to Petra. Pro Brawler Boots, 125 stars; no coins listed. Next Finding a Buyer."
+        },
+        {
+          "kind": "video",
+          "evidence": "zyWxEY1AcmY 0s Tormented Spirit start prompt, 28–90s battle; 0yGtjJBzmGw 18s named combatant. Ninja footage confirms producer only, not Brawler credit or rewards."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) min_level 5 follows prerequisite. Use same actor/fight pair as 3110010 and 3160022, not a bag inventory item. Restore 3030024 prerequisite to [3030023] with this change."
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 9568,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Splendid_Silver_1e6c633d.html: After Achieve Level 5, obtain 12 pouches, return to Petra. Pro Brawler Boots, 125 stars; no coins listed. Next Finding a Buyer."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item catalogue definition 9568 → name 44569."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 125
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 125 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030023)"
+              "evidence": "fr_quest_Brawler_Splendid_Silver_1e6c633d.html: After Achieve Level 5, obtain 12 pouches, return to Petra. Pro Brawler Boots, 125 stars; no coins listed. Next Finding a Buyer."
             }
           ]
         }
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 2: level 5 to 10 (silver dust and the Snowhill key), row M4; name 'Brawler: Splendid Silver!'; title id cell ucdt 843192539 / ugdt 543033624"
-        },
-        {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 2: level 5 to 10 (silver dust and the Snowhill key), row M4; name 'Brawler: Splendid Silver!'; title id cell ucdt 843192539 / ugdt 543033624"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030023 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M2; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        }
-      ],
-      "description_string_id": 72497,
-      "intro_text_string_id": 72495,
-      "end_text_string_id": 72498,
-      "enabled": false
+      ]
     },
     {
       "id": 3030024,
@@ -2026,7 +2372,7 @@
       "title_string_id": 72507,
       "giver_npc_id": 9000000428,
       "prerequisite_quest_ids": [
-        3030021
+        3030023
       ],
       "objectives": [
         {
@@ -2119,7 +2465,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T669: the guide orders Splendid Silver (3030023) before this quest, but that quest and its chain stay disabled, so keeping it would leave the quest unreachable (tests/enabled_quest_reachability.rs). The prerequisite is the nearest enabled ancestor, Brawler: Achieve Level 5 (3030021, T660, the same gate Splendid Silver waits on), so Petra offers the rank goal first and this quest after it; min_level 5 (guide band 'level 5 to 10', the same gate as T724's 3030027) stays as the rank guard. A playtest entry, not the retail order; restore [3030023] when that chain is built."
+          "evidence": "(R) T669: Keep Finding a Buyer on Brawler at level five. Jobs/Brawler.md M4–5: Petra sends the player to Andrew only after receiving the silver dust."
         }
       ],
       "description_string_id": 72508,
@@ -2134,11 +2480,60 @@
       "prerequisite_quest_ids": [
         3030024
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 95083,
+          "model_id": 2723,
+          "count": 1,
+          "in_fight": 14099,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 95083–95084 and 116151: as a brawler, find Andrew's wallet amongst the Bristlewood Arachnids."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_mob_Bristlewood_Arachnid_5032ea1e places these spiders in Eight-Legged Monstrosities!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Andrew: count a Bristlewood Arachnid in 14099. Prefer this client's explicit spider target over the older Grexan's Camp troll version of Missing Wallet. One wallet update; exact drop rate unknown."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 95085,
+          "npc_id": 9000000009,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 95085: return to Andrew in Briarwood."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 10821,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Brawler Square Shard (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_missing_wallet_9eacac)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 125
           },
@@ -2146,6 +2541,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 125 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030025)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Andrew: grant the listed stars and shard once. No coin reward is listed."
             }
           ]
         }
@@ -2164,32 +2563,20 @@
           "evidence": "(R) quest id 3030025 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 72532 is Andrew's missing wallet offer. 72535 acknowledges finding the wallet but not his money."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M5; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Andrew: follow Finding a Buyer in the level 5 Brawler band, before Missing Money."
         }
       ],
-      "description_string_id": 95080,
-      "enabled": false
+      "description_string_id": 116151,
+      "enabled": true,
+      "job": 43,
+      "min_level": 5,
+      "intro_text_string_id": 72532,
+      "end_text_string_id": 72535
     },
     {
       "id": 3030026,
@@ -2198,11 +2585,60 @@
       "prerequisite_quest_ids": [
         3030025
       ],
-      "objectives": [],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 93980,
+          "model_id": 950144,
+          "count": 10,
+          "in_fight": 14057,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93980 and 95158: recover Andrew's money in Arachnia's Lair as a Brawler."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Missing_Money_909b2936: 10 pieces; automatic updates from killing Spiderlings."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Andrew: one update per Spiderling 950144 in 14057, not the same creature elsewhere or larger spiders."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 95085,
+          "npc_id": 9000000009,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 95085: return to Andrew in Briarwood."
+            }
+          ]
+        }
+      ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 9506,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Pro Brawler Gloves (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_missing_money_ee3fbe)."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 125
           },
@@ -2210,6 +2646,10 @@
             {
               "kind": "wiki",
               "evidence": "L926: job XP 125 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030026)"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Andrew: grant the listed stars and gloves once. The recovered money belongs to Andrew; no coin payout is listed."
             }
           ]
         }
@@ -2228,34 +2668,20 @@
           "evidence": "(R) quest id 3030026 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "client",
+          "evidence": "Global.Text 72543 is Andrew's offer to recover the money; 72546 thanks the player for finding it. 95159 is a reminder, not the closing."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M6; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Andrew: follow Missing Wallet in the level 5 Brawler band, before IOU!"
         }
       ],
       "description_string_id": 95158,
-      "intro_text_string_id": 95156,
-      "end_text_string_id": 95159,
-      "enabled": false
+      "intro_text_string_id": 72543,
+      "end_text_string_id": 72546,
+      "enabled": true,
+      "job": 43,
+      "min_level": 5
     },
     {
       "id": 3030027,
@@ -2263,7 +2689,9 @@
       "min_level": 5,
       "title_string_id": 140995,
       "giver_npc_id": 9000000009,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3030026
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
@@ -2339,7 +2767,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T724: the guide's predecessor (M7 Missing Money, 3030026) and its chain 3030023-3030026 stay disabled, so keeping the prerequisite would make this quest unreachable (tests/enabled_quest_reachability.rs). The prerequisite is dropped and replaced by the band gate: job 43 with min_level 5, because the band opens at 'Brawler: Achieve Level 5' (M2) and the guide names the band level 5 to 10. A playtest entry, not the retail order; restore [3030026] when that chain is built."
+          "evidence": "(R) T724: restore the Brawler M7 Missing Money prerequisite for new offers and retain the level 5 band gate. An IOU! already accepted still ends with Nurble."
         }
       ],
       "description_string_id": 140996,
@@ -2808,9 +3236,24 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Jeni Shortfuse (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_an_honest_mistake_89618a)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141099: So the Mayor sent you to talk some sense into me? Well being on Ice Troll duty doesn't allow for a"
             }
           ],
-          "npc_id": 9500000498
+          "npc_id": 9000000115,
+          "dialogue_string_id": 141099,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 141099
+            }
+          ]
         },
         {
           "kind": "defeat",
@@ -2824,10 +3267,18 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) lab/tools/quest_wire.py: enemy 'ice troll' is definition [930061]"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141085, 141088: help Jeni by defeating Ice Trolls in the Howling Hills. The outdoor Ice Troll Scout battle shares 930061 but is not the dungeon."
             }
           ],
           "model_id": 930061,
-          "count": 10
+          "count": 10,
+          "in_fight": 14016,
+          "with": {
+            "job": 43
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -2837,9 +3288,13 @@
             {
               "kind": "wiki",
               "evidence": "Return to Jeni Shortfuse (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_an_honest_mistake_89618a)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
             }
           ],
-          "npc_id": 9500000498
+          "npc_id": 9000000115
         }
       ],
       "rewards": [
@@ -2908,6 +3363,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 141088, 141099 and 141101 place Jeni and the ten Ice Trolls at Howling Hills. Snowhill Jeni stands by the entrance; the Ice Troll Scout skirmish is a different battle."
         }
       ],
       "description_string_id": 141081,
@@ -2932,9 +3391,24 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Sampson Idlefist (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_fraudulent_buyer_3de8e6)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72759: So you're looking for work? I can help as long as you're not one of those goody goodies who's afra"
             }
           ],
-          "npc_id": 9500000530
+          "npc_id": 9500000767,
+          "dialogue_string_id": 72759,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 72759
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -2944,9 +3418,24 @@
             {
               "kind": "wiki",
               "evidence": "Return to Jeni Shortfuse in Snowhill (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_fraudulent_buyer_3de8e6)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 386533: Now that you appear to have gained Sampson's trust, you must get a recording of something he says "
             }
           ],
-          "npc_id": 9500000498
+          "npc_id": 9000000115,
+          "dialogue_string_id": 386533,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 386533
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -2956,15 +3445,34 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Sampson (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_fraudulent_buyer_3de8e6)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
             }
           ],
-          "npc_id": 9500000530
+          "npc_id": 9500000767
         }
       ],
       "rewards": [
         {
           "coins": 0,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 75262,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Fraudulent_Buyer_4ad5af71.html: the non-obsolete reward is Brawler’s Ring of Energy III, not the old shard."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "item-table.json 75262: NameId 131006, Brawler’s Ring of Energy III."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "43": 184
           },
@@ -3016,6 +3524,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 100226 locates Sampson south of Snowhill; 39835 returns to Snowhill Jeni. The Fraudulent Buyer walkthrough matches dialogue 72759 and 386533."
         }
       ],
       "description_string_id": 72747,
@@ -3040,9 +3552,20 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Loryn in Snowhill (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_i_want_my_money_826666)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72775: I am not giving Sampson any money! He is a worthless excuse for a bodyguard! Now go away!"
             }
           ],
-          "npc_id": 9000000132
+          "npc_id": 9000000132,
+          "dialogue_string_id": 72775,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 72775
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3052,9 +3575,20 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Therin in Snowhill (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_i_want_my_money_826666)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72777: I hired Sampson to protect some crates of gems that kept getting stolen, but he was useless. I am "
             }
           ],
-          "npc_id": 9000000217
+          "npc_id": 9000000217,
+          "dialogue_string_id": 72777,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 72777
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3064,9 +3598,20 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Murphy in Snowhill (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_i_want_my_money_826666)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72779: I had a problem with someone putting soap in the hot springs and causing an explosion of bubbles. "
             }
           ],
-          "npc_id": 9000000158
+          "npc_id": 9000000158,
+          "dialogue_string_id": 72779,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 72779
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3076,9 +3621,24 @@
             {
               "kind": "wiki",
               "evidence": "Return to Sampson (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_i_want_my_money_826666)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72781: Don't they know who they are messing with? I don't care how you get my money, wreck their stuff, b"
             }
           ],
-          "npc_id": 9500000530
+          "npc_id": 9500000767,
+          "dialogue_string_id": 72781,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 72781
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3088,9 +3648,13 @@
             {
               "kind": "wiki",
               "evidence": "Return to Jeni Shortfuse in Snowhill (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_i_want_my_money_826666)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
             }
           ],
-          "npc_id": 9500000498
+          "npc_id": 9000000115
         }
       ],
       "rewards": [
@@ -3127,42 +3691,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) source explicitly says after row M14; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_I_Want_My_Money: Sampson demands protection money from Loryn, Therin and Murphy, then Jeni receives the recording."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 72761, 72763–64, 72775–81 are the matching Snowhill lines. Keep title 39711, not its surrounding hammer-theft story."
         }
       ],
-      "description_string_id": 39712,
-      "intro_text_string_id": 39710,
+      "description_string_id": 72763,
+      "intro_text_string_id": 72761,
       "enabled": true,
       "job": 43,
-      "end_text_string_id": 416261
+      "end_text_string_id": 72764
     },
     {
       "id": 3030035,
@@ -3213,9 +3761,13 @@
             {
               "kind": "wiki",
               "evidence": "Return to Jeni Shortfuse (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_achieve_level_15_0d0c1c)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141081, 39835, 72767–73 and 387376 place this chapter in Snowhill. Use the same Jeni and Sampson who give the adjacent quests, not their earlier Sanctuary aliases."
             }
           ],
-          "npc_id": 9500000498
+          "npc_id": 9000000115
         }
       ],
       "rewards": [
@@ -3275,6 +3827,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 387374 asks the player to return to the giver after training. The Achieve Level 15 walkthrough identifies Jeni in Snowhill."
         }
       ],
       "description_string_id": 387376,
@@ -3285,77 +3841,234 @@
     },
     {
       "id": 3030036,
+      "job": 43,
       "title_string_id": 388511,
       "intro_text_string_id": 388510,
+      "description_string_id": 388504,
+      "end_text_string_id": 388513,
       "giver_npc_id": 9500000785,
       "prerequisite_quest_ids": [
         3030035
       ],
-      "objectives": [],
-      "rewards": [
+      "enabled": true,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "objectives": [
         {
-          "coins": 0,
-          "items": [],
-          "job_xp": {
-            "43": 375
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388548,
+          "in_fight": 14040,
+          "model_id": 950107,
+          "count": 12,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "Vg1ixZ21KyI 6,22,58,64,84,138,168s: PCA Operative credits through 6/12 before Mailbit; still 6/12 after. Requires a distinct Mailbit boss to avoid false credit."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388550,
+          "in_fight": 14041,
+          "model_id": 950108,
+          "count": 10,
+          "with": {
+            "job": 43
           },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "L926: job XP 375 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030036)"
+              "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html and fr_mob_Robgoblin_Bruiser_36c9d4ae.html: 10 Bruisers in the Treasure Trove."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 388526,
+          "npc_id": 9500000785,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "Vg1ixZ21KyI 168s: Return to Fernando when done."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "job_xp": {
+            "43": 375
+          },
+          "items": [],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html: 30 coins, 375 stars, repeatable."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M17; name 'Contract: Local Bounty'; title id cell ucdt 542119772 / ugdt 2689972243"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M17; name 'Contract: Local Bounty'; title id cell ucdt 542119772 / ugdt 2689972243"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030036 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "fr_quest_Contract_Local_Bounty_7207cc3b.html: Fernando Flexsteel, 12 PCA Operatives, 10 Bruisers in the Treasure Trove, 30 coins and 375 stars."
         },
         {
           "kind": "client",
-          "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 388510 (lab/reports/locale-id-to-text.json)."
-        },
-        {
-          "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest:Contract:_Local_Bounty)."
+          "evidence": "388510/511/504/513 and 388547-551. 2011 locale hash 24632303 matches Vg1ixZ21KyI; 2014 shortened. 387374 sends player for work while leveling."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "evidence": "(R) Available during or after Achieve Level 15, not only after rank 15: 387374 sends the trainee to Fernando, and Vg1ixZ21KyI shows the hunt with a level 11 Brawler. Independent counters; exact unlock and daily repeat interval unconfirmed."
+        }
+      ]
+    },
+    {
+      "id": 3958573,
+      "title_string_id": 72992,
+      "intro_text_string_id": 72991,
+      "description_string_id": 72993,
+      "end_text_string_id": 72994,
+      "giver_npc_id": 9000000185,
+      "prerequisite_quest_ids": [
+        3030043
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 100480,
+          "model_id": 930057,
+          "in_fight": 14023,
+          "count": 1,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72998, 100480: Defeat Mugwort in Mugwort's Hollow outside of Shrouded Glade."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 14023 final boss definition 930057."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 100482,
+          "model_id": 1402421,
+          "in_fight": 14024,
+          "count": 1,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72998, 100482: Defeat Necrolaceous in the Dark Spore Depths of Briarwood."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 14024 final boss definition 1402421."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 100484,
+          "model_id": 950037,
+          "in_fight": 14016,
+          "count": 1,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 72998, 100484: Defeat Snognosh in the Howling Hills of Snowhill."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 14016 final boss definition 950037."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 100486,
+          "npc_id": 9000000185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100486: Return to Rourke Ironfist."
+            }
+          ]
         }
       ],
-      "enabled": false,
-      "repeatable": true,
-      "repeat_hours": 24
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 9946,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 44947 All-Star Brawler Helmet; item-table 9946."
+                }
+              ]
+            },
+            {
+              "definition_id": 10819,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 69558 All-Star Brawler Triangle Shard; item-table 10819."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_brawler_prized_brawlers_e8d89a.html: One All-Star Brawler Helmet and one All-Star Brawler Triangle Shard."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_brawler_prized_brawlers_e8d89a.html: After Paying Your Dues, Rourke Ironfist sends members after three bosses as a Brawler. Return to Rourke."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 72991–94, 72998 and 100494: Rourke explains the Brawler Club test and welcomes the player on return."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local key 3958573. Only the final Elder gives 930057, not either retreat or the farewell."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "job": 43
     },
     {
       "id": 3030037,
@@ -3458,23 +4171,106 @@
     },
     {
       "id": 3030038,
+      "job": 43,
       "title_string_id": 39827,
+      "intro_text_string_id": 72814,
+      "description_string_id": 72816,
+      "end_text_string_id": 72817,
       "giver_npc_id": 9000000143,
       "prerequisite_quest_ids": [
         3030037
       ],
-      "objectives": [],
-      "rewards": [
+      "enabled": true,
+      "objectives": [
         {
-          "coins": 0,
-          "items": [],
-          "job_xp": {
-            "43": 360
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 104178,
+          "npc_id": 9500000767,
+          "dialogue_string_id": 100314,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 100314
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "vokALCeGZqY 0-8s talks to Sampson by picnic tables; dialogue then crossed-swords icon."
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "defeat",
+          "text_string_id": 100320,
+          "count": 1,
+          "with": {
+            "job": 43
           },
           "source": [
             {
+              "kind": "video",
+              "evidence": "vokALCeGZqY 18-20s challenge; 34s Defeat Sampson Idlefist in battle! completes before door and results."
+            }
+          ],
+          "in_fight": 14112,
+          "model_id": 1411201
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 100324,
+          "npc_id": 9000000143,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "vokALCeGZqY 44s return to Mayor, 64s tracker has talk and defeat checked."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "job_xp": {
+            "43": 360
+          },
+          "items": [
+            {
+              "definition_id": 8023,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "All-Star Brawler Hammer rev 26519 (2013-06-28) explicitly links this quest's historical no-trade level 12 reward; then retired."
+                },
+                {
+                  "kind": "legacy-data",
+                  "evidence": "FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json 8023 NameId 11201 MinProfileRank 12 NoTrade true. 30222 rank 16 has no NoTrade flag. data/reference/weapons.json corroborates ranks."
+                }
+              ]
+            },
+            {
+              "definition_id": 10822,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Brawler_Confronting_the_Crook_b8391a78.html: All-Star Brawler Square Shard alongside the hammer."
+                },
+                {
+                  "kind": "legacy-data",
+                  "evidence": "ClientItemDefinitions 10822: no-trade level-12 square shard, NameId 69561."
+                }
+              ]
+            }
+          ],
+          "source": [
+            {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030038)"
+              "evidence": "fr_quest_Brawler_Confronting_the_Crook_b8391a78.html 2010: 360 stars plus Hammer and Square Shard; no coin line. Historical configuration only."
             }
           ]
         }
@@ -3482,120 +4278,186 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M19; name 'Brawler: Confronting the Crook'; title id cell ucdt 1147393094 / ugdt 536674650"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M19; name 'Brawler: Confronting the Crook'; title id cell ucdt 1147393094 / ugdt 536674650"
+          "evidence": "39827 title only. 72814/16/17 align with Mayor and Snowhill, not adjacent 39826/28 Jeni and Sanctuary. 100338 tracker, 100314 reply, 383008 gear request."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M19; name 'Brawler: Confronting the Crook'; title id cell ucdt 1147393094 / ugdt 536674650"
+          "evidence": "fr_quest_Brawler_Confronting_the_Crook_b8391a78.html: follows Providing Proof. fr_mob_Sampson_Idlefist_95ef33e5.html: male Pixie in soccer camp south of Snowhill warpstone."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3030038 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M18; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Original Snowhill duel and historical 2010 hand-in rewards; no later replacement items established. The journal already gates rank through Providing Proof."
         }
-      ],
-      "description_string_id": 39828,
-      "intro_text_string_id": 39826,
-      "enabled": false
+      ]
     },
     {
       "id": 3030039,
+      "job": 43,
       "title_string_id": 72868,
+      "intro_text_string_id": 72867,
+      "description_string_id": 72869,
+      "end_text_string_id": 72870,
       "giver_npc_id": 9000000143,
       "prerequisite_quest_ids": [
         3030038
       ],
-      "objectives": [],
-      "rewards": [],
-      "source": [
+      "enabled": true,
+      "objectives": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M20; name 'Brawler: Reputation Regained'; title id cell ucdt 2442530618 / ugdt 3692767672"
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 141086,
+          "npc_id": 9000000115,
+          "dialogue_string_id": 141250,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 141250
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "100347 releases Jeni in Snowhill, 141250 refers player to Rourke. Not Sanctuary Jeni 9500000498."
+            }
+          ]
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M20; name 'Brawler: Reputation Regained'; title id cell ucdt 2442530618 / ugdt 3692767672"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030039 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M19; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 141248,
+          "npc_id": 9000000185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "141248 Lakeshore Rourke, 72870 answers Jeni referral."
+            }
+          ]
         }
       ],
-      "description_string_id": 72869,
-      "intro_text_string_id": 72867,
-      "end_text_string_id": 72870,
-      "enabled": false
+      "rewards": [
+        {
+          "coins": 0,
+          "job_xp": {
+            "43": 360
+          },
+          "items": [
+            {
+              "definition_id": 9841,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Name 44842, All-Star Brawler Gloves."
+                }
+              ]
+            },
+            {
+              "definition_id": 9713,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Name 44714, All-Star Brawler Shirt."
+                }
+              ]
+            }
+          ],
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Brawler_Reputation_Regained_a4108558.html: 360 stars, gloves and shirt; no coin line."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Brawler_Reputation_Regained_a4108558.html: Mayor after Confronting the Crook, then Jeni and Rourke."
+        },
+        {
+          "kind": "client",
+          "evidence": "72867-70, 100347, 141086, 141250, 141248. No direct video of the hand-in."
+        }
+      ]
     },
     {
       "id": 3030040,
-      "title_string_id": null,
+      "job": 43,
+      "title_string_id": 72966,
+      "intro_text_string_id": 72965,
+      "description_string_id": 72967,
+      "end_text_string_id": 72968,
       "giver_npc_id": 9000000185,
       "prerequisite_quest_ids": [
         3030039
       ],
-      "objectives": [],
-      "rewards": [
+      "enabled": true,
+      "members_only": true,
+      "objectives": [
         {
-          "coins": 0,
-          "items": [],
-          "job_xp": {
-            "43": 360
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 95017,
+          "in_fight": 14008,
+          "model_id": 3115,
+          "count": 5,
+          "with": {
+            "job": 43
           },
           "source": [
             {
+              "kind": "video",
+              "evidence": "FsCYVYzjnpg 104s and 4SI-Bc7n0TY 106s: Fight for Your Right 0/5, as a Brawler. -bXM3-p0eCk 246s ordinary Troll Roughguard in Fort."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 100369,
+          "npc_id": 9000000185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "100369 Return to Rourke in Lakeshore."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "job_xp": {
+            "43": 360
+          },
+          "items": [
+            {
+              "definition_id": 7813,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Name 68581, All-Star Brawler Pauldrons."
+                }
+              ]
+            },
+            {
+              "definition_id": 9815,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "client",
+                  "evidence": "Name 44816, All-Star Brawler Pants."
+                }
+              ]
+            }
+          ],
+          "source": [
+            {
               "kind": "wiki",
-              "evidence": "L926: job XP 360 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030040)"
+              "evidence": "fr_quest_Brawler_Fight_for_Your_Right_8781cfa2.html: 360 stars, pauldrons and pants; no coin line."
             }
           ]
         }
@@ -3603,189 +4465,363 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M21; name '(members only, wiki)'; title id cell ucdt 584305414 / ugdt 547667738"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M21; name '(members only, wiki)'; title id cell ucdt 584305414 / ugdt 547667738"
+          "evidence": "72965-68 and 117190. Raw tracker 95017."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M21; name '(members only, wiki)'; title id cell ucdt 584305414 / ugdt 547667738"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030040 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M20; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "fr_quest_Brawler_Fight_for_Your_Right_8781cfa2.html: after Reputation Regained. 2010 0/10 superseded by 2013 footage. Brawler rev 48172 marks members; no independent membership proof."
         }
-      ],
-      "enabled": false
+      ]
     },
     {
       "id": 3030041,
-      "title_string_id": null,
+      "job": 43,
+      "min_level": 15,
+      "members_only": true,
+      "title_string_id": 387407,
+      "intro_text_string_id": 387406,
+      "description_string_id": 387408,
+      "end_text_string_id": 387409,
       "giver_npc_id": 9000000185,
-      "prerequisite_quest_ids": [],
-      "objectives": [],
-      "rewards": [],
+      "prerequisite_quest_ids": [
+        3030040
+      ],
+      "objectives": [
+        {
+          "kind": "job_level",
+          "id": 1,
+          "text_string_id": 387414,
+          "profile_id": 43,
+          "level": 20,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387413–14."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 388651,
+          "npc_id": 9500000785,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387406 and 388651: talk to Fernando Flexsteel."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 100486,
+          "npc_id": 9000000185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 387413 and 100486."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Brawler: Achieve Level 20 (e71d1aab): members, reach level 20, speak to Fernando Flexsteel in Stillwater Crossing and return to Rourke. 5 coins."
+            }
+          ]
+        }
+      ],
       "source": [
         {
+          "kind": "wiki",
+          "evidence": "FR Quest: Brawler: Achieve Level 20 (e71d1aab): members, reach level 20, speak to Fernando Flexsteel in Stillwater Crossing and return to Rourke. 5 coins."
+        },
+        {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M22; name '(members only, wiki)'; title id cell ucdt 2768426379 / ugdt 1407922908"
+          "evidence": "Global.Text 387406–09; title hash 2768426379."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M22; name '(members only, wiki)'; title id cell ucdt 2768426379 / ugdt 1407922908"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030041 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "fr_quest_Brawler_Fight_for_Your_Right_8781cfa2.html: Rourke’s next step after the Fort is Achieve Level 20."
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": 3030042,
-      "title_string_id": null,
+      "job": 43,
+      "title_string_id": 388515,
+      "intro_text_string_id": 388514,
+      "description_string_id": 388504,
+      "end_text_string_id": 388517,
       "giver_npc_id": 9500000785,
       "prerequisite_quest_ids": [
         3030041
       ],
-      "objectives": [],
-      "rewards": [
+      "enabled": true,
+      "members_only": true,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "objectives": [
         {
-          "coins": 0,
-          "items": [],
-          "job_xp": {
-            "43": 263
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388558,
+          "in_fight": 14008,
+          "model_id": 1400806,
+          "count": 20,
+          "with": {
+            "job": 43
           },
           "source": [
             {
+              "kind": "client",
+              "evidence": "388558-59 and 21273: ordinary Troll Sneakscout. Not the Fort's separate 0/4 bonus."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 388560,
+          "in_fight": 14008,
+          "model_id": 3115,
+          "count": 10,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388560-61, 36237: ordinary Troll Roughguard."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "text_string_id": 388562,
+          "in_fight": 14008,
+          "model_id": 1400805,
+          "count": 2,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388562-63 and 1146: Troll Rager; appearance 77 is shared, not an alias."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "text_string_id": 388831,
+          "in_fight": 14052,
+          "model_id": 3102,
+          "count": 1,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "388557 says find and defeat Brugo, 388565 location, 45247 Brugo. 130377 is the battle goal."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 388831 Find and defeat Brugo matches both versions of 388557. Wiki short wording Defeat Brugo also matches 45626 in Mungo's Down by the River block 45614-31. No C42 tracker packet; either label has the same single named target."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 388526,
+          "npc_id": 9500000785,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "2011 388557 ends Return to Fernando when done; 388526/388517."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 30,
+          "job_xp": {
+            "43": 263
+          },
+          "items": [],
+          "source": [
+            {
               "kind": "wiki",
-              "evidence": "L926: job XP 263 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/brawler.json, record 3030042)"
+              "evidence": "fr_quest_Contract_Troll_Brawling_ea9088f7.html: 30 coins and 263 stars; repeatable."
             }
           ]
         }
       ],
       "source": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M23; name '(members only, wiki)'; title id cell ucdt 2272272295 / ugdt 422963565"
-        },
-        {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M23; name '(members only, wiki)'; title id cell ucdt 2272272295 / ugdt 422963565"
+          "evidence": "fr_quest_Contract_Troll_Brawling_ea9088f7.html explicitly 20/10/2 and Brugo's Fishing Spot once, return to Fernando. Brawler rev 48172 marks members; individual contract page lacks this line."
+        },
+        {
+          "kind": "client",
+          "evidence": "388514/515/504/517, 388557 hash 2369808622 in 2011 and 2014. 2011 names all three Fort roles plus Brugo. Thugawug Sneaks in 388262 are Archer, 388587-599 Caleb/Warrior; neither is a Brawler goal."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3030042 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "evidence": "(R) 387406 sends the Brawler to Fernando for work while gaining level 20. Accept during or after this milestone. Four independent hunts, not a Fort clear. Precise unlock and daily interval unconfirmed."
         }
-      ],
-      "enabled": false
+      ]
     },
     {
       "id": 3030043,
-      "title_string_id": null,
+      "job": 43,
+      "min_level": 20,
+      "members_only": true,
+      "title_string_id": 76265,
+      "intro_text_string_id": 72971,
+      "description_string_id": 100419,
+      "end_text_string_id": 72974,
       "giver_npc_id": 9000000185,
       "prerequisite_quest_ids": [
         3030041
       ],
-      "objectives": [],
-      "rewards": [],
-      "source": [
+      "objectives": [
         {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M24; name '(members only, wiki)'; title id cell ucdt 4000587074 / ugdt 1582345642"
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 93612,
+          "in_fight": 14045,
+          "kinds": [
+            1404501,
+            1404502,
+            1404503,
+            1404506
+          ],
+          "count": 10,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Brawler: Paying Your Dues: regular robgoblins throughout Deep Mines, including wizards. No credit for destroying apartments."
+            }
+          ]
         },
         {
-          "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/Jobs/Brawler.md: Quest line > Main series, band 4: level 15 to 20 (the Sampson showdown and Brawler Club), row M24; name '(members only, wiki)'; title id cell ucdt 4000587074 / ugdt 1582345642"
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 93615,
+          "in_fight": 13052,
+          "model_id": 1305201,
+          "count": 10,
+          "with": {
+            "job": 43
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Brawler: Paying Your Dues: Corrupted Hounds only; not Pups, Vultures or Fate-eaters."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) quest id 3030043 is a stable batch key; the guide does not provide a numeric server quest id"
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 93624,
+          "npc_id": 9000000206,
+          "dialogue_string_id": 130867,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 130867
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 130867: Smitty offers the required Polished Handle."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "collect_item",
+          "id": 4,
+          "text_string_id": 130865,
+          "item_id": 48327,
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 2958 requires Paying your Dues. Startup coin_store lists 48327, not the duplicate 48326."
+            }
+          ]
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row M22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 100486,
+          "npc_id": 9000000185,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 100486, 72974: show Rourke the new weapon."
+            }
+          ]
         }
       ],
-      "enabled": false
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 48320,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "FR Quest: Brawler: Paying Your Dues (2c61fcb2): members, after Achieve Level 20. Ten Iridium Chunks, ten Dark Essences as a Brawler, purchase a 12,000-coin Polished Handle from Smitty and return to Rourke for The Rumbler."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: Brawler: Paying Your Dues (2c61fcb2): members, after Achieve Level 20. Ten Iridium Chunks, ten Dark Essences as a Brawler, purchase a 12,000-coin Polished Handle from Smitty and return to Rourke for The Rumbler."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "FR Quest: Brawler: Paying Your Dues (2c61fcb2): members, after Achieve Level 20. Ten Iridium Chunks, ten Dark Essences as a Brawler, purchase a 12,000-coin Polished Handle from Smitty and return to Rourke for The Rumbler."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 76265 title, 72971 offer, 100419 summary, 72974 reply. 76264 and 76266–67 belong to Callahan. Item 48320 is The Rumbler (384120)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the published 10/10 goals and item cost 12000, not the obsolete 30/30 and 5000 in 100422."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

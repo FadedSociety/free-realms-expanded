@@ -19243,6 +19243,7 @@
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": "Hen Feather Archer set (quiver, leggings, cap, gloves, boots, tunic); Archer's Flair Shards of Valentines and of Ice; Power Shard of Regeneration I; Ring of Energy I; Necklace of Bark Skin I; Archer's Bow of Blizzards (wiki).",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
         "Hen Feather Archer set (quiver, leggings, cap, gloves, boots, tunic); Archer's Flair Shards of Valentines and of Ice; Power Shard of Regeneration I; Ring of Energy I; Necklace of Bark Skin I; Archer's Bow of Blizzards (wiki)."
@@ -19517,6 +19518,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part H. Gear vendors, row 136; source cell: [client name][wiki]"
+          }
+        ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 8:28: Meridia merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
           }
         ],
         "vendor_stock_reason": [
@@ -20154,10 +20165,11 @@
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki).",
+      "vendor_stock": "Saved by the Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki).",
+      "vendor_descending_ids": true,
       "vendor_stock_reason": null,
       "services": [
-        "Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki)."
+        "Saved by the Bell Brawler set (shoulderpads, pants, bandana, gloves, boots, shirt); Flair Shards of the Forest and of Ice; Power Shard of Vitality I; Necklace of Vitality I; Ring of Regeneration I; Brawler's Mallet of Rumbling (wiki)."
       ],
       "services_reason": null,
       "position": [
@@ -20429,6 +20441,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part H. Gear vendors, row 137; source cell: [client name][wiki]"
+          }
+        ],
+        "vendor_descending_ids": [
+          {
+            "kind": "video",
+            "evidence": "AANbmfy98CE 7:44: Miesha merchant window, item order across the visible rows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Descending item IDs reproduce the recorded shelf order for this merchant."
           }
         ],
         "vendor_stock_reason": [
@@ -21678,14 +21700,24 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:965; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2213 (ModelId=454, ModelFileName=sprite_basic_m.adr, NameId=41287)."
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3AMyrea (2024-12-12 archive): female, with wings and antennae. Legacy 2213 has the right name and position but the male sprite 454."
+          },
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt: 458 is the female counterpart of 454 in the same sprite family (47)."
           }
         ],
         "model_file_name": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:965; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2213 (ModelId=454, ModelFileName=sprite_basic_m.adr, NameId=41287)."
+            "kind": "client",
+            "evidence": "Resources/Models.txt row 458: sprite_basic_f.adr."
+          }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Myrea's portrait https://zam.zamimg.com/images/9/d/9d77f3e7d636d38c5b9ee601eb6655c1.th96.png shows red hair and cool pale skin. Of the three sprite_basic_f.adr variants, basic-mintskin has red hair rather than purple or green. No captured alias or outfit tint."
           }
         ],
         "greeting_string_id": [
@@ -21700,8 +21732,9 @@
         ]
       },
       "heading": 0.873086,
-      "model_id": 454,
-      "model_file_name": "sprite_basic_m.adr",
+      "model_id": 458,
+      "texture_alias": "basic-mintskin",
+      "model_file_name": "sprite_basic_f.adr",
       "greeting_string_id": 117186
     },
     {
@@ -28421,7 +28454,7 @@
         "Jarvie's assistant; wants to out-cook him (\"once they taste Elden's cooking, they won't care about Jarvie's anymore\", 3059569569). Listed as a Merry Vale fairy by the wiki."
       ],
       "roles": [
-        "ambient"
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -28434,8 +28467,8 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Mystery Meat and Spice (Chef Jarvie, 71783).",
+      "vendor_stock_reason": null,
       "services": [
         "Sells \"the mystery meat and spice, for a price\" (208727477)"
       ],
@@ -28692,23 +28725,7 @@
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "Jarvie, client 71783 and hash 208727477: Sous-Chef Elden sells the Mystery Meat and Spice. Fanbyte fr_item:Mystery_Meat (2009-12-08) and fr_item:Spice (2012-04-09) both list Elden."
           }
         ],
         "enemy_kind": [
@@ -28779,22 +28796,8 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
-          }
-        ],
-        "vendor_stock_reason": [
-          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 42; source cell: [client][video][wiki]"
+            "evidence": "Jarvie, client 71783 and hash 208727477: Sous-Chef Elden sells the Mystery Meat and Spice. Fanbyte fr_item:Mystery_Meat (2009-12-08) and fr_item:Spice (2012-04-09) both list Elden."
           }
         ],
         "services": [
@@ -28881,6 +28884,12 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "No unresolved reason: client 71783 lists both items."
           }
         ]
       }
@@ -31764,14 +31773,22 @@
         ],
         "model_id": [
           {
-            "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_freestyle_tyra.agr); the row drew sprite_basic_f.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Resources/Npcs.json Id=2209, NameId=41267; Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2209 (Tyra, NameId=41267); src/Scripts/Zone/FabledRealms.lua:887."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3ATyra shows the blue-skinned Merry Vale sprite with antennae, not Counselor Tyra."
           }
         ],
         "model_file_name": [
           {
-            "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_freestyle_tyra.agr); the row drew sprite_basic_f.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Resources/Npcs.json Id=2209, NameId=41267; Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2209 (Tyra, NameId=41267); src/Scripts/Zone/FabledRealms.lua:887."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3ATyra shows the blue-skinned Merry Vale sprite with antennae, not Counselor Tyra."
           }
         ],
         "greeting_string_id": [
@@ -31783,12 +31800,23 @@
             "kind": "reconstructed",
             "evidence": "(R) W126: use this verified speaker's locale speech as the fixed Talk greeting. The original server greeting/phase binding is not recovered; no text is invented."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Resources/Npcs.json Id=2209, NameId=41267; Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=2209 (Tyra, NameId=41267); src/Scripts/Zone/FabledRealms.lua:887."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "https://fr.fanbyte.com/wiki/FR_Mob%3ATyra shows the blue-skinned Merry Vale sprite with antennae, not Counselor Tyra."
+          }
         ]
       },
       "heading": -1.5711,
-      "model_id": 3020,
-      "model_file_name": "human_f_freestyle_tyra.agr",
-      "greeting_string_id": 41268
+      "model_id": 458,
+      "model_file_name": "sprite_basic_f.adr",
+      "greeting_string_id": 41268,
+      "texture_alias": "basic-Blueskin"
     },
     {
       "npc_id": 9500000431,

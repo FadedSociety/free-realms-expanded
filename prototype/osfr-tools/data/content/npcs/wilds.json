@@ -3728,11 +3728,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2724; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4058 (ModelId=189, ModelFileName=robgoblin_m_bruiser.adr, NameId=73797)."
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate greeting identified for Blatt; keep the quest dialogue rather than borrowing another speaker’s greeting."
+          }
         ]
       },
       "heading": -1.395767,
       "model_id": 189,
-      "model_file_name": "robgoblin_m_bruiser.adr"
+      "model_file_name": "robgoblin_m_bruiser.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
       "npc_id": 9500000874,
@@ -8371,13 +8378,44 @@
               "evidence": "title_string_id corrected from raw locale hash 4066960211 to Global.Text id 388357 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3150023,
+          "title": "Contract: Defending Snowhill",
+          "title_string_id": 388369,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 5: level 20 (Fastvi), row W23; name 'Contract: Defending Snowhill (wiki: \"Defending Snowhill from ...\", dash lost)'; title id cell ucdt 3221625004 / ugdt 790317807"
+            }
+          ]
+        },
+        {
+          "quest_id": 3150011,
+          "title": "Contract: Thinning Their Numbers",
+          "title_string_id": 388361,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html: repeatable, members only. Caleb Sleepyswing (388352); fr_mob_Caleb_Sleepyswing_f2ff7862.html lists both. End with one conversation with Caleb after all three required kill tallies. No kill is a victory, reward chest, bonus, click, dialogue, or visit trigger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 388360–63, 388529–31, 388543: fight as a Warrior."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3150006
+        3150006,
+        3150011,
+        3150023
       ],
       "quests_given_text": [
-        "The four repeatable Warrior contracts: Contract: Ready Your Weapon!, Contract: Thinning Their Numbers, Contract: What Duty Demands, Contract: Defending Snowhill (the wiki title is longer, \"Defending Snowhill from ...\", and cut off on the Warrior page; all four repeatable per wiki). Sent to by Steele (1250175886), Aster (3163514493), Sir Whittington (982316062) and Fastvi Frostflutter (8206929). Also named in \"Head back up to Caleb Sleepyswing and tell him about the bandits you defeated!\" (1902648347)."
+        "The four repeatable Warrior contracts: Contract: Ready Your Weapon!, Contract: Thinning Their Numbers, Contract: What Duty Demands, Contract: Defending Snowhill (the wiki title is longer, \"Defending Snowhill from ...\", and cut off on the Warrior page; all four repeatable per wiki). Sent to by Steele (1250175886), Aster (3163514493), Sir Whittington (982316062) and Fastvi Frostflutter (8206929). Also named in \"Head back up to Caleb Sleepyswing and tell him about the bandits you defeated!\" (1902648347).",
+        "Contract: Thinning Their Numbers"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -8386,9 +8424,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -457.1,
-        9.1,
-        -223.9
+        -385,
+        16.2,
+        -210
       ],
       "position_w": null,
       "rotation": [
@@ -8397,33 +8435,23 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 31,
-          "poi_name": "Wildwood Speedway",
-          "match_score": 0
+          "poi_id": 17,
+          "poi_name": "Highroad Junction",
+          "match_score": 17
         },
         {
-          "poi_id": 32,
-          "poi_name": "Thunder Falls Speedway",
-          "match_score": 0
-        },
-        {
-          "poi_id": 60,
-          "poi_name": "Robgoblin Treasure Trove",
-          "match_score": 0
-        },
-        {
-          "poi_id": 69,
-          "poi_name": "Floren Forest",
-          "match_score": 0
+          "poi_id": 55,
+          "poi_name": "Tavern Cellar",
+          "match_score": 13
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was a zone-centre guess under the ground (y -6.5) in a pile of Wilds rows. The client says \"Just south of the Roadhouse\" (1804566446); the wiki says \"He stands SE of The Roadhouse, SW of Highroad Junction, in a small rest area along a dirt road\" and its map (fanbyte images/e148b3ed8e141aa0413e285c9ad8c467.jpg) shows him below the Tavern Cellar and left of Highroad Junction. Project compass: north = +x, east = +z, so he is at x lower than the tavern (sh_tavern_01.adr, -415.7) and z between -262 and 190. Moved onto terrain beside road_graph node 310 (-457.1, 9.1, -223.9); moved 848.2 m north-west from [-984.725308, -6.470751, 440.27139] to [-457.1, 9.1, -223.9], world editor /api/probe: stand.y 9.1 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed.",
       "source": [
         {
           "kind": "client",
@@ -8436,6 +8464,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed."
         }
       ],
       "field_sources": {
@@ -8631,44 +8663,12 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 41; source cell: [client][wiki]"
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 5: level 20 (Fastvi), row W23; name 'Contract: Defending Snowhill (wiki: \"Defending Snowhill from ...\", dash lost)'; title id cell ucdt 3221625004 / ugdt 790317807"
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 41; source cell: [client][wiki]"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 2: level 5 to 10 (Steele, Tumbolina, Roadhouse), row W6; name 'Contract: Ready Your Weapon! (wiki: with \"- Caleb Sleepyswing in Northern Wilds\")'; title id cell ucdt 4066960211 / ugdt 576240249"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 2: level 5 to 10 (Steele, Tumbolina, Roadhouse), row W6; name 'Contract: Ready Your Weapon! (wiki: with \"- Caleb Sleepyswing in Northern Wilds\")'; title id cell ucdt 4066960211 / ugdt 576240249"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3150006 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row W5; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "Fanbyte fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html: repeatable, members only. Caleb Sleepyswing (388352); fr_mob_Caleb_Sleepyswing_f2ff7862.html lists both. End with one conversation with Caleb after all three required kill tallies. No kill is a victory, reward chest, bonus, click, dialogue, or visit trigger."
           }
         ],
         "quest_ids_given": [
@@ -8703,6 +8703,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html: repeatable, members only. Caleb Sleepyswing (388352); fr_mob_Caleb_Sleepyswing_f2ff7862.html lists both. End with one conversation with Caleb after all three required kill tallies. No kill is a victory, reward chest, bonus, click, dialogue, or visit trigger."
           }
         ],
         "quests_given_text": [
@@ -8713,6 +8717,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 41; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_Contract_Thinning_Their_Numbers_c39d1957.html: repeatable, members only. Caleb Sleepyswing (388352); fr_mob_Caleb_Sleepyswing_f2ff7862.html lists both. End with one conversation with Caleb after all three required kill tallies. No kill is a victory, reward chest, bonus, click, dialogue, or visit trigger."
           }
         ],
         "quests_accepted": [
@@ -8762,11 +8770,11 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 387439: Caleb is just south of the Roadhouse. Height from zone_0.hgt, not an actor transform."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed."
           }
         ],
         "position_reason": [
@@ -17274,6 +17282,18 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3160012,
+          "title": "Wizard: An Icy Mistake",
+          "title_string_id": 74859,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_An_Icy_Mistake_baff7b5b.html: member Wizard from Fizzlesticks after Reach Level 5; ask Morgulg, free Yaren, speak to both, finish with Yaren in Snowhill. 157 stars and Pro Wizard Shoes."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
@@ -17286,7 +17306,8 @@
         3160006,
         3160007,
         3160008,
-        3160009
+        3160009,
+        3160012
       ],
       "quests_given_text": [
         "Wizard: How to be a Wizard, Wizard: I Can't Read This!, Sticky Spell Book, Wizard: Lightning Bolt!, Wizard: The First Rule of Being a Wizard..., Wizard: Market Wizards, Wizard: Student Profits, Wizard: Reach Level 5, Wizard: An Icy Mistake, Being a Better Wizard. The grenade-recovery and glasses errands (1226440549, 370084981) have no title match."
@@ -17598,12 +17619,20 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 89; source cell: [client][video][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_An_Icy_Mistake_baff7b5b.html: member Wizard from Fizzlesticks after Reach Level 5; ask Morgulg, free Yaren, speak to both, finish with Yaren in Snowhill. 157 stars and Pro Wizard Shoes."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
             "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_An_Icy_Mistake_baff7b5b.html: member Wizard from Fizzlesticks after Reach Level 5; ask Morgulg, free Yaren, speak to both, finish with Yaren in Snowhill. 157 stars and Pro Wizard Shoes."
           }
         ],
         "quests_given_text": [
@@ -26381,9 +26410,9 @@
       ],
       "services_reason": null,
       "position": [
-        -2264.82,
-        -16.424,
-        586.81
+        -2264.3,
+        -16.491,
+        588.74
       ],
       "position_w": null,
       "rotation": [
@@ -26403,7 +26432,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 31 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 1.4 m north-west from [-2265.820604, -16.33359, 587.812758] to [-2264.82, -16.424, 586.81], world editor /api/probe: stand.y -16.424 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Chosen POI id 31 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 1.4 m north-west from [-2265.820604, -16.33359, 587.812758] to [-2264.82, -16.424, 586.81], world editor /api/probe: stand.y -16.424 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 2 m from [-2264.82, -16.424, 586.81] to [-2264.3, -16.491, 588.74] to clear node:100016 (cart). Studio /api/probe terrain, 4.0 deg, 7/8 directions open. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -28080,9 +28109,9 @@
       ],
       "services_reason": null,
       "position": [
-        -992.921479,
-        -6.470751,
-        443.83605
+        -923,
+        -40.025,
+        1195
       ],
       "position_w": null,
       "rotation": [
@@ -28091,33 +28120,18 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "low",
       "placement_candidates": [
-        {
-          "poi_id": 31,
-          "poi_name": "Wildwood Speedway",
-          "match_score": 0
-        },
         {
           "poi_id": 32,
           "poi_name": "Thunder Falls Speedway",
           "match_score": 0
-        },
-        {
-          "poi_id": 60,
-          "poi_name": "Robgoblin Treasure Trove",
-          "match_score": 0
-        },
-        {
-          "poi_id": 69,
-          "poi_name": "Floren Forest",
-          "match_score": 0
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) FRX-33: Settling the Score (FR_Quest:Kart_Driver:_Settling_the_Score, 28df0483) sends the player from Linx to Chase Wheeler at Thunder Falls Speedway (POI 32). Place the spare Linx 10.5 m from Chase on open terrain (Studio: -40.025 m, 9 deg, nearest body 5.8 m), replacing the Wilds centroid. Not a captured transform. The quest-bound Wildwood copy 9500000164 stays put.",
       "source": [
         {
           "kind": "client",
@@ -28320,11 +28334,11 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "startup.json world.points_of_interest id 32 identifies Thunder Falls Speedway. Studio terrain at (-923,1195) is -40.025 m; no captured Linx transform."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) FRX-33: Settling the Score (FR_Quest:Kart_Driver:_Settling_the_Score, 28df0483) sends the player from Linx to Chase Wheeler at Thunder Falls Speedway (POI 32). Place the spare Linx 10.5 m from Chase on open terrain (Studio: -40.025 m, 9 deg, nearest body 5.8 m), replacing the Wilds centroid. Not a captured transform. The quest-bound Wildwood copy 9500000164 stays put."
           }
         ],
         "position_reason": [
@@ -28352,13 +28366,13 @@
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) FRX-33: Settling the Score (FR_Quest:Kart_Driver:_Settling_the_Score, 28df0483) sends the player from Linx to Chase Wheeler at Thunder Falls Speedway (POI 32). Place the spare Linx 10.5 m from Chase on open terrain (Studio: -40.025 m, 9 deg, nearest body 5.8 m), replacing the Wilds centroid. Not a captured transform. The quest-bound Wildwood copy 9500000164 stays put."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) FRX-33: Settling the Score (FR_Quest:Kart_Driver:_Settling_the_Score, 28df0483) sends the player from Linx to Chase Wheeler at Thunder Falls Speedway (POI 32). Place the spare Linx 10.5 m from Chase on open terrain (Studio: -40.025 m, 9 deg, nearest body 5.8 m), replacing the Wilds centroid. Not a captured transform. The quest-bound Wildwood copy 9500000164 stays put."
           }
         ],
         "placement_confidence": [
@@ -28370,7 +28384,7 @@
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) FRX-33: Settling the Score (FR_Quest:Kart_Driver:_Settling_the_Score, 28df0483) sends the player from Linx to Chase Wheeler at Thunder Falls Speedway (POI 32). Place the spare Linx 10.5 m from Chase on open terrain (Studio: -40.025 m, 9 deg, nearest body 5.8 m), replacing the Wilds centroid. Not a captured transform. The quest-bound Wildwood copy 9500000164 stays put."
           }
         ],
         "capture_match": [
@@ -46004,6 +46018,326 @@
       "greeting_string_id": 70733,
       "model_id": 166,
       "model_file_name": "troll_peasant_01.adr"
+    },
+    {
+      "npc_id": 9600000060,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Troy Thistlewing",
+      "name_reason": null,
+      "name_string_id": 385450,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 385450
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Pixie"
+      ],
+      "roles": [
+        "quest_giver"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Wilds North, outside Mugwort’s Hollow."
+      ],
+      "quests_given": [
+        {
+          "quest_id": 3958572,
+          "title": "Double Dare You!",
+          "title_string_id": 90760,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958572
+      ],
+      "quests_given_text": [
+        "Double Dare You!"
+      ],
+      "quests_accepted": [],
+      "quests_accepted_reason": null,
+      "vendor_stock": null,
+      "vendor_stock_reason": null,
+      "services": [],
+      "services_reason": null,
+      "position": [
+        -163.314,
+        8.578051,
+        827.3544
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.8228117650746863,
+        0.0,
+        0.5683139970603216
+      ],
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790.",
+      "heading": -1.932682,
+      "greeting_reason": "385455 is the active dare reminder; no independent greeting identified. The offer and return use 90759 and 90762.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:2463; src/Resources/Npcs.json Id=3790, NameId=385450, model 660 fairy_m_freestyle_11.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 385450 Troy Thistlewing; 90901 names him as the return contact."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Troy_Thistlewing_13b69d23: Pixie quest NPC in Wilds North."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_double_dare_you_3c5241.html: Troy Thistlewing in Wilds North; members scout the whole Hollow."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional key 9600000060 maps the existing Troy spawn 100000003790 to the Wilds quest, without a second actor."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2329 spawnNpcWithGuid(3790, 100000003790); src/Resources/Npcs.json Id=3790."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 385455 is the active dare reminder; no independent greeting identified. The offer and return use 90759 and 90762."
+          }
+        ]
+      }
     },
     {
       "npc_id": 9500000954,

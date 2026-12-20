@@ -371,6 +371,46 @@ impl WireData {
         Some(self.launches.get(template)?.patched(caster, target))
     }
 
+    /// Build one 36/4 draw for all victims. Only the 32-byte CharacterBoneId
+    /// rows repeat; the capture's release timing, speed and model follow them.
+    pub(in crate::encounter) fn projectile(
+        &self, key: &str, caster: u64, targets: impl ExactSizeIterator<Item = u64>,
+        animation: i32, trail: i32, impact: i32,
+    ) -> Option<(i32, Vec<u8>)> {
+        let row = self.launches.get(key)?;
+        let src = &row.hex;
+        let count = targets.len();
+        if !(1..=32).contains(&count) || row.targets != 1 || row.caster_at != [4]
+            || row.target_at != [36] || src.len() < 276 || src[16..20] != 4_i32.to_le_bytes()
+        {
+            return None;
+        }
+        let model_len = crate::le::u32(src, 187)? as usize;
+        if model_len == 0 || src.len() - 276 != model_len {
+            return None;
+        }
+        let mut packet = Vec::with_capacity(src.len() + 32 * (count - 1));
+        packet.extend_from_slice(&src[..4]);
+        packet.extend(caster.to_le_bytes());
+        packet.extend((count as u32).to_le_bytes());
+        for guid in targets {
+            packet.extend_from_slice(&src[16..36]);
+            packet.extend(guid.to_le_bytes());
+            packet.extend_from_slice(&src[44..48]);
+        }
+        let start = packet.len();
+        packet.extend_from_slice(&src[48..]);
+        let launch = &mut packet[start..];
+        launch[8..12].copy_from_slice(&animation.to_le_bytes());
+        launch[26..30].copy_from_slice(&impact.to_le_bytes());
+        launch[70..74].copy_from_slice(&trail.to_le_bytes());
+        // ProjectileParameters repeats the trail and impact after the model name.
+        let fx = 180 + model_len;
+        launch[fx..fx + 4].copy_from_slice(&trail.to_le_bytes());
+        launch[fx + 4..fx + 8].copy_from_slice(&impact.to_le_bytes());
+        Some((row.ability, packet))
+    }
+
     /// 50/1: the reward toast of one kill.
     pub fn kill_toast(&self, defeated: u64, player: u64) -> Option<Vec<u8>> {
         Some(self.kill_toast.as_ref()?.patched(defeated, player))
@@ -410,7 +450,7 @@ impl WireData {
             h.target,
             true,
             i32::try_from(h.max_health).unwrap_or(i32::MAX),
-            i32::try_from(h.health).unwrap_or(i32::MAX),
+            i32::try_from(h.health).unwrap_or(i32::MAX) - i32::try_from(h.overkill).unwrap_or(i32::MAX),
             -dealt,
             h.critical,
         ));

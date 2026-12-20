@@ -5,26 +5,22 @@
   "title_id": 5705,
   "description_id": 15789,
   "icon_id": 668,
-  "difficulty": 2,
+  "difficulty": 3,
   "entry": {
-    "min_combat_level": 3
+    "min_combat_level": 5,
+    "interact": {"npc_guid": 100003000017}
   },
   "place": {
     "zone": 1223,
     "arena": "sg_floren_forest",
-    "arrive": [
-      233.54,
-      -1.08,
-      91.46
-    ],
-    "exit_door": [
-      376.41,
-      11.11,
-      198.88
-    ]
+    "arrive": [459, 11.1, 48],
+    "heading": [-0.866, 0, 0.5],
+    "exit_door": [189, -10.1, 192],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
+    "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -38,364 +34,223 @@
   },
   "kinds": {
     "vile_floren": {
-      "definition_id": 1403701,
-      "name": "Vile Floren",
-      "name_id": 15801,
-      "model_id": 134,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    45229,
-                    45230
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    45229,
-                    45230
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
+      "definition_id": 1403701, "name": "Vile Floren", "name_id": 15801,
+      "model_id": 134, "texture_alias": "Default2", "scale": 1.15, "nameplate": "prominent",
+      "rank": "elite", "max_health": 11500, "damage": 121,
+      "power_up_table": "floren_elite",
+      "behaviour": {"notice": 15, "move_speed": 4.5}
     },
     "withering_floren": {
-      "definition_id": 1403702,
-      "name": "Withering Floren",
-      "name_id": 15961,
-      "model_id": 134,
-      "rank": "normal"
+      "definition_id": 1403702, "name": "Withering Floren", "name_id": 15961,
+      "model_id": 134, "texture_alias": "Default1", "scale": 0.8, "nameplate": "hidden",
+      "rank": "minion", "max_health": 1350, "damage": 75,
+      "behaviour": {"notice": 15, "move_speed": 5.5}
     },
     "twisted_serpent": {
-      "definition_id": 1403703,
-      "name": "Twisted Serpent",
-      "name_id": 15802,
-      "model_id": 180,
-      "rank": "normal"
+      "definition_id": 1403703, "name": "Twisted Serpent", "name_id": 15802,
+      "model_id": 180, "nameplate": "hidden", "rank": "minion", "max_health": 1150, "damage": 75,
+      "behaviour": {"notice": 15, "move_speed": 6.5, "stance": {"move": "chase", "attack": "bite"}}
     },
     "ozymandias": {
-      "definition_id": 1403713,
-      "name": "Ozymandias",
-      "name_id": 16066,
-      "model_id": 39,
-      "rank": "dungeon_boss",
-      "boss": true
+      "definition_id": 1403713, "name": "Ozymandias", "name_id": 16066,
+      "model_id": 39, "rank": "dungeon_boss", "boss": true, "boss_bar_on_hit": true,
+      "nameplate": "hidden", "death_effect_id": 15868,
+      "max_health": 39000, "target_radius": 1.6, "power_up_table": "floren_idol",
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
     },
     "evil_floren": {
-      "definition_id": 1403714,
-      "name": "Evil Floren",
-      "name_id": 45047,
-      "model_id": 134,
-      "rank": "elite"
+      "definition_id": 1403714, "name": "Evil Floren", "name_id": 45047,
+      "model_id": 134, "texture_alias": "Default3", "scale": 1.25, "nameplate": "prominent",
+      "rank": "elite", "max_health": 17500, "damage": 256,
+      "behaviour": {"notice": 17, "move_speed": 5, "chase_limit": 30}
     },
     "great_white_snake": {
-      "definition_id": 1403715,
-      "name": "Great White Snake",
-      "name_id": 45025,
-      "model_id": 180,
-      "rank": "boss"
+      "definition_id": 1403715, "name": "Great White Snake", "name_id": 45025,
+      "model_id": 180, "texture_alias": "snake", "scale": 1.8, "nameplate": "prominent",
+      "rank": "boss", "max_health": 15500, "damage": 121,
+      "power_up_table": "floren_elite",
+      "behaviour": {"notice": 14, "move_speed": 5, "stance": {"move": "chase", "attack": "bite"}}
     },
     "floren_budling": {
-      "definition_id": 1403716,
-      "name": "Floren Budling",
-      "name_id": 130583,
-      "model_id": 4469,
-      "rank": "normal",
-      "side": "ally"
+      "definition_id": 1403716, "name": "Floren Budling", "name_id": 130583,
+      "model_id": 673, "rank": "object", "side": "ally",
+      "interact": {"goal": "bonus", "cursor": 17, "single_use": true}
+    },
+    "snake_statue": {
+      "definition_id": 1403717, "name": "Snake Statue", "name_id": 419555,
+      "model_id": 39, "scale": 0.78, "rank": "object", "nameplate": "prominent",
+      "max_health": 6600, "target_radius": 1.3, "death_effect_id": 15868
+    },
+    "floren_sprout": {
+      "definition_id": 1403718, "name": "Floren Sprout", "name_id": 130592,
+      "model_id": 134, "scale": 0.65, "rank": "normal", "side": "ally", "nameplate": "normal"
+    },
+    "released_floren": {
+      "definition_id": 1403719, "name": "Evil Floren", "name_id": 45047,
+      "model_id": 134, "texture_alias": "Default3", "scale": 1.25, "nameplate": "prominent",
+      "rank": "elite", "side": "ally", "max_health": 17500, "damage": 256
+    },
+    "chest": {
+      "definition_id": 1403720, "name": "Treasure Chest", "name_id": 5091,
+      "model_id": 151, "rank": "object", "side": "ally",
+      "interact": {
+        "cursor": 17, "single_use": true,
+        "chest": {"blocked_text_id": 424598, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 38, "announce_blocked": true, "blocked_while_targeted": true}
+      }
     }
   },
   "actors": {
-    "g1": {
-      "definition": "vile_floren",
-      "at": [
-        269.91,
-        9.99,
-        93.37
-      ],
-      "heading": -1.216,
-      "tags": [
-        "guards"
-      ]
+    "entry_floren_1": {"definition": "withering_floren", "at": [416, 11.1, 75], "heading": 2.1},
+    "entry_floren_2": {"definition": "withering_floren", "at": [413, 11.1, 78], "heading": 2.2},
+    "entry_floren_3": {"definition": "withering_floren", "at": [411, 11.1, 82], "heading": 2.3},
+    "entry_floren_4": {"definition": "withering_floren", "at": [407, 11.1, 77], "heading": 2},
+    "entry_floren_5": {"definition": "withering_floren", "at": [401, 11.1, 83], "heading": 2.1},
+    "entry_floren_6": {"definition": "withering_floren", "at": [415, 11.1, 81], "heading": 2.3},
+    "entry_snake_1": {"definition": "twisted_serpent", "at": [414, 11.1, 71], "heading": 1.9},
+    "entry_snake_2": {"definition": "twisted_serpent", "at": [409, 11.1, 74], "heading": 2},
+    "entry_snake_3": {"definition": "twisted_serpent", "at": [408, 11.1, 80], "heading": 2.1},
+    "bridge_floren_1": {"definition": "withering_floren", "at": [379, 11.1, 89], "heading": 1.9},
+    "bridge_floren_2": {"definition": "withering_floren", "at": [376, 11.1, 93], "heading": 2},
+    "bridge_floren_3": {"definition": "withering_floren", "at": [379, 11.1, 97], "heading": 2.1},
+    "bridge_floren_4": {"definition": "withering_floren", "at": [373, 11.1, 97], "heading": 2.2},
+    "bridge_floren_5": {"definition": "withering_floren", "at": [375, 11.1, 99], "heading": 2.2},
+    "bridge_snake_1": {"definition": "twisted_serpent", "at": [377, 11.1, 86], "heading": 1.8},
+    "bridge_snake_2": {"definition": "twisted_serpent", "at": [372, 11.1, 89], "heading": 1.8},
+    "statue_1": {
+      "definition": "snake_statue", "at": [365, 11, 100], "heading": 2.05,
+      "behaviour": {
+        "mode": "stationary", "notice": 21, "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 1500}}, "if": [{"target_within": 21}, {"tag_alive": {"tag": "brood_1", "max": 1}}], "do": [{"summon": {"kind": "brood_1", "count": 1, "at": "self", "radius": 1.5}}]}]
+      }
     },
-    "g2": {
-      "definition": "withering_floren",
-      "at": [
-        269.65,
-        9.89,
-        90.37
-      ],
-      "heading": -0.961,
-      "tags": [
-        "guards"
-      ]
+    "brood_1_a": {"definition": "twisted_serpent", "at": [365, 11, 100], "dormant": true, "tags": ["brood", "brood_1"]},
+    "brood_1_b": {"definition": "twisted_serpent", "at": [365, 11, 100], "dormant": true, "tags": ["brood", "brood_1"]},
+    "brood_1_c": {"definition": "twisted_serpent", "at": [365, 11, 100], "dormant": true, "tags": ["brood", "brood_1"]},
+    "budling_1": {"definition": "floren_budling", "at": [373, 11.2, 83], "tags": ["captive"]},
+    "sprout_1": {"definition": "floren_sprout", "at": [372, 11.4, 83], "heading": 0.3, "dormant": true},
+
+    "fork_floren_1": {"definition": "withering_floren", "at": [328, 11.1, 113], "heading": 1.9},
+    "fork_floren_2": {"definition": "withering_floren", "at": [324, 11.1, 118], "heading": 2.1},
+    "fork_floren_3": {"definition": "withering_floren", "at": [316, 11.1, 115], "heading": 1.8},
+    "fork_floren_4": {"definition": "withering_floren", "at": [313, 11.6, 125], "heading": 2.1},
+    "fork_snake_1": {"definition": "twisted_serpent", "at": [322, 10.9, 114], "heading": 1.9},
+    "fork_snake_2": {"definition": "twisted_serpent", "at": [318, 11.1, 120], "heading": 2.1},
+    "vile_1": {"definition": "vile_floren", "at": [317, 11.3, 123], "heading": 2.1},
+
+    "grove_floren_1": {"definition": "withering_floren", "at": [287, 16, 156], "heading": 2.5},
+    "grove_floren_2": {"definition": "withering_floren", "at": [284, 15.8, 152], "heading": 2.5},
+    "grove_floren_3": {"definition": "withering_floren", "at": [283, 16, 158], "heading": 2.4},
+    "grove_floren_4": {"definition": "withering_floren", "at": [279, 15.5, 159], "heading": 2.5},
+    "grove_floren_5": {"definition": "withering_floren", "at": [277, 15.7, 162], "heading": 2.4},
+    "grove_snake_1": {"definition": "twisted_serpent", "at": [286, 16, 159], "heading": 2.6},
+    "grove_snake_2": {"definition": "twisted_serpent", "at": [281, 16, 163], "heading": 2.6},
+    "grove_guard_1": {"definition": "withering_floren", "at": [290, 16, 170], "heading": -2.8},
+    "grove_guard_2": {"definition": "withering_floren", "at": [275, 16.1, 174], "heading": 2.8},
+    "grove_snake_3": {"definition": "twisted_serpent", "at": [280, 16.1, 175], "heading": 3},
+    "grove_snake_4": {"definition": "twisted_serpent", "at": [284, 16, 171], "heading": -3},
+    "great_white_snake": {"definition": "great_white_snake", "at": [279, 16.3, 192], "heading": 3},
+    "budling_2": {"definition": "floren_budling", "at": [286, 16.1, 191], "tags": ["captive"]},
+    "sprout_2": {"definition": "floren_sprout", "at": [285, 16.1, 191], "heading": -2.6, "dormant": true},
+
+    "dock_floren_1": {"definition": "withering_floren", "at": [348, 11.1, 168], "heading": -2.4},
+    "dock_floren_2": {"definition": "withering_floren", "at": [352, 11.1, 168], "heading": -2.25},
+    "dock_floren_3": {"definition": "withering_floren", "at": [353, 11.8, 178], "heading": -2.6},
+    "dock_floren_4": {"definition": "withering_floren", "at": [359, 11.3, 173], "heading": -2.2},
+    "dock_floren_5": {"definition": "withering_floren", "at": [362, 11.6, 175], "heading": -2.3},
+    "dock_floren_6": {"definition": "withering_floren", "at": [346, 11.1, 174], "heading": -2.9},
+    "dock_floren_7": {"definition": "withering_floren", "at": [355, 11.1, 166], "heading": -2},
+    "dock_snake_1": {"definition": "twisted_serpent", "at": [349, 11.1, 172], "heading": -2.5},
+    "dock_snake_2": {"definition": "twisted_serpent", "at": [355, 11.2, 173], "heading": -2.3},
+    "dock_snake_3": {"definition": "twisted_serpent", "at": [358, 11.1, 170], "heading": -2.2},
+    "budling_3": {"definition": "floren_budling", "at": [362, 11.5, 183], "tags": ["captive"]},
+    "sprout_3": {"definition": "floren_sprout", "at": [363, 11.5, 183], "heading": -2.2, "dormant": true},
+    "statue_2": {
+      "definition": "snake_statue", "at": [351, 17.027, 198], "heading": -2.75,
+      "behaviour": {
+        "mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 1500}}, "if": [{"target_within": 18}, {"tag_alive": {"tag": "brood_2", "max": 1}}], "do": [{"summon": {"kind": "brood_2", "count": 1, "at": "self", "radius": 1.5}}]}]
+      }
     },
-    "g3": {
-      "definition": "twisted_serpent",
-      "at": [
-        272.91,
-        11.09,
-        90.01
-      ],
-      "heading": -1.07,
-      "tags": [
-        "guards"
-      ]
+    "brood_2_a": {"definition": "twisted_serpent", "at": [351, 17.027, 198], "dormant": true, "tags": ["brood", "brood_2"]},
+    "brood_2_b": {"definition": "twisted_serpent", "at": [351, 17.027, 198], "dormant": true, "tags": ["brood", "brood_2"]},
+    "brood_2_c": {"definition": "twisted_serpent", "at": [351, 17.027, 198], "dormant": true, "tags": ["brood", "brood_2"]},
+    "chest": {"definition": "chest", "at": [383, 16.898, 205], "heading": -1.8},
+    "statue_3": {
+      "definition": "snake_statue", "at": [398, 17.007, 193], "heading": -0.95,
+      "behaviour": {
+        "mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 1500}}, "if": [{"target_within": 18}, {"tag_alive": {"tag": "brood_3", "max": 1}}], "do": [{"summon": {"kind": "brood_3", "count": 1, "at": "self", "radius": 1.5}}]}]
+      }
     },
-    "g4": {
-      "definition": "withering_floren",
-      "at": [
-        298.73,
-        11.27,
-        105.01
-      ],
-      "heading": -1.787,
-      "tags": [
-        "guards"
-      ]
+    "brood_3_a": {"definition": "twisted_serpent", "at": [398, 17.007, 193], "dormant": true, "tags": ["brood", "brood_3"]},
+    "brood_3_b": {"definition": "twisted_serpent", "at": [398, 17.007, 193], "dormant": true, "tags": ["brood", "brood_3"]},
+    "brood_3_c": {"definition": "twisted_serpent", "at": [398, 17.007, 193], "dormant": true, "tags": ["brood", "brood_3"]},
+    "statue_4": {
+      "definition": "snake_statue", "at": [368, 11.1, 213], "heading": 1.45,
+      "behaviour": {
+        "mode": "stationary", "notice": 12, "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 1500}}, "if": [{"target_within": 12}, {"tag_alive": {"tag": "brood_4", "max": 1}}], "do": [{"summon": {"kind": "brood_4", "count": 1, "at": "self", "radius": 1.5}}]}]
+      }
     },
-    "g5": {
-      "definition": "twisted_serpent",
-      "at": [
-        302.38,
-        11.35,
-        105.12
-      ],
-      "heading": -1.727,
-      "tags": [
-        "guards"
-      ]
+    "brood_4_a": {"definition": "twisted_serpent", "at": [368, 11.1, 213], "dormant": true, "tags": ["brood", "brood_4"]},
+    "brood_4_b": {"definition": "twisted_serpent", "at": [368, 11.1, 213], "dormant": true, "tags": ["brood", "brood_4"]},
+    "brood_4_c": {"definition": "twisted_serpent", "at": [368, 11.1, 213], "dormant": true, "tags": ["brood", "brood_4"]},
+
+    "ridge_floren_1": {"definition": "withering_floren", "at": [288, 10.9, 99], "heading": 0.8},
+    "ridge_floren_2": {"definition": "withering_floren", "at": [284, 10.9, 94], "heading": 0.9},
+    "ridge_floren_3": {"definition": "withering_floren", "at": [281, 11.1, 88], "heading": 0.8},
+    "ridge_floren_4": {"definition": "withering_floren", "at": [273, 11.1, 98], "heading": 1.1},
+    "ridge_floren_5": {"definition": "withering_floren", "at": [269, 9.6, 91], "heading": 1.1},
+    "ridge_snake_1": {"definition": "twisted_serpent", "at": [286, 10.7, 96], "heading": 0.9},
+    "ridge_snake_2": {"definition": "twisted_serpent", "at": [277, 11.1, 95], "heading": 1.1},
+    "ridge_snake_3": {"definition": "twisted_serpent", "at": [271, 10.5, 94], "heading": 1.3},
+    "spur_floren": {"definition": "withering_floren", "at": [246, 6.8, 123], "heading": 0.5},
+    "spur_snake": {"definition": "twisted_serpent", "at": [246, 5.8, 120], "heading": 0.5},
+    "vale_floren_1": {"definition": "withering_floren", "at": [253, 7, 88], "heading": 1.4},
+    "vale_floren_2": {"definition": "withering_floren", "at": [251, 5.4, 95], "heading": 1.7},
+    "vale_floren_3": {"definition": "withering_floren", "at": [245, 2.9, 91], "heading": 1.5},
+    "vale_floren_4": {"definition": "withering_floren", "at": [241, 2.7, 84], "heading": 1.35},
+    "vale_floren_5": {"definition": "withering_floren", "at": [240, 0.5, 97], "heading": 1.8},
+    "vale_floren_6": {"definition": "withering_floren", "at": [237, -0.4, 94], "heading": 1.7},
+    "vale_floren_7": {"definition": "withering_floren", "at": [233, -0.5, 100], "heading": 1.85},
+    "vale_snake_1": {"definition": "twisted_serpent", "at": [247, 4, 94], "heading": 1.7},
+    "vale_snake_2": {"definition": "twisted_serpent", "at": [238, 1.1, 88], "heading": 1.35},
+    "vale_snake_3": {"definition": "twisted_serpent", "at": [235, -0.1, 98], "heading": 1.75},
+    "vale_snake_4": {"definition": "twisted_serpent", "at": [228, -1.6, 105], "heading": 2.1},
+    "vile_2": {"definition": "vile_floren", "at": [222, -2.8, 101], "heading": 2},
+    "budling_4": {"definition": "floren_budling", "at": [213, -3.1, 102], "tags": ["captive"]},
+    "sprout_4": {"definition": "floren_sprout", "at": [214, -3.2, 102], "heading": 1.8, "dormant": true},
+
+    "path_floren_1": {"definition": "withering_floren", "at": [207, -6.9, 121], "heading": 2.5},
+    "path_floren_2": {"definition": "withering_floren", "at": [205, -8.1, 126], "heading": 2.6},
+    "path_floren_3": {"definition": "withering_floren", "at": [202, -9.7, 133], "heading": 2.7},
+    "path_floren_4": {"definition": "withering_floren", "at": [200, -11.8, 142], "heading": 2.85},
+    "path_floren_5": {"definition": "withering_floren", "at": [196, -13.1, 151], "heading": 2.8},
+    "path_floren_6": {"definition": "withering_floren", "at": [197, -13.4, 156], "heading": 2.95},
+    "path_floren_7": {"definition": "withering_floren", "at": [194, -13.5, 154], "heading": 2.85},
+    "path_snake_1": {"definition": "twisted_serpent", "at": [205, -7.3, 123], "heading": 2.6},
+    "path_snake_2": {"definition": "twisted_serpent", "at": [201, -10.8, 137], "heading": 2.75},
+    "path_snake_3": {"definition": "twisted_serpent", "at": [200, -13, 148], "heading": 2.9},
+    "path_snake_4": {"definition": "twisted_serpent", "at": [194, -13.8, 157], "heading": 2.75},
+    "statue_5": {
+      "definition": "snake_statue", "at": [191, -14.9, 165], "heading": 2.9,
+      "behaviour": {
+        "mode": "stationary", "notice": 21, "stance": {"move": "hold", "attack": null},
+        "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 1500}}, "if": [{"target_within": 21}, {"tag_alive": {"tag": "brood_5", "max": 1}}], "do": [{"summon": {"kind": "brood_5", "count": 1, "at": "self", "radius": 1.5}}]}]
+      }
     },
-    "g6": {
-      "definition": "great_white_snake",
-      "at": [
-        295.1,
-        11.08,
-        102.01
-      ],
-      "heading": -1.232,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g7": {
-      "definition": "twisted_serpent",
-      "at": [
-        328.13,
-        10.14,
-        137.29
-      ],
-      "heading": -2.1,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g8": {
-      "definition": "vile_floren",
-      "at": [
-        331.76,
-        9.05,
-        142.52
-      ],
-      "heading": -2.285,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g9": {
-      "definition": "withering_floren",
-      "at": [
-        324.67,
-        11.11,
-        132.64
-      ],
-      "heading": -1.489,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g10": {
-      "definition": "vile_floren",
-      "at": [
-        353.25,
-        11.17,
-        172.97
-      ],
-      "heading": 0.0,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g11": {
-      "definition": "withering_floren",
-      "at": [
-        349.97,
-        11.11,
-        171.01
-      ],
-      "heading": 1.032,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g12": {
-      "definition": "twisted_serpent",
-      "at": [
-        357.41,
-        11.27,
-        172.61
-      ],
-      "heading": -1.485,
-      "tags": [
-        "guards"
-      ]
-    },
-    "boss": {
-      "definition": "ozymandias",
-      "at": [
-        373.36,
-        11.11,
-        193.41
-      ],
-      "heading": -2.078,
-      "boss": true,
-      "dormant": true,
-      "scale": 1.7
-    },
-    "evil_1": {
-      "definition": "evil_floren",
-      "at": [
-        370.86,
-        11.11,
-        190.91
-      ],
-      "heading": -2.078,
-      "tags": [
-        "guards"
-      ]
-    },
-    "budling_1": {
-      "definition": "floren_budling",
-      "at": [
-        269.65,
-        9.89,
-        87.87
-      ],
-      "heading": -0.961,
-      "tags": [
-        "captive",
-        "budling_1"
-      ]
-    },
-    "budling_2": {
-      "definition": "floren_budling",
-      "at": [
-        298.73,
-        11.27,
-        107.51
-      ],
-      "heading": -1.787,
-      "tags": [
-        "captive",
-        "budling_2"
-      ]
-    },
-    "budling_3": {
-      "definition": "floren_budling",
-      "at": [
-        322.17,
-        11.11,
-        132.64
-      ],
-      "heading": -1.489,
-      "tags": [
-        "captive",
-        "budling_3"
-      ]
-    },
-    "budling_4": {
-      "definition": "floren_budling",
-      "at": [
-        347.47,
-        11.11,
-        171.01
-      ],
-      "heading": 1.032,
-      "tags": [
-        "captive",
-        "budling_4"
-      ]
+    "brood_5_a": {"definition": "twisted_serpent", "at": [191, -14.9, 165], "dormant": true, "tags": ["brood", "brood_5"]},
+    "brood_5_b": {"definition": "twisted_serpent", "at": [191, -14.9, 165], "dormant": true, "tags": ["brood", "brood_5"]},
+    "brood_5_c": {"definition": "twisted_serpent", "at": [191, -14.9, 165], "dormant": true, "tags": ["brood", "brood_5"]},
+    "boss": {"definition": "ozymandias", "at": [183, -9.1, 205], "heading": 2.98},
+    "evil_1": {"definition": "evil_floren", "at": [185, -9.6, 202], "heading": 3},
+    "freed_floren": {
+      "definition": "released_floren", "at": [180, -9, 206], "heading": 1.893, "dormant": true,
+      "assist": {"target": "boss", "interval_ms": 2000, "reach": 4, "animation": 1001}
     }
   },
-  "points": {
-    "w1": [
-      [
-        376.08,
-        11.11,
-        195.05
-      ],
-      [
-        370.39,
-        11.11,
-        190.95
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "tag_dead": {
-          "tag": "guards",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "withering_floren",
-          "count": 1,
-          "at": "w1"
-        },
-        {
-          "definition": "vile_floren",
-          "count": 1,
-          "at": "w1"
-        }
-      ]
-    }
-  ],
+  "points": {"altar": [[183, -9.1, 205]]},
+  "waves": [],
   "objectives": [
     {
       "id": "main",
@@ -408,7 +263,7 @@
     },
     {
       "id": "bonus",
-      "kind": "free",
+      "kind": "destroy",
       "text_id": 130589,
       "target": {
         "tag": "captive"
@@ -418,28 +273,71 @@
     }
   ],
   "script": [
-    {
-      "id": "boss_in",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ]
-    }
+    {"id": "rescue_1", "when": {"talked": {"tag": "actor:budling_1"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:sprout_1"}},
+      {"on": "actor:sprout_1", "say": {"text_id": 130572, "how": "bubble"}, "wait_ms": 300},
+      {"on": "actor:sprout_1", "leave": {}, "wait_ms": 3500}
+    ]},
+    {"id": "rescue_2", "when": {"talked": {"tag": "actor:budling_2"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:sprout_2"}},
+      {"on": "actor:sprout_2", "say": {"text_id": 130572, "how": "bubble"}, "wait_ms": 300},
+      {"on": "actor:sprout_2", "leave": {}, "wait_ms": 3500}
+    ]},
+    {"id": "rescue_3", "when": {"talked": {"tag": "actor:budling_3"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:sprout_3"}},
+      {"on": "actor:sprout_3", "say": {"text_id": 130572, "how": "bubble"}, "wait_ms": 300},
+      {"on": "actor:sprout_3", "leave": {}, "wait_ms": 3500}
+    ]},
+    {"id": "rescue_4", "when": {"talked": {"tag": "actor:budling_4"}}, "once": true, "do": [
+      {"wake": {"tag": "actor:sprout_4"}},
+      {"on": "actor:sprout_4", "say": {"text_id": 130572, "how": "bubble"}, "wait_ms": 300},
+      {"on": "actor:sprout_4", "leave": {}, "wait_ms": 3500}
+    ]},
+    {"id": "command", "when": {"player_within": {"point": "altar", "m": 22}}, "once": true, "do": [
+      {"on": "actor:boss", "animation": {"id": 3101}},
+      {"on": "actor:boss", "say": {"text_id": 45229, "how": "red"}},
+      {"on": "actor:evil_1", "say": {"text_id": 45230, "how": "green"}, "wait_ms": 2600}
+    ]},
+    {"id": "break_curse", "when": {"health_below": {"tag": "actor:evil_1", "pct": 20}}, "once": true, "do": [
+      {"on": "actor:evil_1", "leave": {}},
+      {"signal": {"name": "curse_broken"}}
+    ]},
+    {"id": "break_curse_lethal", "when": {"died": {"tag": "actor:evil_1"}}, "once": true, "do": [
+      {"signal": {"name": "curse_broken"}}
+    ]},
+    {"id": "turn_on_idol", "when": {"signal": {"name": "curse_broken"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [
+      {"wake": {"tag": "actor:freed_floren"}},
+      {"on": "actor:freed_floren", "say": {"text_id": 45231, "how": "bubble"}, "wait_ms": 300}
+    ]},
+    {"id": "bargain", "when": {"health_below": {"tag": "actor:boss", "pct": 70}}, "once": true, "do": [
+      {"on": "actor:boss", "animation": {"id": 3101}},
+      {"on": "actor:boss", "say": {"text_id": 45335, "how": "red"}}
+    ]},
+    {"id": "excuse", "when": {"health_below": {"tag": "actor:boss", "pct": 46}}, "once": true, "do": [
+      {"on": "actor:boss", "animation": {"id": 3101}},
+      {"on": "actor:boss", "say": {"text_id": 45336, "how": "red"}}
+    ]},
+    {"id": "taunt", "when": {"health_below": {"tag": "actor:boss", "pct": 29}}, "once": true, "do": [
+      {"on": "actor:boss", "animation": {"id": 3101}},
+      {"on": "actor:boss", "say": {"text_id": 45338, "how": "red"}}
+    ]},
+    {"id": "thanks", "when": {"died": {"tag": "actor:boss"}}, "once": true, "do": [
+      {"on": "actor:evil_1", "leave": {}},
+      {"wake": {"tag": "actor:freed_floren"}},
+      {"on": "actor:freed_floren", "animation": {"id": 3101}, "wait_ms": 1000},
+      {"on": "actor:freed_floren", "say": {"text_id": 386219, "how": "green"}},
+      {"on": "actor:freed_floren", "leave": {}, "wait_ms": 6000}
+    ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 192,
     "wheel": [
+      {"item_id": 75760, "name_id": 132768, "icon_id": 2397, "job": 35},
+      {"item_id": 75881, "name_id": 132889, "icon_id": 5001, "job": 43},
+      {"item_id": 76106, "name_id": 133114, "icon_id": 3563, "job": 11},
+      {"item_id": 76236, "name_id": 133244, "icon_id": 5393, "job": 2},
+      {"item_id": 76346, "name_id": 133354, "icon_id": 5452, "job": 32},
       {"item_id": 75099, "name_id": 131983, "icon_id": 3217, "job": 2},
       {"item_id": 75421, "name_id": 131165, "icon_id": 3721, "job": 2},
       {"item_id": 75377, "name_id": 131121, "icon_id": 549, "job": 2},
@@ -461,36 +359,32 @@
       {"item_id": 10482, "name_id": 6666, "icon_id": 973}
     ],
     "drops": [],
-    "wheel_coins": 1
+    "wheel_coins": 54,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761],
+      "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882],
+      "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
+      "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
+      "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347],
+      "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425]
+    }
   },
   "source": [
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 24: scene sg_floren_forest, 4 groups standing at the start, 1 coming later, the boss Blighted Floren last; every spot is the fork's."
-    },
-    {
-      "kind": "client",
-      "evidence": "Card: Global.Text 5705, 15789, icon 668 (the fork battle's own ids)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sg_floren_forest needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 14037*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 1 later group(s) of the fork come as waves at their own spots: the first when the guards are down, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the boss falls; the boss waits, dormant, for the waves. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/floren_forest.json, its notes page and the fork battle; under the id (14037) quests name."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Floren Forest' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Floren_Forest.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."},
-    {"kind": "wiki", "evidence": "L1232 (testers' notes A52): the battle page's primary goal is 'Defeat Ozymandias!' (lab/references/fanbyte-battles-20261112/FR_Place_Floren_Forest.html), bonus 'Rescue the Floren Budlings! - 0/4'; FR_Mob:Ozymandias, a Stone Head boss 'all the way down the right hand path, hiding behind a barrier' / 'At the end of the dungeon with the Evil Floren'; the mobs category: Evil Floren, Floren Sprout, Flowerchild, Great White Snake, Ozymandias, Twisted Serpent, Withered Floren"},
-    {"kind": "client", "evidence": "L1232: names Global.Text 16066 'Ozymandias', 45047 'Evil Floren', 45025 'Great White Snake', 130583 'Floren Budling', bonus 130589 'Rescue the Floren Budlings!'; models 39 tikihead_m_ozymandias.adr, 134 floren.adr, 180 snake.adr, 4469 floren_m_baby.adr; the guide (notes/Build Guides/Content/Dungeons/Floren Forest.md) names the Great White Snake the mini-boss"},
-    {"kind": "reconstructed", "evidence": "(R) L1232: no video shows the fight. The boss Blighted Floren (the fork's) is Ozymandias at its spot; the middle group's Vile Floren (g6) is the Great White Snake; one Evil Floren stands 3.5 m from the boss among the guards; the 4 Budlings stand 2.5 m from a guard in each group (the snake's white skin and the boss's barrier are not reproduced)"}
+    {"kind": "client", "evidence": "dungeons/floren_forest.json: Requirements > Combat job level (client and wiki) gives a minimum of 5. Games activity 40 shows difficulty 2; that display value is not the entry requirement."},
+    {"kind": "video", "evidence": "VbNvSzewTdI 0–46s: five lives, defeat Ozymandias and rescue 0/4 from entry. Two groups of orange Floren and small yellow serpents lead to a carved stone Snake Statue, serpents and smoke. 54–86s: across the bridge, green Vile Floren amid the pack, 38 coins. 98–134s: grove pack, two flanking Floren, pale Great White Snake with its own plate, 38 coins, then a Floren Sprout thanking the player and 1/4."},
+    {"kind": "video", "evidence": "VbNvSzewTdI 144–226s: rope bridge to another mixed pack, Snake Statues on the ramp, on the far deck and below the planks. 232–248s: Warrior Materials below and Treasure Chest on deck. Slw-Evjfgds 46–110s takes this branch first; chest prompts at 78, 88, 102–110s on the same bend. Great White Snake at 126–142s. Slw-Evjfgds 146–184s takes the connecting trail, then doubles back up the other spur."},
+    {"kind": "video", "evidence": "VbNvSzewTdI 266–310s: downhill groups, second Vile Floren, 38 coins. 312–314s: use the Floren Budling mound (X/click); a green Floren Sprout speaks and the counter reaches 2/4. 316–340s: mixed packs and a fifth Snake Statue on the road. Slw-Evjfgds 190–206s shows this approach too."},
+    {"kind": "video", "evidence": "VbNvSzewTdI 342–350s: idol and Evil Floren both present; red order and green reply, boss bar on hit. 356/368s: 256 hits; the stationary idol already loses health. 374–378s: low Evil Floren bar becomes full, same name, bubble about release. 380–400s: turns and swings at the idol (382/384/386/388s); boss lines at 368/382/390s. 402–412s: main completes, 250 coins, green thanks, exit marker with 2/4 and enemies left. Slw-Evjfgds 210–246s corroborates the turn and exit."},
+    {"kind": "video", "evidence": "Slw-Evjfgds 4–12s: five orange Floren abreast, three serpents among them and another Floren farther down the path. 46–48s: seven orange Floren and three serpents between the rope bridge and the dock ramp before the strikes land. No persistent plates on either pack. Statues (16, 22s), Vile Floren (34s), Great White Snake (136s) and Evil Floren (210s) have green bars and names; the idol does not show a second plate."},
+    {"kind": "video", "evidence": "2cKVOrWqWQU 138–144s: partially depleted Evil Floren bar shortly before Ozymandias falls in smoke at 146s. 148–158s: Investigate the idol, full green Floren bar, thanks, Return to Sakka and exit. WAuFAJdCCo4 312–362s: group rushes past the entrance, first bridge and downhill packs; 354s cloud and 125 coins, main checked with 0/4, green thanks and door amid enemies."},
+    {"kind": "client", "evidence": "AnimationTypes.xml 3101 emo_talk_basic: tikihead_m_ozymandias.adr and floren.adr bind their own talk clips. ActorCompositeEffectDefinitions.xml 15868 maps to emitter 21225 on COG (present in tikihead_m_ozymandias.dsk); rocks-smoke_brown_exp_sph_med_short_w.xml emits rock and smoke puffs without the leaves and dirt of snake-despawn."},
+    {"kind": "reconstructed", "evidence": "(R) Opening and dock formations use Slw-Evjfgds silhouettes, not proof of identical counts across versions. Extra positions approximate the front rank, road centre and dock flanks on zone 1223 terrain. Use native plates, talk motion with the spoken lines and a shared rock burst for the smoke at Slw-Evjfgds 26/66/84/96/204/236s. Clip timing, particle ID and plate settings inferred. If the idol falls first, release the same ally for the farewell without requiring an assist. Group and older-run coin differences are unresolved."},
+    {"kind": "client", "evidence": "Global.Text 5705/15789 (card, icon 668), 16507/130589 (goals), 15801/15961/15802/16066/45047/45025/130583/419555/130592 (actors), 130572, 45229–45231, 45335/45336/45338 and 386219 (speech). Models.txt: 134 floren.adr (Default1 autumn, Default2 swamp, Default3 briarwood), 180 snake.adr (snake alias uses snake_02.dds), 39 tikihead_m_ozymandias.adr, 673 sg_dirt_mound_01.adr."},
+    {"kind": "wiki", "evidence": "Cached FR Place:Floren Forest (FR_Place_Floren_Forest_008420e6.html): Tier 3, five KOs, four rescues; damaging Evil Floren turns it against the idol. Floren Forest guide: level 5 gate, 192 stars or less, 54 wheel coins, per-job wheel and bonus sets. FR Mob:Floren Sprout describes the dirt hiding spot."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14037 retains quest 3110017 and uses the matching entrances.json gate. Registered the two runs' minimaps to sg_floren_forest_Tile textures (about 0.94 px/m, up is +X, right is +Z); estimated packs from red clusters, not individual spawn captures. Heights use zone_1223.hgt/.obs including both deck levels. Counts, facing, scales, trigger distances, exit use, exact points and off-camera mounds 1 and 3 are estimates. The untracked Warrior Materials pickup is not the chest."},
+    {"kind": "reconstructed", "evidence": "(R) The scene sg_floren_forest needs one native load with this roster. Matched skins visually. The statues have the idol's face, not the egg nest of model 1937. Three serpents per statue (two alive at a time), smoke effect, bite, health, damage, notice and speeds approximate the swarms, 75 hits, 488/776 attacks and bar changes. No separate barrier or autonomous idol strike established; neither detour nor a full clear is required."},
+    {"kind": "reconstructed", "evidence": "(R) Use consumes each mound once, briefly drawing the speaking Sprout. The curse breaks below 20% or on an overkill; a fresh allied copy appears 3.16 m from the idol. Its 256 damage borrows the hostile hit, 2 s melee, animation 1001 and 4 m reach estimate the swings, not isolated damage reads. Dialogue thresholds, timing and departures approximate the footage; the ally leaves rather than pathing to the exit."},
+    {"kind": "reconstructed", "evidence": "(R) Use the later run's 38/250 coin pickups without duplicating them at results. Chest pays the same estimated 38. Use the guide's star ceiling as fixed XP, not the wiki's 195 total. Wheel and four-rescue gear drawn from release/item-table.json and the named sets; unisex gear only. The Wizard alternative (76423 Practitioner Slacks for boys or 76424 Skirt for girls) requires a fit-aware wheel. No exact drop odds or native parity claimed."}
   ]
 }

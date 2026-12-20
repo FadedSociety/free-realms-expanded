@@ -143,6 +143,7 @@ ID_TAGS = {
 
 # Flagged rows that stay all year, by name or model file, with the reason.
 YEAR_ROUND = {
+    "Akari the Ghost": "the year-round Lakeshore contact in The First Shard (3958601), not a Halloween spawn",
     "Madam Zelda": "the Card Duelist trainer: she gives the year-round Card Duelist quests (3040053-3040058) beside the two Halloween starters, so she stands all year",
     "Graveyard Wraith": "the boss of the Cursed Graveyard battle and of Brawler: Graveyard Grumble, both year-round",
     "Ghost Dwarf": "the ghosts of the old dwarven miners, a year-round Blackspore enemy kind",
@@ -168,6 +169,9 @@ MODEL_YEAR_ROUND = {
 }
 # Node pickups decided by the quests that collect them; a pool no event quest owns stays.
 NODE_YEAR_ROUND = {
+    "quest-cray-eggs-q3090030": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs",
+    "quest-eggs-q3957859": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs",
+    "quest-small-spider-egg": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs",
     "quest-cart-2-2": "picked up for the year-round Kart Driver: Guest of Honor (3080013)",
     "quest-blossom": "picked up for the year-round Grave Blossoms (3955608)",
     "quest-treats": "picked up for the year-round Pookie's Treats (3951364)",
@@ -175,6 +179,8 @@ NODE_YEAR_ROUND = {
     "quest-ingredient": "picked up for the year-round Chef: Harvest Hiccup! (3050017)",
 }
 ENTRANCE_YEAR_ROUND = {
+    "bergram_stumpfinger_s_ghost": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)",
+    "ambushed": "A Toppled Snowman, the starter of Ambushed!, a year-round Snowhill battle (fight 14096; its wiki page files it under Tier 5 Battles and Snowhill Places, no event category); Snowhill's toppled snowmen stand all year (npc_spawns_extra 100000033599)",
     "cursed_graveyard": "a year-round Blackspore Swamp battle (the Games window lists it; no event page names it)",
 }
 
@@ -224,7 +230,12 @@ class Doc:
                 out = out.replace(old, new)
             return out
         out = json.dumps(self.data, indent=2, ensure_ascii=False) + "\n"
-        return out.replace("\n", "\r\n") if self.crlf else out
+        if self.crlf:
+            out = out.replace("\n", "\r\n")
+        # Preserve hand-formatted positions and blank lines on an unchanged map.
+        if out != self.raw and self.data == json.loads(self.raw):
+            return self.raw
+        return out
 
 
 def put(row, key, value, after=None):

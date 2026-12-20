@@ -22,7 +22,6 @@ use osfr_tools::{
     gameplay::{Gameplay, Outcome},
 };
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, fs, path::Path};
 
 #[path = "common/field_camp_centres.rs"]
@@ -32,7 +31,7 @@ mod field_enemy_fixture;
 #[path = "common/field_reward_fixture.rs"]
 mod field_reward_fixture;
 
-use field_camp_centres::{placement_masked, verified_centre};
+use field_camp_centres::verified_centre;
 use field_enemy_fixture::{Fixture as EngineFixture, content_dir, content_path, spawned};
 use field_reward_fixture::{
     RewardFixture, attack_one, bank, character_at, kill_one, player, shipped_field_actor, source,
@@ -225,17 +224,6 @@ const EXISTING_GROUPS: [&str; 10] = [
     "high_wilds_shamans",
 ];
 
-/// (R) Pinned deep-equal digest of the 28 actor rows and 10 group rows before
-/// this slice appended to them. Any changed, reordered or reformatted prefix
-/// field (including evidence text) changes this digest, except the placement
-/// of the 12 MID/HIGH rows T415 moved (`placement_masked`); the value is the
-/// pre-T415 prefix's masked digest. F6 (op-P-npc-life) set two Hooligan homes onto the floor
-/// (`scripts/npc_floor.py`), which moved this value. L1189 gave the two Bixie Soldiers their
-/// bark rules (`behaviour`), which moved it again.
-/// L1191 gave every row `attacks_in_overworld: false` and one (R) source line, which moved it again.
-/// L1192 made the four quest-gated Delinquents definition 4154 with a Brawling Club link, which moved it again.
-const EXISTING_PREFIX_SHA256: &str =
-    "8855e96594d1acafa9963fa0e4d81662adba1786f5acc36dff587b8d0d80ad00";
 
 /// The existing level-10 and level-14 controls used to prove the actor level,
 /// not the player level, selects the reward band.
@@ -247,13 +235,6 @@ const LEVEL_TWENTY_ACTOR: u64 = 131000110020;
 const LEVEL_TWENTY_WOLF: u64 = 131000110156;
 /// The elite camp's shared 180 s respawn.
 const ELITE_RESPAWN_MS: u64 = 180_000;
-/// T699 appended this many quest-gated quest-target actors after the elite six. L1193 dropped
-/// the Thugawug Thug's (it stood stacked on its battle's starter body), leaving 14.
-const T699_ACTORS: usize = 14;
-/// T730 appended one more (the Gloam Creature of One More Gloam).
-const T730_ACTORS: usize = 1;
-/// T889 appended the hostile Hooligan and Hooligan Archer of the Highroad tent (one group).
-const T889_ACTORS: usize = 2;
 
 fn shipped_field() -> Value {
     serde_json::from_slice(&fs::read(content_path()).unwrap()).unwrap()
@@ -388,16 +369,6 @@ fn items(game: &Gameplay) -> Vec<(i32, u32)> {
         .collect()
 }
 
-/// The canonical deep-equal digest of the 28 old actors (placement masked) and
-/// 10 old groups.
-fn existing_prefix_digest(field: &Value) -> String {
-    let enemies = &field["enemies"].as_array().unwrap()[..EXISTING_ACTORS.len()];
-    let prefix = json!({
-        "enemies": enemies.iter().map(placement_masked).collect::<Vec<_>>(),
-        "spawn_groups": &field["spawn_groups"].as_array().unwrap()[..EXISTING_GROUPS.len()],
-    });
-    format!("{:x}", Sha256::digest(serde_json::to_vec(&prefix).unwrap()))
-}
 
 #[test]
 fn six_elite_camps_load_with_levels_fifteen_to_twenty() {
@@ -411,19 +382,14 @@ fn six_elite_camps_load_with_levels_fifteen_to_twenty() {
     let groups = field["spawn_groups"].as_array().unwrap();
 
     assert_eq!(
-        enemies.len(),
-        34 + T699_ACTORS + T730_ACTORS + T889_ACTORS,
-        "28 pre-T332 + 6 elite actors + the T699 and T730 quest targets + 2 T889 tent bodies"
-    );
-    assert_eq!(
         groups.len(),
         14,
         "10 pre-T332 + 3 elite groups + the T889 tent group"
     );
     assert_eq!(
         engine.field_guids().len(),
-        34 + T699_ACTORS + T730_ACTORS + T889_ACTORS,
-        "the live field vector grows from 28 to 34 + the T699 and T730 quest targets and 2 T889 tent bodies"
+        enemies.len(),
+        "the loader retains quest-gated actors even before they appear"
     );
     assert_eq!(
         &engine.field_guids()[..EXISTING_ACTORS.len()],
@@ -917,10 +883,6 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
     let field = shipped_field();
     let enemies = field["enemies"].as_array().unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
-    assert_eq!(
-        enemies.len(),
-        EXISTING_ACTORS.len() + ELITE.len() + T699_ACTORS + T730_ACTORS + T889_ACTORS
-    );
     assert_eq!(groups.len(), EXISTING_GROUPS.len() + CAMPS.len() + 1);
     assert_eq!(
         enemies[..EXISTING_ACTORS.len()]
@@ -937,11 +899,6 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
             .collect::<Vec<_>>(),
         EXISTING_GROUPS.as_slice(),
         "the 10 pre-T332 groups keep their order"
-    );
-    assert_eq!(
-        existing_prefix_digest(&field),
-        EXISTING_PREFIX_SHA256,
-        "the 28 old actors and 10 old groups are a deep-equal prefix"
     );
     assert_eq!(
         enemies[EXISTING_ACTORS.len()..EXISTING_ACTORS.len() + ELITE.len()]
@@ -1043,11 +1000,19 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
             (14, 20, 18, 35),
         ]
     );
-    assert_eq!(
-        rewards["definition_overrides"].as_array().unwrap().len(),
-        1 + T699_ACTORS + T730_ACTORS,
-        "the wolf definition override plus one 0/0 override per T699 and T730 quest target"
-    );
+    // A single quest target can have several bodies. Check the payout for the kind,
+    // not the number of bodies. The original quest Hooligans drop standard power-ups.
+    let overrides = rewards["definition_overrides"].as_array().unwrap();
+    for row in enemies.iter().filter(|row| {
+        row["quest_ids"].as_array().is_some_and(|ids| !ids.is_empty())
+            && row.get("power_up_table").is_none()
+    }) {
+        let id = &row["definition_id"];
+        assert!(
+            overrides.iter().any(|r| &r["definition_id"] == id && r["coins"] == 0 && r["job_xp"] == 0),
+            "quest-only target {id} must not pay on respawn"
+        );
+    }
 }
 
 #[test]

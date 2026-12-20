@@ -14,7 +14,7 @@ use std::{
 /// Items one code may hold (Sanctuary's `MaxItems`).
 pub const MAX_ITEMS: usize = 8;
 /// (R) Bounds the file read into memory.
-const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
+pub(crate) const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -80,8 +80,16 @@ impl Codes {
 
     /// Whole-file replace (`character_store::replace_bytes`), so a crash leaves the old file or the new one.
     pub fn save(&self, path: &Path) -> io::Result<()> {
+        crate::gifts::claim::ensure_clear(path)?;
+        crate::character_store::replace_bytes(path, &self.encoded()?)
+    }
+
+    pub(crate) fn encoded(&self) -> io::Result<Vec<u8>> {
         let bytes = serde_json::to_vec_pretty(self).map_err(io::Error::other)?;
-        crate::character_store::replace_bytes(path, &bytes)
+        if bytes.len() as u64 > MAX_FILE_BYTES {
+            return Err(io::Error::other("redeem codes file too large"));
+        }
+        Ok(bytes)
     }
 
     /// [`Self::redeem`] for `account`'s character: a code bound to another account is refused
@@ -94,11 +102,7 @@ impl Codes {
         member: bool,
         today: i64,
     ) -> Result<(u32, Vec<(i32, u32)>), &'static str> {
-        let bound = self.codes.get(&normalize(code)).and_then(|c| c.bound);
-        if bound.is_some_and(|owner| owner != account) {
-            return Err("That code belongs to someone else.");
-        }
-        self.redeem(code, character, member, today)
+        self.record(code, character, Some(account), member, today)
     }
 
     /// Check a player's code and record the use; the grant is the caller's.
@@ -109,11 +113,27 @@ impl Codes {
         member: bool,
         today: i64,
     ) -> Result<(u32, Vec<(i32, u32)>), &'static str> {
+        self.record(code, character, None, member, today)
+    }
+
+    fn record(
+        &mut self,
+        code: &str,
+        character: u64,
+        account: Option<u64>,
+        member: bool,
+        today: i64,
+    ) -> Result<(u32, Vec<(i32, u32)>), &'static str> {
         let code = self
             .codes
             .get_mut(&normalize(code))
-            .filter(|c| c.enabled)
             .ok_or("That code is not valid.")?;
+        if code.bound.is_some() && code.bound != account {
+            return Err("That code belongs to someone else.");
+        }
+        if !code.enabled || (code.coins == 0 && code.items.is_empty()) {
+            return Err("That code is not valid.");
+        }
         if code.starts.is_some_and(|day| today < day) {
             return Err("That code is not active yet.");
         }
@@ -123,11 +143,11 @@ impl Codes {
         if code.members && !member {
             return Err("That code is for members.");
         }
-        if code.max_uses > 0 && code.uses >= code.max_uses {
+        if code.uses == u32::MAX || (code.max_uses > 0 && code.uses >= code.max_uses) {
             return Err("That code has been used up.");
         }
         let mine = code.redeemed.entry(character).or_default();
-        if code.per_character > 0 && *mine >= code.per_character {
+        if *mine == u32::MAX || (code.per_character > 0 && *mine >= code.per_character) {
             return Err("You already redeemed that code.");
         }
         *mine += 1;
@@ -366,6 +386,25 @@ pub fn date(days: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn frx_268_account_binding_is_required_even_on_the_standalone_path() {
+        let mut codes = Codes::default();
+        codes.codes.insert("EVENT".into(), Code {
+            bound: Some(7),
+            enabled: true,
+            coins: 10,
+            per_character: 1,
+            ..Code::default()
+        });
+        assert!(codes.redeem("event", 71, false, 0).is_err());
+        assert!(codes.redeem_for("event", 71, 8, false, 0).is_err());
+        assert_eq!(codes.codes["EVENT"].uses, 0);
+        assert_eq!(codes.redeem_for("event", 71, 7, false, 0), Ok((10, vec![])));
+        assert!(codes.redeem_for("event", 71, 7, false, 0).is_err());
+        assert_eq!(codes.redeem_for("event", 72, 7, false, 0), Ok((10, vec![])));
+        assert_eq!(codes.codes["EVENT"].uses, 2);
+    }
 
     #[test]
     fn codes_check_limits_dates_and_membership_and_record_each_use() {

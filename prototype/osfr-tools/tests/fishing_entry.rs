@@ -3,12 +3,13 @@
 //! everywhere; `gateway_route` needs a playtest bundle (see its ignore reason).
 
 use osfr_tools::{
-    fishing::{Handle, Phase, ServerPacket, Sub},
+    fishing::{Handle, Phase, ResultBody, ServerPacket, Sub, Vec4},
     fishing_service::{
         Change, EntryDenied, FISHERMAN_PROFILE, FishingService, FishingSpots, MAX_SESSIONS,
     },
     inventory::Inventory,
     profiles::ProfileState,
+    quest_engine::QuestEvent,
     rewards::RewardState,
 };
 use serde_json::{Value, json};
@@ -179,13 +180,13 @@ fn reel() -> Vec<u8> {
     fishing_packets::reel(ACTOR)
 }
 
-/// L950: the size of the catch held up (result 5) among a catch's packets.
-fn caught_grade(replies: &[Vec<u8>]) -> u32 {
+/// The card shown when the landed fish is held up, not the earlier reel-up.
+fn catch_card(replies: &[Vec<u8>]) -> ResultBody {
     replies
         .iter()
         .filter(|reply| reply.starts_with(&[138, 0, 14, 0]))
         .find_map(|reply| match ServerPacket::decode_known(Sub::Result, &reply[4..]) {
-            Ok(ServerPacket::Result { body }) if body.at_18 == 5 => Some(body.at_3c),
+            Ok(ServerPacket::Result { body }) if body.at_18 == 5 => Some(body),
             _ => None,
         })
         .expect("a catch held up")
@@ -302,9 +303,15 @@ impl Round {
         registered
     }
 
-    /// Cast, wait out the bite and hook, reel. Returns the reel's change.
     fn catch(&mut self, at: u64) -> Change {
-        self.send(&cast_at(10.0), at + 10).unwrap().unwrap();
+        self.catch_from(SPOT, at)
+    }
+
+    /// Cast from the actual fishing anchor, wait for the bite and hook, then reel.
+    fn catch_from(&mut self, from: [f32; 3], at: u64) -> Change {
+        self.send(&fishing_packets::cast_at(ACTOR, from, 10.0), at + 10)
+            .unwrap()
+            .unwrap();
         self.service.tick(PLAYER, at + 10 + bite_ms()).unwrap();
         self.service.tick(PLAYER, at + 10 + hook_ms()).unwrap();
         assert_eq!(self.service.phase(PLAYER), Some(Phase::Reeling));
@@ -645,9 +652,182 @@ fn every_guide_opens_its_own_area() {
             .unwrap();
         let game = i32::from_le_bytes(offer.replies[0][11..15].try_into().unwrap());
         assert!((596..=601).contains(&game), "game id {game}");
+        assert_eq!(&offer.replies[0][19..23], &20993_i32.to_le_bytes(), "fishing, not racing: {game}");
         games.insert(game);
     }
     assert_eq!(games.len(), 6);
+}
+
+#[test]
+fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
+    let content: Value = serde_json::from_str(FishingService::content_json()).unwrap();
+    let catalog: Value = serde_json::from_str(SPOTS_JSON).unwrap();
+    let species: BTreeMap<_, _> = content["species"]
+        .as_array().unwrap().iter()
+        .map(|fish| (fish["name_id"].as_u64().unwrap() as u32, fish))
+        .collect();
+
+    for (npc, name, _, spawn, ..) in SCENES {
+        let spot = catalog["spots"].as_array().unwrap().iter()
+            .find(|s| s["npc"] == npc).unwrap();
+        let area = content["areas"].as_array().unwrap().iter()
+            .find(|a| a["key"] == spot["area"]).unwrap();
+        let roster: BTreeSet<_> = ["fish", "junk"].into_iter()
+            .flat_map(|kind| area[kind].as_array().unwrap())
+            .map(|key| key.as_str().unwrap()).collect();
+        let mut missing = roster.clone();
+        let mut round = Round::new(true);
+        round.spots = spots();
+        round.start_at(npc);
+        // The service selects by cast sequence. Stop once every eligible species has landed.
+        for n in 0..1024 {
+            if n == 1 {
+                round.service.update_fisherman_level(PLAYER, 20).unwrap();
+            }
+            let catch = round.catch_from(spawn, T0 + 100 + n * 10_000);
+            assert!(catch.paid, "{name} cast {n}: {:?}", catch.notices);
+            let card = catch_card(&catch.replies);
+            let fish = species[&card.at_20];
+            let key = fish["key"].as_str().unwrap();
+            assert!(roster.contains(key), "{name}: unexpected {key}");
+            if n == 0 {
+                assert_eq!(fish["minimum_level"], 1, "{name}: novice caught {key}");
+            }
+            assert_eq!(fish["difficulty"], card.at_44, "{name}: {key}");
+            assert_eq!(fish["icon_id"], card.at_24, "{name}: {key}");
+            let item = catalog["items"][key][card.at_3c as usize - 1].as_i64().unwrap() as i32;
+            assert!(matches!(catch.quest_events.as_slice(), [
+                QuestEvent::CollectItem { item_id, quantity: 1 },
+                QuestEvent::FinishMinigame { minigame_id },
+            ] if *item_id == item && spot["game_id"] == *minigame_id), "{name}: {key}");
+            assert!(round.inventory.state().items.iter().any(|i| i.definition_id == item));
+            missing.remove(key);
+            if missing.is_empty() {
+                break;
+            }
+        }
+        assert!(missing.is_empty(), "{name}: never caught {missing:?}");
+    }
+}
+
+/// Compare identical first rolls at different targets using only the positions
+/// the client has received. Each trial has its own server-owned cast and payout.
+fn school_catch(service: &FishingService, at: u64, [x, y, z]: [f32; 3], precise: bool) -> u32 {
+    let mut trial = service.clone();
+    let from = [x - 10.0, y + 1.0, z];
+    trial
+        .set_anchor(PLAYER, Vec4 { x: from[0], y: from[1], z, w: 1.0 })
+        .unwrap();
+    // The water surface and the submerged model need not have the same Y.
+    let cast = fishing_packets::cast_at(ACTOR, from, 10.0);
+    trial.handle(&cast, PLAYER, at).unwrap();
+    trial.tick(PLAYER, at + bite_ms() - 1).unwrap();
+    assert_eq!(trial.phase(PLAYER), Some(Phase::Casting));
+    trial.tick(PLAYER, at + bite_ms()).unwrap();
+    assert_eq!(trial.phase(PLAYER), Some(Phase::Hook));
+    let hook = at + hook_ms();
+    trial.tick(PLAYER, hook - 1).unwrap();
+    assert_eq!(
+        trial.phase(PLAYER),
+        Some(if precise { Phase::Reeling } else { Phase::Hook }),
+        "precision changes the approach, not the initial interest"
+    );
+    trial.tick(PLAYER, hook).unwrap();
+    let paid = trial.handle(&reel(), PLAYER, hook).unwrap();
+    assert!(paid.paid);
+    let held = trial.tick(PLAYER, hook + landed_ms()).unwrap();
+    catch_card(&held.replies).at_20
+}
+
+#[test]
+fn all_lakes_target_the_moving_finder_school_not_its_old_spawn() {
+    let mut lure_changed_a_pick = false;
+    for (npc, name, zone, spawn, ..) in SCENES {
+        let mut round = Round::new(true);
+        round.spots = spots();
+        let registration = round.start_at(npc);
+        let schools: Vec<_> = registration.replies.iter()
+            .filter(|reply| reply.starts_with(&[138, 0, 11, 0]))
+            .map(|reply| fishing_packets::school(reply))
+            .collect();
+        let service = &mut round.service;
+        let refreshed = service.update_fisherman_level(PLAYER, 20).unwrap();
+        let finder = fishing_packets::fish_info_rows(&refreshed.replies[0]);
+        assert!(service.tick(PLAYER, T0 + 999).unwrap().replies.is_empty());
+        let first = service.tick(PLAYER, T0 + 1_000).unwrap();
+        assert_eq!(ids(&first.replies), vec![(138, 13); schools.len()]);
+        assert!(service.tick(PLAYER, T0 + 1_000).unwrap().replies.is_empty());
+        assert!(service.tick(PLAYER, T0).unwrap().replies.is_empty());
+
+        // Half a turn, even after missed updates. One position per original id.
+        let moved = service.supervise(PLAYER, zone, spawn, T0 + 20_000).unwrap().unwrap();
+        assert!(!moved.paid && moved.quest_events.is_empty());
+        assert_eq!(ids(&moved.replies), vec![(138, 13); schools.len()]);
+        let mut outside_differs = false;
+        for (old, packet) in schools.iter().zip(&moved.replies) {
+            let ServerPacket::UpdateSchool { school, position } =
+                ServerPacket::decode_known(Sub::UpdateSchool, &packet[4..]).unwrap()
+            else {
+                panic!("expected school movement");
+            };
+            assert_eq!(school, old.id);
+            let Vec4 { x, y, z, w } = position;
+            assert_eq!((y, w), (old.position[1], 1.0));
+            assert!(((x - old.position[0]).hypot(z - old.position[2]) - 4.0).abs() < 0.001);
+            // No further movement has been sent. A cast uses the visible location
+            // even when its timestamp is a later point on the path.
+            let at = T0 + 40_000;
+            service.set_lure(PLAYER, None).unwrap();
+            let plain = school_catch(service, at, [x, y, z], true);
+            service.set_lure(PLAYER, Some("frostflies")).unwrap();
+            let resident = school_catch(service, at, [x, y, z], true);
+            lure_changed_a_pick |= plain != resident;
+            for caught in [plain, resident] {
+                assert!(
+                    finder.iter().any(|row| {
+                        row.school_id == school && row.catchable && row.name_id == caught
+                    }),
+                    "{name}: finder mismatch for {caught}"
+                );
+            }
+            let old_cast = school_catch(service, at, old.position, false);
+            outside_differs |= old_cast != resident;
+        }
+        assert!(outside_differs, "{name}: open water is not restricted to the school");
+        let end = service.end(PLAYER);
+        let removed = end.replies.iter().filter(|r| r.starts_with(&[138, 0, 12, 0]));
+        assert_eq!(removed.count(), schools.len());
+        assert!(service.tick(PLAYER, T0 + 50_000).unwrap().replies.is_empty());
+    }
+    assert!(lure_changed_a_pick, "matching lures still weight school residents");
+}
+
+#[test]
+fn precision_and_school_edges_are_inclusive_and_locked_schools_fall_back() {
+    let mut round = Round::new(true);
+    round.spots = spots();
+    let registered = round.start_at(REED);
+    let rows = fishing_packets::register_fish_rows(&registered.replies[0]);
+    let service = &round.service;
+    let mut locked = false;
+    let mut narrowed = false;
+    for packet in registered.replies.iter().filter(|r| r.starts_with(&[138, 0, 11, 0])) {
+        let school = fishing_packets::school(packet);
+        let [x, y, z] = school.position;
+        let catch = |dx: f32, precise| school_catch(service, T0, [x + dx, y, z], precise);
+        let outside = catch(3.01, false);
+        let boundary = catch(3.0, false);
+        assert_eq!(catch(1.51, false), boundary);
+        assert_eq!(catch(1.5, true), boundary);
+        if let Some(fish) = rows.iter().find(|row| row.school_id == school.id && row.catchable) {
+            assert_eq!(boundary, fish.name_id, "the sole novice resident");
+            narrowed |= boundary != outside;
+        } else {
+            assert_eq!(boundary, outside, "no eligible residents: use the lake pool");
+            locked = true;
+        }
+    }
+    assert!(locked && narrowed);
 }
 
 // ---- each hole's own scene (T513) ---------------------------------------------------------
@@ -869,7 +1049,7 @@ fn the_payout_row_for_the_caught_grade_drives_coins_and_xp() {
     let mut round = Round::started_with(spots, true);
     let caught = round.catch(T0 + 100);
     assert!(caught.paid);
-    let grade = caught_grade(&caught.replies);
+    let grade = catch_card(&caught.replies).at_3c;
     assert!((1..=4).contains(&grade));
     assert_eq!(round.fish_held(), 1);
     assert_eq!(
@@ -1026,7 +1206,7 @@ fn letting_the_hooked_fish_wait_too_long_pays_nothing() {
     round.send(&cast_at(10.0), T0 + 10).unwrap();
     round.service.tick(PLAYER, T0 + 10 + bite_ms()).unwrap();
     round.service.tick(PLAYER, T0 + 10 + hook_ms()).unwrap();
-    // The 7 s reel window has passed: the late reel is refused or finds nothing.
+    // The reel window has passed: the late reel is refused or finds nothing.
     let late = round.send(&reel(), T0 + 11 + hook_ms() + window_ms());
     assert!(late.is_err() || late.unwrap().is_none_or(|c| !c.paid));
     assert_eq!(round.fish_held(), 0);
@@ -1145,7 +1325,7 @@ fn only_sizes_with_an_item_are_caught() {
         let caught = route(&mut service, &reel(), at + 20 + hook_ms());
         assert!(caught.paid, "cast {n} paid");
         let held = service.tick(PLAYER, at + 20 + hook_ms() + landed_ms()).unwrap();
-        grades.insert(caught_grade(&held.replies));
+        grades.insert(catch_card(&held.replies).at_3c);
     }
     assert_eq!(
         grades,
@@ -1438,7 +1618,7 @@ mod gateway_route {
         // 1. No spots file: nobody offers fishing, and a forged choice starts nothing.
         let mut g = connect(false);
         assert!(offered(&mut g, REED).is_none());
-        for forged in [2, 3] {
+        for forged in [0, -1, i32::MAX] {
             let replies = send_at(&mut g, &npc(10, REED, Some(forged)), NOW);
             assert!(!offers(&replies), "no file, forged choice {forged}");
         }
@@ -1450,7 +1630,8 @@ mod gateway_route {
 
         // 3. Forged choices start nothing: ids that were never offered and a menu for another NPC.
         menu(&mut g, REED);
-        for forged in [0, 9, 99, -1, i32::MAX, option + 1] {
+        // The choice after Fish can be Learn Fisherman, not a forged choice.
+        for forged in [0, 9, 99, -1, i32::MAX] {
             let replies = send_at(&mut g, &npc(10, REED, Some(forged)), NOW);
             assert!(!offers(&replies), "forged choice {forged}");
             menu(&mut g, REED);
@@ -1512,7 +1693,7 @@ mod gateway_route {
         send_at(&mut g, &reel(), reeled);
         let caught = tick(&mut g, reeled + fight_ms());
         assert_eq!(ids(&caught)[0], (138, 14), "{:?}", ids(&caught));
-        tick(&mut g, reeled + landed_ms());
+        let landed = tick(&mut g, reeled + landed_ms());
         // Every later step keeps its old spacing after the landing.
         let at = |old: u64| reeled + landed_ms() + (old - 2_700);
         assert_eq!(fish_items(&g), base + 1, "one fish, paid by the server");
@@ -1521,15 +1702,16 @@ mod gateway_route {
             job.unlocked.contains(&FISHERMAN_PROFILE),
             "(R) first trip unlocks the job"
         );
-        assert_eq!(
-            job.experience.get(&FISHERMAN_PROFILE),
-            Some(&10),
-            "(R) 10 XP per catch"
-        );
-        assert_ne!(
-            job.active, FISHERMAN_PROFILE,
-            "fishing leaves the active job alone"
-        );
+        let grade = catch_card(&landed).at_3c as usize;
+        let xp = osfr_tools::profiles::load_curves(&content).unwrap()
+            .get(&FISHERMAN_PROFILE)
+            .and_then(|curve| curve.activity_xp())
+            .unwrap_or_else(|| {
+                in_place_json()["payout"]["by_grade"][grade - 1]["fisherman_xp"]
+                    .as_u64().unwrap() as u32
+            });
+        assert_eq!(job.experience.get(&FISHERMAN_PROFILE), Some(&xp));
+        assert_eq!(job.active, FISHERMAN_PROFILE, "the trip equips Fisherman");
         // Replayed and forged catches pay nothing.
         for when in [at(2_710), at(9_000)] {
             let _ = g.handle_at(&wrap(&reel()), when);
@@ -1543,6 +1725,9 @@ mod gateway_route {
         // 7. Quit: the round ends, the flag goes off, nothing more is paid.
         let quit = send_at(&mut g, &encounter_close(instance), at(4_000));
         assert_eq!(status_flags(&quit), vec![1]);
+        let after = g.snapshot().gameplay.unwrap().profiles.unwrap();
+        assert_eq!(after.active, FISHERMAN_PROFILE);
+        assert_eq!(after.experience.get(&FISHERMAN_PROFILE), Some(&xp));
         let _ = g.handle_at(&wrap(&reel()), at(4_100));
         assert_eq!(fish_items(&g), base + 1);
 

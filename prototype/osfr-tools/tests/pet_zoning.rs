@@ -552,10 +552,9 @@ fn a_pets_gate_holds_the_memory_and_a_summon_replaces_it() {
     let actor = actor();
     let busy = PetBusy {
         minigame_active: true,
+        ..PetBusy::default()
     };
-    let open = PetBusy {
-        minigame_active: false,
-    };
+    let open = PetBusy::default();
     pets.summon(PET, actor, GUID, OWNER, open, 1, Vec::new())
         .unwrap();
     assert_eq!(pets.remembered_pet_id(), None, "a summon remembers nothing");

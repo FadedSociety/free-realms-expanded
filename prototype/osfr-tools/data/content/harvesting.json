@@ -7,6 +7,7 @@
     {"value": 953, "spawn_chance": 25, "duration": 0, "power": 12}
   ],
   "locked_percent": 8,
+  "timed_harvest": true,
   "game_id": 111,
   "profile_id": 45,
   "name_id": 100834,
@@ -800,7 +801,7 @@
         "cluster_quantity": 1
       }
     ],
-    "duration_seconds": 180,
+    "duration_seconds": 135,
     "seed": 111,
     "wildcard_percent": 5,
     "collectable_percent": 0,

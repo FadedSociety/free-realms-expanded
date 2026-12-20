@@ -14,10 +14,13 @@ mod gateway_packets;
 #[path = "support/json.rs"]
 #[allow(dead_code)]
 mod json;
+#[path = "support/pet_wire.rs"]
+mod pet_wire;
 
-use gateway_packets::{body, interact, login_with_version, wrap};
+use gateway_packets::{body, interact, login_with_version, move_to, wrap};
 use osfr_tools::{
     character_store::CharacterState,
+    game_rules::{GameRuleSet, MembershipState},
     game_store::{self, Snapshot},
     gameplay::{Gameplay, GameplayState},
     gateway::Gateway,
@@ -289,12 +292,66 @@ fn a_banker_click_opens_storage_and_counts_its_slots() {
 }
 
 #[test]
+fn only_the_current_character_at_an_open_bank_can_move_items() {
+    let content = Content::new();
+    let mut gateway = at_bezzle(
+        &content,
+        saved(&content, 0, vec![record(1, STACKABLE, 7, 5)]),
+    );
+    let before = inventory(&gateway);
+    // A usage query is not a banker click.
+    assert_eq!(usage(&send(&mut gateway, &[26, 0, 44, 0])), (0, 25));
+    send(&mut gateway, &move_item(1, 2));
+    assert_eq!(inventory(&gateway), before);
+
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
+    let before = inventory(&gateway);
+    let guid = gateway.state().guid;
+    let mut foreign = move_item(1, 2);
+    foreign[4..12].copy_from_slice(&(guid + 1).to_le_bytes());
+    send(&mut gateway, &foreign);
+    assert_eq!(inventory(&gateway), before);
+    assert_eq!(update_of(&send(&mut gateway, &move_item(1, 2)), 1), (5, 0, 2));
+
+    // Leaving and returning without a transfer in between still ends access.
+    let away = [BEZZLE_AT[0] + 30.0, BEZZLE_AT[1], BEZZLE_AT[2]];
+    for (now, position) in [(1_000, BEZZLE_AT), (2_000, away), (3_000, BEZZLE_AT)] {
+        gateway.handle_at(&wrap(&move_to(guid, position)), now).unwrap();
+        assert_eq!(gateway.state().position, position);
+    }
+    send(&mut gateway, &move_item(1, -2));
+    assert_eq!(stack(&gateway, 1).stored_count, 2);
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
+    send(&mut gateway, &move_item(1, -2));
+    assert_eq!(inventory(&gateway), before);
+}
+
+#[test]
+fn a_pet_worn_instance_cannot_be_deposited_even_when_dismissed() {
+    let content = Content::new();
+    // Black Lab and two identical dog turbans: only the fitted instance is reserved.
+    let items = vec![record(1, 2_644, 0, 1), record(2, 2_163, 0, 1), record(3, 2_163, 0, 1)];
+    let mut gateway = at_bezzle(&content, saved(&content, 0, items));
+    send(&mut gateway, &pet_wire::summon_by_item(2_644, 0));
+    send(&mut gateway, &pet_wire::wear(false, 1, 2));
+    send(&mut gateway, &pet_wire::dismiss(0));
+    assert!(gateway.trade_inventory().unwrap().equipped_on_pet.contains(&2));
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
+    let before = inventory(&gateway);
+    let refused = send(&mut gateway, &move_item(2, 1));
+    assert!(chat_text(&refused).contains("pet"));
+    assert_eq!(inventory(&gateway), before);
+    assert_eq!(update_of(&send(&mut gateway, &move_item(3, 1)), 3), (1, 0, 1));
+}
+
+#[test]
 fn a_deposit_and_a_withdrawal_round_trip_without_changing_what_is_owned() {
     let content = Content::new();
     let mut gateway = at_bezzle(
         &content,
         saved(&content, 0, vec![record(1, STACKABLE, 0, 5)]),
     );
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
     let replies = send(&mut gateway, &move_item(1, 3));
     assert_eq!(
         update_of(&replies, 1),
@@ -333,6 +390,7 @@ fn identical_items_with_one_tint_share_a_slot() {
         record(4, STACKABLE, 0, 9),
     ];
     let mut gateway = at_bezzle(&content, saved(&content, 0, bag));
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
     assert_eq!(usage(&send(&mut gateway, &move_item(1, 1))), (1, 25));
     assert_eq!(
         usage(&send(&mut gateway, &move_item(2, 1))),
@@ -353,12 +411,32 @@ fn identical_items_with_one_tint_share_a_slot() {
 }
 
 #[test]
+fn deposits_respect_catalogue_limits_without_stranding_old_bank_rows() {
+    let content = Content::new();
+    let mut oversized = record(1, SINGLE, 7, 2);
+    oversized.stored_count = 1;
+    let mut gateway = at_bezzle(
+        &content,
+        saved(&content, 0, vec![oversized, record(2, UPGRADE_1, 0, 1)]),
+    );
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
+    let before = inventory(&gateway);
+    for id in [1, 2] {
+        let refused = send(&mut gateway, &move_item(id, 1));
+        assert!(chat_text(&refused).contains("cannot go in the bank"));
+        assert_eq!(inventory(&gateway), before);
+    }
+    assert_eq!(update_of(&send(&mut gateway, &move_item(1, -1)), 1), (2, 0, 0));
+}
+
+#[test]
 fn a_full_bank_refuses_a_new_slot_and_changes_nothing() {
     let content = Content::new();
     let bag: Vec<_> = (0..26)
         .map(|tint| record(tint + 1, STACKABLE, tint, 2))
         .collect();
     let mut gateway = at_bezzle(&content, saved(&content, 0, bag));
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
     for id in 1..=25 {
         send(&mut gateway, &move_item(id, 1));
     }
@@ -375,7 +453,9 @@ fn a_full_bank_refuses_a_new_slot_and_changes_nothing() {
 #[test]
 fn upgrades_are_refused_out_of_order_and_take_their_coins_once() {
     let content = Content::new();
-    let mut gateway = at_bezzle(&content, saved(&content, 10_000, Vec::new()));
+    let mut gateway = at_bezzle(&content, saved(&content, 165_000, Vec::new()));
+    let regular = GameRuleSet::new(MembershipState::new(false, None), Default::default());
+    gateway.set_game_rules(regular.clone());
     // The Coin Shop's list: upgrade 1 open, the other nine locked by the first flag, the
     // repeatable 50-slot upgrade (listed last) open.
     let list = send(&mut gateway, &[0xa5, 0, 8, 0]);
@@ -408,7 +488,7 @@ fn upgrades_are_refused_out_of_order_and_take_their_coins_once() {
         .find(|r| r.starts_with(&[0xa5, 0, 6, 0]))
         .unwrap();
     assert_eq!(word(done, 4), 1, "success");
-    assert_eq!(inventory(&gateway).coins, 9_000);
+    assert_eq!(inventory(&gateway).coins, 164_000);
     assert_eq!(usage(&replies), (0, 27));
     let rows = replies
         .iter()
@@ -420,25 +500,35 @@ fn upgrades_are_refused_out_of_order_and_take_their_coins_once() {
         .filter(|item| item.definition_id == UPGRADE_1)
         .collect();
     assert_eq!(owned.len(), 1);
+    assert_eq!((word(done, 8), word(done, 36)), (owned[0].id, UPGRADE_1));
     assert_eq!((owned[0].count, owned[0].consumed_count), (1, 1));
     assert_eq!(inventory(&gateway).bag_stacks(), 0);
 
     // The same upgrade again: refused, the coins stay.
     let replies = send(&mut gateway, &buy(9, UPGRADE_1));
     assert!(chat_text(&replies).contains("already own"));
-    assert_eq!(inventory(&gateway).coins, 9_000);
+    assert_eq!(inventory(&gateway).coins, 164_000);
     // Upgrade 2 is next and costs 2,000.
     send(&mut gateway, &buy(10, UPGRADE_2));
-    assert_eq!(inventory(&gateway).coins, 7_000);
+    assert_eq!(inventory(&gateway).coins, 162_000);
     assert_eq!(usage(&send(&mut gateway, &[26, 0, 44, 0])), (0, 31));
+    // The remaining eight ordered purchases add 6, 8, 10, 20, 40, 60, 80 and 100.
+    for (transaction, slots) in (11..).zip([37, 45, 55, 75, 115, 175, 255, 355]) {
+        let item = UPGRADE_2 + i32::try_from(transaction - 10).unwrap();
+        let replies = send(&mut gateway, &buy(transaction, item));
+        assert_eq!(usage(&replies), (0, slots));
+    }
+    assert_eq!(inventory(&gateway).coins, 0);
     // Without the coins: refused, nothing changes.
     let mut poor = at_bezzle(&content, saved(&content, 999, Vec::new()));
+    poor.set_game_rules(regular.clone());
     let before = inventory(&poor);
     let replies = send(&mut poor, &buy(1, UPGRADE_1));
     assert!(chat_text(&replies).contains("more coins"));
     assert_eq!(inventory(&poor), before);
     // The 50-slot upgrade needs no order and has no limit: 25,000 coins and 50 slots a copy.
     let mut rich = at_bezzle(&content, saved(&content, 60_000, Vec::new()));
+    rich.set_game_rules(regular);
     for (transaction, coins, slots) in [(1, 35_000, 75), (2, 10_000, 125)] {
         let replies = send(&mut rich, &buy(transaction, UPGRADE_50));
         assert_eq!(inventory(&rich).coins, coins);
@@ -448,13 +538,47 @@ fn upgrades_are_refused_out_of_order_and_take_their_coins_once() {
 }
 
 #[test]
+fn bank_rechecks_membership_at_checkout_and_accepts_the_exact_discounted_balance() {
+    let content = Content::new();
+    let mut gateway = at_bezzle(&content, saved(&content, 23_400, Vec::new()));
+    let member = GameRuleSet::new(MembershipState::new(true, None), Default::default());
+    gateway.set_game_rules(member.clone());
+    let first = send(&mut gateway, &buy(1, UPGRADE_1));
+    let receipt = first.iter().find(|p| p.starts_with(&[165, 0, 6, 0])).unwrap();
+    assert_eq!(word(receipt, 48), 900);
+    assert_eq!(usage(&first), (0, 27));
+    assert_eq!(inventory(&gateway).coins, 22_500);
+
+    gateway.set_game_rules(GameRuleSet::new(MembershipState::new(true, Some(0)), Default::default()));
+    let before = inventory(&gateway);
+    let denied = send(&mut gateway, &buy(2, UPGRADE_50));
+    let receipt = denied.iter().find(|p| p.starts_with(&[165, 0, 6, 0])).unwrap();
+    assert_eq!(word(receipt, 48), 25_000);
+    assert_ne!(word(receipt, 4), 1);
+    assert_eq!(inventory(&gateway), before);
+    gateway.set_game_rules(member);
+    let paid = send(&mut gateway, &buy(3, UPGRADE_50));
+    assert_eq!(usage(&paid), (0, 77));
+    assert_eq!(inventory(&gateway).coins, 0);
+    assert_eq!(inventory(&gateway).bag_stacks(), 0);
+}
+
+#[test]
 fn storage_survives_a_relog_and_the_self_data_carries_it() {
     let content = Content::new();
-    let mut gateway = at_bezzle(
-        &content,
-        saved(&content, 5_000, vec![record(1, STACKABLE, 0, 5)]),
-    );
+    let mut state = saved(&content, 5_000, vec![record(1, STACKABLE, 7, 5)]);
+    // The Medic's weapon is fitted even when another job is active.
+    state.inventory.equipment.iter_mut()
+        .find(|entry| entry.profile_id == 11 && entry.slot == 7)
+        .unwrap()
+        .item_id = 1;
+    let mut gateway = at_bezzle(&content, state);
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
+    let original = stack(&gateway, 1);
     send(&mut gateway, &move_item(1, 4));
+    let before = inventory(&gateway);
+    assert!(chat_text(&send(&mut gateway, &move_item(1, 1))).contains("do not have"));
+    assert_eq!(inventory(&gateway), before);
     send(&mut gateway, &buy(1, UPGRADE_1));
     let path = std::env::temp_dir().join(format!("osfr-bank-relog-{}.json", std::process::id()));
     game_store::save(&path, &gateway.snapshot()).unwrap();
@@ -469,7 +593,7 @@ fn storage_survives_a_relog_and_the_self_data_carries_it() {
     assert_eq!(usage(&send(&mut again, &[26, 0, 44, 0])), (1, 27));
     // The self data's item record ends with the stored count (+0x1c, reader `008fa4b0`).
     let mut expected = Vec::new();
-    for value in [STACKABLE, 0, 1, 5, 0, i32::MAX] {
+    for value in [STACKABLE, 7, 1, 5, 0, i32::MAX] {
         expected.extend(value.to_le_bytes());
     }
     expected.push(0);
@@ -484,6 +608,14 @@ fn storage_survives_a_relog_and_the_self_data_carries_it() {
             .any(|window| window == expected),
         "the banked stack logs in with its stored count"
     );
+    let reloaded = inventory(&again);
+    assert_eq!(reloaded.equipment, before.equipment);
+    send(&mut again, &move_item(1, -4));
+    assert_eq!(inventory(&again), reloaded, "relog must close the old bank");
+    assert!(opens(&send(&mut again, &interact(BEZZLE))));
+    assert_eq!(usage(&send(&mut again, &move_item(1, -4))), (0, 27));
+    assert_eq!(stack(&again, 1), original);
+    assert_eq!(inventory(&again).next_instance_id, reloaded.next_instance_id);
 }
 
 #[test]
@@ -495,6 +627,7 @@ fn a_failed_save_loses_nothing() {
         &content,
         saved(&content, 0, vec![record(1, STACKABLE, 0, 5)]),
     );
+    assert!(opens(&send(&mut gateway, &interact(BEZZLE))));
     game_store::save(&path, &gateway.snapshot()).unwrap();
     // The host stages each message on a copy and installs it only after its save
     // (`Session::commit_outcome`); a save that cannot be written drops the copy.

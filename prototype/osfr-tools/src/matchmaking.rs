@@ -1176,6 +1176,7 @@ impl EmptyRunningListResponse {
 #[derive(Debug)]
 pub struct Listings {
     rows: Vec<QueueRow>,
+    hosted: Option<(usize, u32, u32)>,
 }
 
 impl Listings {
@@ -1206,7 +1207,18 @@ impl Listings {
             ));
         }
         check_count(rows.len())?;
-        Ok(Self { rows })
+        Ok(Self { rows, hosted: None })
+    }
+
+    /// One more row: a queue the World fills itself (Pirate's Plunder's).
+    pub(crate) fn with_hosted_queue(mut self, row: QueueRow, stats: (u32, u32)) -> Result<Self, MatchmakingError> {
+        if self.hosted.is_some() || self.rows.iter().any(|known| known.queue_id() == row.queue_id()) {
+            return Err(MatchmakingError::InvalidQueue);
+        }
+        self.hosted = Some((self.rows.len(), stats.0, stats.1));
+        self.rows.push(row);
+        check_count(self.rows.len())?;
+        Ok(self)
     }
 
     pub fn queue_list(&self, session_key: u64) -> Result<Vec<u8>, MatchmakingError> {
@@ -1218,12 +1230,14 @@ impl Listings {
     }
 
     pub fn queue_stats(&self, session_key: u64) -> Result<Vec<u8>, MatchmakingError> {
-        QueueStatsResponse {
-            session_key,
-            values_a: vec![0; self.rows.len()],
-            values_b: vec![0; self.rows.len()],
+        let mut values_a = vec![0; self.rows.len()];
+        let mut values_b = vec![0; self.rows.len()];
+        // (R) Align pending counts and average seconds with the 141/2 list order.
+        if let Some((index, waiting, seconds)) = self.hosted {
+            values_a[index] = waiting;
+            values_b[index] = seconds;
         }
-        .encode()
+        QueueStatsResponse { session_key, values_a, values_b }.encode()
     }
 }
 
@@ -1330,6 +1344,46 @@ pub fn route(
         }
         _ => Ok(None),
     }
+}
+
+/// The queue id of a client's 141/3 join (`00c08910`; the id at body `+0x0c`), `None` for any
+/// other packet or a body short of it.
+pub fn join_queue_id(inner: &[u8]) -> Option<u32> {
+    let packet = Packet141::decode(inner).ok()?;
+    if packet.sub_op != SUB_MATCH_JOIN || packet.body.len() < JOIN_BODY_PREFIX {
+        return None;
+    }
+    read_u32(&packet.body, JOIN_QUEUE_ID_IN_BODY).ok()
+}
+
+/// One match request as the client reads it in 141/4 (queued: `OnPlayerQueuedGroup` 00a83ed0) and
+/// 141/5 (cleared: removed by its id), reader `BodyRead_MatchmakingRequestFields` 00aa16f0: the
+/// request id (+0x08, the QuickMatch row's key), a word (+0x10), the queue (+0x14), the player
+/// (+0x18; the client's own words, so no "queued" line), the group word (+0x20), two words (+0x50,
+/// +0x54), the participant list (`ReadIntrusiveListOfHashNodes` 00aa0550: a count, none here), the
+/// wall-clock seconds the window counts the wait from (+0x58), a flag (+0x61, the request
+/// constructor's 1) and the name record (`008e7290`: three words and two strings, empty here). The
+/// unnamed words carry the request constructor's zeros (`MatchmakingRequestCtor` 0106f3f0).
+pub fn encode_request_record(
+    sub_op: u16,
+    request: u64,
+    queue_id: u32,
+    player: u64,
+    since_unix: u64,
+) -> Vec<u8> {
+    let mut body = request.to_le_bytes().to_vec();
+    body.extend(0_u32.to_le_bytes());
+    body.extend(queue_id.to_le_bytes());
+    body.extend(player.to_le_bytes());
+    for word in [0_u32; 4] {
+        body.extend(word.to_le_bytes());
+    }
+    body.extend(since_unix.to_le_bytes());
+    body.push(1);
+    for word in [0_u32; 5] {
+        body.extend(word.to_le_bytes());
+    }
+    Packet141 { sub_op, body }.encode()
 }
 
 /// Exact header-only family-175 message. Semantics of the last two header

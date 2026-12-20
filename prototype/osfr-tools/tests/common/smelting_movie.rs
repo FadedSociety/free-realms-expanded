@@ -54,7 +54,12 @@ pub fn rounds(g: &mut Gateway, now: u64) {
                 now,
             );
         }
+        if stage == 103 {
+            send(g, &payload_packet(instance(g), "FRServer_ScoreSet\t900").unwrap(), now);
+        }
     }
+    send(g, &payload_packet(instance(g), "FRServer_ScoreSet\t3400").unwrap(), now);
+    send(g, &payload_packet(instance(g), "FRServer_StatUpdate\t-1\t8\t5)").unwrap(), now);
 }
 pub fn play(g: &mut Gateway, now: u64) {
     let previous = g.snapshot().gameplay.unwrap().smelting.unwrap().completed;
@@ -62,7 +67,7 @@ pub fn play(g: &mut Gateway, now: u64) {
     rounds(g, now);
     send(
         g,
-        &payload_packet(instance(g), "FRServer_GameWon\t900\t10").unwrap(),
+        &payload_packet(instance(g), "FRServer_GameWon\t3400\t10").unwrap(),
         now,
     );
     assert_eq!(

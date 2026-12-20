@@ -205,7 +205,11 @@ fn check_reply_matches_the_client_reader_bytes() {
 
     let denied = check_reply(7, false);
     assert_eq!(denied.len(), 25);
-    assert_eq!(&denied[..24], &expected[..24]);
+    assert_eq!(&denied[..16], &expected[..16]);
+    // The declined dialog goes to the Marketplace. Its text must not ask
+    // for confirmation to spend a key the player does not have.
+    assert_eq!(&denied[16..20], &436473i32.to_le_bytes());
+    assert_eq!(&denied[20..24], &436467i32.to_le_bytes());
     assert_eq!(denied[24], 0x00);
 }
 
@@ -233,6 +237,7 @@ fn item_reward_matches_the_independent_byte_layout() {
         player_guid,
         item_id,
         definition_id,
+        1,
         tint,
         icon_tint,
         icon_id,
@@ -261,6 +266,7 @@ fn item_reward_field_offsets_match_the_note_and_native_reader() {
         0x1112_1314_1516_1718,
         0x0000_2a2b,
         0x0001_3132,
+        3,
         -3,
         -4,
         0x0000_4142,
@@ -312,7 +318,7 @@ fn item_reward_field_offsets_match_the_note_and_native_reader() {
         &0x0000_5152i32.to_le_bytes(),
         "entry name id"
     );
-    assert_eq!(&entry[17..21], &1i32.to_le_bytes(), "quantity 1");
+    assert_eq!(&entry[17..21], &3i32.to_le_bytes(), "one stack of three");
     assert_eq!(
         &entry[21..25],
         &0x0001_3132i32.to_le_bytes(),
@@ -339,18 +345,24 @@ fn item_reward_field_offsets_match_the_note_and_native_reader() {
 fn item_reward_rejects_non_positive_ids_but_keeps_unknown_fields() {
     for bad in [0, -9] {
         assert_eq!(
-            item_reward(1, 2, bad, 3, 0, 0, 0, 0).unwrap_err().kind(),
+            item_reward(1, 2, bad, 3, 1, 0, 0, 0, 0).unwrap_err().kind(),
             ErrorKind::InvalidData,
             "item id {bad}"
         );
         assert_eq!(
-            item_reward(1, 2, 3, bad, 0, 0, 0, 0).unwrap_err().kind(),
+            item_reward(1, 2, 3, bad, 1, 0, 0, 0, 0).unwrap_err().kind(),
             ErrorKind::InvalidData,
             "definition id {bad}"
         );
     }
+    for quantity in [0, i32::MAX as u32 + 1] {
+        assert_eq!(
+            item_reward(1, 2, 3, 4, quantity, 0, 0, 0, 0).unwrap_err().kind(),
+            ErrorKind::InvalidData,
+        );
+    }
     // -1 tint fields stay byte-identical to the caller's input (originaldata sentinel).
-    let packet = item_reward(1, 2, 3, 4, -1, -1, 5, 6).unwrap();
+    let packet = item_reward(1, 2, 3, 4, 1, -1, -1, 5, 6).unwrap();
     assert_eq!(&packet[93..97], &(-1i32).to_le_bytes());
     assert_eq!(&packet[77..81], &(-1i32).to_le_bytes());
 }
@@ -362,6 +374,7 @@ fn item_reward_preserves_maximal_and_minimal_values() {
         0,
         i32::MAX,
         i32::MAX,
+        1,
         i32::MIN,
         i32::MAX,
         i32::MIN,

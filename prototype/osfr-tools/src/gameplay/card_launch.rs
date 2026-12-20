@@ -81,6 +81,7 @@ impl Gameplay {
         let Some(win) = self
             .card_launches
             .as_mut()
+            .filter(|launches| launches.window().is_some_and(|window| window.character == character))
             .and_then(|launches| launches.record(record, now_ms))
         else {
             return Ok(None);
@@ -89,6 +90,14 @@ impl Gameplay {
             changed: true,
             ..Outcome::default()
         };
+        if record.game_type == crate::card_service::SinglePlayerRecord::TUTORIAL {
+            // Practice advances Sam's quest, not duel XP, prizes or competitive win counters.
+            self.npc_quest_event(
+                crate::quest_engine::QuestEvent::FinishMinigame { minigame_id: win.minigame_id },
+                &mut out,
+            )?;
+            return Ok(Some((win, out)));
+        }
         // Only the server-measured time is a fact; the DLL's own score is not certified.
         let result = crate::quest_engine::MinigameResult {
             won: true,
@@ -99,7 +108,7 @@ impl Gameplay {
         };
         self.credit_minigame(win.minigame_id, result, &mut out)?;
         self.pay_card_win(character, &win, &mut out)?;
-        // The record names no deck, so only the launched scenario can be that deck's fight.
+        // Keep the FRX Skirmish credit, but only the launched challenge awards its cards.
         if record.game_type == crate::card_service::SinglePlayerRecord::SCENARIO {
             self.pay_deck_prize(win.minigame_id, &mut out);
         }
@@ -136,10 +145,16 @@ impl Gameplay {
     /// (R) A deck's cards, the first time this character beats it. The open card window keeps
     /// the collection it synced at login, so the cards appear at the next one.
     fn pay_deck_prize(&mut self, deck: u32, out: &mut Outcome) {
-        let prize = self.activities.cards().and_then(|cards| cards.deck_prize(deck));
-        if prize.is_some_and(|prize| self.earned_cards.pay_prize(deck, prize)) {
+        let Some(prize) = self.activities.cards().and_then(|cards| cards.deck_prize(deck)) else {
+            return;
+        };
+        if self.earned_cards.pay_prize(deck, prize) {
             out.replies.push(chat::system(
                 "You won new cards! They join your collection the next time you open the card game.",
+            ));
+        } else if !self.earned_cards.beaten.contains(&deck) {
+            out.replies.push(chat::system(
+                "Your collection has no room for the prize. This deck's cards are still unclaimed.",
             ));
         }
     }
@@ -205,6 +220,11 @@ impl Gameplay {
         self.card_launches
             .as_mut()?
             .redeem(ticket, character, now_ms)
+    }
+
+    /// Only the window that redeemed this run's ticket may submit results or edit decks.
+    pub fn card_window(&self) -> Option<crate::card_service::CardWindow> {
+        self.card_launches.as_ref()?.window()
     }
 
     /// The client scenario of the card row in play, for the card login's challenge.
