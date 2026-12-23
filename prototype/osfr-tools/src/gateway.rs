@@ -98,9 +98,9 @@ struct ProfileLayout {
 pub struct Gateway {
     state: CharacterState,
     version: String,
-    startup_snapshot: StartupSnapshot,
-    self_data_template: SelfData,
-    profile_rank_offsets: BTreeMap<i32, usize>,
+    startup_snapshot: std::sync::Arc<StartupSnapshot>,
+    self_data_template: std::sync::Arc<SelfData>,
+    profile_rank_offsets: std::sync::Arc<BTreeMap<i32, usize>>,
     logged_in: bool,
     ready: bool,
     loaded: bool,
@@ -923,9 +923,9 @@ impl Gateway {
         Ok(Self {
             state,
             version: base.version,
-            startup_snapshot,
-            self_data_template: base.self_data,
-            profile_rank_offsets,
+            startup_snapshot: startup_snapshot.into(),
+            self_data_template: base.self_data.into(),
+            profile_rank_offsets: profile_rank_offsets.into(),
             logged_in: false,
             ready: false,
             loaded: false,
@@ -1153,7 +1153,8 @@ impl Gateway {
         gameplay.set_terrain(self.terrain.clone());
         gameplay.set_style_tables(self.style_tables.clone());
         gameplay.set_world_dir(self.world_dir.clone())?;
-        gameplay.adopt_coin_store_lists(&mut self.startup_snapshot.catalogues.coin_store);
+        let snapshot = std::sync::Arc::make_mut(&mut self.startup_snapshot);
+        gameplay.adopt_coin_store_lists(&mut snapshot.catalogues.coin_store);
         gameplay.set_stock_text(self.stock_text.clone());
         gameplay.set_role(self.role);
         if let Some(identity) = &self.identity {

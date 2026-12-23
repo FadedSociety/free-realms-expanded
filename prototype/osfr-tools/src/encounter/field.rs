@@ -617,7 +617,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let ground = self.ground();
-        for b in &self.battles {
+        for b in self.battles.iter() {
             let doors = &self.fight_state.doors;
             if doors.fixed(b.spawner.guid) || doors.replaces(b) {
                 continue;

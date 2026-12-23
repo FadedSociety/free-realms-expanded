@@ -1030,8 +1030,8 @@ impl WarpState {
 /// "Warpstones"). The request layouts and the destination rows are recovered.
 #[derive(Clone, Debug, Default)]
 pub struct WarpRegistry {
-    destinations: Vec<WarpDestination>,
-    definitions: Vec<PointOfInterestDefinition>,
+    destinations: std::sync::Arc<[WarpDestination]>,
+    definitions: std::sync::Arc<[PointOfInterestDefinition]>,
     attuned: BTreeSet<i32>,
     rules: WarpRules,
     last_travel_ms: Option<u64>,
@@ -1076,7 +1076,7 @@ const INTERIOR_DEPTH_M: f32 = 3.0;
 impl WarpRegistry {
     pub fn new(destinations: Vec<WarpDestination>) -> Self {
         Self {
-            destinations,
+            destinations: destinations.into(),
             ..Self::default()
         }
     }
@@ -1085,7 +1085,7 @@ impl WarpRegistry {
     pub fn curated() -> Self {
         Self {
             destinations: CURATED.iter().map(curated_destination).collect(),
-            definitions: curated_definitions(),
+            definitions: curated_definitions().into(),
             ..Self::default()
         }
     }
@@ -1100,8 +1100,8 @@ impl WarpRegistry {
         requires: BTreeMap<i32, i32>,
     ) -> Self {
         Self {
-            destinations,
-            definitions,
+            destinations: destinations.into(),
+            definitions: definitions.into(),
             requires: Box::new(requires),
             atlas: Some(undiscovered),
             ..Self::default()

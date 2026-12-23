@@ -217,7 +217,7 @@ impl EncounterEngine {
             target: None,
             reset_serial: 0,
             seed: f.actor.guid,
-            actor: f.actor,
+            actor: Arc::new(f.actor),
             respawn_at: None,
             threat: Default::default(),
         })
@@ -375,7 +375,7 @@ impl EncounterEngine {
                 .resolve(file.combat_marker, b.spawner.name_id)?;
         }
         content.dungeons.extend(battles.iter().map(FieldBattle::dungeon));
-        self.battles = battles;
+        self.battles = Arc::new(battles);
         // The doors and starters of `entrances.json` beside this file join the list.
         if let Some(directory) = path.parent() {
             self.place_entrances(directory)?;
@@ -418,7 +418,7 @@ impl EncounterEngine {
             Arc::make_mut(&mut engine.content)
                 .dungeons
                 .retain(|d| !old.contains(&d.id));
-            engine.battles.clear();
+            engine.battles = Arc::default();
             Arc::make_mut(&mut engine.content).opening_starters.clear();
             for f in &mut engine.field_sim.enemies {
                 f.starter = None;

@@ -113,7 +113,7 @@ impl EncounterEngine {
         let rules = &policy.rules;
         let content = Arc::make_mut(&mut self.content);
         let old: BTreeSet<_> = self.battles.iter().filter(|b| b.field_only).map(|b| b.id).collect();
-        self.battles.retain(|b| !b.field_only);
+        Arc::make_mut(&mut self.battles).retain(|b| !b.field_only);
         content.dungeons.retain(|d| !old.contains(&d.id));
         content.opening_starters.clear();
         for a in &mut content.world_enemies {
@@ -133,7 +133,7 @@ impl EncounterEngine {
             }));
             f.starter = Some(match authored {
                 Some(b) => b.id,
-                None => rules.register(&mut f.actor, &mut rows)?,
+                None => rules.register(Arc::make_mut(&mut f.actor), &mut rows)?,
             });
         }
         for (_, b) in rows {
@@ -141,7 +141,7 @@ impl EncounterEngine {
                 return Err(invalid("duplicate field skirmish id"));
             }
             content.dungeons.push(b.dungeon());
-            self.battles.push(b);
+            Arc::make_mut(&mut self.battles).push(b);
         }
         Ok(())
     }

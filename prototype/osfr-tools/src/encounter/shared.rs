@@ -40,7 +40,7 @@ pub(super) struct FieldSim {
     /// `realm goto` rows for the enemies this session handed to the shared field, where
     /// each stood then (its camp), quest-gated ones too: the session no longer holds them
     /// (rc-0137: `realm goto list kaboomer` found nothing).
-    pub(super) homes: Vec<crate::dev_teleport::Target>,
+    pub(super) homes: Arc<[crate::dev_teleport::Target]>,
 }
 
 impl FieldSim {
@@ -299,6 +299,14 @@ impl SharedFieldState {
     fn open_battles(&self) -> impl Iterator<Item = &FieldBattle> {
         self.battles.iter().filter(|b| in_event(&b.spawner, &self.events))
     }
+    /// Only existing observers may keep these actors for lethal HP delivery.
+    pub fn held_deaths(&self) -> BTreeSet<u64> {
+        self.field_sim.enemies.iter()
+            .filter(|f| f.present && f.state.health == 0)
+            .map(|f| f.actor.guid)
+            .collect()
+    }
+
     /// (R) Candidates for the common NPC budget. Dead rows are retained only
     /// for existing observers until their committed lethal HP delta is flushed.
     pub fn interest_candidates(&self, hold_deaths: bool) -> Vec<crate::world::NpcInterest> {
@@ -400,14 +408,14 @@ impl EncounterEngine {
         // Field-only battles have no separate world actor. Keep their actual
         // field GUIDs, not a second prompt or interaction target for the spawner.
         let battles: Vec<_> = self.battles.iter().filter(|b| !b.field_only).cloned().collect();
-        self.shared_fields = Some(
+        self.shared_fields = Some(Arc::new(
             self.field_sim
                 .enemies
                 .iter()
                 .map(|f| f.actor.guid)
                 .chain(battles.iter().map(|b| b.spawner.guid))
                 .collect(),
-        );
+        ));
         Some(SharedFieldState {
             field_sim: FieldSim {
                 enemies: std::mem::take(&mut self.field_sim.enemies),
@@ -526,12 +534,8 @@ impl EncounterEngine {
         sender: u64,
         action: impl FnOnce(&mut Self) -> io::Result<T>,
     ) -> io::Result<T> {
-        let resets = runtime
-            .field_sim
-            .enemies
-            .iter()
-            .map(|f| (f.actor.guid, f.reset_serial))
-            .collect::<BTreeMap<_, _>>();
+        // A staged action borrows the fixed field roster; only its state can change.
+        let resets: Vec<_> = runtime.field_sim.enemies.iter().map(|f| f.reset_serial).collect();
         let old_sender = self.shared_sender.replace(sender);
         std::mem::swap(&mut self.field_sim, &mut runtime.field_sim);
         let personal_dots = std::mem::replace(
@@ -549,11 +553,10 @@ impl EncounterEngine {
         std::mem::swap(&mut self.skills.kit.book.enemies, &mut self.field_sim.statuses);
         let result = action(self);
         std::mem::swap(&mut self.skills.kit.book.enemies, &mut self.field_sim.statuses);
-        runtime.dots.insert(
-            sender,
-            std::mem::replace(&mut self.skills.dots, personal_dots),
-        );
-        runtime.dots.retain(|_, dots| !dots.is_empty());
+        let dots = std::mem::replace(&mut self.skills.dots, personal_dots);
+        if !dots.is_empty() {
+            runtime.dots.insert(sender, dots);
+        }
         runtime.stuns = std::mem::replace(&mut self.skills.stuns, personal_stuns);
         runtime.holds = std::mem::replace(&mut self.skills.holds, personal_holds);
         runtime.target_buffs =
@@ -561,16 +564,20 @@ impl EncounterEngine {
         std::mem::swap(&mut self.field_sim, &mut runtime.field_sim);
         self.shared_sender = old_sender;
         // Evade/defeat invalidates every caster's effects on that incarnation.
-        for f in &runtime.field_sim.enemies {
+        if runtime.dots.is_empty() {
+            return result;
+        }
+        for (f, serial) in runtime.field_sim.enemies.iter().zip(resets) {
             if f.state.health == 0
                 || f.motion == FieldMotion::Returning
-                || resets.get(&f.actor.guid) != Some(&f.reset_serial)
+                || serial != f.reset_serial
             {
                 for dots in runtime.dots.values_mut() {
                     dots.retain(|(guid, _), _| *guid != f.actor.guid);
                 }
             }
         }
+        runtime.dots.retain(|_, dots| !dots.is_empty());
         result
     }
 
@@ -796,7 +803,7 @@ pub(super) mod tests {
         let (quests, none) = (BTreeSet::new(), BTreeSet::new());
         field.set_active_quests(&quests, &none);
         assert!(present(&field), "an untagged enemy ignores the gate");
-        field.field_sim.enemies[0].actor.live_event = Some("halloween".into());
+        Arc::make_mut(&mut field.field_sim.enemies[0].actor).live_event = Some("halloween".into());
         field.field_sim.enemies[0].motion = FieldMotion::Chasing;
         field.set_active_quests(&quests, &none);
         assert!(!present(&field), "gone when its event is not running, even mid-chase");

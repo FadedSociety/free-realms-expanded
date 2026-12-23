@@ -596,7 +596,7 @@ pub struct MountService {
     /// compares with it, `reset` clears it; `None` until world entry sends the first roster.
     last_sent: Option<SentRoster>,
     /// T482: the catalogue look of every ride item, for each row's tint alias.
-    looks: BTreeMap<i32, ItemLook>,
+    looks: Arc<BTreeMap<i32, ItemLook>>,
     /// T527: inventory instance ids this character trained to glide. Persisted as
     /// `GameplayState::upgraded_rides` and set only after a saddle was consumed.
     upgraded: BTreeSet<i32>,
@@ -621,7 +621,7 @@ impl MountService {
             state: MountState::Empty,
             last_spawn_ms: None,
             last_sent: None,
-            looks: BTreeMap::new(),
+            looks: Arc::default(),
             upgraded: BTreeSet::new(),
         }
     }
@@ -630,9 +630,9 @@ impl MountService {
     /// the loaded item catalogue (`Inventory::look`).
     pub fn load(path: &Path, inventory: &Inventory) -> io::Result<Self> {
         let mut service = Self::new(MountCatalog::load(path)?);
-        service.looks = (service.catalog.item_to_mount.keys())
+        service.looks = Arc::new(service.catalog.item_to_mount.keys()
             .filter_map(|id| Some((*id, inventory.look(*id)?)))
-            .collect();
+            .collect());
         Ok(service)
     }
 

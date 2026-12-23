@@ -1381,7 +1381,7 @@ pub struct HousingService {
     /// instance, keyed by actor. The client guide documents the selection echo; its owning
     /// catalogue is unrecovered, so inventory authorization remains an explicit server binding.
     selections: BTreeMap<(u64, u32), u32>,
-    house_definitions: BTreeMap<i32, HousingLotDefinition>,
+    house_definitions: Arc<BTreeMap<i32, HousingLotDefinition>>,
     starter_property_id: Option<i32>,
     starter_kit: Option<StarterKit>,
     /// T872: other characters' lots copied in for a visit. Served like any lot (edits stay the
@@ -1402,7 +1402,7 @@ impl HousingService {
             entered: BTreeMap::new(),
             edit_mode: BTreeMap::new(),
             selections: BTreeMap::new(),
-            house_definitions: BTreeMap::new(),
+            house_definitions: Arc::default(),
             starter_property_id: None,
             starter_kit: None,
             foreign: BTreeMap::new(),
@@ -1465,7 +1465,7 @@ impl HousingService {
         }
         let property = definition.property();
         self.housing.register_property(property)?;
-        self.house_definitions
+        Arc::make_mut(&mut self.house_definitions)
             .insert(definition.property_id, definition);
         Ok(())
     }

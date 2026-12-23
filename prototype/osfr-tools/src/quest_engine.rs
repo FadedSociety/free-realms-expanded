@@ -1314,15 +1314,15 @@ pub struct QuestEngine {
     character_id: u64,
     eligibility: CharacterEligibility,
     definitions: Arc<BTreeMap<u32, QuestDefinition>>,
-    split_locale_fields: BTreeMap<u32, QuestLocaleFields>,
+    split_locale_fields: Arc<BTreeMap<u32, QuestLocaleFields>>,
     /// (quest id, objective id) -> what the NPC says when that talk step is done.
-    step_dialogue: BTreeMap<(u32, u32), u32>,
+    step_dialogue: Arc<BTreeMap<(u32, u32), u32>>,
     /// T543: (quest id, objective id) -> the talk step's conversation and whether it
     /// completes when the lines end. One entry per step, so the two facts cannot drift.
-    conversations: BTreeMap<(u32, u32), StepConversation>,
+    conversations: Arc<BTreeMap<(u32, u32), StepConversation>>,
     /// (quest id, objective id) -> goal line locale id (content `text_string_id`).
-    objective_text: BTreeMap<(u32, u32), u32>,
-    job_profile_ids: BTreeMap<String, i32>,
+    objective_text: Arc<BTreeMap<(u32, u32), u32>>,
+    job_profile_ids: Arc<BTreeMap<String, i32>>,
     state: QuestState,
     options: EngineOptions,
     /// Quest offered by the developer `realm offer` command; its accept skips
@@ -1339,14 +1339,14 @@ pub struct QuestEngine {
     exclusions: BTreeMap<u32, Vec<u32>>,
     /// Quests that need any one of a list completed (`Quest::prerequisite_any_quest_ids`).
     any_prerequisites: BTreeMap<u32, Vec<u32>>,
-    location_quests: BTreeMap<u32, BTreeSet<u32>>,
-    poi_locations: BTreeMap<u32, (u32, [f32; 3], f32)>,
+    location_quests: Arc<BTreeMap<u32, BTreeSet<u32>>>,
+    poi_locations: Arc<BTreeMap<u32, (u32, [f32; 3], f32)>>,
     /// T499: moves whenever anything `quest_markers::marker_for` reads changes (a method's
     /// `changed` outcome, a new eligibility, a live event opening or closing). Not saved; it
     /// restarts at 0 on load, and a live rebind continues from the old engine's value.
     revision: u64,
     /// T499: every NPC that gives, takes in or is a talk target of any quest. Built once.
-    quest_npcs: BTreeSet<u64>,
+    quest_npcs: Arc<BTreeSet<u64>>,
     /// Repeats, calendar event keys and completion counts (`quest_repeat.rs`).
     rules: Box<repeat::Rules>,
 }
@@ -1633,7 +1633,7 @@ impl QuestEngine {
         let conversations = conversation_steps(&quests);
         let mut engine =
             Self::new_with_disabled(character_id, definitions, eligibility, state, disabled)?;
-        engine.poi_locations = poi_locations;
+        engine.poi_locations = Arc::new(poi_locations);
         // An admin event (T418) and a calendar event start closed; the session opens them.
         engine.live_events = quests
             .iter()
@@ -1684,11 +1684,11 @@ impl QuestEngine {
         {
             engine.decline(id);
         }
-        engine.job_profile_ids = job_profile_ids;
-        engine.split_locale_fields = split_locale_fields;
-        engine.step_dialogue = step_dialogue;
-        engine.conversations = conversations;
-        engine.objective_text = objective_text;
+        engine.job_profile_ids = Arc::new(job_profile_ids);
+        engine.split_locale_fields = Arc::new(split_locale_fields);
+        engine.step_dialogue = Arc::new(step_dialogue);
+        engine.conversations = Arc::new(conversations);
+        engine.objective_text = Arc::new(objective_text);
         Ok(engine)
     }
 
@@ -1710,7 +1710,7 @@ impl QuestEngine {
             .collect::<io::Result<Vec<_>>>()?;
         let conversations = conversation_steps(&content.quests);
         let mut engine = Self::new(character_id, definitions, eligibility, state)?;
-        engine.conversations = conversations;
+        engine.conversations = Arc::new(conversations);
         engine.set_rules(&content.quests)?;
         Ok(engine)
     }
@@ -1875,20 +1875,20 @@ impl QuestEngine {
             character_id,
             eligibility,
             definitions: Arc::new(indexed),
-            split_locale_fields: BTreeMap::new(),
-            step_dialogue: BTreeMap::new(),
-            conversations: BTreeMap::new(),
-            objective_text: BTreeMap::new(),
-            job_profile_ids: BTreeMap::new(),
+            split_locale_fields: Arc::default(),
+            step_dialogue: Arc::default(),
+            conversations: Arc::default(),
+            objective_text: Arc::default(),
+            job_profile_ids: Arc::default(),
             dev_offer: None,
             disabled,
             live_events: BTreeMap::new(),
             exclusions: BTreeMap::new(),
             any_prerequisites: BTreeMap::new(),
-            location_quests: BTreeMap::new(),
-            poi_locations: BTreeMap::new(),
+            location_quests: Arc::default(),
+            poi_locations: Arc::default(),
             revision: 0,
-            quest_npcs,
+            quest_npcs: Arc::new(quest_npcs),
             state,
             options: EngineOptions {
                 opening_order: None,
@@ -1900,7 +1900,8 @@ impl QuestEngine {
     }
 
     fn index_location_quests(&mut self) {
-        self.location_quests.clear();
+        let index = Arc::make_mut(&mut self.location_quests);
+        index.clear();
         for definition in self.definitions.values() {
             for objective in &definition.objectives {
                 let zone = match &objective.kind {
@@ -1912,8 +1913,7 @@ impl QuestEngine {
                     _ => None,
                 };
                 if let Some(zone) = zone {
-                    self.location_quests
-                        .entry(zone)
+                    index.entry(zone)
                         .or_default()
                         .insert(definition.id);
                 }

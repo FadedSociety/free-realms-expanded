@@ -551,7 +551,7 @@ impl EncounterEngine {
             return Err(invalid("restart the rehearsal to reload its behaviours"));
         }
         let (presets, data) = read_presets(path)?;
-        let previous = std::mem::replace(&mut self.behaviour_presets, presets);
+        let previous = std::mem::replace(&mut self.behaviour_presets, Arc::new(presets));
         let previous_data = std::mem::replace(&mut self.brain_state.data, data);
         if let Err(error) = self.rebuild_behaviours() {
             self.behaviour_presets = previous;
@@ -598,7 +598,7 @@ impl EncounterEngine {
             .iter()
             .flat_map(|d| d.enemies.iter())
             .chain(self.content.world_enemies.iter())
-            .chain(self.field_sim.enemies.iter().map(|f| &f.actor));
+            .chain(self.field_sim.enemies.iter().map(|f| f.actor.as_ref()));
         let arena: BTreeSet<u64> = (self.content.dungeons.iter())
             .flat_map(|d| d.enemies.iter().map(|a| a.guid))
             .collect();

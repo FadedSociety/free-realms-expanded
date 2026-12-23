@@ -281,7 +281,7 @@ pub struct DerbyGateway {
     content: Arc<DerbyGatewayContent>,
     gates: Option<Arc<DerbyGates>>,
     /// The default package's row first, then `derby_rows.json` in file order.
-    rows: Vec<DerbyRow>,
+    rows: Arc<Vec<DerbyRow>>,
     service: Option<DerbyService>,
     owner: Option<ParticipantKey>,
     next_instance: u32,
@@ -603,7 +603,7 @@ impl DerbyGateway {
                 return Err(invalid(format!("invalid derby driving surface for {name}")));
             }
             let surface = Arc::new(surface);
-            let mut matches = gateway.rows.iter_mut().filter(|row| {
+            let mut matches = Arc::make_mut(&mut gateway.rows).iter_mut().filter(|row| {
                 row.package.scene.as_ref().is_some_and(|scene| scene.scene == name)
             }).peekable();
             if matches.peek().is_none() {
@@ -735,7 +735,7 @@ impl DerbyGateway {
         Ok(Self {
             content,
             gates: gates.map(Arc::new),
-            rows: hosted,
+            rows: Arc::new(hosted),
             service: None,
             owner: None,
             next_instance: FIRST_DERBY_INSTANCE,

@@ -175,8 +175,8 @@ pub struct NpcVisibility {
     // (R) Parsed content is immutable during play; staged Gameplay clones share
     // it. Host content edits use copy-on-write, keeping rollback independent.
     by_zone: Arc<BTreeMap<u32, Vec<VisibleNpc>>>,
-    content_keys: HashMap<u64, u64>,
-    excluded: HashSet<u64>,
+    content_keys: Arc<HashMap<u64, u64>>,
+    excluded: Arc<HashSet<u64>>,
     quest_gates: Arc<Vec<(u64, QuestGate)>>,
     quest_hidden: BTreeSet<u64>,
     /// A moving challenge target temporarily replaces its fixed NPC for this player only.
@@ -686,7 +686,7 @@ impl NpcVisibility {
             if !bound.insert(key) {
                 return Err(invalid(format!("multiple NPC extras claim content key {key}")));
             }
-            if result.content_keys.insert(extra.spawn_guid, key).is_some() {
+            if Arc::make_mut(&mut result.content_keys).insert(extra.spawn_guid, key).is_some() {
                 return Err(invalid(format!("duplicate NPC actor {}", extra.spawn_guid)));
             }
         }
@@ -749,7 +749,7 @@ impl NpcVisibility {
             spawn.scale = npc.scale.unwrap_or(1.0);
             let name = npc.name.as_deref();
             named.mark(&mut spawn, npc.npc_id, name, npc.hide_nameplate);
-            if result.content_keys.insert(npc.npc_id, npc.npc_id).is_some() {
+            if Arc::make_mut(&mut result.content_keys).insert(npc.npc_id, npc.npc_id).is_some() {
                 return Err(invalid(format!("duplicate NPC actor {}", npc.npc_id)));
             }
             if let Some(gate) = npc.quest_gate {
@@ -882,9 +882,7 @@ impl NpcVisibility {
 
     /// These drawn actors answer a click as NPC content, each under its own guid.
     pub fn bind_content_keys(&mut self, actors: impl IntoIterator<Item = u64>) {
-        for actor in actors {
-            self.content_keys.insert(actor, actor);
-        }
+        Arc::make_mut(&mut self.content_keys).extend(actors.into_iter().map(|actor| (actor, actor)));
     }
 
     /// T491/T775: [`Self::load`] for play. Rows tagged with a `client_areas.json` season stay
@@ -1003,7 +1001,7 @@ impl NpcVisibility {
         for npcs in Arc::make_mut(&mut self.by_zone).values_mut() {
             npcs.retain(|npc| !over.contains(&npc.spawn.actor_id));
         }
-        self.content_keys.retain(|guid, _| !over.contains(guid));
+        Arc::make_mut(&mut self.content_keys).retain(|guid, _| !over.contains(guid));
         Ok(())
     }
 
@@ -1509,7 +1507,7 @@ impl NpcVisibility {
     /// never received or removes itself.
     pub fn hide_actor_guids(&mut self, actor_guids: impl IntoIterator<Item = u64>) {
         self.revision = self.revision.wrapping_add(1);
-        self.excluded.extend(actor_guids);
+        Arc::make_mut(&mut self.excluded).extend(actor_guids);
     }
 
     /// A shown actor's content key. An excluded actor, or one whose season is over, has none:
