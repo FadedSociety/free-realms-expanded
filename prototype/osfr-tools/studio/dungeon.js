@@ -304,14 +304,18 @@ const dungeon = (() => {
       const animation = field('Cast animation','animation',1,2147483647,1);
       const effect = field('Cast effect','effect',1,2147483647,1);
       const forward = field('Forward · m','forward_m',0,behaviour.chase_limit ?? 40,'any');
+      const up = field('Up · m','up_m',0,behaviour.chase_limit ?? 40,'any');
+      up.required = false;
+      up.placeholder = '0';
       const apply = document.createElement('button'), clear = document.createElement('button');
       apply.type = clear.type = 'button';
       apply.textContent = 'Set opening'; clear.textContent = 'Use ring';
       clear.disabled = !outlet;
       apply.onclick = () => {
-        if (![animation,effect,forward].every(input => input.reportValidity())) return;
+        if (![animation,effect,forward,up].every(input => input.reportValidity())) return;
         change(() => { behaviour.summon_outlet = {
-          animation:animation.valueAsNumber, effect:effect.valueAsNumber, forward_m:forward.valueAsNumber
+          animation:animation.valueAsNumber, effect:effect.valueAsNumber, forward_m:forward.valueAsNumber,
+          ...(up.value === '' ? {} : {up_m:up.valueAsNumber})
         }; });
       };
       clear.onclick = () => change(() => { delete behaviour.summon_outlet; });
