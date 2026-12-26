@@ -525,11 +525,58 @@ fn highroad_racks_pay_on_four_not_on_reconnect_or_exit() {
 }
 
 #[test]
+fn highroad_lower_tent_replaces_its_guard_until_broken_without_rack_credit() {
+    let (mut engine, fight, mut now) = highroad();
+    engine.toggle_god();
+    let (tent, pos) = actor(&fight, "lower_tent");
+    let guard = actor(&fight, "tent_guard").0;
+    let near = [pos[0] + 6.0, pos[1], pos[2]];
+    let alive = |game: &EncounterEngine| game.standing_enemies().iter().any(|e| e.0 == guard);
+    now += 500;
+    engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+    assert!(!alive(&engine));
+    for cycle in 0..3 {
+        let mut sprays = 0;
+        for _ in 0..24 {
+            now += 500;
+            let out = engine.tick(near, WARRIOR, now).unwrap();
+            sprays += out.replies.iter().filter(|p| dome_effect(p, 16332)).count();
+        }
+        assert_eq!(sprays, usize::from(cycle < 2));
+        assert_eq!(alive(&engine), cycle < 2);
+        if cycle == 1 {
+            let hit = warrior_kill_packets(&mut engine, tent, &mut now);
+            assert!(hit.iter().any(|p| dome_effect(p, 16296)));
+            assert!(alive(&engine), "breaking the tent must not kill the live guard");
+        }
+        if cycle < 2 {
+            warrior_kill(&mut engine, guard, &mut now);
+        }
+    }
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.goal("bonus").unwrap().1, 0);
+    assert!(!run.exit_is_open());
+}
+
+#[test]
 fn highroad_chest_waits_for_its_last_guard_and_pays_once() {
     let (mut engine, fight, mut now) = highroad();
     // Follow the camps in the recorded order, moving the synthetic melee position
     // to each actor. This exercises real kills, not pathfinding or visual fidelity.
-    for (camp, count) in [("ridge", 4), ("bend", 3), ("boulder", 3), ("tent", 3), ("side", 2), ("hill", 4), ("fork", 3)] {
+    for (camp, count) in [("ridge", 4), ("bend", 3), ("boulder", 3), ("tent", 2), ("side", 2), ("hill", 4), ("fork", 3)] {
+        if camp == "tent" {
+            let (tent, pos) = actor(&fight, "lower_tent");
+            let guard = actor(&fight, "tent_guard").0;
+            for _ in 0..22 {
+                now += 500;
+                engine.tick(pos, WARRIOR, now).unwrap();
+                if engine.standing_enemies().iter().any(|e| e.0 == guard) {
+                    break;
+                }
+            }
+            warrior_kill(&mut engine, tent, &mut now);
+            warrior_kill(&mut engine, guard, &mut now);
+        }
         for n in 1..=count {
             warrior_kill(&mut engine, actor(&fight, &format!("{camp}_{n}")).0, &mut now);
         }
@@ -571,7 +618,7 @@ fn highroad_chest_waits_for_its_last_guard_and_pays_once() {
     assert!(engine.fight_run().unwrap().exit_is_open());
     let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
     assert_eq!(won.win_completed, Some(HIGHROAD));
-    assert_eq!(score_rows(&won.replies)["scoreEnemiesDefeated"].0, 35);
+    assert_eq!(score_rows(&won.replies)["scoreEnemiesDefeated"].0, 36);
     assert!(won.rewards.iter().all(|r| r.items.len() <= 1));
 }
 
