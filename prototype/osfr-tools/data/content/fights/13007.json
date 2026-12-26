@@ -59,6 +59,8 @@
     "west_plant_5": {"definition": "plant", "at": [86.05, -4.96, 223.84], "heading": 0.932},
     "west_plant_6": {"definition": "plant", "at": [83.05, -4.96, 223.04], "heading": 0.951},
     "west_vine_wolf_1": {"definition": "vine_wolf", "at": [89.35, -4.96, 225.34], "heading": 0.918},
+    "west_wake_1": {"definition": "vine_bear", "at": [76, -4.982, 235], "heading": 2.175, "dormant": true, "tags": ["west_reinforcements"]},
+    "west_wake_2": {"definition": "vine_bear", "at": [75, -4.969, 228], "heading": 1.193, "dormant": true, "tags": ["west_reinforcements"]},
     "ridge_vine_wolf_1": {"definition": "vine_wolf", "at": [139.99, -6.73, 286.8], "heading": -2.882},
     "ridge_vine_wolf_2": {"definition": "vine_wolf", "at": [143.89, -6.86, 288.0], "heading": -2.773},
     "ridge_vine_wolf_3": {"definition": "vine_wolf", "at": [151.85, -5.77, 303.39], "heading": -2.735},
@@ -168,6 +170,7 @@
   ],
   "script": [
     {"id": "west_heart", "when": {"player_within": {"point": "west_heart", "m": 30}}, "once": true, "do": [{"drop_power_ups": {"table": "healing", "at": "west_heart"}}]},
+    {"id": "west_pair", "when": {"died": {"tag": "actor:west_vilebloom"}}, "once": true, "do": [{"wake": {"tag": "west_reinforcements"}, "wait_ms": 4000}]},
     {"id": "animate_mulch", "when": {"signal": {"name": "animate_mulch"}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 72222, "how": "bubble"}}, {"on": "actor:boss", "animation": {"id": 1111}}, {"wake": {"tag": "mulch"}}]},
     {"id": "wither", "when": {"died": {"tag": "actor:boss"}}, "once": true, "do": [{"on": "spawners", "effect": {"id": 16323}}, {"on": "spawners", "leave": {}}]}
   ],
@@ -219,6 +222,8 @@
   },
   "source": [
     {"kind": "client", "evidence": "Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds); CombatPanels activity 36, not the Games thumbnail or marker."},
+    {"kind": "video", "evidence": "TrPEXI-fkiU 18–34 s: first bloom falls, local markers gone at 20 s, two red dots by 24 s, two bears hit at 32 s. Hcgd19OT6Pk 56–66 s: 1/4 and coin prompt before more bears arrive."},
+    {"kind": "reconstructed", "evidence": "(R) One pair four seconds after the west bloom falls. Trigger and exact offsets behind the bloom are inferred; heights sampled from bw_bristlewood_glade. No similar wave assumed at other groves."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 0–20 s: five lives, Amaranthus above the 0/4 bonus, red mushroom-headed Vilebloom, unlabelled pink plants and vine beasts, heart beside the grove, 1/4 by 18 s and Coin Drop at 20 s. Hcgd19OT6Pk 44–66 s: the same approach, 1/4 before the last bears fall, coin prompt at 58 s."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 42–66 s: packs ahead of the player, named tree with raised weapon and dust. 68–82 s: second Vilebloom, 2/4 by 78 s, more beasts beyond. 86–116 s: two more Arboreants and scattered packs. 128–138 s: third Vilebloom with pink plants and wolves, 3/4 and Coin Drop. 154–168 s: wolves on the descent; recording stops before the last grove and boss."},
     {"kind": "client", "evidence": "Global.Text 5701/72164 card, 7371/139488 goals, 72222 confrontation, 72252/72253 Animate Mulch. Models.txt and Global.Text model/name pairs: 88/4424 Man-Eating Plant (brownpink), 142/5539 Vine Golem Wolf, 62/4192 Vine Golem Bear, 74/72158 Arboreant, 160/72551 Vilebloom (maneatingfungus_red), 134/72007 Grumpy Amaranthus."},

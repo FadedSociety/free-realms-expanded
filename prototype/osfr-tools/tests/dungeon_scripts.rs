@@ -2261,6 +2261,28 @@ fn briar_patch_azure_engages_before_the_last_two_bonus_targets_die() {
 }
 
 #[test]
+fn bristlewood_glade_late_bears_follow_the_west_bloom_once_even_across_relog() {
+    let fight = fights().remove(&13007).unwrap();
+    let mut replay = fight_kit::Replay::start(&fight, 1);
+    assert_eq!(replay.clear("actor:bend_vilebloom"), 1);
+    replay.step(6000);
+    assert!(replay.living("west_reinforcements").is_empty());
+    assert_eq!(replay.clear("actor:west_vilebloom"), 1);
+    replay.step(2000);
+    assert!(replay.living("west_reinforcements").is_empty());
+    assert_eq!(replay.run.goal("bonus").unwrap().1, 2);
+    let saved = replay.run.save();
+    replay.now += 60_000;
+    replay.run = director::Run::restore(&fight, &saved, replay.now).unwrap();
+    replay.step(2500);
+    assert_eq!(replay.clear("west_reinforcements"), 2);
+    replay.step(10000);
+    assert!(replay.living("west_reinforcements").is_empty());
+    assert_eq!(replay.run.goal("bonus").unwrap().1, 2);
+    assert!(!replay.run.exit_is_open());
+}
+
+#[test]
 fn bristlewood_glade_replenishes_each_outlet_until_amaranthus_dies() {
     let (mut engine, fight, mut now) = enter_dungeon(13007);
     let (boss, bank) = actor(&fight, "boss");
