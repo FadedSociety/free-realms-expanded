@@ -138,7 +138,8 @@
       "model_id": 218,
       "rank": "dungeon_boss",
       "max_health": 5320,
-      "boss": true
+      "boss": true,
+      "boss_bar_hit_to_results": true
     },
     "bixie_queen": {
       "definition_id": 1300350,
@@ -1046,6 +1047,17 @@
         "effect": 2,
         "rise_animation": 1403
       }
+    },
+    "captive_5": {
+      "definition": "frightened_bixie_worker",
+      "at": [149.5, 80.09, 430.5],
+      "heading": -1.345,
+      "tags": ["captive", "captive_5"],
+      "pose": {
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
+      }
     }
   },
   "points": {
@@ -1230,6 +1242,14 @@
       ]
     },
     {
+      "id": "thanks_5",
+      "when": {"talked": {"tag": "captive_5"}},
+      "once": true,
+      "do": [
+        {"say": {"text_id": 130474}, "on": "captive_5", "wait_ms": 1000}
+      ]
+    },
+    {
       "id": "meet",
       "when": {
         "player_within": {
@@ -1390,6 +1410,10 @@
       "evidence": "5_U-uAzDuR4 frames 5567, 5570, 5645, 5688, 5708 at 30 fps: Drone Fauzz's bar steps through about 85%, 70%, 34%, 16%, empty. Level 9 Brawler, 776 basics, 1955 super, then 931. YiiSNx4cjZw at 204/206 s also shows roughly 73% to 64% across a 466 hit."
     },
     {
+      "kind": "video",
+      "evidence": "wlFOW5TbYSI 216–220 s: betrayal line without a full bar, then a damaged bar; empty at 226–230 s. YiiSNx4cjZw 202–204 s and 212–216 s show the same transition. 5_U-uAzDuR4 190–196 s keeps the empty bar after the goal completes."
+    },
+    {
       "kind": "reconstructed",
       "evidence": "(R) Drone Fauzz only: 5320 solo HP. Assuming two 776 hits, 1955, then two 931 hits and truncated whole percent bars gives a fit of 5314-5346. Initial hits overlap the bar's entrance and the last damage numeral is obscured. Not a captured maximum."
     },
@@ -1450,12 +1474,12 @@
       "evidence": "(R) Reaching the Queen starts the defense. Four seconds after her rescue line the Queen supplies two personal hearts, then two on the way back with the next attack. Exact positions, number, attribution and 15% healing are reconstructed; the videos show the promise and pickups, not the original drop rolls."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) Frightened Bixie Worker: Global.Text 130479; body (R) the client model table's 'Bixie Male Gatherer' (bixie_m_gatherer.adr), the hive's worker bixie; no client or reference row names the worker's body"
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4: worker counter advances at 40/76/82 s. Fourth prompt at 164 s (player X/Z 140.8/350.0), green bonus check at 166 s. Another Frightened Bixie Worker X prompt at 190 s near Fauzz (147.7/432.3, minimap match 0.937) while the bonus remains checked."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Bonus: 4 Frightened Bixie Workers, each mirrored inside one of the fork's guard groups along the way; a talk frees one, it says its line and runs."
+      "evidence": "(R) Four rescues required, five reachable. Place the last worker to camera right within prompt range at 190 s, on the exposed 80.09 m floor. Same pose, rise and thanks as the earlier workers. The exact spot and availability as an alternate fourth are inferred."
     },
     {
       "kind": "reconstructed",

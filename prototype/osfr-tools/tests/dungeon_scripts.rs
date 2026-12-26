@@ -6059,8 +6059,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     let fight = engine.fight_run().expect("the hive runs its fight").definition().clone();
     let (queen, queen_at) = actor(&fight, "speaker");
     let (fauzz, _) = actor(&fight, "boss");
-    // Everything the file stands from the start (the guards, both Bixie Tunnels, the Queen and
-    // four workers); not Drone Fauzz, a wave or a tunnel's brood.
+    // Guards, both Bixie Tunnels, the Queen and workers; not Drone Fauzz, a wave or a tunnel's brood.
     let standing = spawned(&ready.replies);
     let starts = fight.roster.iter().filter(|slot| slot.start).count();
     assert_eq!(standing.len(), starts, "{standing:?}");
@@ -6078,7 +6077,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     };
     // One rescue: lying down, rise in place, say thanks, then disappear.
     let mut now = 3_000;
-    for n in 1..=4_u32 {
+    for n in 1..=5_u32 {
         let (worker, spot) = actor(&fight, &format!("captive_{n}"));
         let spawn = ready.replies.iter().find(|r| r.starts_with(&[35, 0, 2, 0])
             && r[4..12] == worker.to_le_bytes()).unwrap();
@@ -6101,7 +6100,15 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         assert!(retry.rewards.is_empty());
         let thanks = engine.tick(spot, BRAWLER, now + 1_100).unwrap();
         assert!(said(&thanks.replies, worker, WORKER_THANKS), "worker {n} thanks");
-        assert!(objective(&out.replies, 2).contains(&(BONUS_TEXT, n as i32)), "{n}/4");
+        let updates = objective(&out.replies, 2);
+        if n <= 4 {
+            assert!(updates.contains(&(BONUS_TEXT, n as i32)), "{n}/4");
+        } else {
+            assert!(!updates.iter().any(|(key, _)| *key == BONUS_TEXT));
+            let (_, done, total) = engine.fight_run().unwrap().goal("bonus").unwrap();
+            assert_eq!((done, total), (4, 4));
+            assert!(out.rewards.is_empty());
+        }
         let complete = objective(&out.replies, 3).iter().any(|(key, _)| *key == BONUS_TEXT);
         assert_eq!(complete, n == 4, "the bonus's Goal Complete! with the fourth");
         let gone = engine.tick(spot, BRAWLER, now + 3_100).unwrap();
@@ -6128,7 +6135,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     };
     engine.load_power_ups(&content_dir().join("power_ups.json")).unwrap();
     engine.set_player_guid(77);
-    // No intervening tick on the walk from worker 4: the promise is timed from
+    // No intervening tick on the walk from the last worker: the promise is timed from
     // reaching the Queen, not the stale clock at the previous interaction.
     now += 12_000;
     let met = engine.tick(queen_at, BRAWLER, now).unwrap();
@@ -6218,7 +6225,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         assert!(distance([x, y, z], [148., 0., 432.]) < 12.0, "5_U-uAzDuR4 186 s: {x}, {z}");
     }
     let boss_bar = |p: &&Vec<u8>| p.starts_with(&[32, 0, 9, 0]) && p[4..12] == fauzz.to_le_bytes();
-    assert!(all.iter().filter(boss_bar).map(|p| p[12]).eq([1]), "one boss bar on arrival");
+    assert!(all.iter().filter(boss_bar).next().is_none(), "the betrayal line precedes the first hit");
     assert!(!facts.iter().any(|f| matches!(f, FightFact::Won { .. })));
 
     assert!(!facts.iter().any(|f| matches!(f, FightFact::Cleared { .. })));
@@ -6254,7 +6261,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         facts.extend(out.facts);
     }
     assert_eq!(kills.iter().filter(|&&kind| kind == FAUZZ).count(), 1);
-    assert!(end.iter().filter(boss_bar).map(|p| p[12]).eq([0]), "dismissed on death, before exit");
+    assert!(end.iter().filter(boss_bar).map(|p| p[12]).eq([1]), "show once on damage and keep the empty bar");
     assert!(objective(&end, 3).iter().any(|(key, _)| *key == MAIN_TEXT), "Goal Complete!");
     assert_eq!(queen_lines(&end), [QUEEN_LINES[5]], "the Queen's thanks");
     let door = fight.guid(None);
@@ -6268,6 +6275,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     // The exit: the results card, the win counted as the hive's battle, once.
     now += 1_000;
     let out = engine.tick(fight.exit_spot(), BRAWLER, now).unwrap();
+    assert!(out.replies.iter().filter(boss_bar).map(|p| p[12]).eq([0]), "dismiss Fauzz at results");
     assert_eq!(out.facts.iter().filter(|f| **f == FightFact::Won { fight: HIVE_BATTLE }).count(), 1);
     assert_eq!(out.win_completed, Some(HIVE_BATTLE));
     assert!(!out.facts.iter().any(|f| matches!(f, FightFact::Cleared { .. })));

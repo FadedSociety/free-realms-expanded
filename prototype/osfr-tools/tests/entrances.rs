@@ -826,7 +826,7 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     );
 
     // Fix F5: the door runs the hive's own script (fights/13003.json), not the clearing battle.
-    // 18 guards in the tunnels, the Queen and four workers stand; Drone Fauzz does not.
+    // The Queen is present from the start; Drone Fauzz is not.
     let fight = (director::load_dir(&content_dir()).unwrap().into_iter())
         .find(|f| Some(f.id) == hive.fight)
         .expect("the hive's fight ships");
@@ -845,8 +845,8 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     // level-1 Brawler is knocked out in the hive's waves, so it walks the route in god mode.
     send(&mut gateway, &chat("realm god"), now);
 
-    // The bonus: each worker goes free with a talk (26/8) and says its thanks.
-    for n in 1..=4 {
+    // Skip the worker near the Queen and finish the bonus with the one near Fauzz.
+    for n in [1, 2, 3, 5] {
         let worker = format!("captive_{n}");
         let at = spot(&worker);
         walk_to(&mut gateway, [at[0] + 1.0, at[1], at[2]], &mut now);
@@ -883,12 +883,8 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         heard.extend(send(&mut gateway, &melee(target), now).replies);
     }
     assert!(said(&heard, guid("speaker"), 38625), "the Queen calls for help");
-    assert!(
-        packets(&heard, [32, 0, 9, 0])
-            .iter()
-            .any(|p| p[4..12] == guid("boss").to_le_bytes()),
-        "Drone Fauzz arrives after the waves, with his boss bar"
-    );
+    let fauzz_bar = |p: &&[u8]| p[4..12] == guid("boss").to_le_bytes();
+    assert!(!packets(&heard, [32, 0, 9, 0]).iter().any(fauzz_bar));
     // Drone Fauzz falls: Royal Honey counts now, and the exit opens.
     let mut replies = Vec::new();
     for _ in 0..400 {
@@ -899,6 +895,7 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         now += 700;
         replies.extend(send(&mut gateway, &melee(guid("boss")), now).replies);
     }
+    assert!(packets(&replies, [32, 0, 9, 0]).into_iter().filter(fauzz_bar).map(|p| p[12]).eq([1]));
     assert_eq!(quest_counts(&gateway, ROYAL_HONEY), [1, 0], "Fauzz's honey, at the end");
     assert_eq!(won_flag(&replies), None, "no results before the exit");
     // Drone Fauzz's fall meets the main goal on the card's record and on the Goals panel.
