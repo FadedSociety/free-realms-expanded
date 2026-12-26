@@ -1527,6 +1527,21 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
 }
 
 #[test]
+fn grave_danger_offers_shared_potions_alongside_each_jobs_gear() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    let gate = [-2337.7, -32.4, 1253.7];
+    for (job, ring) in [(43, 75263), (12, 75523), (35, 75198), (11, 75328), (2, 75393), (32, 75458)] {
+        engine.set_player_job(job, 16);
+        let show = engine.handle(&click(100_003_000_062), 77, gate, job, 1000).unwrap();
+        let card = encounter_card::read_card(&show.replies[0]);
+        let prizes: Vec<_> = card.preview.items.iter().map(|p| (p.0, p.2)).collect();
+        assert!(prizes.contains(&(3082, 3)) && prizes.contains(&(ring, 1)), "job {job}: {prizes:?}");
+        assert_eq!(engine.take_pending_battle(gate), Some(14026));
+    }
+}
+
+#[test]
 fn hewey_replay_at_level_one_previews_the_selected_jobs_gloves_and_three_potions() {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);

@@ -257,6 +257,41 @@ fn mudshell_cages_only_the_player_and_the_turtle_mouth_ends_drowning() {
 }
 
 #[test]
+fn grave_danger_requires_the_three_approaches_before_the_bones_can_be_broken() {
+    let mut e = engine();
+    e.set_player_guid(77);
+    e.set_player_job(BRAWLER, 16);
+    e.begin(14026, home(), BRAWLER).unwrap();
+    e.on_zone_ready(BRAWLER, 1000).unwrap();
+    let at = |key: &str| e.fight_run().unwrap().definition().roster.iter()
+        .find(|s| s.key == key).unwrap().spot;
+    let [first, second, third, pool] = ["first", "second", "third", "pool_south"].map(at);
+    let mut now = 1000;
+    for pos in [third, second, first, first, third, second, second, third] {
+        now += 2500;
+        e.tick(pos, BRAWLER, now).unwrap();
+        assert!(e.standing_enemies().is_empty(), "premature reveal at {now}");
+    }
+    now += 2500;
+    e.tick(third, BRAWLER, now).unwrap();
+    let run = e.fight_run().unwrap();
+    assert_eq!(run.alive("bone_cluster"), 9);
+    assert_eq!(run.alive("actor:lord"), 1);
+    assert!(!run.exit_is_open());
+    let arena = e.open_arena(77).unwrap();
+    assert!(e.enter_arena(&arena, 77));
+    let mut players = [77, 78].map(|id| e.arena_participant(id, first).unwrap());
+    players[0].position = pool;
+    for p in &mut players { p.dodge = 0; p.absorb = 0; p.mitigation = 1.; }
+    for _ in 0..2 {
+        now += 1000;
+        e.tick_shared_run(&players, now);
+        let hits = e.tick_arena_enemies(&players, now, 100);
+        assert_eq!([77, 78].map(|id| hits.iter().filter(|h| h.0 == id).map(|h| h.1).sum::<u32>()), [34, 0]);
+    }
+}
+
+#[test]
 fn mudshell_can_be_cleared_solo_after_rescuing_the_player() {
     let e = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();

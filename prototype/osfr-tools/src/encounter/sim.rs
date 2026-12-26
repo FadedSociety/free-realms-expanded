@@ -129,6 +129,22 @@ impl EncounterEngine {
             // their challenge circle. Walk in, but don't strike during the count.
             let standing = e.standing_enemies();
             let challenge = match standing.as_slice() {
+                // An unarmed speaker may be the only live actor until approached.
+                // Follow its actual wake sequence, not dormant or vanished speakers.
+                [] if walk && exit.is_none() => e.fight_run().and_then(|run| {
+                    use director::fight::{Action, Trigger};
+                    let def = run.definition();
+                    def.script.iter().find_map(|rule| {
+                        let Trigger::PlayerWithin { point, m } = &rule.when else { return None };
+                        let speaker = rule.steps.first()?.on.as_deref()?;
+                        if !rule.once || run.alive(speaker) == 0
+                            || !rule.steps.iter().any(|s| matches!(s.action, Action::Brain(brain::Act::Wake(_))))
+                        {
+                            return None;
+                        }
+                        Some((*def.points.get(point)?.first()?, m * 0.5))
+                    })
+                }),
                 [(_, at, true)] if walk => e.fight_run().and_then(|run| {
                     let def = run.definition();
                     def.script.iter().find_map(|rule| {
@@ -153,8 +169,13 @@ impl EncounterEngine {
             // Two circling attackers can swap nearest every tick, leaving
             // the bot turning back and forth without finishing either turn.
             let target = if walk {
+                // Break a protective link instead of attacking into its damage reduction.
+                let protected = |guid| e.fight_run().is_some_and(|run| {
+                    run.protection(guid).is_some_and(|link| link.damage_percent < 100 && run.alive(&link.tag) > 0)
+                });
                 enemies.min_by(|a, b| {
-                    (Some(b.0) == selected).cmp(&(Some(a.0) == selected))
+                    protected(a.0).cmp(&protected(b.0))
+                        .then_with(|| (Some(b.0) == selected).cmp(&(Some(a.0) == selected)))
                         .then_with(|| distance(me, a.1).total_cmp(&distance(me, b.1)))
                 })
             } else {
