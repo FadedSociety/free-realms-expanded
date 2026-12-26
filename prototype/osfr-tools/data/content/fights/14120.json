@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": 14120,
+  "kind": "battle",
+  "title_id": 93271,
+  "description_id": 102129,
+  "icon_id": 670,
+  "difficulty": 3,
+  "entry": {"min_combat_level": 5, "starter": {"definition": "alpha", "at": [-606.1, 0.8, 1142.5], "roam": 5}},
+  "place": {
+    "zone": 1244, "arena": "sg_random_encounter_treefort",
+    "arrive": [139.11, 1.17, 136.02], "heading": [0.074, 0, 0.997], "exit_door": [144.72, 0.36, 146.37]
+  },
+  "rules": {"knockouts": 3, "score": {"per_enemy": 300}},
+  "kinds": {
+    "troll": {"name": "Forest Troll", "name_id": 4171, "model_id": 77, "side": "ally", "rank": "object"},
+    "wolf": {
+      "definition_id": 930071, "name": "Wolf", "name_id": 374, "model_id": 3284,
+      "rank": "tough", "max_health": 2700, "damage": 25, "tags": ["pack"],
+      "behaviour": {"notice": 65, "chase_limit": 80, "move_speed": 5, "stance": {"move": "chase", "attack": "bite"}}
+    },
+    "alpha": {
+      "definition_id": 930050, "name": "Alpha Wolf", "name_id": 102128, "model_id": 3284,
+      "rank": "boss", "boss": true, "scale": 1.25, "max_health": 7200, "damage": 43, "tags": ["pack"],
+      "behaviour": {"notice": 65, "chase_limit": 80, "move_speed": 5, "stance": {"move": "hold", "attack": null}}
+    }
+  },
+  "actors": {
+    "refugee": {"definition": "troll", "at": [140, 1.035, 148], "heading": -3.07},
+    "front_left": {"definition": "wolf", "at": [136, -0.764, 167], "dormant": true, "tags": ["first"]},
+    "front_mid": {"definition": "wolf", "at": [139, -0.684, 167], "dormant": true, "tags": ["first"]},
+    "front_right": {"definition": "wolf", "at": [142, -0.412, 167], "dormant": true, "tags": ["first"]},
+    "inner_left": {"definition": "wolf", "at": [133, -1.164, 175], "dormant": true, "tags": ["second"]},
+    "inner_mid": {"definition": "wolf", "at": [139, -0.535, 171], "dormant": true, "tags": ["second"]},
+    "inner_right": {"definition": "wolf", "at": [145, -0.68, 175], "dormant": true, "tags": ["second"]},
+    "left": {"definition": "wolf", "at": [135, -1.598, 179], "dormant": true, "tags": ["last"]},
+    "boss": {"definition": "alpha", "at": [139, -1.523, 179], "heading": 3.14, "dormant": true, "tags": ["last"]},
+    "right": {"definition": "wolf", "at": [143, -1.24, 179], "dormant": true, "tags": ["last"]}
+  },
+  "points": {"threshold": [[140, 1.035, 148]]},
+  "script": [
+    {"id": "warning", "when": {"player_within": {"point": "threshold", "m": 6}}, "once": true, "do": [
+      {"on": "actor:refugee", "say": {"text_id": 102134, "how": "bubble"}},
+      {"on": "actor:refugee", "say": {"text_id": 102135, "how": "bubble"}, "wait_ms": 2400},
+      {"wake": {"tag": "first"}}, {"on": "actor:refugee", "leave": {}, "wait_ms": 1800}
+    ]},
+    {"id": "reinforcements", "when": {"tag_dead": {"tag": "first", "left": 1}}, "once": true, "do": [{"wake": {"tag": "second"}}]},
+    {"id": "howl", "when": {"tag_dead": {"tag": "second", "left": 1}}, "once": true, "do": [
+      {"wake": {"tag": "last"}},
+      {"on": "actor:boss", "animation": {"id": 5021}, "wait_ms": 300},
+      {"on": "pack", "status": {"id": "damage_up", "to": "self", "ms": 10000}, "wait_ms": 1600},
+      {"on": "actor:boss", "stance": {"move": "chase", "attack": "alpha_claw"}}
+    ]}
+  ],
+  "objectives": [{"id": "wolves", "kind": "defeat", "text_id": 102130, "target": {"tag": "pack"}, "primary": true}],
+  "rewards": {"coins": 50, "job_xp": 77, "wheel": [], "drops": []},
+  "source": [
+    {"kind": "client", "evidence": "Global.Text 93271, 102128–102131, 102134–102135, 102153 and 102155; 102137 is a hidden five-wolf counter, not the visible victory condition. wolf_generic.adr maps pet_trick_03_level1 to wolf_trick_howl_good and both hand attacks to wolf_com_h2h_attack_01."},
+    {"kind": "wiki", "evidence": "Alpha Wolf! (FR Battle), 2010-01-13: Forest Troll approach, three trios from inside the fort, Alpha in the third, three KOs, 50 coins and 77 stars, no wheel. FR Mob:Alpha Wolf places the starter in southern Forest Troll Village."},
+    {"kind": "reconstructed", "evidence": "(R) Local id, tier level, shared wolf icon, ordinary Wolf adds, scale, approach radius, overlap at one left, damage and ten-second howl damage buff inferred. 2011 client 102142–4 includes Famished and Ravenous names but not a wave assignment. No interior recording identified. Entrance 13061 and fork battle 80 agree on arena, entry and exit; use the documented trios, not the fork's 3/4/4 and quest Hooligan Wolves. Estimated central lanes on the 1244 mesh."}
+  ]
+}

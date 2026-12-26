@@ -117,6 +117,7 @@
       "animation": 1011, "projectile_effect": 15586, "land_effect": 5462,
       "note": "Global.Text 430429–30: Skelly Spin. skeleton_m_01.adr maps com_h2h_special_01 to skeleton_com_1hs_special_01. TjpDl22Lwpk 110.80–112.40 s: flash and bones followed by widening yellow-green arcs. (R) Bone scatter 20419 and yellow blades 5624 via their composites; radius and timing inferred."
     },
+    "alpha_claw": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1002, "note": "Global.Text 102153. wolf_generic.adr maps both hand attacks to wolf_com_h2h_attack_01. (R) Claw timing and reach use bite's cadence."},
     "bite": {
       "kind": "melee",
       "reach": 2.5,

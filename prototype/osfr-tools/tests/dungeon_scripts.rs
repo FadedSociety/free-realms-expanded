@@ -1527,6 +1527,41 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
 }
 
 #[test]
+fn alpha_wolf_waits_for_the_troll_and_requires_every_straggler_after_the_alpha() {
+    let (mut engine, fight, mut now) = enter_dungeon(14120);
+    let (troll, here) = actor(&fight, "refugee");
+    let (alpha, _) = actor(&fight, "boss");
+    now += 30_000;
+    engine.tick([139.11, 1.17, 136.02], WARRIOR, now).unwrap();
+    assert!(engine.standing_enemies().is_empty());
+    for (delay, text) in [(250, 102134), (2400, 102135)] {
+        now += delay;
+        let speech = engine.tick(here, WARRIOR, now).unwrap();
+        assert!(said(&speech.replies, troll, text), "missing line {text}");
+    }
+    for (wave, remaining) in [("first", 3), ("second", 4), ("last", 5)] {
+        now += 2500;
+        engine.tick(here, WARRIOR, now).unwrap();
+        let run = engine.fight_run().unwrap();
+        assert_eq!(run.alive(wave), 3);
+        assert_eq!(run.alive("pack"), remaining);
+        assert_eq!(run.alive("actor:boss") == 1, wave == "last");
+        if wave == "last" { break; }
+        for key in fight.roster.iter().filter(|s| s.tags.iter().any(|t| t == wave)).take(2) {
+            warrior_kill(&mut engine, actor(&fight, &key.key).0, &mut now);
+        }
+    }
+    warrior_kill(&mut engine, alpha, &mut now);
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.goal("wolves").unwrap().1, 5);
+    assert!(!run.exit_is_open(), "five kills including the Alpha are not a clear");
+    for (guid, _, _) in engine.standing_enemies() {
+        warrior_kill(&mut engine, guid, &mut now);
+    }
+    take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
 fn grave_danger_offers_shared_potions_alongside_each_jobs_gear() {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);
