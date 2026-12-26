@@ -421,13 +421,18 @@ pub(super) fn spawn_actor(
     b
 }
 
+// The client remembers this header for its next 41/109 Leave. Only an
+// overworld revive has no instance (client-baseline-20261226T125350Z).
+fn respawn_header(sub: u16, active: Option<&ActiveEncounter>) -> Vec<u8> {
+    let (id, instance) = active.map_or((0, 0), |a| (a.encounter_id, a.instance_id));
+    encounter_header(sub, id, instance)
+}
+
 /// 41/125 EncounterShowRespawnWindowPacket: dispatcher `0090d830`, ctor
-/// `008a33b0`, reader `008d6730`. Family header (ids zero: the overworld has
-/// no instance) then two i32 handed to `DisplayRespawnWindow` `00904300`,
-/// which takes (timer ms, revive cost). The field order is inferred from
-/// that handler, not captured.
-pub fn respawn_window(timer_ms: i32, cost: u32) -> Vec<u8> {
-    let mut b = encounter_header(125, 0, 0);
+/// `008a33b0`, reader `008d6730`. The two i32 after the header are the
+/// timer and revive cost inferred from `DisplayRespawnWindow` `00904300`.
+pub fn respawn_window(active: Option<&ActiveEncounter>, timer_ms: i32, cost: u32) -> Vec<u8> {
+    let mut b = respawn_header(125, active);
     b.extend(timer_ms.to_le_bytes());
     // Bounded by MAX_REVIVE_COST at load, so it fits the wire i32.
     b.extend((cost as i32).to_le_bytes());
@@ -435,8 +440,8 @@ pub fn respawn_window(timer_ms: i32, cost: u32) -> Vec<u8> {
 }
 
 /// 41/126: the dispatcher runs `RespawnWindow:Hide` (family header only).
-pub(super) fn respawn_hide() -> Vec<u8> {
-    encounter_header(126, 0, 0)
+pub(super) fn respawn_hide(active: Option<&ActiveEncounter>) -> Vec<u8> {
+    respawn_header(126, active)
 }
 
 /// The engine field `wire_state`: templates and whatever else `load_wire` reads. P1 fills it;

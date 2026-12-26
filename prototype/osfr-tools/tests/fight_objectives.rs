@@ -604,6 +604,40 @@ fn a_lost_run_returns_to_the_world_when_its_card_is_never_closed() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+#[test]
+fn leave_after_reviving_uses_the_instance_remembered_by_the_client() {
+    let (dir, mut engine) = engine_with(&[fight(
+        621,
+        json!({
+            "actors": {"boss": {"definition": "chief", "at": [0, 0, 10]}},
+            "objectives": [{"id": "boss", "kind": "defeat", "target": {"actor": "boss"}}]
+        }),
+    )]);
+    enter(&mut engine, 621, 1_000);
+    let instance = engine.state().active.as_ref().unwrap().instance_id;
+    let down = engine.receive_arena_damage(u32::MAX, 2_000);
+    let show = down.replies.iter().find(|p| p.starts_with(&[41, 0, 125, 0])).unwrap();
+    assert_eq!(show[4..8], 621_u32.to_le_bytes());
+    assert_eq!(show[8..12], instance.to_le_bytes());
+    let mut resume = stand_up();
+    resume[4..12].copy_from_slice(&show[4..12]);
+    let up = engine.handle(&resume, 1, [0.; 3], BRAWLER, 12_000).unwrap();
+    let hide = up.replies.iter().find(|p| p.starts_with(&[41, 0, 126, 0])).unwrap();
+    assert_eq!(hide[4..12], show[4..12]);
+    // Real Leave omits the encounter id but echoes the last instance.
+    let mut leave = [41, 0, 109, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for stale in [0, instance + 1] {
+        leave[8..].copy_from_slice(&stale.to_le_bytes());
+        let ignored = engine.handle(&leave, 1, [0.; 3], BRAWLER, 12_100).unwrap();
+        assert!(ignored.zoning.is_none() && engine.active());
+    }
+    leave[8..].copy_from_slice(&hide[8..12]);
+    let left = engine.handle(&leave, 1, [0.; 3], BRAWLER, 12_200).unwrap();
+    assert_eq!(left.zoning.unwrap().position, home().position);
+    assert!(!engine.active() && left.rewards.is_empty() && left.completed.is_none());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// Owner 2026-11-13: "3-4 seconds of invincibility after a combat knockout". A player who
 /// stands up takes no enemy damage for the fight grace (`combat_rules.json`
 /// `revive.fight_grace_ms`, at most a minute), and is hit again once it is over.

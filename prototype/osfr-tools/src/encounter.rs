@@ -1004,7 +1004,7 @@ impl EncounterEngine {
             crate::abilities::build_energy(self.energy, self.energy),
         ];
         if was_down {
-            out.push(respawn_hide());
+            out.push(respawn_hide(self.state.active.as_ref()));
             out.push(self.knockout_state(false));
         }
         out

@@ -1932,7 +1932,7 @@ impl EncounterEngine {
         self.fight_state.down_since = Some(now_ms);
         out.replies.push(self.knockout_state(true));
         out.replies
-            .push(wire::respawn_window((recover * 1000) as i32, 0));
+            .push(wire::respawn_window(self.state.active.as_ref(), (recover * 1000) as i32, 0));
         out.feedback = Some(format!("Knocked out. Knockouts remaining: {left}."));
         true
     }
@@ -1960,7 +1960,7 @@ impl EncounterEngine {
         out.changed = true;
         out.replies
             .push(player_hp(self.max_health, self.max_health));
-        out.replies.push(respawn_hide());
+        out.replies.push(respawn_hide(self.state.active.as_ref()));
         out.replies.push(self.knockout_state(false));
     }
 
