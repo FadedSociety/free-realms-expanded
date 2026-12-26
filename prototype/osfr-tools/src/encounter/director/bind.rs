@@ -579,7 +579,7 @@ impl EncounterEngine {
         }
         if self.arena.acting.is_none() {
             if let Some(&at) = players.first() {
-                self.followers(&mut run, |_| Some(at), now_ms, out);
+                self.followers(&mut run, std::iter::once((self.solo_guid(), at)), now_ms, out);
             }
             self.drive(&mut run, players, now_ms, out);
         }
@@ -606,9 +606,8 @@ impl EncounterEngine {
         let mut out = EncounterOutcome::default();
         if let Some(mut run) = self.run.run.take() {
             if !run.legacy && self.arena.acting.is_some() {
-                self.followers(&mut run, |leader| {
-                    players.iter().find(|p| p.guid == leader && p.health > 0).map(|p| p.position)
-                }, now_ms, &mut out);
+                let living = players.iter().filter(|p| p.health > 0).map(|p| (p.guid, p.position));
+                self.followers(&mut run, living, now_ms, &mut out);
                 let spots: Vec<[f32; 3]> = players.iter().map(|p| p.position).collect();
                 self.drive(&mut run, &spots, now_ms, &mut out);
             }
@@ -634,7 +633,12 @@ impl EncounterEngine {
             let ally = &def.roster[i];
             let row = &def.actors[&ally.key];
             let Some(hit) = &row.assist else { continue };
-            let from = run.bind.spots.get(&i).map_or(ally.spot, |s| s.0);
+            let from = if hit.join_within.is_some() {
+                let Some(follower) = run.bind.followers.get(&i) else { continue };
+                follower.at
+            } else {
+                run.bind.spots.get(&i).map_or(ally.spot, |s| s.0)
+            };
             let guid = def.guid(Some(i));
             let target = if let Some(j) = named {
                 if run.lives[j] != Life::Alive { continue; }
@@ -1017,33 +1021,54 @@ impl EncounterEngine {
         }
     }
 
-    /// A clicked ally trails its own rescuer, not the nearest party member. Only the
-    /// ally reaching home counts, so running ahead cannot cash in a stranded follower.
+    /// Companions join the nearest rescuer once. Like clicked followers, they
+    /// keep that leader rather than changing sides every time two players cross.
     fn followers(
         &self,
         run: &mut Run,
-        player: impl Fn(u64) -> Option<[f32; 3]>,
+        players: impl Iterator<Item = (u64, [f32; 3])> + Clone,
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
+        let def = &run.def;
+        for &(i, _) in &def.assists {
+            if run.lives[i] != Life::Alive || run.bind.followers.contains_key(&i) {
+                continue;
+            }
+            let slot = &def.roster[i];
+            let Some(radius) = def.actors[&slot.key].assist.as_ref().and_then(|a| a.join_within) else { continue };
+            if slot.guarded_by.as_ref().is_some_and(|tag| run.guarded(tag)) {
+                continue;
+            }
+            let at = slot.spot;
+            if let Some((leader, _)) = players.clone()
+                .map(|(guid, pos)| (guid, distance(at, pos)))
+                .filter(|&(_, gap)| gap <= radius)
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+            {
+                run.bind.followers.insert(i, super::run::Follower { leader: Some(leader), at, moving: false });
+            }
+        }
         if run.bind.followers.is_empty() {
             return;
         }
         let dt = now_ms.saturating_sub(*run.bind.clocks.get("drive").unwrap_or(&now_ms)).min(250);
         let ground = self.ground();
-        let def = &run.def;
         for (&i, follower) in &mut run.bind.followers {
             let Some(leader) = follower.leader else { continue };
             let Some(slot) = def.roster.get(i) else { continue };
-            let Some(interact) = &slot.interact else { continue };
+            let interact = slot.interact.as_ref();
+            let player = || players.clone().find(|p| p.0 == leader).map(|p| p.1);
             let guid = def.guid(Some(i));
             let mut moved = false;
             // Sheep run to a fixed spot even when the player runs away. An escorted
             // cub instead trails its rescuer until both reach its mother's clearing.
-            let escort = interact.goal.as_ref().and_then(|id| def.objectives.iter().find(|o| o.id == *id));
-            let destination = if let Some(point) = interact.gather_at {
+            let escort = interact.and_then(|a| a.goal.as_ref()).and_then(|id| def.objectives.iter().find(|o| o.id == *id));
+            let destination = if let Some(point) = interact.and_then(|a| a.gather_at) {
                 Some((point, 0.1, 4.0, true))
-            } else if let (Some(goal), Some(rescuer)) = (escort, player(leader)) {
+            } else if interact.is_none() && run.lives[i] == Life::Alive {
+                player().map(|at| (at, 1.5 + (i % 3) as f32 * 1.1, 8.0, false))
+            } else if let (Some(goal), Some(rescuer)) = (escort, player()) {
                 let Some(home) = def.roster.iter().find(|s| Some(&s.key) == goal.to.as_ref()) else { continue };
                 if distance(rescuer, home.spot) <= goal.radius {
                     let [x, y, z] = home.spot;

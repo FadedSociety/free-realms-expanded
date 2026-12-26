@@ -2884,6 +2884,51 @@ fn lukov_speaks_only_after_the_clear_and_yields_kill_credit_separately() {
 }
 
 #[test]
+fn bigfoot_lair_rescuers_follow_only_after_contact_and_the_correct_pair() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    let entry = engine.begin(14116, at([0.; 3]), WARRIOR).unwrap().zoning.unwrap().position;
+    engine.on_zone_ready(WARRIOR, 1000).unwrap();
+    engine.toggle_god();
+    let fight = fights().remove(&14116).unwrap();
+    let (edmond, start) = actor(&fight, "edmond");
+    let (tyra, rescue) = actor(&fight, "tyra");
+    let moves = |packets: &[Vec<u8>], who: u64| packets.iter()
+        .any(|p| p.starts_with(&[125, 0]) && p[2..10] == who.to_le_bytes());
+    assert!(!said(&engine.tick(entry, WARRIOR, 4000).unwrap().replies, edmond, 428938));
+    assert!(said(&engine.tick(start, WARRIOR, 4250).unwrap().replies, edmond, 428938));
+    let mut now = 4500;
+    for key in ["fire_1", "fire_2"] {
+        let packets = warrior_kill_packets(&mut engine, actor(&fight, key).0, &mut now);
+        assert!(!said(&packets, tyra, 429142));
+    }
+    now += 250;
+    let near = engine.tick(rescue, WARRIOR, now).unwrap();
+    assert!(said(&near.replies, tyra, 428975));
+    assert!(moves(&near.replies, edmond));
+    warrior_kill(&mut engine, actor(&fight, "tyra_left").0, &mut now);
+    let path = actor(&fight, "tyra_right").1;
+    now += 250;
+    let before = engine.tick(path, WARRIOR, now).unwrap();
+    assert!(!moves(&before.replies, tyra));
+    assert!(!said(&before.replies, tyra, 429142));
+    let mut rescued = warrior_kill_packets(&mut engine, actor(&fight, "tyra_right").0, &mut now);
+    now += 250;
+    rescued.extend(engine.tick(path, WARRIOR, now).unwrap().replies);
+    assert!(said(&rescued, tyra, 429142));
+    assert!(moves(&rescued, tyra));
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    let boss = actor(&fight, "bigfoot").0;
+    let reveal = warrior_kill_packets(&mut engine, boss, &mut now);
+    assert!(said(&reveal, actor(&fight, "robbie").0, 429240));
+    assert!(!said(&reveal, edmond, 429246));
+    let later = engine.tick(fight.exit_spot(), WARRIOR, now + 3000).unwrap();
+    assert!(said(&later.replies, edmond, 429246));
+    take_dungeon_exit(&mut engine, &fight, now + 3000);
+}
+
+#[test]
 fn bigfoot_defender_uses_the_speakers_and_hud_colours_in_the_ambush_and_rescue() {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);

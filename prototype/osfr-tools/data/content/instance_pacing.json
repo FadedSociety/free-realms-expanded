@@ -679,11 +679,6 @@
       "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
       "source": "(R) Cakenstein Attacks!: the boss's health controls the adds."
     },
-    "14116": {
-      "attack_ms": 2300,
-      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
-      "source": "(R) Bigfoot’s Lair: boss plus nearby bears. Scale from level 5, with the existing solo recovery budget."
-    },
     "14118": {
       "waves": 3,
       "wave_gap_ms": 8500,

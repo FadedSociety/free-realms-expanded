@@ -436,6 +436,8 @@ pub struct Protection {
 #[serde(deny_unknown_fields)]
 pub struct Assist {
     pub target: String,
+    /// Join a nearby rescuer after any guards fall, instead of fighting from a fixed post.
+    pub join_within: Option<f32>,
     pub interval_ms: u64,
     pub reach: f32,
     pub animation: i32,
@@ -1803,6 +1805,11 @@ impl Fight {
             }
             let Some(hit) = &row.assist else { continue };
             let i = named[key];
+            if let Some(radius) = hit.join_within
+                && (!(0.1..=30.0).contains(&radius) || row.flee.is_some() || roster[i].interact.is_some())
+            {
+                return Err(format!("/actors/{key}/assist/join_within: expected 0.1..30 m and no other movement or interaction"));
+            }
             let j = named.get(&hit.target).copied();
             if j.is_none() && !known.contains(hit.target.as_str()) {
                 return Err(format!("/actors/{key}/assist: unknown target '{}'", hit.target));

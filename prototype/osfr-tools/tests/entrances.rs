@@ -1084,7 +1084,8 @@ fn camp_starters_follow_the_viewers_open_step_and_recheck_the_card_and_invite() 
     let robbie = fight.roster.iter().position(|slot| slot.key == "robbie").unwrap();
     assert!(said(&revealed, fight.guid(Some(robbie)), 429240));
     assert_eq!(quest_counts(&b, CONFRONT), [0, 0, 0, 0], "the exit is not a win yet");
-    assert_eq!(won_flag(&walk_to(&mut b, fight.exit_spot(), &mut now)), Some(1));
+    assert_eq!(won_flag(&walk_to(&mut b, fight.exit_spot(), &mut now)), None);
+    assert_eq!(won_flag(&send(&mut b, &interact(fight.guid(None)), now + 500).replies), Some(1));
     assert_eq!(quest_counts(&b, CONFRONT), [1, 0, 0, 0], "only the Lair step advances");
     assert_eq!(quest_counts(&b, FRIEND), [1, 0, 0, 0], "not the other camp");
 

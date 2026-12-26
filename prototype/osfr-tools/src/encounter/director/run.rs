@@ -144,7 +144,7 @@ pub struct Saved {
     wounded_allies: BTreeMap<usize, u32>,
 }
 
-/// Absent until clicked. A delivered follower stays with its destination, with no leader.
+/// Bound on click or companion recruitment. A delivered follower has no leader.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub(super) struct Follower {
     pub leader: Option<u64>,
@@ -507,6 +507,15 @@ impl Run {
             .filter(|&i| !(def.roster[i].guarded_by.as_ref()).is_some_and(|tag| self.guarded(tag)))
             .map(|i| (def.guid(Some(i)), def.roster[i].spot))
             .collect()
+    }
+
+    /// An unclaimed companion is a useful way point even before its guards fall.
+    pub(in crate::encounter) fn nearest_companion(&self, from: [f32; 3]) -> Option<[f32; 3]> {
+        self.def.assists.iter().filter_map(|&(i, _)| {
+            let slot = &self.def.roster[i];
+            self.def.actors[&slot.key].assist.as_ref()?.join_within?;
+            (self.lives[i] == Life::Alive && !self.bind.followers.contains_key(&i)).then_some(slot.spot)
+        }).min_by(|a, b| distance(from, *a).total_cmp(&distance(from, *b)))
     }
 
     /// A guard with `tag` stands or is still to come (a wave not yet sent): its captive stays.

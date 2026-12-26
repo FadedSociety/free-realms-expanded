@@ -93,13 +93,15 @@ impl EncounterEngine {
         // A fixed roster spread around a map also measures travel between packs.
         let walk = e.pacing().is_none() && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
         let mut heading = e.dungeon().map_or(0.0, |d| d.zone.rotation[0].atan2(d.zone.rotation[2]));
-        // Fixed-roster defenses can have optional packs all over the map.
-        // Approach the protected actor, fighting nearby groups along the way.
-        let defense = e.fight_run().and_then(|run| {
+        // Meet recruitable allies, then approach the objective. An optional
+        // pack across the map shouldn't draw us away from a rescue or boss.
+        let recruit = walk && e.fight_run().is_some_and(|run| run.nearest_companion(me).is_some());
+        let objective = e.fight_run().and_then(|run| {
             use director::fight::{GoalKind, GoalState};
             let def = run.definition();
             let goal = def.objectives.iter().find(|g| {
-                g.kind == GoalKind::Defend && run.goal(&g.id).is_some_and(|v| v.0 == GoalState::Active)
+                (g.kind == GoalKind::Defend || (recruit && g.primary && g.kind == GoalKind::Defeat))
+                    && run.goal(&g.id).is_some_and(|v| v.0 == GoalState::Active)
             })?;
             let key = goal.target.actor.as_ref()?;
             def.roster.iter().find(|slot| &slot.key == key).map(|slot| slot.spot)
@@ -137,8 +139,14 @@ impl EncounterEngine {
                 _ => None,
             };
             let mut enemies = standing.into_iter().filter(|&(guid, at, shielded)| {
-                !shielded && (defense.is_none() ||
-                    (exit.is_none() && (Some(guid) == selected || distance(me, at) <= 15.)))
+                if shielded || (objective.is_some() && exit.is_some()) {
+                    return false;
+                }
+                objective.is_none() || Some(guid) == selected || if recruit {
+                    e.arena.brains.get(&guid).is_some_and(|brain| brain.is_engaged())
+                } else {
+                    distance(me, at) <= 15.
+                }
             });
             // Keep the selected enemy until it falls or becomes shielded.
             // Two circling attackers can swap nearest every tick, leaving
@@ -186,8 +194,9 @@ impl EncounterEngine {
                     clear_of_door = true;
                     (me, 0.0)
                 }
-                (None, None, None) => captive.map(|(_, at)| at).or(defense)
-                    .map(|at| (at, 1.5)).or(challenge).unwrap_or((me, 0.0)),
+                (None, None, None) => captive.map(|(_, at)| (at, 1.5))
+                    .or_else(|| e.fight_run().filter(|_| recruit).and_then(|run| run.nearest_companion(me)).map(|at| (at, 0.0)))
+                    .or_else(|| objective.map(|at| (at, 1.5))).or(challenge).unwrap_or((me, 0.0)),
             };
             let arrived = if walk {
                 !down && approach(&mut me, &mut heading, destination, stop)
