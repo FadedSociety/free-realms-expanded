@@ -1210,7 +1210,7 @@ impl Client {
             3090009 => Some(14017), // Brawling Club's brawler
             3957502 => Some(14021), // Hooligan Bullies' archer
             3958504 => Some(14103), // Call of the Wildest's wolf
-            3958507 => Some(14074), // Mudshell's marauders and snappers
+            3958507 => Some(14086), // Prince of Low Tide's Cray Snappers, outside Cracked Claw
             _ => None,
         };
         if let Some(other) = wrong {

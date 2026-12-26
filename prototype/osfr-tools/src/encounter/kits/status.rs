@@ -212,6 +212,7 @@ pub(in crate::encounter) struct Applied {
 pub(in crate::encounter) struct Book {
     player: StatusSet,
     poison: Option<skills::SkillDot>,
+    drowning: Option<skills::SkillDot>,
     pub(in crate::encounter) enemies: StatusSet,
 }
 
@@ -229,12 +230,13 @@ impl Book {
         *self = Self::default();
     }
 
-    /// A fresh hit refreshes one poison, never adding another clock or postponing a tick.
-    pub fn start_poison(&mut self, rider: &brain::Rider, damage: u32, now_ms: u64) {
+    /// Refresh each hazard independently, without postponing its next tick.
+    pub fn start_periodic(&mut self, rider: &brain::Rider, damage: u32, now_ms: u64) {
+        let clock = if rider.status == "drowning" { &mut self.drowning } else { &mut self.poison };
         let interval_ms = u64::from(rider.tick_ms);
-        let next_ms = self.poison.as_ref().filter(|dot| now_ms < dot.until_ms)
+        let next_ms = clock.as_ref().filter(|dot| now_ms < dot.until_ms)
             .map_or_else(|| now_ms.saturating_add(interval_ms), |dot| dot.next_ms);
-        self.poison = Some(skills::SkillDot {
+        *clock = Some(skills::SkillDot {
             damage: ((damage as f32 * rider.tick_hit).round() as u32).max(1),
             next_ms,
             until_ms: now_ms.saturating_add(u64::from(rider.ms)),
@@ -242,10 +244,10 @@ impl Book {
         });
     }
 
-    pub fn poison_damage(&mut self, now_ms: u64) -> u32 {
-        let Some(dot) = &mut self.poison else { return 0 };
+    fn tick_damage(clock: &mut Option<skills::SkillDot>, now_ms: u64) -> u32 {
+        let Some(dot) = clock else { return 0 };
         if now_ms >= dot.until_ms {
-            self.poison = None;
+            *clock = None;
             return 0;
         }
         if now_ms < dot.next_ms {
@@ -546,6 +548,7 @@ impl EncounterEngine {
     /// clearing the book, including on a personal knockout in a shared arena.
     pub(in crate::encounter) fn release_player_statuses(&mut self, replies: &mut Vec<Vec<u8>>) {
         let ticking_poison = self.skills.kit.book.poison.take().is_some();
+        self.skills.kit.book.drowning = None;
         self.skills.kit.survival_heal = None;
         let guid = self.me();
         let wire = &self.skills.kit.statuses.wire;
@@ -561,11 +564,40 @@ impl EncounterEngine {
             if row.player_model != 0 {
                 replies.push(encode_remove_temporary_appearance(guid));
             }
-            !(state || attached || row.player_model != 0 || (ticking_poison && id == "poison"))
+            !(state || attached || row.player_model != 0 || id == "drowning" || (ticking_poison && id == "poison"))
         });
         if reset {
             replies.push(self.status_state_packet(ME));
         }
+    }
+
+    /// A rescue is personal, even when the fight roster is shared. Resolve contact
+    /// before the damage clock so a last-moment escape cannot also cause a KO.
+    pub(in crate::encounter) fn periodic_damage(
+        &mut self,
+        position: [f32; 3],
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) -> u32 {
+        let poison = Book::tick_damage(&mut self.skills.kit.book.poison, now_ms);
+        let Some(dot) = &self.skills.kit.book.drowning else { return poison };
+        let live = now_ms < dot.until_ms && self.fight_run().is_some_and(|r| !r.exit_is_open());
+        let rescued = live && self.bubble_rescue_point(position)
+            .is_some_and(|mouth| distance(position, mouth) <= 1.2);
+        if live && !rescued {
+            return poison.saturating_add(Book::tick_damage(&mut self.skills.kit.book.drowning, now_ms));
+        }
+        let book = &mut self.skills.kit.book;
+        book.drowning = None;
+        if let Some(applied) = book.player.active.remove(&(ME, "drowning".into())) {
+            self.end_status(ME, &applied, out);
+            out.changed = true;
+            if rescued {
+                out.replies.push(crate::chat::notice(91831, 3));
+                out.replies.push(composite_effect(self.me(), 56, position));
+            }
+        }
+        poison
     }
 
     /// Remove the current player's poison immediately, without expiry immunity.

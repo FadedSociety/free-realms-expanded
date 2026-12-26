@@ -1431,6 +1431,22 @@ impl EncounterEngine {
         self.show(run, now_ms, out);
     }
 
+    /// The contact point is in front of the turtle, not behind its shell.
+    pub(in crate::encounter) fn bubble_rescue_point(&self, from: [f32; 3]) -> Option<[f32; 3]> {
+        let run = self.fight_run()?;
+        let ground = self.ground();
+        run.def.roster.iter().enumerate().filter_map(|(i, slot)| {
+            if slot.side != Side::Ally || run.lives[i] != Life::Alive
+                || !slot.tags.iter().any(|tag| tag == "bubble_pop")
+            {
+                return None;
+            }
+            let (x, z) = run.def.actors.get(&slot.key)?.heading.sin_cos();
+            let [a, b, c] = ground.snapped(slot.spot);
+            Some([a + x * 1.4, b, c + z * 1.4])
+        }).min_by(|a, b| distance(from, *a).total_cmp(&distance(from, *b)))
+    }
+
     /// Send the exit door or one ally to this player's client.
     pub(super) fn send_extra(&self, run: &Run, guid: u64, out: &mut EncounterOutcome) {
         let def = &run.def;

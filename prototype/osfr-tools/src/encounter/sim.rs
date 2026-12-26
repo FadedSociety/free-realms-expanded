@@ -138,7 +138,13 @@ impl EncounterEngine {
                 .flatten();
             // In the filmed runs the player crosses the slain enemy to loot
             // before heading to the next pack. Let the normal landing tick pay.
-            let loot = heart.or_else(|| {
+            // While silenced the player can still move to a turtle to free themselves.
+            let rescue = if e.skills.kit.book.blocked(kits::status::ME, "act", t) {
+                e.bubble_rescue_point(me)
+            } else {
+                None
+            };
+            let loot = rescue.or(heart).or_else(|| {
                 if !walk || e.pickups.is_empty() {
                     return None;
                 }

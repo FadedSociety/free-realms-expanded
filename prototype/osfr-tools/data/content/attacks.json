@@ -15,6 +15,11 @@
     }
   ],
   "attacks": {
+    "water_cage": {
+      "kind": "melee", "reach": 18, "hit": 1, "interval_ms": 2300,
+      "riders": [{"status": "drowning", "ms": 60000, "tick_ms": 1000, "tick_hit": 1}],
+      "note": "Global.Text 91745–46, 91831, 91836–37 and 92259; gP2U_B7h3DU 58–62, 124–126, 140–142 s. (R) Direct target, reach, cadence, timeout and damage."
+    },
     "sampson_punch": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1001, "windup_ms": 412, "note": "(R) Model 398 fairy_sanctuary_m_01 supports com_h2h_attack_01 with contact at 0.4118 s. No special or status inferred in the 20–34 s gap."},
     "mailbit_explosive_throw": {
       "kind": "lob", "range": 18, "radius": 2.5, "hit": 1, "interval_ms": 2300,

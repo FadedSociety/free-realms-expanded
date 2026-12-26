@@ -205,6 +205,14 @@
     }
    ]
   },
+  "drowning": {
+   "blocks": ["act", "cast"],
+   "default_ms": 60000,
+   "source": [
+    {"kind": "wiki", "evidence": "Mudshell (FR Battle): the water bubble prevents attacks and abilities but movement to a Snapping Turtle's mouth pops it."},
+    {"kind": "reconstructed", "evidence": "(R) Duration cap and contact distance. No proven client bit or sustained attachment."}
+   ]
+  },
   "silence": {
    "bit": 3,
    "blocks": [

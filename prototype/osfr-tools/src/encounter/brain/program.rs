@@ -52,7 +52,7 @@ pub struct Rider {
     pub ms: u32,
     #[serde(default)]
     pub tick_hit: f32,
-    /// Opt into periodic poison damage. Older attacks only specify a marker and strength.
+    /// Opt into periodic damage. Older attacks only specify a marker and strength.
     #[serde(default)]
     pub tick_ms: u32,
     /// Horizontal metres away from the attacker; zero is a fall in place.
@@ -179,10 +179,10 @@ impl Attack {
             return Err(format!("attack {id}: at most 4 riders, each with a status"));
         }
         if self.riders.iter().any(|r| r.tick_ms != 0
-            && (r.status != "poison" || u64::from(r.tick_ms) < Limits::TIMER_MS
+            && (!matches!(r.status.as_str(), "poison" | "drowning") || u64::from(r.tick_ms) < Limits::TIMER_MS
                 || r.tick_ms >= r.ms || r.ms > 60_000 || !(r.tick_hit > 0. && r.tick_hit <= 1.)))
         {
-            return Err(format!("attack {id}: ticking poison needs 250 ms <= tick_ms < ms <= 60000 and 0 < tick_hit <= 1"));
+            return Err(format!("attack {id}: ticking poison or drowning needs 250 ms <= tick_ms < ms <= 60000 and 0 < tick_hit <= 1"));
         }
         if self.riders.iter().any(|r| !(0.0..=20.0).contains(&r.knockback)
             || (r.knockback > 0. && r.status != "knock_down"))

@@ -194,6 +194,74 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
 }
 
 #[test]
+fn mudshell_cages_only_the_player_and_the_turtle_mouth_ends_drowning() {
+    let mut e = engine();
+    e.set_player_job(BRAWLER, 13);
+    let zone = e.begin(14074, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.zone_id, 1249);
+    e.on_zone_ready(BRAWLER, 1000).unwrap();
+    let [(boss, at, false)] = e.standing_enemies()[..] else {
+        panic!("Mudshell alone must be attackable on entry");
+    };
+    let run = e.fight_run().unwrap();
+    let def = run.definition();
+    assert_eq!(def.objectives.len(), 1);
+    assert_eq!(def.objectives[0].text_id, 91294);
+    let turtle = def.roster.iter().find(|s| s.key == "shore").unwrap();
+    let [x, y, z] = turtle.spot;
+    let back = [x + 1.4, y, z];
+    let mouth = [x - 1.4, y, z];
+    let notices = |packets: &[Vec<u8>]| packets.iter().filter(|p| p.starts_with(&[103, 0]))
+        .map(|p| i32::from_le_bytes(p[2..6].try_into().unwrap())).collect::<Vec<_>>();
+    // The filmed approach passes a turtle before combat. A wave pacing row
+    // makes the boss ignore its chase limit and cast during zone loading.
+    let full = e.player_health();
+    for t in (1250..=15000).step_by(250) {
+        e.tick(zone.position, BRAWLER, t).unwrap();
+    }
+    assert_eq!(e.player_health(), full);
+    assert_eq!(e.standing_enemies()[0].1, at);
+    assert!(!e.has_status(1, "drowning", 15000));
+    let mut trapped = None;
+    for t in (15250..=36000).step_by(250) {
+        let out = e.tick(at, BRAWLER, t).unwrap();
+        if e.has_status(1, "drowning", t) {
+            assert_eq!(notices(&out.replies), [91837, 91836, 282]);
+            trapped = Some(t);
+            break;
+        }
+    }
+    let t = trapped.expect("the engaged boss must actually cast");
+    assert!(!e.has_status(boss, "drowning", t));
+    assert!(!e.attack(boss, at, BRAWLER, 0, t + 50).unwrap().changed);
+    let mut ko = e.clone();
+    ko.receive_arena_damage(u32::MAX, t + 100);
+    assert!(!ko.has_status(1, "drowning", t + 100));
+    let hp = e.player_health().0;
+    e.tick(back, BRAWLER, t + 1000).unwrap();
+    assert!(e.has_status(1, "drowning", t + 1000));
+    assert!(e.player_health().0 < hp, "the bubble must deal periodic damage");
+    let out = e.tick(mouth, BRAWLER, t + 1250).unwrap();
+    assert_eq!(notices(&out.replies), [91831]);
+    assert!(!e.has_status(1, "drowning", t + 1250));
+    let after = e.tick(mouth, BRAWLER, t + 1500).unwrap();
+    assert!(!notices(&after.replies).contains(&91831));
+    let (_, near_boss, _) = e.standing_enemies()[0];
+    assert!(e.attack(boss, near_boss, BRAWLER, 0, t + 1600).unwrap().changed);
+}
+
+#[test]
+fn mudshell_can_be_cleared_solo_after_rescuing_the_player() {
+    let e = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let sim = e.simulate_clear(14074, 13, BRAWLER, &bar(&abilities, BRAWLER, 13), home()).unwrap();
+    println!("Mudshell: {:?} in {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+    assert_eq!(sim.end, SimEnd::Won);
+    assert!((BAND.0..=BAND.1).contains(&sim.seconds));
+}
+
+#[test]
 fn chugawump_fights_alone_and_trades_defense_for_damage() {
     let mut engine = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();

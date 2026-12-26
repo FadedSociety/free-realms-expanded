@@ -657,6 +657,9 @@ impl EncounterEngine {
         if slot == 0 && self.kit_applies(profile_id) {
             return self.kit_cast(0, guid, position, profile_id, now_ms);
         }
+        if self.skills.kit.book.blocked(status::ME, "act", now_ms) {
+            return Ok(EncounterOutcome::default());
+        }
         let (range, damage) = self.scale.profile_stats(profile_id, slot);
         let damage = (damage as f32 * self.damage_scale).round() as u32;
         self.strike(guid, position, range + self.target_radius(guid), damage, now_ms)

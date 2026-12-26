@@ -1713,8 +1713,8 @@ impl EncounterEngine {
                 &mut out,
             );
         }
-        // Enemy swings can be shared, but each member owns their poison and its clock.
-        total_damage = total_damage.saturating_add(self.skills.kit.book.poison_damage(now_ms));
+        // Enemy swings can be shared, but each member owns their status clocks.
+        total_damage = total_damage.saturating_add(self.periodic_damage(position, now_ms, &mut out));
         self.take_enemy_damage(total_damage, now_ms, &mut out);
         if self.arena.acting.is_none() {
             self.react_to_arena_hits(now_ms, &mut out)?;
