@@ -2616,17 +2616,25 @@ fn bristlewood_glade_replenishes_each_outlet_until_amaranthus_dies() {
 #[test]
 fn cursed_graveyard_wakes_one_wraith_at_the_tomb() {
     let (mut engine, fight, mut now) = enter_dungeon(14018);
-    let (wraith, tomb) = actor(&fight, "boss");
+    let (wraith, _) = actor(&fight, "boss");
     now += 4000;
     engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
     assert!(engine.standing_enemies().is_empty());
+    // A step along the central path, not a teleport into the gravestone.
+    let path = [319.77, -39.592, 287.48];
     now += 1000;
-    engine.tick(tomb, WARRIOR, now).unwrap();
+    let wake = engine.tick(path, WARRIOR, now).unwrap();
     assert_eq!(engine.standing_enemies().len(), 1);
+    let plate = combat_plate(&wake.replies, wraith);
+    assert_eq!((plate.hide_nameplate, plate.unknown_flag_41), (0, 1));
+    assert!(!wake.replies.iter().any(|p| p.starts_with(&[32, 0, 9, 0])));
     now += 1100;
-    let challenge = engine.tick(tomb, WARRIOR, now).unwrap();
+    let challenge = engine.tick(path, WARRIOR, now).unwrap();
     assert!(said(&challenge.replies, wraith, 115978));
     warrior_kill(&mut engine, wraith, &mut now);
+    now += 1000;
+    let wait = engine.tick(fight.exit_spot(), WARRIOR, now).unwrap();
+    assert_eq!(wait.win_completed, None, "the filmed player waits beside the Exit prompt");
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
