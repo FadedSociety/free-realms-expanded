@@ -625,7 +625,7 @@ impl Run {
                 Some(&self.def.roster[s].key) == key.as_ref() && self.lives[s] == Life::Dead
             })
         };
-        let (done, of, failed) = match goal.kind {
+        let (done, of, mut failed) = match goal.kind {
             GoalKind::Defeat | GoalKind::Destroy => {
                 let gone = set
                     .iter()
@@ -702,7 +702,20 @@ impl Run {
                 (u32::from(arrived), 1, failed)
             }
         };
-        ((done + state.credited).min(of), of, failed)
+        let mut done = done.saturating_add(state.credited).min(of);
+        if let Some(pool) = &goal.reinforcements {
+            // A one-use slot records its arrival even if it fell before this update or a rejoin.
+            failed = pool.limit.is_some_and(|limit| {
+                self.tagged(&pool.tag)
+                    .filter(|&s| self.lives[s] != Life::Waiting)
+                    .count() > limit as usize
+            });
+            // The HUD opens with a fixed total. Hold its last point until the field is clear.
+            if done == of && (failed || self.alive(&pool.tag) > 0) {
+                done = of.saturating_sub(1);
+            }
+        }
+        (done, of, failed)
     }
 
     fn fact(&self, i: usize) -> FightFact {

@@ -10,12 +10,21 @@
         "encounters": [
           {
             "id": "main",
-            "goals": [],
+            "goals": [
+              {
+                "kind": "fight_goal", "id": 1, "fight_id": 14121, "goal": "main", "count": 9,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Global.Text 74039-40: all pests. Nine parents inferred; spawned enemies must also fall."}]
+              },
+              {
+                "kind": "fight_goal", "id": 2, "fight_id": 14121, "goal": "bonus", "count": 9,
+                "source": [{"kind": "reconstructed", "evidence": "(R) Same parent count; Global.Text 74058 and 74062 allow at most five successful splits."}]
+              }
+            ],
             "rewards": [],
             "source": [
               {
                 "kind": "reconstructed",
-                "evidence": "(R) No script runs (scripts/dungeon_fights.py): its entrance names no fight, and no fork battle stands behind it."
+                "evidence": "(R) Entrance 13033 runs fights/14121.json in bw_random_encounter_03."
               }
             ]
           }

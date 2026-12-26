@@ -33,6 +33,17 @@
     "1300319": {"preset": "drone_fauzz"}
   },
   "presets": {
+    "nettleseed_split": {
+      "notice": 10, "chase_limit": 32, "move_speed": 4,
+      "stance": {"move": "chase", "attack": "pest_bite"},
+      "rules": [
+        {"id": "split", "when": {"engaged": {}}, "once": true, "do": [
+          {"say": {"text_id": 74051, "how": "bubble"}},
+          {"summon": {"kind": "offspring", "count": 1, "at": "self", "radius": 1, "wait_ms": 2800, "interruptible": true}}
+        ]}
+      ],
+      "note": "Global.Text 74051, 74062; Mushroom Mania (FR Battle) describes the warning and stun/freeze. (R) One attempt per parent on contact, 2.8 seconds to interrupt."
+    },
     "field_roamer": {
       "mode": "melee",
       "move_speed": 3.0,

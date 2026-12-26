@@ -1527,6 +1527,72 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
 }
 
 #[test]
+fn mushroom_mania_previews_each_jobs_weapon_and_the_shared_pack() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    let gate = [-404.6, -90.33, 2433.0];
+    for (job, weapon) in [(35, 75020), (43, 75050), (11, 75080), (2, 75110), (32, 75140), (12, 75170)] {
+        engine.set_player_job(job, 13);
+        let show = engine.handle(&click(100_003_000_033), 77, gate, job, 1000).unwrap();
+        let card = encounter_card::read_card(&show.replies[0]);
+        assert_eq!(card.preview.coins, 77);
+        let prizes: Vec<_> = card.preview.items.iter().map(|p| (p.0, p.2)).collect();
+        assert_eq!(prizes.len(), 6);
+        assert!(prizes.contains(&(10482, 1)) && prizes.contains(&(weapon, 1)), "job {job}: {prizes:?}");
+        assert_eq!(engine.take_pending_battle(gate), Some(14121));
+    }
+}
+
+#[test]
+fn mushroom_mania_counts_successful_splits_and_waits_for_the_last_spawn() {
+    use director::fight::GoalState::{Active, Done, Failed};
+    for splits in [5, 6] {
+        let (mut engine, fight, mut now) = enter_dungeon(14121);
+        let run = |engine: &EncounterEngine| engine.fight_run().unwrap().alive("offspring");
+        now += 5000;
+        engine.tick([140.78, 0.74, 140.22], WARRIOR, now).unwrap();
+        assert_eq!(run(&engine), 0);
+        let mut parents = vec!["path", "bank_1", "hollow_1"];
+        if splits == 6 {
+            parents.push("west");
+        }
+        for key in parents {
+            let (guid, here) = actor(&fight, key);
+            let before = run(&engine);
+            now += 500;
+            let warning = engine.tick(here, WARRIOR, now).unwrap();
+            assert!(said(&warning.replies, guid, 74051), "no warning at {key}");
+            now += 2700;
+            engine.tick(here, WARRIOR, now).unwrap();
+            assert_eq!(run(&engine), before);
+            now += 100;
+            let release = engine.tick(here, WARRIOR, now).unwrap();
+            let child = actor(&fight, &format!("spawn_{}", before + 1)).0;
+            assert!(release.replies.iter().map(|p| unframe(p)).any(|p| {
+                p.starts_with(&[35, 0, 2, 0]) && p[4..12] == child.to_le_bytes()
+            }), "missing spawn at {key}");
+            // The director reconciles the AI's new bodies at the start of its next tick.
+            now += 100;
+            engine.tick(here, WARRIOR, now).unwrap();
+            assert_eq!(run(&engine), before + if key.ends_with("_1") { 2 } else { 1 });
+        }
+        assert_eq!(run(&engine), splits);
+        let bonus = |engine: &EncounterEngine| engine.fight_run().unwrap().goal("bonus").unwrap().0;
+        assert_eq!(bonus(&engine), if splits == 5 { Active } else { Failed });
+        for key in ["path", "west", "bank_1", "bank_2", "hollow_1", "hollow_2", "east_1", "east_2", "east_3"] {
+            warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
+        }
+        assert_eq!(engine.standing_enemies().len(), splits as usize);
+        for (guid, _, _) in engine.standing_enemies() {
+            assert!(!engine.fight_run().unwrap().exit_is_open());
+            warrior_kill(&mut engine, guid, &mut now);
+        }
+        assert_eq!(bonus(&engine), if splits == 5 { Done } else { Failed });
+        take_dungeon_exit(&mut engine, &fight, now);
+    }
+}
+
+#[test]
 fn alpha_wolf_waits_for_the_troll_and_requires_every_straggler_after_the_alpha() {
     let (mut engine, fight, mut now) = enter_dungeon(14120);
     let (troll, here) = actor(&fight, "refugee");

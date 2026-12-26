@@ -552,6 +552,16 @@ impl EncounterEngine {
         }
     }
 
+    /// Only after the stun lands: even a short hold interrupts a pending cast.
+    pub(super) fn stun_enemy_until(&mut self, guid: u64, until: u64) {
+        let deadline = self.skills.stuns.entry(guid).or_default();
+        *deadline = (*deadline).max(until);
+        // Only arena enemies have a roster to summon from.
+        if let Some(memory) = self.arena.brains.get_mut(&guid) {
+            memory.interrupt_summons();
+        }
+    }
+
     /// Freeze each living, unshielded target until `now_ms + duration_ms` and
     /// send the client's `com_stunned` clip (1401).
     pub(super) fn apply_stun(
@@ -563,12 +573,7 @@ impl EncounterEngine {
     ) {
         for &guid in targets {
             if self.enemy(guid).is_some_and(|(_, s)| s.health > 0) && !self.shielded(guid) {
-                let until = now_ms.saturating_add(duration_ms);
-                self.skills
-                    .stuns
-                    .entry(guid)
-                    .and_modify(|current| *current = (*current).max(until))
-                    .or_insert(until);
+                self.stun_enemy_until(guid, now_ms.saturating_add(duration_ms));
                 self.show_stun(guid, out);
             }
         }

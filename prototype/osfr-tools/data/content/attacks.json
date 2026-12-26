@@ -118,6 +118,7 @@
       "note": "Global.Text 430429–30: Skelly Spin. skeleton_m_01.adr maps com_h2h_special_01 to skeleton_com_1hs_special_01. TjpDl22Lwpk 110.80–112.40 s: flash and bones followed by widening yellow-green arcs. (R) Bone scatter 20419 and yellow blades 5624 via their composites; radius and timing inferred."
     },
     "alpha_claw": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1002, "note": "Global.Text 102153. wolf_generic.adr maps both hand attacks to wolf_com_h2h_attack_01. (R) Claw timing and reach use bite's cadence."},
+    "pest_bite": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1002, "riders": [{"status": "poison", "ms": 4000, "tick_ms": 1000, "tick_hit": 0.08}], "note": "Global.Text 74048-49 Poisonous Bite / Encounter 135: Pest Bite. maneatingfungus.adr binds mep_attack02_bite to com_h2h_attack_02. (R) Poison duration, ticks, reach and cadence."},
     "bite": {
       "kind": "melee",
       "reach": 2.5,

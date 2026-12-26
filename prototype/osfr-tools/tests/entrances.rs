@@ -326,8 +326,6 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
 fn doors_stand_still_and_only_open_entrances_carry_the_marker() {
     let (table, mut engine) = (table(), engine());
     let marked: BTreeSet<u64> = engine.battle_markers().iter().map(|m| m.0).collect();
-    let closed = (table.entrances.iter()).filter(|row| !engine.entrance(row.guid).unwrap().1);
-    assert!(closed.count() > 0, "a closed entrance to check");
     for row in &table.entrances {
         assert!(marked.contains(&row.guid), "{} has no marker", row.id);
     }
@@ -964,9 +962,24 @@ fn a_battle_starter_enters_its_scene_and_a_closed_one_refuses() {
         "the yetis stand in the arena"
     );
 
-    // "Mushroom Mania" has no fight: its starter stands closed.
+    // Exercise an unassigned starter without keeping a real battle closed.
     let pest = row(&table, "mushroom_mania");
-    assert_eq!(pest.fight, None);
+    let mut closed = shipped_json();
+    let starter = closed["entrances"].as_array_mut().unwrap().iter_mut()
+        .find(|r| r["id"] == pest.id).unwrap();
+    starter["fight"] = Value::Null;
+    fs::write(fixture.content.join("entrances.json"), closed.to_string()).unwrap();
+    // The gateway otherwise takes its NPCs and entrances from the bundled world.
+    content_copy::copy_missing(&content_dir(), &fixture.content);
+    let mut engine = engine_in(&fixture.content);
+    let hive = row(&table, "bixie_hive");
+    assert!(engine.battle_markers().iter().any(|m| m.0 == pest.guid));
+    engine.handle(&click(hive.guid), 77, hive.at, BRAWLER, 2000).unwrap();
+    assert!(engine.pending_battle_id().is_some());
+    engine.handle(&click(pest.guid), 77, pest.at, BRAWLER, 3000).unwrap();
+    assert_eq!(engine.take_pending_battle(hive.at), None);
+    assert!(engine.begin(pest.encounter_id, at(pest.at), BRAWLER).is_err());
+    assert!(!engine.active());
     let (mut gateway, loaded) = fixture.session(pest.at, 2903);
     assert!(
         (packets(&loaded.replies, [35, 0, 2, 0]).iter())

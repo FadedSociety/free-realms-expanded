@@ -292,6 +292,15 @@ pub enum Cond {
     Night(bool),
 }
 
+/// Timing belongs to the brain's queue, not the resolved act shared with the director.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Timing {
+    /// Relative wait in the program; absolute deadline once queued.
+    pub ms: u64,
+    /// Only delayed summons can opt into cancellation by a stun or death.
+    pub interruptible: bool,
+}
+
 /// One rule: when the trigger fires and every condition holds, do the acts in order, each
 /// after its own `wait_ms` (waits add up along the list).
 #[derive(Clone, Debug, PartialEq)]
@@ -299,7 +308,7 @@ pub struct Rule {
     pub id: String,
     pub when: Trigger,
     pub conds: Vec<Cond>,
-    pub acts: Vec<(u64, Act)>,
+    pub acts: Vec<(Timing, Act)>,
     pub once: bool,
     pub cooldown_ms: u64,
     pub max: u32,
@@ -548,7 +557,7 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
 
 /// One `do` entry: `"yield"`, or an object with exactly one action key. Returns its wait
 /// and the act.
-fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
+fn action(value: &Value, what: &str) -> Result<(Timing, Act), String> {
     let (name, mut body) = match value {
         Value::String(name) => (name.clone(), Value::Null),
         Value::Object(map) if map.len() == 1 => {
@@ -566,6 +575,7 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
             None => return Err(format!("{what}: wait_ms must be a whole number")),
         },
     };
+    let mut timing = Timing { ms: wait, interruptible: false };
     let text = |key: &str| need::<String>(&body, key, what);
     let act = match name.as_str() {
         "stance" => Act::Stance(stance(&body, what)?),
@@ -583,7 +593,11 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
             }
         }
         "summon" => {
-            only(&body, &["kind", "count", "at", "radius", "tag", "visual"], what)?;
+            only(&body, &["kind", "count", "at", "radius", "tag", "visual", "interruptible"], what)?;
+            if let Some(value) = body.get("interruptible") {
+                timing.interruptible = value.as_bool()
+                    .ok_or_else(|| format!("{what}: interruptible must be a boolean"))?;
+            }
             let count = field::<u8>(&body, "count", what)?.unwrap_or(1);
             if count == 0 || count > Limits::SUMMONS {
                 return Err(format!("{what}: count must be 1..{}", Limits::SUMMONS));
@@ -704,7 +718,7 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
         }
         other => return Err(format!("{what}: unknown action '{other}'")),
     };
-    Ok((wait, act))
+    Ok((timing, act))
 }
 
 fn check_trigger(when: &Trigger, what: &str) -> Result<(), String> {
@@ -805,6 +819,9 @@ impl Program {
                 .iter()
                 .map(|a| action(a, what))
                 .collect::<Result<Vec<_>, _>>()?;
+            if acts.iter().take_while(|(t, _)| t.ms == 0).any(|(t, _)| t.interruptible) {
+                return Err(format!("{what}: an interruptible summon needs a wait_ms delay"));
+            }
             built.push(Rule {
                 id,
                 when: rule.when,

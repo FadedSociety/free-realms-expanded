@@ -891,6 +891,76 @@ fn check_spawner_bursts(id: u32, keys: &[&str], effect: i32) {
 }
 
 #[test]
+fn only_landed_stuns_interrupt_a_warned_summon() {
+    use osfr_tools::{chat::string_say, item_bar::Strike};
+    let mut fight = battle();
+    fight["waves"] = json!([]);
+    fight["objectives"][0]["target"] = json!({"actor":"chief"});
+    fight["actors"] = json!({
+        "chief": {"definition":"chief", "at":[0,0,2], "max_health":10000,
+            "behaviour":{"stance":{"move":"hold"}, "rules":[
+                {"when":{"every":{"ms":4000,"first_ms":0}}, "do":[
+                    {"say":{"text_id":123}},
+                    {"summon":{"kind":"grunt", "count":1, "wait_ms":2800, "interruptible":true}}
+                ]},
+                {"when":{"hit":{}}, "do":[{"set":{"invulnerable":true}}]}
+            ]}},
+        "helper": {"definition":"grunt", "at":[0,0,2], "dormant":true}
+    });
+    let (dir, _) = engine_with(&[fight]);
+    std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
+    let mut base = EncounterEngine::load(&dir, None).unwrap();
+    enter(&mut base, 500, 1000);
+    base.set_player_guid(8);
+    let chief = base.standing_enemies()[0].0;
+    let helper = base.fight_run().unwrap().definition().guid(Some(1));
+    let warning = string_say(chief, 123);
+    let tick = |e: &mut EncounterEngine, now| e.tick([0.; 3], BRAWLER, now).unwrap().replies;
+    let warn = |e: &mut EncounterEngine| {
+        let replies = tick(e, 1500);
+        assert!(replies.contains(&warning) && spawned(&replies).is_empty());
+    };
+    let mut out = Default::default();
+    let mut immune = base.clone();
+    assert!(immune.apply_status(chief, "stun", 250, 1000, &mut out));
+    warn(&mut immune);
+    assert!(!immune.apply_status(chief, "stun", 500, 2000, &mut out));
+    assert_eq!(spawned(&tick(&mut immune, 4300)), [helper]);
+
+    warn(&mut base);
+    for id in ["stun", "freeze", "freeze_long"] {
+        let mut e = base.clone();
+        assert!(e.apply_status(chief, id, 500, 2000, &mut out));
+        assert!(spawned(&tick(&mut e, 4300)).is_empty(), "{id} expired before release");
+        assert!(tick(&mut e, 5500).contains(&warning));
+        assert_eq!(spawned(&tick(&mut e, 8300)), [helper], "a fresh cast after {id}");
+    }
+    let mut item = base.clone();
+    let strike = Strike { stun_ms: 500, ..Default::default() };
+    item.use_battle_item(strike, Some(chief), [0.; 3], 2000).unwrap();
+    assert!(spawned(&tick(&mut item, 4300)).is_empty());
+
+    let mut rooted = base.clone();
+    assert!(rooted.apply_status(chief, "root", 5000, 2000, &mut out));
+    assert!(spawned(&tick(&mut rooted, 4000)).is_empty());
+    assert_eq!(spawned(&tick(&mut rooted, 4300)), [helper]);
+
+    let mut shielded = base.clone();
+    shielded.attack(chief, [0.; 3], BRAWLER, 0, 2000).unwrap();
+    assert!(!shielded.apply_status(chief, "freeze", 500, 2100, &mut out));
+    assert_eq!(spawned(&tick(&mut shielded, 4300)), [helper]);
+
+    // A hit can force both the overdue release and the next periodic warning.
+    assert!(base.apply_status(chief, "stun", 5000, 2000, &mut out));
+    let before = enemy_hp(&base, chief);
+    let hit = base.attack(chief, [0.; 3], BRAWLER, 0, 5500).unwrap();
+    assert!(enemy_hp(&base, chief) < before);
+    assert!(spawned(&hit.replies).is_empty() && !hit.replies.contains(&warning));
+    assert!(spawned(&tick(&mut base, 8300)).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
     let mut fight = battle();
     fight["waves"] = json!([]);
@@ -902,12 +972,17 @@ fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
         "box": {
             "definition": "crate", "at": [0, 0, 2], "max_health": 10,
             "behaviour": {"mode": "stationary", "rules": [
+                {"id": "queued", "when": {"engaged": {}}, "do": [
+                    {"say": {"text_id": 123}},
+                    {"summon": {"kind": "queued", "wait_ms": 1000, "interruptible": true}}
+                ]},
                 {"id": "regular", "when": {"every": {"ms": 1000}},
                  "do": [{"summon": {"kind": "grunt"}}]},
                 {"id": "last", "when": {"died": {}},
                  "do": [{"summon": {"kind": "mage"}}]}
             ]}
         },
+        "queued": {"definition": "grunt", "tags": ["queued"], "at": [0, 0, 2], "dormant": true},
         "regular": {"definition": "grunt", "at": [0, 0, 2], "dormant": true},
         "last": {"definition": "mage", "at": [0, 0, 2], "dormant": true}
     });
@@ -915,10 +990,10 @@ fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
     let guid = spawned(&enter(&mut engine, 500, 1_000))[0];
     let fight = engine.fight_run().unwrap().definition();
     let by_key = |key: &str| fight.guid(Some(fight.roster.iter().position(|s| s.key == key).unwrap()));
-    let (regular, last) = (by_key("regular"), by_key("last"));
+    let (queued, regular, last) = (by_key("queued"), by_key("regular"), by_key("last"));
     engine.tick([0.; 3], BRAWLER, 1_500).unwrap();
     let live = engine.clone().tick([0.; 3], BRAWLER, 2_500).unwrap();
-    assert_eq!(spawned(&live.replies), [regular]);
+    assert_eq!(spawned(&live.replies), [queued, regular]);
     let lethal = engine.attack(guid, [0.; 3], BRAWLER, 0, 2_500).unwrap();
     assert_death_burst(&lethal.replies, guid, 11, true);
     assert_eq!(spawned(&lethal.replies), [last]);

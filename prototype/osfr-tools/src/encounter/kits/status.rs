@@ -483,13 +483,7 @@ impl EncounterEngine {
             until, state_at, state_bits, attach_at, row: row.clone(), tag, stuns, taunter,
         });
         if stuns {
-            // The shared stun table is what both enemy ticks read, and what a shared field
-            // carries between players.
-            self.skills
-                .stuns
-                .entry(target)
-                .and_modify(|current| *current = (*current).max(until))
-                .or_insert(until);
+            self.stun_enemy_until(target, until);
         }
         // A root has no one-shot animation, but it must still end a running gait.
         let stopped = key != ME && row.blocks("move")

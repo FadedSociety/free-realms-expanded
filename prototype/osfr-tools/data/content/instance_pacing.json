@@ -686,6 +686,11 @@
       "wave_gap_ms": 8500,
       "attack_ms": 2300,
       "source": "(R) Jarvie: keep all nine legacy slots and three original packs. Use the shared regrouping interval without recycling waves or multiplying enemy HP."
+    },
+    "14121": {
+      "local_aggro": true,
+      "attack_ms": 2300,
+      "source": "(R) Mushroom Mania: the documented wanderers and groups of two and three engage on approach, not all at entry."
     }
   }
 }

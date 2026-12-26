@@ -962,6 +962,15 @@ pub struct Consume {
     pub bite_text_id: Option<i32>,
 }
 
+/// A finite enemy pool. Only members that enter the fight must be cleared.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Reinforcements {
+    pub tag: String,
+    /// A bonus tolerates this many arrivals over the whole fight, including fallen ones.
+    pub limit: Option<u32>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Objective {
@@ -971,6 +980,7 @@ pub struct Objective {
     pub text_id: i32,
     pub text: String,
     pub target: Target,
+    pub reinforcements: Option<Reinforcements>,
     pub count: Option<u32>,
     pub primary: bool,
     /// This required goal opens alongside the primary chain, not after it.
@@ -2025,6 +2035,35 @@ impl Fight {
                 }
             }
             let set = self.targets(&goal.target);
+            if let Some(pool) = &goal.reinforcements {
+                let path = format!("{at}/reinforcements");
+                if goal.kind != GoalKind::Defeat {
+                    return Err(format!("{path}: only defeat goals can have reinforcements"));
+                }
+                if pool.limit.is_some() && !goal.bonus {
+                    return Err(format!("{path}/limit: only a bonus can limit arrivals"));
+                }
+                if pool.tag.trim().is_empty() || !self.tag_known(&pool.tag) {
+                    return Err(format!("{path}/tag: expected a known enemy tag"));
+                }
+                for (s, slot) in self.roster.iter().enumerate() {
+                    if !slot.tags.contains(&pool.tag) {
+                        continue;
+                    }
+                    if slot.side != Side::Enemy || set.contains(&s) {
+                        return Err(format!("{path}/tag: expected enemies outside the defeat target"));
+                    }
+                    // Withdrawal puts a slot back in Waiting, erasing its arrival.
+                    if slot.tags.iter().any(|tag| tag == "replenishing")
+                        || self.script.iter().flat_map(|r| &r.steps).any(|step| {
+                            matches!(step.action, Action::Withdraw)
+                                && step.on.as_ref().is_some_and(|tag| slot.tags.contains(tag))
+                        })
+                    {
+                        return Err(format!("{path}/tag: '{}' can be reused", slot.key));
+                    }
+                }
+            }
             match goal.kind {
                 GoalKind::Defeat | GoalKind::Destroy | GoalKind::Free => {
                     let want = goal.kind == GoalKind::Free;
@@ -2250,6 +2289,11 @@ impl Fight {
                 match &step.action {
                     Action::SpawnWave(id) if !self.waves.iter().any(|w| w.id == *id) => {
                         return Err(format!("{at}: unknown wave '{id}'"));
+                    }
+                    Action::SetObjective { id, state: GoalState::Done } | Action::Credit { id, .. }
+                        if self.objectives.iter().any(|o| o.id == *id && o.reinforcements.is_some()) =>
+                    {
+                        return Err(format!("{at}: cannot bypass the defeat target or reinforcements of '{id}'"));
                     }
                     Action::SetObjective { id, .. } | Action::Credit { id, .. } => goal(id)?,
                     Action::DropPowerUps {
