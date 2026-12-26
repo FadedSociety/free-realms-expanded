@@ -956,6 +956,10 @@ pub struct Consume {
     pub by: Option<String>,
     pub status: String,
     pub scale: Option<f32>,
+    /// Three visible portions, with an optional line from a nearby eater at each reduction.
+    #[serde(default)]
+    pub shrink: bool,
+    pub bite_text_id: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -1745,6 +1749,7 @@ impl Fight {
                 if roster[slot].side != Side::Ally || !food.pressure.valid()
                     || !name_ok(&food.status)
                     || food.scale.is_some_and(|s| !(0.01..=20.0).contains(&s))
+                    || food.bite_text_id.is_some_and(|id| !food.shrink || id <= 0)
                 {
                     return Err(format!("{at}: needs an ally, valid pressure, status and appearance"));
                 }

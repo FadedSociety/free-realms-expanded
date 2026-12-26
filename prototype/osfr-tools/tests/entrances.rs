@@ -1116,7 +1116,8 @@ fn birthday_starters_require_the_event_even_after_the_card_opens() {
     }
     let fixture = fixture_with_fights();
     let table = table();
-    for name in ["cake_eating_cakelings", "cakenstein_attacks"] {
+    for name in ["cake_eating_cakelings", "cake_eating_cakelings_flowers",
+        "cake_eating_cakelings_edge", "cakenstein_attacks"] {
         let e = row(&table, name);
         let (mut gateway, _) = fixture.login_session(e.at, e.guid - 100_000_000_000);
         gateway.gameplay_mut().unwrap().set_event_clock(Some(BIRTHDAY_MS));

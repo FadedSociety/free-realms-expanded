@@ -775,6 +775,17 @@ impl ArenaSim {
                 None => (position, pack.as_slice()),
             };
             let guid = actor.guid;
+            // Hold at the nearest assigned table. Pulling the eater into chase stops this walk.
+            if stance.movement == Move::Hold && !rooted && ordered.is_none()
+                && let Some((at, radius)) = t.run.and_then(|r| r.next_meal(guid, states[i].position))
+                && t.skills.kit.book.taunter(guid, now_ms).is_none()
+            {
+                if distance(states[i].position, at) > radius * 0.75 {
+                    self.walk_to(guid, &mut states[i], at, pace, t, out);
+                    continue;
+                }
+                self.stop(guid, out);
+            }
             let mut stands = true;
             match &stance.movement {
                 Move::Chase if !rooted => {

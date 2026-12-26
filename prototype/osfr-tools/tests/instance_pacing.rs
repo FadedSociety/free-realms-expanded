@@ -341,33 +341,49 @@ fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
 #[test]
 fn birthday_eaters_finish_their_meals_unless_pulled_from_the_table() {
     for (id, level, actor, status, table) in [
-        (14113, 1, "batch_1_1", "super_size", [137., 0., 126.]),
-        (14114, 13, "monster", "cake_power", [141., 0., 122.]),
+        (14113, 1, "batch_1_1", "super_size", "cake_1"),
+        (14114, 13, "monster", "cake_power", "log_cake"),
     ] {
         for pull in [false, true] {
             let mut engine = engine();
             engine.set_player_job(BRAWLER, level);
-            engine.begin(id, home(), BRAWLER).unwrap();
+            let arrival = engine.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
             engine.on_zone_ready(BRAWLER, 1000).unwrap();
             let def = engine.fight_run().unwrap().definition();
             let eater = def.guid(def.roster.iter().position(|s| s.key == actor));
-            let arrival = [137., -0.1, 144.];
+            let table = def.roster.iter().find(|s| s.key == table).unwrap().spot;
             // Approach without striking, then retreat. Only count hits after returning.
             if pull {
                 engine.tick(table, BRAWLER, 1250).unwrap();
             }
             let before = engine.state().player_health;
-            let until = if pull { 12_000 } else { 42_000 };
+            let until = if pull { 18_000 } else { 120_000 };
+            let mut followed = false;
+            let mut fed = false;
             for ms in (1500..=until).step_by(250) {
                 engine.tick(arrival, BRAWLER, ms).unwrap();
-                if engine.state().player_health < before {
-                    break;
+                fed = engine.has_status(eater, status, ms);
+                if id == 14114 {
+                    let run = engine.fight_run().unwrap();
+                    if ms == 1500 {
+                        assert!(run.alive("helpers") > 4, "helpers cannot wait for boss damage");
+                    }
+                    if run.alive("cakes") > 0 {
+                        assert!(!fed, "boss powered up before the last cake");
+                    }
+                }
+                if fed { break; }
+                if pull && engine.state().player_health < before {
+                    followed = engine.standing_enemies().iter().any(|&(guid, at, _)| {
+                        guid == eater && (arrival[0] - at[0]).hypot(arrival[2] - at[2]) < 5.
+                    });
+                    if followed { break; }
                 }
             }
             if pull {
-                assert!(engine.state().player_health < before, "{actor} did not follow");
+                assert!(followed && !fed, "{actor} did not follow");
             } else {
-                assert!(engine.has_status(eater, status, until), "{actor} abandoned its meal");
+                assert!(fed, "{actor} abandoned its meal");
             }
         }
     }

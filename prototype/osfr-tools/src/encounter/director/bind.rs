@@ -52,6 +52,12 @@ fn numbers(fight: &Fight, kind: &KindRow, row: Option<&ActorRow>, group: u8) -> 
     (health.max(1), damage, level)
 }
 
+// Countdown I/II/III. Use the saved HP for both live changes and a late viewer's AddNpc.
+fn portion_scale(scale: Option<f32>, hp: u32, max: u32) -> f32 {
+    let portions = (u64::from(hp) * 3).div_ceil(u64::from(max));
+    scale.unwrap_or(1.0) * (portions as f32 / 3.0)
+}
+
 impl Run {
     fn fleeing(&self, i: usize) -> Option<&Flee> {
         let flee = self.def.actors.get(&self.def.roster[i].key)?.flee.as_ref()?;
@@ -69,6 +75,19 @@ impl Run {
         let left = hp.min(max);
         self.bind.wounded_allies.insert(i, left);
         self.health[i] = arena_ai::health_pct(left, max).max(1) as u8;
+    }
+
+    /// Only a named eater moves between meals. Unassigned groups stay at their own table.
+    pub(in crate::encounter) fn next_meal(&self, guid: u64, from: [f32; 3]) -> Option<([f32; 3], f32)> {
+        if self.def.consumables.is_empty() { return None; }
+        let eater = self.slot_of(guid)?;
+        self.def.consumables.iter().filter_map(|&(i, by)| {
+            if by != Some(eater) || self.lives[i] != Life::Alive { return None; }
+            let slot = &self.def.roster[i];
+            let food = self.def.actors[&slot.key].consume.as_ref()?;
+            let at = self.bind.spots.get(&i).map_or(slot.spot, |s| s.0);
+            Some((at, food.pressure.within))
+        }).min_by(|a, b| distance(from, a.0).total_cmp(&distance(from, b.0)))
     }
 
     /// A tapped animal remains exposed on its way to safety. Escorted NPCs and
@@ -1120,6 +1139,7 @@ impl EncounterEngine {
         i: usize,
         pressure: &Pressure,
         by: Option<u64>,
+        players: &[[f32; 3]],
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
@@ -1146,11 +1166,31 @@ impl EncounterEngine {
         let left = hp.saturating_sub(around.saturating_mul(pressure.damage));
         let guid = def.guid(Some(i));
         out.replies.extend(enemy_health(guid, left, max));
+        let actor = def.actors.get(&slot.key);
+        let food = actor.and_then(|row| row.consume.as_ref());
         if left > 0 {
+            if let Some(food) = food.filter(|food| food.shrink) {
+                let scale = actor.and_then(|row| row.scale).or(def.resolved[&slot.kind].scale);
+                let next = portion_scale(scale, left, max);
+                if next != portion_scale(scale, hp, max) {
+                    out.replies.push(crate::consumable_effects::encode_update_scale(guid, next));
+                    // Remote groups eat on the same clock. Don't flood chat with every table.
+                    if let Some(text) = food.bite_text_id
+                        && players.iter().any(|p| near(*p, spot, 15.0))
+                        && let Some(eater) = nearby.clone().next()
+                    {
+                        out.replies.push(crate::chat::string_say(eater.guid, text));
+                    }
+                }
+            }
             run.wound_ally(i, left, max);
             return;
         }
-        if let Some(food) = def.actors.get(&slot.key).and_then(|row| row.consume.as_ref()) {
+        // A named eater earns the bonus on its last serving, regardless of visit order.
+        let more = by.is_some_and(|guid| def.consumables.iter().any(|&(j, owner)| {
+            j != i && run.lives[j] == Life::Alive && owner.is_some_and(|s| def.guid(Some(s)) == guid)
+        }));
+        if let Some(food) = food.filter(|_| !more) {
             let eaters: Vec<_> = nearby.map(|s| s.guid).collect();
             for eater in eaters {
                 if self.apply_status(eater, &food.status, 0, now_ms, out) && food.scale.is_some() {
@@ -1184,7 +1224,7 @@ impl EncounterEngine {
             if run.lives[i] == Life::Alive
                 && let Some(food) = &def.actors[&def.roster[i].key].consume
             {
-                self.pressure(run, i, &food.pressure, by.map(|s| def.guid(Some(s))), now_ms, out);
+                self.pressure(run, i, &food.pressure, by.map(|s| def.guid(Some(s))), players, now_ms, out);
             }
         }
         for (g, goal) in def.objectives.iter().enumerate() {
@@ -1211,7 +1251,7 @@ impl EncounterEngine {
                 if run.lives[i] != Life::Alive { continue; }
                 if goal.kind == GoalKind::Defend {
                     if let Some(pressure) = &goal.pressure {
-                        self.pressure(run, i, pressure, None, now_ms, out);
+                        self.pressure(run, i, pressure, None, players, now_ms, out);
                     }
                     continue;
                 }
@@ -1491,7 +1531,13 @@ impl EncounterEngine {
                 }
             }
         } else if let Some(i) = (0..def.roster.len()).find(|&i| def.guid(Some(i)) == guid) {
-            if let Some(ally) = actor_of(def, i, 1) {
+            if let Some(mut ally) = actor_of(def, i, 1) {
+                if let Some(&hp) = run.bind.wounded_allies.get(&i)
+                    && def.actors.get(&def.roster[i].key).and_then(|row| row.consume.as_ref())
+                        .is_some_and(|food| food.shrink)
+                {
+                    ally.scale = Some(portion_scale(ally.scale, hp, ally.max_health));
+                }
                 // A separate 35/8 can be lost during zone entry. Put the held pose in
                 // AddNpc itself so a newly visible captive starts on the ground.
                 let pose = pose_of(def, i);

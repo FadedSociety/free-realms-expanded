@@ -10,27 +10,16 @@
     "min_combat_level": 1,
     "starter": {
       "definition": "cakeling",
-      "at": [
-        -1031,
-        -30.75,
-        -548
-      ],
+      "at": [-1008, -26.4, -582],
       "roam": 0
     }
   },
   "place": {
     "zone": 9600,
     "arena": "sg_random_encounter_clearing",
-    "arrive": [
-      137,
-      -0.1,
-      144
-    ],
-    "exit_door": [
-      133,
-      -0.2,
-      154
-    ]
+    "arrive": [132, 0.766, 126],
+    "heading": [0, 0, 1],
+    "exit_door": [137, -0.148, 155]
   },
   "rules": {
     "knockouts": 5,
@@ -51,211 +40,76 @@
       "name": "Cakeling",
       "name_id": 6215,
       "model_id": 152,
-      "rank": "tough",
+      "rank": "minion",
+      "nameplate": "hidden",
+      "tags": ["eaters"],
       "behaviour": {
         "stance": {"move": "hold", "attack": "melee"},
         "rules": [
           {"id": "approach", "when": {"player_within": {"m": 9}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true},
           {"id": "provoke", "when": {"hit": {}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true}
         ]
-      },
-      "max_health": 2800
+      }
     },
     "cake": {
       "definition_id": 1411301,
       "name": "Birthday Cake",
       "name_id": 427853,
-      "model_id": 2090,
+      "model_id": 407,
       "rank": "object",
       "side": "ally",
       "max_health": 100,
-      "scale": 0.38
+      "scale": 2.0
     }
   },
   "actors": {
-    "cake_1": {
-      "definition": "cake",
-      "at": [
-        137,
-        0.7,
-        126
-      ],
-      "consume": {
-        "pressure": {
-          "within": 4.0,
-          "damage": 1,
-          "every_ms": 1500
-        },
-        "status": "super_size",
-        "scale": 1.65
-      }
-    },
-    "batch_1_1": {
-      "definition": "cakeling",
-      "at": [
-        139,
-        0.725,
-        127
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_1_2": {
-      "definition": "cakeling",
-      "at": [
-        135,
-        0.8,
-        125
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_1_3": {
-      "definition": "cakeling",
-      "at": [
-        136,
-        0.7,
-        128
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_1_4": {
-      "definition": "cakeling",
-      "at": [
-        138,
-        0.8,
-        124
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "cake_2": {
-      "definition": "cake",
-      "at": [
-        116,
-        0.4,
-        145
-      ],
-      "consume": {
-        "pressure": {
-          "within": 4.0,
-          "damage": 1,
-          "every_ms": 1500
-        },
-        "status": "super_size",
-        "scale": 1.65
-      }
-    },
-    "batch_2_1": {
-      "definition": "cakeling",
-      "at": [
-        118,
-        0.2,
-        146
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_2_2": {
-      "definition": "cakeling",
-      "at": [
-        114,
-        0.6,
-        144
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_2_3": {
-      "definition": "cakeling",
-      "at": [
-        115,
-        0.2,
-        147
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_2_4": {
-      "definition": "cakeling",
-      "at": [
-        117,
-        0.625,
-        143
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "cake_3": {
-      "definition": "cake",
-      "at": [
-        156,
-        0.6,
-        154
-      ],
-      "consume": {
-        "pressure": {
-          "within": 4.0,
-          "damage": 1,
-          "every_ms": 1500
-        },
-        "status": "super_size",
-        "scale": 1.65
-      }
-    },
-    "batch_3_1": {
-      "definition": "cakeling",
-      "at": [
-        158,
-        0.6,
-        155
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_3_2": {
-      "definition": "cakeling",
-      "at": [
-        154,
-        0.4,
-        153
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_3_3": {
-      "definition": "cakeling",
-      "at": [
-        155,
-        0.5,
-        156
-      ],
-      "tags": [
-        "eaters"
-      ]
-    },
-    "batch_3_4": {
-      "definition": "cakeling",
-      "at": [
-        157,
-        0.5,
-        152
-      ],
-      "tags": [
-        "eaters"
-      ]
-    }
+    "cake_1": {"definition": "cake", "at": [137, -0.006, 145], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_1_1": {"definition": "cakeling", "at": [140, -0.076, 145], "heading": -1.571},
+    "batch_1_2": {"definition": "cakeling", "at": [138.5, 0.291, 147.6], "heading": -2.618},
+    "batch_1_3": {"definition": "cakeling", "at": [135.5, 0.424, 147.6], "heading": 2.618},
+    "batch_1_4": {"definition": "cakeling", "at": [134, 0.105, 145], "heading": 1.571},
+    "batch_1_5": {"definition": "cakeling", "at": [135.5, -0.117, 142.4], "heading": 0.524},
+    "batch_1_6": {"definition": "cakeling", "at": [138.5, -0.203, 142.4], "heading": -0.524},
+
+    "cake_2": {"definition": "cake", "at": [115, 0.305, 146], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_2_1": {"definition": "cakeling", "at": [118, 0.172, 146], "heading": -1.571},
+    "batch_2_2": {"definition": "cakeling", "at": [116.5, 0.002, 148.6], "heading": -2.618},
+    "batch_2_3": {"definition": "cakeling", "at": [113.5, 0.201, 148.6], "heading": 2.618},
+    "batch_2_4": {"definition": "cakeling", "at": [112, 0.451, 146], "heading": 1.571},
+    "batch_2_5": {"definition": "cakeling", "at": [113.5, 0.662, 143.4], "heading": 0.524},
+    "batch_2_6": {"definition": "cakeling", "at": [116.5, 0.588, 143.4], "heading": -0.524},
+
+    "cake_3": {"definition": "cake", "at": [159, 0.148, 146], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_3_1": {"definition": "cakeling", "at": [162, 0.1, 146], "heading": -1.571},
+    "batch_3_2": {"definition": "cakeling", "at": [160.5, 0.006, 148.6], "heading": -2.618},
+    "batch_3_3": {"definition": "cakeling", "at": [157.5, 0.061, 148.6], "heading": 2.618},
+    "batch_3_4": {"definition": "cakeling", "at": [156, 0.098, 146], "heading": 1.571},
+    "batch_3_5": {"definition": "cakeling", "at": [157.5, 0.484, 143.4], "heading": 0.524},
+    "batch_3_6": {"definition": "cakeling", "at": [160.5, 0.797, 143.4], "heading": -0.524},
+
+    "cake_4": {"definition": "cake", "at": [124, -1.15, 164], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_4_1": {"definition": "cakeling", "at": [127, -0.734, 164], "heading": -1.571},
+    "batch_4_2": {"definition": "cakeling", "at": [125.5, -0.959, 166.6], "heading": -2.618},
+    "batch_4_3": {"definition": "cakeling", "at": [122.5, -0.43, 166.6], "heading": 2.618},
+    "batch_4_4": {"definition": "cakeling", "at": [121, -0.637, 164], "heading": 1.571},
+    "batch_4_5": {"definition": "cakeling", "at": [122.5, -0.436, 161.4], "heading": 0.524},
+    "batch_4_6": {"definition": "cakeling", "at": [125.5, -0.484, 161.4], "heading": -0.524},
+
+    "cake_5": {"definition": "cake", "at": [150, -0.449, 165], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_5_1": {"definition": "cakeling", "at": [153, -0.055, 165], "heading": -1.571},
+    "batch_5_2": {"definition": "cakeling", "at": [151.5, -0.299, 167.6], "heading": -2.618},
+    "batch_5_3": {"definition": "cakeling", "at": [148.5, -0.539, 167.6], "heading": 2.618},
+    "batch_5_4": {"definition": "cakeling", "at": [147, -0.541, 165], "heading": 1.571},
+    "batch_5_5": {"definition": "cakeling", "at": [148.5, -0.52, 162.4], "heading": 0.524},
+    "batch_5_6": {"definition": "cakeling", "at": [151.5, -0.215, 162.4], "heading": -0.524},
+
+    "cake_6": {"definition": "cake", "at": [138, -1.383, 184], "consume": {"pressure": {"within": 4, "damage": 1, "every_ms": 4500}, "status": "super_size", "scale": 1.65, "shrink": true, "bite_text_id": 427874}},
+    "batch_6_1": {"definition": "cakeling", "at": [141, -1.613, 184], "heading": -1.571},
+    "batch_6_2": {"definition": "cakeling", "at": [139.5, -1.521, 186.6], "heading": -2.618},
+    "batch_6_3": {"definition": "cakeling", "at": [136.5, -1.4, 186.6], "heading": 2.618},
+    "batch_6_4": {"definition": "cakeling", "at": [135, -1.26, 184], "heading": 1.571},
+    "batch_6_5": {"definition": "cakeling", "at": [136.5, -1.27, 181.4], "heading": 0.524},
+    "batch_6_6": {"definition": "cakeling", "at": [139.5, -1.457, 181.4], "heading": -0.524}
   },
   "objectives": [
     {
@@ -475,7 +329,7 @@
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 94 (icon_ui_combatstart_panelgraphic_cakeling.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 427849/4732/427929, 2286 (5 knockouts), 427853, 6215/427920. 427861, 427864, 427866 and 427930: countdown, then nearby opponents gain power, defense and size. Models.txt 152 cakeling_m_basic and 2090 mkt_cakes_boss_birthday_01."
+      "evidence": "Global.Text 427849/4732/427929, 2286 (5 knockouts), 427853, 6215/427920. 427861, 427864, 427866 and 427930: countdown, then nearby opponents gain power, defense and size. Models.txt 152 cakeling_m_basic and 407 mkt_cakes_glerga_01: pink offset tiers and gold pedestal in the client. 2090 has a pumpkin."
     },
     {
       "kind": "reference",
@@ -483,7 +337,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Three edible cakes with four nearby opponents apiece. The source varies count by level but gives no curve. One damage per eater per 1.5 s within 4 m; a full group finishes in 37.5 s if left there. Consumption strengthens the survivors; it is not a second loss condition. Eater health is tuned for the level-one solo clear budget with independent attackers, not a retail value."
+      "evidence": "(R) a1p2wZhNao0 0:22-26 shows six tables, 1:28 six around a diminished cake. drRlDUUMlOU 0:36 shows dozens and 0:44 a win with cake remaining. Use six groups of six; level curve unknown. Countdown I/II/III (427861/427875/427877), eating bubble 427874. Estimated 4 m, one HP per eater per 4.5 s, full ring finishes in 76.5 s. Only nearby survivors grow."
     },
     {
       "kind": "reference",

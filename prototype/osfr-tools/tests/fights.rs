@@ -1346,7 +1346,8 @@ fn only_nearby_eaters_gain_the_cake_and_consuming_it_does_not_finish_the_fight()
     let actors = fight["actors"].as_object_mut().unwrap();
     actors.retain(|name, _| matches!(name.as_str(), "batch_1_1" | "batch_1_2" | "batch_2_1" | "cake_1"));
     let cake = &mut actors["cake_1"];
-    cake["consume"]["pressure"]["damage"] = json!(50);
+    cake["scale"] = json!(1.5);
+    cake["consume"]["pressure"] = json!({"within":4, "damage":50, "every_ms":1500});
     cake["consume"]["by"] = json!("batch_1_1");
     let (dir, _) = engine_with(&[]);
     std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
@@ -1356,20 +1357,29 @@ fn only_nearby_eaters_gain_the_cake_and_consuming_it_does_not_finish_the_fight()
     let def = engine.fight_run().unwrap().definition();
     let guid = |key| def.guid(def.roster.iter().position(|s| s.key == key));
     let (eater, other, far) = (guid("batch_1_1"), guid("batch_1_2"), guid("batch_2_1"));
+    let cake = guid("cake_1");
     let mut growth = Vec::new();
     for now in (1000..=4500).step_by(100) {
         for packet in engine.tick([0.0; 3], BRAWLER, now).unwrap().replies {
+            assert_ne!(packet, osfr_tools::chat::string_say(eater, 427874), "distant meal in chat");
             if packet.starts_with(&[35, 0, 13, 0]) {
                 growth.push(packet);
             } else if packet.starts_with(&[35, 0, 3, 0]) {
                 assert_ne!(packet[6..14], eater.to_le_bytes(), "do not despawn the eater");
             }
         }
+        if now == 3000 {
+            let reload = engine.on_zone_ready(BRAWLER, now).unwrap();
+            let spawn = reload.replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+                && p[4..12] == cake.to_le_bytes()).unwrap();
+            assert_eq!(spawn[33..37], 1.0_f32.to_le_bytes());
+        }
         if now < 4000 {
             assert!(!engine.has_status(eater, "super_size", now));
         }
     }
-    assert_eq!(growth, [osfr_tools::consumable_effects::encode_update_scale(eater, 1.65)]);
+    use osfr_tools::consumable_effects::encode_update_scale;
+    assert_eq!(growth, [encode_update_scale(cake, 1.0), encode_update_scale(eater, 1.65)]);
     assert!(engine.has_status(eater, "super_size", 4500));
     assert_eq!(engine.enemy_dealt_factor(eater), 1.2);
     assert_eq!(engine.enemy_dealt_factor(other), 1.0, "not the designated eater");
