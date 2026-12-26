@@ -83,8 +83,6 @@ impl EncounterEngine {
         }
         let (max_health, health) = (a.max_health, s.health);
         let target_name = a.name.clone();
-        let waiting_for_damage = a.boss && !a.shows_boss_bar(health);
-        let retained = a.boss_bar_hit_to_results;
         // A summoner is shielded while its minions stand: clear them first.
         let damage = if self.shielded(guid) {
             0.0
@@ -169,19 +167,6 @@ impl EncounterEngine {
             }),
             ..Default::default()
         };
-        if waiting_for_damage && dealt > 0 {
-            out.replies.push(boss_display(guid, true));
-            // ScriptsBase.lua:5868 displays Bosses[0]. (R) BJy3sgpdqpw
-            // 512–516: the second boss takes focus. Requeue the living peer
-            // once, after registering the new boss, so it remains a fallback.
-            if retained && self.state.active.is_some()
-                && let Some(peer) = self.arena.lead_boss.replace(guid)
-                && peer != guid && self.enemy(peer).is_some_and(|(_, s)| s.health > 0)
-            {
-                out.replies.push(boss_display(peer, false));
-                out.replies.push(boss_display(peer, true));
-            }
-        }
         self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
         if hp == 0 {
             self.settle_enemy_death(guid, field_index, now_ms, "you", &mut out);

@@ -193,17 +193,34 @@ impl EncounterEngine {
         }
     }
 
-    /// A player hit landed on enemy `guid` for `dealt`, leaving it `hp` of `max_health`.
+    /// A player or ally removed `dealt` health from enemy `guid`, leaving `hp` of `max_health`.
     /// The brain answers at once (a summon ladder shows in the same reply as the hit).
     pub(super) fn enemy_hit_taken(
         &mut self,
         guid: u64,
-        _dealt: u32,
+        dealt: u32,
         hp: u32,
-        _max_health: u32,
+        max_health: u32,
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
+        // A rescued ally can land the first hit. Once HP drops, a later player
+        // strike can no longer tell that the client's boss strip was never opened.
+        if dealt > 0 && hp + dealt == max_health
+            && let Some((actor, _)) = self.enemy(guid)
+            && actor.boss && !actor.shows_boss_bar(max_health)
+        {
+            out.replies.push(boss_display(guid, true));
+            // ScriptsBase.lua:5868 displays Bosses[0]. BJy3sgpdqpw 512–516:
+            // let the second boss take focus, keeping the first as a fallback.
+            if actor.boss_bar_hit_to_results && self.state.active.is_some()
+                && let Some(peer) = self.arena.lead_boss.replace(guid)
+                && peer != guid && self.enemy(peer).is_some_and(|(_, s)| s.health > 0)
+            {
+                out.replies.push(boss_display(peer, false));
+                out.replies.push(boss_display(peer, true));
+            }
+        }
         let field = self.brain_in_field(guid);
         let memory = self.memory(guid, field);
         memory.hit();

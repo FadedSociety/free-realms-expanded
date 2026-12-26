@@ -2327,6 +2327,7 @@ fn floren_forest_freed_floren_turns_on_the_idol_and_can_land_the_last_hit() {
     let (evil, pos) = actor(&fight, "evil_1");
     let (boss, altar) = actor(&fight, "boss");
     let freed = actor(&fight, "freed_floren").0;
+    let bar = [vec![32, 0, 9, 0], boss.to_le_bytes().to_vec(), vec![1]].concat();
     let initial = remaining_health(&engine, boss);
     for _ in 0..90 {
         now += 700;
@@ -2337,6 +2338,7 @@ fn floren_forest_freed_floren_turns_on_the_idol_and_can_land_the_last_hit() {
             let mut packets = hit.replies;
             packets.extend(tick.replies);
             assert_eq!(combat_plate(&packets, freed).name_string_id, 45047);
+            assert_eq!(packets.iter().filter(|p| **p == bar).count(), 1, "the ally opened the boss bar");
             break;
         }
     }
@@ -2347,8 +2349,12 @@ fn floren_forest_freed_floren_turns_on_the_idol_and_can_land_the_last_hit() {
     engine.tick(altar, WARRIOR, now + 1999).unwrap();
     assert_eq!(remaining_health(&engine, boss), left);
     now += 2000;
-    engine.tick(altar, WARRIOR, now).unwrap();
+    assert!(!engine.tick(altar, WARRIOR, now).unwrap().replies.contains(&bar));
     assert_eq!(left - remaining_health(&engine, boss), initial - left);
+    let mut player_joins = engine.clone();
+    let hit = player_joins.attack(boss, altar, WARRIOR, 0, now + 700).unwrap();
+    assert!(remaining_health(&player_joins, boss) < remaining_health(&engine, boss));
+    assert!(!hit.replies.contains(&bar), "the player's first swing must not register it twice");
     for _ in 0..220 {
         now += 2000;
         let hit = engine.tick(altar, WARRIOR, now).unwrap();

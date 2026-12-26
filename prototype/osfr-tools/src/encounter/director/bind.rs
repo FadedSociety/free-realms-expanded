@@ -690,14 +690,15 @@ impl EncounterEngine {
             if named.is_none() {
                 damage = damage.min(state.health.saturating_sub(1));
             }
-            let left = state.health.saturating_sub(damage);
+            let dealt = damage.min(state.health);
+            let left = state.health - dealt;
             let max = actor.max_health;
             if let Some(dir) = arena_ai::facing(from, state.position) {
                 out.replies.push(movement(guid, from, dir));
             }
             out.replies.push(animation(guid, hit.animation, false));
             out.replies.extend(wire::player_hit(&wire::PlayerHit {
-                attacker: guid, target, dealt: damage, overkill: damage.saturating_sub(state.health),
+                attacker: guid, target, dealt: damage, overkill: damage - dealt,
                 health: left, max_health: max, ..Default::default()
             }));
             if let Some(run) = self.run.run.as_mut() {
@@ -707,7 +708,7 @@ impl EncounterEngine {
                 state.health = left;
             }
             out.changed = true;
-            self.enemy_hit_taken(target, damage, left, max, now_ms, out);
+            self.enemy_hit_taken(target, dealt, left, max, now_ms, out);
             if left == 0 {
                 self.settle_enemy_death(target, None, now_ms, &kind.name, out);
             }

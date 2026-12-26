@@ -19107,6 +19107,10 @@
       "zone_definition_id": 1223,
       "game_id": 14037,
       "node_type": "common-materials",
+      "interact_range": 5,
+      "source_tags": {
+        "interact_range": "(R) VbNvSzewTdI 232–238 below the planks, 248 chest above. Keep the materials prompt short of the 5.34 m rise to the lower edge of the deck."
+      },
       "max_active_nodes": 1,
       "respawn_seconds": 0,
       "drop_table": [],

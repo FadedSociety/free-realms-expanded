@@ -214,6 +214,9 @@ pub struct HarvestNodePool {
     pub node_type: String,
     pub max_active_nodes: u32,
     pub respawn_seconds: u32,
+    /// Local reach for stacked floors where the type's radius crosses a walkway.
+    #[serde(default)]
+    pub interact_range: Option<u32>,
     /// T553: the MiniGameData Harvesting game a click on this pool's nodes starts (a
     /// `harvesting::REGIONS` id; the file's own game when absent). The Chef harvest file may
     /// name a region; the Miner file (P-quest-games) one of the client's ore rows
@@ -1000,7 +1003,8 @@ fn add_sites(
         {
             return Err(bad("invalid dungeon materials type or pool"));
         }
-        if !(1..=50).contains(&node_type.interact_range)
+        let range = pool.interact_range.unwrap_or(node_type.interact_range);
+        if !(1..=50).contains(&node_type.interact_range) || !(1..=node_type.interact_range).contains(&range)
             || if materials { pool.respawn_seconds != 0 } else { !(1..=86_400).contains(&pool.respawn_seconds) }
         {
             return Err(bad("node range or respawn out of bounds"));
@@ -1088,7 +1092,7 @@ fn add_sites(
         let mut presentation = match source {
             NodeSource::Collect => NodePresentation {
                 composite_effect_id: Some(node_type.composite_effect_id),
-                interact_range: Some(node_type.interact_range),
+                interact_range: Some(range),
                 sub_text_name_id: node_type.sub_text_name_id,
                 extra_composite_effect_id: node_type.extra_composite_effect_ids.first().copied(),
                 ..NodePresentation::default()
@@ -1107,8 +1111,8 @@ fn add_sites(
         if matches!(source, NodeSource::Pickup) || materials {
             presentation.prone = medic_patient(&pool.node_type);
             presentation.hide_nameplate = node_type.hide_nameplate;
-            if node_type.interact_range < 7 {
-                presentation.prompt_radius = Some(node_type.interact_range);
+            if range < 7 {
+                presentation.prompt_radius = Some(range);
             }
         }
         presentation.scale = Some(node_type.scale);
@@ -1159,7 +1163,7 @@ fn add_sites(
                 },
                 kind: kind.clone(),
                 game_id: pool.game_id,
-                range: f64::from(node_type.interact_range),
+                range: f64::from(range),
                 respawn_ms: u64::from(pool.respawn_seconds) * 1000,
                 live_event: spawn.live_event.clone(),
             };

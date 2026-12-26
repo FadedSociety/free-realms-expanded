@@ -278,7 +278,7 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
     for file in [
         osfr_tools::mining::CONTENT_FILE, osfr_tools::harvesting::CONTENT_FILE, "activity_catalogue.json",
         "opening-abilities.json", "job_abilities.json", "enemies.json", "instance_pacing.json",
-        "behaviours.json", "attacks.json", "entrances.json", "power_ups.json",
+        "behaviours.json", "attacks.json", "entrances.json", "power_ups.json", "status_effects.json",
     ] {
         fixture.copy_content(file);
     }
@@ -335,6 +335,17 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
         assert_eq!((spawn.hide_nameplate, spawn.sub_text_name_string_id), (0, subtitle));
         assert!(spawn.is_interactable != 0);
         assert_eq!(spawn.composite_effect_id, sparkle);
+        if fight == 14037 {
+            // The boardwalk directly above the crate and the actual chest approach.
+            assert!(spawn.unknown_float_51 > 0.0 && spawn.unknown_float_51 < 5.34);
+            assert_eq!(spawn.interact_range as f32, spawn.unknown_float_51);
+            for deck in [[387.0, 16.44, 205.0], [384.055, 16.908, 203.437]] {
+                who.position = deck;
+                assert!(!click(&mut game, node.guid, &who, 525).changed, "through the deck at {deck:?}");
+            }
+            who.position = [384.055, 11.1, 203.437];
+            view(&mut game, &who);
+        }
         assert_eq!(packets.iter().filter_map(|p| parse_add_npc(p).ok())
             .filter(|s| s.position == spawn.position && s.sub_text_name_string_id == subtitle)
             .count(), 1, "stacked job variants");
@@ -921,9 +932,11 @@ fn an_explicit_drop_cannot_redirect_a_valid_item_to_a_different_entry() {
     let mut content = json::read(&path);
     let other = catalogue().entry_for_item(23_427).unwrap();
     for pool in content["pools"].as_array_mut().unwrap() {
-        pool["drop_table"] = json!([{
-            "item_definition_id": WATER_ITEM, "collection_entry_id": other, "weight": 1
-        }]);
+        if pool["zone_definition_id"] == 1 {
+            pool["drop_table"] = json!([{
+                "item_definition_id": WATER_ITEM, "collection_entry_id": other, "weight": 1
+            }]);
+        }
     }
     fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
     let mut game = fixture.load(Some(fixture.jobless()));

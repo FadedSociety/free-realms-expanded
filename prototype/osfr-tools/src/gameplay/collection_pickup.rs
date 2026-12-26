@@ -481,10 +481,6 @@ impl Gameplay {
         };
         // An entry-only row (item 0) fills an entry that has no item definition.
         let item = match i32::try_from(item) {
-            // (R) Building a Better Bow also accepts an Archer Materials find.
-            // Only the live string step disambiguates this otherwise ledger-only roll.
-            Ok(0) if row_entry == Some(1615)
-                && crate::coin_shop::quest_stock_available(45_094, self.npc_quests.as_ref()) => Some(45_094),
             Ok(0) if row_entry.is_some() => None,
             Ok(item) if self.inventory.has_definition(item) => Some(item),
             _ => {
@@ -511,6 +507,12 @@ impl Gameplay {
         let Some(entry) = entry else {
             refuse("collection_node_no_entry", &mut out);
             return Ok(out);
+        };
+        // (R) Building a Better Bow adds a quest item to an otherwise ledger-only
+        // Archer roll. It is not the catalogue identity of the bow strings.
+        let item = match (item, entry) {
+            (None, 1615) if crate::coin_shop::quest_stock_available(45_094, self.npc_quests.as_ref()) => Some(45_094),
+            _ => item,
         };
         let grant: Vec<(i32, u32)> = item.map(|item| (item, 1)).into_iter().collect();
         // Same start gate as the Type8 path: a grant that cannot be stored changes nothing.
