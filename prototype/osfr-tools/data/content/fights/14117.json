@@ -24,7 +24,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -272,9 +272,18 @@
       "do": [
         {
           "say": {
-            "text_id": 38431
+            "text_id": 38431,
+            "how": "red"
           },
           "on": "actor:mac"
+        },
+        {
+          "say": {
+            "text_id": 38436,
+            "how": "red"
+          },
+          "on": "actor:mac",
+          "wait_ms": 2000
         }
       ]
     }
@@ -472,6 +481,8 @@
     "wheel_coins": 26
   },
   "source": [
+    {"kind": "video", "evidence": "JrQj6bJmXhE at 386 s and tL5gtHPAa5g at 390 s: five on the knockout badge at the first crates, one Defeat Mac goal. No additional lives for the opening-stage version."},
+    {"kind": "video", "evidence": "tL5gtHPAa5g at 494 s: Mac by the cages, no warning yet. At 498 s Mac's first red line and speech bubble; at 500 s the second red line beneath it with its own bubble. (R) Two-second gap estimated from those samples."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",

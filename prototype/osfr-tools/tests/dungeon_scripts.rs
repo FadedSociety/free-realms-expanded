@@ -60,7 +60,7 @@ fn fights() -> BTreeMap<u32, Fight> {
 #[test]
 fn filmed_five_knockout_encounters_share_the_allowance_across_players() {
     let catalogue = fights();
-    for id in [12365, 14007, 14019, 14021, 14028, 14076, 14081, 14115] {
+    for id in [12365, 14007, 14019, 14021, 14028, 14076, 14081, 14115, 14117] {
         let mut replay = fight_kit::Replay::start(&catalogue[&id], 2);
         for taken in 1..=5 {
             replay.fact(director::Signal::PlayerDown { guid: 1 + taken % 2 });
@@ -1472,6 +1472,28 @@ fn take_dungeon_exit(engine: &mut EncounterEngine, fight: &Fight, now: u64) {
 
 fn remaining_health(engine: &EncounterEngine, guid: u64) -> u32 {
     engine.state().active.as_ref().unwrap().enemies.iter().find(|e| e.guid == guid).unwrap().health
+}
+
+#[test]
+fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
+    let (mut engine, fight, mut now) = enter_dungeon(14117);
+    let (mac, camp) = actor(&fight, "mac");
+    let mut lines = Vec::new();
+    for pos in [fight.place.arrive, camp, camp, fight.place.arrive, camp, camp] {
+        now += 2500;
+        let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        for p in tick.replies {
+            let r = unframe(&p);
+            if r.starts_with(&[15, 0, 4, 0]) && r[4..12] == mac.to_le_bytes() {
+                assert_eq!(&r[18..20], &[1, 1], "red speaker announcement");
+                lines.push((now, i32::from_le_bytes(r[12..16].try_into().unwrap())));
+            }
+        }
+    }
+    assert_eq!(lines, [(7000, 38431), (9500, 38436)]);
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    warrior_kill(&mut engine, mac, &mut now);
+    take_dungeon_exit(&mut engine, &fight, now);
 }
 
 #[test]
