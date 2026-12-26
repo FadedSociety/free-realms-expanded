@@ -1478,6 +1478,15 @@ fn remaining_health(engine: &EncounterEngine, guid: u64) -> u32 {
 fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
     let (mut engine, fight, mut now) = enter_dungeon(14117);
     let (mac, camp) = actor(&fight, "mac");
+    // The filmed approach starts above the sacks, not inside the second camp.
+    let [x, _, z] = fight.place.arrive;
+    let [dx, _, dz] = fight.place.heading;
+    assert!(x < 428. && z > 232. && dx > 0. && dz < 0.);
+    let guards = engine.standing_enemies();
+    assert_eq!(guards.iter().filter(|(_, p, _)| p[0] > 430. && p[2] > 207.).count(), 3);
+    assert_eq!(guards.iter().filter(|(_, p, _)| p[0] > 440. && (160.0..180.0).contains(&p[2])).count(), 2);
+    assert_eq!(guards.iter().filter(|(_, p, _)| p[0] > 450. && p[2] < 155.).count(), 3);
+    let bar = |on: u8| [vec![32, 0, 9, 0], mac.to_le_bytes().to_vec(), vec![on]].concat();
     let mut lines = Vec::new();
     for pos in [fight.place.arrive, camp, camp, fight.place.arrive, camp, camp] {
         now += 2500;
@@ -1491,8 +1500,29 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
         }
     }
     assert_eq!(lines, [(7000, 38431), (9500, 38436)]);
+    let pack: Vec<_> = fight.roster.iter().enumerate().filter(|(_, s)| s.kind == "gloamling")
+        .map(|(i, _)| fight.guid(Some(i))).collect();
+    assert!(!engine.standing_enemies().iter().any(|e| pack.contains(&e.0)));
+    now += 700;
+    let hit = engine.attack(mac, camp, WARRIOR, 0, now).unwrap();
+    assert!(hit.replies.contains(&bar(1)), "show the bar only on first damage");
+    let death = if remaining_health(&engine, mac) > 0 {
+        warrior_kill_packets(&mut engine, mac, &mut now)
+    } else {
+        hit.replies
+    };
+    assert_eq!(pack.len(), 5);
+    for &id in &pack {
+        let npc = enemy_with_health(&death, id);
+        assert_eq!((npc.model_id, npc.name_string_id), (4201, 441457));
+    }
     assert!(!engine.fight_run().unwrap().exit_is_open());
-    warrior_kill(&mut engine, mac, &mut now);
+    now += 3000;
+    let farewell = engine.tick(camp, WARRIOR, now).unwrap();
+    assert!(farewell.replies.contains(&bar(0)));
+    assert!(fight.exit_spot()[2] < 191., "back across the bridge by the web");
+    warrior_kill(&mut engine, pack[0], &mut now);
+    assert_eq!(engine.standing_enemies().iter().filter(|e| pack.contains(&e.0)).count(), 4);
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
