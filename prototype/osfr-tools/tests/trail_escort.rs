@@ -111,6 +111,35 @@ fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload
 }
 
 #[test]
+fn captured_tower_stays_secure_when_the_remaining_captains_fall_during_the_boss_fight() {
+    let mut fight = trail();
+    let goals = fight["objectives"].as_array_mut().unwrap();
+    goals.truncate(1);
+    goals.push(json!({"id":"boss", "kind":"defeat", "target":{"actor":"guard"}, "primary":true}));
+    let mut engine = enter_trail(fight);
+    let lead = guid(&engine, "captain_1");
+    let guard = guid(&engine, "guard");
+    let tick = |e: &mut EncounterEngine, t| e.tick([0.; 3], BRAWLER, t).unwrap().replies;
+    for t in (1250..=2500).step_by(250) {
+        tick(&mut engine, t);
+    }
+    assert_eq!(engine.fight_run().unwrap().goal("tower_1"), Some((GoalState::Done, 1, 1)));
+    // 100 - 40 + 25 at the tower, then one 40 HP hit per second, no more healing.
+    assert_eq!(hp(&tick(&mut engine, 3250), lead), Some(45));
+    assert_eq!(hp(&engine.on_zone_ready(BRAWLER, 3500).unwrap().replies, lead), Some(45));
+    for t in (3750..=6000).step_by(250) {
+        tick(&mut engine, t);
+    }
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.life(lead), Some(Life::Dead));
+    assert_eq!(run.goal("tower_1"), Some((GoalState::Done, 1, 1)));
+    assert_eq!(run.goal("boss").unwrap().0, GoalState::Active);
+    assert!(!run.exit_is_open());
+    engine.attack(guard, [0., 0., 2.], BRAWLER, 0, 6750).unwrap();
+    assert!(engine.fight_run().unwrap().exit_is_open());
+}
+
+#[test]
 fn losing_the_last_captain_only_fails_before_the_final_tower() {
     let fight = parse(&trail());
     for secured in [false, true] {

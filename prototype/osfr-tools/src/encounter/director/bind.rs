@@ -1163,12 +1163,19 @@ impl EncounterEngine {
             }
         }
         for (g, goal) in def.objectives.iter().enumerate() {
-            if run.goals[g].state != GoalState::Active
-                || !matches!(goal.kind, GoalKind::Escort | GoalKind::Defend)
-            {
+            if !matches!(goal.kind, GoalKind::Escort | GoalKind::Defend) {
                 continue;
             }
             let group = goal.escort_tag();
+            // The last group checkpoint ends the escort, not enemy attacks on its
+            // survivors (Trail of Betrayal, IbSE0-r_SC8 11:30–11:38).
+            let secured = run.goals[g].state == GoalState::Done;
+            if run.goals[g].state != GoalState::Active
+                && !(secured && group.is_some() && goal.pressure.is_some() && !run.exit_is_open()
+                    && !def.objectives[g + 1..].iter().any(|next| next.escort_tag() == group))
+            {
+                continue;
+            }
             // An arrival can activate the next road in this loop. Never spend a tick twice.
             if group.is_some() && run.goals[g].since == now_ms { continue; }
             let members = || def.roster.iter().enumerate()
@@ -1214,7 +1221,7 @@ impl EncounterEngine {
                         run.wound_ally(i, left, max);
                     }
                 }
-                if goal.route.is_none() { continue; }
+                if secured || goal.route.is_none() { continue; }
                 if rank > 0 && !run.bind.spots.contains_key(&i)
                     && now_ms.saturating_sub(run.goals[g].since) as f32 * goal.speed
                         < rank as f32 * ESCORT_SPACING_M * 1000.
