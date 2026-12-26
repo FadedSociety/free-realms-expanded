@@ -194,6 +194,41 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
 }
 
 #[test]
+fn chugawump_fights_alone_and_trades_defense_for_damage() {
+    let mut engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let sim = engine.simulate_clear(14081, 13, BRAWLER, &bar(&abilities, BRAWLER, 13), home()).unwrap();
+    println!("Chugawump: {:?} in {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+    // Observe a full cycle without a knockout interrupting the boss's clock.
+    engine.set_player_job(BRAWLER, 13);
+    engine.toggle_god();
+    engine.begin(14081, home(), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let [(boss, at, false)] = engine.standing_enemies()[..] else {
+        panic!("single combat must start with one attackable opponent");
+    };
+    let mut notices = Vec::new();
+    for now in (1250..=47000).step_by(250) {
+        for p in engine.tick(at, BRAWLER, now).unwrap().replies {
+            if p.starts_with(&[103, 0]) {
+                let id = i32::from_le_bytes(p[2..6].try_into().unwrap());
+                if matches!(id, 423162 | 423163) {
+                    notices.push(id);
+                    assert_eq!(engine.has_status(boss, "damage_reduction", now), id == 423162);
+                    assert!(!engine.has_status(1, "damage_reduction", now));
+                    assert!(!engine.has_status(1, "damage_up", now));
+                    assert_eq!(engine.enemy_dealt_factor(boss) > 1.0, id == 423163);
+                }
+            }
+        }
+    }
+    assert_eq!(notices, [423162, 423163, 423162]);
+    assert_eq!(sim.end, SimEnd::Won);
+    assert!((BAND.0..=BAND.1).contains(&sim.seconds));
+}
+
+#[test]
 fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
     let mut engine = engine();
     engine.set_player_job(BRAWLER, 5);

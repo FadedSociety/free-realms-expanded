@@ -46,27 +46,39 @@
     }
   },
   "kinds": {
-    "tanglewood_soldier": {
-      "definition_id": 950103,
-      "name": "Tanglewood Soldier",
-      "name_id": 3892,
-      "model_id": 65,
-      "rank": "normal"
-    },
-    "tanglewood_guard": {
-      "definition_id": 950104,
-      "name": "Tanglewood Guard",
-      "name_id": 94370,
-      "model_id": 1016,
-      "rank": "normal"
-    },
     "w58_chugawump_l13_boss": {
       "definition_id": 930003,
       "name": "Chugawump",
       "name_id": 72862,
       "model_id": 338,
       "rank": "boss",
-      "boss": true
+      "boss": true,
+      "max_health": 195000,
+      "behaviour": {
+        "rules": [
+          {
+            "id": "shield_up",
+            "when": {"every": {"ms": 40000, "first_ms": 4000}},
+            "do": [
+              {"status": {"id": "damage_reduction", "to": "self", "ms": 18000}},
+              {"say": {"text_id": 423162, "how": "notice_red"}}
+            ]
+          },
+          {
+            "id": "shield_down",
+            "when": {"every": {"ms": 40000, "first_ms": 22000}},
+            "do": [
+              {"status": {"id": "damage_up", "to": "self", "ms": 22000}},
+              {"say": {"text_id": 423163, "how": "notice_red"}}
+            ]
+          },
+          {
+            "id": "brix",
+            "when": {"every": {"ms": 40000, "first_ms": 28000}},
+            "do": [{"say": {"text_id": 423154, "how": "red"}}]
+          }
+        ]
+      }
     }
   },
   "actors": {
@@ -78,148 +90,18 @@
         178.22
       ],
       "heading": -3.056,
-      "boss": true,
-      "dormant": true
+      "boss": true
     }
   },
-  "points": {
-    "w1_tanglewood_soldier": [
-      [
-        107.05,
-        0.87,
-        124.05
-      ],
-      [
-        138.87,
-        2.95,
-        116.99
-      ],
-      [
-        110.17,
-        0.96,
-        124.44
-      ]
-    ],
-    "w2_tanglewood_guard": [
-      [
-        139.91,
-        0.67,
-        158.57
-      ],
-      [
-        130.52,
-        -0.93,
-        167.51
-      ],
-      [
-        120.18,
-        -0.49,
-        179.05
-      ]
-    ],
-    "w3_tanglewood_soldier": [
-      [
-        137.22,
-        -1.71,
-        182.73
-      ],
-      [
-        109.83,
-        0.83,
-        166.11
-      ]
-    ]
-  },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tanglewood_soldier",
-          "count": 3,
-          "at": "w1_tanglewood_soldier"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tanglewood_guard",
-          "count": 3,
-          "at": "w2_tanglewood_guard"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "tanglewood_soldier",
-          "count": 2,
-          "at": "w3_tanglewood_soldier"
-        }
-      ]
-    }
-  ],
   "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 72922,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
     {
       "id": "boss",
       "kind": "defeat",
-      "text_id": 0,
+      "text_id": 72922,
       "target": {
         "actor": "boss"
       },
       "primary": true
-    }
-  ],
-  "script": [
-    {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
     }
   ],
   "rewards": {
@@ -427,11 +309,15 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 75: scene bw_random_encounter_01, entry, exit, 3 waves, 9 spawns ({'Tanglewood Soldier': 5, 'Tanglewood Guard': 3, 'Chugawump': 1})."
+      "evidence": "BJX fork Resources/Battles.json Id 75: scene bw_random_encounter_01, entry, exit and boss position only. Global.Text 72873 and 72923 specify single combat, contradicting that fork's soldier and guard waves."
+    },
+    {
+      "kind": "video",
+      "evidence": "ZfhVffEPF38: one target and goal at 0:14, shield up at 0:20, 0:58 and 1:44 (423162); down at 0:38 and 1:18 (423163); Brix line at 0:44 and 1:24 (423154). The boss is already fighting before any pack is cleared."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 75 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1245 is the entrances table's row for bw_random_encounter_01. At-start spawns are actors, later waves follow the one before. Score uses the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "evidence": "(R) Retain fork arena 1245 and spots pending placement evidence. The 40 s cycle, first 4 s delay after engagement and 18 s shield approximate the footage; damage_reduction and damage_up use local 20% modifiers, not recovered magnitudes or visuals. Health tuned for one level-13 opponent instead of wave gaps. Local score, coins and XP."
     },
     {
       "kind": "wiki",

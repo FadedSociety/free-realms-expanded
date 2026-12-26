@@ -931,8 +931,8 @@ impl EncounterEngine {
         }
     }
 
-    /// `status`: a stun on enemies uses the engine's stun. Anything on a player waits for
-    /// the shared status table (P2) and is written to the fight log so it can be seen.
+    /// Enemy self-buffs use the same status book as attacks. Stuns retain the arena's
+    /// movement and attack lock; player-directed actions are logged here.
     #[allow(clippy::too_many_arguments)]
     fn status(
         &mut self,
@@ -944,6 +944,13 @@ impl EncounterEngine {
         field: bool,
         out: &mut EncounterOutcome,
     ) {
+        if matches!(to, Who::Own) && !field && id != "stun" {
+            // apply_status treats a missing or dormant guid as the player.
+            if self.enemy(guid).is_some() {
+                self.apply_status(guid, id, ms, now_ms, out);
+            }
+            return;
+        }
         let name = self
             .enemy(guid)
             .map(|(a, _)| a.name.clone())
