@@ -257,7 +257,7 @@
       "riders": [{"status": "freeze", "ms": 1500}],
       "note": "Global.Text 93108. (R) Short freeze on contact, avoidable by leaving melee range."
     },
-    "cal_duck": {"kind": "melee", "reach": 17, "hit": 0, "windup_ms": 800, "windup_effect": 5601, "land_effect": 5332, "animation": 201, "riders": [{"status": "quackers", "ms": 3000}], "note": "vYfSo8hBDy0 138–146: Cal winds up the wand, the target transforms and cannot act. (R) human_hooligan_boss wand inspect, transfiguration-land; single-target cast."},
+    "cal_duck": {"kind": "melee", "reach": 17, "hit": 0, "windup_ms": 800, "windup_effect": 5601, "land_effect": 15033, "animation": 201, "riders": [{"status": "quackers", "ms": 3000}], "note": "vYfSo8hBDy0 142–146 and 160–162: blue and pink star helixes around the stunned target. (R) 15033 combines these with the rising wind rings; single-target cast."},
     "cal_zap": {"kind": "melee", "reach": 17, "hit": 1, "windup_ms": 550, "windup_effect": 5601, "animation": 201, "effect": 5332, "riders": [{"status": "stun", "ms": 1500}], "note": "vYfSo8hBDy0 150–162: Zap! and a stun after the wand flash. (R) Range, strike timing and stun length."},
     "snowface_stomp": {"kind": "burst", "radius": 6, "hit": 1, "windup_ms": 800, "land_effect": 5185, "animation": 1114, "riders": [{"status": "knock_down", "ms": 2000, "knockback": 8}], "note": "UgBonM1p0Z0 296–304, dungeon guide p60: stomp launches the target then briefly prevents action. (R) Snow blast radius and push distance."},
     "snowface_sweep": {"kind": "burst", "radius": 5, "hit": 1.5, "windup_ms": 450, "animation": 1002, "note": "p_WNrA4rC-M 244–248 and 262–266, owner guide p60: broad weapon swing. (R) Radius, clip and damage."},
