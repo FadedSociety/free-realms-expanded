@@ -17,6 +17,7 @@
       -57.0,
       557.47
     ],
+    "heading": [-0.048, 0, 0.999],
     "exit_requires_use": true,
     "jump_rail": {
       "from": [360.8, -56.9, 563.2],
@@ -158,6 +159,7 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) -zp-94_-ImE 1176–1182 s: face across the rail toward the female alpha at 379/584.2; the player advances along +Z."},
     {"kind": "client", "evidence": "Start panel: Images.txt 9552 (icon_ui_minigamestart_panelgraphic_sheepwatch.dds); CombatPanels activity 119, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "-zp-94_-ImE (2014) 1185.7 and 1337: focused Sheep shows a green bar over a blue name, not a permanent bar across the flock. 1176–1195: Sheep X prompt, female calls at 1177.92 and waits across the fence. Four incoming files at 1192, 1201, 1211, 1221. Female fury 1232.33, two-line defeat 1252.75. Further files 1269, 1284, 1294. Male fury 1305.92, male boss bar at 1316, exit by 1337. Only goal: Defeat all the wolves."},
     {"kind": "video", "evidence": "QlGNe714BzA 78–220 and ROckHFaqd28 54–178: sheep within the pen, approach from beyond the fence, female before male; only the male has the large bar."},

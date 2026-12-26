@@ -247,6 +247,22 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
         let scene = table.scene(row.scene.as_deref().unwrap()).unwrap();
         assert_eq!((zone.name.as_str(), zone.zone_id), (scene.scene.as_str(), scene.zone_id),
             "{} enters the instance its marker names", row.id);
+        // An all-zero rotation leaves the avatar facing the previous zone's gate.
+        let approach = match row.id.as_str() {
+            "bixie_hive" => Some((354.6, 242.6)),
+            "bristlewood_glade" => Some((185.66, 217.86)),
+            "sheep_watch" => Some((379., 584.2)),
+            "trail_of_betrayal" => Some((274., 228.)),
+            "sweetwater_climb" => Some((320., 215.)),
+            "misty_mountain" => Some((172.7, 360.)),
+            _ => None,
+        };
+        if let Some((x, z)) = approach {
+            let dx = x - zone.position[0];
+            let dz = z - zone.position[2];
+            assert!(dx * zone.rotation[0] + dz * zone.rotation[2] > 0.9 * dx.hypot(dz),
+                "{} should face the opening approach", row.id);
+        }
         if row.enter_scene {
             assert_eq!(
                 (

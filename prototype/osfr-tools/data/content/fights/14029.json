@@ -11,6 +11,7 @@
     "zone": 1230,
     "arena": "wc_sweetwater_climb",
     "arrive": [345.2, 18.07, 205.7],
+    "heading": [-0.936, 0, 0.352],
     "exit_door": [66, 74.091, 113]
   },
   "rules": {
@@ -299,6 +300,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) l-KJnbZShSk 26–30 s and oklesZnelUk 0–4 s: the snow trail runs west via 320/215 and 302/218 before turning uphill. Face the trail rather than the bears beyond the bend."},
     {"kind": "video", "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."},
     {"kind": "video", "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."},
     {"kind": "video", "evidence": "f_g_J3CBXu8 44–72s, 74–98s, 100–118s and 122–140s; l-KJnbZShSk 90–102s, 106–114s, 120–136s: bridge Elite between two yellow wings, honeycomb outlet, two bends with isolated moving dots and pink staff casters, second outlet then another Elite behind mixed ranks. A drone leaves the mouth; dust and sparks replace the broken hive. Normal troops lack persistent names. Incoming 14s at 124s and 40 at 134s."},

@@ -17,6 +17,7 @@
       84.69,
       233.94
     ],
+    "heading": [-0.42, 0, 0.908],
     "exit_door": [
       134.42,
       79.34,
@@ -1397,6 +1398,10 @@
     "wheel_coins": 68
   },
   "source": [
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) 5_U-uAzDuR4 0–4 s and PkDgb0sfUD8 4–8 s: honeycomb left, rail right, advance along +Z before rounding the bend toward -X. Face the first bend from this landing rather than inheriting the outside gate direction."
+    },
     {
       "kind": "video",
       "evidence": "5_U-uAzDuR4: stationary red peaks near X/Z 239/349 (40-58 s) and 195/294 (81-100 s). Brawler stands at 240/348.5 and 196/297 at contact (64-66 and 105-108 s). YiiSNx4cjZw 58/86 s, PkDgb0sfUD8 36/50 s and wlFOW5TbYSI 84/112 s show approaches from the same passages. The other peaks near 255/343 and 204/306 are out of melee range at contact."

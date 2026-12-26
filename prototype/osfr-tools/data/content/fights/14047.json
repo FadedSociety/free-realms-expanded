@@ -7,7 +7,7 @@
   "icon_id": 314,
   "difficulty": 3,
   "entry": {"min_combat_level": 5},
-  "place": {"zone": 1228, "arena": "gl_misty_mountain", "arrive": [172.71, 21.91, 340.48], "exit_door": [203.46, 51.02, 552.29]},
+  "place": {"zone": 1228, "arena": "gl_misty_mountain", "arrive": [172.71, 21.91, 340.48], "heading": [0, 0, 1], "exit_door": [203.46, 51.02, 552.29]},
   "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
   "kinds": {
     "wolf": {"definition_id": 1404703, "name": "Wolf", "name_id": 374, "model_id": 176, "rank": "minion", "nameplate": "hidden", "texture_alias": "base", "behaviour": {"notice": 13, "chase_limit": 25, "move_speed": 5.9, "stance": {"move": "chase", "attack": "bite"}}},
@@ -206,6 +206,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) UgBonM1p0Z0 and p_WNrA4rC-M 0–6 s: both advance along +Z but choose opposite sides of the fork. Face up the center from the authored landing."},
     {"kind": "client", "evidence": "Start panel: Images.txt 314 (icon_ui_combatstart_panelgraphicsnow.dds); CombatPanels activity 159, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."},
     {"kind": "video", "evidence": "UgBonM1p0Z0 0–52 s: Ninja 20, 5 knockouts, two goals, wolves (-2490), Wolf Dens, floating Tablet Fragment by the tree, 0/4 to 1/4. 54–86 s: bridge, blue cray, named Broodmother, hearts and Coin Drop. 88–110 s: den, Treasure Chest, three wolves beneath the crossing."},

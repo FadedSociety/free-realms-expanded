@@ -14,6 +14,7 @@
     "zone": 1221,
     "arena": "bw_bristlewood_glade",
     "arrive": [190.16, -14.91, 162.6],
+    "heading": [-0.081, 0, 0.997],
     "exit_door": [83.06, -33.14, 445.82]
   },
   "rules": {
@@ -221,6 +222,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Face the path to the first plant group at 185.66/217.86. TrPEXI-fkiU and Hcgd19OT6Pk start beyond this stretch, not on the landing."},
     {"kind": "client", "evidence": "Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds); CombatPanels activity 36, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 18–34 s: first bloom falls, local markers gone at 20 s, two red dots by 24 s, two bears hit at 32 s. Hcgd19OT6Pk 56–66 s: 1/4 and coin prompt before more bears arrive."},
     {"kind": "reconstructed", "evidence": "(R) One pair four seconds after the west bloom falls. Trigger and exact offsets behind the bloom are inferred; heights sampled from bw_bristlewood_glade. No similar wave assumed at other groves."},

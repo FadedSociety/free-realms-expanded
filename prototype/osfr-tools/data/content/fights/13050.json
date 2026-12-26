@@ -17,6 +17,7 @@
       28.19,
       225.34
     ],
+    "heading": [-0.966, 0, 0.258],
     "exit_door": [247, 43.6, 152],
     "exit_requires_use": true
   },
@@ -364,6 +365,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) IbSE0-r_SC8 0–6 s: the first approach is to the Chugawug Sergeant between the soldiers. Face his position at 274/228, not the distant bridge."},
     {"kind": "client", "evidence": "bw_trail_of_betrayal (1224), card 5706/91641, icon 680. Global.Text 15520, 140988, 91017–20, 91027 and 91025 match the eight HUD goals; 91028 and 91030 say at least one captain must make each tower. 426425 specifies 25% healing at each tower."},
     {"kind": "video", "evidence": "r6Or58Gq3co 0–12s: five skulls, level 13, Chugawug Sergeant and first page. IbSE0-r_SC8 0–14s: five lives in this solo run, four soldiers, briefing and Tower Captain call. 40–56s and 154–176s: named Troll Sergeant and Troll Summoner among smaller unlabelled trolls. 190, 340, 476, 624s: tower transitions. 490–494s: use Troll Marching Orders behind the third tower, 1/4."},
     {"kind": "video", "evidence": "IbSE0-r_SC8 624–630s: Brutus calls out. 642–648s: use, confession, boss bar and blue shield. 660–696s: Chugawug Tower Sentry, soldiers still fighting. 700–738s: Brutus down, orders still 1/4, live trolls and usable exit. dRti6qqY4G0 74–114s: three sergeants, tower captured with enemies up, talk and betrayal. Z4I-azmLhZs 204–222s: defeat, use door, wheel."},
