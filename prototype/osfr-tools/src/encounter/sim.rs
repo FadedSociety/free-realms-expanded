@@ -120,12 +120,23 @@ impl EncounterEngine {
                 break;
             }
             let (hp, max) = e.player_health();
-            // A shielded enemy takes no hit, so the player strikes none: it frees a captive whose
-            // guards are down, takes an open exit, or waits for what comes next (A75, Pixie
-            // Hunters' Macannis, whom no player can hurt).
             let captive = e.fight_run().and_then(|run| run.freeable().into_iter().next());
             let exit = e.open_exit();
-            let mut enemies = e.standing_enemies().into_iter().filter(|&(guid, at, shielded)| {
+            // A duel can begin with the opponent invulnerable until we enter
+            // their challenge circle. Walk in, but don't strike during the count.
+            let standing = e.standing_enemies();
+            let challenge = match standing.as_slice() {
+                [(_, at, true)] if walk => e.fight_run().and_then(|run| {
+                    let def = run.definition();
+                    def.script.iter().find_map(|rule| {
+                        let director::fight::Trigger::PlayerWithin { point, m } = &rule.when else { return None };
+                        let center = *def.points.get(point)?.first()?;
+                        (distance(*at, center) <= *m).then_some((center, m * 0.5))
+                    })
+                }),
+                _ => None,
+            };
+            let mut enemies = standing.into_iter().filter(|&(guid, at, shielded)| {
                 !shielded && (defense.is_none() ||
                     (exit.is_none() && (Some(guid) == selected || distance(me, at) <= 15.)))
             });
@@ -175,7 +186,8 @@ impl EncounterEngine {
                     clear_of_door = true;
                     (me, 0.0)
                 }
-                (None, None, None) => captive.map(|(_, at)| at).or(defense).map_or((me, 0.0), |at| (at, 1.5)),
+                (None, None, None) => captive.map(|(_, at)| at).or(defense)
+                    .map(|at| (at, 1.5)).or(challenge).unwrap_or((me, 0.0)),
             };
             let arrived = if walk {
                 !down && approach(&mut me, &mut heading, destination, stop)
