@@ -246,6 +246,7 @@
     {
       "id": "stop_kaela",
       "kind": "defeat",
+      "concurrent": true,
       "text_id": 429404,
       "target": {
         "actor": "kaela"
@@ -255,6 +256,7 @@
     {
       "id": "stop_edmond",
       "kind": "defeat",
+      "concurrent": true,
       "text_id": 429406,
       "target": {
         "actor": "edmond"
@@ -264,6 +266,7 @@
     {
       "id": "stop_tyra",
       "kind": "defeat",
+      "concurrent": true,
       "text_id": 429408,
       "target": {
         "actor": "tyra"
@@ -273,6 +276,7 @@
     {
       "id": "stop_jake",
       "kind": "defeat",
+      "concurrent": true,
       "text_id": 429410,
       "target": {
         "actor": "jake"
@@ -282,7 +286,8 @@
     {
       "id": "protect",
       "kind": "defend",
-      "text_id": 429398,
+      "concurrent": true,
+      "text_id": 0,
       "target": {
         "actor": "bigfoot"
       },
@@ -550,6 +555,7 @@
   },
   "source": [
     {"kind": "video", "evidence": "kQoH_WQamSw 0:04: Bigfoot Defender, tier 3, level 5. The badge at 0:22 shows five knockouts, not the ten listed in the battle guide."},
+    {"kind": "video", "evidence": "kQoH_WQamSw 0:22: four simultaneous goals in order Kaela, Edmond, Tyra, Jake. At 2:38 only Edmond remains unchecked. No fifth progress row for protecting Bigfoot."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",

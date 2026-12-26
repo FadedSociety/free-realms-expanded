@@ -1088,6 +1088,13 @@ fn camp_starters_follow_the_viewers_open_step_and_recheck_the_card_and_invite() 
     assert_eq!(quest_counts(&b, CONFRONT), [1, 0, 0, 0], "only the Lair step advances");
     assert_eq!(quest_counts(&b, FRIEND), [1, 0, 0, 0], "not the other camp");
 
+    let (mut friend, _) = camp(310106, both, Some(FRIEND));
+    let screen = send(&mut friend, &interact(defender.guid), 400);
+    assert!(send(&mut friend, &go(details(&screen).unwrap()), 500).began_zoning);
+    let ready = arena_spawned(&mut friend, 600);
+    let goals: Vec<_> = rows(&ready.replies, 47, 1).iter().map(|row| i32_at(row, 11)).collect();
+    assert_eq!(goals, [429404, 429406, 429408, 429410], "all four counselors, no fifth progress row");
+
     for (guid, daily, entry) in [(310104, 3_958_536, defender), (310105, 3_958_537, lair)] {
         let (mut day, shown) = camp(guid, &[(daily, &[0, 0])], None);
         assert_eq!(shown, [entry.guid]);
