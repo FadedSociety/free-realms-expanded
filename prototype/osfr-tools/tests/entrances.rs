@@ -1963,9 +1963,8 @@ fn the_old_petty_yetis_marker_runs_in_snow_hill_with_its_yetis_apart() {
     assert!(apart[0] > 7.5 && apart[2] > 25.0, "the yetis stand apart: {apart:?}");
 }
 
-/// rc-0137 recheck: in Hooligan Bullies the owner saw no Goals panel and no count; the trace
-/// has only the record's total (45/1 `2d000105240100 09000000`, key 74757, 9). The panel row and
-/// every knockout reach the Goals panel too now.
+/// Both recordings show one "Stand up to the bullies!" row. The side panel and
+/// the encounter card must count the same opponents, including the Rowdies.
 #[test]
 fn the_hooligan_goal_shows_on_the_side_panel_with_its_count() {
     if !available() {
@@ -1980,16 +1979,18 @@ fn the_hooligan_goal_shows_on_the_side_panel_with_its_count() {
     let card = details(&send(&mut gateway, &interact(hut.guid), 400))
         .expect("the click opens 41/114")
         .to_vec();
-    assert_eq!(encounter_card::read_card(&card).goals[0].counters, [0, 0, 9, 0]);
+    let count = encounter_card::read_card(&card).goals[0].counters[2];
     assert!(send(&mut gateway, &client_go(&card), 500).began_zoning);
     let ready = arena_spawned(&mut gateway, 600);
     let panel = rows(&ready.replies, 47, 1);
     assert_eq!(panel.len(), 1, "one goal row on the panel");
+    let opponents = standing(&gateway).len();
     assert_eq!(
         (i32_at(panel[0], 3), i32_at(panel[0], 11), i32_at(panel[0], 22)),
-        (74757, 74757, 9),
+        (74758, 74758, opponents as i32),
         "its key, its name and how many to defeat"
     );
+    assert_eq!(count as usize, opponents);
     assert_eq!(panel_twins(&ready.replies), 2, "the row and its count, on both lists");
     // The first knockout counts on both lists.
     let mut now = 1_000;

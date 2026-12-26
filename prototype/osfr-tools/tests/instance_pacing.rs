@@ -107,8 +107,14 @@ fn a_pack_can_hit_together_without_bypassing_individual_cooldowns() {
     for id in [14021, 14038, 12311] {
         let mut fight = engine.clone();
         fight.set_player_job(BRAWLER, 13);
-        let center = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
+        let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
         fight.on_zone_ready(BRAWLER, 0).unwrap();
+        let center = if id == 14021 {
+            // Walk into the stationary group rather than waiting at the safe entrance.
+            fight.standing_enemies()[0].1
+        } else {
+            entry
+        };
         let mut hits = std::collections::BTreeMap::new();
         let mut first = None;
         let mut repeated = false;
@@ -139,7 +145,7 @@ fn incoming_groups_follow_the_current_player_not_the_door_or_previous_kill() {
     let settings = json("instance_pacing.json");
     let radius = settings["groups"]["radius_m"].as_f64().unwrap() as f32;
     let gap = settings["groups"]["max_gap_ms"].as_u64().unwrap();
-    for id in [14021, 14038, 12311] {
+    for id in [14022, 14038, 12311] {
         let mut fight = e.clone();
         fight.set_player_job(BRAWLER, 13);
         let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;

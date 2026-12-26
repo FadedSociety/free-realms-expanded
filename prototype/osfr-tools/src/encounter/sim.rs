@@ -91,7 +91,8 @@ impl EncounterEngine {
         let mut me = e.dungeon().map_or(home.position, |d| d.zone.position);
         // Keep the existing close-combat benchmark for waves and rounds.
         // A fixed roster spread around a map also measures travel between packs.
-        let walk = e.pacing().is_none() && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
+        let walk = e.pacing().is_none_or(|p| p.local_aggro)
+            && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
         let mut heading = e.dungeon().map_or(0.0, |d| d.zone.rotation[0].atan2(d.zone.rotation[2]));
         // Meet recruitable allies, then approach the objective. An optional
         // pack across the map shouldn't draw us away from a rescue or boss.

@@ -227,6 +227,70 @@ fn finishing_blow(
 }
 
 #[test]
+fn bullies_wait_for_approach_and_the_last_bully_can_outlive_the_rowdies() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 10);
+    let zone = engine.begin(14021, at([0.; 3]), WARRIOR).unwrap().zoning.unwrap();
+    assert_eq!(zone.name, "sg_random_encounter_02");
+    let mut now = 2000;
+    engine.on_zone_ready(WARRIOR, now).unwrap();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (speaker, near) = actor(&fight, "lookout");
+    let (last, far) = actor(&fight, "rock_1");
+    let enemies = engine.standing_enemies();
+    assert!(enemies.iter().any(|e| e.0 == last && e.1 == far));
+    for _ in 0..20 {
+        now += 250;
+        let tick = engine.tick(zone.position, WARRIOR, now).unwrap();
+        assert!(!said(&tick.replies, speaker, 141234));
+    }
+    assert_eq!(engine.player_health().0, engine.player_health().1);
+    now += 250;
+    let welcome = engine.tick(near, WARRIOR, now).unwrap();
+    assert!(said(&welcome.replies, speaker, 141234));
+    assert!(said(&welcome.replies, speaker, 141235));
+    now += 1000;
+    let tick = engine.tick(near, WARRIOR, now).unwrap();
+    assert!(!said(&tick.replies, speaker, 141234));
+    assert!(engine.standing_enemies().iter().any(|e| e.0 == last && e.1 == far));
+    for (guid, _, _) in enemies {
+        if guid != last {
+            warrior_kill(&mut engine, guid, &mut now);
+        }
+    }
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    warrior_kill(&mut engine, last, &mut now);
+    assert!(engine.fight_run().unwrap().exit_is_open());
+}
+
+#[test]
+fn shared_hooligans_only_attack_the_member_who_approaches() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 10);
+    let gate = engine.begin(14021, at([0.; 3]), WARRIOR).unwrap().zoning.unwrap().position;
+    engine.on_zone_ready(WARRIOR, 1000).unwrap();
+    let near = actor(engine.fight_run().unwrap().definition(), "lookout").1;
+    let arena = engine.open_arena(77).unwrap();
+    assert!(engine.enter_arena(&arena, 77));
+    let mut players = [77, 78].map(|id| engine.arena_participant(id, gate).unwrap());
+    let mut taken = 0;
+    for now in (1100..=10000).step_by(100) {
+        if now == 6000 { players[1].position = near; }
+        engine.tick_shared_run(&players, now);
+        for (member, damage, _) in engine.tick_arena_enemies(&players, now, 100) {
+            if damage > 0 {
+                assert!(now >= 6000);
+                assert_eq!(member, 78);
+                taken += damage;
+            }
+        }
+    }
+    assert!(taken > 0);
+}
+
+#[test]
 fn hooligan_club_packs_are_present_together_and_cages_are_optional() {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);

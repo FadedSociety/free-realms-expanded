@@ -1208,7 +1208,7 @@ impl Client {
         let wrong = match id {
             3030032 => Some(14033), // Same Ice Troll definition, outside Howling Hills.
             3090009 => Some(14017), // Brawling Club's brawler
-            3957502 => Some(14021), // Hooligan Bullies' archer
+            3957502 => Some(13075), // Highroad's Archers share 930012 but must not drop Tavern mail.
             3958504 => Some(14103), // Call of the Wildest's wolf
             3958507 => Some(14086), // Prince of Low Tide's Cray Snappers, outside Cracked Claw
             _ => None,

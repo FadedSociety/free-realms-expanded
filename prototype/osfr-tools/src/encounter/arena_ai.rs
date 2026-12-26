@@ -327,9 +327,8 @@ pub(super) struct ArenaTick<'a> {
     pub(super) max_attackers: Option<u32>,
     /// A paced fight's floor on the time between one enemy's swings (0: none).
     pub(super) attack_ms: u64,
-    /// A paced fight (one entered from the overworld) has no notice radius: as captured in the
-    /// Frostfang Growlers battle (p12), every enemy goes for the player from wherever it spawned
-    /// (owner, rc-0137: the hooligans "don't all come at the player").
+    /// Paced battles pursue without a distance limit once engaged. Incoming packs
+    /// like Frostfang Growlers (p12) engage immediately by default.
     pub(super) battle: bool,
     /// The run is a dungeon (`Kind::Dungeon`): its standing guards wait for `Behaviour::notice`.
     /// The open-world stages (the opening's wolves) keep the chase limit.
@@ -552,6 +551,11 @@ impl ArenaSim {
             let place = &r.definition().place;
             Some((place.jump_rail.as_ref()?, place.zone))
         });
+        let local_aggro = if t.battle {
+            t.run.and_then(|run| run.definition().pacing.as_ref()).is_some_and(|p| p.local_aggro)
+        } else {
+            t.dungeon
+        };
         let plain = Behaviour::default();
         for actor in actors {
             let guid = actor.guid;
@@ -644,7 +648,7 @@ impl ArenaSim {
             // every member of a shared run with packets). A dungeon's guards standing there
             // from the start wait for the closer `notice` (A26: they charged the arrival).
             let chase_limit = if t.battle { f32::INFINITY } else { b.chase_limit };
-            let watching = t.dungeon && !t.battle && !memory.alert;
+            let watching = local_aggro && !memory.alert;
             let notice = if watching { b.notice.min(chase_limit) } else { chase_limit };
             // A trail can pass within notice distance of a guard on the other side of
             // a cave wall. Check sight only on first contact, not after a hit or summon.
