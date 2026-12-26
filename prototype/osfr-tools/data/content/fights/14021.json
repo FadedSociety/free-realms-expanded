@@ -32,7 +32,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -283,6 +283,7 @@
     "wheel_coins": 235
   },
   "source": [
+    {"kind": "video", "evidence": "vR56bsjitiU 0:26: five knockouts, also listed in Hooligan Bullies! (FR Battle). Its March 2013 update supersedes the 2011 tier and job requirement at 0:08."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
@@ -298,7 +299,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1239 is the fork's; ours must be assigned and the scene sg_random_encounter_01 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
+      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1239 is the fork's; ours must be assigned and the scene sg_random_encounter_01 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Score uses the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
     },
     {
       "kind": "wiki",

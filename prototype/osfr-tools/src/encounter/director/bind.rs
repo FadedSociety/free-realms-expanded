@@ -266,8 +266,7 @@ fn settings_packet(fight: &Fight) -> Vec<u8> {
     b
 }
 
-/// 35/18 UpdateLivesRemaining: guid and two ints (client reader 0x008d7120). (R) that they are
-/// the knockouts taken and allowed, which is what `Ui.GetPlayerKnockoutInfo` hands the badge.
+/// 35/18 UpdateLivesRemaining is separate from the combat HUD's shared knockout count.
 fn lives_packet(guid: u64, used: u32, allowed: u32) -> Vec<u8> {
     let mut b = header(35, 18);
     b.extend(guid.to_le_bytes());
@@ -1662,14 +1661,20 @@ impl EncounterEngine {
         let me = self.arena.acting.unwrap_or_else(|| self.solo_guid());
         let pay_bonus = def.rewards.bonus_item_on_completion && !self.in_rehearsal();
         let seen = &mut self.fight_state.seen;
-        if !seen.settings {
-            seen.settings = true;
-            if def.rules.wire.settings {
-                out.replies.push(settings_packet(def));
-            }
+        if seen.knockouts.is_none() && def.rules.wire.settings {
+            out.replies.push(settings_packet(def));
+        }
+        if seen.knockouts != Some(run.knockouts) {
+            seen.knockouts = Some(run.knockouts);
+            let allowed = def.knockouts();
+            // Frostfang p12 frames 30679/83/87: 39/23 uses the current game
+            // (-1 for all three IDs). Never display negative lives on defeat.
+            let mut badge = minigame(23, -1, u32::MAX);
+            badge.extend(run.knockouts.min(allowed).to_le_bytes());
+            badge.extend(allowed.to_le_bytes());
+            out.replies.push(badge);
             if def.rules.wire.lives {
-                out.replies
-                    .push(lives_packet(me, run.knockouts, def.knockouts()));
+                out.replies.push(lives_packet(me, run.knockouts, allowed));
             }
         }
         seen.goals
@@ -1723,13 +1728,6 @@ impl EncounterEngine {
         // a finished HUD row on join or restore must not award a clear.
         if primary_completed && run.exit_is_open() {
             out.facts.push(FightFact::Cleared { fight: run.fight });
-        }
-        if seen.knockouts != run.knockouts {
-            seen.knockouts = run.knockouts;
-            if def.rules.wire.lives {
-                out.replies
-                    .push(lives_packet(me, run.knockouts, def.knockouts()));
-            }
         }
         let fighting = self
             .state

@@ -32,7 +32,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -357,6 +357,7 @@
     "wheel_coins": 2
   },
   "source": [
+    {"kind": "video", "evidence": "D2kwVKfYErU 8:14 and 9:44: Thugawug Bumbler! card. Both runs show five knockouts at 8:22 and 9:50, also listed by the 2013 battle guide."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 660 (icon_ui_combatstart_panelgraphic_bandithideout.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
@@ -372,7 +373,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1242 is the fork's; ours must be assigned and the scene sg_random_encounter_02 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
+      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1242 is the fork's; ours must be assigned and the scene sg_random_encounter_02 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Score uses the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
     },
     {
       "kind": "reconstructed",

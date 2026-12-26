@@ -169,8 +169,7 @@ impl PaidCoins {
 pub(super) struct Seen {
     pub(super) paid: PaidCoins,
     goals: Vec<(fight::GoalState, u32, u32)>,
-    knockouts: u32,
-    settings: bool,
+    knockouts: Option<u32>,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A

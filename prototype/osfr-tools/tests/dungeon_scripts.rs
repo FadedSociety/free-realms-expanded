@@ -57,6 +57,21 @@ fn fights() -> BTreeMap<u32, Fight> {
     loaded.into_iter().map(|f| (f.id, f)).collect()
 }
 
+#[test]
+fn filmed_five_knockout_encounters_share_the_allowance_across_players() {
+    let catalogue = fights();
+    for id in [12365, 14007, 14019, 14021, 14028, 14076, 14081, 14115] {
+        let mut replay = fight_kit::Replay::start(&catalogue[&id], 2);
+        for taken in 1..=5 {
+            replay.fact(director::Signal::PlayerDown { guid: 1 + taken % 2 });
+            assert_eq!(replay.run.knockouts_left(), 5 - taken as u32, "fight {id}");
+            assert_eq!(replay.run.outcome(), None, "fight {id}, knockout {taken}");
+        }
+        replay.knock_out();
+        assert_eq!(replay.run.outcome(), Some(false), "fight {id}");
+    }
+}
+
 /// The roster slot of a named actor, as (guid, spot).
 fn actor(fight: &Fight, key: &str) -> (u64, [f32; 3]) {
     let i = (fight.roster.iter().position(|s| s.key == key)).unwrap_or_else(|| panic!("{key}"));

@@ -448,7 +448,16 @@ fn knockouts_in_the_engine_stand_the_player_up_until_the_allowance_is_gone() {
             "objectives": [{"id": "boss", "kind": "defeat", "text_id": 14, "target": {"actor": "boss"}}]
         }),
     )]);
-    enter(&mut engine, 620, 1_000);
+    let badge = |replies: &[Vec<u8>]| {
+        let mut packets = replies.iter().filter(|p| p.starts_with(&[39, 0, 23]));
+        let p = packets.next().expect("knockout HUD");
+        assert!(packets.next().is_none(), "duplicate counter update");
+        assert_eq!(&p[3..15], &[0xff; 12]);
+        let used = i32::from_le_bytes(p[15..19].try_into().unwrap());
+        let max = i32::from_le_bytes(p[19..].try_into().unwrap());
+        max - used
+    };
+    assert_eq!(badge(&enter(&mut engine, 620, 1_000)), 10);
     let mut now = 1_000;
     // Each knockout lands after the last stand-up's fight grace (at most a minute) is over.
     for taken in 1..=10_u32 {
@@ -476,6 +485,7 @@ fn knockouts_in_the_engine_stand_the_player_up_until_the_allowance_is_gone() {
             "and no price inside a fight"
         );
         assert_eq!(engine.fight_run().unwrap().knockouts_left(), 10 - taken);
+        assert_eq!(badge(&down.replies), 10 - taken as i32);
         // L1236: the knocked-out state (35/20) goes ahead of the window, live's 0x81 (knocked out,
         // still alive), so the client shows the player down.
         let state_at = |replies: &[Vec<u8>]| -> Option<(usize, u32)> {

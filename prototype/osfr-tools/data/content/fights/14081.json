@@ -33,7 +33,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -416,6 +416,7 @@
     "wheel_coins": 10
   },
   "source": [
+    {"kind": "video", "evidence": "ZfhVffEPF38 (2011) 0:02 level 13, tier 5; the five on the badge at 1:24 drops to four at the 1:26 knockout. Supersedes the 2010 guide's ten."},
     {
       "kind": "client",
       "evidence": "Global.Text 93262 'Chugawump!' (title), 140061 (card), objective 72922; icon 311."
@@ -430,7 +431,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 75 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1245 is the entrances table's row for bw_random_encounter_01. At-start spawns are actors, later waves follow the one before. Knockouts and score are the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
+      "evidence": "(R) A72 B5 (2026-11-30): no table laid this battle out, so the fork's battle 75 is it, in the shape of the shipped fork battles (fights/14073.json). Every spot inside the scene is the fork's generated layout, not an original one; zone 1245 is the entrances table's row for bw_random_encounter_01. At-start spawns are actors, later waves follow the one before. Score uses the design's defaults; coins and XP are the shipped battles' values. Not proven in the client: this scene needs one native load, and the starter of `entry` is drawn by the entrances row, not by this file."
     },
     {
       "kind": "wiki",

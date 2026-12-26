@@ -33,7 +33,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -549,6 +549,7 @@
     "wheel_coins": 495
   },
   "source": [
+    {"kind": "video", "evidence": "kQoH_WQamSw 0:04: Bigfoot Defender, tier 3, level 5. The badge at 0:22 shows five knockouts, not the ten listed in the battle guide."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
@@ -560,7 +561,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. No footage of Defender inferred from Lair. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. No footage of Defender inferred from Lair. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues and icon reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
     }
   ]
 }

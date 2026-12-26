@@ -34,7 +34,7 @@
     "geometry_id": 214
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -473,6 +473,7 @@
     "wheel_coins": 4
   },
   "source": [
+    {"kind": "video", "evidence": "tgiJzqGr7LI (2013) 5:50 card and 6:00, 6:38, 7:54: five knockouts in Frostfang Growler! Also the 2013 battle guide. BODfzRQOlx0 (2009) 1:06 has the older three."},
     {
       "kind": "client",
       "evidence": "Global.Text 93276 'Frostfang Growler!' (title), 104171 (card), objective 104176; icon 28605."
@@ -487,7 +488,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Wave spots are the fork's claim of a live capture (battle 1). Zone number 1200 is the fork's; ours must be assigned and the scene sg_random_encounter_clearing has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
+      "evidence": "(R) Wave spots are the fork's claim of a live capture (battle 1). Zone number 1200 is the fork's; ours must be assigned and the scene sg_random_encounter_clearing has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Score uses the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
     },
     {
       "kind": "reconstructed",

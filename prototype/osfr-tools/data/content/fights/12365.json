@@ -21,7 +21,7 @@
     "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "retry": true,
     "score": {
@@ -105,7 +105,8 @@
     {"kind": "client", "evidence": "Global.Text 104170 'Frostfang Growlers', 104171 'Dangerous wolves from Frostfang Caverns are in the woods! Defeat them before someone gets bitten!', 104177 'Defeat all of the Frostfang Growlers.'; packet 62 field names in the list at 0x01050DB0; enemies.json frostfang_growler is definition 2529."},
     {"kind": "video", "evidence": "SB9kDl0GN9w: Growler Encroachment starts at 0/30 (692s). The counter reads 1 at 714s, 7 at 732s, 16 at 746s, 26 at 762s and 27 at 772s. Goal Complete at 778s while the Alpha is still fighting; Return to Gerold at 786s."},
     {"kind": "reconstructed", "evidence": "(R) The first four counter totals match the lone Howler and whole packs of 6, 9 and 10, including Prowlers. Use enemies.json's distinct Prowler 930080 and Howler 930081 for kill credit alongside Growler 2529. Alpha credit is unobserved; it still counts for the battle goal."},
-    {"kind": "reconstructed", "evidence": "(R) The arena, arrival, ring and door positions, wave trigger (one left, or 16 to 17 s after the wave before), 10 knockouts and reward. Health and damage follow rank and tier, which give the captured 760 and 3,800. The entrance in entrances.json launches this fight, not a separate field_battles.json row."},
+    {"kind": "video", "evidence": "SB9kDl0GN9w 11:54: five knockouts at Growler Encroachment 1/30. Also tgiJzqGr7LI 6:00 at the same starter, unlike the 2009 footage."},
+    {"kind": "reconstructed", "evidence": "(R) The arena, arrival, ring and door positions, wave trigger (one left, or 16 to 17 s after the wave before) and reward. Health and damage follow rank and tier, which give the captured 760 and 3,800. The entrance in entrances.json launches this fight, not a separate field_battles.json row."},
     {"kind": "reconstructed", "evidence": "(R) rc-0137 prize wheel (2026-11-12): 'Frostfang Growlers' has no wheel on the wiki, no shipped dungeon record and no item page that names its prize wheel, so it spins the wheel of 'Frostfang Snarlers!' (fandom revision 48736), the battle of difficulty 1 nearest its own 1, and 2 coins."}
   ]
 }

@@ -233,7 +233,7 @@ impl Default for Score {
 pub struct WireSwitches {
     /// Send packet 62 with this fight's score values (captured layout, C16).
     pub settings: bool,
-    /// Send 35/18 with the knockouts used and allowed (R: the badge's source).
+    /// Also send the optional 35/18 player update, distinct from the 39/23 combat HUD.
     pub lives: bool,
 }
 
