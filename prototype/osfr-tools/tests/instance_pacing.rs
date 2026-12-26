@@ -300,14 +300,24 @@ fn chugawump_fights_alone_and_trades_defense_for_damage() {
 fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
     let mut engine = engine();
     engine.set_player_job(BRAWLER, 5);
-    engine.begin(14115, home(), BRAWLER).unwrap();
+    let zone = engine.begin(14115, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.zone_id, 1239);
     engine.on_zone_ready(BRAWLER, 1000).unwrap();
     let def = engine.fight_run().unwrap().definition();
-    let bigfoot = def.guid(Some(def.roster.iter().position(|s| s.key == "bigfoot").unwrap()));
-    let ward = [137., 1., 120.];
+    let slot = def.roster.iter().position(|s| s.key == "bigfoot").unwrap();
+    let bigfoot = def.guid(Some(slot));
+    let ward = def.roster[slot].spot;
+    let [x, _, z] = def.exit_spot();
+    assert!((x - ward[0]).hypot(z - ward[2]) < 8., "exit must be at the rescue, not the start");
+    let idle = engine.player_health().0;
+    for now in (1250..=5000).step_by(250) {
+        engine.tick(zone.position, BRAWLER, now).unwrap();
+    }
+    assert_eq!(engine.player_health().0, idle);
+    assert_eq!(engine.fight_run().unwrap().alive("counselors"), 0);
     let mut health = Vec::new();
-    for now in (1250..=3750).step_by(250) {
-        if now == 2500 {
+    for now in (5250..=13250).step_by(250) {
+        if now == 10000 {
             engine.on_zone_ready(BRAWLER, now).unwrap();
         }
         for p in engine.tick(ward, BRAWLER, now).unwrap().replies {
@@ -316,7 +326,10 @@ fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
             }
         }
     }
-    assert_eq!(health, [476, 472]);
+    // The four arrive at different times. Once all are in reach, the reload
+    // must not reset the ally's HP or multiply the damage from any counselor.
+    assert!(health.len() >= 6, "{health:?}");
+    assert!(health.windows(2).rev().take(4).all(|pair| pair[0] == pair[1] + 4), "{health:?}");
 }
 
 #[test]

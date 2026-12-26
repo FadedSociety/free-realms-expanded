@@ -679,11 +679,6 @@
       "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
       "source": "(R) Cakenstein Attacks!: the boss's health controls the adds."
     },
-    "14115": {
-      "attack_ms": 2300,
-      "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},
-      "source": "(R) Bigfoot Defender: four counselors arrive together. Optional bears."
-    },
     "14116": {
       "attack_ms": 2300,
       "heals": {"chance": 0.8, "budget_pct": 400, "cooldown_ms": 3000},

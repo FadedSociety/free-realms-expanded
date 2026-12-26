@@ -19,18 +19,12 @@
     }
   },
   "place": {
-    "zone": 9600,
-    "arena": "sg_random_encounter_clearing",
-    "arrive": [
-      137,
-      0.15,
-      146
-    ],
-    "exit_door": [
-      133,
-      -0.2,
-      154
-    ]
+    "zone": 1239,
+    "arena": "sg_random_encounter_01",
+    "arrive": [239.42, 3.31, 186.49],
+    "heading": [-0.947, 0, 0.321],
+    "exit_door": [324, 9.738, 197],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 5,
@@ -60,188 +54,93 @@
       "name": "Greenwood Bear",
       "name_id": 428929,
       "model_id": 91,
-      "rank": "elite",
-      "behaviour": {
-        "stance": {
-          "move": "hold",
-          "attack": "melee"
-        },
-        "rules": [
-          {
-            "id": "approach",
-            "when": {
-              "player_within": {
-                "m": 9
-              }
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "provoke",
-            "when": {
-              "hit": {}
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          }
-        ]
-      }
+      "rank": "normal",
+      "nameplate": "hidden",
+      "max_health": 1100,
+      "damage": 25,
+      "behaviour": {"notice": 9, "chase_limit": 9, "move_speed": 5.6, "reach": 2.5}
     },
     "kaela": {
       "definition_id": 930006,
       "name": "Counselor Kaela",
       "name_id": 428931,
       "model_id": 3017,
-      "rank": "boss"
+      "rank": "elite"
     },
     "edmond": {
       "definition_id": 930004,
       "name": "Counselor Edmond",
       "name_id": 428934,
       "model_id": 3019,
-      "rank": "boss"
+      "rank": "elite"
     },
     "tyra": {
       "definition_id": 930007,
       "name": "Counselor Tyra",
       "name_id": 428932,
       "model_id": 3020,
-      "rank": "boss"
+      "rank": "elite"
     },
     "jake": {
       "definition_id": 930005,
       "name": "Counselor Jake",
       "name_id": 428935,
       "model_id": 3022,
-      "rank": "boss"
+      "rank": "elite"
     }
   },
   "actors": {
-    "bigfoot": {
-      "definition": "bigfoot",
-      "at": [
-        137,
-        1.0,
-        120
-      ]
-    },
-    "bear_1": {
-      "definition": "greenwood_bear",
-      "at": [
-        137,
-        0.7,
-        131
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_2": {
-      "definition": "greenwood_bear",
-      "at": [
-        122,
-        0.3,
-        142
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_3": {
-      "definition": "greenwood_bear",
-      "at": [
-        152,
-        0.9,
-        135
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_4": {
-      "definition": "greenwood_bear",
-      "at": [
-        149,
-        4.05,
-        112
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "kaela": {
-      "definition": "kaela",
-      "at": [
-        131,
-        0.975,
-        121
-      ],
-      "dormant": true,
-      "tags": [
-        "counselors"
-      ]
-    },
-    "edmond": {
-      "definition": "edmond",
-      "at": [
-        142,
-        1.2,
-        121
-      ],
-      "dormant": true,
-      "tags": [
-        "counselors"
-      ]
-    },
-    "tyra": {
-      "definition": "tyra",
-      "at": [
-        137,
-        1.1,
-        116
-      ],
-      "dormant": true,
-      "tags": [
-        "counselors"
-      ]
-    },
-    "jake": {
-      "definition": "jake",
-      "at": [
-        137,
-        0.75,
-        125
-      ],
-      "dormant": true,
-      "tags": [
-        "counselors"
-      ]
-    }
+    "bigfoot": {"definition": "bigfoot", "at": [319, 10.01, 198], "heading": -1.25},
+    "west_1": {"definition": "greenwood_bear", "at": [192, 2.504, 190]},
+    "west_2": {"definition": "greenwood_bear", "at": [199, 2.191, 200]},
+    "west_3": {"definition": "greenwood_bear", "at": [186, 2.721, 200]},
+    "west_4": {"definition": "greenwood_bear", "at": [201, 1.324, 192]},
+    "west_5": {"definition": "greenwood_bear", "at": [211, 0.328, 195]},
+    "ridge_1": {"definition": "greenwood_bear", "at": [216, 1.166, 191]},
+    "ridge_2": {"definition": "greenwood_bear", "at": [219, 1.699, 199]},
+    "ridge_3": {"definition": "greenwood_bear", "at": [208, 1.578, 205]},
+    "ridge_4": {"definition": "greenwood_bear", "at": [223, 0.592, 207]},
+    "ridge_5": {"definition": "greenwood_bear", "at": [227, 1.469, 220]},
+    "grove_1": {"definition": "greenwood_bear", "at": [238, 1.566, 230]},
+    "grove_2": {"definition": "greenwood_bear", "at": [249, 1.908, 228]},
+    "grove_3": {"definition": "greenwood_bear", "at": [251, 1.799, 239]},
+    "grove_4": {"definition": "greenwood_bear", "at": [259, 0.826, 237]},
+    "grove_5": {"definition": "greenwood_bear", "at": [238, -1.279, 242]},
+    "grove_6": {"definition": "greenwood_bear", "at": [246, -0.178, 249]},
+    "grove_7": {"definition": "greenwood_bear", "at": [234, 0.305, 251]},
+    "grove_8": {"definition": "greenwood_bear", "at": [255, 1.318, 253]},
+    "grove_9": {"definition": "greenwood_bear", "at": [260, 1.756, 250]},
+    "grove_10": {"definition": "greenwood_bear", "at": [253, 0.84, 259]},
+    "grove_11": {"definition": "greenwood_bear", "at": [243, -1.574, 258]},
+    "grove_12": {"definition": "greenwood_bear", "at": [231, 0.801, 261]},
+    "grove_13": {"definition": "greenwood_bear", "at": [241, -0.471, 271]},
+    "grove_14": {"definition": "greenwood_bear", "at": [250, -0.127, 266]},
+    "grove_15": {"definition": "greenwood_bear", "at": [246, -0.5, 280]},
+    "north_1": {"definition": "greenwood_bear", "at": [225, 0.375, 286]},
+    "north_2": {"definition": "greenwood_bear", "at": [216, -0.217, 290]},
+    "north_3": {"definition": "greenwood_bear", "at": [215, 0.02, 300]},
+    "north_4": {"definition": "greenwood_bear", "at": [231, -0.24, 295]},
+    "north_5": {"definition": "greenwood_bear", "at": [237, -0.164, 290]},
+    "boulder_1": {"definition": "greenwood_bear", "at": [253, 0.977, 283]},
+    "boulder_2": {"definition": "greenwood_bear", "at": [264, 0.17, 281]},
+    "boulder_3": {"definition": "greenwood_bear", "at": [264, 1.117, 272]},
+    "boulder_4": {"definition": "greenwood_bear", "at": [276, 0.607, 272]},
+    "boulder_5": {"definition": "greenwood_bear", "at": [272, 1.037, 259]},
+    "logs_1": {"definition": "greenwood_bear", "at": [279, 0.252, 251]},
+    "logs_2": {"definition": "greenwood_bear", "at": [278, 1.115, 244]},
+    "logs_3": {"definition": "greenwood_bear", "at": [266, 1.285, 233]},
+    "logs_4": {"definition": "greenwood_bear", "at": [269, 2.213, 219]},
+    "logs_5": {"definition": "greenwood_bear", "at": [280, 1.533, 220]},
+    "rise_1": {"definition": "greenwood_bear", "at": [290, 10.246, 216]},
+    "rise_2": {"definition": "greenwood_bear", "at": [297, 10.322, 214]},
+    "rise_3": {"definition": "greenwood_bear", "at": [300, 10.043, 214]},
+    "rise_4": {"definition": "greenwood_bear", "at": [303, 10.016, 212]},
+    "kaela": {"definition": "kaela", "at": [314, 9.861, 194], "dormant": true, "tags": ["counselors"]},
+    "edmond": {"definition": "edmond", "at": [310, 9.959, 209], "dormant": true, "tags": ["counselors"]},
+    "tyra": {"definition": "tyra", "at": [320, 9.307, 192], "dormant": true, "tags": ["counselors"]},
+    "jake": {"definition": "jake", "at": [316, 9.746, 205], "dormant": true, "tags": ["counselors"]}
   },
-  "points": {
-    "guard": [
-      [
-        137,
-        1.0,
-        120
-      ]
-    ]
-  },
+  "points": {"guard": [[319, 10.01, 198]]},
   "objectives": [
     {
       "id": "stop_kaela",
@@ -575,7 +474,15 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. No footage of Defender inferred from Lair. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues and icon reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+      "evidence": "(R) kQoH_WQamSw 0:18–2:02: distinct pulls at fires, a log, flowers, stump and boulders, then uphill. More than a dozen bears at 0:58. Count, spacing, default bear colour and stats estimated; use the small model 91 bear profile from 14029 with a local pull. No bear quota. Counselors converge from different distances; nearby enemies wear down Bigfoot. Elite opponents: the fight lasts from 2:12–2:44, without the four guaranteed boss hearts at the exit. No Lair assumptions."
+    },
+    {
+      "kind": "client",
+      "evidence": "prop_placements_2014.tsv sg_random_encounter_01: fires at (191,197), (222,295), (271,228); three fallen logs around the last. Natural cave facade (331,196) with lamps at (321,188) and (327,205)."
+    },
+    {
+      "kind": "video",
+      "evidence": "kQoH_WQamSw 2:04–2:24, 2:46–2:48: approach the torch-flanked recess, four attackers converge, Exit prompt between the torches just behind Bigfoot. (R) Infer scene 1239, approach heading and offsets using the client prop layout and sampled floors."
     }
   ]
 }

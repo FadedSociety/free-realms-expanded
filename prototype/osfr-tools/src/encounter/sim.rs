@@ -93,6 +93,17 @@ impl EncounterEngine {
         // A fixed roster spread around a map also measures travel between packs.
         let walk = e.pacing().is_none() && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
         let mut heading = e.dungeon().map_or(0.0, |d| d.zone.rotation[0].atan2(d.zone.rotation[2]));
+        // Fixed-roster defenses can have optional packs all over the map.
+        // Approach the protected actor, fighting nearby groups along the way.
+        let defense = e.fight_run().and_then(|run| {
+            use director::fight::{GoalKind, GoalState};
+            let def = run.definition();
+            let goal = def.objectives.iter().find(|g| {
+                g.kind == GoalKind::Defend && run.goal(&g.id).is_some_and(|v| v.0 == GoalState::Active)
+            })?;
+            let key = goal.target.actor.as_ref()?;
+            def.roster.iter().find(|slot| &slot.key == key).map(|slot| slot.spot)
+        });
         let mut selected = None;
         let (mut t, mut lowest, mut hearts) = (0_u64, e.player_health().0, 0_u32);
         let (mut knockouts, mut down, mut clear_of_door) = (0_u32, false, false);
@@ -114,7 +125,10 @@ impl EncounterEngine {
             // Hunters' Macannis, whom no player can hurt).
             let captive = e.fight_run().and_then(|run| run.freeable().into_iter().next());
             let exit = e.open_exit();
-            let mut enemies = e.standing_enemies().into_iter().filter(|e| !e.2);
+            let mut enemies = e.standing_enemies().into_iter().filter(|&(guid, at, shielded)| {
+                !shielded && (defense.is_none() ||
+                    (exit.is_none() && (Some(guid) == selected || distance(me, at) <= 15.)))
+            });
             // Keep the selected enemy until it falls or becomes shielded.
             // Two circling attackers can swap nearest every tick, leaving
             // the bot turning back and forth without finishing either turn.
@@ -161,7 +175,7 @@ impl EncounterEngine {
                     clear_of_door = true;
                     (me, 0.0)
                 }
-                (None, None, None) => captive.map_or((me, 0.0), |(_, at)| (at, 1.5)),
+                (None, None, None) => captive.map(|(_, at)| at).or(defense).map_or((me, 0.0), |at| (at, 1.5)),
             };
             let arrived = if walk {
                 !down && approach(&mut me, &mut heading, destination, stop)
