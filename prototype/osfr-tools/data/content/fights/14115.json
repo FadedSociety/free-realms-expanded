@@ -321,12 +321,19 @@
             "tag": "counselors"
           }
         },
-        {
-          "say": {
-            "text_id": 429387
-          },
-          "on": "actor:edmond"
-        }
+        {"on": "actor:bigfoot", "say": {"text_id": 429392, "how": "white"}},
+        {"on": "actor:edmond", "say": {"text_id": 429387, "how": "red"}, "wait_ms": 2000},
+        {"on": "actor:bigfoot", "say": {"text_id": 429393, "how": "white"}, "wait_ms": 2000}
+      ]
+    },
+    {
+      "id": "safe",
+      "when": {"objective_done": {"id": "protect"}},
+      "once": true,
+      "do": [
+        {"on": "actor:bigfoot", "say": {"text_id": 429412, "how": "white"}},
+        {"on": "actor:bigfoot", "say": {"text_id": 429413, "how": "white"}, "wait_ms": 2000},
+        {"on": "actor:bigfoot", "say": {"text_id": 429414, "how": "white"}, "wait_ms": 4000}
       ]
     }
   ],
@@ -555,6 +562,7 @@
   },
   "source": [
     {"kind": "video", "evidence": "kQoH_WQamSw 0:04: Bigfoot Defender, tier 3, level 5. The badge at 0:22 shows five knockouts, not the ten listed in the battle guide."},
+    {"kind": "video", "evidence": "kQoH_WQamSw: 2:12/14/16 Bigfoot (white), Edmond (red), Bigfoot (white); 2:44/46/50 Bigfoot (white) after the last counselor falls. Global.Text 429392, 429387, 429393 and 429412–414. (R) Delays approximate sampled frames; the protection goal triggers victory lines regardless of kill order."},
     {"kind": "video", "evidence": "kQoH_WQamSw 0:22: four simultaneous goals in order Kaela, Edmond, Tyra, Jake. At 2:38 only Edmond remains unchecked. No fifth progress row for protecting Bigfoot."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {

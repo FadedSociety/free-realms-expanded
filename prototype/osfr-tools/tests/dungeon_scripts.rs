@@ -2862,6 +2862,47 @@ fn lukov_speaks_only_after_the_clear_and_yields_kill_credit_separately() {
 }
 
 #[test]
+fn bigfoot_defender_uses_the_speakers_and_hud_colours_in_the_ambush_and_rescue() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(14115, at([0.; 3]), WARRIOR).unwrap();
+    engine.on_zone_ready(WARRIOR, 1000).unwrap();
+    let fight = fights().remove(&14115).unwrap();
+    let (bigfoot, spot) = actor(&fight, "bigfoot");
+    let edmond = actor(&fight, "edmond").0;
+    let mut lines = Vec::new();
+    let mut collect = |packets: Vec<Vec<u8>>| {
+        for p in packets {
+            let r = unframe(&p);
+            if r.starts_with(&[15, 0, 4, 0]) {
+                let speaker = u64::from_le_bytes(r[4..12].try_into().unwrap());
+                if speaker == bigfoot || speaker == edmond {
+                    let id = i32::from_le_bytes(r[12..16].try_into().unwrap());
+                    assert_eq!(r[18], 1, "speaker announcement, not a chat bubble");
+                    lines.push((speaker, id, r[19]));
+                }
+            }
+        }
+    };
+    let mut now = 1250;
+    for _ in 0..3 {
+        collect(engine.tick(spot, WARRIOR, now).unwrap().replies);
+        now += 2000;
+    }
+    for name in ["edmond", "tyra", "kaela", "jake"] {
+        collect(warrior_kill_packets(&mut engine, actor(&fight, name).0, &mut now));
+    }
+    for delta in [2000, 6000] {
+        collect(engine.tick(spot, WARRIOR, now + delta).unwrap().replies);
+    }
+    assert_eq!(lines, [
+        (bigfoot, 429392, 0), (edmond, 429387, 1), (bigfoot, 429393, 0),
+        (bigfoot, 429412, 0), (bigfoot, 429413, 0), (bigfoot, 429414, 0),
+    ]);
+}
+
+#[test]
 fn bigfoot_defender_counts_out_of_order_and_can_be_lost_before_the_last_counselor() {
     use director::fight::GoalState::{Active, Done};
     let fight = fights().remove(&14115).unwrap();
