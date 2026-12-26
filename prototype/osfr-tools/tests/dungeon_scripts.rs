@@ -2862,6 +2862,34 @@ fn lukov_speaks_only_after_the_clear_and_yields_kill_credit_separately() {
 }
 
 #[test]
+fn bigfoot_defender_counts_out_of_order_and_can_be_lost_before_the_last_counselor() {
+    use director::fight::GoalState::{Active, Done};
+    let fight = fights().remove(&14115).unwrap();
+    let ambush = || {
+        let mut replay = fight_kit::Replay::start(&fight, 1);
+        replay.fact(director::Signal::Reached { place: "guard".into() });
+        assert_eq!(replay.living("counselors").len(), 4);
+        replay
+    };
+    let mut replay = ambush();
+    for name in ["jake", "tyra", "kaela"] {
+        replay.kill(replay.guid(name));
+        assert_eq!(replay.run.goal(&format!("stop_{name}")).unwrap().0, Done);
+    }
+    assert_eq!(replay.run.goal("stop_edmond").unwrap().0, Active);
+    assert_eq!(replay.run.goal("protect"), Some((Active, 3, 4)));
+    assert!(!replay.run.exit_is_open());
+    replay.kill(replay.guid("edmond"));
+    assert!(replay.run.exit_is_open());
+    assert_eq!(replay.leave(), [director::DirectorAct::Win]);
+
+    let mut lost = ambush();
+    lost.kill(lost.guid("bigfoot"));
+    assert_eq!(lost.run.outcome(), Some(false));
+    assert!(!lost.run.exit_is_open());
+}
+
+#[test]
 fn waiting_beside_lukov_through_the_last_kill_and_relogging_does_not_skip_or_repeat_him() {
     let fight = fights().remove(&14105).unwrap();
     let mut replay = fight_kit::Replay::start(&fight, 1);

@@ -1116,12 +1116,13 @@ impl EncounterEngine {
             return;
         }
         let max = run.ally_max(i);
-        let lost = (u64::from(around.saturating_mul(pressure.damage)) * 100).div_ceil(u64::from(max));
-        let left = u64::from(run.health[i]).saturating_sub(lost) as u32;
+        // Pressure is in HP. The nameplate percentage cannot represent small hits.
+        let hp = run.bind.wounded_allies.get(&i).copied().unwrap_or(max);
+        let left = hp.saturating_sub(around.saturating_mul(pressure.damage));
         let guid = def.guid(Some(i));
-        run.set_health(guid, left);
-        out.replies.extend(enemy_health(guid, (u64::from(max) * u64::from(left) / 100) as u32, max));
+        out.replies.extend(enemy_health(guid, left, max));
         if left > 0 {
+            run.wound_ally(i, left, max);
             return;
         }
         if let Some(food) = def.actors.get(&slot.key).and_then(|row| row.consume.as_ref()) {

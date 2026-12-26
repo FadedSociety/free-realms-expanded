@@ -194,6 +194,29 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
 }
 
 #[test]
+fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
+    let mut engine = engine();
+    engine.set_player_job(BRAWLER, 5);
+    engine.begin(14115, home(), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let def = engine.fight_run().unwrap().definition();
+    let bigfoot = def.guid(Some(def.roster.iter().position(|s| s.key == "bigfoot").unwrap()));
+    let ward = [137., 1., 120.];
+    let mut health = Vec::new();
+    for now in (1250..=3750).step_by(250) {
+        if now == 2500 {
+            engine.on_zone_ready(BRAWLER, now).unwrap();
+        }
+        for p in engine.tick(ward, BRAWLER, now).unwrap().replies {
+            if p.starts_with(&[35, 0, 5, 0]) && p[4..12] == bigfoot.to_le_bytes() {
+                health.push(u32::from_le_bytes(p[20..24].try_into().unwrap()));
+            }
+        }
+    }
+    assert_eq!(health, [476, 472]);
+}
+
+#[test]
 fn birthday_eaters_finish_their_meals_unless_pulled_from_the_table() {
     for (id, level, actor, status, table) in [
         (14113, 1, "batch_1_1", "super_size", [137., 0., 126.]),
