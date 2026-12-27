@@ -2407,10 +2407,9 @@ fn read_merchant_group(
     })
 }
 
-/// Client 66/43 buy fields in serializer order (`00b3ab20`). `initial_dwords[0]`
-/// is the Lua-selected item key, `trailing_dwords[0]` the quantity and
-/// `trailing_dwords[2]` the generated request id (`00b43310`); mapping those to
-/// our catalogue is reconstructed policy (R). The supplied client price is ignored.
+/// Station Cash 66/43 (`NpcMerchantV2:BuyItem`, `00c0aab0` -> `00b43310` -> `00b3ab20`):
+/// [bundle, quantity], [merchant low, high, window stamp], locale, [rental, tint, tracking].
+/// Coin vendors use 165/4; their older reconstructed 66/43 requests have a separate layout.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MerchantBuyRequestV2 {
     pub initial_dwords: [u32; 2],

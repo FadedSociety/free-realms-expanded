@@ -1570,14 +1570,7 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            // (R) The Lua callsite uses its first argument as the item key, its fifth as
-            // quantity, and the generated request id as the transaction key. Client price is
-            // ignored; stores.json supplies the authoritative local Coin price.
-            let item_id = i32::try_from(request.initial_dwords[0]).unwrap_or(-1);
-            let quantity = request.trailing_dwords[0];
-            let transaction_id = request.trailing_dwords[2];
-            // F3: the Station Cash window a display opened buys its bundle with Station Cash.
-            let busy = self.activity_busy();
+            let busy = self.activity_busy() || !self.display_in_reach(request.context_dwords, character);
             // Both buys below adopt the shop's inventory, so it starts from the live bag.
             if let Some(shop) = self.npc_coin_shop.as_mut() {
                 shop.sync_inventory(self.inventory.clone());
@@ -1586,9 +1579,7 @@ impl Gameplay {
             let housing = &mut self.housing;
             if let Some(shop) = self.npc_coin_shop.as_mut()
                 && let Some(paid) = shop.buy_open_bundle(
-                    request.initial_dwords[0],
-                    quantity,
-                    transaction_id,
+                    &request,
                     busy,
                     &mut |deed, commit| housing.as_mut()?.grant_deed(character.guid, deed, commit),
                 )
@@ -1603,6 +1594,11 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             }
+            // (R) Legacy coin fixtures use the first trailing word as quantity.
+            // Their context does not select the coin vendor or set its price.
+            let item_id = i32::try_from(request.initial_dwords[0]).unwrap_or(-1);
+            let quantity = request.trailing_dwords[0];
+            let transaction_id = request.trailing_dwords[2];
             let Some(interaction) = &self.npc_interaction else {
                 return Ok(Some(Outcome {
                     replies: vec![crate::coin_shop::merchant_buy_result_packet(false)],

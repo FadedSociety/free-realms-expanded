@@ -21,6 +21,7 @@
 use crate::game_rules::MembershipState;
 use crate::inventory::Inventory;
 use crate::le;
+use crate::npc_interaction::MerchantBuyRequestV2;
 use crate::shop_stock;
 use crate::station_cash::{self, RowKind, StoreRow, Wallet};
 use serde::Deserialize;
@@ -426,8 +427,8 @@ pub struct CoinShop {
     open_stock: Vec<i32>,
     /// The dynamic list can outlive the NPC menu that supplied it.
     visiting_stock: bool,
-    /// F3: the Marketplace bundles of the Station Cash window last opened (66/42, a display).
-    open_bundles: Vec<u32>,
+    /// 66/42's merchant GUID, window stamp and advertised bundle IDs.
+    open_display: Option<([u32; 3], Vec<u32>)>,
     /// B2: every Marketplace listing, in season or not; `sc_catalogue` is the in-season view
     /// every order, list, display and offer reads.
     sc_all: Arc<station_cash::Catalogue>,
@@ -593,7 +594,7 @@ impl CoinShop {
             store_lists: Arc::default(),
             open_stock: Vec::new(),
             visiting_stock: false,
-            open_bundles: Vec::new(),
+            open_display: None,
         })
     }
 
@@ -790,7 +791,7 @@ impl CoinShop {
     pub fn open_merchant(&mut self, stock: Vec<i32>, visiting: bool) {
         self.open_stock = stock;
         self.visiting_stock = visiting;
-        self.open_bundles.clear();
+        self.open_display = None;
     }
 
     /// An open purchase window can outlive a quest or an outstanding objective.
@@ -808,8 +809,8 @@ impl CoinShop {
     }
 
     /// F3: a Station Cash window (66/42) listing `bundles` was just sent, a display's shop.
-    pub fn open_sc_merchant(&mut self, bundles: Vec<u32>) {
-        self.open_bundles = bundles;
+    pub fn open_sc_merchant(&mut self, context: [u32; 3], bundles: Vec<u32>) {
+        self.open_display = Some((context, bundles));
         self.open_stock.clear();
         self.visiting_stock = false;
     }
@@ -817,17 +818,18 @@ impl CoinShop {
     /// F3: the 66/43 buy from the open Station Cash window (`00b43310` puts the window row's
     /// bundle first). It is paid as the Marketplace order 66/3 would be (`place_order`: listed,
     /// priced, wallet, bag, replay window), then answered with the window's own 66/44 result and
-    /// the new balance (66/11). `None` when the bundle is not on the open window.
+    /// the new balance (66/11). Only a non-display window may use the legacy coin path.
     pub fn buy_open_bundle(
         &mut self,
-        bundle: u32,
-        quantity: u32,
-        tracking_id: u32,
+        request: &MerchantBuyRequestV2,
         busy: bool,
         grant_lot: station_cash::LotGrant,
     ) -> Option<CoinShopOutcome> {
-        if !self.open_bundles.contains(&bundle) {
-            return None;
+        let (context, bundles) = self.open_display.as_ref()?;
+        let [bundle, quantity] = request.initial_dwords;
+        let [rental, tint, tracking_id] = request.trailing_dwords;
+        if request.context_dwords != *context || !bundles.contains(&bundle) || rental != 0 {
+            return Some(vendor_refusal(tracking_id, RESULT_FAILURE));
         }
         let store_id = self.sc_catalogue.config().store_id;
         let order = station_cash::OrderRequest {
@@ -836,7 +838,7 @@ impl CoinShop {
                 bundle_id: bundle,
                 store_id,
                 quantity,
-                tint: 0,
+                tint: tint.cast_signed(),
             }],
             coupon: false,
             gift: false,
@@ -852,12 +854,15 @@ impl CoinShop {
             Err(_) => (Default::default(), None),
         };
         let paid = outcome.changed && outcome.result_code == station_cash::ORDER_SUCCESS;
-        // Keep the inventory and lot updates. The display has its own result and balance.
+        // 00b48a10 case 44 signals a refusal. Success also needs the matching 66/4:
+        // 00b3b6d0 consumes the pending buy and fires MerchantPurchased and OnBuy.
         let mut replies = outcome.replies;
-        replies.retain(|p| !matches!(p.as_slice(), [66, 0, 4 | 11, 0, ..]));
-        replies.extend(said);
+        if !paid {
+            replies.clear();
+            replies.extend(said);
+            replies.push(station_cash::wallet_packet(self.sc_wallet.balance));
+        }
         replies.push(merchant_buy_result_packet(paid));
-        replies.push(station_cash::wallet_packet(self.sc_wallet.balance));
         Some(CoinShopOutcome {
             result_code: if paid { RESULT_SUCCESS } else { RESULT_FAILURE },
             replies,
@@ -2512,9 +2517,15 @@ mod promotion_tests {
         ).unwrap();
         shop.follow_events(|key| (key == "halloween").then_some(1));
         shop.set_buyer(7);
-        shop.open_sc_merchant(vec![78, 911_014]);
+        shop.open_sc_merchant([8, 0, 1], vec![78, 911_014]);
         for (tracking, bundle) in [(1, 78), (2, 911_014)] {
-            assert!(shop.buy_open_bundle(bundle, 1, tracking, false, &mut |_, _| None).unwrap().changed);
+            let request = MerchantBuyRequestV2 {
+                initial_dwords: [bundle, 1],
+                context_dwords: [8, 0, 1],
+                context_bytes: Vec::new(),
+                trailing_dwords: [0, 0, tracking],
+            };
+            assert!(shop.buy_open_bundle(&request, false, &mut |_, _| None).unwrap().changed);
         }
         let groups = shop.promotions(86_399, &mut |_, _| None);
         let ids = |groups: &[station_cash::BundleGroup], id| {

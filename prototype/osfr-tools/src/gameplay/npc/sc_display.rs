@@ -15,7 +15,18 @@ use super::*;
 /// (R) How near the display a click must come from, as an NPC click's reach.
 const REACH_M: f32 = 12.0;
 
+fn within_reach(at: [f32; 3], character: &CharacterState) -> bool {
+    at.iter().zip(character.position).map(|(a, b)| (a - b).powi(2)).sum::<f32>() <= REACH_M * REACH_M
+}
+
 impl Gameplay {
+    pub(super) fn display_in_reach(&self, context: [u32; 3], character: &CharacterState) -> bool {
+        let target = u64::from(context[0]) | (u64::from(context[1]) << 32);
+        self.npc_visibility.as_ref()
+            .and_then(|v| v.actor_name_at(character.zone_id, target))
+            .is_some_and(|(_, at)| within_reach(at, character))
+    }
+
     /// The 26/8 click on a Station Cash display; `None` for every other actor.
     pub(super) fn sc_display_26_8(
         &mut self,
@@ -33,7 +44,7 @@ impl Gameplay {
             return Ok(None);
         }
         let Some((name, at)) = (self.npc_visibility.as_ref())
-            .and_then(|visibility| visibility.actor_name_at(request.target))
+            .and_then(|visibility| visibility.actor_name_at(character.zone_id, request.target))
         else {
             return Ok(None);
         };
@@ -47,8 +58,7 @@ impl Gameplay {
         if listings.is_empty() {
             return Ok(None);
         }
-        let reach = at.iter().zip(character.position).map(|(a, b)| (a - b).powi(2)).sum::<f32>();
-        if self.busy_interaction_refusal().is_some() || reach > REACH_M * REACH_M {
+        if self.busy_interaction_refusal().is_some() || !within_reach(at, character) {
             npc_event(serde_json::json!({
                 "event": "sc_display", "guid": request.target, "outcome": "refused"
             }));
@@ -72,11 +82,12 @@ impl Gameplay {
             })
             .collect();
         let target = request.target;
+        let context = [target as u32, (target >> 32) as u32, now_ms as u32];
         let window = npc_interaction::encode_merchant_list_66_42(&npc_interaction::MerchantListV2 {
             // -1 hides the window's sale timer (`NpcMerchantV2:Show` timeLeft).
             initial_dword: u32::MAX,
             group: npc_interaction::MerchantGroupV2 {
-                fields: [now_ms as u32, 0, 0, target as u32, (target >> 32) as u32, 0, 0],
+                fields: [context[2], 0, 0, context[0], context[1], 0, 0],
                 entries,
             },
         })
@@ -88,7 +99,7 @@ impl Gameplay {
         // The window reads its bundles from the Marketplace rows (66/5) every world entry's wallet
         // request (66/10) already brought.
         if let Some(shop) = self.npc_coin_shop.as_mut() {
-            shop.open_sc_merchant(bundles);
+            shop.open_sc_merchant(context, bundles);
         }
         Ok(Some(Outcome {
             replies: vec![window],

@@ -121,13 +121,38 @@ fn a_station_cash_display_opens_its_shop_and_sells_its_ride_for_station_cash() {
     assert_eq!(merchant, DRAGON_DISPLAY);
 
     let before = game.state();
-    let buy = encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
-        initial_dwords: [row.item_id, 0],
-        context_dwords: [0; 3],
-        context_bytes: Vec::new(),
-        trailing_dwords: [1, 0, 77],
-    })
-    .unwrap();
+    // Native 063713Z: the second word is quantity; Lua's final argument is rental.
+    let context = [list.group.fields[3], list.group.fields[4], list.group.fields[0]];
+    let request = MerchantBuyRequestV2 {
+        initial_dwords: [row.item_id, 1],
+        context_dwords: context,
+        context_bytes: b"en_US".to_vec(),
+        trailing_dwords: [0, 245, 77],
+    };
+    let elsewhere = CharacterState { zone_id: 1, ..near.clone() };
+    for (buyer, bundle, count, stamp, rental, tint) in [
+        (&far, row.item_id, 1, context[2], 0, 245),
+        (&elsewhere, row.item_id, 1, context[2], 0, 245),
+        (&near, 78, 1, context[2], 0, 0),
+        (&near, row.item_id, 1, context[2] - 1, 0, 245),
+        (&near, row.item_id, 0, context[2], 0, 245),
+        (&near, row.item_id, 2, context[2], 0, 245),
+        (&near, row.item_id, 1, context[2], 1, 245),
+        (&near, row.item_id, 1, context[2], 0, 999),
+    ] {
+        let invalid = encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
+            initial_dwords: [bundle, count],
+            context_dwords: [context[0], context[1], stamp],
+            trailing_dwords: [rental, tint, 77],
+            ..request.clone()
+        }).unwrap();
+        let refused = game.handle_in_world(&invalid, buyer, 1_150).unwrap();
+        assert!(!refused.changed);
+        assert!(refused.replies.iter().any(|p| p.starts_with(&[66, 0, 44, 0]) && p[48] == 0));
+        assert_eq!(game.state().sc_wallet, before.sc_wallet);
+        assert_eq!(game.inventory_state(), &before.inventory);
+    }
+    let buy = encode_merchant_buy_66_43(&request).unwrap();
     let bought = game.handle_in_world(&buy, &near, 1_200).unwrap();
     let result = bought
         .replies
@@ -140,6 +165,13 @@ fn a_station_cash_display_opens_its_shop_and_sells_its_ride_for_station_cash() {
     assert!(spent > 0, "paid in Station Cash");
     assert_eq!(balance(&bought.replies), 1_000 - spent, "the window's balance follows");
     assert!(bought.changed);
+    assert!(bought.replies.iter().any(|p| p.starts_with(&[66, 0, 4, 0, 77, 0, 0, 0, 1, 0, 0, 0])));
+    let receipt = after.sc_wallet.as_ref().unwrap().orders.last().unwrap();
+    assert_eq!((receipt.bundle_id, receipt.quantity, receipt.tint, receipt.total), (row.item_id, 1, 245, spent));
+    assert!(after.inventory.items.iter().any(|i| i.definition_id == DRAGON_RIDE && i.tint == 245 && i.count == 1));
+    assert!(!game.handle_in_world(&buy, &near, 1_300).unwrap().changed);
+    assert_eq!(game.state().sc_wallet, after.sc_wallet);
+    assert_eq!(game.inventory_state(), &after.inventory);
 }
 
 /// The Camp Chatty Banner (release item table): an ordinary item won since login.
@@ -233,10 +265,10 @@ fn a_display_buy_keeps_the_coins_and_items_changed_since_login() {
         .expect("the ride's row");
     trade_since_login(&mut game);
     let buy = encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
-        initial_dwords: [row.item_id, 0],
-        context_dwords: [0; 3],
-        context_bytes: Vec::new(),
-        trailing_dwords: [1, 0, 78],
+        initial_dwords: [row.item_id, 1],
+        context_dwords: [list.group.fields[3], list.group.fields[4], list.group.fields[0]],
+        context_bytes: b"en_US".to_vec(),
+        trailing_dwords: [0, 0, 78],
     })
     .unwrap();
     let bought = game.handle_in_world(&buy, &near, 1_200).unwrap();
